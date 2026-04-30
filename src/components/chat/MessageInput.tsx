@@ -1,18 +1,24 @@
 /**
- * MessageInput — Textarea sticky bottom pour poser une question à OrientAI.
+ * MessageInput — Textarea pour poser une question à OrientAI.
  *
  * - Composant contrôlé (value + onValueChange + onSubmit).
  * - Validation Zod live via QuestionInputSchema (3-500 caractères).
- * - Autosize via CSS `field-sizing: content` (fallback min/max-h pour navigateurs anciens).
- * - Raccourci Cmd/Ctrl+Enter pour envoyer.
- * - A11y : useId, aria-busy, aria-live (counter), aria-invalid, aria-describedby.
+ * - Autosize via CSS `field-sizing: content` (fallback min/max-h).
+ * - Raccourci Cmd/Ctrl+Enter pour envoyer (titre du bouton).
+ * - Mode `sticky` (default true) pour ancrage bottom de la zone chat,
+ *   ou non-sticky pour layout centré (empty state).
  */
 "use client"
 
-import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react"
+import {
+  type KeyboardEvent,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react"
 import { ArrowUp } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { cn } from "@/lib/utils"
 import { QuestionInputSchema } from "@/lib/api/schemas"
@@ -20,6 +26,7 @@ import { QuestionInputSchema } from "@/lib/api/schemas"
 const QuestionFieldSchema = QuestionInputSchema.shape.question
 const MAX_LENGTH = 500
 const MIN_LENGTH = 3
+const COUNTER_VISIBLE_THRESHOLD = 100 // remaining caractères à partir desquels on affiche le compteur
 
 export interface MessageInputProps {
   value: string
@@ -27,6 +34,8 @@ export interface MessageInputProps {
   onSubmit: (question: string) => void
   isLoading?: boolean
   autoFocus?: boolean
+  sticky?: boolean
+  placeholder?: string
   className?: string
 }
 
@@ -36,11 +45,12 @@ export function MessageInput({
   onSubmit,
   isLoading = false,
   autoFocus = false,
+  sticky = true,
+  placeholder = "Décris ta situation, ton doute, ton envie. Plus c'est précis, plus la réponse est utile.",
   className,
 }: MessageInputProps) {
   const fieldId = useId()
   const counterId = useId()
-  const helpId = useId()
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
   const [isMac, setIsMac] = useState(false)
 
@@ -54,12 +64,11 @@ export function MessageInput({
   const trimmed = value.trim()
   const isValid = QuestionFieldSchema.safeParse(trimmed).success
   const remaining = MAX_LENGTH - value.length
+  const showCounter = remaining < COUNTER_VISIBLE_THRESHOLD
   const showInvalid = value.length > 0 && !isValid
 
   const handleSubmit = () => {
-    if (isValid && !isLoading) {
-      onSubmit(trimmed)
-    }
+    if (isValid && !isLoading) onSubmit(trimmed)
   }
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -69,6 +78,8 @@ export function MessageInput({
     }
   }
 
+  const shortcutHint = `Envoyer · ${isMac ? "⌘" : "Ctrl"} + Entrée`
+
   return (
     <form
       onSubmit={(event) => {
@@ -77,11 +88,17 @@ export function MessageInput({
       }}
       aria-busy={isLoading}
       className={cn(
-        "sticky bottom-0 z-30 mx-auto w-full max-w-3xl px-4 pb-4 pt-2 sm:pb-6",
+        "mx-auto w-full max-w-3xl",
+        sticky ? "sticky bottom-0 z-30 px-4 pb-4 pt-2 sm:pb-6" : "",
         className,
       )}
     >
-      <div className="overflow-hidden rounded-2xl border border-primary/15 bg-background shadow-[0_-8px_32px_-12px_oklch(0.3_0.1_257/0.18)] ring-1 ring-primary/5 transition-all focus-within:border-primary/30 focus-within:shadow-[0_-12px_40px_-12px_oklch(0.3_0.1_257/0.25)] focus-within:ring-accent/30">
+      <div
+        className={cn(
+          "group/input relative flex items-end gap-2 rounded-3xl border border-primary/15 bg-background p-2 shadow-[0_1px_0_oklch(0.3_0.1_257/0.05),0_8px_24px_-12px_oklch(0.3_0.1_257/0.18)] transition-all duration-200",
+          "focus-within:border-primary/35 focus-within:shadow-[0_2px_0_oklch(0.3_0.1_257/0.08),0_12px_32px_-12px_oklch(0.3_0.1_257/0.28)]",
+        )}
+      >
         <label htmlFor={fieldId} className="sr-only">
           Ta question d&apos;orientation
         </label>
@@ -92,54 +109,60 @@ export function MessageInput({
           value={value}
           onChange={(event) => onValueChange(event.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Décris ta situation, ton doute, ton envie. Plus c'est précis, plus la réponse est utile."
+          placeholder={placeholder}
           disabled={isLoading}
           maxLength={MAX_LENGTH}
           minLength={MIN_LENGTH}
           required
           rows={1}
-          aria-describedby={`${helpId} ${counterId}`}
+          aria-describedby={showCounter ? counterId : undefined}
           aria-invalid={showInvalid}
-          className="min-h-14 resize-none border-0 bg-transparent text-base leading-relaxed shadow-none [field-sizing:content] focus-visible:ring-0 focus-visible:ring-offset-0 sm:text-base"
+          className="min-h-[44px] flex-1 resize-none border-0 bg-transparent px-3 py-2.5 text-base leading-relaxed shadow-none [field-sizing:content] focus-visible:ring-0 focus-visible:ring-offset-0 sm:text-base"
           style={{ maxHeight: "12rem" }}
         />
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-primary/10 bg-secondary/15 px-3 py-2 text-xs text-muted-foreground">
-          <span id={helpId} className="hidden sm:inline">
-            <kbd className="rounded border border-primary/20 bg-background px-1.5 py-0.5 font-mono text-[10px]">
-              {isMac ? "⌘" : "Ctrl"}
-            </kbd>{" "}
-            +{" "}
-            <kbd className="rounded border border-primary/20 bg-background px-1.5 py-0.5 font-mono text-[10px]">
-              Entrée
-            </kbd>{" "}
-            pour envoyer · 3 à 500 caractères
-          </span>
-          <span id={helpId + "-mobile"} className="sm:hidden">
-            3 à 500 caractères
-          </span>
-          <div className="flex items-center gap-3">
-            <span id={counterId} aria-live="polite" aria-atomic="true">
-              {remaining} restant{remaining === 1 ? "" : "s"}
-            </span>
-            <Button
-              type="submit"
-              size="lg"
-              disabled={!isValid || isLoading}
-              aria-disabled={!isValid || isLoading}
-              className="min-h-11 gap-2 bg-accent px-5 text-accent-foreground hover:bg-accent/90 focus-visible:ring-accent/40 disabled:bg-muted disabled:text-muted-foreground"
-            >
-              {isLoading ? (
-                <>OrientAI réfléchit…</>
-              ) : (
-                <>
-                  Envoyer
-                  <ArrowUp aria-hidden="true" className="size-4" />
-                </>
-              )}
-            </Button>
-          </div>
-        </div>
+        <button
+          type="submit"
+          title={shortcutHint}
+          disabled={!isValid || isLoading}
+          aria-disabled={!isValid || isLoading}
+          aria-label={isLoading ? "OrientAI réfléchit" : shortcutHint}
+          className={cn(
+            "flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-sm transition-all",
+            "hover:bg-accent/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+            "disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none",
+            "active:scale-95",
+          )}
+        >
+          {isLoading ? (
+            <span
+              aria-hidden="true"
+              className="size-3 animate-pulse rounded-full bg-accent-foreground"
+            />
+          ) : (
+            <ArrowUp aria-hidden="true" className="size-5" />
+          )}
+        </button>
       </div>
+
+      {showCounter && (
+        <p
+          id={counterId}
+          aria-live="polite"
+          aria-atomic="true"
+          className={cn(
+            "mt-2 text-right text-[11px]",
+            remaining < 0
+              ? "text-destructive"
+              : remaining < 30
+                ? "text-amber-700 dark:text-amber-400"
+                : "text-muted-foreground",
+          )}
+        >
+          {remaining < 0
+            ? `${Math.abs(remaining)} caractère${Math.abs(remaining) === 1 ? "" : "s"} de trop`
+            : `${remaining} caractère${remaining === 1 ? "" : "s"} restant${remaining === 1 ? "" : "s"}`}
+        </p>
+      )}
     </form>
   )
 }

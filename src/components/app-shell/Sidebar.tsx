@@ -42,21 +42,21 @@ export function Sidebar({ className }: SidebarProps) {
     <aside
       aria-label="Navigation principale OrientAI"
       className={cn(
-        "flex h-full flex-col gap-4 border-r border-primary/10 bg-secondary/30 px-4 py-5",
+        "flex h-full flex-col gap-4 border-r border-sidebar-border bg-sidebar px-4 py-5 text-sidebar-foreground",
         className,
       )}
     >
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1.5">
         <Link
           href="/"
-          className="flex items-baseline gap-2 text-lg font-bold tracking-tight text-primary outline-none focus-visible:underline"
+          className="flex items-baseline gap-2 text-lg font-bold tracking-tight text-sidebar-foreground outline-none focus-visible:underline"
         >
           OrientAI
           <Sparkles aria-hidden="true" className="size-4 text-accent" />
         </Link>
         <Badge
           variant="outline"
-          className="w-fit border-primary/20 bg-background text-[10px] font-medium uppercase tracking-wide text-primary"
+          className="w-fit border-sidebar-border bg-sidebar-accent text-[10px] font-medium uppercase tracking-wide text-sidebar-foreground/85"
         >
           MVP démo INRIA
         </Badge>
@@ -66,21 +66,21 @@ export function Sidebar({ className }: SidebarProps) {
         type="button"
         size="lg"
         onClick={startNewConversation}
-        className="w-full justify-start gap-2 bg-accent text-accent-foreground hover:bg-accent/90 focus-visible:ring-accent/40"
+        className="w-full justify-start gap-2 bg-accent text-accent-foreground shadow-sm hover:bg-accent/90 focus-visible:ring-accent/50"
       >
         <Plus aria-hidden="true" className="size-4" />
         Nouvelle conversation
       </Button>
 
-      <Separator className="bg-primary/10" />
+      <Separator className="bg-sidebar-border" />
 
       <div className="flex min-h-0 flex-1 flex-col gap-2">
         <div className="flex items-center justify-between px-1">
-          <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          <h2 className="text-[11px] font-medium uppercase tracking-[0.18em] text-sidebar-foreground/65">
             Historique
           </h2>
           <div className="flex items-center gap-1">
-            <span className="text-[10px] text-muted-foreground/70">localStorage</span>
+            <span className="text-[10px] text-sidebar-foreground/50">localStorage</span>
             {hasConversations && (
               <Tooltip>
                 <TooltipTrigger
@@ -91,7 +91,7 @@ export function Sidebar({ className }: SidebarProps) {
                       variant="ghost"
                       onClick={handleClearAll}
                       aria-label="Effacer tout l'historique"
-                      className="text-muted-foreground hover:text-destructive"
+                      className="text-sidebar-foreground/55 hover:bg-sidebar-accent hover:text-destructive"
                     />
                   }
                 >
@@ -105,14 +105,14 @@ export function Sidebar({ className }: SidebarProps) {
         <ConversationList />
       </div>
 
-      <Separator className="bg-primary/10" />
+      <Separator className="bg-sidebar-border" />
 
-      <nav aria-label="Liens annexes" className="flex flex-col gap-1 text-sm">
+      <nav aria-label="Liens annexes" className="flex flex-col gap-0.5 text-sm">
         {NAV_LINKS.map(({ href, label, icon: Icon }) => (
           <Link
             key={href}
             href={href}
-            className="group/link flex items-center gap-2 rounded-md px-2 py-2 text-muted-foreground transition-colors hover:bg-primary/8 hover:text-primary focus-visible:bg-primary/8 focus-visible:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+            className="group/link flex items-center gap-2 rounded-md px-2 py-2 text-sidebar-foreground/75 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:bg-sidebar-accent focus-visible:text-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
           >
             <Icon
               aria-hidden="true"
@@ -123,9 +123,9 @@ export function Sidebar({ className }: SidebarProps) {
         ))}
       </nav>
 
-      <p className="text-[11px] leading-relaxed text-muted-foreground/80">
-        Aucun compte. Aucun tracking. Aucune donnée serveur. Conformité RGPD stricte —
-        l&apos;historique reste sur ton appareil.
+      <p className="text-[10.5px] leading-relaxed text-sidebar-foreground/55">
+        Aucun compte. Aucun tracking. RGPD strict — l&apos;historique reste sur ton
+        appareil.
       </p>
     </aside>
   )

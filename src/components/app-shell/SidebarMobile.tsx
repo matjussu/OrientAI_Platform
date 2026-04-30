@@ -27,7 +27,7 @@ export function SidebarMobile({ open, onOpenChange }: SidebarMobileProps) {
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="left"
-        className="w-[300px] border-r border-primary/10 bg-secondary/30 p-0 sm:w-[320px]"
+        className="w-[300px] border-r border-sidebar-border bg-sidebar p-0 text-sidebar-foreground sm:w-[320px]"
         showCloseButton={false}
       >
         <SheetTitle className="sr-only">Navigation OrientAI</SheetTitle>

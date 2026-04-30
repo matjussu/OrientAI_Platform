@@ -1,9 +1,9 @@
 "use client"
 
 import { motion } from "motion/react"
-import { ArrowUpRight, Compass, ShieldCheck, Sparkles } from "lucide-react"
+import { ArrowUpRight, Code2, RefreshCcw, Stethoscope, Wallet } from "lucide-react"
 
-import { Badge } from "@/components/ui/badge"
+import { cn } from "@/lib/utils"
 
 const REVEAL = {
   initial: { opacity: 0, y: 12 },
@@ -15,121 +15,126 @@ interface EmptyStateProps {
   onSelectSuggestion: (text: string) => void
 }
 
-const SUGGESTIONS = [
-  "J'hésite entre PASS et L.AS, comment choisir ?",
-  "Reconversion à 22 ans, par où commencer ?",
-  "Mon BUT informatique, ça mène à quels métiers ?",
-  "Bourses CROUS échelon 5, comment ça marche ?",
-] as const
+interface SuggestionDef {
+  text: string
+  shortLabel: string
+  icon: typeof Stethoscope
+  /** thématique de couleur (mappée sur tokens Tailwind) */
+  tone: "blue" | "green" | "coral" | "amber"
+}
 
-const PILLARS = [
+const SUGGESTIONS: SuggestionDef[] = [
   {
-    icon: Compass,
-    title: "Sourcé",
-    description: "Chaque réponse cite ses fiches Parcoursup, ONISEP, RNCP.",
+    text: "J'hésite entre PASS et L.AS, comment choisir ?",
+    shortLabel: "Études de santé",
+    icon: Stethoscope,
+    tone: "coral",
   },
   {
-    icon: ShieldCheck,
-    title: "Anti-hallucination",
-    description: "Un score de fidélité signale les éléments à recouper.",
+    text: "Reconversion à 22 ans, par où commencer ?",
+    shortLabel: "Reconversion",
+    icon: RefreshCcw,
+    tone: "blue",
   },
   {
-    icon: Sparkles,
-    title: "RGAA niveau 2",
-    description: "FALC, dyslexie, synthèse vocale (à venir Sprint suivant).",
+    text: "Mon BUT informatique, ça mène à quels métiers ?",
+    shortLabel: "Débouchés métier",
+    icon: Code2,
+    tone: "green",
   },
-] as const
+  {
+    text: "Bourses CROUS échelon 5, comment ça marche ?",
+    shortLabel: "Financement",
+    icon: Wallet,
+    tone: "amber",
+  },
+]
+
+const TONE_CLASSES: Record<SuggestionDef["tone"], string> = {
+  blue: "from-primary/8 to-primary/[0.02] border-primary/15 text-primary",
+  green: "from-secondary/60 to-secondary/10 border-secondary text-secondary-foreground",
+  coral: "from-accent/15 to-accent/[0.03] border-accent/25 text-accent-foreground",
+  amber: "from-amber-100/60 to-amber-50/20 border-amber-200/60 text-amber-900 dark:from-amber-500/15 dark:to-amber-500/5 dark:text-amber-200",
+}
+
+const TONE_ICON_CLASSES: Record<SuggestionDef["tone"], string> = {
+  blue: "bg-primary/10 text-primary",
+  green: "bg-primary/10 text-primary",
+  coral: "bg-accent/15 text-accent",
+  amber: "bg-amber-200/50 text-amber-900 dark:bg-amber-500/20 dark:text-amber-300",
+}
 
 export function EmptyState({ onSelectSuggestion }: EmptyStateProps) {
   return (
     <section
       aria-label="Bienvenue sur OrientAI"
-      className="bg-grain mx-auto flex w-full max-w-3xl flex-col gap-10 px-4 py-12 sm:py-16"
+      className="flex w-full flex-col gap-8 sm:gap-10"
     >
       <motion.div
         {...REVEAL}
         transition={{ ...REVEAL.transition, delay: 0 }}
-        className="flex flex-col gap-6"
+        className="flex flex-col items-center gap-4 text-center"
       >
-        <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary/80">
-          Pose ta première question
-        </p>
-        <h1 className="font-heading text-3xl font-bold leading-[1.15] tracking-tight text-primary sm:text-4xl">
+        <h1 className="font-heading text-3xl font-bold leading-[1.1] tracking-tight text-primary sm:text-5xl">
           Pose ta question d&apos;orientation.
-          <span className="block font-medium text-foreground/80">
-            On répond avec des sources, pas des promesses.
-          </span>
         </h1>
-        <blockquote className="border-l-4 border-secondary pl-5 text-base italic text-muted-foreground sm:text-lg">
+        <p className="max-w-xl text-base italic text-muted-foreground sm:text-lg">
           « L&apos;humain au centre, la technologie comme boussole. »
-        </blockquote>
+        </p>
       </motion.div>
 
-      <motion.div
+      <motion.ul
         {...REVEAL}
         transition={{ ...REVEAL.transition, delay: 0.15 }}
-        className="flex flex-col gap-3"
+        className="grid gap-3 sm:grid-cols-2"
       >
-        <p className="text-sm font-medium text-foreground">
-          Quelques exemples pour commencer
-        </p>
-        <ul className="flex flex-wrap gap-2">
-          {SUGGESTIONS.map((suggestion, index) => (
+        {SUGGESTIONS.map((suggestion, index) => {
+          const Icon = suggestion.icon
+          return (
             <motion.li
-              key={suggestion}
+              key={suggestion.text}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{
                 duration: 0.4,
-                delay: 0.25 + index * 0.05,
+                delay: 0.2 + index * 0.06,
                 ease: [0.16, 1, 0.3, 1] as const,
               }}
             >
               <button
                 type="button"
-                onClick={() => onSelectSuggestion(suggestion)}
-                className="group/chip"
+                onClick={() => onSelectSuggestion(suggestion.text)}
+                className={cn(
+                  "group/chip relative flex w-full items-start gap-3 overflow-hidden rounded-2xl border bg-gradient-to-br p-4 text-left shadow-[0_1px_0_oklch(0_0_0/0.02)] outline-none transition-all duration-300 hover:-translate-y-1 hover:shadow-md focus-visible:ring-2 focus-visible:ring-accent/50",
+                  TONE_CLASSES[suggestion.tone],
+                )}
               >
-                <Badge
-                  variant="outline"
-                  className="cursor-pointer gap-1.5 rounded-full border-primary/20 bg-background/60 px-4 py-2 text-sm font-normal text-foreground transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:bg-secondary/40 hover:text-primary group-focus-visible/chip:ring-2 group-focus-visible/chip:ring-accent/40"
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "flex size-9 shrink-0 items-center justify-center rounded-xl transition-transform group-hover/chip:scale-110",
+                    TONE_ICON_CLASSES[suggestion.tone],
+                  )}
                 >
-                  {suggestion}
-                  <ArrowUpRight
-                    aria-hidden="true"
-                    className="size-3.5 opacity-50 transition-all group-hover/chip:translate-x-0.5 group-hover/chip:-translate-y-0.5 group-hover/chip:opacity-100"
-                  />
-                </Badge>
+                  <Icon className="size-4" />
+                </span>
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-foreground/60">
+                    {suggestion.shortLabel}
+                  </span>
+                  <span className="text-sm font-medium leading-snug text-foreground">
+                    {suggestion.text}
+                  </span>
+                </div>
+                <ArrowUpRight
+                  aria-hidden="true"
+                  className="size-4 shrink-0 text-foreground/40 transition-all group-hover/chip:translate-x-0.5 group-hover/chip:-translate-y-0.5 group-hover/chip:text-foreground"
+                />
               </button>
             </motion.li>
-          ))}
-        </ul>
-      </motion.div>
-
-      <motion.div
-        {...REVEAL}
-        transition={{ ...REVEAL.transition, delay: 0.5 }}
-        className="grid gap-4 rounded-lg border border-primary/10 bg-secondary/20 p-5 sm:grid-cols-3"
-      >
-        {PILLARS.map(({ icon: Icon, title, description }) => (
-          <div key={title} className="flex flex-col gap-2">
-            <div className="flex items-center gap-2 text-primary">
-              <Icon aria-hidden="true" className="size-4" />
-              <span className="text-sm font-medium">{title}</span>
-            </div>
-            <p className="text-xs leading-relaxed text-muted-foreground">{description}</p>
-          </div>
-        ))}
-      </motion.div>
-
-      <motion.p
-        {...REVEAL}
-        transition={{ ...REVEAL.transition, delay: 0.65 }}
-        className="text-xs leading-relaxed text-muted-foreground/80"
-      >
-        Aucun compte. Aucun tracking. Ton historique reste sur cet appareil
-        (localStorage). Tu peux tout effacer à tout moment dans les paramètres.
-      </motion.p>
+          )
+        })}
+      </motion.ul>
     </section>
   )
 }

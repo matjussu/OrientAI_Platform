@@ -6,7 +6,7 @@ import { axe } from "vitest-axe"
 import { EmptyState } from "./EmptyState"
 
 describe("EmptyState", () => {
-  it("renders the institutional headline + slogan pull-quote", () => {
+  it("renders the headline + slogan", () => {
     render(<EmptyState onSelectSuggestion={vi.fn()} />)
     expect(
       screen.getByRole("heading", { level: 1, name: /Pose ta question d'orientation/i }),
@@ -16,24 +16,26 @@ describe("EmptyState", () => {
     ).toBeDefined()
   })
 
-  it("renders four suggestion chips and forwards click", async () => {
+  it("renders four suggestion cards with category labels", () => {
+    render(<EmptyState onSelectSuggestion={vi.fn()} />)
+    expect(screen.getByText("Études de santé")).toBeDefined()
+    expect(screen.getByText("Reconversion")).toBeDefined()
+    expect(screen.getByText("Débouchés métier")).toBeDefined()
+    expect(screen.getByText("Financement")).toBeDefined()
+  })
+
+  it("forwards the full question text on chip click", async () => {
     const onSelect = vi.fn()
     const user = userEvent.setup()
     render(<EmptyState onSelectSuggestion={onSelect} />)
 
-    const chips = screen.getAllByRole("button")
-    expect(chips.length).toBeGreaterThanOrEqual(4)
+    const buttons = screen.getAllByRole("button")
+    expect(buttons.length).toBeGreaterThanOrEqual(4)
 
-    await user.click(chips[0])
+    await user.click(buttons[0])
     expect(onSelect).toHaveBeenCalledTimes(1)
     expect(typeof onSelect.mock.calls[0][0]).toBe("string")
-  })
-
-  it("renders the three trust pillars (Sourcé / Anti-hallu / RGAA niv2)", () => {
-    render(<EmptyState onSelectSuggestion={vi.fn()} />)
-    expect(screen.getByText(/Sourcé/)).toBeDefined()
-    expect(screen.getByText(/Anti-hallucination/)).toBeDefined()
-    expect(screen.getByText(/RGAA niveau 2/)).toBeDefined()
+    expect((onSelect.mock.calls[0][0] as string).length).toBeGreaterThan(20)
   })
 
   it("has no a11y violations", async () => {

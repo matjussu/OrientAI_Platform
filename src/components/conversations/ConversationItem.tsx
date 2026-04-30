@@ -53,15 +53,15 @@ export function ConversationItem({
       className={cn(
         "group/item relative flex items-start gap-2 rounded-md border border-transparent px-2.5 py-2 text-sm transition-all",
         active
-          ? "border-l-2 border-l-accent bg-primary/8 text-primary"
-          : "text-muted-foreground hover:border-primary/10 hover:bg-primary/5 hover:text-foreground",
+          ? "border-l-2 border-l-accent bg-sidebar-accent text-sidebar-foreground"
+          : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground",
       )}
     >
       <MessageSquare
         aria-hidden="true"
         className={cn(
-          "mt-0.5 size-3.5 shrink-0 opacity-70",
-          active ? "text-primary" : "text-muted-foreground/70",
+          "mt-0.5 size-3.5 shrink-0",
+          active ? "text-accent" : "text-sidebar-foreground/55",
         )}
       />
 
@@ -76,13 +76,13 @@ export function ConversationItem({
             autoFocus
             maxLength={120}
             aria-label="Renommer la conversation"
-            className="min-w-0 flex-1 rounded border border-primary/20 bg-background px-1.5 py-0.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+            className="min-w-0 flex-1 rounded border border-sidebar-border bg-background/10 px-1.5 py-0.5 text-xs text-sidebar-foreground outline-none placeholder:text-sidebar-foreground/40 focus-visible:ring-2 focus-visible:ring-accent/50"
           />
           <button
             type="button"
             onClick={commit}
             aria-label="Valider"
-            className="rounded p-0.5 text-primary hover:bg-primary/10"
+            className="rounded p-0.5 text-accent hover:bg-sidebar-accent"
           >
             <Check className="size-3.5" />
           </button>
@@ -90,7 +90,7 @@ export function ConversationItem({
             type="button"
             onClick={cancel}
             aria-label="Annuler"
-            className="rounded p-0.5 text-muted-foreground hover:bg-muted"
+            className="rounded p-0.5 text-sidebar-foreground/65 hover:bg-sidebar-accent"
           >
             <X className="size-3.5" />
           </button>
@@ -105,13 +105,13 @@ export function ConversationItem({
             <span
               className={cn(
                 "block truncate text-[13px] font-medium",
-                active ? "text-primary" : "text-foreground",
+                active ? "text-sidebar-foreground" : "text-sidebar-foreground/90",
               )}
               title={conversation.title}
             >
               {conversation.title}
             </span>
-            <span className="block text-[11px] text-muted-foreground/70">
+            <span className="block text-[11px] text-sidebar-foreground/55">
               {conversation.messages.length} message
               {conversation.messages.length === 1 ? "" : "s"}
             </span>
@@ -127,6 +127,7 @@ export function ConversationItem({
                     variant="ghost"
                     onClick={() => setIsEditing(true)}
                     aria-label="Renommer cette conversation"
+                    className="text-sidebar-foreground/65 hover:bg-sidebar-accent hover:text-sidebar-foreground"
                   />
                 }
               >
@@ -149,7 +150,7 @@ export function ConversationItem({
                       })
                     }}
                     aria-label="Supprimer cette conversation"
-                    className="text-muted-foreground hover:text-destructive"
+                    className="text-sidebar-foreground/65 hover:bg-sidebar-accent hover:text-destructive"
                   />
                 }
               >

@@ -73,7 +73,6 @@ export function HomeChat() {
     if (!lastUser) return
 
     if (activeConversation.messages.length === 1) {
-      // Only user message, conversation just created — delete it then re-create
       const id = activeConversation.id
       const content = lastUser.content
       deleteConversation(id)
@@ -84,25 +83,41 @@ export function HomeChat() {
     void askOrientAI(lastUser.content)
   }
 
+  if (isEmpty) {
+    return (
+      <div className="flex flex-1 items-center justify-center px-4 py-8 sm:py-12">
+        <div className="flex w-full max-w-3xl flex-col gap-8">
+          <EmptyState onSelectSuggestion={setDraft} />
+          <MessageInput
+            value={draft}
+            onValueChange={setDraft}
+            onSubmit={askOrientAI}
+            isLoading={false}
+            sticky={false}
+            autoFocus
+            placeholder="Pose ta question d'orientation. Décris ta situation en quelques phrases."
+          />
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="flex flex-1 flex-col">
       <div className="flex-1 overflow-y-auto">
-        {isEmpty ? (
-          <EmptyState onSelectSuggestion={setDraft} />
-        ) : (
-          <Conversation
-            messages={messages}
-            status={status}
-            error={error}
-            onRetry={handleRetry}
-          />
-        )}
+        <Conversation
+          messages={messages}
+          status={status}
+          error={error}
+          onRetry={handleRetry}
+        />
       </div>
       <MessageInput
         value={draft}
         onValueChange={setDraft}
         onSubmit={askOrientAI}
         isLoading={status === "loading"}
+        sticky
       />
     </div>
   )

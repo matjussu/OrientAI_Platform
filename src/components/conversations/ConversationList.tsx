@@ -19,7 +19,7 @@ export function ConversationList() {
 
   if (!hydrated) {
     return (
-      <p className="rounded-md border border-dashed border-primary/15 bg-background/60 px-3 py-4 text-xs text-muted-foreground">
+      <p className="rounded-md border border-dashed border-sidebar-border px-3 py-4 text-xs text-sidebar-foreground/65">
         Chargement…
       </p>
     )
@@ -27,9 +27,9 @@ export function ConversationList() {
 
   if (conversations.length === 0) {
     return (
-      <p className="rounded-md border border-dashed border-primary/15 bg-background/60 px-3 py-4 text-xs text-muted-foreground">
-        <ListPlus aria-hidden="true" className="mb-2 size-4 text-primary/60" />
-        <span className="block font-medium text-foreground">
+      <p className="rounded-md border border-dashed border-sidebar-border px-3 py-4 text-xs text-sidebar-foreground/70">
+        <ListPlus aria-hidden="true" className="mb-2 size-4 text-accent" />
+        <span className="block font-medium text-sidebar-foreground/95">
           Pas encore de conversation.
         </span>
         <span className="mt-1 block">
