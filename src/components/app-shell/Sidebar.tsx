@@ -1,17 +1,19 @@
 "use client"
 
 import Link from "next/link"
-import { BookOpen, ListPlus, Plus, ScrollText, ShieldCheck, Sparkles } from "lucide-react"
+import { BookOpen, Plus, ScrollText, ShieldCheck, Sparkles, Trash2 } from "lucide-react"
+import { toast } from "sonner"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { ConversationList } from "@/components/conversations/ConversationList"
+import { useConversations } from "@/contexts/conversations-context"
 import { cn } from "@/lib/utils"
 
 interface SidebarProps {
   className?: string
-  onNewConversation?: () => void
 }
 
 const NAV_LINKS = [
@@ -20,7 +22,22 @@ const NAV_LINKS = [
   { href: "/methodologie", label: "Méthode anti-hallucination", icon: ShieldCheck },
 ] as const
 
-export function Sidebar({ className, onNewConversation }: SidebarProps) {
+export function Sidebar({ className }: SidebarProps) {
+  const { conversations, startNewConversation, clearAll } = useConversations()
+  const hasConversations = conversations.length > 0
+
+  const handleClearAll = () => {
+    if (
+      typeof window !== "undefined" &&
+      window.confirm("Effacer définitivement tout l'historique de cet appareil ?")
+    ) {
+      clearAll()
+      toast.success("Historique effacé", {
+        description: "Plus aucune conversation sur cet appareil.",
+      })
+    }
+  }
+
   return (
     <aside
       aria-label="Navigation principale OrientAI"
@@ -37,7 +54,10 @@ export function Sidebar({ className, onNewConversation }: SidebarProps) {
           OrientAI
           <Sparkles aria-hidden="true" className="size-4 text-accent" />
         </Link>
-        <Badge variant="outline" className="w-fit border-primary/20 bg-background text-[10px] font-medium uppercase tracking-wide text-primary">
+        <Badge
+          variant="outline"
+          className="w-fit border-primary/20 bg-background text-[10px] font-medium uppercase tracking-wide text-primary"
+        >
           MVP démo INRIA
         </Badge>
       </div>
@@ -45,7 +65,7 @@ export function Sidebar({ className, onNewConversation }: SidebarProps) {
       <Button
         type="button"
         size="lg"
-        onClick={onNewConversation}
+        onClick={startNewConversation}
         className="w-full justify-start gap-2 bg-accent text-accent-foreground hover:bg-accent/90 focus-visible:ring-accent/40"
       >
         <Plus aria-hidden="true" className="size-4" />
@@ -59,19 +79,30 @@ export function Sidebar({ className, onNewConversation }: SidebarProps) {
           <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
             Historique
           </h2>
-          <span className="text-[10px] text-muted-foreground/70">localStorage</span>
-        </div>
-        <ScrollArea className="flex-1 pr-2">
-          <div className="flex flex-col gap-2 px-1 py-1">
-            <p className="rounded-md border border-dashed border-primary/15 bg-background/60 px-3 py-4 text-xs text-muted-foreground">
-              <ListPlus aria-hidden="true" className="mb-2 size-4 text-primary/60" />
-              <span className="block font-medium text-foreground">Pas encore de conversation.</span>
-              <span className="mt-1 block">
-                Pose ta première question, elle apparaîtra ici sur cet appareil uniquement.
-              </span>
-            </p>
+          <div className="flex items-center gap-1">
+            <span className="text-[10px] text-muted-foreground/70">localStorage</span>
+            {hasConversations && (
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      type="button"
+                      size="icon-xs"
+                      variant="ghost"
+                      onClick={handleClearAll}
+                      aria-label="Effacer tout l'historique"
+                      className="text-muted-foreground hover:text-destructive"
+                    />
+                  }
+                >
+                  <Trash2 className="size-3" />
+                </TooltipTrigger>
+                <TooltipContent>Tout effacer</TooltipContent>
+              </Tooltip>
+            )}
           </div>
-        </ScrollArea>
+        </div>
+        <ConversationList />
       </div>
 
       <Separator className="bg-primary/10" />
@@ -83,7 +114,10 @@ export function Sidebar({ className, onNewConversation }: SidebarProps) {
             href={href}
             className="group/link flex items-center gap-2 rounded-md px-2 py-2 text-muted-foreground transition-colors hover:bg-primary/8 hover:text-primary focus-visible:bg-primary/8 focus-visible:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
           >
-            <Icon aria-hidden="true" className="size-4 opacity-70 group-hover/link:opacity-100" />
+            <Icon
+              aria-hidden="true"
+              className="size-4 opacity-70 group-hover/link:opacity-100"
+            />
             <span>{label}</span>
           </Link>
         ))}
