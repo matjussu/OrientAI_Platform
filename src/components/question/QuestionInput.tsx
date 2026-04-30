@@ -81,6 +81,7 @@ export function QuestionInput({
           size="lg"
           disabled={!isValid || isLoading}
           aria-disabled={!isValid || isLoading}
+          className="min-h-11 bg-accent px-6 text-accent-foreground hover:bg-accent/90 focus-visible:ring-accent/40"
         >
           {isLoading ? "OrientIA réfléchit…" : "Poser ma question"}
         </Button>
