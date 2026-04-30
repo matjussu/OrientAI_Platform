@@ -159,4 +159,18 @@
   html {
     @apply font-sans;
   }
+
+  /* RGAA niveau 2 — Mode dyslexie (préfiguration Sprint 13)
+   * Override letter-spacing + line-height sans changer la police pour l'instant.
+   * Sprint 13 : ajout police OpenDyslexic via @font-face + classe .a11y-dyslexia */
+  html.a11y-dyslexia body {
+    letter-spacing: 0.05em;
+    line-height: 1.85;
+    word-spacing: 0.12em;
+  }
+  html.a11y-dyslexia p,
+  html.a11y-dyslexia li,
+  html.a11y-dyslexia blockquote {
+    line-height: 1.95;
+  }
 }

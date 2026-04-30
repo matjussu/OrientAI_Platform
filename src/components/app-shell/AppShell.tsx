@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react"
 
+import { A11ySettings } from "@/components/a11y/A11ySettings"
 import { ConversationsProvider } from "@/contexts/conversations-context"
 
 import { Sidebar } from "./Sidebar"
@@ -14,11 +15,10 @@ interface AppShellProps {
 
 export function AppShell({ children }: AppShellProps) {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
+  const [a11yOpen, setA11yOpen] = useState(false)
 
   const handleMenuClick = useCallback(() => setMobileSidebarOpen(true), [])
-  const handleSettingsClick = useCallback(() => {
-    // Story 6 — opens A11ySettings drawer
-  }, [])
+  const handleSettingsClick = useCallback(() => setA11yOpen(true), [])
 
   return (
     <ConversationsProvider>
@@ -35,6 +35,7 @@ export function AppShell({ children }: AppShellProps) {
             {children}
           </main>
         </div>
+        <A11ySettings open={a11yOpen} onOpenChange={setA11yOpen} />
       </div>
     </ConversationsProvider>
   )
