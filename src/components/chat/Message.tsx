@@ -1,5 +1,6 @@
 "use client"
 
+import { motion } from "motion/react"
 import { Sparkles, User } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -26,8 +27,11 @@ export function Message({ message }: MessageProps) {
   const isUser = message.role === "user"
 
   return (
-    <article
+    <motion.article
       aria-label={isUser ? "Ta question" : "Réponse OrientAI"}
+      initial={{ opacity: 0, y: 12, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
       className={cn(
         "flex w-full gap-3",
         isUser ? "justify-end" : "justify-start",
@@ -89,6 +93,6 @@ export function Message({ message }: MessageProps) {
           <User className="size-4" />
         </div>
       )}
-    </article>
+    </motion.article>
   )
 }

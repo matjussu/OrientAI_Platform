@@ -1,8 +1,15 @@
 "use client"
 
+import { motion } from "motion/react"
 import { ArrowUpRight, Compass, ShieldCheck, Sparkles } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
+
+const REVEAL = {
+  initial: { opacity: 0, y: 12 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] as const },
+}
 
 interface EmptyStateProps {
   onSelectSuggestion: (text: string) => void
@@ -37,9 +44,13 @@ export function EmptyState({ onSelectSuggestion }: EmptyStateProps) {
   return (
     <section
       aria-label="Bienvenue sur OrientAI"
-      className="mx-auto flex w-full max-w-3xl flex-col gap-10 px-4 py-12 sm:py-16"
+      className="bg-grain mx-auto flex w-full max-w-3xl flex-col gap-10 px-4 py-12 sm:py-16"
     >
-      <div className="flex flex-col gap-6">
+      <motion.div
+        {...REVEAL}
+        transition={{ ...REVEAL.transition, delay: 0 }}
+        className="flex flex-col gap-6"
+      >
         <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary/80">
           Pose ta première question
         </p>
@@ -52,15 +63,28 @@ export function EmptyState({ onSelectSuggestion }: EmptyStateProps) {
         <blockquote className="border-l-4 border-secondary pl-5 text-base italic text-muted-foreground sm:text-lg">
           « L&apos;humain au centre, la technologie comme boussole. »
         </blockquote>
-      </div>
+      </motion.div>
 
-      <div className="flex flex-col gap-3">
+      <motion.div
+        {...REVEAL}
+        transition={{ ...REVEAL.transition, delay: 0.15 }}
+        className="flex flex-col gap-3"
+      >
         <p className="text-sm font-medium text-foreground">
           Quelques exemples pour commencer
         </p>
         <ul className="flex flex-wrap gap-2">
-          {SUGGESTIONS.map((suggestion) => (
-            <li key={suggestion}>
+          {SUGGESTIONS.map((suggestion, index) => (
+            <motion.li
+              key={suggestion}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: 0.4,
+                delay: 0.25 + index * 0.05,
+                ease: [0.16, 1, 0.3, 1] as const,
+              }}
+            >
               <button
                 type="button"
                 onClick={() => onSelectSuggestion(suggestion)}
@@ -77,12 +101,16 @@ export function EmptyState({ onSelectSuggestion }: EmptyStateProps) {
                   />
                 </Badge>
               </button>
-            </li>
+            </motion.li>
           ))}
         </ul>
-      </div>
+      </motion.div>
 
-      <div className="grid gap-4 rounded-lg border border-primary/10 bg-secondary/20 p-5 sm:grid-cols-3">
+      <motion.div
+        {...REVEAL}
+        transition={{ ...REVEAL.transition, delay: 0.5 }}
+        className="grid gap-4 rounded-lg border border-primary/10 bg-secondary/20 p-5 sm:grid-cols-3"
+      >
         {PILLARS.map(({ icon: Icon, title, description }) => (
           <div key={title} className="flex flex-col gap-2">
             <div className="flex items-center gap-2 text-primary">
@@ -92,12 +120,16 @@ export function EmptyState({ onSelectSuggestion }: EmptyStateProps) {
             <p className="text-xs leading-relaxed text-muted-foreground">{description}</p>
           </div>
         ))}
-      </div>
+      </motion.div>
 
-      <p className="text-xs leading-relaxed text-muted-foreground/80">
+      <motion.p
+        {...REVEAL}
+        transition={{ ...REVEAL.transition, delay: 0.65 }}
+        className="text-xs leading-relaxed text-muted-foreground/80"
+      >
         Aucun compte. Aucun tracking. Ton historique reste sur cet appareil
         (localStorage). Tu peux tout effacer à tout moment dans les paramètres.
-      </p>
+      </motion.p>
     </section>
   )
 }

@@ -30,7 +30,7 @@ export function AppShell({ children }: AppShellProps) {
           <main
             id="main"
             tabIndex={-1}
-            className="relative flex flex-1 flex-col outline-none"
+            className="bg-grain relative flex flex-1 flex-col bg-gradient-to-br from-background via-background to-secondary/10 outline-none"
           >
             {children}
           </main>
