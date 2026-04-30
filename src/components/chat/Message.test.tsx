@@ -1,0 +1,70 @@
+import { describe, expect, it } from "vitest"
+import { render, screen } from "@testing-library/react"
+import { axe } from "vitest-axe"
+
+import { Message, type MessageData } from "./Message"
+
+const userMsg: MessageData = {
+  id: "u1",
+  role: "user",
+  content: "J'hésite entre PASS et L.AS pour kiné",
+  createdAt: "2026-05-01T00:00:00.000Z",
+}
+
+const assistantMsg: MessageData = {
+  id: "a1",
+  role: "assistant",
+  content: "PASS et L.AS sont deux voies d'accès aux études de santé.",
+  sources: [
+    { fiche_id: "parcoursup-12345", fiche_nom: "PASS — Université de Lille", score: 0.87 },
+    { fiche_id: "parcoursup-67890", fiche_nom: "L.AS Biologie", score: 0.62 },
+  ],
+  faithfulness_score: 0.91,
+  faithfulness_verdict: "FIDELE",
+  createdAt: "2026-05-01T00:00:01.000Z",
+}
+
+describe("Message", () => {
+  it("renders user message aligned right with content", () => {
+    render(<Message message={userMsg} />)
+    expect(
+      screen.getByText(/J'hésite entre PASS et L\.AS pour kiné/),
+    ).toBeDefined()
+    expect(screen.getByLabelText(/Ta question/i)).toBeDefined()
+  })
+
+  it("renders assistant message with sources tags and no warning when faithful", () => {
+    render(<Message message={assistantMsg} />)
+    expect(screen.getByLabelText(/Réponse OrientAI/i)).toBeDefined()
+    expect(screen.getByText(/Sources citées/i)).toBeDefined()
+    expect(screen.getByText(/PASS — Université de Lille/i)).toBeDefined()
+    // Pas de warning faithful (score 0.91)
+    expect(screen.queryByRole("note")).toBeNull()
+  })
+
+  it("renders FaithfulnessWarning when score < 0.30", () => {
+    render(
+      <Message
+        message={{
+          ...assistantMsg,
+          faithfulness_score: 0.18,
+          faithfulness_verdict: "INFIDELE",
+        }}
+      />,
+    )
+    expect(screen.getByRole("note")).toBeDefined()
+    expect(screen.getByText(/éléments à vérifier/i)).toBeDefined()
+  })
+
+  it("has no a11y violations (user message)", async () => {
+    const { container } = render(<Message message={userMsg} />)
+    const results = await axe(container)
+    expect(results).toHaveNoViolations()
+  })
+
+  it("has no a11y violations (assistant + sources)", async () => {
+    const { container } = render(<Message message={assistantMsg} />)
+    const results = await axe(container)
+    expect(results).toHaveNoViolations()
+  })
+})
