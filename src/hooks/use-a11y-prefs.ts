@@ -49,6 +49,7 @@ function applyDocumentClasses(prefs: A11yPrefs) {
   const root = document.documentElement
   root.classList.toggle("a11y-dyslexia", prefs.dyslexiaMode)
   root.classList.toggle("a11y-stream-disabled", prefs.streamingDisabled)
+  root.classList.toggle("a11y-falc", prefs.falcMode)
 }
 
 export function useA11yPrefs() {
