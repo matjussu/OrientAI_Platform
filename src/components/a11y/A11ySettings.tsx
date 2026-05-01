@@ -42,10 +42,10 @@ const PREFS: PrefDefinition[] = [
     key: "voiceOutput",
     title: "Synthèse vocale",
     description:
-      "Permet de faire lire les réponses d'OrientAI à voix haute via un bouton dédié sur chaque message.",
+      "Affiche un bouton de lecture sur chaque réponse pour l'écouter à voix haute (voix française).",
     icon: Volume2,
-    status: "ready",
-    badgeLabel: "Sprint 13",
+    status: "preview",
+    badgeLabel: "Aperçu",
   },
   {
     key: "streamingDisabled",

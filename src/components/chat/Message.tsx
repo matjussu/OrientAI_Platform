@@ -9,6 +9,7 @@ import type { Source } from "@/lib/api/schemas"
 
 import { FaithfulnessWarning } from "./FaithfulnessWarning"
 import { SourceTag } from "./SourceTag"
+import { TTSButton } from "./TTSButton"
 
 export interface MessageData {
   id: string
@@ -26,9 +27,16 @@ interface MessageProps {
   mountedAt?: string
   /** Si true, désactive le typewriter (RGAA niveau 2 préfiguré) */
   streamingDisabled?: boolean
+  /** Si true, affiche le bouton TTS (RGAA niveau 2 actionnable — synthèse vocale) */
+  voiceOutput?: boolean
 }
 
-export function Message({ message, mountedAt, streamingDisabled = false }: MessageProps) {
+export function Message({
+  message,
+  mountedAt,
+  streamingDisabled = false,
+  voiceOutput = false,
+}: MessageProps) {
   const isUser = message.role === "user"
 
   const isFresh = mountedAt ? message.createdAt > mountedAt : false
@@ -82,6 +90,17 @@ export function Message({ message, mountedAt, streamingDisabled = false }: Messa
             {renderedContent}
           </p>
         </div>
+
+        {!isUser && voiceOutput && !isTyping && (
+          <motion.div
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            className="-mt-1"
+          >
+            <TTSButton text={message.content} />
+          </motion.div>
+        )}
 
         {!isUser && !isTyping && message.sources && message.sources.length > 0 && (
           <motion.div

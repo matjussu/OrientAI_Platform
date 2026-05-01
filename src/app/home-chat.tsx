@@ -121,6 +121,7 @@ export function HomeChat() {
           onRetry={handleRetry}
           mountedAt={mountedAtRef.current}
           streamingDisabled={prefs.streamingDisabled}
+          voiceOutput={prefs.voiceOutput}
         />
       </div>
       <MessageInput

@@ -19,6 +19,8 @@ interface ConversationProps {
   mountedAt: string
   /** Si true, désactive le typewriter effect côté Message */
   streamingDisabled: boolean
+  /** Si true, affiche le bouton TTS sur chaque message assistant (RGAA niveau 2) */
+  voiceOutput: boolean
 }
 
 export function Conversation({
@@ -28,6 +30,7 @@ export function Conversation({
   onRetry,
   mountedAt,
   streamingDisabled,
+  voiceOutput,
 }: ConversationProps) {
   const bottomRef = useRef<HTMLDivElement | null>(null)
 
@@ -47,6 +50,7 @@ export function Conversation({
           message={message}
           mountedAt={mountedAt}
           streamingDisabled={streamingDisabled}
+          voiceOutput={voiceOutput}
         />
       ))}
 

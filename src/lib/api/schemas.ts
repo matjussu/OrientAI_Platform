@@ -40,7 +40,40 @@ export const ApiErrorSchema = z.object({
   request_id: z.string().optional(),
 })
 
+/**
+ * Événements SSE émis par le pipeline OrientAI streaming.
+ *
+ * Contract-driven : doit matcher le futur endpoint `/answer/stream` côté
+ * Claudette. Tant que le backend n'expose pas SSE, le mock client `mockStream`
+ * génère ces événements depuis les seeds locaux.
+ */
+export const StreamEventSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("token"),
+    content: z.string(),
+  }),
+  z.object({
+    type: z.literal("sources"),
+    sources: z.array(SourceSchema),
+  }),
+  z.object({
+    type: z.literal("faithfulness"),
+    score: z.number().min(0).max(1),
+    verdict: z.enum(["FIDELE", "INFIDELE"]).optional(),
+  }),
+  z.object({
+    type: z.literal("done"),
+    latency_ms: z.number().nonnegative(),
+  }),
+  z.object({
+    type: z.literal("error"),
+    error: z.string(),
+    code: z.string(),
+  }),
+])
+
 export type QuestionInput = z.infer<typeof QuestionInputSchema>
 export type AnswerOutput = z.infer<typeof AnswerOutputSchema>
 export type Source = z.infer<typeof SourceSchema>
 export type ApiError = z.infer<typeof ApiErrorSchema>
+export type StreamEvent = z.infer<typeof StreamEventSchema>
