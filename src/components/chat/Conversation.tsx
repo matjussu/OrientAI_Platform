@@ -1,0 +1,91 @@
+"use client"
+
+import { useEffect, useRef } from "react"
+import { AnimatePresence } from "motion/react"
+import { RotateCcw } from "lucide-react"
+
+import { Button } from "@/components/ui/button"
+import type { ApiError } from "@/lib/api/schemas"
+
+import { Message, type MessageData } from "./Message"
+import { ThinkingLoader } from "./ThinkingLoader"
+
+interface ConversationProps {
+  messages: MessageData[]
+  status: "idle" | "loading" | "error"
+  error?: ApiError
+  onRetry?: () => void
+  /** ISO datetime du mount HomeChat — sert à distinguer messages "frais" (typewriter) des historiques */
+  mountedAt: string
+  /** Si true, désactive le typewriter effect côté Message */
+  streamingDisabled: boolean
+}
+
+export function Conversation({
+  messages,
+  status,
+  error,
+  onRetry,
+  mountedAt,
+  streamingDisabled,
+}: ConversationProps) {
+  const bottomRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" })
+  }, [messages.length, status])
+
+  return (
+    <section
+      aria-label="Conversation avec OrientAI"
+      aria-live="polite"
+      className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8 sm:py-10"
+    >
+      {messages.map((message) => (
+        <Message
+          key={message.id}
+          message={message}
+          mountedAt={mountedAt}
+          streamingDisabled={streamingDisabled}
+        />
+      ))}
+
+      <AnimatePresence>
+        {status === "loading" && <ThinkingLoader key="loader" />}
+      </AnimatePresence>
+
+      {status === "error" && error && (
+        <div
+          role="alert"
+          className="flex flex-col gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
+        >
+          <div className="flex flex-col gap-1">
+            <p className="font-medium">Une erreur est survenue.</p>
+            <p>{error.error}</p>
+            {error.request_id && (
+              <p className="font-mono text-xs opacity-70">
+                Identifiant technique : {error.request_id}
+              </p>
+            )}
+          </div>
+          {onRetry && (
+            <div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={onRetry}
+                className="gap-2 border-destructive/30 text-destructive hover:bg-destructive/10"
+              >
+                <RotateCcw aria-hidden="true" className="size-3.5" />
+                Réessayer
+              </Button>
+            </div>
+          )}
+        </div>
+      )}
+
+      <div ref={bottomRef} aria-hidden="true" />
+    </section>
+  )
+}

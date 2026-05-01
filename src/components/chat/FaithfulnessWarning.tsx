@@ -1,0 +1,43 @@
+"use client"
+
+import { AlertTriangle } from "lucide-react"
+
+interface FaithfulnessWarningProps {
+  score: number
+  verdict?: "FIDELE" | "INFIDELE"
+}
+
+export function FaithfulnessWarning({ score, verdict }: FaithfulnessWarningProps) {
+  if (score >= 0.3 && verdict !== "INFIDELE") return null
+
+  return (
+    <aside
+      role="note"
+      aria-label="Avertissement sur la fidélité de la réponse"
+      className="flex items-start gap-3 rounded-lg border border-amber-300/50 bg-amber-50 p-4 text-sm dark:border-amber-500/30 dark:bg-amber-950/30"
+    >
+      <AlertTriangle
+        aria-hidden="true"
+        className="mt-0.5 size-5 shrink-0 text-amber-700 dark:text-amber-400"
+      />
+      <div className="flex flex-col gap-1 text-amber-900 dark:text-amber-100">
+        <p className="font-medium">Cette réponse contient des éléments à vérifier.</p>
+        <p className="text-xs leading-relaxed text-amber-800/90 dark:text-amber-200/90">
+          Le score de fidélité aux sources est de <strong>{Math.round(score * 100)}%</strong>.
+          Recoupe avec ton{" "}
+          <abbr title="Centre d'Information et d'Orientation, gratuit dans ton lycée">CIO</abbr>{" "}
+          ou{" "}
+          <a
+            href="https://www.onisep.fr"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 hover:text-amber-950 focus-visible:text-amber-950 dark:hover:text-amber-50 dark:focus-visible:text-amber-50"
+          >
+            onisep.fr
+          </a>{" "}
+          avant toute décision.
+        </p>
+      </div>
+    </aside>
+  )
+}

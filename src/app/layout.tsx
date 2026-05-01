@@ -2,6 +2,9 @@ import type { Metadata } from "next"
 import localFont from "next/font/local"
 import { Geist_Mono } from "next/font/google"
 
+import { Toaster } from "@/components/ui/sonner"
+import { TooltipProvider } from "@/components/ui/tooltip"
+
 import "./globals.css"
 
 const marianne = localFont({
@@ -43,7 +46,8 @@ export default function RootLayout({
         >
           Aller au contenu principal
         </a>
-        {children}
+        <TooltipProvider delay={150}>{children}</TooltipProvider>
+        <Toaster position="bottom-right" richColors closeButton />
       </body>
     </html>
   )

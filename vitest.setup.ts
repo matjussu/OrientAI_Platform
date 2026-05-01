@@ -1,7 +1,23 @@
-import { expect } from "vitest"
+import { expect, vi } from "vitest"
 import * as matchers from "vitest-axe/matchers"
 
 expect.extend(matchers)
+
+// jsdom n'implémente pas matchMedia → motion/react bénéficie de
+// prefers-reduced-motion = true (animations rendues à leur état final
+// instantanément, hydration prévisible pour les tests).
+if (typeof window !== "undefined" && !window.matchMedia) {
+  window.matchMedia = (query: string) => ({
+    matches: query.includes("prefers-reduced-motion: reduce"),
+    media: query,
+    onchange: null,
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  }) as MediaQueryList
+}
 
 declare module "vitest" {
   interface Assertion<T> extends matchers.AxeMatchers {
