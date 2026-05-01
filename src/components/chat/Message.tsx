@@ -3,6 +3,7 @@
 import { motion } from "motion/react"
 import { Sparkles, User } from "lucide-react"
 
+import { useTypewriter } from "@/hooks/use-typewriter"
 import { cn } from "@/lib/utils"
 import type { Source } from "@/lib/api/schemas"
 
@@ -21,10 +22,23 @@ export interface MessageData {
 
 interface MessageProps {
   message: MessageData
+  /** ISO datetime du mount HomeChat — typewriter actif si message créé après ce timestamp */
+  mountedAt?: string
+  /** Si true, désactive le typewriter (RGAA niveau 2 préfiguré) */
+  streamingDisabled?: boolean
 }
 
-export function Message({ message }: MessageProps) {
+export function Message({ message, mountedAt, streamingDisabled = false }: MessageProps) {
   const isUser = message.role === "user"
+
+  const isFresh = mountedAt ? message.createdAt > mountedAt : false
+  const typewriterEnabled = !streamingDisabled && !isUser && isFresh
+
+  const { displayed, isTyping } = useTypewriter(message.content, {
+    enabled: typewriterEnabled,
+  })
+
+  const renderedContent = isUser ? message.content : displayed
 
   return (
     <motion.article
@@ -59,30 +73,59 @@ export function Message({ message }: MessageProps) {
               : "prose prose-sm prose-neutral max-w-none text-foreground prose-p:my-2 prose-p:leading-relaxed prose-strong:text-primary prose-a:text-primary",
           )}
         >
-          <p className="whitespace-pre-wrap text-base leading-relaxed">{message.content}</p>
+          <p
+            className={cn(
+              "whitespace-pre-wrap text-base leading-relaxed",
+              isTyping && "typewriter-caret",
+            )}
+          >
+            {renderedContent}
+          </p>
         </div>
 
-        {!isUser && message.sources && message.sources.length > 0 && (
-          <div className="flex flex-col gap-2">
+        {!isUser && !isTyping && message.sources && message.sources.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            className="flex flex-col gap-2"
+          >
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               Sources citées
             </p>
             <ul className="flex flex-wrap gap-2">
               {message.sources.map((source, index) => (
-                <li key={source.fiche_id}>
+                <motion.li
+                  key={source.fiche_id}
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    duration: 0.3,
+                    delay: index * 0.06,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                >
                   <SourceTag source={source} index={index} />
-                </li>
+                </motion.li>
               ))}
             </ul>
-          </div>
+          </motion.div>
         )}
 
-        {!isUser && typeof message.faithfulness_score === "number" && (
-          <FaithfulnessWarning
-            score={message.faithfulness_score}
-            verdict={message.faithfulness_verdict}
-          />
-        )}
+        {!isUser &&
+          !isTyping &&
+          typeof message.faithfulness_score === "number" && (
+            <motion.div
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.2 }}
+            >
+              <FaithfulnessWarning
+                score={message.faithfulness_score}
+                verdict={message.faithfulness_verdict}
+              />
+            </motion.div>
+          )}
       </div>
 
       {isUser && (

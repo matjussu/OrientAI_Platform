@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { toast } from "sonner"
 
 import { Conversation } from "@/components/chat/Conversation"
@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/chat/EmptyState"
 import { MessageInput } from "@/components/chat/MessageInput"
 import type { MessageData } from "@/components/chat/Message"
 import { useConversations } from "@/contexts/conversations-context"
+import { useA11yPrefs } from "@/hooks/use-a11y-prefs"
 import type { AnswerOutput, ApiError } from "@/lib/api/schemas"
 
 export function HomeChat() {
@@ -19,8 +20,15 @@ export function HomeChat() {
     appendAssistantMessage,
     deleteConversation,
   } = useConversations()
+  const { prefs } = useA11yPrefs()
+
   const [draft, setDraft] = useState("")
   const [error, setError] = useState<ApiError | undefined>(undefined)
+
+  // Snapshot du moment de mount du HomeChat — sert à différencier les messages
+  // historiques (chargés depuis localStorage) des messages "frais" qui doivent
+  // bénéficier de l'animation typewriter.
+  const mountedAtRef = useRef<string>(new Date().toISOString())
 
   const messages: MessageData[] = (activeConversation?.messages ?? []) as MessageData[]
   const isEmpty = messages.length === 0 && status !== "loading"
@@ -86,7 +94,7 @@ export function HomeChat() {
   if (isEmpty) {
     return (
       <div className="flex flex-1 items-center justify-center px-4 py-8 sm:py-12">
-        <div className="flex w-full max-w-3xl flex-col gap-8">
+        <div className="flex w-full max-w-4xl flex-col gap-10">
           <EmptyState onSelectSuggestion={setDraft} />
           <MessageInput
             value={draft}
@@ -95,7 +103,8 @@ export function HomeChat() {
             isLoading={false}
             sticky={false}
             autoFocus
-            placeholder="Pose ta question d'orientation. Décris ta situation en quelques phrases."
+            impact
+            placeholder="Pose ta question ou clique sur le micro pour parler."
           />
         </div>
       </div>
@@ -110,6 +119,8 @@ export function HomeChat() {
           status={status}
           error={error}
           onRetry={handleRetry}
+          mountedAt={mountedAtRef.current}
+          streamingDisabled={prefs.streamingDisabled}
         />
       </div>
       <MessageInput

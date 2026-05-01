@@ -1,21 +1,34 @@
 "use client"
 
 import { useEffect, useRef } from "react"
-import { Loader2, RotateCcw } from "lucide-react"
+import { AnimatePresence } from "motion/react"
+import { RotateCcw } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import type { ApiError } from "@/lib/api/schemas"
 
 import { Message, type MessageData } from "./Message"
+import { ThinkingLoader } from "./ThinkingLoader"
 
 interface ConversationProps {
   messages: MessageData[]
   status: "idle" | "loading" | "error"
   error?: ApiError
   onRetry?: () => void
+  /** ISO datetime du mount HomeChat — sert à distinguer messages "frais" (typewriter) des historiques */
+  mountedAt: string
+  /** Si true, désactive le typewriter effect côté Message */
+  streamingDisabled: boolean
 }
 
-export function Conversation({ messages, status, error, onRetry }: ConversationProps) {
+export function Conversation({
+  messages,
+  status,
+  error,
+  onRetry,
+  mountedAt,
+  streamingDisabled,
+}: ConversationProps) {
   const bottomRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
@@ -29,19 +42,17 @@ export function Conversation({ messages, status, error, onRetry }: ConversationP
       className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8 sm:py-10"
     >
       {messages.map((message) => (
-        <Message key={message.id} message={message} />
+        <Message
+          key={message.id}
+          message={message}
+          mountedAt={mountedAt}
+          streamingDisabled={streamingDisabled}
+        />
       ))}
 
-      {status === "loading" && (
-        <div
-          role="status"
-          aria-label="OrientAI réfléchit"
-          className="flex items-center gap-3 self-start rounded-full border border-primary/15 bg-secondary/30 px-4 py-2 text-sm text-muted-foreground"
-        >
-          <Loader2 aria-hidden="true" className="size-4 animate-spin text-primary" />
-          OrientAI consulte ses sources…
-        </div>
-      )}
+      <AnimatePresence>
+        {status === "loading" && <ThinkingLoader key="loader" />}
+      </AnimatePresence>
 
       {status === "error" && error && (
         <div
