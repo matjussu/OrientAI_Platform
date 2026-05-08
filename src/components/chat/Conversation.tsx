@@ -15,8 +15,10 @@ interface ConversationProps {
   status: "idle" | "loading" | "error"
   error?: ApiError
   onRetry?: () => void
-  /** ISO datetime du mount HomeChat — sert à distinguer messages "frais" (typewriter) des historiques */
-  mountedAt: string
+  /** ID du dernier message assistant ajouté en session courante (typewriter ON
+   * uniquement pour ce message ; tous les autres messages historiques restent
+   * affichés instantanément même au remount du composant). */
+  freshAssistantId: string | null
   /** Si true, désactive le typewriter effect côté Message */
   streamingDisabled: boolean
   /** Si true, affiche le bouton TTS sur chaque message assistant (RGAA niveau 2) */
@@ -28,7 +30,7 @@ export function Conversation({
   status,
   error,
   onRetry,
-  mountedAt,
+  freshAssistantId,
   streamingDisabled,
   voiceOutput,
 }: ConversationProps) {
@@ -48,7 +50,7 @@ export function Conversation({
         <Message
           key={message.id}
           message={message}
-          mountedAt={mountedAt}
+          isFresh={message.id === freshAssistantId}
           streamingDisabled={streamingDisabled}
           voiceOutput={voiceOutput}
         />
