@@ -1,6 +1,8 @@
 "use client"
 
 import { motion } from "motion/react"
+import ReactMarkdown from "react-markdown"
+import remarkGfm from "remark-gfm"
 
 import { useTypewriter } from "@/hooks/use-typewriter"
 import { cn } from "@/lib/utils"
@@ -83,15 +85,50 @@ export function Message({
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col gap-3.5">
-        <div className="prose prose-sm max-w-none text-ink prose-p:my-2 prose-p:leading-relaxed prose-strong:text-primary prose-a:text-primary">
-          <p
-            className={cn(
-              "whitespace-pre-wrap text-[14.5px] leading-relaxed",
-              isTyping && "typewriter-caret",
-            )}
+        <div
+          className={cn(
+            "prose prose-sm max-w-none text-ink",
+            // Spacing & rythme
+            "prose-p:my-2 prose-p:leading-relaxed",
+            // Headings discrets (rare dans les réponses OrientIA mais possibles)
+            "prose-headings:font-semibold prose-headings:text-ink prose-h3:text-[15px] prose-h3:mb-1.5",
+            // Gras → primary, italique → muted
+            "prose-strong:text-primary prose-strong:font-semibold",
+            "prose-em:not-italic prose-em:text-muted-foreground prose-em:bg-soft prose-em:px-1 prose-em:py-0.5 prose-em:rounded",
+            // Listes — bullets corail discrets, espacement compact
+            "prose-ul:my-2 prose-ul:pl-5 prose-li:my-0.5 prose-li:marker:text-accent",
+            "prose-ol:my-2 prose-ol:pl-5 prose-ol:marker:text-accent",
+            // Liens — primary + underline subtil
+            "prose-a:text-primary prose-a:underline prose-a:decoration-primary/30 prose-a:underline-offset-2 hover:prose-a:decoration-primary",
+            // Code inline (rare mais possible)
+            "prose-code:bg-soft prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-code:text-[13px] prose-code:before:content-[''] prose-code:after:content-['']",
+            // Blockquote
+            "prose-blockquote:border-l-2 prose-blockquote:border-accent prose-blockquote:pl-3 prose-blockquote:italic prose-blockquote:text-muted-foreground",
+            // Horizontal rule
+            "prose-hr:my-4 prose-hr:border-border",
+            // Taille texte body cohérent avec design system
+            "text-[14.5px] leading-relaxed",
+            isTyping && "typewriter-caret",
+          )}
+        >
+          <ReactMarkdown
+            remarkPlugins={[remarkGfm]}
+            components={{
+              // Liens externes : new tab + sécu (rel noopener noreferrer)
+              a: ({ href, children, ...rest }) => (
+                <a
+                  href={href}
+                  target={href?.startsWith("http") ? "_blank" : undefined}
+                  rel={href?.startsWith("http") ? "noopener noreferrer" : undefined}
+                  {...rest}
+                >
+                  {children}
+                </a>
+              ),
+            }}
           >
             {renderedContent}
-          </p>
+          </ReactMarkdown>
         </div>
 
         {voiceOutput && !isTyping && (
