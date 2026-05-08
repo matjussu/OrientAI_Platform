@@ -42,10 +42,10 @@ const PREFS: PrefDefinition[] = [
     key: "voiceOutput",
     title: "Synthèse vocale",
     description:
-      "Permet de faire lire les réponses d'OrientAI à voix haute via un bouton dédié sur chaque message.",
+      "Affiche un bouton de lecture sur chaque réponse pour l'écouter à voix haute (voix française).",
     icon: Volume2,
-    status: "ready",
-    badgeLabel: "Sprint 13",
+    status: "preview",
+    badgeLabel: "Aperçu",
   },
   {
     key: "streamingDisabled",
@@ -60,10 +60,10 @@ const PREFS: PrefDefinition[] = [
     key: "falcMode",
     title: "Mode FALC",
     description:
-      "Facile À Lire et à Comprendre. Simplifie automatiquement les réponses (phrases courtes, vocabulaire usuel). Coordonné avec OrientAI backend Sprint 14.",
+      "Facile À Lire et à Comprendre. Active une typographie plus grande et un affichage aéré pour faciliter la lecture. La reformulation automatique des réponses (phrases courtes, vocabulaire usuel) arrive Sprint 14.",
     icon: Accessibility,
-    status: "ready",
-    badgeLabel: "Sprint 14",
+    status: "preview",
+    badgeLabel: "Aperçu",
   },
 ]
 
@@ -71,10 +71,26 @@ export function A11ySettings({ open, onOpenChange }: A11ySettingsProps) {
   const { prefs, togglePref, resetPrefs } = useA11yPrefs()
 
   const handleToggle = (key: PrefDefinition["key"], pref: PrefDefinition) => {
+    const willEnable = !prefs[key]
     togglePref(key)
+
     if (pref.status === "ready") {
       toast.info(`${pref.title} : préférence enregistrée`, {
         description: `Logique active dès le ${pref.badgeLabel} (en cours).`,
+      })
+      return
+    }
+
+    // Toasts contextuels pour les toggles dont la logique réelle arrive plus tard
+    if (key === "falcMode" && willEnable) {
+      toast.info("Mode FALC activé", {
+        description:
+          "Affichage simplifié actif (typographie agrandie, espacements aérés). La reformulation automatique des réponses arrive Sprint 14.",
+      })
+    }
+    if (key === "voiceOutput" && willEnable) {
+      toast.info("Synthèse vocale activée", {
+        description: "Un bouton de lecture apparaît sur chaque réponse OrientAI.",
       })
     }
   }

@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef } from "react"
+import { useCallback, useEffect, useRef } from "react"
 
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import { useConversations } from "@/contexts/conversations-context"
@@ -10,9 +10,10 @@ import { Sidebar } from "./Sidebar"
 interface SidebarMobileProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  onSettingsClick?: () => void
 }
 
-export function SidebarMobile({ open, onOpenChange }: SidebarMobileProps) {
+export function SidebarMobile({ open, onOpenChange, onSettingsClick }: SidebarMobileProps) {
   const { activeId } = useConversations()
   const prevActiveIdRef = useRef(activeId)
 
@@ -23,18 +24,31 @@ export function SidebarMobile({ open, onOpenChange }: SidebarMobileProps) {
     }
   }, [activeId, open, onOpenChange])
 
+  const handleNavigate = useCallback(() => {
+    onOpenChange(false)
+  }, [onOpenChange])
+
+  const handleSettingsClick = useCallback(() => {
+    onOpenChange(false)
+    onSettingsClick?.()
+  }, [onOpenChange, onSettingsClick])
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="left"
-        className="w-[300px] border-r border-sidebar-border bg-sidebar p-0 text-sidebar-foreground sm:w-[320px]"
+        className="w-[280px] border-r-0 bg-transparent p-0 text-sidebar-foreground sm:w-[300px]"
         showCloseButton={false}
       >
         <SheetTitle className="sr-only">Navigation OrientAI</SheetTitle>
         <SheetDescription className="sr-only">
-          Liste des conversations enregistrées localement et accès aux pages annexes.
+          Liste des ressources et conversations enregistrées localement.
         </SheetDescription>
-        <Sidebar className="h-full border-r-0" />
+        <Sidebar
+          className="h-full"
+          onSettingsClick={handleSettingsClick}
+          onNavigate={handleNavigate}
+        />
       </SheetContent>
     </Sheet>
   )

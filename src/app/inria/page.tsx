@@ -25,7 +25,7 @@ const CRITERIA = [
     icon: Award,
     label: "Signal institutionnel",
     description:
-      "Typographie Marianne (police officielle de l'État), atmosphère DSFR-adjacente, slogan « L'humain au centre, la technologie comme boussole ».",
+      "Atmosphère institutionnelle française assumée (palette bleu institutionnel + corail, papier crème, sources officielles cliquables), slogan « L'humain au centre, la technologie comme boussole ».",
   },
 ] as const
 
@@ -85,8 +85,10 @@ export default function InriaPage() {
           </li>
           <li>
             <strong className="text-primary">Plateforme Frontia</strong> · app shell
-            chat live, identité visuelle Bleu Marine + Marianne, RGAA niveau 1 natif (axe
-            green), drawer paramètres a11y prêt.
+            chat live, identité visuelle Direction A (papier crème + bleu
+            institutionnel + corail, Instrument Serif éditorial), RGAA niveau 1 natif
+            (axe green), drawer paramètres a11y prêt, onboarding personnalisé,
+            booking conseiller intégré.
           </li>
           <li>
             <strong className="text-primary">Branchement réel</strong> · Sprint 12,
@@ -109,10 +111,10 @@ export default function InriaPage() {
           ChatGPT, MistralChat, Perplexity proposent des UX neutres, blanches, génériques.
           Pour un lycéen méfiant face aux conseils IA — surtout les premiers de famille à
           étudier — l&apos;atmosphère <strong>institutionnelle française assumée</strong>{" "}
-          est un signal de confiance réflexif. Marianne, Bleu Marine, sources cliquables,
-          mention des CIO et de l&apos;ONISEP : autant de signaux que ce n&apos;est pas
-          encore une lubie de la Silicon Valley, c&apos;est un outil qui s&apos;intègre
-          dans l&apos;écosystème public d&apos;orientation.
+          est un signal de confiance réflexif. Bleu institutionnel, papier crème, sources
+          cliquables, mention des CIO, de l&apos;ONISEP et de France Travail : autant de
+          signaux que ce n&apos;est pas encore une lubie de la Silicon Valley, c&apos;est
+          un outil qui s&apos;intègre dans l&apos;écosystème public d&apos;orientation.
         </p>
       </DocSection>
 

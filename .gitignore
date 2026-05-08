@@ -54,3 +54,14 @@ Thumbs.db
 !.claude/memory/agent_journal.md
 !.claude/memory/agent_journal.md.template
 
+# Claude scheduled tasks lockfile (machine-local)
+.claude/scheduled_tasks.lock
+
+# WSL Zone.Identifier metadata (Windows-side ADS attachée aux fichiers téléchargés)
+*:Zone.Identifier
+
+# Source assets lourds — garder uniquement les versions optimisées dans public/
+/orientai-logo.png
+public/*.bak.png
+public/*.bak
+

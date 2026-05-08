@@ -27,14 +27,18 @@ function ControlledHarness({
 }
 
 describe("MessageInput", () => {
-  it("shows voice mic button when input is empty (instead of submit)", () => {
+  it("shows mic and submit buttons; submit is disabled when input is empty", () => {
     render(<ControlledHarness />)
     const buttons = screen.getAllByRole("button")
     const labels = buttons
       .map((b) => b.getAttribute("aria-label"))
       .filter(Boolean) as string[]
     expect(labels.some((l) => /voix|dictée|micro/i.test(l))).toBe(true)
-    expect(labels.some((l) => /^Envoyer/.test(l))).toBe(false)
+    const submit = buttons.find((b) =>
+      /^Envoyer/.test(b.getAttribute("aria-label") ?? ""),
+    ) as HTMLButtonElement | undefined
+    expect(submit).toBeDefined()
+    expect(submit!.disabled).toBe(true)
   })
 
   it("calls onSubmit with trimmed value on submit click", async () => {

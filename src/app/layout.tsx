@@ -1,21 +1,27 @@
 import type { Metadata } from "next"
-import localFont from "next/font/local"
-import { Geist_Mono } from "next/font/google"
+import { Geist_Mono, Inter, Instrument_Serif } from "next/font/google"
 
+import { OnboardingGate } from "@/components/onboarding/OnboardingGate"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
+import { ConversationsProvider } from "@/contexts/conversations-context"
+import { ProfileProvider } from "@/contexts/profile-context"
 
 import "./globals.css"
 
-const marianne = localFont({
-  src: [
-    { path: "./fonts/Marianne-Regular.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/Marianne-Medium.woff2", weight: "500", style: "normal" },
-    { path: "./fonts/Marianne-Bold.woff2", weight: "700", style: "normal" },
-  ],
-  variable: "--font-marianne",
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
-  fallback: ["system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+})
+
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  display: "swap",
 })
 
 const geistMono = Geist_Mono({
@@ -37,7 +43,7 @@ export default function RootLayout({
   return (
     <html
       lang="fr"
-      className={`${marianne.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${instrumentSerif.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-background text-foreground">
         <a
@@ -46,7 +52,14 @@ export default function RootLayout({
         >
           Aller au contenu principal
         </a>
-        <TooltipProvider delay={150}>{children}</TooltipProvider>
+        <ProfileProvider>
+          <ConversationsProvider>
+            <TooltipProvider delay={150}>
+              <OnboardingGate />
+              {children}
+            </TooltipProvider>
+          </ConversationsProvider>
+        </ProfileProvider>
         <Toaster position="bottom-right" richColors closeButton />
       </body>
     </html>

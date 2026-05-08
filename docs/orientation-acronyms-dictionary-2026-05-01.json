@@ -1,0 +1,321 @@
+{
+  "_metadata": {
+    "version": "1.0",
+    "date": "2026-05-01",
+    "author": "Jarvis",
+    "purpose": "Dictionnaire des sigles courants orientation française pour tooltips automatiques OrientAI Platform (chantier 5 Sprint 12 Frontia). Sources : glossaire system prompt v3.2 OrientIA + recherche calendrier officiel 2026-05-01 + connaissance domaine.",
+    "format": "Tableau d'objets {acronym, full_name, definition, category, optional_url}",
+    "matching_strategy": "Match exact word-boundary recommandé (regex \\b<acronym>\\b) avec case sensitive (sauf MMOPK case-insensitive). Liens optional_url pour ouverture nouvelle tab au clic.",
+    "categories": [
+      "voies-post-bac-superieur",
+      "diplomes-sante-social",
+      "plateformes-demarches",
+      "aides-etudiantes",
+      "referentiels-labels"
+    ],
+    "license": "Données factuelles publiques, libre de droits"
+  },
+  "acronyms": [
+    {
+      "acronym": "PASS",
+      "full_name": "Parcours d'Accès Spécifique Santé",
+      "definition": "Première année universitaire d'accès aux études de santé (médecine, kiné, pharmacie, dentaire, sage-femme, MMOPK). Une majeure santé + une mineure d'une autre discipline. Très sélectif.",
+      "category": "voies-post-bac-superieur",
+      "optional_url": "https://www.parcoursup.fr/"
+    },
+    {
+      "acronym": "L.AS",
+      "full_name": "Licence Accès Santé",
+      "definition": "Licence dans une discipline (droit, biologie, etc.) avec mineure santé. Voie alternative au PASS pour intégrer les études de santé après L1, L2 ou L3.",
+      "category": "voies-post-bac-superieur",
+      "optional_url": "https://www.parcoursup.fr/"
+    },
+    {
+      "acronym": "BUT",
+      "full_name": "Bachelor Universitaire de Technologie",
+      "definition": "Diplôme universitaire en 3 ans (bac+3) dispensé en IUT, à orientation professionnelle. Remplace l'ancien DUT depuis la rentrée 2021. Stages, projets, alternance possible.",
+      "category": "voies-post-bac-superieur",
+      "optional_url": "https://www.iut.fr/"
+    },
+    {
+      "acronym": "BTS",
+      "full_name": "Brevet de Technicien Supérieur",
+      "definition": "Diplôme post-bac en 2 ans (bac+2) à forte orientation professionnelle, dispensé en lycée. Plus de 100 spécialités. Alternance fréquente.",
+      "category": "voies-post-bac-superieur"
+    },
+    {
+      "acronym": "DUT",
+      "full_name": "Diplôme Universitaire de Technologie",
+      "definition": "Ancien diplôme bac+2 universitaire, remplacé par le BUT bac+3 depuis 2021. Subsiste pour les promotions en cours d'études.",
+      "category": "voies-post-bac-superieur"
+    },
+    {
+      "acronym": "CPGE",
+      "full_name": "Classe Préparatoire aux Grandes Écoles",
+      "definition": "Cursus post-bac en 2 ans (parfois 3) en lycée, préparant aux concours d'entrée des grandes écoles d'ingénieur, commerce, ENS. Intensif. MPSI/PCSI/PTSI/MP2I (scientifiques), BCPST (bio), HK (littéraire), ECG (commerce).",
+      "category": "voies-post-bac-superieur"
+    },
+    {
+      "acronym": "MPSI",
+      "full_name": "Mathématiques, Physique, Sciences de l'Ingénieur",
+      "definition": "Filière de classe préparatoire scientifique première année, axée maths-physique-info. Prépare aux écoles d'ingénieur généralistes (X, ENS, Centrales, Mines).",
+      "category": "voies-post-bac-superieur"
+    },
+    {
+      "acronym": "PCSI",
+      "full_name": "Physique, Chimie, Sciences de l'Ingénieur",
+      "definition": "Filière de classe préparatoire scientifique première année, axée physique-chimie. Prépare aux écoles d'ingénieur (Centrales, Mines, Ponts).",
+      "category": "voies-post-bac-superieur"
+    },
+    {
+      "acronym": "PTSI",
+      "full_name": "Physique, Technologie et Sciences de l'Ingénieur",
+      "definition": "Filière de classe préparatoire scientifique première année, axée techno-applications. Bac STI2D bienvenu. Prépare aux écoles d'ingénieur orientation industrielle.",
+      "category": "voies-post-bac-superieur"
+    },
+    {
+      "acronym": "MP2I",
+      "full_name": "Mathématiques, Physique, Ingénierie, Informatique",
+      "definition": "Filière de classe préparatoire scientifique première année, créée 2021, axée informatique. Prépare aux écoles d'ingénieur informatique/numérique.",
+      "category": "voies-post-bac-superieur"
+    },
+    {
+      "acronym": "BCPST",
+      "full_name": "Biologie, Chimie, Physique et Sciences de la Terre",
+      "definition": "Classe préparatoire scientifique vétérinaire/agronomie/géologie. Prépare aux concours Agro-Véto (ENV, INA), ENS Cachan/Lyon BCPST, écoles ingénieur biologie.",
+      "category": "voies-post-bac-superieur"
+    },
+    {
+      "acronym": "HK",
+      "full_name": "Hypokhâgne (Lettres Supérieures)",
+      "definition": "Première année de classe préparatoire littéraire (suivie de la Khâgne en 2e année). Prépare aux ENS lettres (Ulm, Lyon), IEP, écoles de commerce.",
+      "category": "voies-post-bac-superieur"
+    },
+    {
+      "acronym": "IUT",
+      "full_name": "Institut Universitaire de Technologie",
+      "definition": "Composante d'une université qui dispense les BUT. Pédagogie pratique avec projets et stages. Sélectif sur dossier Parcoursup.",
+      "category": "voies-post-bac-superieur"
+    },
+    {
+      "acronym": "ENS",
+      "full_name": "École Normale Supérieure",
+      "definition": "Établissements d'élite (Ulm Paris, Lyon, Saclay, Rennes) formant des chercheurs et enseignants. Concours sur épreuves après CPGE. Statut fonctionnaire stagiaire pendant les études.",
+      "category": "voies-post-bac-superieur"
+    },
+    {
+      "acronym": "EHESS",
+      "full_name": "École des Hautes Études en Sciences Sociales",
+      "definition": "Grand établissement parisien spécialisé en sciences sociales (anthropologie, histoire, sociologie, philosophie). Formation doctorale principalement.",
+      "category": "voies-post-bac-superieur"
+    },
+    {
+      "acronym": "IEP",
+      "full_name": "Institut d'Études Politiques",
+      "definition": "Sciences Po Paris + 9 IEP régionaux (Aix, Bordeaux, Grenoble, Lille, Lyon, Rennes, Saint-Germain, Strasbourg, Toulouse). Concours commun ou propre. Cursus sélectif 5 ans bac+5.",
+      "category": "voies-post-bac-superieur"
+    },
+    {
+      "acronym": "MIAGE",
+      "full_name": "Méthodes Informatiques Appliquées à la Gestion des Entreprises",
+      "definition": "Filière universitaire double-compétence informatique + gestion. L3 + Master. Forts débouchés en ingénierie SI, conseil, data.",
+      "category": "voies-post-bac-superieur"
+    },
+    {
+      "acronym": "MIASHS",
+      "full_name": "Mathématiques et Informatique Appliquées aux Sciences Humaines et Sociales",
+      "definition": "Licence universitaire pluridisciplinaire mathématiques/info + une discipline SHS (économie, psychologie, géographie, etc.). Débouche sur masters interdisciplinaires.",
+      "category": "voies-post-bac-superieur"
+    },
+    {
+      "acronym": "LEA",
+      "full_name": "Langues Étrangères Appliquées",
+      "definition": "Licence universitaire 2-3 langues étrangères + matières d'application (commerce, droit, tourisme). Débouchés trad/commerce international/tourisme. À distinguer de LLCER (Langues, Littératures et Civilisations Étrangères et Régionales) plus académique.",
+      "category": "voies-post-bac-superieur"
+    },
+    {
+      "acronym": "IFSI",
+      "full_name": "Institut de Formation en Soins Infirmiers",
+      "definition": "Établissement de formation infirmière (Diplôme d'État infirmier, 3 ans). Admission via Parcoursup sur dossier (depuis 2019, plus de concours post-bac). Métier en tension forte.",
+      "category": "diplomes-sante-social"
+    },
+    {
+      "acronym": "DEAES",
+      "full_name": "Diplôme d'État d'Accompagnant Éducatif et Social",
+      "definition": "Diplôme professionnel niveau 3 (CAP-BEP) pour métier d'accompagnant éducatif. Formation 1 an. Issu de la fusion 2016 des anciens DEAVS, DEAMP et DEAES original.",
+      "category": "diplomes-sante-social"
+    },
+    {
+      "acronym": "DEAMP",
+      "full_name": "Diplôme d'État d'Aide Médico-Psychologique",
+      "definition": "Ancien diplôme professionnel d'accompagnement médico-social, FUSIONNÉ avec DEAVS et DEAES en 2016 pour former le DEAES actuel. À ne plus citer comme diplôme actif.",
+      "category": "diplomes-sante-social"
+    },
+    {
+      "acronym": "MMOPK",
+      "full_name": "Médecine, Maïeutique, Odontologie, Pharmacie, Kinésithérapie",
+      "definition": "Acronyme désignant les 5 filières santé accessibles via PASS ou L.AS post-réforme 2020 (suppression du numerus clausus PACES). Inclut sage-femme (maïeutique).",
+      "category": "diplomes-sante-social"
+    },
+    {
+      "acronym": "Parcoursup",
+      "full_name": "Plateforme nationale de pré-inscription enseignement supérieur",
+      "definition": "Plateforme officielle (parcoursup.gouv.fr) gérant les vœux post-bac et réorientation L1. Calendrier annuel : voeux janv-mars, réponses juin-juillet, phase complémentaire jusqu'à septembre.",
+      "category": "plateformes-demarches",
+      "optional_url": "https://www.parcoursup.gouv.fr/"
+    },
+    {
+      "acronym": "MonMaster",
+      "full_name": "Plateforme nationale des candidatures master",
+      "definition": "Plateforme officielle (monmaster.gouv.fr) pour les candidatures de L3 vers M1 depuis 2023. Calendrier : candidatures fév-mars, réponses juin (ou avril pour alternance).",
+      "category": "plateformes-demarches",
+      "optional_url": "https://www.monmaster.gouv.fr/"
+    },
+    {
+      "acronym": "CVEC",
+      "full_name": "Contribution de Vie Étudiante et de Campus",
+      "definition": "Contribution annuelle obligatoire (105 € en 2025-2026) pour tout étudiant en formation initiale. Paiement avant inscription administrative. Boursiers exemptés (attestation requise).",
+      "category": "plateformes-demarches",
+      "optional_url": "https://cvec.etudiant.gouv.fr/"
+    },
+    {
+      "acronym": "DSE",
+      "full_name": "Dossier Social Étudiant",
+      "definition": "Dossier unique en ligne (messervices.etudiant.gouv.fr) pour demande de bourse CROUS et logement étudiant. Ouverture mars, deadline 31 mai. Indépendant de Parcoursup.",
+      "category": "plateformes-demarches",
+      "optional_url": "https://www.messervices.etudiant.gouv.fr/"
+    },
+    {
+      "acronym": "CROUS",
+      "full_name": "Centre Régional des Œuvres Universitaires et Scolaires",
+      "definition": "Organisme régional gérant bourses sur critères sociaux, logements universitaires, restaurants universitaires (RU). Présent dans toutes les académies.",
+      "category": "plateformes-demarches",
+      "optional_url": "https://www.crous.fr/"
+    },
+    {
+      "acronym": "SCUIO",
+      "full_name": "Service Commun Universitaire d'Information et d'Orientation",
+      "definition": "Service universitaire d'orientation présent dans chaque université. Aide à la construction du projet d'études et professionnel. Gratuit pour les étudiants inscrits.",
+      "category": "plateformes-demarches"
+    },
+    {
+      "acronym": "CIO",
+      "full_name": "Centre d'Information et d'Orientation",
+      "definition": "Service public de l'Éducation nationale pour orientation lycéens et adultes. Présent dans chaque département. Conseillers Psychologues Éducation Nationale (PsyEN).",
+      "category": "plateformes-demarches"
+    },
+    {
+      "acronym": "APL",
+      "full_name": "Aide Personnalisée au Logement",
+      "definition": "Aide CAF pour étudiants locataires. Demande dès obtention des clés. Délai ~2 mois 1er paiement. Attention : à partir 1er juillet 2026, étudiants extra-UE devront être boursiers pour APL/ALF/ALS.",
+      "category": "aides-etudiantes",
+      "optional_url": "https://www.caf.fr/"
+    },
+    {
+      "acronym": "ALS",
+      "full_name": "Allocation de Logement Social",
+      "definition": "Aide CAF au logement étudiant alternative à l'APL selon critères logement. Mêmes modalités demande que APL.",
+      "category": "aides-etudiantes"
+    },
+    {
+      "acronym": "ALF",
+      "full_name": "Allocation de Logement Familial",
+      "definition": "Aide CAF au logement pour étudiants ayant charge de famille. Cas plus rare. Mêmes modalités demande.",
+      "category": "aides-etudiantes"
+    },
+    {
+      "acronym": "INSPE",
+      "full_name": "Institut National Supérieur du Professorat et de l'Éducation",
+      "definition": "Établissement de formation des enseignants depuis 2019 (remplace les ESPE). Master MEEF en 2 ans. Préparation au CAPES, CRPE, agrégation.",
+      "category": "voies-post-bac-superieur"
+    },
+    {
+      "acronym": "RNCP",
+      "full_name": "Répertoire National des Certifications Professionnelles",
+      "definition": "Registre officiel France Compétences listant les certifications reconnues par l'État. Indispensable pour la valeur d'un diplôme professionnel. Niveaux 3 (CAP-BEP) à 8 (doctorat).",
+      "category": "referentiels-labels",
+      "optional_url": "https://www.francecompetences.fr/"
+    },
+    {
+      "acronym": "PIX",
+      "full_name": "Plateforme nationale de certification numérique",
+      "definition": "Certification officielle des compétences numériques (pix.fr) en 5 niveaux. Obligatoire pour certains diplômes (collège, lycée), recommandée pour insertion pro.",
+      "category": "referentiels-labels",
+      "optional_url": "https://pix.fr/"
+    },
+    {
+      "acronym": "CLES",
+      "full_name": "Certificat de Compétences en Langues de l'Enseignement Supérieur",
+      "definition": "Certification officielle universitaire en langues étrangères (anglais, allemand, espagnol, italien). Exigée pour certains masters MEEF (enseignement). Niveaux B1 à C1.",
+      "category": "referentiels-labels"
+    },
+    {
+      "acronym": "MENJ",
+      "full_name": "Ministère de l'Éducation Nationale et de la Jeunesse",
+      "definition": "Ministère gérant l'enseignement scolaire (primaire et secondaire) en France. À distinguer du MESR pour le supérieur.",
+      "category": "referentiels-labels",
+      "optional_url": "https://www.education.gouv.fr/"
+    },
+    {
+      "acronym": "MESR",
+      "full_name": "Ministère de l'Enseignement Supérieur et de la Recherche",
+      "definition": "Ministère gérant l'enseignement supérieur, la recherche, et les bourses étudiantes. Tutelle des universités, écoles publiques.",
+      "category": "referentiels-labels",
+      "optional_url": "https://www.enseignementsup-recherche.gouv.fr/"
+    },
+    {
+      "acronym": "ONISEP",
+      "full_name": "Office National d'Information sur les Enseignements et les Professions",
+      "definition": "Établissement public sous tutelle MENJ + MESR. Source officielle d'information orientation française : fiches métiers, fiches formations, kits ressources.",
+      "category": "referentiels-labels",
+      "optional_url": "https://www.onisep.fr/"
+    },
+    {
+      "acronym": "CGE",
+      "full_name": "Conférence des Grandes Écoles",
+      "definition": "Association regroupant les écoles d'ingénieur, de management et autres grandes écoles françaises. Label CGE = gage de qualité reconnue.",
+      "category": "referentiels-labels",
+      "optional_url": "https://www.cge.asso.fr/"
+    },
+    {
+      "acronym": "CTI",
+      "full_name": "Commission des Titres d'Ingénieur",
+      "definition": "Commission indépendante habilitant les diplômes d'ingénieur en France. Label CTI = condition pour porter le titre d'ingénieur diplômé reconnu par l'État.",
+      "category": "referentiels-labels",
+      "optional_url": "https://www.cti-commission.fr/"
+    },
+    {
+      "acronym": "SecNumEdu",
+      "full_name": "Label de qualité ANSSI pour formations cybersécurité",
+      "definition": "Label décerné par l'ANSSI (Agence Nationale Sécurité Systèmes Information) aux formations cybersécurité de qualité. Critère discriminant pour étudier la cyber en France.",
+      "category": "referentiels-labels",
+      "optional_url": "https://cyber.gouv.fr/"
+    },
+    {
+      "acronym": "SNEE",
+      "full_name": "Statut National Étudiant Entrepreneur",
+      "definition": "Statut officiel permettant aux étudiants de mener un projet entrepreneurial en parallèle des études. Candidature mars-mai. Donne accès au D2E (Diplôme Étudiant Entrepreneur) et avantages.",
+      "category": "referentiels-labels",
+      "optional_url": "https://www.pepite-france.fr/"
+    },
+    {
+      "acronym": "FALC",
+      "full_name": "Facile À Lire et à Comprendre",
+      "definition": "Méthode d'écriture cognitive accessible (Inclusion Europe) : phrases ≤15 mots, vocabulaire simple ≤B1 CECRL, une idée par phrase, glossaire intégré, pas d'idiomes. Standard RGAA AAA + Loi européenne accessibilité 2025.",
+      "category": "referentiels-labels"
+    },
+    {
+      "acronym": "RGAA",
+      "full_name": "Référentiel Général d'Amélioration de l'Accessibilité",
+      "definition": "Référentiel français d'accessibilité numérique (DGNUM). 3 niveaux conformité : A (basique), AA (recommandé), AAA (exemplaire). Obligatoire services publics depuis 2005.",
+      "category": "referentiels-labels",
+      "optional_url": "https://accessibilite.numerique.gouv.fr/"
+    },
+    {
+      "acronym": "PEPS",
+      "full_name": "Profil Étudiant à Profil Spécifique",
+      "definition": "Statut universitaire pour étudiants nécessitant aménagements (handicap, maladie, sportif haut niveau, salarié, parent, artiste, élu, entrepreneur). Aménagements scolarité possibles.",
+      "category": "referentiels-labels"
+    }
+  ]
+}

@@ -1,15 +1,27 @@
 "use client"
 
 import { useRef, useState } from "react"
+import { motion } from "motion/react"
 import { toast } from "sonner"
 
 import { Conversation } from "@/components/chat/Conversation"
-import { EmptyState } from "@/components/chat/EmptyState"
+import { EmptyStateHero, EmptyStatePrompts } from "@/components/chat/EmptyState"
 import { MessageInput } from "@/components/chat/MessageInput"
 import type { MessageData } from "@/components/chat/Message"
 import { useConversations } from "@/contexts/conversations-context"
+import { useProfile } from "@/contexts/profile-context"
 import { useA11yPrefs } from "@/hooks/use-a11y-prefs"
 import type { AnswerOutput, ApiError } from "@/lib/api/schemas"
+
+/**
+ * Entry animation MessageInput — alignée Hero + PromptCard + booking-enter.
+ * duration 0.6s · ease easeOutExpo · y 8 · blur 4px → 0 · delay 70ms (entre Hero et cards).
+ */
+const MESSAGE_INPUT_REVEAL = {
+  initial: { opacity: 0, y: 8, filter: "blur(4px)" },
+  animate: { opacity: 1, y: 0, filter: "blur(0px)" },
+  transition: { duration: 0.6, delay: 0.07, ease: [0.16, 1, 0.3, 1] as const },
+}
 
 export function HomeChat() {
   const {
@@ -21,6 +33,7 @@ export function HomeChat() {
     deleteConversation,
   } = useConversations()
   const { prefs } = useA11yPrefs()
+  const { profile } = useProfile()
 
   const [draft, setDraft] = useState("")
   const [error, setError] = useState<ApiError | undefined>(undefined)
@@ -43,7 +56,10 @@ export function HomeChat() {
       const response = await fetch("/api/v1/ask", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ question }),
+        // TODO Sprint+1 : coordonner Claudette via Jarvis pour intégration
+        // backend du champ `audience` (adapter prompts FastAPI). Pour l'instant
+        // le backend ignore silencieusement (champ optionnel).
+        body: JSON.stringify({ question, audience: profile?.audience }),
       })
       const json = (await response.json()) as AnswerOutput | ApiError
 
@@ -93,19 +109,23 @@ export function HomeChat() {
 
   if (isEmpty) {
     return (
-      <div className="flex flex-1 items-center justify-center px-4 py-8 sm:py-12">
-        <div className="flex w-full max-w-4xl flex-col gap-10">
-          <EmptyState onSelectSuggestion={setDraft} />
-          <MessageInput
-            value={draft}
-            onValueChange={setDraft}
-            onSubmit={askOrientAI}
-            isLoading={false}
-            sticky={false}
-            autoFocus
-            impact
-            placeholder="Pose ta question ou clique sur le micro pour parler."
-          />
+      <div className="flex flex-1 flex-col px-6 py-10 sm:py-14">
+        <div className="mx-auto flex w-full max-w-[880px] flex-col gap-7">
+          <EmptyStateHero />
+          <motion.div {...MESSAGE_INPUT_REVEAL}>
+            <MessageInput
+              value={draft}
+              onValueChange={setDraft}
+              onSubmit={askOrientAI}
+              isLoading={false}
+              sticky={false}
+              autoFocus
+              impact
+              placeholder="Posez votre question à OrientAI…"
+              className="max-w-[880px]"
+            />
+          </motion.div>
+          <EmptyStatePrompts onSelectSuggestion={setDraft} />
         </div>
       </div>
     )
@@ -121,6 +141,7 @@ export function HomeChat() {
           onRetry={handleRetry}
           mountedAt={mountedAtRef.current}
           streamingDisabled={prefs.streamingDisabled}
+          voiceOutput={prefs.voiceOutput}
         />
       </div>
       <MessageInput

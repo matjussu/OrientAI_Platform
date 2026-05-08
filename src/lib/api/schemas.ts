@@ -11,19 +11,63 @@ export const QuestionInputSchema = z.object({
     .min(3, "Ta question est trop courte (3 caractères minimum).")
     .max(500, "Ta question est trop longue (500 caractères maximum)."),
   history: z.array(HistoryMessageSchema).max(20).optional(),
+  audience: z.enum(["lyceen", "etudiant", "salarie"]).optional(),
 })
 
-export const SourceSchema = z.object({
-  fiche_id: z.string(),
-  fiche_nom: z.string(),
-  score: z.number().min(0).max(1),
-})
+/**
+ * Source = format brut natif du pipeline OrientIA.
+ *
+ * Le wrapper FastAPI (zone Claudette/OrientIA) est un passe-plat — il sérialise
+ * le dict brut retourné par `pipeline.answer()[1]` tel quel. La plateforme
+ * adapte. Toutes les clés sont optional (sauf `source` et `nom` qui sont
+ * toujours présentes) pour tolérer les variations entre corpora :
+ * `parcoursup`, `onisep`, `inserjeunes_cfa`, `monmaster`, `rncp`, et 8 corpora
+ * annexes (DARES, CROUS, APEC, INSEE, ...).
+ *
+ * `.passthrough()` autorise les clés futures sans déclencher de CONTRACT_DRIFT
+ * — ainsi quand le pipeline ajoute un champ (ex: `niveau_specialisation`),
+ * il devient automatiquement disponible côté UI sans déploiement coordonné.
+ *
+ * Source de vérité : OrientAI_Platform/docs/integration/02-http-contract.md
+ */
+export const SourceSchema = z
+  .object({
+    // Identifiants & corpus
+    source: z.string(),
+    uai: z.string().optional(),
+    annee: z.string().optional(),
+
+    // Affichage
+    nom: z.string(),
+    etablissement: z.string().optional(),
+    ville: z.string().optional(),
+    region: z.string().optional(),
+
+    // Métadonnées formation
+    niveau: z.string().nullable().optional(),
+    domaine: z.string().optional(),
+    type_diplome: z.string().optional(),
+    statut: z.string().optional(),
+    phase: z.string().optional(),
+
+    // Données d'insertion (forme variable selon corpus)
+    insertion_pro: z.record(z.string(), z.any()).optional(),
+    debouches: z.array(z.string()).optional(),
+    labels: z.array(z.string()).optional(),
+
+    // Provenance
+    provenance: z.string().optional(),
+    collected_at: z.string().optional(),
+    match_method: z.string().optional(),
+    merge_confidence: z.string().optional(),
+  })
+  .passthrough()
 
 export const AnswerOutputSchema = z.object({
   answer: z.string(),
   sources: z.array(SourceSchema),
-  faithfulness_score: z.number().min(0).max(1).optional(),
-  faithfulness_verdict: z.enum(["FIDELE", "INFIDELE"]).optional(),
+  faithfulness_score: z.number().min(0).max(1).nullable().optional(),
+  faithfulness_verdict: z.enum(["FIDELE", "INFIDELE"]).nullable().optional(),
   latency_ms: z.number().nonnegative(),
 })
 
@@ -40,7 +84,91 @@ export const ApiErrorSchema = z.object({
   request_id: z.string().optional(),
 })
 
+/**
+ * Événements SSE émis par le pipeline OrientAI streaming.
+ *
+ * Contract-driven : doit matcher le futur endpoint `/answer/stream` côté
+ * Claudette. Tant que le backend n'expose pas SSE, le mock client `mockStream`
+ * génère ces événements depuis les seeds locaux.
+ */
+export const StreamEventSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("token"),
+    content: z.string(),
+  }),
+  z.object({
+    type: z.literal("sources"),
+    sources: z.array(SourceSchema),
+  }),
+  z.object({
+    type: z.literal("faithfulness"),
+    score: z.number().min(0).max(1),
+    verdict: z.enum(["FIDELE", "INFIDELE"]).optional(),
+  }),
+  z.object({
+    type: z.literal("done"),
+    latency_ms: z.number().nonnegative(),
+  }),
+  z.object({
+    type: z.literal("error"),
+    error: z.string(),
+    code: z.string(),
+  }),
+])
+
 export type QuestionInput = z.infer<typeof QuestionInputSchema>
 export type AnswerOutput = z.infer<typeof AnswerOutputSchema>
 export type Source = z.infer<typeof SourceSchema>
 export type ApiError = z.infer<typeof ApiErrorSchema>
+export type StreamEvent = z.infer<typeof StreamEventSchema>
+
+/**
+ * Whitelist des labels institutionnels reconnus, à afficher comme badges visibles
+ * sur le SourceTag. Les autres labels présents dans `source.labels[]` restent
+ * disponibles dans le tooltip détail mais pas en chip principale (moins de
+ * pollution visuelle, focus sur les certifications qui parlent à un lycéen).
+ */
+export const RECOGNIZED_INSTITUTIONAL_LABELS = [
+  "SecNumEdu",
+  "CTI",
+  "RNCP",
+  "EUR-ACE",
+  "ANSSI",
+  "EQUIS",
+  "AACSB",
+  "AMBA",
+] as const
+
+export type RecognizedLabel = (typeof RECOGNIZED_INSTITUTIONAL_LABELS)[number]
+
+export function findRecognizedLabel(
+  labels: readonly string[] | undefined,
+): RecognizedLabel | undefined {
+  if (!labels) return undefined
+  return labels.find((l): l is RecognizedLabel =>
+    (RECOGNIZED_INSTITUTIONAL_LABELS as readonly string[]).includes(l),
+  )
+}
+
+/**
+ * Construit un identifiant React stable pour une source.
+ * Stratégie composite : `source::uai::annee` (déduplication propre cross-corpus).
+ * Fallback `source::nom::index` si UAI absent (corpora annexes : DARES, CROUS).
+ */
+export function getSourceKey(source: Source, index: number): string {
+  if (source.uai) {
+    return `${source.source}::${source.uai}::${source.annee ?? "noyear"}`
+  }
+  return `${source.source}::${source.nom}::${index}`
+}
+
+/**
+ * Construit le label d'affichage primaire pour une source.
+ * Préfère `nom + ville` si les deux présents, sinon `nom` seul.
+ */
+export function getSourceDisplayName(source: Source): string {
+  if (source.ville) {
+    return `${source.nom} — ${source.ville}`
+  }
+  return source.nom
+}

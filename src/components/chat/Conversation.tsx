@@ -19,6 +19,8 @@ interface ConversationProps {
   mountedAt: string
   /** Si true, désactive le typewriter effect côté Message */
   streamingDisabled: boolean
+  /** Si true, affiche le bouton TTS sur chaque message assistant (RGAA niveau 2) */
+  voiceOutput: boolean
 }
 
 export function Conversation({
@@ -28,6 +30,7 @@ export function Conversation({
   onRetry,
   mountedAt,
   streamingDisabled,
+  voiceOutput,
 }: ConversationProps) {
   const bottomRef = useRef<HTMLDivElement | null>(null)
 
@@ -39,7 +42,7 @@ export function Conversation({
     <section
       aria-label="Conversation avec OrientAI"
       aria-live="polite"
-      className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8 sm:py-10"
+      className="mx-auto flex w-full max-w-[780px] flex-1 flex-col gap-6 px-6 py-8 sm:py-10"
     >
       {messages.map((message) => (
         <Message
@@ -47,6 +50,7 @@ export function Conversation({
           message={message}
           mountedAt={mountedAt}
           streamingDisabled={streamingDisabled}
+          voiceOutput={voiceOutput}
         />
       ))}
 

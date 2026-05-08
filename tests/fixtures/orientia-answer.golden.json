@@ -1,0 +1,160 @@
+{
+  "_meta": {
+    "purpose": "Golden fixtures of the OrientIA HTTP contract response, format brut natif. Used by both repos: msw mock côté plateforme (tests/orientia-stream-client.test, route.test, etc.) ET expected-output côté wrapper FastAPI (tests/api/conftest.py). Si tu modifies ce fichier, tu modifies LE contrat — assure-toi que les deux sides recompilent.",
+    "version": "1",
+    "contract_doc": "OrientAI_Platform/docs/integration/02-http-contract.md",
+    "generated_at": "2026-05-08",
+    "raw_fiche_keys_observed": [
+      "source", "phase", "nom", "etablissement", "ville", "region",
+      "uai", "annee", "niveau", "domaine", "statut", "type_diplome",
+      "labels", "debouches", "insertion_pro", "provenance", "match_method",
+      "collected_at", "merge_confidence"
+    ]
+  },
+
+  "scenarios": {
+    "initial_lyceen_terminal_es": {
+      "_purpose": "Phase initiale, lycéen terminale ES, hésitation classique licence vs BUT. Sources Parcoursup. Réponse FIDELE haute.",
+      "input": {
+        "question": "Je suis en terminale ES à Lyon, j'hésite entre une licence éco-gestion et un BUT GEA. Quelles différences ?",
+        "audience": "lyceen"
+      },
+      "output": {
+        "answer": "Tu me dis que tu hésites entre une licence éco-gestion et un BUT GEA — c'est une question pertinente car ces deux voies mènent souvent à des métiers proches mais avec des approches très différentes.\n\n**Pistes à explorer :**\n- **A. Licence éco-gestion** — universitaire, large, théorique. Tu construis ta spécialisation au fil des années.\n- **B. BUT GEA** — IUT, professionnalisant. Tu vises l'insertion en 3 ans avec une compétence métier précise.\n- **C. Double cursus / passerelles** — possible si tu hésites encore après la L1.\n\nÀ Lyon, la **licence éco-gestion à Lyon 2** affiche un taux de réussite en L1 de 62% [source S1]. Le **BUT GEA Lyon 1 (IUT Lumière)** affiche un taux d'insertion 6 mois de 78% [source S2].\n\nQuelle dimension compte le plus pour toi : la spécialisation rapide vers un métier, ou garder un pied dans le théorique pour viser un master plus tard ?",
+        "sources": [
+          {
+            "source": "parcoursup",
+            "phase": "initial",
+            "nom": "Licence Économie-Gestion",
+            "etablissement": "Université Lumière Lyon 2",
+            "ville": "Lyon",
+            "region": "Auvergne-Rhône-Alpes",
+            "uai": "0691775E",
+            "annee": "2024",
+            "niveau": "Bac+3",
+            "domaine": "Économie / Gestion",
+            "statut": "Public",
+            "type_diplome": "Licence",
+            "labels": [],
+            "debouches": ["Banque", "Comptabilité", "Marketing", "Master MEEF"],
+            "insertion_pro": {
+              "source": "parcoursup",
+              "annee": "2023-2024",
+              "taux_reussite_l1": 0.62
+            },
+            "provenance": "https://www.parcoursup.gouv.fr/Web/public/recherche-formations",
+            "collected_at": "2024-09-15",
+            "match_method": "parcoursup_only"
+          },
+          {
+            "source": "parcoursup",
+            "phase": "initial",
+            "nom": "BUT Gestion des Entreprises et des Administrations",
+            "etablissement": "IUT Lumière Lyon 2",
+            "ville": "Lyon",
+            "region": "Auvergne-Rhône-Alpes",
+            "uai": "0692401M",
+            "annee": "2024",
+            "niveau": "Bac+3",
+            "domaine": "Gestion / Management",
+            "statut": "Public",
+            "type_diplome": "BUT",
+            "labels": [],
+            "debouches": ["Comptabilité PME", "Ressources humaines", "Gestion administrative"],
+            "insertion_pro": {
+              "source": "parcoursup",
+              "annee": "2023-2024",
+              "taux_insertion_6m": 0.78
+            },
+            "provenance": "https://www.parcoursup.gouv.fr/Web/public/recherche-formations",
+            "collected_at": "2024-09-15",
+            "match_method": "parcoursup_only"
+          }
+        ],
+        "faithfulness_score": 0.92,
+        "faithfulness_verdict": "FIDELE",
+        "latency_ms": 8742.3
+      }
+    },
+
+    "reorientation_cyber_secnumedu": {
+      "_purpose": "Phase réorientation, cybersécurité, sources avec label SecNumEdu pour tester le rendu des badges côté SourceTag.",
+      "input": {
+        "question": "Je viens de valider ma L1 informatique à Toulouse, je veux me réorienter en cybersécurité. Quelles formations sérieuses ?",
+        "audience": "etudiant"
+      },
+      "output": {
+        "answer": "Tu me dis que tu sors d'une L1 informatique et veux te réorienter en cybersécurité — c'est un choix solide vu la tension du marché sur ces profils.\n\n**Pistes à explorer :**\n- **A. Master cybersécurité labellisé SecNumEdu** — gage de qualité ANSSI, programme audité.\n- **B. Licence pro Sécurité des Systèmes Informatiques** — plus court (1 an), insertion rapide.\n- **C. École d'ingénieur en admission parallèle (Bac+2/3)** — voie longue mais reconnue.\n\nÀ Toulouse, la **Licence Pro CDAISI à l'IUT 'A' Paul Sabatier** affiche un taux d'insertion à 6 mois de 91% [source S1]. À Paris, le **MS Cybersécurité de Télécom SudParis** est labellisé SecNumEdu et CTI [source S2].\n\nTu cherches plutôt une voie courte avec insertion rapide, ou tu veux investir dans un cursus long type école d'ingénieur ?",
+        "sources": [
+          {
+            "source": "parcoursup",
+            "phase": "reorientation",
+            "nom": "Licence Pro CDAISI - Cyberdéfense, Anti-Intrusion des Systèmes Informatiques",
+            "etablissement": "IUT 'A' Paul Sabatier",
+            "ville": "Toulouse",
+            "region": "Occitanie",
+            "uai": "0312463R",
+            "annee": "2024",
+            "niveau": "Bac+3",
+            "domaine": "Informatique / Cybersécurité",
+            "statut": "Public",
+            "type_diplome": "Licence Professionnelle",
+            "labels": ["SecNumEdu"],
+            "debouches": ["Analyste SOC", "Pentester junior", "Administrateur sécurité"],
+            "insertion_pro": {
+              "source": "inserjeunes",
+              "annee": "2023",
+              "taux_insertion_6m": 0.91,
+              "salaire_median_brut": 32000
+            },
+            "provenance": "https://www.parcoursup.gouv.fr/Web/public/recherche-formations",
+            "collected_at": "2024-09-15",
+            "match_method": "parcoursup_inserjeunes_merged"
+          },
+          {
+            "source": "monmaster",
+            "phase": "master_pro",
+            "nom": "Mastère Spécialisé Cybersécurité",
+            "etablissement": "Télécom SudParis",
+            "ville": "Évry-Courcouronnes",
+            "region": "Île-de-France",
+            "uai": "0911946E",
+            "annee": "2024",
+            "niveau": "Bac+6",
+            "domaine": "Cybersécurité / Réseaux",
+            "statut": "Public (école IMT)",
+            "type_diplome": "Mastère Spécialisé (CGE)",
+            "labels": ["SecNumEdu", "CTI", "EUR-ACE"],
+            "debouches": ["RSSI junior", "Architecte sécurité", "Consultant cyber"],
+            "insertion_pro": {
+              "source": "apec",
+              "annee": "2023",
+              "taux_insertion_6m": 0.96,
+              "salaire_median_brut": 45000
+            },
+            "provenance": "https://www.telecom-sudparis.eu/formations/mastere-cybersecurite/",
+            "collected_at": "2024-09-15",
+            "match_method": "monmaster_only"
+          }
+        ],
+        "faithfulness_score": 0.88,
+        "faithfulness_verdict": "FIDELE",
+        "latency_ms": 11203.7
+      }
+    },
+
+    "out_of_scope_geography": {
+      "_purpose": "Cas hors-scope : ScopeClassifier short-circuite, last_validation est None côté pipeline, donc faithfulness_score et verdict sont null. Sources vides. Permet de tester l'UI redirection + absence de FaithfulnessWarning.",
+      "input": {
+        "question": "Quelle est la capitale du Burkina Faso ?"
+      },
+      "output": {
+        "answer": "Cette question sort du périmètre d'OrientAI. Je suis là pour t'aider sur ton orientation post-bac : formations, métiers, parcours, doutes. Si tu veux explorer une voie ou poser une vraie question d'orientation, je suis preneur !",
+        "sources": [],
+        "faithfulness_score": null,
+        "faithfulness_verdict": null,
+        "latency_ms": 412.0
+      }
+    }
+  }
+}

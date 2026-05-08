@@ -1,21 +1,27 @@
 import { z } from "zod"
 
-const STORAGE_KEY = "orientai_history_v1"
+import { SourceSchema } from "@/lib/api/schemas"
+
+// Bumped to v2 lors du switch au format brut OrientIA (2026-05-08).
+// Les conversations v1 (`{fiche_id, fiche_nom, score}`) ne matchent plus le
+// nouveau schéma — `loadHistory()` retombe gracieusement sur EMPTY_HISTORY.
+// Acceptable Phase 0 (MVP démo INRIA, pas de prod existante).
+const STORAGE_KEY = "orientai_history_v2"
 const MAX_CONVERSATIONS = 50
 
-export const StoredSourceSchema = z.object({
-  fiche_id: z.string(),
-  fiche_nom: z.string(),
-  score: z.number(),
-})
+/**
+ * Format des sources stockées en localStorage = format brut natif OrientIA.
+ * On réutilise `SourceSchema` (passthrough) — un seul contrat de bout en bout.
+ */
+export const StoredSourceSchema = SourceSchema
 
 export const StoredMessageSchema = z.object({
   id: z.string(),
   role: z.enum(["user", "assistant"]),
   content: z.string(),
   sources: z.array(StoredSourceSchema).optional(),
-  faithfulness_score: z.number().optional(),
-  faithfulness_verdict: z.enum(["FIDELE", "INFIDELE"]).optional(),
+  faithfulness_score: z.number().nullable().optional(),
+  faithfulness_verdict: z.enum(["FIDELE", "INFIDELE"]).nullable().optional(),
   createdAt: z.string(),
 })
 
@@ -28,7 +34,7 @@ export const StoredConversationSchema = z.object({
 })
 
 export const StoredHistorySchema = z.object({
-  version: z.literal(1),
+  version: z.literal(2),
   conversations: z.array(StoredConversationSchema).max(MAX_CONVERSATIONS),
 })
 
@@ -36,7 +42,7 @@ export type StoredMessage = z.infer<typeof StoredMessageSchema>
 export type StoredConversation = z.infer<typeof StoredConversationSchema>
 export type StoredHistory = z.infer<typeof StoredHistorySchema>
 
-const EMPTY_HISTORY: StoredHistory = { version: 1, conversations: [] }
+const EMPTY_HISTORY: StoredHistory = { version: 2, conversations: [] }
 
 export function loadHistory(): StoredHistory {
   if (typeof window === "undefined") return EMPTY_HISTORY
