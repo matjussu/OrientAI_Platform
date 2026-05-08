@@ -52,16 +52,19 @@ export const SourceSchema = z
     statut: z.string().optional(),
     phase: z.string().optional(),
 
-    // Données d'insertion (forme variable selon corpus)
-    insertion_pro: z.record(z.string(), z.any()).optional(),
-    debouches: z.array(z.string()).optional(),
+    // Données d'insertion / débouchés (forme variable selon corpus —
+    // parcoursup met des objets `{metier, code_rome}`, onisep met des
+    // strings simples). On accepte n'importe quoi, l'UI lit défensivement.
+    insertion_pro: z.unknown().optional(),
+    debouches: z.array(z.unknown()).optional(),
     labels: z.array(z.string()).optional(),
 
-    // Provenance
-    provenance: z.string().optional(),
-    collected_at: z.string().optional(),
-    match_method: z.string().optional(),
-    merge_confidence: z.string().optional(),
+    // Provenance — champs polymorphes (parcoursup attache des objets
+    // `{date, source}`, onisep met des strings URL, etc.).
+    provenance: z.unknown().optional(),
+    collected_at: z.unknown().optional(),
+    match_method: z.unknown().optional(),
+    merge_confidence: z.unknown().optional(),
   })
   .passthrough()
 
