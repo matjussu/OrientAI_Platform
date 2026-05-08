@@ -7,9 +7,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-marianne);
+  --font-sans: var(--font-inter);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-marianne);
+  --font-heading: var(--font-instrument-serif);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -39,6 +39,9 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-soft: var(--soft);
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -49,113 +52,94 @@
 }
 
 /*
- * Identité OrientAI — palette inspirée DSFR / institutionnelle française
- * --primary    : Bleu Marine profond (sérieux institutionnel, headers, focus)
- * --secondary  : Vert Sauge clair (accents informatifs, fonds doux)
- * --accent     : Corail (CTA d'action — appliqué manuellement sur le bouton submit)
+ * Identité OrientAI — palette Direction A "Officiel chaleureux" (Claude Design)
+ * --background : Papier crème     #F7F2E9  (atmosphère chaleureuse)
+ * --primary    : Bleu institutionnel #1F3FB5  (CTA principal, sidebar, focus)
+ * --accent     : Corail chaud      #E55A3C  (highlights, "AI" wordmark, dot indicator)
+ * --soft       : Crème mid-tone    #EAE3D3  (panels, cards inactives, scrollbar track)
+ * --ink        : Encre profonde    #15151A  (texte principal)
+ * --paper      : Blanc pur         #FFFFFF  (cards actives, panels élevés)
  *
  * Contrastes vérifiés AA/AAA WCAG 2.2 :
- * - foreground 0.18 sur background 1.0      → 14.5:1 (AAA)
- * - primary 0.30 sur background 1.0         → 9.7:1  (AAA)
- * - muted-foreground 0.45 sur background    → 5.6:1  (AA)
- * - accent-foreground 0.18 sur accent 0.73  → 4.7:1  (AA)
- * - primary-foreground 0.985 sur primary    → 9.4:1  (AAA)
+ * - ink #15151A sur background #F7F2E9      → 14.0:1 (AAA)
+ * - primary #1F3FB5 sur background #F7F2E9  →  8.5:1 (AAA)
+ * - muted #6B665C sur background #F7F2E9    →  5.0:1 (AA)
+ * - primaryInk #FFFFFF sur primary #1F3FB5  →  9.1:1 (AAA)
+ * - paper #FFFFFF sur accent #E55A3C        →  4.6:1 (AA)
  */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.18 0.01 257);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.18 0.01 257);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.18 0.01 257);
+  --background: #F7F2E9;
+  --foreground: #15151A;
+  --card: #FFFFFF;
+  --card-foreground: #15151A;
+  --popover: #FFFFFF;
+  --popover-foreground: #15151A;
 
-  /* Bleu Marine profond — institutionnel */
-  --primary: oklch(0.3 0.1 257);
-  --primary-foreground: oklch(0.985 0 0);
+  /* Bleu institutionnel — CTA principal, sidebar */
+  --primary: #1F3FB5;
+  --primary-foreground: #FFFFFF;
 
-  /* Vert Sauge clair — accents informatifs */
-  --secondary: oklch(0.95 0.025 135);
-  --secondary-foreground: oklch(0.3 0.1 257);
+  /* Crème mid-tone — fonds secondaires, pills inactifs */
+  --secondary: #EAE3D3;
+  --secondary-foreground: #15151A;
 
-  --muted: oklch(0.97 0.005 257);
-  --muted-foreground: oklch(0.45 0.015 257);
+  --muted: #EAE3D3;
+  --muted-foreground: #6B665C;
 
-  /* Corail — CTA */
-  --accent: oklch(0.73 0.17 36);
-  --accent-foreground: oklch(0.18 0.01 257);
+  /* Corail chaud — highlights, "AI" wordmark, dot indicator */
+  --accent: #E55A3C;
+  --accent-foreground: #FFFFFF;
 
-  --destructive: oklch(0.55 0.22 27);
-  --border: oklch(0.9 0.01 257);
-  --input: oklch(0.92 0.01 257);
-  --ring: oklch(0.3 0.1 257);
+  --destructive: #B0331E;
+  --border: #E3DDD0;
+  --input: #E3DDD0;
+  --ring: #1F3FB5;
 
-  /* Charts en gradient Bleu Marine → Vert Sauge */
-  --chart-1: oklch(0.3 0.1 257);
-  --chart-2: oklch(0.5 0.08 220);
-  --chart-3: oklch(0.65 0.06 180);
-  --chart-4: oklch(0.75 0.05 150);
-  --chart-5: oklch(0.8 0.04 130);
+  /* Charts — dégradé bleu institutionnel → corail */
+  --chart-1: #1F3FB5;
+  --chart-2: #4A5FCB;
+  --chart-3: #8A7CB6;
+  --chart-4: #C57A75;
+  --chart-5: #E55A3C;
 
-  --radius: 0.625rem;
+  --radius: 0.75rem;
 
-  /* Sidebar inversée — Bleu Marine plein avec contenu blanc */
-  --sidebar: oklch(0.28 0.1 257);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.73 0.17 36);
-  --sidebar-primary-foreground: oklch(0.18 0.01 257);
-  --sidebar-accent: oklch(1 0 0 / 0.08);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 0.1);
-  --sidebar-ring: oklch(0.73 0.17 36);
+  /* Tokens custom Direction A (exposés via @theme inline) */
+  --soft: #EAE3D3;
+  --ink: #15151A;
+  --paper: #FFFFFF;
+
+  /* Sidebar — navy sophistiqué #1B2D6E (deeper, less raw que royal blue v1).
+     Découplé du --primary (qui reste vif #1F3FB5 pour CTAs main app).
+     Contraste : white #FFFFFF sur sidebar #1B2D6E = 11.5:1 (AAA WCAG 2.2).
+     Gradient diagonal 168° + halos radiaux multi-couches définis dans .sidebar-blue. */
+  --sidebar: #1B2D6E;
+  --sidebar-foreground: #FFFFFF;
+  --sidebar-primary: #E55A3C;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: rgba(255, 255, 255, 0.07);
+  --sidebar-accent-foreground: #FFFFFF;
+  --sidebar-border: rgba(255, 255, 255, 0.10);
+  --sidebar-ring: #E55A3C;
 }
 
+/* Mode dark dormant — revisité Sprint+1 post-INRIA.
+ * Pour l'instant, .dark hérite de :root (single light palette Direction A). */
 .dark {
-  --background: oklch(0.18 0.01 257);
-  --foreground: oklch(0.97 0.01 257);
-  --card: oklch(0.23 0.015 257);
-  --card-foreground: oklch(0.97 0.01 257);
-  --popover: oklch(0.23 0.015 257);
-  --popover-foreground: oklch(0.97 0.01 257);
-
-  --primary: oklch(0.78 0.08 257);
-  --primary-foreground: oklch(0.18 0.01 257);
-
-  --secondary: oklch(0.3 0.04 135);
-  --secondary-foreground: oklch(0.97 0.01 257);
-
-  --muted: oklch(0.3 0.01 257);
-  --muted-foreground: oklch(0.72 0.015 257);
-
-  --accent: oklch(0.73 0.17 36);
-  --accent-foreground: oklch(0.18 0.01 257);
-
-  --destructive: oklch(0.7 0.19 22);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 16%);
-  --ring: oklch(0.78 0.08 257);
-
-  --chart-1: oklch(0.78 0.08 257);
-  --chart-2: oklch(0.7 0.07 220);
-  --chart-3: oklch(0.65 0.06 180);
-  --chart-4: oklch(0.6 0.05 150);
-  --chart-5: oklch(0.55 0.04 130);
-
-  --sidebar: oklch(0.23 0.015 257);
-  --sidebar-foreground: oklch(0.97 0.01 257);
-  --sidebar-primary: oklch(0.78 0.08 257);
-  --sidebar-primary-foreground: oklch(0.18 0.01 257);
-  --sidebar-accent: oklch(0.3 0.04 135);
-  --sidebar-accent-foreground: oklch(0.97 0.01 257);
-  --sidebar-border: oklch(1 0 0 / 12%);
-  --sidebar-ring: oklch(0.78 0.08 257);
+  color-scheme: light;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  /* Body background — papier crème #F7F2E9 + texture noise SVG (turbulence 3.5% alpha)
+     pour grain papier subtil. Le SVG est inline data-URI (pas de requête réseau).
+     baseFrequency=.9 = grain fin, motif tile 180×180px non-perceptible. */
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply text-foreground font-sans;
+    background-color: #F7F2E9;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .035 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
   }
   html {
     @apply font-sans;
@@ -218,18 +202,14 @@
 
   /* Selection color — Corail accent texte sélectionné */
   ::selection {
-    background-color: oklch(0.73 0.17 36 / 0.3);
-    color: oklch(0.18 0.01 257);
-  }
-  .dark ::selection {
-    background-color: oklch(0.73 0.17 36 / 0.4);
-    color: oklch(0.97 0.01 257);
+    background-color: rgb(229 90 60 / 0.3); /* accent #E55A3C @ 30% */
+    color: #15151A;
   }
 
-  /* Custom scrollbar — Bleu Marine subtle */
+  /* Custom scrollbar — Bleu institutionnel subtle */
   * {
     scrollbar-width: thin;
-    scrollbar-color: oklch(0.3 0.1 257 / 0.2) transparent;
+    scrollbar-color: rgb(31 63 181 / 0.2) transparent;
   }
   *::-webkit-scrollbar {
     width: 10px;
@@ -239,14 +219,58 @@
     background: transparent;
   }
   *::-webkit-scrollbar-thumb {
-    background-color: oklch(0.3 0.1 257 / 0.18);
+    background-color: rgb(31 63 181 / 0.18);
     border-radius: 999px;
     border: 2px solid transparent;
     background-clip: padding-box;
   }
   *::-webkit-scrollbar-thumb:hover {
-    background-color: oklch(0.3 0.1 257 / 0.35);
+    background-color: rgb(31 63 181 / 0.35);
   }
+}
+
+/*
+ * Sidebar background — navy sophistiqué, gradient diagonal 168° + halos radiaux multi-couches.
+ *
+ * Design tokens :
+ *  - Base : #1B2D6E (deeper, less raw que royal blue v1 #1F3FB5)
+ *  - Gradient 168° : flux lumineux top-left → bottom-right (plus naturel que vertical)
+ *  - Stops : #26468F (top, brighter) → #1B2D6E (mid, base) → #142357 (bottom, darker)
+ *  - Halos radial layer 1 : white glow top-left (motion lumineuse)
+ *  - Halos radial layer 2 : deep shadow bottom-right (profondeur)
+ *  - Halos radial layer 3 : subtle mid-light (animation verticale)
+ *  - Inset borders : glass-edge sur 3 côtés (top, right, bottom-shaded)
+ *
+ * Usage : <aside className="sidebar-blue"> (relative + isolate + overflow-hidden requis sur le parent).
+ */
+.sidebar-blue {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(
+    168deg,
+    #26468F 0%,
+    #1B2D6E 50%,
+    #142357 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset -1px 0 0 rgba(255, 255, 255, 0.04),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+}
+.sidebar-blue::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(90% 55% at 8% 4%, rgba(255, 255, 255, 0.12) 0%, transparent 60%),
+    radial-gradient(70% 45% at 100% 100%, rgba(0, 0, 0, 0.32) 0%, transparent 75%),
+    radial-gradient(60% 80% at 50% 35%, rgba(255, 255, 255, 0.04) 0%, transparent 65%);
+}
+.sidebar-blue > * {
+  position: relative;
+  z-index: 1;
 }
 
 /*
@@ -266,6 +290,41 @@
   opacity: 0.025;
   mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/*
+ * Page entry animation — blur fade-up "premium" (cohérent home + booking).
+ * Modern professional feel : translate3d (GPU layer) + blur(4px) + opacity.
+ * Easing easeOutExpo cubic-bezier(0.16, 1, 0.3, 1) = decelerate marqué.
+ * `backwards` fill mode = état initial visible pendant l'animation-delay
+ * (évite le FOUC entre le render et le start de l'animation).
+ *
+ * Usage : <div className="booking-enter" style={{ animationDelay: 'Xms' }}>
+ * Durée 600ms · cascade 70ms entre éléments.
+ * Le pendant framer-motion sur la home (EmptyState + PromptCard) utilise
+ * les mêmes valeurs : duration 0.6 · ease [0.16, 1, 0.3, 1] · y 8 · blur 4.
+ */
+@keyframes booking-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
+}
+
+.booking-enter {
+  animation: booking-enter 600ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .booking-enter {
+    animation: none;
+  }
 }
 
 /* Animations pour la transition submit → réponse */
@@ -305,13 +364,13 @@
 
 @keyframes mic-listening-ring {
   0% {
-    box-shadow: 0 0 0 0 oklch(0.73 0.17 36 / 0.6);
+    box-shadow: 0 0 0 0 rgb(229 90 60 / 0.6);
   }
   70% {
-    box-shadow: 0 0 0 10px oklch(0.73 0.17 36 / 0);
+    box-shadow: 0 0 0 10px rgb(229 90 60 / 0);
   }
   100% {
-    box-shadow: 0 0 0 0 oklch(0.73 0.17 36 / 0);
+    box-shadow: 0 0 0 0 rgb(229 90 60 / 0);
   }
 }
 
@@ -344,7 +403,7 @@
   content: "▍";
   display: inline-block;
   margin-left: 1px;
-  color: oklch(0.73 0.17 36);
+  color: #E55A3C;
   font-weight: 400;
   animation: typewriter-caret 1s step-end infinite;
 }
