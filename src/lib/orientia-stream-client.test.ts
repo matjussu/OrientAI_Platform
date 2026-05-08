@@ -35,7 +35,8 @@ describe("askOrientiaStream — mock mode", () => {
     expect(sourceEvent).toBeDefined()
     if (sourceEvent && sourceEvent.type === "sources") {
       expect(sourceEvent.sources.length).toBeGreaterThanOrEqual(3)
-      expect(sourceEvent.sources[0].fiche_nom).toBeTypeOf("string")
+      expect(sourceEvent.sources[0].nom).toBeTypeOf("string")
+      expect(sourceEvent.sources[0].source).toBeTypeOf("string")
     }
   })
 

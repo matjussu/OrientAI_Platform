@@ -10,7 +10,7 @@ import {
   type StoredConversation,
 } from "./conversations"
 
-const STORAGE_KEY = "orientai_history_v1"
+const STORAGE_KEY = "orientai_history_v2"
 
 const makeConversation = (id: string, updatedAt: string): StoredConversation => ({
   id,
@@ -77,12 +77,12 @@ describe("rotateOldest", () => {
 
 describe("loadHistory / saveHistory", () => {
   it("returns empty history when storage is empty", () => {
-    expect(loadHistory()).toEqual({ version: 1, conversations: [] })
+    expect(loadHistory()).toEqual({ version: 2, conversations: [] })
   })
 
   it("persists and reloads valid history round-trip", () => {
     const history = {
-      version: 1 as const,
+      version: 2 as const,
       conversations: [makeConversation("x", "2026-05-01T10:00:00.000Z")],
     }
     saveHistory(history)
@@ -91,7 +91,7 @@ describe("loadHistory / saveHistory", () => {
 
   it("falls back to empty when stored data is corrupted JSON", () => {
     window.localStorage.setItem(STORAGE_KEY, "not-json")
-    expect(loadHistory()).toEqual({ version: 1, conversations: [] })
+    expect(loadHistory()).toEqual({ version: 2, conversations: [] })
   })
 
   it("falls back to empty when stored schema is invalid", () => {
@@ -99,31 +99,96 @@ describe("loadHistory / saveHistory", () => {
       STORAGE_KEY,
       JSON.stringify({ version: 99, conversations: "not-an-array" }),
     )
-    expect(loadHistory()).toEqual({ version: 1, conversations: [] })
+    expect(loadHistory()).toEqual({ version: 2, conversations: [] })
+  })
+
+  it("falls back to empty when an old v1 schema (fiche_id/fiche_nom/score) is found", () => {
+    // v1 → v2 migration : les anciennes conv ne sont plus parsables, on retombe
+    // sur EMPTY_HISTORY proprement (pas de crash, pas de leak du vieux format).
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        conversations: [
+          {
+            id: "old",
+            title: "Vieille conv",
+            messages: [
+              {
+                id: "m1",
+                role: "assistant",
+                content: "ancien format",
+                sources: [{ fiche_id: "x", fiche_nom: "Y", score: 0.5 }],
+                createdAt: "2026-04-01T00:00:00.000Z",
+              },
+            ],
+            createdAt: "2026-04-01T00:00:00.000Z",
+            updatedAt: "2026-04-01T00:00:00.000Z",
+          },
+        ],
+      }),
+    )
+    expect(loadHistory()).toEqual({ version: 2, conversations: [] })
   })
 })
 
 describe("StoredHistorySchema", () => {
-  it("accepts a valid history object", () => {
+  it("accepts a valid history object (v2)", () => {
     const input = {
-      version: 1,
+      version: 2,
       conversations: [makeConversation("a", "2026-05-01T00:00:00.000Z")],
     }
     expect(StoredHistorySchema.safeParse(input).success).toBe(true)
   })
 
-  it("rejects history with version != 1", () => {
-    const input = { version: 2, conversations: [] }
+  it("rejects history with version != 2 (v1 legacy is rejected)", () => {
+    const input = { version: 1, conversations: [] }
     expect(StoredHistorySchema.safeParse(input).success).toBe(false)
   })
 
   it("rejects history with more than 50 conversations", () => {
     const input = {
-      version: 1,
+      version: 2,
       conversations: Array.from({ length: 51 }, (_, i) =>
         makeConversation(`id-${i}`, "2026-05-01T00:00:00.000Z"),
       ),
     }
     expect(StoredHistorySchema.safeParse(input).success).toBe(false)
+  })
+
+  it("accepts a message with raw OrientIA source format (passthrough on extras)", () => {
+    const input = {
+      version: 2,
+      conversations: [
+        {
+          id: "c1",
+          title: "Test",
+          messages: [
+            {
+              id: "m1",
+              role: "assistant",
+              content: "Réponse",
+              sources: [
+                {
+                  source: "parcoursup",
+                  nom: "Licence Test",
+                  ville: "Lyon",
+                  uai: "0691775E",
+                  niveau: "Bac+3",
+                  // Champs futurs non listés acceptés via passthrough
+                  exotic_future_field: { foo: "bar" },
+                },
+              ],
+              faithfulness_score: 0.92,
+              faithfulness_verdict: "FIDELE",
+              createdAt: "2026-05-01T00:00:00.000Z",
+            },
+          ],
+          createdAt: "2026-05-01T00:00:00.000Z",
+          updatedAt: "2026-05-01T00:00:00.000Z",
+        },
+      ],
+    }
+    expect(StoredHistorySchema.safeParse(input).success).toBe(true)
   })
 })

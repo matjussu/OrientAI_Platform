@@ -45,7 +45,7 @@ const sortByUpdatedDesc = (list: StoredConversation[]) =>
   [...list].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
 
 export function ConversationsProvider({ children }: { children: ReactNode }) {
-  const [history, setHistory] = useState<StoredHistory>({ version: 1, conversations: [] })
+  const [history, setHistory] = useState<StoredHistory>({ version: 2, conversations: [] })
   const [activeId, setActiveIdState] = useState<string | null>(null)
   const [status, setStatus] = useState<ConversationStatus>("idle")
   const [hydrated, setHydrated] = useState(false)
@@ -184,7 +184,7 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const clearAll = useCallback(() => {
-    setHistory({ version: 1, conversations: [] })
+    setHistory({ version: 2, conversations: [] })
     setActiveIdState(null)
     setStatus("idle")
   }, [])

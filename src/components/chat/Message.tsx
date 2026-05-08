@@ -4,7 +4,7 @@ import { motion } from "motion/react"
 
 import { useTypewriter } from "@/hooks/use-typewriter"
 import { cn } from "@/lib/utils"
-import type { Source } from "@/lib/api/schemas"
+import { getSourceKey, type Source } from "@/lib/api/schemas"
 
 import { FaithfulnessWarning } from "./FaithfulnessWarning"
 import { SourceTag } from "./SourceTag"
@@ -15,8 +15,8 @@ export interface MessageData {
   role: "user" | "assistant"
   content: string
   sources?: Source[]
-  faithfulness_score?: number
-  faithfulness_verdict?: "FIDELE" | "INFIDELE"
+  faithfulness_score?: number | null
+  faithfulness_verdict?: "FIDELE" | "INFIDELE" | null
   createdAt: string
 }
 
@@ -118,7 +118,7 @@ export function Message({
             <ul className="flex flex-wrap gap-2">
               {message.sources.map((source, index) => (
                 <motion.li
-                  key={source.fiche_id}
+                  key={getSourceKey(source, index)}
                   initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{
@@ -142,7 +142,7 @@ export function Message({
           >
             <FaithfulnessWarning
               score={message.faithfulness_score}
-              verdict={message.faithfulness_verdict}
+              verdict={message.faithfulness_verdict ?? undefined}
             />
           </motion.div>
         )}

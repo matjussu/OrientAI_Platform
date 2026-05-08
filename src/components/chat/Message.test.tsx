@@ -16,8 +16,29 @@ const assistantMsg: MessageData = {
   role: "assistant",
   content: "PASS et L.AS sont deux voies d'accès aux études de santé.",
   sources: [
-    { fiche_id: "parcoursup-12345", fiche_nom: "PASS — Université de Lille", score: 0.87 },
-    { fiche_id: "parcoursup-67890", fiche_nom: "L.AS Biologie", score: 0.62 },
+    {
+      source: "parcoursup",
+      nom: "PASS",
+      etablissement: "Université Paris Cité",
+      ville: "Paris",
+      region: "Île-de-France",
+      uai: "0751723M",
+      niveau: "Bac+1",
+      type_diplome: "PASS",
+      statut: "Public",
+      labels: [],
+    },
+    {
+      source: "parcoursup",
+      nom: "L.AS Biologie",
+      etablissement: "Université Lyon 1",
+      ville: "Lyon",
+      uai: "0691774D",
+      niveau: "Bac+1",
+      type_diplome: "L.AS",
+      statut: "Public",
+      labels: [],
+    },
   ],
   faithfulness_score: 0.91,
   faithfulness_verdict: "FIDELE",
@@ -41,7 +62,7 @@ describe("Message", () => {
         element?.tagName === "P" && /^Sources$/i.test(content.trim()),
       ),
     ).toBeDefined()
-    expect(screen.getByText(/PASS — Université de Lille/i)).toBeDefined()
+    expect(screen.getByText(/PASS — Paris/i)).toBeDefined()
     // Pas de warning faithful (score 0.91)
     expect(screen.queryByRole("note")).toBeNull()
   })

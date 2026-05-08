@@ -6,7 +6,7 @@ import { FaithfulnessWarning } from "@/components/chat/FaithfulnessWarning"
 import { SourceTag } from "@/components/chat/SourceTag"
 import { TTSButton } from "@/components/chat/TTSButton"
 import { cn } from "@/lib/utils"
-import type { Source } from "@/lib/api/schemas"
+import { getSourceKey, type Source } from "@/lib/api/schemas"
 
 interface DemoMessageProps {
   role: "user" | "assistant"
@@ -74,7 +74,7 @@ export function DemoMessage({
             </p>
             <ul className="flex flex-wrap gap-2">
               {sources.map((source, index) => (
-                <li key={source.fiche_id}>
+                <li key={getSourceKey(source, index)}>
                   <SourceTag source={source} index={index} />
                 </li>
               ))}
