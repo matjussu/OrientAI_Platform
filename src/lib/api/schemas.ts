@@ -37,8 +37,10 @@ export const SourceSchema = z
     uai: z.string().optional(),
     annee: z.string().optional(),
 
-    // Affichage
-    nom: z.string(),
+    // Affichage — `nom` optional car certains corpora annexes (mesri_parcours_*,
+    // dares_*, etc.) sont des fiches stats sans nom natif. Le SourceTag a un
+    // fallback display sur `intitule`/`source` quand `nom` est absent.
+    nom: z.string().optional(),
     etablissement: z.string().optional(),
     ville: z.string().optional(),
     region: z.string().optional(),
@@ -159,16 +161,45 @@ export function getSourceKey(source: Source, index: number): string {
   if (source.uai) {
     return `${source.source}::${source.uai}::${source.annee ?? "noyear"}`
   }
-  return `${source.source}::${source.nom}::${index}`
+  return `${source.source}::${source.nom ?? "noname"}::${index}`
+}
+
+/**
+ * Mapping humanisé des `source` techniques (corpora) → libellé court UI.
+ * Utilisé en fallback display quand la fiche n'a ni `nom` ni `intitule`
+ * (cas des corpora stats : mesri_parcours_*, dares_*, insee_*, apec_*).
+ */
+const CORPUS_HUMAN_LABELS: Record<string, string> = {
+  parcoursup: "Fiche Parcoursup",
+  onisep: "Fiche ONISEP",
+  monmaster: "Fiche MonMaster",
+  rncp: "Référentiel RNCP",
+  rncp_blocs: "Compétences RNCP",
+  rome: "Référentiel ROME",
+  inserjeunes_cfa: "Données InserJeunes (CFA)",
+  inserjeunes_lp: "Données InserJeunes (LP)",
+  mesri_parcours_bacheliers_licence: "Stat MESRI — Parcours licence",
+  mesri_parcours_bacheliers_but: "Stat MESRI — Parcours BUT",
+  dares: "Étude DARES",
+  insee: "Étude INSEE",
+  apec: "Étude APEC",
+  crous: "CROUS",
+  cereq: "Étude Cereq",
+  labonnealternance: "La Bonne Alternance",
 }
 
 /**
  * Construit le label d'affichage primaire pour une source.
- * Préfère `nom + ville` si les deux présents, sinon `nom` seul.
+ * Préfère `nom + ville`, fallback `nom`, `intitule`, puis libellé corpus.
  */
 export function getSourceDisplayName(source: Source): string {
-  if (source.ville) {
-    return `${source.nom} — ${source.ville}`
+  // Le wrapper FastAPI promote déjà `intitule`→`nom` quand possible, mais
+  // on garde le fallback ici par sécurité.
+  const intitule = (source as Source & { intitule?: string }).intitule
+  const primary = source.nom ?? intitule
+  if (primary && source.ville) {
+    return `${primary} — ${source.ville}`
   }
-  return source.nom
+  if (primary) return primary
+  return CORPUS_HUMAN_LABELS[source.source] ?? source.source
 }
