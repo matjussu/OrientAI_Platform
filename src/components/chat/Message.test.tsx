@@ -30,13 +30,17 @@ describe("Message", () => {
     expect(
       screen.getByText(/J'hésite entre PASS et L\.AS pour kiné/),
     ).toBeDefined()
-    expect(screen.getByLabelText(/Ta question/i)).toBeDefined()
+    expect(screen.getByLabelText(/Votre question/i)).toBeDefined()
   })
 
   it("renders assistant message with sources tags and no warning when faithful", () => {
     render(<Message message={assistantMsg} />)
     expect(screen.getByLabelText(/Réponse OrientAI/i)).toBeDefined()
-    expect(screen.getByText(/Sources citées/i)).toBeDefined()
+    expect(
+      screen.getByText((content, element) =>
+        element?.tagName === "P" && /^Sources$/i.test(content.trim()),
+      ),
+    ).toBeDefined()
     expect(screen.getByText(/PASS — Université de Lille/i)).toBeDefined()
     // Pas de warning faithful (score 0.91)
     expect(screen.queryByRole("note")).toBeNull()

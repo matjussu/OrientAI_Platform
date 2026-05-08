@@ -3,31 +3,42 @@ import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { axe } from "vitest-axe"
 
-import { EmptyState } from "./EmptyState"
+import { ProfileProvider } from "@/contexts/profile-context"
 
-describe("EmptyState", () => {
-  it("renders the headline + slogan", () => {
-    render(<EmptyState onSelectSuggestion={vi.fn()} />)
+import { EmptyStateHero, EmptyStatePrompts } from "./EmptyState"
+
+const wrap = (ui: React.ReactNode) => render(<ProfileProvider>{ui}</ProfileProvider>)
+
+describe("EmptyStateHero", () => {
+  it("renders default greeting when profile is empty", () => {
+    wrap(<EmptyStateHero />)
     expect(
-      screen.getByRole("heading", { level: 1, name: /Pose ta question d'orientation/i }),
+      screen.getByRole("heading", { level: 1, name: /Bonjour\.?/ }),
     ).toBeDefined()
     expect(
-      screen.getByText(/L'humain au centre, la technologie comme boussole/),
+      screen.getByText(/Quelle est votre question d'orientation/i),
     ).toBeDefined()
   })
 
-  it("renders four suggestion cards with category labels", () => {
-    render(<EmptyState onSelectSuggestion={vi.fn()} />)
-    expect(screen.getByText("Études de santé")).toBeDefined()
-    expect(screen.getByText("Reconversion")).toBeDefined()
-    expect(screen.getByText("Débouchés métier")).toBeDefined()
-    expect(screen.getByText("Financement")).toBeDefined()
+  it("describes the available data sources", () => {
+    wrap(<EmptyStateHero />)
+    expect(screen.getByText(/Onisep, Parcoursup et France Travail/i)).toBeDefined()
+  })
+})
+
+describe("EmptyStatePrompts", () => {
+  it("renders four suggestion cards (default audience: lyceen)", () => {
+    wrap(<EmptyStatePrompts onSelectSuggestion={vi.fn()} />)
+    expect(screen.getByText(/Voies générales/i)).toBeDefined()
+    expect(screen.getByText(/Calendrier & vœux/i)).toBeDefined()
+    expect(screen.getByText(/Test d'orientation/i)).toBeDefined()
+    expect(screen.getByText(/Comparatif/i)).toBeDefined()
   })
 
   it("forwards the full question text on chip click", async () => {
     const onSelect = vi.fn()
     const user = userEvent.setup()
-    render(<EmptyState onSelectSuggestion={onSelect} />)
+    wrap(<EmptyStatePrompts onSelectSuggestion={onSelect} />)
 
     const buttons = screen.getAllByRole("button")
     expect(buttons.length).toBeGreaterThanOrEqual(4)
@@ -35,11 +46,11 @@ describe("EmptyState", () => {
     await user.click(buttons[0])
     expect(onSelect).toHaveBeenCalledTimes(1)
     expect(typeof onSelect.mock.calls[0][0]).toBe("string")
-    expect((onSelect.mock.calls[0][0] as string).length).toBeGreaterThan(20)
+    expect((onSelect.mock.calls[0][0] as string).length).toBeGreaterThan(15)
   })
 
   it("has no a11y violations", async () => {
-    const { container } = render(<EmptyState onSelectSuggestion={vi.fn()} />)
+    const { container } = wrap(<EmptyStatePrompts onSelectSuggestion={vi.fn()} />)
     const results = await axe(container)
     expect(results).toHaveNoViolations()
   })
