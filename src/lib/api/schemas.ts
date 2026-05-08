@@ -30,42 +30,31 @@ export const QuestionInputSchema = z.object({
  *
  * Source de vérité : OrientAI_Platform/docs/integration/02-http-contract.md
  */
+/**
+ * Schéma défensif — seul `source` est strictement validé (toujours présent
+ * et string). Tous les autres champs sont `unknown` parce que le format réel
+ * du pipeline est ULTRA polymorphe entre corpora :
+ *
+ *   - `annee` : parfois "2024" (string parcoursup), parfois 2024 (number)
+ *   - `niveau` : "Bac+3" (string), "bac+5" (lowercase RNCP), null (CFA), 7 (numeric NIV)
+ *   - `provenance`, `collected_at`, `merge_confidence` : objets `{date, source}` côté parcoursup, string URL côté onisep
+ *   - `debouches[]` items : objets `{metier, code_rome}` parcoursup, strings simples onisep
+ *   - `nom` absent sur corpora stats (mesri_parcours_*, inserjeunes_lycee_pro)
+ *
+ * Tenter de typer chaque variation = whack-a-mole sans fin. Donc on accepte
+ * la fiche brute en bloc et on lit défensivement côté UI via les helpers
+ * exportés (`getSourceDisplayName`, etc.) qui font les `typeof` checks.
+ *
+ * `passthrough()` garantit que les clés exotiques (cohorte_l1_l2, codes_rome,
+ * etc.) passent aussi sans déclencher CONTRACT_DRIFT.
+ *
+ * Source de vérité : OrientAI_Platform/docs/integration/02-http-contract.md
+ */
 export const SourceSchema = z
   .object({
-    // Identifiants & corpus
     source: z.string(),
-    uai: z.string().optional(),
-    annee: z.string().optional(),
-
-    // Affichage — `nom` optional car certains corpora annexes (mesri_parcours_*,
-    // dares_*, etc.) sont des fiches stats sans nom natif. Le SourceTag a un
-    // fallback display sur `intitule`/`source` quand `nom` est absent.
-    nom: z.string().optional(),
-    etablissement: z.string().optional(),
-    ville: z.string().optional(),
-    region: z.string().optional(),
-
-    // Métadonnées formation
-    niveau: z.string().nullable().optional(),
-    domaine: z.string().optional(),
-    type_diplome: z.string().optional(),
-    statut: z.string().optional(),
-    phase: z.string().optional(),
-
-    // Données d'insertion / débouchés (forme variable selon corpus —
-    // parcoursup met des objets `{metier, code_rome}`, onisep met des
-    // strings simples). On accepte n'importe quoi, l'UI lit défensivement.
-    insertion_pro: z.unknown().optional(),
-    debouches: z.array(z.unknown()).optional(),
-    labels: z.array(z.string()).optional(),
-
-    // Provenance — champs polymorphes (parcoursup attache des objets
-    // `{date, source}`, onisep met des strings URL, etc.).
-    provenance: z.unknown().optional(),
-    collected_at: z.unknown().optional(),
-    match_method: z.unknown().optional(),
-    merge_confidence: z.unknown().optional(),
   })
+  .catchall(z.unknown())
   .passthrough()
 
 export const AnswerOutputSchema = z.object({
@@ -160,11 +149,38 @@ export function findRecognizedLabel(
  * Stratégie composite : `source::uai::annee` (déduplication propre cross-corpus).
  * Fallback `source::nom::index` si UAI absent (corpora annexes : DARES, CROUS).
  */
+/**
+ * Helpers défensifs pour lire des champs typés depuis une `Source` polymorphe.
+ * Le pipeline OrientIA peut renvoyer string/number/null/object selon corpus.
+ * `asString` retourne uniquement si la valeur est vraiment une string.
+ * `asStringArray` filtre les éléments non-string.
+ */
+function asString(value: unknown): string | undefined {
+  return typeof value === "string" && value.length > 0 ? value : undefined
+}
+
+function asNonEmptyArray(value: unknown): unknown[] | undefined {
+  return Array.isArray(value) && value.length > 0 ? value : undefined
+}
+
+export function getSourceField(source: Source, key: string): string | undefined {
+  return asString((source as Record<string, unknown>)[key])
+}
+
+export function getSourceLabels(source: Source): string[] {
+  const raw = (source as Record<string, unknown>).labels
+  if (!Array.isArray(raw)) return []
+  return raw.filter((x): x is string => typeof x === "string")
+}
+
 export function getSourceKey(source: Source, index: number): string {
-  if (source.uai) {
-    return `${source.source}::${source.uai}::${source.annee ?? "noyear"}`
+  const uai = getSourceField(source, "uai")
+  const annee = getSourceField(source, "annee") ?? String((source as Record<string, unknown>).annee ?? "noyear")
+  if (uai) {
+    return `${source.source}::${uai}::${annee}`
   }
-  return `${source.source}::${source.nom ?? "noname"}::${index}`
+  const nom = getSourceField(source, "nom") ?? "noname"
+  return `${source.source}::${nom}::${index}`
 }
 
 /**
@@ -198,11 +214,9 @@ const CORPUS_HUMAN_LABELS: Record<string, string> = {
 export function getSourceDisplayName(source: Source): string {
   // Le wrapper FastAPI promote déjà `intitule`→`nom` quand possible, mais
   // on garde le fallback ici par sécurité.
-  const intitule = (source as Source & { intitule?: string }).intitule
-  const primary = source.nom ?? intitule
-  if (primary && source.ville) {
-    return `${primary} — ${source.ville}`
-  }
+  const primary = getSourceField(source, "nom") ?? getSourceField(source, "intitule") ?? getSourceField(source, "libelle_formation")
+  const ville = getSourceField(source, "ville")
+  if (primary && ville) return `${primary} — ${ville}`
   if (primary) return primary
   return CORPUS_HUMAN_LABELS[source.source] ?? source.source
 }
