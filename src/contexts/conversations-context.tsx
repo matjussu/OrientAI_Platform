@@ -7,6 +7,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react"
 
@@ -50,12 +51,24 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<ConversationStatus>("idle")
   const [hydrated, setHydrated] = useState(false)
 
+  // Shadow ref for activeId — required to avoid stale closure bug when
+  // `appendUserMessage` creates a fresh conversation (sets activeId async)
+  // and `appendAssistantMessage` is called later in the same render's
+  // closure (still has activeId=null). The ref is updated synchronously
+  // inside `appendUserMessage` so the callback can read the latest id.
+  const activeIdRef = useRef<string | null>(null)
+
   // Hydration depuis localStorage côté client uniquement
   useEffect(() => {
     const loaded = loadHistory()
     setHistory(loaded)
     setHydrated(true)
   }, [])
+
+  // Garder le ref synchro avec l'état React (en cas de set externe)
+  useEffect(() => {
+    activeIdRef.current = activeId
+  }, [activeId])
 
   // Persist tout changement après hydration
   useEffect(() => {
@@ -66,7 +79,7 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (typeof window === "undefined") return
     const handler = (event: StorageEvent) => {
-      if (event.key !== "orientai_history_v1") return
+      if (event.key !== "orientai_history_v2") return
       setHistory(loadHistory())
     }
     window.addEventListener("storage", handler)
@@ -82,11 +95,13 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
 
   const setActiveId = useCallback((id: string | null) => {
     setActiveIdState(id)
+    activeIdRef.current = id
     setStatus("idle")
   }, [])
 
   const startNewConversation = useCallback(() => {
     setActiveIdState(null)
+    activeIdRef.current = null
     setStatus("idle")
   }, [])
 
@@ -100,8 +115,13 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
         createdAt: now,
       }
 
+      // Lit l'id actuel via ref pour éviter de capturer une valeur stale
+      // dans le closure (ex : 1ère question d'une nouvelle session, activeId
+      // était null au render précédent mais peut avoir été créé ailleurs).
+      const currentId = activeIdRef.current
+
       setHistory((prev) => {
-        const existing = prev.conversations.find((c) => c.id === activeId)
+        const existing = prev.conversations.find((c) => c.id === currentId)
         if (existing) {
           return {
             ...prev,
@@ -119,6 +139,10 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
           createdAt: now,
           updatedAt: now,
         }
+        // Met à jour ref ET state — le ref est nécessaire pour qu'un
+        // appendAssistantMessage chained immédiatement (même dans un
+        // closure stale) puisse retrouver la bonne conversation.
+        activeIdRef.current = newConv.id
         setActiveIdState(newConv.id)
         return {
           ...prev,
@@ -128,19 +152,25 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
 
       return message
     },
-    [activeId],
+    [],
   )
 
   const appendAssistantMessage = useCallback<
     ConversationsContextValue["appendAssistantMessage"]
   >(
     (message) => {
-      if (!activeId) return
+      // Lit le ref synchronisé pour éviter le stale closure bug : quand
+      // l'utilisateur pose sa 1ère question, `appendUserMessage` crée la
+      // conversation et set activeIdRef.current synchroniquement. Sans le
+      // ref, ce closure aurait `activeId=null` (capturé au render précédent
+      // l'await fetch) → early return silencieux → réponse jamais affichée.
+      const id = activeIdRef.current
+      if (!id) return
       const now = new Date().toISOString()
       setHistory((prev) => ({
         ...prev,
         conversations: prev.conversations.map((c) =>
-          c.id === activeId
+          c.id === id
             ? {
                 ...c,
                 updatedAt: now,
@@ -158,7 +188,7 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
         ),
       }))
     },
-    [activeId],
+    [],
   )
 
   const deleteConversation = useCallback(
