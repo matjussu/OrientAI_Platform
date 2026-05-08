@@ -24,8 +24,10 @@ export interface MessageData {
 
 interface MessageProps {
   message: MessageData
-  /** ISO datetime du mount HomeChat — typewriter actif si message créé après ce timestamp */
-  mountedAt?: string
+  /** True UNIQUEMENT pour le message assistant qui vient d'être créé dans
+   *  la session courante. Reset à false après navigation/remount → pas de
+   *  re-typewriter sur les anciens messages affichés depuis localStorage. */
+  isFresh?: boolean
   /** Si true, désactive le typewriter (RGAA niveau 2) */
   streamingDisabled?: boolean
   /** Si true, affiche le bouton TTS (RGAA niveau 2 — synthèse vocale) */
@@ -39,12 +41,11 @@ interface MessageProps {
  */
 export function Message({
   message,
-  mountedAt,
+  isFresh = false,
   streamingDisabled = false,
   voiceOutput = false,
 }: MessageProps) {
   const isUser = message.role === "user"
-  const isFresh = mountedAt ? message.createdAt > mountedAt : false
   const typewriterEnabled = !streamingDisabled && !isUser && isFresh
 
   const { displayed, isTyping } = useTypewriter(message.content, {

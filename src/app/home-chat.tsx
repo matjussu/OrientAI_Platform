@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useState } from "react"
 import { motion } from "motion/react"
 import { toast } from "sonner"
 
@@ -38,10 +38,12 @@ export function HomeChat() {
   const [draft, setDraft] = useState("")
   const [error, setError] = useState<ApiError | undefined>(undefined)
 
-  // Snapshot du moment de mount du HomeChat — sert à différencier les messages
-  // historiques (chargés depuis localStorage) des messages "frais" qui doivent
-  // bénéficier de l'animation typewriter.
-  const mountedAtRef = useRef<string>(new Date().toISOString())
+  // Track UNIQUEMENT l'ID du dernier message assistant créé pendant cette
+  // session de page (entre 2 mounts de HomeChat). Quand l'utilisateur navigue
+  // ailleurs et revient, le composant remount, freshAssistantId revient à
+  // null → aucun message ancien ne joue le typewriter. C'est plus robuste
+  // que de comparer createdAt vs mountedAt (timestamps proches au ms = fragile).
+  const [freshAssistantId, setFreshAssistantId] = useState<string | null>(null)
 
   const messages: MessageData[] = (activeConversation?.messages ?? []) as MessageData[]
   const isEmpty = messages.length === 0 && status !== "loading"
@@ -72,12 +74,13 @@ export function HomeChat() {
       }
 
       const answer = json as AnswerOutput
-      appendAssistantMessage({
+      const newId = appendAssistantMessage({
         content: answer.answer,
         sources: answer.sources,
         faithfulness_score: answer.faithfulness_score,
         faithfulness_verdict: answer.faithfulness_verdict,
       })
+      if (newId) setFreshAssistantId(newId)
       setStatus("idle")
     } catch (err) {
       const fallback: ApiError = {
@@ -139,7 +142,7 @@ export function HomeChat() {
           status={status}
           error={error}
           onRetry={handleRetry}
-          mountedAt={mountedAtRef.current}
+          freshAssistantId={freshAssistantId}
           streamingDisabled={prefs.streamingDisabled}
           voiceOutput={prefs.voiceOutput}
         />

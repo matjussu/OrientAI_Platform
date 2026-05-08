@@ -33,7 +33,9 @@ interface ConversationsContextValue {
   setActiveId: (id: string | null) => void
   startNewConversation: () => void
   appendUserMessage: (content: string) => StoredMessage
-  appendAssistantMessage: (message: Omit<StoredMessage, "id" | "role" | "createdAt">) => void
+  appendAssistantMessage: (
+    message: Omit<StoredMessage, "id" | "role" | "createdAt">,
+  ) => string | null
   deleteConversation: (id: string) => void
   renameConversation: (id: string, title: string) => void
   clearAll: () => void
@@ -165,8 +167,9 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
       // ref, ce closure aurait `activeId=null` (capturé au render précédent
       // l'await fetch) → early return silencieux → réponse jamais affichée.
       const id = activeIdRef.current
-      if (!id) return
+      if (!id) return null
       const now = new Date().toISOString()
+      const newMessageId = generateId()
       setHistory((prev) => ({
         ...prev,
         conversations: prev.conversations.map((c) =>
@@ -177,7 +180,7 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
                 messages: [
                   ...c.messages,
                   {
-                    id: generateId(),
+                    id: newMessageId,
                     role: "assistant",
                     createdAt: now,
                     ...message,
@@ -187,6 +190,7 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
             : c,
         ),
       }))
+      return newMessageId
     },
     [],
   )
