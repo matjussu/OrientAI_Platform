@@ -31,9 +31,11 @@ export function SourceTag({ source, index }: SourceTagProps) {
   const typeDisplay = source.type_diplome ?? null
   const statutDisplay = source.statut ?? null
 
-  // Provenance : extraire un lien cliquable si présent et bien formé
+  // Provenance : extraire un lien cliquable si présent et bien formé.
+  // `source.provenance` est `unknown` (le pipeline OrientIA met soit une URL
+  // string, soit un objet `{date, source}`, soit autre chose selon corpus).
   let provenanceUrl: string | null = null
-  if (source.provenance) {
+  if (typeof source.provenance === "string") {
     try {
       const url = new URL(source.provenance)
       if (url.protocol === "https:" || url.protocol === "http:") {
