@@ -10,10 +10,8 @@ import { EventLine } from "./EventLine"
 import { SectionEyebrow } from "./SectionEyebrow"
 
 interface CalendarBucketProps {
-  /** Eyebrow éditorial ("Cette semaine", "En préparation", "Plus tard"). */
+  /** Titre court : "Cette semaine", "Ce mois-ci", "Plus tard". */
   eyebrow: string
-  /** Phrase d'introduction optionnelle ("Trois actions arrivent en juin."). */
-  introduction?: string
   events: readonly CalendarEvent[]
   today: Date
   /** Repliable via <details> natif. */
@@ -25,18 +23,16 @@ interface CalendarBucketProps {
 }
 
 /**
- * Section éditoriale d'un bucket temporel.
+ * Section bucket temporel.
  *
- * Pas de h2 avec count badge ; juste l'eyebrow italique + la phrase
- * d'introduction. Les events sont en <ol> sans bordure-card, séparés par
- * de fines divider lines (gérées dans EventLine).
+ * Header minimal = SectionEyebrow ("CETTE SEMAINE · 3 ACTIONS") en font-sans
+ * uppercase, plus d'introduction phrase éditoriale (qui était redondante).
+ * Liste d'events en <ol> sans bordure-card, séparés par fines divider lines.
  *
- * Le bucket "Plus tard" est replié via <details>/<summary> natif —
- * a11y gratis (rotor screen reader, clavier ↵/␣).
+ * Le bucket "Plus tard" est replié via <details>/<summary> natif — a11y gratis.
  */
 export function CalendarBucket({
   eyebrow,
-  introduction,
   events,
   today,
   collapsible = false,
@@ -45,16 +41,7 @@ export function CalendarBucket({
 }: CalendarBucketProps) {
   if (events.length === 0 && !emptyHint) return null
 
-  const head = (
-    <div className="flex flex-col gap-2">
-      <SectionEyebrow>{eyebrow}</SectionEyebrow>
-      {introduction && (
-        <p className="font-heading text-[20px] italic leading-snug text-ink sm:text-[22px]">
-          {introduction}
-        </p>
-      )}
-    </div>
-  )
+  const head = <SectionEyebrow count={events.length}>{eyebrow}</SectionEyebrow>
 
   const list =
     events.length > 0 ? (
@@ -64,21 +51,21 @@ export function CalendarBucket({
         ))}
       </ol>
     ) : emptyHint ? (
-      <p className="text-[14px] italic text-muted-foreground">{emptyHint}</p>
+      <p className="text-[14px] text-muted-foreground">{emptyHint}</p>
     ) : null
 
   if (!collapsible) {
     return (
       <motion.section
-        initial={{ opacity: 0, y: 8 }}
+        initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{
-          duration: 0.55,
-          delay: 0.2 + index * 0.08,
+          duration: 0.5,
+          delay: 0.18 + index * 0.06,
           ease: [0.16, 1, 0.3, 1] as const,
         }}
         aria-label={eyebrow}
-        className="flex flex-col gap-5"
+        className="flex flex-col gap-4"
       >
         {head}
         {list}
@@ -88,16 +75,16 @@ export function CalendarBucket({
 
   return (
     <motion.section
-      initial={{ opacity: 0, y: 8 }}
+      initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{
-        duration: 0.55,
-        delay: 0.2 + index * 0.08,
+        duration: 0.5,
+        delay: 0.18 + index * 0.06,
         ease: [0.16, 1, 0.3, 1] as const,
       }}
       aria-label={eyebrow}
     >
-      <details className="group/bucket flex flex-col gap-5">
+      <details className="group/bucket flex flex-col gap-4">
         <summary
           className={cn(
             "focus-ring-strong flex cursor-pointer list-none items-center justify-between gap-3 rounded outline-none",
@@ -107,7 +94,7 @@ export function CalendarBucket({
           {head}
           <ChevronDown
             aria-hidden="true"
-            className="size-4 shrink-0 self-end text-muted-foreground transition-transform group-open/bucket:rotate-180"
+            className="size-4 shrink-0 text-muted-foreground transition-transform group-open/bucket:rotate-180"
           />
         </summary>
         <div className="pt-2">{list}</div>

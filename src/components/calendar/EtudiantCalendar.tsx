@@ -16,15 +16,18 @@ interface EtudiantCalendarProps {
 /**
  * Calendrier persona "Étudiant".
  *
- * Sub-selector en pills typo minimalistes au-dessus du hero — pas de card
- * encadrée. Le sub-case par défaut est "renouvellement" (le plus fréquent :
- * étudiant déjà inscrit qui renouvelle DSE/CVEC/APL chaque année).
+ * Breadcrumb "Calendrier · Étudiant" → sub-selector pills typo → hero éditorial.
+ * Sub-case par défaut : "renouvellement" (le plus fréquent).
  */
 export function EtudiantCalendar({ today, firstName }: EtudiantCalendarProps) {
   const [subcase, setSubcase] = useState<EtudiantSubcase>("renouvellement")
 
   return (
-    <div className="mx-auto flex w-full max-w-[760px] flex-col gap-6 px-4 py-4 sm:gap-8 sm:px-6 sm:py-6">
+    <div className="mx-auto flex w-full max-w-[760px] flex-col gap-5 px-4 pb-12 pt-2 sm:gap-6 sm:px-6 sm:pt-4">
+      <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+        Calendrier · Étudiant
+      </p>
+
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}

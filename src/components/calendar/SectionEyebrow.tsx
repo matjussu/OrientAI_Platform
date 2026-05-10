@@ -2,31 +2,36 @@ import { cn } from "@/lib/utils"
 
 interface SectionEyebrowProps {
   children: React.ReactNode
+  count?: number
   className?: string
 }
 
 /**
- * Eyebrow de section ("— En préparation —", "— Plus tard cette année —").
+ * Eyebrow de section : "CETTE SEMAINE · 1 ACTION", "EN PRÉPARATION · 3".
  *
- * Rôle : marquer un changement de chapitre dans la lecture, ton magazine.
- * Italic Instrument Serif + tirets emdash + couleur muted = signal subtil
- * (au lieu de l'ancien h2 avec count + subtitle bavard).
- *
- * Volontairement pas un heading sémantique (pas de h2/h3) — la hiérarchie
- * heading reste sur le titre de bucket (h2) ; ce composant est un *décorateur*
- * éditorial, équivalent à un blockquote ou un divider stylé.
+ * Style passé en font-sans uppercase tracking — plus lisible et moins
+ * "magazine" que l'italique Instrument Serif. Le count à droite donne
+ * un signal visuel de volume immédiat.
  */
-export function SectionEyebrow({ children, className }: SectionEyebrowProps) {
+export function SectionEyebrow({ children, count, className }: SectionEyebrowProps) {
   return (
-    <p
+    <div
       className={cn(
-        "font-heading text-[14px] italic tracking-[0.02em] text-muted-foreground",
+        "flex items-baseline gap-3 text-[12px] font-semibold uppercase tracking-[0.12em] text-muted-foreground",
         className,
       )}
     >
-      <span aria-hidden="true">— </span>
-      {children}
-      <span aria-hidden="true"> —</span>
-    </p>
+      <span>{children}</span>
+      {count !== undefined && count > 0 && (
+        <>
+          <span aria-hidden="true" className="text-muted-foreground/40">
+            ·
+          </span>
+          <span className="text-foreground">
+            {count} {count === 1 ? "action" : "actions"}
+          </span>
+        </>
+      )}
+    </div>
   )
 }

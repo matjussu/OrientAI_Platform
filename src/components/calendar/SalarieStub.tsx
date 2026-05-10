@@ -44,14 +44,14 @@ export function SalarieStub({ firstName }: SalarieStubProps) {
     >
       <motion.p
         variants={ITEM}
-        className="font-heading text-[14.5px] italic tracking-[0.04em] text-muted-foreground"
+        className="text-[12px] font-semibold uppercase tracking-[0.14em] text-muted-foreground"
       >
-        Bientôt disponible.
+        Calendrier · Salarié — Bientôt disponible
       </motion.p>
 
       <motion.h1
         variants={ITEM}
-        className="font-heading text-[36px] font-normal italic leading-[1.05] tracking-[-0.015em] text-ink sm:text-[44px] lg:text-[52px]"
+        className="font-heading text-[32px] font-normal italic leading-[1.1] tracking-[-0.01em] text-ink sm:text-[40px]"
       >
         {firstName ? `${firstName}, ton calendrier` : "Ton calendrier"}
         <br />
@@ -60,7 +60,7 @@ export function SalarieStub({ firstName }: SalarieStubProps) {
 
       <motion.p
         variants={ITEM}
-        className="max-w-[560px] text-[15.5px] leading-relaxed text-foreground"
+        className="max-w-[560px] text-[15px] leading-relaxed text-foreground"
       >
         La reconversion ne suit pas le rythme Parcoursup ou MonMaster — elle a son
         propre tempo : CPF, bilan de compétences, Transitions Pro, France Travail,
@@ -69,11 +69,10 @@ export function SalarieStub({ firstName }: SalarieStubProps) {
 
       <motion.p
         variants={ITEM}
-        className="max-w-[560px] text-[14.5px] italic leading-relaxed text-muted-foreground"
+        className="max-w-[560px] text-[14px] leading-relaxed text-muted-foreground"
       >
         Cette page sera livrée au Sprint 12+, après la soumission INRIA du 25 mai.
-        En attendant, OrientAI connaît déjà tous ces dispositifs — pose-lui tes
-        questions.
+        En attendant, OrientAI connaît déjà tous ces dispositifs — pose-lui tes questions.
       </motion.p>
 
       <motion.div variants={ITEM} className="pt-2">

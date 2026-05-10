@@ -27,18 +27,13 @@ interface EventLineProps {
 }
 
 /**
- * Ligne d'événement — typographique, pas de card-rectangle.
+ * Ligne d'événement — typo Inter (plus serif italic), focus sur la lisibilité.
  *
  * Layout :
- *   ◐  Titre serif italic
- *      Action courte (1 phrase, ton bienveillant)
- *      Statut fusionné · ouvrir sur Parcoursup ↗
+ *   ◐  Titre Sans serif semibold
+ *      Action courte (1 phrase)
+ *      Statut · ouvrir sur Parcoursup ↗
  *      Warning éventuel en italique discret
- *
- * Plus de border, plus de portail icône SVG, plus de badge criticité visuel.
- * La sémantique passe par le glyph (avec aria-label), le titre, et le
- * lien explicite "ouvrir sur Parcoursup". Le bruit visuel disparaît,
- * l'information reste.
  */
 export function EventLine({ event, today, index = 0 }: EventLineProps) {
   const active = isActive(event, today)
@@ -48,6 +43,7 @@ export function EventLine({ event, today, index = 0 }: EventLineProps) {
 
   return (
     <motion.li
+      id={`event-${event.id}`}
       initial={{ opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{
@@ -57,7 +53,7 @@ export function EventLine({ event, today, index = 0 }: EventLineProps) {
       }}
       className={cn(
         "group/event flex items-baseline gap-3 border-t border-border/50 py-5 first:border-t-0 first:pt-0 last:pb-0",
-        "sm:gap-4",
+        "scroll-mt-24 sm:gap-4",
       )}
       aria-current={active && event.criticality === "blocking" ? "step" : undefined}
     >
@@ -68,16 +64,14 @@ export function EventLine({ event, today, index = 0 }: EventLineProps) {
       />
 
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <h3 className="font-heading text-[19px] font-normal italic leading-tight text-ink sm:text-[22px]">
+        <h3 className="text-[16px] font-semibold leading-snug text-ink sm:text-[17.5px]">
           {event.title}
         </h3>
 
-        <p className="text-[14.5px] leading-relaxed text-foreground">
-          {event.action}
-        </p>
+        <p className="text-[14.5px] leading-relaxed text-foreground">{event.action}</p>
 
         <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 pt-1 text-[13px] text-muted-foreground">
-          <span>{statusLine}</span>
+          <span className="font-medium text-foreground">{statusLine}</span>
           <span aria-hidden="true" className="text-border">
             ·
           </span>

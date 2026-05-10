@@ -43,29 +43,27 @@ interface EditorialHeroProps {
 }
 
 /**
- * Hero éditorial — la signature visuelle de la page.
+ * Hero — typo signature limitée au strict nécessaire.
  *
- * Pas une card. Pas de border. Pas d'icône portail. Juste de la typographie
- * qui respire, un grand chiffre qui ancre l'œil, et une action claire.
+ * Instrument Serif italic est utilisée UNIQUEMENT sur :
+ *   - le grand chiffre J-N (ancrage visuel)
+ *   - la headline d'urgence ("Cette semaine, …")
+ * Tout le reste passe en Inter sans-serif pour rester lisible et direct.
  *
- * Mobile : layout vertical, le chiffre est centré et énorme.
- * Desktop : layout 2 colonnes. Texte à gauche, chiffre flottant à droite.
- *
- * Animation : un fade-up cascade au mount, désactivé si prefers-reduced-motion.
+ * Eyebrow "MAI 2026" en uppercase tracking — clair, factuel, pas littéraire.
  */
 export function EditorialHero({ event, today, firstName }: EditorialHeroProps) {
   const reduceMotion = useReducedMotion()
-  const monthLabel = `${MONTHS_FR[today.getUTCMonth()]} ${today.getUTCFullYear()}.`
+  const monthLabel = `${MONTHS_FR[today.getUTCMonth()]} ${today.getUTCFullYear()}`
 
   if (!event) {
-    return <EmptyHero today={today} firstName={firstName} reduceMotion={reduceMotion ?? false} />
+    return <EmptyHero firstName={firstName} reduceMotion={reduceMotion ?? false} monthLabel={monthLabel} />
   }
 
   return (
     <FullHero
       event={event}
       today={today}
-      firstName={firstName}
       monthLabel={monthLabel}
       reduceMotion={reduceMotion ?? false}
     />
@@ -78,34 +76,33 @@ const CONTAINER: Variants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: { staggerChildren: 0.18, delayChildren: 0.1 },
+    transition: { staggerChildren: 0.16, delayChildren: 0.1 },
   },
 }
 
 const ITEM: Variants = {
-  hidden: { opacity: 0, y: 12, filter: "blur(4px)" },
+  hidden: { opacity: 0, y: 10, filter: "blur(3px)" },
   visible: {
     opacity: 1,
     y: 0,
     filter: "blur(0px)",
-    transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1] },
+    transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] },
   },
 }
 
 const BIG_NUMBER: Variants = {
-  hidden: { opacity: 0, y: 18, scale: 0.92 },
+  hidden: { opacity: 0, y: 14, scale: 0.94 },
   visible: {
     opacity: 1,
     y: 0,
     scale: 1,
-    transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] },
+    transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] },
   },
 }
 
 interface FullHeroProps {
   event: CalendarEvent
   today: Date
-  firstName?: string | null
   monthLabel: string
   reduceMotion: boolean
 }
@@ -116,15 +113,12 @@ function FullHero({ event, today, monthLabel, reduceMotion }: FullHeroProps) {
   const targetIso = active ? event.end : event.start
   const portalLabel = PORTAL_LABEL_INLINE[event.portal] ?? event.portal
 
-  // Headline contextuelle selon urgence
   const headline = catchPhrase(days, active)
 
-  // Sous-titre contextuel : "clôture le 31 mai" / "ouverture le 2 juin"
   const dateTagline = active
     ? `Clôture le ${formatAbsoluteFr(targetIso).replace(/ \d{4}$/, "")}.`
     : `Ouverture le ${formatAbsoluteFr(targetIso).replace(/ \d{4}$/, "")}.`
 
-  // Numéro affiché — 0 → "Aujourd'hui", 1 → "Demain", sinon le chiffre
   const numberDisplay: { big: string; unit?: string } =
     days === 0
       ? { big: "Aujourd'hui" }
@@ -138,20 +132,19 @@ function FullHero({ event, today, monthLabel, reduceMotion }: FullHeroProps) {
       animate="visible"
       variants={CONTAINER}
       aria-label="Prochaine étape"
-      className="grid gap-8 py-6 sm:py-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-12"
+      className="grid gap-7 py-4 sm:py-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-12"
     >
-      {/* Colonne gauche : eyebrow + headline + action + CTA */}
-      <div className="flex flex-col gap-5 lg:gap-7">
+      <div className="flex flex-col gap-4 lg:gap-6">
         <motion.p
           variants={ITEM}
-          className="font-heading text-[14.5px] italic tracking-[0.04em] text-muted-foreground"
+          className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground"
         >
           {monthLabel}
         </motion.p>
 
         <motion.h1
           variants={ITEM}
-          className="font-heading text-[34px] font-normal italic leading-[1.05] tracking-[-0.015em] text-ink sm:text-[44px] lg:text-[56px]"
+          className="font-heading text-[28px] font-normal italic leading-[1.1] tracking-[-0.01em] text-ink sm:text-[36px] lg:text-[44px]"
         >
           {headline}
         </motion.h1>
@@ -161,22 +154,23 @@ function FullHero({ event, today, monthLabel, reduceMotion }: FullHeroProps) {
           variants={BIG_NUMBER}
           className="flex items-baseline gap-3 lg:hidden"
         >
-          <span className="font-heading text-[88px] font-normal italic leading-none text-accent sm:text-[112px]">
+          <span className="font-heading text-[72px] font-normal italic leading-none text-accent sm:text-[88px]">
             {numberDisplay.big}
           </span>
           {numberDisplay.unit && (
-            <span className="font-heading text-[20px] italic text-muted-foreground sm:text-[24px]">
+            <span className="text-[18px] font-medium text-muted-foreground sm:text-[20px]">
               {numberDisplay.unit}
             </span>
           )}
         </motion.div>
 
         <motion.div variants={ITEM} className="flex flex-col gap-1">
-          <p className="font-heading text-[20px] italic leading-snug text-ink sm:text-[24px]">
+          <p className="text-[17px] font-semibold leading-snug text-ink sm:text-[19px]">
             {event.title}
           </p>
-          <p className="text-[15px] leading-relaxed text-muted-foreground">
-            {dateTagline} {event.action.toLowerCase().endsWith(".") ? event.action : `${event.action}.`}
+          <p className="text-[14.5px] leading-relaxed text-muted-foreground">
+            {dateTagline}{" "}
+            {event.action.toLowerCase().endsWith(".") ? event.action : `${event.action}.`}
           </p>
         </motion.div>
 
@@ -186,24 +180,15 @@ function FullHero({ event, today, monthLabel, reduceMotion }: FullHeroProps) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Ouvrir sur ${portalLabel} (nouvel onglet)`}
-            className="focus-ring-strong group/cta inline-flex items-center gap-2 text-[15px] font-semibold text-primary underline-offset-[5px] hover:underline"
+            className="focus-ring-strong inline-flex items-center gap-2 text-[14.5px] font-semibold text-primary underline-offset-[5px] hover:underline"
           >
             <span aria-hidden="true">→</span>
             Ouvrir sur {portalLabel}
-            <span aria-hidden="true" className="text-[12px] opacity-70">
+            <span aria-hidden="true" className="text-[11px] opacity-70">
               ↗
             </span>
           </a>
         </motion.div>
-
-        {event.warning && (
-          <motion.p
-            variants={ITEM}
-            className="mt-2 max-w-[520px] border-l-2 border-accent/40 pl-4 text-[13.5px] italic leading-relaxed text-muted-foreground"
-          >
-            {event.warning}
-          </motion.p>
-        )}
       </div>
 
       {/* Colonne droite : grand chiffre — visible desktop uniquement */}
@@ -212,11 +197,11 @@ function FullHero({ event, today, monthLabel, reduceMotion }: FullHeroProps) {
         aria-hidden="true"
         className="hidden flex-col items-end justify-end leading-none lg:flex"
       >
-        <span className="font-heading text-[180px] font-normal italic leading-[0.85] text-accent xl:text-[224px]">
+        <span className="font-heading text-[140px] font-normal italic leading-[0.85] text-accent xl:text-[160px]">
           {numberDisplay.big}
         </span>
         {numberDisplay.unit && (
-          <span className="font-heading -mt-1 pr-2 text-[28px] italic text-muted-foreground">
+          <span className="-mt-1 pr-2 text-[20px] font-medium text-muted-foreground">
             {numberDisplay.unit}
           </span>
         )}
@@ -226,37 +211,35 @@ function FullHero({ event, today, monthLabel, reduceMotion }: FullHeroProps) {
 }
 
 interface EmptyHeroProps {
-  today: Date
+  monthLabel: string
   firstName?: string | null
   reduceMotion: boolean
 }
 
-function EmptyHero({ today, firstName, reduceMotion }: EmptyHeroProps) {
-  const monthLabel = `${MONTHS_FR[today.getUTCMonth()]} ${today.getUTCFullYear()}.`
-
+function EmptyHero({ monthLabel, firstName, reduceMotion }: EmptyHeroProps) {
   return (
     <motion.section
       initial={reduceMotion ? "visible" : "hidden"}
       animate="visible"
       variants={CONTAINER}
       aria-label="Pas d'échéance imminente"
-      className="flex flex-col gap-5 py-6 sm:py-10"
+      className="flex flex-col gap-4 py-4 sm:py-8"
     >
       <motion.p
         variants={ITEM}
-        className="font-heading text-[14.5px] italic tracking-[0.04em] text-muted-foreground"
+        className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground"
       >
         {monthLabel}
       </motion.p>
       <motion.h1
         variants={ITEM}
-        className="font-heading text-[34px] font-normal italic leading-[1.1] tracking-[-0.015em] text-ink sm:text-[44px] lg:text-[52px]"
+        className="font-heading text-[28px] font-normal italic leading-[1.1] tracking-[-0.01em] text-ink sm:text-[36px] lg:text-[44px]"
       >
         {firstName ? `Tu peux respirer, ${firstName}.` : "Tu peux respirer."}
       </motion.h1>
       <motion.p
         variants={ITEM}
-        className="max-w-[540px] text-[15.5px] leading-relaxed text-muted-foreground"
+        className="max-w-[540px] text-[15px] leading-relaxed text-muted-foreground"
       >
         Rien d&apos;urgent en ce moment. C&apos;est le bon moment pour explorer une formation
         ou poser une question à OrientAI.
@@ -266,12 +249,13 @@ function EmptyHero({ today, firstName, reduceMotion }: EmptyHeroProps) {
 }
 
 // ────────────────────────────────────────────────────────────────────────────
+// Headlines courtes et directes — pas littéraires.
 
 function catchPhrase(days: number, active: boolean): string {
-  if (days <= 0) return "Aujourd'hui, ça compte."
-  if (days === 1) return "Demain, ça se joue."
-  if (active && days <= 7) return "Une seule chose compte cette semaine."
-  if (!active && days <= 7) return "Une étape s'ouvre cette semaine."
-  if (days <= 31) return "Une étape arrive ce mois-ci."
-  return "Voilà ce qui se prépare."
+  if (days <= 0 && active) return "Aujourd'hui, c'est le jour."
+  if (days === 1 && active) return "Demain, dernière chance."
+  if (days <= 7 && active) return "Cette semaine, action prioritaire."
+  if (days <= 7 && !active) return "Cette semaine, ça démarre."
+  if (days <= 31) return "Ce mois-ci, à préparer."
+  return "Bientôt, à anticiper."
 }
