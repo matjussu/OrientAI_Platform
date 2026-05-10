@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { axe } from "vitest-axe"
 
+import { ConversationsProvider } from "@/contexts/conversations-context"
 import { ProfileProvider } from "@/contexts/profile-context"
 
 vi.mock("next/navigation", () => ({
@@ -15,7 +16,9 @@ import { BookingClient } from "./booking-client"
 const wrap = () =>
   render(
     <ProfileProvider>
-      <BookingClient />
+      <ConversationsProvider>
+        <BookingClient />
+      </ConversationsProvider>
     </ProfileProvider>,
   )
 

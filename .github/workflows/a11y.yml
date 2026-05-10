@@ -1,0 +1,52 @@
+# RGAA / WCAG — gate accessibilité automatisée.
+# Lance vitest filtré sur les tests "a11y" + ESLint jsx-a11y. Toute violation
+# axe-core ou anti-pattern jsx-a11y bloque la PR. Le rapport JSON est attaché
+# en artefact pour audit a posteriori.
+name: a11y-gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  axe:
+    name: vitest-axe + eslint jsx-a11y
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run vitest a11y suite
+        run: pnpm test:a11y
+
+      - name: Lint jsx-a11y rules
+        run: pnpm exec eslint "src/**/*.{tsx,jsx}" --rule '{"jsx-a11y/alt-text":"error","jsx-a11y/anchor-has-content":"error","jsx-a11y/anchor-is-valid":"error","jsx-a11y/aria-activedescendant-has-tabindex":"error","jsx-a11y/aria-props":"error","jsx-a11y/aria-proptypes":"error","jsx-a11y/aria-role":"error","jsx-a11y/aria-unsupported-elements":"error","jsx-a11y/click-events-have-key-events":"error","jsx-a11y/heading-has-content":"error","jsx-a11y/iframe-has-title":"error","jsx-a11y/img-redundant-alt":"error","jsx-a11y/interactive-supports-focus":"error","jsx-a11y/label-has-associated-control":"error","jsx-a11y/no-autofocus":"error","jsx-a11y/no-redundant-roles":"error","jsx-a11y/role-has-required-aria-props":"error","jsx-a11y/role-supports-aria-props":"error"}'
+
+      - name: Upload axe report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: axe-report
+          path: reports/axe.json
+          if-no-files-found: ignore
+          retention-days: 30
