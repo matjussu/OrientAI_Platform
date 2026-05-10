@@ -16,6 +16,10 @@ interface MonthRibbonProps {
   audience: CalendarAudience
   today: Date
   etudiantSubcase?: EtudiantSubcase
+  /** Mois sélectionné (1-12). */
+  selectedMonth: number
+  /** Callback déclenché au click sur un mois (1-12). */
+  onSelectMonth: (month: number) => void
   className?: string
 }
 
@@ -49,15 +53,14 @@ const MONTHS_FR_LONG = [
   "décembre",
 ] as const
 
-type MonthState = "past" | "now" | "blocking" | "future-actions" | "future-empty"
-
 interface MonthMarker {
   month: number // 1-12
   shortLabel: string
   longLabel: string
-  state: MonthState
+  isPast: boolean
+  isCurrent: boolean
+  hasBlocking: boolean
   totalCount: number
-  firstEventId: string | null
 }
 
 function eventOverlapsMonth(event: CalendarEvent, year: number, month: number): boolean {
@@ -74,92 +77,42 @@ function buildMarkers(events: readonly CalendarEvent[], today: Date): MonthMarke
   return Array.from({ length: 12 }, (_, i) => {
     const month = i + 1
     const overlapping = events.filter((ev) => eventOverlapsMonth(ev, year, month))
-    const blockingCount = overlapping.filter((ev) => ev.criticality === "blocking").length
-    const totalCount = overlapping.length
-    const firstEventId = overlapping[0]?.id ?? null
-
-    let state: MonthState
-    if (month < currentMonth) state = "past"
-    else if (month === currentMonth) state = "now"
-    else if (blockingCount > 0) state = "blocking"
-    else if (totalCount > 0) state = "future-actions"
-    else state = "future-empty"
-
     return {
       month,
       shortLabel: MONTHS_FR_SHORT[i],
       longLabel: MONTHS_FR_LONG[i],
-      state,
-      totalCount,
-      firstEventId,
+      isPast: month < currentMonth,
+      isCurrent: month === currentMonth,
+      hasBlocking: overlapping.some((ev) => ev.criticality === "blocking"),
+      totalCount: overlapping.length,
     }
   })
 }
 
-const STATE_COLOR: Record<MonthState, string> = {
-  past: "text-muted-foreground/50",
-  now: "text-accent",
-  blocking: "text-accent",
-  "future-actions": "text-primary",
-  "future-empty": "text-muted-foreground/35",
-}
-
-const STATE_BG: Record<MonthState, string> = {
-  past: "bg-muted-foreground/8",
-  now: "bg-accent",
-  blocking: "bg-transparent ring-2 ring-inset ring-accent/60",
-  "future-actions": "bg-primary/10 ring-1 ring-inset ring-primary/30",
-  "future-empty": "bg-transparent",
-}
-
-const STATE_DOT: Record<MonthState, string> = {
-  past: "bg-muted-foreground/40",
-  now: "bg-paper",
-  blocking: "bg-accent",
-  "future-actions": "bg-primary",
-  "future-empty": "bg-transparent",
-}
-
-function stateLabel(m: MonthMarker): string {
-  if (m.state === "past") return "passé"
-  if (m.state === "now") return "mois en cours"
-  if (m.state === "blocking") return `${m.totalCount} ${m.totalCount === 1 ? "action" : "actions"}, dont au moins une bloquante`
-  if (m.state === "future-actions") return `${m.totalCount} ${m.totalCount === 1 ? "action" : "actions"}`
-  return "rien à faire"
-}
-
-function scrollToEvent(id: string) {
-  if (typeof window === "undefined") return
-  const el = document.getElementById(`event-${id}`)
-  if (!el) return
-  el.scrollIntoView({ behavior: "smooth", block: "start" })
-  // Focus optionnel : posé sur le ring 2 frames pour signaler visuellement
-  // mais le scroll smooth suffit comme feedback UX.
-}
-
 /**
- * Frise des 12 mois — boutons cliquables qui scrollent vers la première
- * échéance du mois.
+ * Frise des 12 mois — sélecteur actif (filtre la liste en dessous).
  *
- * Layout :
- *  - Mobile : scroll horizontal (touch swipe), boutons 44×56px tap targets.
- *  - Desktop : sticky-top, justify-between, boutons 56×64px.
+ * Click sur un mois → setSelectedMonth(month). La vue principale s'adapte
+ * pour ne montrer QUE les events qui touchent ce mois. Plus de scroll-to,
+ * c'est de la vraie nav.
  *
- * États visuels (du plus calme au plus saillant) :
- *   future-empty   = point invisible, label muted
- *   past           = pastille grise, label muted
- *   future-actions = pastille bleue + ring, label "(N)" en compteur discret
- *   blocking       = pastille avec ring corail (signal d'attention)
- *   now            = pastille pleine corail (today)
+ * États visuels :
+ *   - Selected      : ring corail épais + bg accent/10 (signal fort)
+ *   - Current month : pastille pleine corail (today indicator)
+ *   - Past          : muted léger
+ *   - Has blocking  : compteur en corail
+ *   - Future plain  : compteur en bleu
+ *   - Empty         : disabled (cursor not-allowed)
  *
- * RGAA : aria-label complet par bouton ("juin 2026, 3 actions, dont une bloquante").
- * Disabled si totalCount=0 — pas de scroll-to bidon.
+ * RGAA : role=tablist + aria-selected sur les boutons (pattern tabs).
  */
 export function MonthRibbon({
   events,
   audience,
   today,
   etudiantSubcase,
+  selectedMonth,
+  onSelectMonth,
   className,
 }: MonthRibbonProps) {
   const filteredEvents = useMemo(
@@ -174,67 +127,93 @@ export function MonthRibbon({
       initial={{ opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: 0.4, ease: [0.16, 1, 0.3, 1] as const }}
-      aria-label={`Aperçu de l'année ${year}`}
+      aria-label={`Aperçu de l'année ${year}, sélecteur de mois`}
       className={cn(
         "sticky top-0 z-20 -mx-4 border-y border-border/40 bg-background/90 backdrop-blur-md sm:-mx-6",
         className,
       )}
     >
-      <ol className="flex items-stretch justify-start gap-1 overflow-x-auto px-3 py-3 sm:justify-between sm:gap-2 sm:px-6 sm:py-4">
+      <ol
+        role="tablist"
+        aria-label="Mois de l'année"
+        className="flex items-stretch justify-start gap-1 overflow-x-auto px-3 py-3 sm:justify-between sm:gap-2 sm:px-6 sm:py-4"
+      >
         {markers.map((m) => {
-          const disabled = m.firstEventId === null
-          const isNow = m.state === "now"
-          const ariaLabel = `${m.longLabel} ${year}, ${stateLabel(m)}`
-          const handleClick = disabled
-            ? undefined
-            : () => m.firstEventId && scrollToEvent(m.firstEventId)
+          const isSelected = m.month === selectedMonth
+          const disabled = m.totalCount === 0 && !m.isCurrent
 
           return (
             <li key={m.month} className="flex shrink-0 grow basis-0">
               <button
                 type="button"
-                onClick={handleClick}
+                role="tab"
+                aria-selected={isSelected}
                 disabled={disabled}
-                aria-label={ariaLabel}
+                onClick={() => onSelectMonth(m.month)}
+                aria-label={`${m.longLabel} ${year}, ${m.totalCount} ${
+                  m.totalCount === 1 ? "action" : "actions"
+                }${m.hasBlocking ? ", dont une bloquante" : ""}`}
                 className={cn(
                   "focus-ring-strong group/month relative flex w-full min-w-[44px] flex-col items-center justify-center gap-1.5 rounded-xl py-2 transition-all sm:min-w-[56px] sm:py-2.5",
-                  STATE_BG[m.state],
-                  isNow ? "" : "hover:scale-[1.05] active:scale-[0.98]",
-                  disabled && "cursor-not-allowed opacity-70",
+                  // Background
+                  isSelected
+                    ? "bg-accent/10 ring-2 ring-inset ring-accent"
+                    : m.isCurrent
+                      ? "bg-accent/5"
+                      : disabled
+                        ? "bg-transparent"
+                        : "bg-transparent hover:bg-muted-foreground/8",
+                  // Hover/active microinteraction
+                  !disabled && !isSelected && "active:scale-[0.97]",
+                  disabled && "cursor-not-allowed opacity-60",
                 )}
               >
-                <span className="relative flex h-3 w-3 items-center justify-center sm:h-3.5 sm:w-3.5">
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "h-full w-full rounded-full",
-                      STATE_DOT[m.state],
-                      isNow && "animate-pulse",
-                    )}
-                  />
-                </span>
+                {/* Dot — taille et couleur signalent l'état */}
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "h-2.5 w-2.5 rounded-full",
+                    m.isCurrent
+                      ? "bg-accent"
+                      : m.hasBlocking
+                        ? "bg-accent/70"
+                        : m.totalCount > 0
+                          ? "bg-primary/70"
+                          : m.isPast
+                            ? "bg-muted-foreground/30"
+                            : "bg-transparent ring-1 ring-inset ring-muted-foreground/20",
+                  )}
+                />
+
+                {/* Label mois */}
                 <span
                   className={cn(
                     "text-[10.5px] font-semibold uppercase tracking-[0.08em] sm:text-[11.5px]",
-                    isNow
-                      ? "text-paper"
-                      : m.state === "past"
-                        ? "text-muted-foreground/55"
-                        : STATE_COLOR[m.state],
+                    isSelected
+                      ? "text-accent"
+                      : m.isCurrent
+                        ? "text-accent"
+                        : m.isPast
+                          ? "text-muted-foreground/55"
+                          : "text-foreground",
                   )}
                   aria-hidden="true"
                 >
                   {m.shortLabel}
                 </span>
-                {m.totalCount > 0 && !isNow && (
+
+                {/* Compteur d'actions */}
+                {m.totalCount > 0 && (
                   <span
                     className={cn(
                       "text-[9.5px] font-medium tabular-nums sm:text-[10px]",
-                      m.state === "past"
-                        ? "text-muted-foreground/50"
-                        : m.state === "blocking"
-                          ? "text-accent/80"
-                          : "text-primary/80",
+                      isSelected
+                        ? "text-accent"
+                        : m.hasBlocking
+                          ? "text-accent/75"
+                          : m.isPast
+                            ? "text-muted-foreground/50"
+                            : "text-primary/75",
                     )}
                     aria-hidden="true"
                   >
@@ -249,3 +228,6 @@ export function MonthRibbon({
     </motion.nav>
   )
 }
+
+// Re-export the helper utility for consumers that need to filter by month.
+export { eventOverlapsMonth }

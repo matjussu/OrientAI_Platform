@@ -1,6 +1,9 @@
 "use client"
 
-import { bucketize, getNextEvent } from "@/lib/calendar/buckets"
+import { useMemo, useState } from "react"
+import { AnimatePresence, motion } from "motion/react"
+
+import { filterByAudience, getNextEvent, isActive } from "@/lib/calendar/buckets"
 import {
   type CalendarAudience,
   type CalendarEvent,
@@ -8,9 +11,10 @@ import {
   TIMELINE_2026,
 } from "@/lib/calendar/timeline"
 
-import { CalendarBucket } from "./CalendarBucket"
 import { EditorialHero } from "./EditorialHero"
-import { MonthRibbon } from "./MonthRibbon"
+import { EventCard } from "./EventCard"
+import { eventOverlapsMonth, MonthRibbon } from "./MonthRibbon"
+import { SectionEyebrow } from "./SectionEyebrow"
 
 interface CalendarTimelineProps {
   audience: CalendarAudience
@@ -20,12 +24,32 @@ interface CalendarTimelineProps {
   events?: readonly CalendarEvent[]
 }
 
+const MONTHS_FR_LONG = [
+  "Janvier",
+  "Février",
+  "Mars",
+  "Avril",
+  "Mai",
+  "Juin",
+  "Juillet",
+  "Août",
+  "Septembre",
+  "Octobre",
+  "Novembre",
+  "Décembre",
+]
+
 /**
- * Compose la page : Hero → Frise des mois cliquable → 3 sections.
+ * Compose la page : Hero (action prioritaire) → Frise mois cliquable →
+ * Vue dynamique du mois sélectionné.
  *
- * Plus de CrossFlowSection (warnings doublonnaient les events listés).
- * Les warnings utiles (CVEC bloque l'inscription, etc.) restent dans
- * le champ `event.warning` affiché sous chaque ligne concernée.
+ * Architecture (redesign feedback Matteo round 3) :
+ *   - Le hero reste constant (urgent next action, peu importe le mois exploré)
+ *   - La frise filtre la vue principale ; mois courant sélectionné par défaut
+ *   - Plus de buckets thisWeek/thisMonth/later — vue mois unique
+ *
+ * Les events affichés sont triés par date d'ouverture/clôture pertinente
+ * pour le mois (start si commence dans le mois, end sinon).
  */
 export function CalendarTimeline({
   audience,
@@ -35,12 +59,27 @@ export function CalendarTimeline({
   events = TIMELINE_2026,
 }: CalendarTimelineProps) {
   const next = getNextEvent(events, audience, today, etudiantSubcase)
-  const buckets = bucketize(events, audience, today, etudiantSubcase)
 
-  const anyVisible =
-    buckets.thisWeek.length > 0 ||
-    buckets.thisMonth.length > 0 ||
-    buckets.later.length > 0
+  // Mois courant par défaut
+  const [selectedMonth, setSelectedMonth] = useState<number>(today.getUTCMonth() + 1)
+
+  // Sort events par date pertinente pour le mois
+  const monthEvents = useMemo(() => {
+    const filtered = filterByAudience(events, audience, etudiantSubcase)
+    const year = today.getUTCFullYear()
+    return filtered
+      .filter((ev) => eventOverlapsMonth(ev, year, selectedMonth))
+      .sort((a, b) => {
+        // Critère : événement actif dans le mois en premier, puis tri par date d'ouverture
+        const aActive = isActive(a, today)
+        const bActive = isActive(b, today)
+        if (aActive !== bActive) return aActive ? -1 : 1
+        return new Date(a.start).getTime() - new Date(b.start).getTime()
+      })
+  }, [events, audience, etudiantSubcase, today, selectedMonth])
+
+  const monthLabel = MONTHS_FR_LONG[selectedMonth - 1]
+  const year = today.getUTCFullYear()
 
   return (
     <div className="flex flex-col gap-10 sm:gap-12">
@@ -51,43 +90,83 @@ export function CalendarTimeline({
         audience={audience}
         today={today}
         etudiantSubcase={etudiantSubcase}
+        selectedMonth={selectedMonth}
+        onSelectMonth={setSelectedMonth}
       />
 
-      {anyVisible ? (
-        <div className="flex flex-col gap-10 sm:gap-12">
-          <CalendarBucket
-            eyebrow="Cette semaine"
-            events={buckets.thisWeek}
-            today={today}
-            index={0}
-            emptyHint={
-              buckets.thisWeek.length === 0 &&
-              (buckets.thisMonth.length > 0 || buckets.later.length > 0)
-                ? "Rien d'urgent. Profites-en."
-                : undefined
-            }
-          />
-          <CalendarBucket
-            eyebrow="Ce mois-ci"
-            events={buckets.thisMonth}
-            today={today}
-            index={1}
-          />
-          <CalendarBucket
-            eyebrow="Plus tard"
-            events={buckets.later}
-            today={today}
-            collapsible
-            index={2}
-          />
-        </div>
-      ) : (
-        <p className="text-[14px] text-muted-foreground">
-          Rien à faire pour ton profil en ce moment.
-        </p>
-      )}
+      <MonthSection
+        monthLabel={monthLabel}
+        year={year}
+        events={monthEvents}
+        today={today}
+        selectedMonth={selectedMonth}
+      />
 
       <SourceFootnote />
+    </div>
+  )
+}
+
+interface MonthSectionProps {
+  monthLabel: string
+  year: number
+  events: readonly CalendarEvent[]
+  today: Date
+  /** Trigger pour AnimatePresence transitions entre mois. */
+  selectedMonth: number
+}
+
+function MonthSection({
+  monthLabel,
+  year,
+  events,
+  today,
+  selectedMonth,
+}: MonthSectionProps) {
+  return (
+    <section aria-label={`Échéances de ${monthLabel} ${year}`} className="flex flex-col gap-5">
+      <SectionEyebrow count={events.length}>
+        {monthLabel} {year}
+      </SectionEyebrow>
+
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={selectedMonth}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] as const }}
+        >
+          {events.length > 0 ? (
+            <ol className="flex flex-col gap-4">
+              {events.map((event, i) => (
+                <EventCard key={event.id} event={event} today={today} index={i} />
+              ))}
+            </ol>
+          ) : (
+            <EmptyMonth monthLabel={monthLabel} today={today} selectedMonth={selectedMonth} />
+          )}
+        </motion.div>
+      </AnimatePresence>
+    </section>
+  )
+}
+
+interface EmptyMonthProps {
+  monthLabel: string
+  today: Date
+  selectedMonth: number
+}
+
+function EmptyMonth({ monthLabel, today, selectedMonth }: EmptyMonthProps) {
+  const isPastMonth = selectedMonth < today.getUTCMonth() + 1
+  const message = isPastMonth
+    ? `Pas d'échéance en ${monthLabel.toLowerCase()}.`
+    : `Rien à faire en ${monthLabel.toLowerCase()}. Profites-en.`
+
+  return (
+    <div className="rounded-2xl border border-dashed border-border/60 bg-paper/40 px-6 py-10 text-center">
+      <p className="text-[14.5px] text-muted-foreground">{message}</p>
     </div>
   )
 }
