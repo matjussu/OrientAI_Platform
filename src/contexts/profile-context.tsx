@@ -71,7 +71,9 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   const [profile, setProfileState] = useState<UserProfile | null>(null)
   const [hydrated, setHydrated] = useState(false)
 
+  // Hydration localStorage côté client (SSR-safe). Migration useSyncExternalStore = PR future.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setProfileState(loadProfile())
     setHydrated(true)
   }, [])

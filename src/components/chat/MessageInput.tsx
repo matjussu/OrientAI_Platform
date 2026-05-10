@@ -115,9 +115,11 @@ export function MessageInput({
   const [voiceSupported, setVoiceSupported] = useState(false)
   const [isListening, setIsListening] = useState(false)
 
+  // Détection navigator + Web Speech API au mount (indispo en SSR).
   useEffect(() => {
     if (autoFocus) textareaRef.current?.focus()
     if (typeof navigator !== "undefined" && /mac|iphone|ipad/i.test(navigator.userAgent)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setIsMac(true)
     }
     setVoiceSupported(getSpeechRecognitionConstructor() !== null)

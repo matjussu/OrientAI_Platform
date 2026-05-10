@@ -60,9 +60,13 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
   // inside `appendUserMessage` so the callback can read the latest id.
   const activeIdRef = useRef<string | null>(null)
 
-  // Hydration depuis localStorage côté client uniquement
+  // Hydration depuis localStorage côté client uniquement. setState dans
+  // useEffect est intentionnel : on doit attendre le mount pour accéder à
+  // window.localStorage (indisponible en SSR). useSyncExternalStore serait plus
+  // propre mais nécessiterait un refacto étendu — à traiter dans une PR dédiée.
   useEffect(() => {
     const loaded = loadHistory()
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setHistory(loaded)
     setHydrated(true)
   }, [])
