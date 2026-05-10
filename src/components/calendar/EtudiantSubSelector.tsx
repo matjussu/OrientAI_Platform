@@ -1,36 +1,17 @@
 "use client"
 
-import { Building2, GraduationCap, RefreshCcw } from "lucide-react"
-
 import type { EtudiantSubcase } from "@/lib/calendar/timeline"
 import { cn } from "@/lib/utils"
 
 interface SubcaseDef {
   id: EtudiantSubcase
   label: string
-  hint: string
-  Icon: typeof Building2
 }
 
 const SUBCASES: readonly SubcaseDef[] = [
-  {
-    id: "renouvellement",
-    label: "Je continue mon cursus",
-    hint: "Renouvellement annuel (DSE, CVEC, APL)",
-    Icon: RefreshCcw,
-  },
-  {
-    id: "m1",
-    label: "Je vise un master",
-    hint: "Candidatures MonMaster (L3 → M1)",
-    Icon: Building2,
-  },
-  {
-    id: "reorientation",
-    label: "Je veux me réorienter",
-    hint: "Retour Parcoursup ou changement de filière",
-    Icon: GraduationCap,
-  },
+  { id: "renouvellement", label: "Je continue mon cursus" },
+  { id: "m1", label: "Je vise un master" },
+  { id: "reorientation", label: "Je me réoriente" },
 ] as const
 
 interface EtudiantSubSelectorProps {
@@ -39,55 +20,45 @@ interface EtudiantSubSelectorProps {
 }
 
 /**
- * Sélecteur radio des 3 sous-cas étudiant.
- * State local de la page (pas persisté en profile — c'est un sous-cas temporaire).
+ * Sélecteur de sous-cas étudiant en pills typographiques minimalistes.
  *
- * Pattern cohérent avec OnboardingClient : role="radiogroup" + role="radio" sur
- * les boutons + `aria-checked`. Les screen readers annoncent "1 sur 3" gratis.
+ * Pas de card encadrée, pas d'icône — juste 3 boutons texte, le sélectionné
+ * souligné (underline-offset). Pattern signature qui s'efface dans le contenu
+ * éditorial environnant.
+ *
+ * Sémantique conservée : role=radiogroup, aria-checked, tab navigation.
  */
 export function EtudiantSubSelector({ value, onChange }: EtudiantSubSelectorProps) {
   return (
-    <fieldset className="flex flex-col gap-2.5">
-      <legend className="text-[13.5px] font-semibold text-ink">
-        Quelle est ta situation cette année&nbsp;?
-      </legend>
-      <div role="radiogroup" className="grid gap-2 sm:grid-cols-3">
-        {SUBCASES.map((sc) => {
+    <div role="radiogroup" aria-label="Ta situation cette année">
+      <ul className="-mx-1 flex flex-wrap items-center gap-x-2 gap-y-1 sm:gap-x-3">
+        {SUBCASES.map((sc, i) => {
           const selected = value === sc.id
-          const Icon = sc.Icon
           return (
-            <button
-              key={sc.id}
-              type="button"
-              role="radio"
-              aria-checked={selected}
-              onClick={() => onChange(sc.id)}
-              className={cn(
-                "focus-ring-strong group/sub flex items-start gap-3 rounded-2xl border px-4 py-3.5 text-left transition-all",
-                selected
-                  ? "border-primary bg-primary/5 shadow-[0_0_0_1px_var(--primary)]"
-                  : "border-border bg-paper hover:border-primary/40",
+            <li key={sc.id} className="flex items-baseline">
+              {i > 0 && (
+                <span aria-hidden="true" className="px-1 text-muted-foreground/50">
+                  ·
+                </span>
               )}
-            >
-              <span
-                aria-hidden="true"
+              <button
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                onClick={() => onChange(sc.id)}
                 className={cn(
-                  "flex size-9 shrink-0 items-center justify-center rounded-[10px] transition-colors",
-                  selected ? "bg-primary text-primary-foreground" : "bg-soft text-primary",
+                  "focus-ring-strong rounded-sm px-1 py-0.5 text-[15px] transition-colors",
+                  selected
+                    ? "font-semibold text-ink underline decoration-accent decoration-2 underline-offset-[6px]"
+                    : "text-muted-foreground hover:text-ink",
                 )}
               >
-                <Icon className="size-[17px]" />
-              </span>
-              <span className="flex flex-1 flex-col gap-0.5">
-                <span className="text-[14.5px] font-semibold text-ink">{sc.label}</span>
-                <span className="text-[12.5px] leading-snug text-muted-foreground">
-                  {sc.hint}
-                </span>
-              </span>
-            </button>
+                {sc.label}
+              </button>
+            </li>
           )
         })}
-      </div>
-    </fieldset>
+      </ul>
+    </div>
   )
 }
