@@ -1,9 +1,28 @@
 import { expect, test } from "@playwright/test"
 
 /**
+ * Seed un profil dans localStorage pour atterrir directement sur la home
+ * conversationnelle (cf keyboard-nav.spec.ts pour l'explication).
+ */
+test.beforeEach(async ({ context }) => {
+  await context.addInitScript(() => {
+    window.localStorage.setItem(
+      "orientai_profile_v1",
+      JSON.stringify({
+        version: 1,
+        profile: { firstName: "Test", audience: "lyceen" },
+      }),
+    )
+  })
+})
+
+/**
  * RGAA / WCAG 4.1.3 — Régions live et annonces dynamiques.
  * La zone Conversation doit annoncer les nouveaux messages aux lecteurs d'écran
  * sans bombarder l'utilisateur (additions only, pas removals/text changes).
+ *
+ * Note : on ne déclenche pas la requête backend (mock à brancher Sprint+1) ;
+ * on vérifie uniquement la présence des attributs ARIA structurels au mount.
  */
 test("Conversation has role=log + aria-live=polite + aria-relevant=additions", async ({
   page,
