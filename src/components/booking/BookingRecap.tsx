@@ -1,7 +1,19 @@
 "use client"
 
-import { ArrowRight, Building2, Calendar, Clock, Compass, Mail, Phone, Video } from "lucide-react"
+import {
+  ArrowRight,
+  Building2,
+  Calendar,
+  Clock,
+  Compass,
+  Mail,
+  MessageSquare,
+  Phone,
+  Sparkles,
+  Video,
+} from "lucide-react"
 
+import { type ConversationContext } from "@/lib/booking/schemas"
 import {
   type BookingDay,
   type BookingMode,
@@ -17,11 +29,10 @@ interface BookingRecapProps {
   mode: BookingMode | null
   day: BookingDay | null
   time: string | null
-  topic: string | null
+  context: ConversationContext | null
   ready: boolean
   /** Labels des étapes encore à remplir (ex: ["Format", "Date"]) */
   missingSteps: string[]
-  onConfirm: () => void
 }
 
 export function BookingRecap({
@@ -29,11 +40,17 @@ export function BookingRecap({
   mode,
   day,
   time,
-  topic,
+  context,
   ready,
   missingSteps,
-  onConfirm,
 }: BookingRecapProps) {
+  const contextLabel =
+    context?.type === "conversation"
+      ? context.conversationTitle
+      : context?.type === "freeform"
+        ? context.topicTag ?? truncate(context.text, 48)
+        : null
+
   return (
     <aside
       className="sticky top-6 flex animate-in flex-col gap-3 motion-safe:slide-in-from-right-6 motion-safe:duration-500"
@@ -71,12 +88,28 @@ export function BookingRecap({
             value={day && time ? `${formatLongDate(day)} · ${time}` : null}
           />
           <RecapRow Icon={Clock} label="Durée" value="45 minutes" />
-          <RecapRow Icon={Compass} label="Sujet" value={topic} />
+          <RecapRow
+            Icon={context?.type === "conversation" ? Sparkles : Compass}
+            label="Contexte"
+            value={contextLabel}
+          />
         </div>
 
+        {/* Aperçu du résumé pour conseiller — visible quand conversation choisie */}
+        {context?.type === "conversation" && context.summary.length > 0 && (
+          <div className="flex flex-col gap-1.5 rounded-[10px] bg-soft p-3 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300">
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.06em] text-muted-foreground">
+              <MessageSquare aria-hidden="true" className="size-[12px] text-primary" />
+              Transmis au conseiller
+            </p>
+            <p className="line-clamp-3 text-[12.5px] leading-snug text-ink">
+              {context.summary}
+            </p>
+          </div>
+        )}
+
         <button
-          type="button"
-          onClick={onConfirm}
+          type="submit"
           disabled={!ready}
           className={cn(
             "mt-1 inline-flex items-center justify-center gap-2 rounded-[10px] px-4 py-3 text-[14px] font-semibold transition-all",
@@ -114,8 +147,8 @@ export function BookingRecap({
         <ul className="flex flex-col gap-1.5">
           <li>
             <a
-              href="#"
-              className="inline-flex items-center gap-2 text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+              href="tel:+33800000000"
+              className="focus-ring-strong inline-flex items-center gap-2 rounded-sm text-ink hover:underline"
             >
               <Phone aria-hidden="true" className="size-[13px] text-primary" />
               0 800 OrientAI <span className="text-muted-foreground">(gratuit)</span>
@@ -123,8 +156,8 @@ export function BookingRecap({
           </li>
           <li>
             <a
-              href="#"
-              className="inline-flex items-center gap-2 text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+              href="mailto:aide@orientai.gouv.fr"
+              className="focus-ring-strong inline-flex items-center gap-2 rounded-sm text-ink hover:underline"
             >
               <Mail aria-hidden="true" className="size-[13px] text-primary" />
               aide@orientai.gouv.fr
@@ -155,10 +188,15 @@ function RecapRow({
       </span>
       <div className="min-w-0">
         <p className="text-[11.5px] text-muted-foreground">{label}</p>
-        <p className={cn("font-medium", value ? "text-ink" : "text-muted-foreground/70")}>
+        <p className={cn("font-medium truncate", value ? "text-ink" : "text-muted-foreground/70")}>
           {value ?? "À choisir"}
         </p>
       </div>
     </div>
   )
+}
+
+function truncate(value: string, max: number): string {
+  const trimmed = value.trim().replace(/\s+/g, " ")
+  return trimmed.length > max ? `${trimmed.slice(0, max - 1)}…` : trimmed
 }

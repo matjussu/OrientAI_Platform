@@ -25,15 +25,22 @@ export function FaithfulnessWarning({ score, verdict }: FaithfulnessWarningProps
         <p className="text-xs leading-relaxed text-amber-800/90 dark:text-amber-200/90">
           Le score de fidélité aux sources est de <strong>{Math.round(score * 100)}%</strong>.
           Recoupe avec ton{" "}
-          <abbr title="Centre d'Information et d'Orientation, gratuit dans ton lycée">CIO</abbr>{" "}
+          <abbr
+            title="Centre d'Information et d'Orientation, gratuit dans ton lycée"
+            className="cursor-help"
+          >
+            CIO
+          </abbr>{" "}
+          (Centre d&apos;Information et d&apos;Orientation, gratuit dans ton lycée)
           ou{" "}
           <a
             href="https://www.onisep.fr"
             target="_blank"
             rel="noopener noreferrer"
-            className="underline underline-offset-2 hover:text-amber-950 focus-visible:text-amber-950 dark:hover:text-amber-50 dark:focus-visible:text-amber-50"
+            className="focus-ring-strong rounded-sm underline underline-offset-2 hover:text-amber-950 focus-visible:text-amber-950 dark:hover:text-amber-50 dark:focus-visible:text-amber-50"
           >
             onisep.fr
+            <span className="sr-only"> (ouvre dans un nouvel onglet)</span>
           </a>{" "}
           avant toute décision.
         </p>

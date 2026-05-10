@@ -17,9 +17,9 @@ const CRITERIA = [
   },
   {
     icon: ShieldCheck,
-    label: "Accessibilité totale",
+    label: "Accessibilité rigoureuse",
     description:
-      "RGAA 4.1 niveau 1 natif (sémantique HTML5 stricte, contrastes AA/AAA, axe-core green) + niveau 2 actionnable (FALC, dyslexie, synthèse vocale, contrôle du flux).",
+      "RGAA 4.1 niveau 1 natif (sémantique HTML5 stricte, contrastes AA/AAA, axe-core green) + niveau 2 actionnable réel sur 3 features livrées : synthèse vocale (Web Speech API fr-FR), contrôle du flux (effet machine à écrire désactivable) et mode dyslexie (police OpenDyslexic + espacements BDA). Reformulation FALC en chantier Sprint 14.",
   },
   {
     icon: Award,
@@ -96,8 +96,10 @@ export default function InriaPage() {
             end-to-end testable.
           </li>
           <li>
-            <strong className="text-primary">RGAA niveau 2 actionnable</strong> · Sprint 13
-            (FALC, dyslexie, TTS, contrôle du flux) — différenciateur jury majeur.
+            <strong className="text-primary">RGAA niveau 2 actionnable</strong> · trois
+            features livrées Sprint 12 (synthèse vocale fr-FR, contrôle du flux,
+            mode dyslexie OpenDyslexic). Reformulation FALC automatique des réponses
+            en chantier Sprint 14 — différenciateur jury majeur.
           </li>
         </ul>
       </DocSection>

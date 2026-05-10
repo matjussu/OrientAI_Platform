@@ -26,7 +26,7 @@ export function DateStrip({ days, selectedKey, hasSlotsForKey, onSelect }: DateS
     <div
       role="radiogroup"
       aria-label="Choix de la date"
-      className="flex items-stretch gap-2 overflow-x-auto pb-2.5 pt-1.5"
+      className="flex items-stretch gap-2 overflow-x-auto pb-2.5 pt-1.5 [mask-image:linear-gradient(to_right,transparent_0,#000_24px,#000_calc(100%-24px),transparent_100%)]"
     >
       {days.map((d, i) => {
         const prev = i > 0 ? days[i - 1] : null

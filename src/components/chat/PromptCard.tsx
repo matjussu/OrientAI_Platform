@@ -21,6 +21,7 @@ export function PromptCard({ prompt, onSelect, index = 0 }: PromptCardProps) {
     <motion.button
       type="button"
       onClick={() => onSelect(prompt.text)}
+      aria-label={`Pré-remplir : ${prompt.text}`}
       initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
       animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
       transition={{
@@ -29,9 +30,8 @@ export function PromptCard({ prompt, onSelect, index = 0 }: PromptCardProps) {
         ease: [0.16, 1, 0.3, 1] as const,
       }}
       className={cn(
-        "group/prompt flex min-h-[124px] w-full flex-col gap-3.5 rounded-[14px] border border-border bg-paper p-[18px] text-left text-ink transition-all duration-200",
-        "hover:-translate-y-px hover:border-ink hover:shadow-sm",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        "focus-ring-strong group/prompt flex min-h-[124px] w-full flex-col gap-3.5 rounded-[14px] border border-border bg-paper p-[18px] text-left text-ink transition-all duration-200",
+        "hover:-translate-y-px hover:border-primary hover:shadow-[0_4px_12px_-4px_rgba(31,63,181,0.15)]",
       )}
     >
       <div className="flex items-center justify-between">

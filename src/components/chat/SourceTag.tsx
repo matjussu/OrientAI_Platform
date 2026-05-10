@@ -74,7 +74,7 @@ export function SourceTag({ source, index }: SourceTagProps) {
 
   // aria-label exhaustif pour lecteurs d'écran
   const ariaParts = [
-    `Source ${index + 1}`,
+    `Voir source ${index + 1}`,
     nom,
     ville,
     niveau,
@@ -91,8 +91,8 @@ export function SourceTag({ source, index }: SourceTagProps) {
             type="button"
             aria-label={ariaLabel}
             className={cn(
-              "group/source inline-flex items-center gap-2 rounded-full bg-soft px-2.5 py-1 text-[12px] text-ink outline-none transition-all",
-              "hover:-translate-y-0.5 hover:bg-soft/80 focus-visible:ring-2 focus-visible:ring-ring/40",
+              "focus-ring-strong group/source inline-flex items-center gap-2 rounded-full bg-soft px-2.5 py-1 text-[12px] text-ink transition-all",
+              "hover:-translate-y-0.5 hover:bg-soft/80",
             )}
           />
         }

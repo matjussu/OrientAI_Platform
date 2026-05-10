@@ -19,6 +19,12 @@ if (typeof window !== "undefined" && !window.matchMedia) {
   }) as MediaQueryList
 }
 
+// jsdom n'implémente pas scrollIntoView (utilisé par Conversation pour
+// auto-scroller en bas après un nouveau message). Stub silencieux.
+if (typeof Element !== "undefined" && !Element.prototype.scrollIntoView) {
+  Element.prototype.scrollIntoView = vi.fn()
+}
+
 declare module "vitest" {
   interface Assertion<T> extends matchers.AxeMatchers {
     toHaveNoViolations(): T

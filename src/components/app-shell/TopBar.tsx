@@ -39,7 +39,7 @@ export function TopBar({
           type="button"
           onClick={onMenuClick}
           aria-label="Ouvrir la navigation"
-          className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-paper text-ink transition-colors hover:border-ink/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:size-8"
+          className="focus-ring-strong inline-flex size-9 items-center justify-center rounded-lg border border-border bg-paper text-ink transition-colors hover:border-ink/40 md:size-8"
         >
           <Menu aria-hidden="true" className="size-4" />
         </button>
@@ -60,7 +60,7 @@ export function TopBar({
           type="button"
           onClick={onSettingsClick}
           aria-label="Paramètres d'accessibilité"
-          className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-paper text-ink transition-colors hover:border-ink/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
+          className="focus-ring-strong inline-flex size-9 items-center justify-center rounded-lg border border-border bg-paper text-ink transition-colors hover:border-ink/40 md:hidden"
         >
           <Settings2 aria-hidden="true" className="size-4" />
         </button>

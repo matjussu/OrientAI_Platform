@@ -1,8 +1,17 @@
 "use client"
 
-import { Building2, Calendar, Check, Compass, Video } from "lucide-react"
+import {
+  Building2,
+  Calendar,
+  Check,
+  Compass,
+  MessageSquare,
+  Sparkles,
+  Video,
+} from "lucide-react"
 
 import { useProfile } from "@/contexts/profile-context"
+import { type ConversationContext } from "@/lib/booking/schemas"
 import {
   type BookingDay,
   type BookingMode,
@@ -17,7 +26,7 @@ interface BookingConfirmationProps {
   mode: BookingMode
   day: BookingDay
   time: string
-  topic: string
+  context: ConversationContext
   onBack: () => void
 }
 
@@ -67,23 +76,43 @@ function downloadIcs(filename: string, content: string) {
   URL.revokeObjectURL(url)
 }
 
+function describeContext(context: ConversationContext): {
+  shortLabel: string
+  longText: string
+} {
+  if (context.type === "conversation") {
+    return {
+      shortLabel: context.conversationTitle,
+      longText: context.summary,
+    }
+  }
+  return {
+    shortLabel: context.topicTag ?? "Échange libre",
+    longText: context.text,
+  }
+}
+
 export function BookingConfirmation({
   counselor,
   mode,
   day,
   time,
-  topic,
+  context,
   onBack,
 }: BookingConfirmationProps) {
   const { profile } = useProfile()
   const firstName = profile?.firstName ?? "vous"
+  const { shortLabel, longText } = describeContext(context)
+  const isConversationContext = context.type === "conversation"
 
   const handleAddToCalendar = () => {
     // day.isoKey = "YYYY-MM-DD", time = "HH:MM" (heure locale Paris)
     const start = new Date(`${day.isoKey}T${time}:00`)
     const ics = buildIcs({
       title: `Rendez-vous orientation avec ${counselor.name}`,
-      description: `Sujet : ${topic}\n\nFormat : ${
+      description: `Sujet : ${shortLabel}\n\n${
+        isConversationContext ? "Résumé transmis au conseiller :\n" : "Notes :\n"
+      }${longText}\n\nFormat : ${
         mode === "visio" ? "Visioconférence (lien envoyé par e-mail)" : `Sur place — ${counselor.org}`
       }\n\nConseiller : ${counselor.name} (${counselor.title})`,
       start,
@@ -150,10 +179,25 @@ export function BookingConfirmation({
 
           <dt className="inline-flex items-center gap-1.5 text-muted-foreground">
             <Compass aria-hidden="true" className="size-[14px]" />
-            Sujet
+            Contexte
           </dt>
-          <dd className="text-ink">{topic}</dd>
+          <dd className="text-ink">{shortLabel}</dd>
         </dl>
+
+        {/* Résumé/note transmis(e) au conseiller */}
+        <div className="mt-3 flex flex-col gap-1.5 border-t border-border pt-3">
+          <p className="inline-flex items-center gap-1.5 text-[11.5px] font-bold uppercase tracking-[0.06em] text-muted-foreground">
+            {isConversationContext ? (
+              <Sparkles aria-hidden="true" className="size-[12px] text-primary" />
+            ) : (
+              <MessageSquare aria-hidden="true" className="size-[12px] text-primary" />
+            )}
+            Transmis au conseiller
+          </p>
+          <p className="whitespace-pre-line text-[13px] leading-relaxed text-ink">
+            {longText}
+          </p>
+        </div>
       </div>
 
       <div className="flex flex-wrap justify-center gap-2.5 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500 motion-safe:delay-500">

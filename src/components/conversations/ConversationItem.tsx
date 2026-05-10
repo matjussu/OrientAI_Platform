@@ -67,12 +67,16 @@ export function ConversationItem({
 
       {isEditing ? (
         <div className="flex flex-1 items-center gap-1">
+          {/* autoFocus volontaire : déclenché par une action utilisateur explicite
+              (clic sur "Renommer"), comportement attendu pour un mode édition inline.
+              Sans focus auto, l'utilisateur clavier perd le contexte d'édition. */}
           <input
             type="text"
             value={draftTitle}
             onChange={(e) => setDraftTitle(e.target.value)}
             onKeyDown={handleKey}
             onBlur={commit}
+            // eslint-disable-next-line jsx-a11y/no-autofocus
             autoFocus
             maxLength={120}
             aria-label="Renommer la conversation"
@@ -100,7 +104,7 @@ export function ConversationItem({
           <button
             type="button"
             onClick={() => onSelect(conversation.id)}
-            className="min-w-0 flex-1 text-left outline-none focus-visible:underline"
+            className="focus-ring-strong-dark min-w-0 flex-1 rounded-sm text-left focus-visible:underline"
           >
             <span
               className={cn(

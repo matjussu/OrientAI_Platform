@@ -42,8 +42,11 @@ export function Conversation({
 
   return (
     <section
+      id="conversation"
+      role="log"
       aria-label="Conversation avec OrientAI"
       aria-live="polite"
+      aria-relevant="additions"
       className="mx-auto flex w-full max-w-[780px] flex-1 flex-col gap-6 px-6 py-8 sm:py-10"
     >
       {messages.map((message) => (

@@ -6,10 +6,10 @@ import { Building2, Check, Shield, Video } from "lucide-react"
 import { BookingConfirmation } from "@/components/booking/BookingConfirmation"
 import { BookingRecap } from "@/components/booking/BookingRecap"
 import { BookingStepper, type BookingStep } from "@/components/booking/BookingStepper"
+import { ConversationContextPicker } from "@/components/booking/ConversationContextPicker"
 import { CounselorCard } from "@/components/booking/CounselorCard"
 import { DateStrip } from "@/components/booking/DateStrip"
 import { TimeChips } from "@/components/booking/TimeChips"
-import { TopicChips } from "@/components/booking/TopicChips"
 import {
   type BookingMode,
   COUNSELORS,
@@ -17,18 +17,20 @@ import {
   formatLongDate,
   slotsFor,
 } from "@/lib/booking/seeds"
+import {
+  ConversationContextSchema,
+  type ConversationContext,
+} from "@/lib/booking/schemas"
 import { cn } from "@/lib/utils"
 
-const SECTION_IDS = ["counselor", "mode", "date", "time", "topic"] as const
-type SectionId = (typeof SECTION_IDS)[number]
+type SectionId = "counselor" | "mode" | "date" | "time" | "context"
 
 export function BookingClient() {
   const [counselorId, setCounselorId] = useState<string | null>(null)
   const [mode, setMode] = useState<BookingMode | null>(null)
   const [dayKey, setDayKey] = useState<string | null>(null)
   const [time, setTime] = useState<string | null>(null)
-  const [topic, setTopic] = useState<string | null>(null)
-  const [notes, setNotes] = useState("")
+  const [context, setContext] = useState<ConversationContext | null>(null)
   const [confirmed, setConfirmed] = useState(false)
 
   const days = useMemo(() => buildDays(new Date()), [])
@@ -42,19 +44,48 @@ export function BookingClient() {
     mode: null,
     date: null,
     time: null,
-    topic: null,
+    context: null,
   })
 
-  // Cascade reset : changement de conseiller ou de mode → reset day + time
-  useEffect(() => {
+  // Cascade reset gérée dans les handlers (React 19 préfère cette approche aux
+  // useEffect+setState chained, qui déclenchent des re-renders cascade inutiles).
+  const handleSelectCounselor = (id: string | null) => {
+    setCounselorId(id)
     setDayKey(null)
     setTime(null)
-  }, [counselorId, mode])
+  }
 
-  // Changement de jour → reset time
-  useEffect(() => {
+  const handleSelectMode = (next: BookingMode | null) => {
+    setMode(next)
+    setDayKey(null)
     setTime(null)
-  }, [dayKey])
+  }
+
+  const handleSelectDay = (key: string | null) => {
+    setDayKey(key)
+    setTime(null)
+  }
+
+  // Étape contexte = complète quand le schéma Zod valide (résumé non-vide ou
+  // texte freeform suffisant). Le picker garantit déjà cette cohérence en interne.
+  const contextValid = useMemo(() => {
+    if (!context) return false
+    return ConversationContextSchema.safeParse(context).success
+  }, [context])
+
+  // Label affiché dans le stepper et le recap pour l'étape 5.
+  // - conversation → titre de la conversation choisie
+  // - freeform → topicTag si présent, sinon début du texte tronqué
+  const contextLabel = useMemo<string | null>(() => {
+    if (!context) return null
+    if (context.type === "conversation") return context.conversationTitle
+    if (context.topicTag) return context.topicTag
+    if (context.text.trim().length > 0) {
+      const trimmed = context.text.trim().replace(/\s+/g, " ")
+      return trimmed.length > 48 ? `${trimmed.slice(0, 45)}…` : trimmed
+    }
+    return null
+  }, [context])
 
   // Steps + valeurs preview (affichées dans les section headers + stepper + recap)
   const steps = useMemo<Array<BookingStep & { id: SectionId; value: string | null }>>(
@@ -78,9 +109,9 @@ export function BookingClient() {
         value: day ? formatLongDate(day) : null,
       },
       { id: "time", label: "Créneau", complete: !!time, value: time },
-      { id: "topic", label: "Sujet", complete: !!topic, value: topic },
+      { id: "context", label: "Contexte", complete: contextValid, value: contextLabel },
     ],
-    [counselor, mode, day, time, topic],
+    [counselor, mode, day, time, contextValid, contextLabel],
   )
 
   const completedCount = steps.filter((s) => s.complete).length
@@ -112,7 +143,8 @@ export function BookingClient() {
     return () => window.clearTimeout(timeoutId)
   }, [completedCount, steps])
 
-  const handleConfirm = () => {
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
     if (ready) setConfirmed(true)
   }
 
@@ -121,19 +153,18 @@ export function BookingClient() {
     setMode(null)
     setDayKey(null)
     setTime(null)
-    setTopic(null)
-    setNotes("")
+    setContext(null)
     setConfirmed(false)
   }
 
-  if (confirmed && counselor && mode && day && time && topic) {
+  if (confirmed && counselor && mode && day && time && context && contextValid) {
     return (
       <BookingConfirmation
         counselor={counselor}
         mode={mode}
         day={day}
         time={time}
-        topic={topic}
+        context={context}
         onBack={handleReset}
       />
     )
@@ -142,7 +173,12 @@ export function BookingClient() {
   const showRecap = !!counselorId
 
   return (
-    <div className="mx-auto w-full max-w-[1320px] px-6 py-6 sm:py-8">
+    <form
+      noValidate
+      onSubmit={handleSubmit}
+      aria-label="Formulaire de prise de rendez-vous"
+      className="mx-auto w-full max-w-[1320px] px-6 py-6 sm:py-8"
+    >
       {/* Page title — entry animation 0ms */}
       <header className="booking-enter mb-6 max-w-[720px]">
         <h1 className="font-heading text-[42px] font-bold leading-[1.05] tracking-[-0.02em] text-ink sm:text-[52px]">
@@ -187,18 +223,20 @@ export function BookingClient() {
               value={steps[0].value}
             />
             {/* py vertical = breathing room pour absorber le lift hover (-translate-y-0.5)
-                + le shadow halo des cards sélectionnées sans clipping par overflow-x-auto */}
+                + le shadow halo des cards sélectionnées sans clipping par overflow-x-auto.
+                mask-image = fade gauche/droite pour signaler la possibilité de scroll
+                horizontal sans afficher de barre permanente (cohérent design crème). */}
             <div
               role="radiogroup"
               aria-label="Choix du conseiller"
-              className="-ml-0.5 flex gap-3 overflow-x-auto pb-3 pl-0.5 pt-2 snap-x snap-mandatory"
+              className="-ml-0.5 flex gap-3 overflow-x-auto pb-3 pl-0.5 pt-2 snap-x snap-mandatory [mask-image:linear-gradient(to_right,transparent_0,#000_24px,#000_calc(100%-24px),transparent_100%)]"
             >
               {COUNSELORS.map((c) => (
                 <CounselorCard
                   key={c.id}
                   counselor={c}
                   selected={counselorId === c.id}
-                  onSelect={() => setCounselorId(counselorId === c.id ? null : c.id)}
+                  onSelect={() => handleSelectCounselor(counselorId === c.id ? null : c.id)}
                 />
               ))}
             </div>
@@ -225,14 +263,18 @@ export function BookingClient() {
               done={steps[1].complete}
               value={steps[1].value}
             />
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div
+              role="radiogroup"
+              aria-label="Format du rendez-vous"
+              className="grid gap-3 sm:grid-cols-2"
+            >
               <ModeCard
                 Icon={Video}
                 title="En visio"
                 sub="Depuis chez vous, lien Whereby envoyé par e-mail."
                 meta="Recommandé · disponibilités plus larges"
                 selected={mode === "visio"}
-                onSelect={() => setMode(mode === "visio" ? null : "visio")}
+                onSelect={() => handleSelectMode(mode === "visio" ? null : "visio")}
               />
               <ModeCard
                 Icon={Building2}
@@ -240,7 +282,7 @@ export function BookingClient() {
                 sub={counselor ? `Au ${counselor.org}` : "Dans un centre près de chez vous"}
                 meta="Métro Voltaire · 15 min à pied"
                 selected={mode === "presentiel"}
-                onSelect={() => setMode(mode === "presentiel" ? null : "presentiel")}
+                onSelect={() => handleSelectMode(mode === "presentiel" ? null : "presentiel")}
               />
             </div>
           </div>
@@ -264,7 +306,7 @@ export function BookingClient() {
               days={days}
               selectedKey={dayKey}
               hasSlotsForKey={(k) => slotsFor(counselorId, k, mode).length > 0}
-              onSelect={setDayKey}
+              onSelect={handleSelectDay}
             />
           </div>
 
@@ -300,31 +342,21 @@ export function BookingClient() {
             )}
           </div>
 
-          {/* 5 — Topic — entry +360ms */}
+          {/* 5 — Contexte conseiller — entry +360ms */}
           <div
             ref={(el) => {
-              sectionRefs.current.topic = el
+              sectionRefs.current.context = el
             }}
             className="booking-enter scroll-mt-6"
             style={{ animationDelay: "420ms" }}
           >
             <SectionHeader
               index={5}
-              title="Sujet de l'entretien"
+              title="Contexte pour le conseiller"
               done={steps[4].complete}
               value={steps[4].value}
             />
-            <div className="flex flex-col gap-2.5">
-              <TopicChips selected={topic} onSelect={setTopic} />
-              <textarea
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                rows={3}
-                placeholder="Quelques mots pour préparer l'échange (optionnel) — vos questions, votre situation, ce que vous attendez du rendez-vous."
-                aria-label="Notes pour préparer l'entretien"
-                className="w-full resize-y rounded-[12px] border border-border bg-paper p-3.5 text-[13.5px] leading-relaxed text-ink outline-none placeholder:text-muted-foreground focus:border-ink"
-              />
-            </div>
+            <ConversationContextPicker value={context} onChange={setContext} />
           </div>
         </section>
 
@@ -335,14 +367,13 @@ export function BookingClient() {
             mode={mode}
             day={day}
             time={time}
-            topic={topic}
+            context={context}
             ready={ready}
             missingSteps={missingSteps}
-            onConfirm={handleConfirm}
           />
         )}
       </div>
-    </div>
+    </form>
   )
 }
 

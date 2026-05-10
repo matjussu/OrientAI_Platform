@@ -37,9 +37,9 @@ interface ResourceItem {
 
 const RESOURCES: readonly ResourceItem[] = [
   { id: "booking", label: "Prendre rendez-vous", Icon: Calendar, href: "/rendez-vous" },
-  { id: "calendar", label: "Calendrier", Icon: Calendar, badge: 7 },
-  { id: "profile", label: "Mon profil d'orientation", Icon: Compass },
-  { id: "voeux", label: "Mes vœux Parcoursup", Icon: Star, badge: 3 },
+  // Badge `7` reste hardcodé en MVP — branchement dynamique (count par persona +
+  // bucketize today) prévu Sprint 12+.
+  { id: "calendar", label: "Calendrier", Icon: Calendar, href: "/calendrier", badge: 7 },
 ] as const
 
 interface SidebarProps {
@@ -83,7 +83,7 @@ export function Sidebar({ className, onSettingsClick, onNavigate }: SidebarProps
           href="/"
           aria-label="OrientAI — accueil"
           onClick={onNavigate}
-          className="flex items-center gap-2.5 rounded-md px-1 py-0.5 outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+          className="focus-ring-strong-dark flex items-center gap-2.5 rounded-md px-1 py-0.5"
         >
           <span className="block size-8 shrink-0 overflow-hidden rounded-[9px] bg-sidebar-foreground/5 ring-1 ring-inset ring-white/10">
             <Image
@@ -109,7 +109,7 @@ export function Sidebar({ className, onSettingsClick, onNavigate }: SidebarProps
         <button
           type="button"
           onClick={handleNew}
-          className="inline-flex items-center gap-2 rounded-[10px] border border-sidebar-border bg-transparent px-3 py-2.5 text-[14px] font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+          className="inline-flex items-center gap-2 rounded-[10px] border border-sidebar-border bg-transparent px-3 py-2.5 text-[15px] font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent focus-ring-strong-dark"
         >
           <Plus aria-hidden="true" className="size-4" />
           Nouvelle conversation
@@ -117,7 +117,7 @@ export function Sidebar({ className, onSettingsClick, onNavigate }: SidebarProps
 
         {/* MES RESSOURCES */}
         <nav aria-label="Mes ressources" className="flex flex-col gap-1.5">
-          <h2 className="px-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-sidebar-foreground/60">
+          <h2 className="px-2 text-[13px] font-semibold uppercase tracking-[0.08em] text-sidebar-foreground/60">
             Mes ressources
           </h2>
           <div className="flex flex-col gap-px">
@@ -125,7 +125,7 @@ export function Sidebar({ className, onSettingsClick, onNavigate }: SidebarProps
               const Icon = item.Icon
               const isActive = item.href ? pathname === item.href : false
               const baseClasses =
-                "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[14px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+                "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[15px] font-medium transition-colors focus-ring-strong-dark"
               const stateClasses = isActive
                 ? "bg-sidebar-accent font-semibold"
                 : "hover:bg-sidebar-accent"
@@ -143,7 +143,7 @@ export function Sidebar({ className, onSettingsClick, onNavigate }: SidebarProps
                     )}
                   </span>
                   {item.badge !== undefined && (
-                    <span className="shrink-0 rounded-full bg-sidebar-accent px-1.5 py-0.5 text-[12px] font-medium">
+                    <span className="shrink-0 rounded-full bg-sidebar-accent px-1.5 py-0.5 text-[12.5px] font-semibold">
                       {item.badge}
                     </span>
                   )}
@@ -178,12 +178,12 @@ export function Sidebar({ className, onSettingsClick, onNavigate }: SidebarProps
 
         {/* RÉCENTS */}
         <nav aria-label="Conversations récentes" className="flex min-h-0 flex-1 flex-col gap-1.5">
-          <h2 className="px-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-sidebar-foreground/60">
+          <h2 className="px-2 text-[13px] font-semibold uppercase tracking-[0.08em] text-sidebar-foreground/60">
             Récents
           </h2>
           <div className="flex flex-col gap-px overflow-y-auto pr-1">
             {conversations.length === 0 ? (
-              <p className="px-2 py-2 text-[13px] text-sidebar-foreground/55">
+              <p className="px-2 py-2 text-[14px] text-sidebar-foreground/55">
                 Aucune conversation pour l&apos;instant.
               </p>
             ) : (
@@ -198,7 +198,7 @@ export function Sidebar({ className, onSettingsClick, onNavigate }: SidebarProps
                       onNavigate?.()
                     }}
                     className={cn(
-                      "flex items-center gap-2 truncate rounded-lg px-2.5 py-1.5 text-[14px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
+                      "flex items-center gap-2 truncate rounded-lg px-2.5 py-1.5 text-[15px] transition-colors focus-ring-strong-dark",
                       isActive
                         ? "bg-sidebar-accent font-semibold"
                         : "text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-foreground",
@@ -222,8 +222,8 @@ export function Sidebar({ className, onSettingsClick, onNavigate }: SidebarProps
               {getInitials(profile.firstName)}
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[14px] font-semibold">{profile.firstName}</p>
-              <p className="truncate text-[12px] text-sidebar-foreground/60">
+              <p className="truncate text-[15px] font-semibold">{profile.firstName}</p>
+              <p className="truncate text-[13px] text-sidebar-foreground/60">
                 {AUDIENCE_LABELS[profile.audience]}
               </p>
             </div>
@@ -231,7 +231,7 @@ export function Sidebar({ className, onSettingsClick, onNavigate }: SidebarProps
               type="button"
               onClick={onSettingsClick}
               aria-label="Paramètres d'accessibilité"
-              className="rounded-md p-1 text-sidebar-foreground transition-colors hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+              className="rounded-md p-1 text-sidebar-foreground transition-colors hover:bg-sidebar-accent focus-ring-strong-dark"
             >
               <Settings aria-hidden="true" className="size-4" />
             </button>
