@@ -37,7 +37,9 @@ interface ResourceItem {
 
 const RESOURCES: readonly ResourceItem[] = [
   { id: "booking", label: "Prendre rendez-vous", Icon: Calendar, href: "/rendez-vous" },
-  { id: "calendar", label: "Calendrier", Icon: Calendar, badge: 7 },
+  // Badge `7` reste hardcodé en MVP — branchement dynamique (count par persona +
+  // bucketize today) prévu Sprint 12+.
+  { id: "calendar", label: "Calendrier", Icon: Calendar, href: "/calendrier", badge: 7 },
   { id: "profile", label: "Mon profil d'orientation", Icon: Compass },
   { id: "voeux", label: "Mes vœux Parcoursup", Icon: Star, badge: 3 },
 ] as const
