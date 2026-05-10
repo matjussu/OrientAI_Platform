@@ -53,6 +53,13 @@ export const CalendarEventSchema = z.object({
   detailUrl: z.string().url(),
   reminderWindow: z.array(z.number().int().nonnegative()).optional(),
   warning: z.string().optional(),
+  /**
+   * Liste d'IDs d'événements rendus obsolètes lorsque celui-ci est marqué
+   * comme fait. Exemple : faire le DSE en mai supprime l'utilité du dépôt
+   * tardif post-31 mai. Les events superseded sont filtrés silencieusement
+   * (ils n'apparaissent ni en actif, ni en "Démarches faites").
+   */
+  supersedes: z.array(z.string()).optional(),
 })
 export type CalendarEvent = z.infer<typeof CalendarEventSchema>
 
@@ -272,6 +279,7 @@ export const TIMELINE_2026: readonly CalendarEvent[] = [
     detailUrl: "https://www.messervices.etudiant.gouv.fr/envole/",
     reminderWindow: [30, 14, 7, 3, 1, 0],
     warning: "Deadline ferme : après le 31 mai, le dossier perd sa priorité logement.",
+    supersedes: ["dse-tardif"],
   },
   {
     id: "dse-tardif",

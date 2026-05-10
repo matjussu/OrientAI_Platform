@@ -1,8 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { ArrowRight, Briefcase, Clock } from "lucide-react"
-import { motion } from "motion/react"
+import { motion, type Variants } from "motion/react"
 
 import { cn } from "@/lib/utils"
 
@@ -10,74 +9,83 @@ interface SalarieStubProps {
   firstName?: string | null
 }
 
+const CONTAINER: Variants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.16, delayChildren: 0.1 },
+  },
+}
+
+const ITEM: Variants = {
+  hidden: { opacity: 0, y: 10, filter: "blur(4px)" },
+  visible: {
+    opacity: 1,
+    y: 0,
+    filter: "blur(0px)",
+    transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] },
+  },
+}
+
 /**
- * Page placeholder pour le persona "Salarié".
+ * Page persona "Salarié" — stub assumé MVP démo INRIA.
  *
- * Décision produit (Matteo, 2026-05-10) : le calendrier reconversion (CPF, Transitions Pro,
- * bilan de compétences, France Travail) est trop spécifique pour le MVP démo INRIA et
- * mérite son propre design. Reporté au Sprint 12+.
- *
- * Le stub assume cet état : il honore le persona, suggère le retour au chat, et donne
- * de la visibilité sur ce qui arrive (pas un cul-de-sac).
+ * Aligné au langage visuel éditorial : typo Instrument Serif italic,
+ * pas de card-rectangle, espacement généreux. Le stub honore le persona
+ * en suggérant explicitement ce qui arrive (pas un cul-de-sac silencieux).
  */
 export function SalarieStub({ firstName }: SalarieStubProps) {
   return (
     <motion.section
-      initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
-      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] as const }}
-      className="mx-auto flex w-full max-w-[680px] flex-col gap-7 px-4 py-12 sm:px-6 sm:py-16"
+      initial="hidden"
+      animate="visible"
+      variants={CONTAINER}
+      className="mx-auto flex w-full max-w-[640px] flex-col gap-7 px-4 py-12 sm:px-6 sm:py-20"
     >
-      <span className="inline-flex items-center gap-2 self-start rounded-full bg-soft px-3 py-1 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-        <Clock aria-hidden="true" className="size-3" />
-        Bientôt disponible
-      </span>
-
-      <h1 className="font-heading text-[34px] font-normal italic leading-[1.1] tracking-[-0.02em] text-ink sm:text-[44px]">
-        {firstName ? `${firstName}, ton calendrier` : "Ton calendrier"} arrive après la démo INRIA.
-      </h1>
-
-      <div className="flex flex-col gap-4 rounded-3xl border border-border bg-paper p-6 sm:p-8">
-        <p className="text-[15.5px] leading-relaxed text-foreground">
-          Le parcours de reconversion ne suit pas le rythme Parcoursup ou MonMaster. Tu as ton
-          propre calendrier, avec ses échéances spécifiques&nbsp;:
-        </p>
-
-        <ul className="flex flex-col gap-2.5">
-          <StubItem>Activation et plafonnement de ton CPF</StubItem>
-          <StubItem>Bilan de compétences (financement OPCO ou personnel)</StubItem>
-          <StubItem>Démarches Transitions Pro (PTP, ex-CIF) et FNE-Formation</StubItem>
-          <StubItem>Conseil en Évolution Professionnelle (CEP) gratuit</StubItem>
-          <StubItem>Fenêtres de candidature aux formations longues hors Parcoursup</StubItem>
-        </ul>
-
-        <p className="text-[14.5px] italic leading-relaxed text-muted-foreground">
-          Cette page sera livrée au Sprint 12+, après la soumission INRIA du 25 mai. En attendant,
-          tu peux poser toutes tes questions à OrientAI&nbsp;: le moteur connaît déjà les
-          dispositifs.
-        </p>
-      </div>
-
-      <Link
-        href="/"
-        className={cn(
-          "focus-ring-strong inline-flex w-fit items-center gap-2 rounded-xl bg-primary px-4 py-3 text-[14.5px] font-semibold text-primary-foreground",
-          "transition-all hover:opacity-95 active:scale-[0.99]",
-        )}
+      <motion.p
+        variants={ITEM}
+        className="text-[12px] font-semibold uppercase tracking-[0.14em] text-muted-foreground"
       >
-        <Briefcase aria-hidden="true" className="size-[15px]" />
-        Échanger avec OrientAI
-        <ArrowRight aria-hidden="true" className="size-[14px]" />
-      </Link>
-    </motion.section>
-  )
-}
+        Calendrier · Salarié — Bientôt disponible
+      </motion.p>
 
-function StubItem({ children }: { children: React.ReactNode }) {
-  return (
-    <li className="flex items-start gap-2.5 text-[14.5px] leading-relaxed text-foreground">
-      <span aria-hidden="true" className="mt-1.5 size-1.5 shrink-0 rounded-full bg-accent" />
-      <span>{children}</span>
-    </li>
+      <motion.h1
+        variants={ITEM}
+        className="font-heading text-[32px] font-normal italic leading-[1.1] tracking-[-0.01em] text-ink sm:text-[40px]"
+      >
+        {firstName ? `${firstName}, ton calendrier` : "Ton calendrier"}
+        <br />
+        <span className="text-muted-foreground">arrive après la démo INRIA.</span>
+      </motion.h1>
+
+      <motion.p
+        variants={ITEM}
+        className="max-w-[560px] text-[15px] leading-relaxed text-foreground"
+      >
+        La reconversion ne suit pas le rythme Parcoursup ou MonMaster — elle a son
+        propre tempo : CPF, bilan de compétences, Transitions Pro, France Travail,
+        formations longues hors plateformes nationales.
+      </motion.p>
+
+      <motion.p
+        variants={ITEM}
+        className="max-w-[560px] text-[14px] leading-relaxed text-muted-foreground"
+      >
+        Cette page sera livrée au Sprint 12+, après la soumission INRIA du 25 mai.
+        En attendant, OrientAI connaît déjà tous ces dispositifs — pose-lui tes questions.
+      </motion.p>
+
+      <motion.div variants={ITEM} className="pt-2">
+        <Link
+          href="/"
+          className={cn(
+            "focus-ring-strong inline-flex items-center gap-2 text-[15px] font-semibold text-primary underline-offset-[5px] hover:underline",
+          )}
+        >
+          <span aria-hidden="true">→</span>
+          Échanger avec OrientAI
+        </Link>
+      </motion.div>
+    </motion.section>
   )
 }

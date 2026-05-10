@@ -4,6 +4,7 @@ import { Geist_Mono, Inter, Instrument_Serif } from "next/font/google"
 import { OnboardingGate } from "@/components/onboarding/OnboardingGate"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
+import { CompletionsProvider } from "@/contexts/completions-context"
 import { ConversationsProvider } from "@/contexts/conversations-context"
 import { ProfileProvider } from "@/contexts/profile-context"
 
@@ -53,12 +54,14 @@ export default function RootLayout({
           Aller au contenu principal
         </a>
         <ProfileProvider>
-          <ConversationsProvider>
-            <TooltipProvider delay={150}>
-              <OnboardingGate />
-              {children}
-            </TooltipProvider>
-          </ConversationsProvider>
+          <CompletionsProvider>
+            <ConversationsProvider>
+              <TooltipProvider delay={150}>
+                <OnboardingGate />
+                {children}
+              </TooltipProvider>
+            </ConversationsProvider>
+          </CompletionsProvider>
         </ProfileProvider>
         <Toaster position="bottom-right" richColors closeButton />
       </body>
