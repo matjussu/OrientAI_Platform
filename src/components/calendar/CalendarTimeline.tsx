@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react"
 
 import { useCompletions } from "@/contexts/completions-context"
 import { filterByAudience, getNextEvent, isActive } from "@/lib/calendar/buckets"
+import { computeHiddenIds } from "@/lib/calendar/completions"
 import {
   type CalendarAudience,
   type CalendarEvent,
@@ -44,11 +45,14 @@ const MONTHS_FR_LONG = [
 /**
  * Compose la page : Hero → Frise mois (filtre actif) → Vue mois → Faites.
  *
- * `useCompletions` filtre les events terminés *avant* tout calcul (hero,
- * frise, vue mois). Conséquence : le hero ignore une démarche faite,
- * le compteur frise diminue, la vue mois ne montre plus la card. La
- * section "Démarches faites" en bas reprend toutes les terminées
- * (peu importe le mois sélectionné) — sentiment d'avancement cumulé.
+ * Règles de filtrage centralisées via `computeHiddenIds` :
+ *   - événements explicitement marqués comme faits → cachés du flux principal
+ *   - événements superseded par un fait (ex: DSE-tardif quand DSE est fait)
+ *     → cachés silencieusement, n'apparaissent pas non plus dans "Faites"
+ *
+ * Le hero, la frise et la vue mois consomment `eventsActive`.
+ * La section "Démarches faites" en bas reprend tous les events explicitement
+ * cochés (pas les superseded) — sentiment d'avancement cumulé.
  */
 export function CalendarTimeline({
   audience,
@@ -60,10 +64,15 @@ export function CalendarTimeline({
   const { isCompleted, completions, hydrated } = useCompletions()
 
   // Pendant l'hydratation, on rend tout en actif (cohérence SSR / CSR).
-  const eventsActive = useMemo(() => {
-    if (!hydrated) return events
-    return events.filter((ev) => !isCompleted(ev.id))
+  const hiddenIds = useMemo(() => {
+    if (!hydrated) return new Set<string>()
+    return computeHiddenIds(events, isCompleted)
   }, [events, isCompleted, hydrated])
+
+  const eventsActive = useMemo(
+    () => events.filter((ev) => !hiddenIds.has(ev.id)),
+    [events, hiddenIds],
+  )
 
   const eventsCompleted = useMemo(() => {
     if (!hydrated) return []
@@ -77,7 +86,7 @@ export function CalendarTimeline({
       .sort((a, b) => b.completedAt.localeCompare(a.completedAt)) // récent en haut
   }, [events, audience, etudiantSubcase, isCompleted, completions, hydrated])
 
-  // Hero ignore les complétés
+  // Hero ignore les complétés (et superseded)
   const next = getNextEvent(eventsActive, audience, today, etudiantSubcase)
 
   // Mois courant par défaut
@@ -120,9 +129,7 @@ export function CalendarTimeline({
         selectedMonth={selectedMonth}
       />
 
-      {eventsCompleted.length > 0 && (
-        <CompletedSection items={eventsCompleted} />
-      )}
+      {eventsCompleted.length > 0 && <CompletedSection items={eventsCompleted} />}
 
       <SourceFootnote />
     </div>
@@ -150,7 +157,6 @@ function MonthSection({
         {monthLabel} {year}
       </SectionEyebrow>
 
-      {/* AnimatePresence sur la liste : exit clean quand un event est marqué fait */}
       <ol className="flex flex-col gap-4">
         <AnimatePresence mode="popLayout" initial={false}>
           {events.length > 0 ? (
@@ -210,12 +216,11 @@ function CompletedSection({ items }: CompletedSectionProps) {
       <SectionEyebrow count={items.length}>Démarches faites</SectionEyebrow>
       <ol className="flex flex-col gap-3">
         <AnimatePresence mode="popLayout" initial={false}>
-          {items.map(({ event, completedAt }, i) => (
+          {items.map(({ event, completedAt }) => (
             <CompletedEventCard
               key={event.id}
               event={event}
               completedAt={completedAt}
-              index={i}
             />
           ))}
         </AnimatePresence>

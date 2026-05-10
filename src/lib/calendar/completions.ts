@@ -53,6 +53,44 @@ export function saveCompletions(completions: CompletionsMap): void {
 }
 
 /**
+ * Calcule l'ensemble des IDs d'événements à cacher du flux principal.
+ *
+ * Inclut :
+ *   - les événements explicitement marqués comme faits
+ *   - les événements rendus obsolètes par un autre fait (`supersedes`)
+ *
+ * Exemple : si "dse" est fait, "dse-tardif" est aussi caché (le dépôt tardif
+ * n'a plus d'utilité une fois le dossier régulier déposé). Ces events
+ * superseded n'apparaissent ni dans la vue active ni dans "Démarches faites" —
+ * ils sont juste retirés silencieusement.
+ *
+ * Importé sans `CalendarEvent` direct pour éviter une dépendance circulaire :
+ * accepte un shape minimal `{ id; supersedes? }`.
+ */
+export interface SupersedeAware {
+  id: string
+  supersedes?: readonly string[] | undefined
+}
+
+export function computeHiddenIds(
+  events: readonly SupersedeAware[],
+  isCompleted: (id: string) => boolean,
+): Set<string> {
+  const hidden = new Set<string>()
+  for (const ev of events) {
+    if (isCompleted(ev.id)) {
+      hidden.add(ev.id)
+      if (ev.supersedes) {
+        for (const supersededId of ev.supersedes) {
+          hidden.add(supersededId)
+        }
+      }
+    }
+  }
+  return hidden
+}
+
+/**
  * Format date abrégé pour la mention "Faite le DD mois" sur les cards completed.
  * Différent de `formatAbsoluteFr` (qui inclut l'année) — ici on reste contextuel.
  */

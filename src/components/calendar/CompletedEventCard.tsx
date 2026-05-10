@@ -23,39 +23,36 @@ interface CompletedEventCardProps {
   event: CalendarEvent
   /** Date ISO de complétion (issue de useCompletions). */
   completedAt: string
-  /** Index dans la liste pour la cascade d'animation. */
-  index?: number
 }
 
 /**
  * Card variant pour une démarche déjà faite.
  *
- * Style apaisé (opacity 75%, glyph ✓, titre en weight normal) — l'œil voit
+ * Style apaisé (titre line-through subtle, glyph ✓ corail/80) — l'œil voit
  * que c'est un état archivé sans le confondre avec les démarches actives.
  *
- * `layoutId={event-${id}}` partagé avec EventCard → Framer Motion morphe
- * l'identité visuelle quand la card passe d'une section à l'autre.
+ * Animation d'entrée fixée à 0.6s : c'est le delay nécessaire pour laisser
+ * l'EventCard côté actif compléter son flash + exit avant que la card
+ * "faite" pop ici. Pour les déjà-présentes au mount, l'AnimatePresence
+ * parent (`initial={false}`) désactive cette animation.
  */
-export function CompletedEventCard({ event, completedAt, index = 0 }: CompletedEventCardProps) {
+export function CompletedEventCard({ event, completedAt }: CompletedEventCardProps) {
   const { markUncompleted } = useCompletions()
   const portalLabel = PORTAL_LABEL_INLINE[event.portal] ?? event.portal
   const completedDate = formatCompletedAt(completedAt)
 
   return (
     <motion.li
-      layout
-      layoutId={`event-${event.id}`}
-      initial={{ opacity: 0, y: -4 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: -6, scale: 0.97 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{
         opacity: 0,
         scale: 0.96,
         transition: { duration: 0.3, ease: [0.4, 0, 0.2, 1] },
       }}
       transition={{
-        duration: 0.4,
-        delay: 0.04 + index * 0.04,
-        layout: { duration: 0.45, ease: [0.16, 1, 0.3, 1] },
+        duration: 0.45,
+        delay: 0.6,
         ease: [0.16, 1, 0.3, 1] as const,
       }}
       className={cn(

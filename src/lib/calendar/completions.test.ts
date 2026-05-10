@@ -7,7 +7,12 @@
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 
-import { formatCompletedAt, loadCompletions, saveCompletions } from "./completions"
+import {
+  computeHiddenIds,
+  formatCompletedAt,
+  loadCompletions,
+  saveCompletions,
+} from "./completions"
 
 describe("loadCompletions / saveCompletions", () => {
   beforeEach(() => {
@@ -56,6 +61,56 @@ describe("loadCompletions / saveCompletions", () => {
     saveCompletions({ dse: { completedAt: "2026-05-10T12:00:00Z" } })
     saveCompletions({})
     expect(loadCompletions()).toEqual({})
+  })
+})
+
+describe("computeHiddenIds", () => {
+  const events = [
+    { id: "dse", supersedes: ["dse-tardif"] },
+    { id: "dse-tardif" },
+    { id: "cvec" },
+    { id: "parcoursup-voeux" },
+  ]
+
+  it("returns empty set when nothing is completed", () => {
+    expect(computeHiddenIds(events, () => false)).toEqual(new Set())
+  })
+
+  it("hides explicitly completed events", () => {
+    const isCompleted = (id: string) => id === "cvec"
+    const hidden = computeHiddenIds(events, isCompleted)
+    expect(hidden).toEqual(new Set(["cvec"]))
+  })
+
+  it("hides events superseded by a completed one", () => {
+    const isCompleted = (id: string) => id === "dse"
+    const hidden = computeHiddenIds(events, isCompleted)
+    // DSE complété → DSE et dse-tardif sont cachés
+    expect(hidden).toEqual(new Set(["dse", "dse-tardif"]))
+  })
+
+  it("does not hide superseded ids when the parent is not completed", () => {
+    const isCompleted = () => false
+    expect(computeHiddenIds(events, isCompleted)).toEqual(new Set())
+  })
+
+  it("combines explicit completions and supersedes correctly", () => {
+    const completedSet = new Set(["dse", "cvec"])
+    const isCompleted = (id: string) => completedSet.has(id)
+    const hidden = computeHiddenIds(events, isCompleted)
+    expect(hidden).toEqual(new Set(["dse", "dse-tardif", "cvec"]))
+  })
+
+  it("ignores supersedes on uncompleted events", () => {
+    // dse-tardif n'a pas de supersedes ; même s'il en avait, il n'est pas
+    // completé donc on ne suit pas la chaîne.
+    const eventsChain = [
+      { id: "a", supersedes: ["b"] },
+      { id: "b", supersedes: ["c"] },
+      { id: "c" },
+    ]
+    const isCompleted = (id: string) => id === "b"
+    expect(computeHiddenIds(eventsChain, isCompleted)).toEqual(new Set(["b", "c"]))
   })
 })
 
