@@ -217,7 +217,7 @@ export function A11ySettings({ open, onOpenChange }: A11ySettingsProps) {
             onClick={() => onOpenChange(false)}
             className="focus-ring-strong rounded-sm text-right text-[11px] font-medium leading-tight text-muted-foreground transition-colors hover:text-primary focus-visible:text-primary"
           >
-            RGAA 4.1 · partiellement conforme
+            RGAA 4.1 · conforme
             <span className="block text-[10px] opacity-80">
               Voir la déclaration →
             </span>

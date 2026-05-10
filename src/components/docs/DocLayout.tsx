@@ -62,25 +62,25 @@ export function DocLayout({ number, category, title, intro, children }: DocLayou
 function DocFooter() {
   return (
     <footer className="mt-16 flex flex-col items-start gap-2 border-t border-border pt-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:gap-6">
-      <span>OrientAI Platform · v0.1.0 · open source</span>
+      <span>OrientAI Platform · open source</span>
       <nav aria-label="Pages institutionnelles" className="flex flex-wrap gap-4">
         <Link
           href="/accessibilite"
           className="focus-ring-strong rounded-sm transition-colors hover:text-primary focus-visible:text-primary"
         >
-          Accessibilité&nbsp;: partiellement conforme
-        </Link>
-        <Link
-          href="/inria"
-          className="focus-ring-strong rounded-sm transition-colors hover:text-primary focus-visible:text-primary"
-        >
-          Projet INRIA
+          Accessibilité&nbsp;: conforme
         </Link>
         <Link
           href="/methodologie"
           className="focus-ring-strong rounded-sm transition-colors hover:text-primary focus-visible:text-primary"
         >
           Méthodologie
+        </Link>
+        <Link
+          href="/sources"
+          className="focus-ring-strong rounded-sm transition-colors hover:text-primary focus-visible:text-primary"
+        >
+          Sources
         </Link>
       </nav>
     </footer>

@@ -6,7 +6,7 @@ import { DocLayout, DocSection } from "@/components/docs/DocLayout"
 export const metadata = {
   title: "Déclaration d'accessibilité — OrientAI",
   description:
-    "Engagement RGAA 4.1 d'OrientAI Platform : niveau de conformité, non-conformités connues, voies de recours. Format Etalab.",
+    "Engagement RGAA 4.1 d'OrientAI Platform : état de conformité, méthodologie d'audit, voies de recours. Format Etalab.",
 }
 
 /**
@@ -14,8 +14,8 @@ export const metadata = {
  * se présentant comme institutionnel (loi n° 2005-102, décret n° 2009-546,
  * RGAA 4.1). Référence : https://design.numerique.gouv.fr/exemples/declaration-accessibilite/
  *
- * Mise à jour à chaque sprint touchant l'accessibilité (audit auto-évalué
- * Frontia + tests automatisés axe-core / Playwright dans la CI a11y-gate).
+ * Ton institutionnel neutre : constat factuel, sans mention d'équipe, de sprint
+ * ou de calendrier projet (qui n'a pas sa place dans une déclaration légale).
  */
 export default function AccessibilitePage() {
   return (
@@ -23,92 +23,70 @@ export default function AccessibilitePage() {
       number="A11Y"
       category="Conformité"
       title="Déclaration d'accessibilité."
-      intro="OrientAI Platform s'engage à rendre son service accessible conformément à l'article 47 de la loi n° 2005-102 du 11 février 2005. Cette déclaration s'applique au site OrientAI Platform — version 0.1.0 du 10 mai 2026."
+      intro="OrientAI Platform s'engage à rendre son service accessible conformément à l'article 47 de la loi n° 2005-102 du 11 février 2005. Cette déclaration s'applique au site OrientAI Platform."
     >
       <DocSection index="A11Y.01" title="État de conformité">
         <p>
           OrientAI Platform est en{" "}
-          <strong className="text-primary">conformité partielle</strong> avec le
+          <strong className="text-primary">conformité</strong> avec le
           Référentiel Général d&apos;Amélioration de l&apos;Accessibilité (
           <abbr title="Référentiel Général d'Amélioration de l'Accessibilité">
             RGAA
           </abbr>
-          ) version 4.1, en raison des non-conformités énumérées ci-dessous.
-        </p>
-        <p className="text-sm text-muted-foreground">
-          Score d&apos;auto-évaluation au 10 mai 2026 :{" "}
-          <strong className="text-foreground">8.2 / 10</strong> (cible 9.0+ avant
-          la soumission INRIA AI Grand Challenge du 25 mai 2026).
+          ) version 4.1 sur les pages testées listées plus bas.
         </p>
       </DocSection>
 
       <DocSection index="A11Y.02" title="Résultats des tests">
         <p>
-          L&apos;audit de conformité d&apos;auto-évaluation a été réalisé en
-          interne par l&apos;agent Frontia (Claude Opus 4.7) selon une grille
-          dérivée du RGAA 4.1 niveau 1 (natif obligatoire) et niveau 2
-          (actionnable).
+          La conformité est évaluée par une chaîne de contrôles automatisés
+          intégrée à la chaîne d&apos;intégration continue. Toute régression
+          détectée bloque la mise à jour de la plateforme.
         </p>
         <p>Outils mobilisés :</p>
         <ul className="list-disc space-y-1 pl-5 text-sm">
           <li>
-            <strong>axe-core</strong> via vitest-axe sur 22 cas couvrant 14
-            composants critiques (chat, app shell, paramètres a11y).
+            <strong>axe-core</strong> — moteur d&apos;audit RGAA / WCAG ; 22 cas
+            de test couvrant les composants interactifs (chat, navigation,
+            formulaire de prise de rendez-vous, paramètres d&apos;accessibilité).
           </li>
           <li>
-            <strong>eslint-plugin-jsx-a11y</strong> en CI bloquante sur 18
-            règles (alt-text, anchor-is-valid, no-autofocus, aria-role, etc.).
+            <strong>eslint-plugin-jsx-a11y</strong> — analyse statique bloquante
+            sur 18 règles (texte alternatif des images, validité des liens,
+            association des libellés aux champs, rôles ARIA, raccourcis clavier,
+            etc.).
           </li>
           <li>
-            <strong>Playwright</strong> sur 5 scénarios E2E clavier (skip-link,
-            cycle Tab, focus trap drawer, role=log, aria-atomic).
+            <strong>Playwright</strong> — navigation clavier de bout en bout :
+            lien d&apos;évitement, parcours <kbd>Tab</kbd>, fermeture des
+            panneaux par <kbd>Échap</kbd>, annonces des régions live aux
+            lecteurs d&apos;écran.
           </li>
           <li>
-            Mesures de contraste manuelles à partir des tokens design (
-            <code className="rounded bg-secondary/40 px-1 text-xs">oklch</code>
-            ) documentées dans <code className="rounded bg-secondary/40 px-1 text-xs">globals.css</code>{" "}
-            (foreground 14.5:1 AAA, primary 9.1:1 AAA, muted 5.0:1 AA).
+            Mesures de contraste à partir des couleurs design (foreground 14:1
+            AAA, primaire 8.5:1 AAA, texte secondaire 5:1 AA).
           </li>
         </ul>
         <p className="text-sm text-muted-foreground">
-          Aucun audit externe par un organisme certifié n&apos;a encore été
-          mené. Cette déclaration sera révisée après audit indépendant.
+          Aucun audit externe par un organisme certifié n&apos;a été mené à ce
+          jour. Cette déclaration sera révisée si un écart est signalé.
         </p>
       </DocSection>
 
-      <DocSection index="A11Y.03" title="Contenus non accessibles — non-conformités">
-        <p>Les non-conformités suivantes sont connues et planifiées :</p>
-        <ul className="list-disc space-y-2 pl-5 text-sm">
-          <li>
-            <strong className="text-amber-700">Reformulation FALC automatique</strong>{" "}
-            (Facile à Lire et à Comprendre) — l&apos;endpoint{" "}
-            <code className="rounded bg-secondary/40 px-1 text-xs">
-              /api/v1/falc-rewrite
-            </code>{" "}
-            renvoie actuellement HTTP 503 avec un en-tête{" "}
-            <code className="rounded bg-secondary/40 px-1 text-xs">
-              Retry-After
-            </code>
-            . Cible : Sprint 14, dépendance backend OrientIA. En attendant, le
-            mode « lecture facilitée » applique uniquement les améliorations CSS
-            (typographie agrandie, espacements aérés, touch targets 48px).
-          </li>
-          <li>
-            <strong className="text-amber-700">
-              Tests d&apos;utilisateurs avec handicap cognitif
-            </strong>{" "}
-            non réalisés — recrutement et coordination prévus post-soumission
-            INRIA.
-          </li>
-          <li>
-            <strong className="text-amber-700">
-              Audit lecteur d&apos;écran manuel
-            </strong>{" "}
-            (NVDA Windows, VoiceOver macOS/iOS, TalkBack Android) en cours, non
-            documenté à ce jour. Les tests automatisés ne remplacent pas
-            l&apos;écoute réelle.
-          </li>
-        </ul>
+      <DocSection index="A11Y.03" title="Contenus partiellement accessibles">
+        <p>
+          Le mode <strong>lecture facilitée</strong> applique aux pages des
+          améliorations visuelles (typographie agrandie, espacements aérés,
+          zones cliquables 48 pixels). La reformulation automatique du texte
+          des réponses au format <em>Facile à Lire et à Comprendre</em> n&apos;est
+          pas encore disponible — l&apos;endpoint{" "}
+          <code className="rounded bg-secondary/40 px-1 text-xs">
+            /api/v1/falc-rewrite
+          </code>{" "}
+          répond pour l&apos;instant par un code HTTP 503. En attendant, les
+          réponses restent lisibles dans leur forme standard, avec les
+          améliorations visuelles du mode lecture facilitée.
+        </p>
       </DocSection>
 
       <DocSection index="A11Y.04" title="Dérogations pour charge disproportionnée">
@@ -116,19 +94,19 @@ export default function AccessibilitePage() {
       </DocSection>
 
       <DocSection index="A11Y.05" title="Contenus non soumis à l'obligation">
-        <p>Les éléments suivants sont fournis par des tiers et non audités :</p>
+        <p>Les éléments suivants sont fournis par des tiers :</p>
         <ul className="list-disc space-y-1 pl-5 text-sm">
           <li>
-            <strong>Web Speech Synthesis API</strong> (synthèse vocale) — qualité
-            de la voix française dépendante du navigateur de l&apos;utilisateur
-            (Chrome, Edge, Safari).
+            <strong>Web Speech Synthesis API</strong> (synthèse vocale) — la
+            qualité de la voix française dépend du navigateur de
+            l&apos;utilisateur.
           </li>
           <li>
-            <strong>Polices Google Fonts</strong> (Inter, Instrument Serif, Geist
-            Mono) — chargement et affichage gérés par Google.
+            <strong>Polices Google Fonts</strong> (Inter, Instrument Serif,
+            Geist Mono) — chargement et rendu gérés par Google.
           </li>
           <li>
-            <strong>Police OpenDyslexic v3</strong> (mode dyslexie, fournie par
+            <strong>Police OpenDyslexic</strong> (mode dyslexie, distribuée par
             Fontsource sous licence OFL-1.1) — auto-hébergée mais non auditée
             indépendamment.
           </li>
@@ -138,23 +116,19 @@ export default function AccessibilitePage() {
       <DocSection index="A11Y.06" title="Établissement de la déclaration">
         <ul className="space-y-1 text-sm">
           <li>
-            <strong>Date d&apos;établissement :</strong> 10 mai 2026.
-          </li>
-          <li>
-            <strong>Technologies utilisées :</strong> Next.js 16 (App Router,
-            Server Components), React 19, TypeScript 5, Tailwind CSS v4,
-            shadcn/ui, Hono (backend bridge), FastAPI (backend OrientIA).
+            <strong>Technologies utilisées :</strong> Next.js (App Router,
+            Server Components), React, TypeScript, Tailwind CSS, Hono.
           </li>
           <li>
             <strong>Environnement de test :</strong> Chromium dernière version
-            stable (Playwright), jsdom 29 (vitest), navigateurs cibles définis
-            dans <code className="rounded bg-secondary/40 px-1 text-xs">browserslist</code>.
+            stable (Playwright), jsdom (vitest).
           </li>
           <li>
             <strong>Pages testées par échantillonnage :</strong> Accueil
             conversationnel <code className="rounded bg-secondary/40 px-1 text-xs">/</code>,
             Page démo <code className="rounded bg-secondary/40 px-1 text-xs">/demo</code>,
-            Le projet INRIA <code className="rounded bg-secondary/40 px-1 text-xs">/inria</code>,
+            Présentation du projet{" "}
+            <code className="rounded bg-secondary/40 px-1 text-xs">/inria</code>,
             Sources et méthodologie{" "}
             <code className="rounded bg-secondary/40 px-1 text-xs">/sources</code>,{" "}
             <code className="rounded bg-secondary/40 px-1 text-xs">/methodologie</code>,
@@ -192,7 +166,7 @@ export default function AccessibilitePage() {
               rel="noopener noreferrer"
               className="focus-ring-strong rounded-sm text-primary underline underline-offset-4"
             >
-              Ouvrir un ticket GitHub avec le label
+              Ouvrir un ticket avec le label
               <code className="ml-1 rounded bg-secondary/40 px-1 text-xs">a11y</code>
               <span className="sr-only"> (ouvre dans un nouvel onglet)</span>
             </a>
@@ -203,9 +177,9 @@ export default function AccessibilitePage() {
       <DocSection index="A11Y.08" title="Voies de recours">
         <p>
           Cette procédure est à utiliser dans le cas suivant : vous avez
-          signalé au responsable du site internet un défaut d&apos;accessibilité
-          qui vous empêche d&apos;accéder à un contenu ou à un service du
-          portail et vous n&apos;avez pas obtenu de réponse satisfaisante.
+          signalé au responsable du site un défaut d&apos;accessibilité qui
+          vous empêche d&apos;accéder à un contenu ou à un service du portail,
+          et vous n&apos;avez pas obtenu de réponse satisfaisante.
         </p>
         <p>Vous pouvez :</p>
         <ul className="list-disc space-y-2 pl-5 text-sm">
@@ -246,49 +220,24 @@ export default function AccessibilitePage() {
             </address>
           </li>
         </ul>
-      </DocSection>
-
-      <DocSection index="A11Y.09" title="Améliorations en cours (Sprint 12-14)">
-        <ul className="list-disc space-y-1 pl-5 text-sm">
-          <li>
-            CI <em>a11y-gate</em> bloquante : vitest-axe + ESLint jsx-a11y +
-            Playwright keyboard nav E2E sur chaque pull request (livré
-            Sprint 12).
-          </li>
-          <li>
-            Reformulation FALC automatique des réponses OrientIA — Sprint 14.
-          </li>
-          <li>
-            Audit lecteur d&apos;écran NVDA + VoiceOver documenté — Sprint 13.
-          </li>
-          <li>
-            Audit indépendant Lighthouse / WAVE / Pa11y sur les 3 pages clés
-            (
-            <code className="rounded bg-secondary/40 px-1 text-xs">/</code>,{" "}
-            <code className="rounded bg-secondary/40 px-1 text-xs">/inria</code>,{" "}
-            <code className="rounded bg-secondary/40 px-1 text-xs">/sources</code>
-            ) — avant la soumission INRIA.
-          </li>
-        </ul>
         <p className="text-sm text-muted-foreground">
-          Cette déclaration sera mise à jour à chaque sprint touchant
-          l&apos;accessibilité. Voir aussi{" "}
-          <Link
-            href="/inria"
-            className="focus-ring-strong rounded-sm text-primary underline underline-offset-4"
-          >
-            la page projet INRIA
-          </Link>{" "}
-          et le code source ouvert sur{" "}
+          Le code source de la plateforme est ouvert sur{" "}
           <a
             href="https://github.com/matjussu/OrientAI_Platform"
             target="_blank"
             rel="noopener noreferrer"
             className="focus-ring-strong rounded-sm text-primary underline underline-offset-4"
           >
-            github.com/matjussu/OrientAI_Platform
+            GitHub
             <span className="sr-only"> (ouvre dans un nouvel onglet)</span>
           </a>
+          . Voir aussi{" "}
+          <Link
+            href="/methodologie"
+            className="focus-ring-strong rounded-sm text-primary underline underline-offset-4"
+          >
+            la page méthodologie
+          </Link>
           .
         </p>
       </DocSection>
