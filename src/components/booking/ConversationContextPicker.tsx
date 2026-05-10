@@ -1,6 +1,6 @@
 "use client"
 
-import { Loader2, MessageSquare, RefreshCw, Sparkles, Trash2 } from "lucide-react"
+import { Loader2, MessageSquare, RefreshCw, Search, Sparkles, Trash2 } from "lucide-react"
 import { useEffect, useId, useMemo, useRef, useState } from "react"
 
 import { TopicChips } from "@/components/booking/TopicChips"
@@ -33,7 +33,12 @@ export function ConversationContextPicker({
 
   const summaryEditableRef = useRef<HTMLTextAreaElement | null>(null)
   const lastGeneratedForIdRef = useRef<string | null>(null)
+  const autoSelectDoneRef = useRef(false)
   const radioGroupId = useId()
+  const searchInputId = useId()
+  const listLabelId = useId()
+
+  const [searchQuery, setSearchQuery] = useState("")
 
   // Mode freeform forcé si l'utilisateur l'a choisi explicitement, OU si
   // hydraté + 0 conversation disponible (état initial vide gracieux).
@@ -49,6 +54,29 @@ export function ConversationContextPicker({
     () => conversations.find((c) => c.id === selectedConversationId) ?? null,
     [conversations, selectedConversationId],
   )
+
+  // Pré-sélection automatique de la conversation la plus récente au premier
+  // mount, si l'utilisateur n'a encore rien choisi. Évite l'écran "vide" et
+  // donne immédiatement un résultat utile (résumé pré-généré). Ne s'exécute
+  // qu'une seule fois — si l'utilisateur efface manuellement, on respecte.
+  useEffect(() => {
+    if (autoSelectDoneRef.current) return
+    if (!hydrated) return
+    if (conversations.length === 0) return
+    if (value !== null) {
+      autoSelectDoneRef.current = true
+      return
+    }
+    autoSelectDoneRef.current = true
+    const mostRecent = conversations[0]
+    onChange({
+      type: "conversation",
+      conversationId: mostRecent.id,
+      conversationTitle: mostRecent.title,
+      summary: "",
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated, conversations.length])
 
   // Génère un résumé quand on choisit une conversation pour la première fois.
   // Si l'utilisateur revient sur la même, on garde le summary édité (pas de
@@ -66,6 +94,17 @@ export function ConversationContextPicker({
     void generateSummaryFor(selectedConversation)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedConversation])
+
+  // Filtrage par search (titre + dernier message user, case-insensitive)
+  const filteredConversations = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase()
+    if (!q) return conversations
+    return conversations.filter((c) => {
+      if (c.title.toLowerCase().includes(q)) return true
+      const lastUserMsg = [...c.messages].reverse().find((m) => m.role === "user")
+      return lastUserMsg?.content.toLowerCase().includes(q) ?? false
+    })
+  }, [conversations, searchQuery])
 
   async function generateSummaryFor(conversation: StoredConversation) {
     const messages = conversation.messages.slice(-20).map((m) => ({
@@ -158,40 +197,77 @@ export function ConversationContextPicker({
         </div>
       )}
 
-      {/* Liste des conversations */}
+      {/* Liste des conversations avec search + scroll */}
       {hydrated && conversations.length > 0 && (
         <fieldset className="flex flex-col gap-2.5">
-          <legend className="mb-1 text-[12.5px] font-medium text-ink">
+          <legend id={listLabelId} className="mb-1 text-[12.5px] font-medium text-ink">
             Choisir une conversation à transmettre au conseiller
           </legend>
+
+          {/* Search input — visible dès 4+ conversations (sinon overkill) */}
+          {conversations.length >= 4 && (
+            <div className="relative">
+              <Search
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3 top-1/2 size-[14px] -translate-y-1/2 text-muted-foreground"
+              />
+              <label htmlFor={searchInputId} className="sr-only">
+                Rechercher dans tes conversations
+              </label>
+              <input
+                id={searchInputId}
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Rechercher dans tes conversations…"
+                className="w-full rounded-[10px] border border-border bg-paper py-2 pl-9 pr-3 text-[13px] text-ink outline-none placeholder:text-muted-foreground focus:border-ink focus-visible:ring-2 focus-visible:ring-ring/40"
+              />
+            </div>
+          )}
+
+          {/* Container scroll — max 3 cards visibles puis scroll vertical.
+              mask-image fade haut/bas pour signaler le scroll sans chrome. */}
           <div
             role="radiogroup"
-            aria-labelledby={radioGroupId}
-            className="flex flex-col gap-2"
+            aria-labelledby={listLabelId}
+            aria-describedby={radioGroupId}
+            className={cn(
+              "flex flex-col gap-2 overflow-y-auto pr-1",
+              filteredConversations.length > 3 &&
+                "max-h-[280px] [mask-image:linear-gradient(to_bottom,transparent_0,#000_12px,#000_calc(100%-12px),transparent_100%)]",
+            )}
           >
-            <span id={radioGroupId} className="sr-only">
-              Conversations OrientAI disponibles
+            <span id={radioGroupId} className="sr-only" aria-live="polite">
+              {searchQuery
+                ? `${filteredConversations.length} conversation${filteredConversations.length > 1 ? "s" : ""} trouvée${filteredConversations.length > 1 ? "s" : ""}`
+                : `${conversations.length} conversation${conversations.length > 1 ? "s" : ""} disponible${conversations.length > 1 ? "s" : ""}`}
             </span>
-            {conversations.slice(0, 6).map((conversation) => (
-              <ConversationCard
-                key={conversation.id}
-                conversation={conversation}
-                selected={conversation.id === selectedConversationId}
-                onSelect={() =>
-                  handleSelectConversation(
-                    conversation.id === selectedConversationId ? null : conversation,
-                  )
-                }
-              />
-            ))}
-            {conversations.length > 6 && (
-              <p className="text-[11.5px] text-muted-foreground">
-                {conversations.length - 6} conversation
-                {conversations.length - 6 > 1 ? "s" : ""} plus anciennes — elles
-                restent disponibles dans la barre latérale.
+            {filteredConversations.length === 0 ? (
+              <p className="rounded-[10px] border border-dashed border-border bg-paper px-3 py-4 text-center text-[12.5px] text-muted-foreground">
+                Aucune conversation ne correspond à « {searchQuery} ».
               </p>
+            ) : (
+              filteredConversations.map((conversation) => (
+                <ConversationCard
+                  key={conversation.id}
+                  conversation={conversation}
+                  selected={conversation.id === selectedConversationId}
+                  onSelect={() =>
+                    handleSelectConversation(
+                      conversation.id === selectedConversationId ? null : conversation,
+                    )
+                  }
+                />
+              ))
             )}
           </div>
+
+          {/* Compteur — info de scope sans pollution visuelle */}
+          <p className="text-[11.5px] text-muted-foreground">
+            {searchQuery
+              ? `${filteredConversations.length} sur ${conversations.length} conversation${conversations.length > 1 ? "s" : ""}`
+              : `${conversations.length} conversation${conversations.length > 1 ? "s" : ""} · triées par date`}
+          </p>
         </fieldset>
       )}
 
