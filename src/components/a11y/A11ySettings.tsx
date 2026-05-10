@@ -1,9 +1,8 @@
 "use client"
 
-import { Accessibility, Headphones, Pause, Type, Volume2 } from "lucide-react"
+import { Accessibility, Eye, Headphones, Pause, Type, Volume2 } from "lucide-react"
 import { toast } from "sonner"
 
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Sheet,
@@ -13,6 +12,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet"
 import { useA11yPrefs } from "@/hooks/use-a11y-prefs"
+import { cn } from "@/lib/utils"
 
 interface A11ySettingsProps {
   open: boolean
@@ -24,68 +24,77 @@ interface PrefDefinition {
   title: string
   description: string
   icon: typeof Accessibility
-  status: "preview" | "ready"
-  badgeLabel: string
 }
 
-const PREFS: PrefDefinition[] = [
+interface PrefSection {
+  id: string
+  label: string
+  Icon: typeof Eye
+  prefs: PrefDefinition[]
+}
+
+const SECTIONS: PrefSection[] = [
   {
-    key: "dyslexiaMode",
-    title: "Mode lecture dyslexie",
-    description:
-      "Augmente l'espacement des lettres et l'interligne pour faciliter la lecture. La police OpenDyslexic arrive Sprint 13.",
-    icon: Type,
-    status: "preview",
-    badgeLabel: "Aperçu",
+    id: "lecture",
+    label: "Lecture",
+    Icon: Eye,
+    prefs: [
+      {
+        key: "dyslexiaMode",
+        title: "Mode dyslexie",
+        description:
+          "Police OpenDyslexic + espacement des lettres et interligne augmentés (recommandations BDA).",
+        icon: Type,
+      },
+      {
+        key: "falcMode",
+        title: "Mode lecture facilitée",
+        description:
+          "Typographie agrandie, espacements aérés, boutons +tactile. La reformulation FALC automatique des réponses arrivera Sprint 14.",
+        icon: Accessibility,
+      },
+    ],
   },
   {
-    key: "voiceOutput",
-    title: "Synthèse vocale",
-    description:
-      "Affiche un bouton de lecture sur chaque réponse pour l'écouter à voix haute (voix française).",
-    icon: Volume2,
-    status: "preview",
-    badgeLabel: "Aperçu",
-  },
-  {
-    key: "streamingDisabled",
-    title: "Désactiver l'effet machine à écrire",
-    description:
-      "Affiche les réponses d'un seul bloc plutôt qu'au fil de l'eau (utile pour les lecteurs d'écran).",
-    icon: Pause,
-    status: "preview",
-    badgeLabel: "Aperçu",
-  },
-  {
-    key: "falcMode",
-    title: "Mode FALC",
-    description:
-      "Facile À Lire et à Comprendre. Active une typographie plus grande et un affichage aéré pour faciliter la lecture. La reformulation automatique des réponses (phrases courtes, vocabulaire usuel) arrive Sprint 14.",
-    icon: Accessibility,
-    status: "preview",
-    badgeLabel: "Aperçu",
+    id: "audio",
+    label: "Audio & animation",
+    Icon: Headphones,
+    prefs: [
+      {
+        key: "voiceOutput",
+        title: "Synthèse vocale",
+        description:
+          "Affiche un bouton d'écoute sur chaque réponse OrientAI (voix française).",
+        icon: Volume2,
+      },
+      {
+        key: "streamingDisabled",
+        title: "Désactiver l'effet machine à écrire",
+        description:
+          "Affiche les réponses d'un seul bloc (utile pour les lecteurs d'écran).",
+        icon: Pause,
+      },
+    ],
   },
 ]
 
 export function A11ySettings({ open, onOpenChange }: A11ySettingsProps) {
   const { prefs, togglePref, resetPrefs } = useA11yPrefs()
 
-  const handleToggle = (key: PrefDefinition["key"], pref: PrefDefinition) => {
+  const handleToggle = (key: PrefDefinition["key"]) => {
     const willEnable = !prefs[key]
     togglePref(key)
 
-    if (pref.status === "ready") {
-      toast.info(`${pref.title} : préférence enregistrée`, {
-        description: `Logique active dès le ${pref.badgeLabel} (en cours).`,
-      })
-      return
-    }
-
-    // Toasts contextuels pour les toggles dont la logique réelle arrive plus tard
     if (key === "falcMode" && willEnable) {
-      toast.info("Mode FALC activé", {
+      toast.info("Mode lecture facilitée activé", {
         description:
-          "Affichage simplifié actif (typographie agrandie, espacements aérés). La reformulation automatique des réponses arrive Sprint 14.",
+          "Affichage simplifié actif (typographie agrandie, espacements aérés). La reformulation FALC automatique des réponses arrivera Sprint 14.",
+      })
+    }
+    if (key === "dyslexiaMode" && willEnable) {
+      toast.info("Mode dyslexie activé", {
+        description:
+          "Police OpenDyslexic chargée. Espacements lettre/mot/ligne ajustés selon recommandations BDA.",
       })
     }
     if (key === "voiceOutput" && willEnable) {
@@ -99,87 +108,110 @@ export function A11ySettings({ open, onOpenChange }: A11ySettingsProps) {
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
-        className="flex w-[340px] flex-col gap-0 sm:w-[400px]"
+        className="flex w-[380px] flex-col gap-0 border-l border-border bg-paper p-0 sm:w-[420px]"
       >
-        <SheetHeader>
-          <div className="flex items-center gap-2">
-            <Headphones aria-hidden="true" className="size-5 text-primary" />
-            <SheetTitle className="font-heading text-lg text-primary">
-              Accessibilité
-            </SheetTitle>
-          </div>
-          <SheetDescription className="text-xs">
-            OrientAI vise la conformité RGAA 4.1 niveau 2. Les préférences sont stockées
-            sur cet appareil uniquement.
+        {/* Header — h1 cohérent avec le reste du site */}
+        <SheetHeader className="border-b border-border bg-paper px-6 pt-6 pb-5">
+          <SheetTitle className="font-heading text-[30px] font-bold leading-none tracking-[-0.02em] text-ink">
+            Accessibilité
+          </SheetTitle>
+          <SheetDescription className="text-[13px] leading-relaxed text-muted-foreground">
+            OrientAI vise la conformité{" "}
+            <strong className="font-semibold text-ink/85">RGAA 4.1 niveau 2</strong>. Vos
+            préférences sont stockées localement sur cet appareil.
           </SheetDescription>
         </SheetHeader>
 
-        <div className="flex-1 overflow-y-auto px-4 pb-4">
-          <ul className="flex flex-col gap-3">
-            {PREFS.map((pref) => {
-              const Icon = pref.icon
-              const enabled = prefs[pref.key]
+        {/* Sections — 2 groupes (Lecture / Audio & animation) */}
+        <div className="flex-1 overflow-y-auto px-6 py-5">
+          <div className="flex flex-col gap-7">
+            {SECTIONS.map((section) => {
+              const SectionIcon = section.Icon
               return (
-                <li
-                  key={pref.key}
-                  className="flex items-start gap-3 rounded-lg border border-primary/15 bg-secondary/15 p-3"
-                >
-                  <Icon
-                    aria-hidden="true"
-                    className="mt-0.5 size-5 shrink-0 text-primary/80"
-                  />
-                  <div className="flex flex-1 flex-col gap-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-medium text-foreground">
-                        {pref.title}
-                      </span>
-                      <Badge
-                        variant="outline"
-                        className="border-primary/20 bg-background text-[10px] uppercase"
-                      >
-                        {pref.badgeLabel}
-                      </Badge>
-                    </div>
-                    <p className="text-xs leading-relaxed text-muted-foreground">
-                      {pref.description}
-                    </p>
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={enabled}
-                      aria-label={`${enabled ? "Désactiver" : "Activer"} ${pref.title}`}
-                      onClick={() => handleToggle(pref.key, pref)}
-                      className="mt-2 inline-flex h-6 w-11 shrink-0 items-center rounded-full border border-primary/20 bg-background p-0.5 transition-colors aria-checked:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="inline-block size-4 rounded-full transition-transform"
-                        style={{
-                          transform: enabled ? "translateX(20px)" : "translateX(0)",
-                          background: enabled
-                            ? "var(--accent-foreground)"
-                            : "var(--muted-foreground)",
-                        }}
-                      />
-                    </button>
-                  </div>
-                </li>
+                <section key={section.id} className="flex flex-col gap-2.5">
+                  <h3 className="flex items-center gap-1.5 px-1 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                    <SectionIcon
+                      aria-hidden="true"
+                      className="size-3.5 text-primary/70"
+                    />
+                    {section.label}
+                  </h3>
+                  <ul className="flex flex-col gap-2.5">
+                    {section.prefs.map((pref) => {
+                      const Icon = pref.icon
+                      const enabled = prefs[pref.key]
+                      return (
+                        <li
+                          key={pref.key}
+                          className={cn(
+                            "rounded-[14px] border bg-paper p-4 transition-all duration-200",
+                            enabled
+                              ? "border-primary/40 shadow-[0_4px_14px_-4px_rgba(31,63,181,0.18)] ring-1 ring-inset ring-primary/10"
+                              : "border-border hover:border-primary/30 hover:shadow-[0_2px_8px_-2px_rgba(0,0,0,0.04)]",
+                          )}
+                        >
+                          <div className="flex items-start gap-3">
+                            <span
+                              aria-hidden="true"
+                              className={cn(
+                                "flex size-9 shrink-0 items-center justify-center rounded-[10px] transition-colors duration-200",
+                                enabled
+                                  ? "bg-primary text-primary-foreground"
+                                  : "bg-soft text-primary",
+                              )}
+                            >
+                              <Icon className="size-[17px]" />
+                            </span>
+                            <div className="flex flex-1 flex-col gap-1">
+                              <p className="text-[14.5px] font-semibold leading-tight text-ink">
+                                {pref.title}
+                              </p>
+                              <p className="text-[12.5px] leading-relaxed text-muted-foreground">
+                                {pref.description}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              role="switch"
+                              aria-checked={enabled}
+                              aria-label={`${enabled ? "Désactiver" : "Activer"} ${pref.title}`}
+                              onClick={() => handleToggle(pref.key)}
+                              className={cn(
+                                "focus-ring-strong relative mt-0.5 inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-300",
+                                enabled ? "bg-primary" : "bg-soft",
+                              )}
+                            >
+                              <span
+                                aria-hidden="true"
+                                className={cn(
+                                  "inline-block size-5 rounded-full bg-paper shadow-[0_2px_4px_rgba(0,0,0,0.18)] transition-transform duration-300",
+                                  enabled ? "translate-x-[22px]" : "translate-x-1",
+                                )}
+                              />
+                            </button>
+                          </div>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </section>
               )
             })}
-          </ul>
+          </div>
         </div>
 
-        <div className="flex items-center justify-between gap-2 border-t border-primary/10 bg-secondary/15 p-4">
+        {/* Footer — bouton reset + tag RGAA */}
+        <div className="flex items-center justify-between gap-3 border-t border-border bg-soft/30 px-6 py-4">
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={resetPrefs}
-            className="text-xs"
+            className="text-[12.5px] font-medium"
           >
             Tout réinitialiser
           </Button>
-          <p className="text-[10px] leading-tight text-muted-foreground/80">
+          <p className="text-[11px] font-medium leading-tight text-muted-foreground">
             RGAA 4.1 · niveau 2 actionnable
           </p>
         </div>

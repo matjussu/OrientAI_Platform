@@ -122,7 +122,6 @@ export function HomeChat() {
               onSubmit={askOrientAI}
               isLoading={false}
               sticky={false}
-              autoFocus
               impact
               placeholder="Posez votre question à OrientAI…"
               className="max-w-[880px]"

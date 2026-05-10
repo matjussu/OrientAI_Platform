@@ -9,6 +9,32 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* RGAA niveau 2 — Police OpenDyslexic (OFL-1.1, Abelardo Gonzalez, packagée Fontsource).
+   Chargement lazy : font-display:swap + le browser ne télécharge le woff2 que lorsque
+   la classe html.a11y-dyslexia est appliquée (le `font-family` n'est sinon jamais
+   référencé). Pas de coût pour les utilisateurs non-dyslexiques. */
+@font-face {
+  font-family: "OpenDyslexic";
+  src: url("/fonts/OpenDyslexic-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "OpenDyslexic";
+  src: url("/fonts/OpenDyslexic-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "OpenDyslexic";
+  src: url("/fonts/OpenDyslexic-Italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -100,6 +126,14 @@
   --input: #E3DDD0;
   --ring: #1F3FB5;
 
+  /* WCAG 2.4.7 — Focus visible. Tokens "strong" pour ring opaque (≥3:1 sur fond) :
+     - --ring-strong : Bleu Marine #1F3FB5 plein sur papier crème → 8.5:1 (AAA UI)
+     - --sidebar-ring-strong : Crème #F4ECDA plein sur navy #1B2D6E → 10.8:1 (AAA UI)
+     Utilisés en `outline` (pas `box-shadow ring`) pour ne pas être annulés par
+     un `ring-offset` opaque. Voir utilities .focus-ring-strong / -dark plus bas. */
+  --ring-strong: #1F3FB5;
+  --sidebar-ring-strong: #F4ECDA;
+
   /* Charts — dégradé bleu institutionnel → corail */
   --chart-1: #1F3FB5;
   --chart-2: #4A5FCB;
@@ -150,13 +184,23 @@
     @apply font-sans;
   }
 
-  /* RGAA niveau 2 — Mode dyslexie (préfiguration Sprint 13)
-   * Override letter-spacing + line-height sans changer la police pour l'instant.
-   * Sprint 13 : ajout police OpenDyslexic via @font-face + classe .a11y-dyslexia */
+  /* RGAA niveau 2 — Mode dyslexie : police OpenDyslexic + espacement lecture-friendly.
+     Police OpenDyslexic chargée lazy via @font-face en haut du fichier (woff2 Fontsource).
+     Espacements basés sur recommandations BDA / British Dyslexia Association :
+     letter-spacing 5%, word-spacing 12%, line-height ≥1.5× (ici 1.85 → 1.95 pour les
+     blocs de texte longs). Heading override `font-family` aussi pour cohérence. */
   html.a11y-dyslexia body {
+    font-family: "OpenDyslexic", "Comic Sans MS", system-ui, sans-serif;
     letter-spacing: 0.05em;
     line-height: 1.85;
     word-spacing: 0.12em;
+  }
+  html.a11y-dyslexia h1,
+  html.a11y-dyslexia h2,
+  html.a11y-dyslexia h3,
+  html.a11y-dyslexia h4,
+  html.a11y-dyslexia .font-heading {
+    font-family: "OpenDyslexic", "Comic Sans MS", system-ui, sans-serif;
   }
   html.a11y-dyslexia p,
   html.a11y-dyslexia li,
@@ -404,13 +448,40 @@
     mic-listening-ring 1.6s ease-out infinite;
 }
 
+/* Caret typewriter — caret statique par défaut. L'animation clignotante n'est jouée
+   que pour les utilisateurs sans préférence reduced-motion (WCAG 2.3.3 / RGAA 4.13).
+   La règle globale plus bas neutraliserait sinon `animation-duration` mais un caret
+   `▍` qui reste affiché en permanence à la fin du message après l'animation = bruit
+   visuel ; on l'évite ainsi proprement. */
 .typewriter-caret::after {
   content: "▍";
   display: inline-block;
   margin-left: 1px;
   color: #E55A3C;
   font-weight: 400;
-  animation: typewriter-caret 1s step-end infinite;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .typewriter-caret::after {
+    animation: typewriter-caret 1s step-end infinite;
+  }
+}
+
+/* WCAG 2.4.7 / RGAA 7.3 — Focus visible "strong" en outline (pas box-shadow) pour
+   ne pas être annulé par un ring-offset opaque. Pattern double-couche : outline
+   coloré + outline-offset crée un halo visuel net même sur arrière-plans contrastés.
+
+   Usage Tailwind : ajouter `focus-ring-strong` (fond clair) ou `focus-ring-strong-dark`
+   (fond navy/sombre) sur n'importe quel élément interactif. Compatible avec
+   les `focus-visible:ring-*` Tailwind existants (le outline est posé en plus). */
+.focus-ring-strong:focus-visible {
+  outline: 3px solid var(--ring-strong);
+  outline-offset: 2px;
+  border-radius: inherit;
+}
+.focus-ring-strong-dark:focus-visible {
+  outline: 3px solid var(--sidebar-ring-strong);
+  outline-offset: 2px;
+  border-radius: inherit;
 }
 
 /* Reduced motion — désactiver toutes les animations */

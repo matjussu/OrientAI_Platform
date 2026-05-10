@@ -1,5 +1,6 @@
 "use client"
 
+import { ExternalLink } from "lucide-react"
 import { motion } from "motion/react"
 import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
@@ -58,6 +59,7 @@ export function Message({
     return (
       <motion.article
         aria-label="Votre question"
+        aria-atomic="true"
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
@@ -73,6 +75,7 @@ export function Message({
   return (
     <motion.article
       aria-label="Réponse OrientAI"
+      aria-atomic="true"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
@@ -99,8 +102,10 @@ export function Message({
             // Listes — bullets corail discrets, espacement compact
             "prose-ul:my-2 prose-ul:pl-5 prose-li:my-0.5 prose-li:marker:text-accent",
             "prose-ol:my-2 prose-ol:pl-5 prose-ol:marker:text-accent",
-            // Liens — primary + underline subtil
-            "prose-a:text-primary prose-a:underline prose-a:decoration-primary/30 prose-a:underline-offset-2 hover:prose-a:decoration-primary",
+            // Liens — primary + underline subtil + focus ring renforcé (RGAA 7.3)
+            "prose-a:text-primary prose-a:underline prose-a:decoration-primary/40 prose-a:underline-offset-2 hover:prose-a:decoration-primary",
+            "prose-a:focus-visible:outline-none prose-a:focus-visible:rounded-sm",
+            "[&_.prose-a-focus]:outline-none",
             // Code inline (rare mais possible)
             "prose-code:bg-soft prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-code:text-[13px] prose-code:before:content-[''] prose-code:after:content-['']",
             // Blockquote
@@ -115,17 +120,39 @@ export function Message({
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             components={{
-              // Liens externes : new tab + sécu (rel noopener noreferrer)
-              a: ({ href, children, ...rest }) => (
-                <a
-                  href={href}
-                  target={href?.startsWith("http") ? "_blank" : undefined}
-                  rel={href?.startsWith("http") ? "noopener noreferrer" : undefined}
-                  {...rest}
-                >
-                  {children}
-                </a>
-              ),
+              // Liens : new tab + sécu pour externes ; icône visible + texte SR pour
+              // signaler "ouvre dans un nouvel onglet" (WCAG 3.2.4 / RGAA 13.8).
+              // Focus visible renforcé via focus-ring-strong (outline 3px Bleu Marine).
+              a: ({ href, children, ...rest }) => {
+                const isExternal = !!href && /^https?:\/\//i.test(href)
+                return (
+                  <a
+                    href={href}
+                    target={isExternal ? "_blank" : undefined}
+                    rel={isExternal ? "noopener noreferrer" : undefined}
+                    className="focus-ring-strong"
+                    {...rest}
+                  >
+                    {children}
+                    {isExternal && (
+                      <>
+                        <ExternalLink
+                          aria-hidden="true"
+                          className="ml-0.5 inline-block size-3 align-[-1px]"
+                        />
+                        <span className="sr-only"> (ouvre dans un nouvel onglet)</span>
+                      </>
+                    )}
+                  </a>
+                )
+              },
+              // Heading shift — la page a déjà un h1 et h2/h3 structurels.
+              // Les réponses OrientIA ne doivent jamais introduire un h1/h2 à la
+              // racine du document : on rebase 2 niveaux plus bas (RGAA 9.1).
+              h1: ({ children, ...rest }) => <h3 {...rest}>{children}</h3>,
+              h2: ({ children, ...rest }) => <h4 {...rest}>{children}</h4>,
+              h3: ({ children, ...rest }) => <h5 {...rest}>{children}</h5>,
+              h4: ({ children, ...rest }) => <h6 {...rest}>{children}</h6>,
             }}
           >
             {renderedContent}

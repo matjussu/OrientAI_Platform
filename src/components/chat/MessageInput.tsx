@@ -23,6 +23,7 @@ import {
   type KeyboardEvent,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
 } from "react"
@@ -107,6 +108,7 @@ export function MessageInput({
 }: MessageInputProps) {
   const fieldId = useId()
   const counterId = useId()
+  const errorId = useId()
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null)
   const [isMac, setIsMac] = useState(false)
@@ -126,10 +128,31 @@ export function MessageInput({
   }, [autoFocus])
 
   const trimmed = value.trim()
-  const isValid = QuestionFieldSchema.safeParse(trimmed).success
+  const validation = QuestionFieldSchema.safeParse(trimmed)
+  const isValid = validation.success
   const remaining = MAX_LENGTH - value.length
   const showCounter = remaining < COUNTER_VISIBLE_THRESHOLD
   const showInvalid = value.length > 0 && !isValid
+  const errorMessage = useMemo(() => {
+    if (!showInvalid) return null
+    if (trimmed.length < MIN_LENGTH) {
+      return `Ta question doit contenir au moins ${MIN_LENGTH} caractères.`
+    }
+    if (value.length > MAX_LENGTH) {
+      return `Ta question ne doit pas dépasser ${MAX_LENGTH} caractères.`
+    }
+    return validation.success
+      ? null
+      : (validation.error.issues[0]?.message ??
+          "Cette question n'est pas valide.")
+  }, [showInvalid, trimmed.length, value.length, validation])
+
+  const describedBy = [
+    showCounter ? counterId : null,
+    showInvalid ? errorId : null,
+  ]
+    .filter(Boolean)
+    .join(" ") || undefined
 
   const startVoiceRecognition = () => {
     const Constructor = getSpeechRecognitionConstructor()
@@ -249,9 +272,6 @@ export function MessageInput({
             "focus-within:border-primary/40 focus-within:shadow-[0_2px_0_rgba(31,63,181,0.04),0_12px_32px_-12px_rgba(31,63,181,0.18)]",
           )}
         >
-          <label htmlFor={fieldId} className="sr-only">
-            Votre question d&apos;orientation
-          </label>
           <textarea
             id={fieldId}
             ref={textareaRef}
@@ -265,7 +285,8 @@ export function MessageInput({
             minLength={MIN_LENGTH}
             required
             rows={impact ? 3 : 1}
-            aria-describedby={showCounter ? counterId : undefined}
+            aria-label="Votre question d'orientation"
+            aria-describedby={describedBy}
             aria-invalid={showInvalid}
             className={cn(
               "w-full resize-none border-0 bg-transparent px-2 leading-relaxed text-ink outline-none [field-sizing:content] placeholder:text-muted-foreground",
@@ -292,8 +313,7 @@ export function MessageInput({
                             : "Dictée vocale non supportée par ce navigateur"
                       }
                       className={cn(
-                        "relative flex size-9 shrink-0 items-center justify-center rounded-lg text-primary transition-all",
-                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                        "focus-ring-strong relative flex size-9 shrink-0 items-center justify-center rounded-lg text-primary transition-all",
                         "disabled:cursor-not-allowed disabled:opacity-60",
                         "active:scale-95",
                         isListening
@@ -329,8 +349,7 @@ export function MessageInput({
                     disabled={!isValid || isLoading}
                     aria-label={isLoading ? "OrientAI réfléchit" : submitShortcutHint}
                     className={cn(
-                      "relative flex size-9 shrink-0 items-center justify-center rounded-[10px] transition-all",
-                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                      "focus-ring-strong relative flex size-9 shrink-0 items-center justify-center rounded-[10px] transition-all",
                       "disabled:cursor-not-allowed",
                       "active:scale-95",
                       isValid && !isLoading
@@ -371,6 +390,16 @@ export function MessageInput({
             {remaining < 0
               ? `${Math.abs(remaining)} caractère${Math.abs(remaining) === 1 ? "" : "s"} de trop`
               : `${remaining} caractère${remaining === 1 ? "" : "s"} restant${remaining === 1 ? "" : "s"}`}
+          </p>
+        )}
+
+        {showInvalid && errorMessage && (
+          <p
+            id={errorId}
+            role="alert"
+            className="mt-2 text-[12px] font-medium text-destructive"
+          >
+            {errorMessage}
           </p>
         )}
 

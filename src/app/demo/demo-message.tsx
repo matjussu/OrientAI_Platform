@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils"
 import { getSourceKey, type Source } from "@/lib/api/schemas"
 
 interface DemoMessageProps {
-  role: "user" | "assistant"
+  kind: "user" | "assistant"
   content: string
   sources?: Source[]
   faithfulnessScore?: number
@@ -24,13 +24,13 @@ interface DemoMessageProps {
  * conversation de l'utilisateur réel.
  */
 export function DemoMessage({
-  role,
+  kind,
   content,
   sources,
   faithfulnessScore,
   faithfulnessVerdict,
 }: DemoMessageProps) {
-  const isUser = role === "user"
+  const isUser = kind === "user"
 
   return (
     <article

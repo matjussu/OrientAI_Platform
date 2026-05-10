@@ -103,9 +103,9 @@ export default function DemoPage() {
                   </span>
                   <p className="text-xs italic text-muted-foreground/80">{demo.note}</p>
                 </div>
-                <DemoMessage role="user" content={demo.question} />
+                <DemoMessage kind="user" content={demo.question} />
                 <DemoMessage
-                  role="assistant"
+                  kind="assistant"
                   content={seed.answer}
                   sources={[...seed.sources]}
                   faithfulnessScore={seed.faithfulness_score}
