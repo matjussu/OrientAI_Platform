@@ -26,7 +26,7 @@ export function DocLayout({ number, category, title, intro, children }: DocLayou
         <header className="relative flex flex-col gap-4">
           <Link
             href="/"
-            className="inline-flex w-fit items-center gap-1.5 text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground transition-colors hover:text-primary focus-visible:text-primary"
+            className="focus-ring-strong inline-flex w-fit items-center gap-1.5 rounded-sm text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground transition-colors hover:text-primary focus-visible:text-primary"
           >
             <ArrowLeft aria-hidden="true" className="size-3.5" />
             Retour à l&apos;app
@@ -46,8 +46,44 @@ export function DocLayout({ number, category, title, intro, children }: DocLayou
         </header>
 
         <div className="relative mt-12 flex flex-col gap-12">{children}</div>
+
+        <DocFooter />
       </article>
     </AppShell>
+  )
+}
+
+/**
+ * Footer commun aux pages docs (/inria, /sources, /methodologie, /accessibilite).
+ * Lien permanent vers la déclaration d'accessibilité — exigence RGAA 4.1
+ * (le lien "Accessibilité" doit être présent sur toutes les pages d'un service
+ * se déclarant institutionnel).
+ */
+function DocFooter() {
+  return (
+    <footer className="mt-16 flex flex-col items-start gap-2 border-t border-border pt-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:gap-6">
+      <span>OrientAI Platform · v0.1.0 · open source</span>
+      <nav aria-label="Pages institutionnelles" className="flex flex-wrap gap-4">
+        <Link
+          href="/accessibilite"
+          className="focus-ring-strong rounded-sm transition-colors hover:text-primary focus-visible:text-primary"
+        >
+          Accessibilité&nbsp;: partiellement conforme
+        </Link>
+        <Link
+          href="/inria"
+          className="focus-ring-strong rounded-sm transition-colors hover:text-primary focus-visible:text-primary"
+        >
+          Projet INRIA
+        </Link>
+        <Link
+          href="/methodologie"
+          className="focus-ring-strong rounded-sm transition-colors hover:text-primary focus-visible:text-primary"
+        >
+          Méthodologie
+        </Link>
+      </nav>
+    </footer>
   )
 }
 

@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { Accessibility, Eye, Headphones, Pause, Type, Volume2 } from "lucide-react"
 import { toast } from "sonner"
 
@@ -211,9 +212,16 @@ export function A11ySettings({ open, onOpenChange }: A11ySettingsProps) {
           >
             Tout réinitialiser
           </Button>
-          <p className="text-[11px] font-medium leading-tight text-muted-foreground">
-            RGAA 4.1 · niveau 2 actionnable
-          </p>
+          <Link
+            href="/accessibilite"
+            onClick={() => onOpenChange(false)}
+            className="focus-ring-strong rounded-sm text-right text-[11px] font-medium leading-tight text-muted-foreground transition-colors hover:text-primary focus-visible:text-primary"
+          >
+            RGAA 4.1 · partiellement conforme
+            <span className="block text-[10px] opacity-80">
+              Voir la déclaration →
+            </span>
+          </Link>
         </div>
       </SheetContent>
     </Sheet>
