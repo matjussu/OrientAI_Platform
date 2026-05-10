@@ -22,27 +22,22 @@ export function LyceenCalendar({ today, firstName }: LyceenCalendarProps) {
         initial={{ opacity: 0, y: 6, filter: "blur(3px)" }}
         animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
         transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] as const }}
-        className="mb-8 flex flex-col gap-2.5 sm:mb-10"
+        className="mb-8 flex flex-col gap-2 sm:mb-10"
       >
         <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-          Calendrier · Lycéen
+          Calendrier
         </span>
-        <h1 className="font-heading text-[36px] font-normal italic leading-[1.05] tracking-[-0.02em] text-ink sm:text-[48px]">
+        <h1 className="font-heading text-[36px] font-normal italic leading-[1.05] tracking-[-0.02em] text-ink sm:text-[44px]">
           {firstName ? (
             <>
-              Ton parcours, <span className="text-accent">{firstName}</span>.
+              Ton année, <span className="text-accent">{firstName}</span>,
             </>
           ) : (
-            "Ton parcours"
+            "Ton année"
           )}
           <br />
-          <span className="text-muted-foreground">vu sur 9 mois.</span>
+          <span className="text-muted-foreground">en un coup d&apos;œil.</span>
         </h1>
-        <p className="max-w-[580px] text-[15px] leading-relaxed text-muted-foreground">
-          Parcoursup, DSE, CVEC, inscription, APL. Ces étapes ne se passent pas en parallèle —
-          elles s&apos;enchaînent. OrientAI les coordonne pour toi, sans remplacer aucun portail
-          officiel.
-        </p>
       </motion.header>
 
       <CalendarTimeline audience="lyceen" today={today} firstName={firstName} />

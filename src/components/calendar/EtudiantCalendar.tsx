@@ -29,26 +29,22 @@ export function EtudiantCalendar({ today, firstName }: EtudiantCalendarProps) {
         initial={{ opacity: 0, y: 6, filter: "blur(3px)" }}
         animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
         transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] as const }}
-        className="mb-7 flex flex-col gap-2.5 sm:mb-9"
+        className="mb-7 flex flex-col gap-2 sm:mb-9"
       >
         <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-          Calendrier · Étudiant
+          Calendrier
         </span>
         <h1 className="font-heading text-[36px] font-normal italic leading-[1.05] tracking-[-0.02em] text-ink sm:text-[44px]">
           {firstName ? (
             <>
-              Bonjour <span className="text-accent">{firstName}</span>.
+              Bonjour <span className="text-accent">{firstName}</span>,
             </>
           ) : (
-            "Bonjour."
+            "Bonjour,"
           )}
           <br />
-          <span className="text-muted-foreground">Ton année, étape par étape.</span>
+          <span className="text-muted-foreground">choisis ta situation.</span>
         </h1>
-        <p className="max-w-[580px] text-[15px] leading-relaxed text-muted-foreground">
-          Choisis ta situation pour adapter le calendrier. MonMaster, réorientation Parcoursup ou
-          renouvellement DSE/CVEC&nbsp;: chaque parcours a son rythme.
-        </p>
       </motion.header>
 
       <motion.div

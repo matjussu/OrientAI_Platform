@@ -7,6 +7,7 @@ import {
   filterByAudience,
   formatAbsoluteFr,
   formatRelativeFr,
+  formatStatusLine,
   getDaysUntilEnd,
   getDaysUntilStart,
   getNextEvent,
@@ -300,5 +301,47 @@ describe("formatAbsoluteFr", () => {
   it("formats long absolute date", () => {
     expect(formatAbsoluteFr("2026-05-31")).toBe("31 mai 2026")
     expect(formatAbsoluteFr("2026-01-01")).toBe("1 janvier 2026")
+  })
+})
+
+describe("formatStatusLine", () => {
+  it("active event closing today", () => {
+    const e = ev({ start: "2026-04-01", end: "2026-05-10" })
+    expect(formatStatusLine(e, today)).toBe("Clôture aujourd'hui")
+  })
+
+  it("active event closing tomorrow", () => {
+    const e = ev({ start: "2026-04-01", end: "2026-05-11" })
+    expect(formatStatusLine(e, today)).toBe("Clôture demain")
+  })
+
+  it("active event within 7 days uses fused format", () => {
+    const e = ev({ start: "2026-04-01", end: "2026-05-15" })
+    expect(formatStatusLine(e, today)).toBe("Clôture dans 5 jours · 15 mai")
+  })
+
+  it("active event with far deadline shows just open-until", () => {
+    const e = ev({ start: "2026-04-01", end: "2026-06-15" })
+    expect(formatStatusLine(e, today)).toBe("Ouvert jusqu'au 15 juin")
+  })
+
+  it("event starting today with far end is active = open-until phrasing", () => {
+    const e = ev({ start: "2026-05-10", end: "2026-05-20" })
+    expect(formatStatusLine(e, today)).toBe("Ouvert jusqu'au 20 mai")
+  })
+
+  it("upcoming event opening tomorrow", () => {
+    const e = ev({ start: "2026-05-11", end: "2026-05-15" })
+    expect(formatStatusLine(e, today)).toBe("S'ouvre demain")
+  })
+
+  it("upcoming event opening within 7 days uses fused format", () => {
+    const e = ev({ start: "2026-05-15", end: "2026-05-20" })
+    expect(formatStatusLine(e, today)).toBe("S'ouvre dans 5 jours · 15 mai")
+  })
+
+  it("upcoming event opening far away", () => {
+    const e = ev({ start: "2026-06-02", end: "2026-07-11" })
+    expect(formatStatusLine(e, today)).toBe("S'ouvre le 2 juin")
   })
 })

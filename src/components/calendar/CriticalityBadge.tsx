@@ -10,6 +10,10 @@ interface BadgeConfig {
   className: string
 }
 
+export function getCriticalityLabel(criticality: Criticality): string {
+  return CONFIG[criticality].label
+}
+
 /**
  * RGAA — chaque criticité combine **préfixe textuel + icône** ; la couleur est
  * uniquement un signal secondaire (jamais l'unique différenciateur).

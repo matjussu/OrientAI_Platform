@@ -242,3 +242,47 @@ export function formatAbsoluteFr(isoDate: string): string {
   const d = parseDay(isoDate)
   return `${d.getUTCDate()} ${MONTH_FR[d.getUTCMonth()]} ${d.getUTCFullYear()}`
 }
+
+/**
+ * Format court "DD mois" sans année (ex: "31 mai", "1 avril").
+ * Utilisé dans la status line fusionnée — l'année est implicite.
+ */
+function formatShortDateFr(isoDate: string): string {
+  const d = parseDay(isoDate)
+  return `${d.getUTCDate()} ${MONTH_FR[d.getUTCMonth()]}`
+}
+
+/**
+ * Status line unifiée pour un événement.
+ *
+ * Remplace l'ancien triple affichage (`EN COURS · CLOTURE` / `Dans 3 jours` /
+ * `1er avril 2026`) par une seule phrase naturelle. Réduit la charge cognitive
+ * tout en gardant la double information urgence + date absolue.
+ *
+ * Cas couverts (l'ordre du switch reflète la criticité décroissante) :
+ *   - en cours, deadline aujourd'hui   → "Clôture aujourd'hui"
+ *   - en cours, deadline demain        → "Clôture demain"
+ *   - en cours, deadline ≤ 7 jours     → "Clôture dans N jours · 31 mai"
+ *   - en cours, deadline plus loin     → "Ouvert jusqu'au 31 mai"
+ *   - upcoming, ouverture aujourd'hui  → "S'ouvre aujourd'hui"
+ *   - upcoming, ouverture demain       → "S'ouvre demain"
+ *   - upcoming, ouverture ≤ 7 jours    → "S'ouvre dans N jours · 2 juin"
+ *   - upcoming, ouverture plus loin    → "S'ouvre le 2 juin"
+ */
+export function formatStatusLine(event: CalendarEvent, today: Date): string {
+  const startD = getDaysUntilStart(event, today)
+  const endD = getDaysUntilEnd(event, today)
+  const active = isActive(event, today)
+
+  if (active) {
+    if (endD === 0) return "Clôture aujourd'hui"
+    if (endD === 1) return "Clôture demain"
+    if (endD <= 7) return `Clôture dans ${endD} jours · ${formatShortDateFr(event.end)}`
+    return `Ouvert jusqu'au ${formatShortDateFr(event.end)}`
+  }
+
+  if (startD === 0) return "S'ouvre aujourd'hui"
+  if (startD === 1) return "S'ouvre demain"
+  if (startD <= 7) return `S'ouvre dans ${startD} jours · ${formatShortDateFr(event.start)}`
+  return `S'ouvre le ${formatShortDateFr(event.start)}`
+}
