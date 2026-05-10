@@ -68,8 +68,11 @@ export default function AccessibilitePage() {
           </li>
         </ul>
         <p className="text-sm text-muted-foreground">
-          Aucun audit externe par un organisme certifié n&apos;a été mené à ce
-          jour. Cette déclaration sera révisée si un écart est signalé.
+          Cette évaluation s&apos;appuie sur des outils automatisés et une
+          inspection visuelle des composants. Un audit manuel exhaustif des
+          156 critères du RGAA 4.1 (106 niveau A + 50 niveau AA) par un
+          organisme certifié n&apos;a pas été réalisé à ce jour. Cette
+          déclaration sera révisée si un écart est signalé.
         </p>
       </DocSection>
 
@@ -124,19 +127,41 @@ export default function AccessibilitePage() {
             stable (Playwright), jsdom (vitest).
           </li>
           <li>
-            <strong>Pages testées par échantillonnage :</strong> Accueil
-            conversationnel <code className="rounded bg-secondary/40 px-1 text-xs">/</code>,
-            Page démo <code className="rounded bg-secondary/40 px-1 text-xs">/demo</code>,
-            Présentation du projet{" "}
-            <code className="rounded bg-secondary/40 px-1 text-xs">/inria</code>,
-            Sources et méthodologie{" "}
-            <code className="rounded bg-secondary/40 px-1 text-xs">/sources</code>,{" "}
-            <code className="rounded bg-secondary/40 px-1 text-xs">/methodologie</code>,
-            Rendez-vous conseiller{" "}
-            <code className="rounded bg-secondary/40 px-1 text-xs">/rendez-vous</code>,
-            Calendrier <code className="rounded bg-secondary/40 px-1 text-xs">/calendrier</code>,
-            cette déclaration{" "}
-            <code className="rounded bg-secondary/40 px-1 text-xs">/accessibilite</code>.
+            <strong>Composants testés par échantillonnage :</strong> les 14
+            composants critiques de l&apos;interface conversationnelle et de la
+            navigation — barre latérale (
+            <code className="rounded bg-secondary/40 px-1 text-xs">Sidebar</code>,{" "}
+            <code className="rounded bg-secondary/40 px-1 text-xs">SidebarMobile</code>),
+            barre supérieure (
+            <code className="rounded bg-secondary/40 px-1 text-xs">TopBar</code>),
+            zone de conversation (
+            <code className="rounded bg-secondary/40 px-1 text-xs">Conversation</code>,{" "}
+            <code className="rounded bg-secondary/40 px-1 text-xs">Message</code>,{" "}
+            <code className="rounded bg-secondary/40 px-1 text-xs">ThinkingLoader</code>),
+            historique (
+            <code className="rounded bg-secondary/40 px-1 text-xs">ConversationItem</code>),
+            saisie (
+            <code className="rounded bg-secondary/40 px-1 text-xs">MessageInput</code>),
+            écran d&apos;accueil (
+            <code className="rounded bg-secondary/40 px-1 text-xs">EmptyState</code>,{" "}
+            <code className="rounded bg-secondary/40 px-1 text-xs">PromptCard</code>),
+            sources (
+            <code className="rounded bg-secondary/40 px-1 text-xs">SourceTag</code>),
+            avertissement de fidélité (
+            <code className="rounded bg-secondary/40 px-1 text-xs">FaithfulnessWarning</code>),
+            synthèse vocale (
+            <code className="rounded bg-secondary/40 px-1 text-xs">TTSButton</code>),
+            paramètres d&apos;accessibilité (
+            <code className="rounded bg-secondary/40 px-1 text-xs">A11ySettings</code>).
+            Les autres composants (mises en page, primitives shadcn/ui)
+            héritent de leurs garanties.
+          </li>
+          <li>
+            <strong>Parcours clavier testés :</strong> Accueil conversationnel{" "}
+            <code className="rounded bg-secondary/40 px-1 text-xs">/</code>{" "}
+            (lien d&apos;évitement, parcours <kbd>Tab</kbd>, ouverture/fermeture
+            du panneau d&apos;accessibilité par <kbd>Échap</kbd>, annonces de
+            la zone de conversation aux lecteurs d&apos;écran).
           </li>
         </ul>
       </DocSection>
