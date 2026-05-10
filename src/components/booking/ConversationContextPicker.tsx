@@ -1,0 +1,513 @@
+"use client"
+
+import { Loader2, MessageSquare, RefreshCw, Sparkles, Trash2 } from "lucide-react"
+import { useEffect, useId, useMemo, useRef, useState } from "react"
+
+import { TopicChips } from "@/components/booking/TopicChips"
+import { useConversations } from "@/contexts/conversations-context"
+import { useSummarize } from "@/hooks/use-summarize"
+import { type ConversationContext } from "@/lib/booking/schemas"
+import { type StoredConversation } from "@/lib/storage/conversations"
+import { cn } from "@/lib/utils"
+
+interface ConversationContextPickerProps {
+  value: ConversationContext | null
+  onChange: (next: ConversationContext | null) => void
+}
+
+/**
+ * Étape 5 du booking — sélectionne le contexte transmis au conseiller :
+ *   1. soit un résumé d'une conversation OrientAI passée (généré Mistral Small)
+ *   2. soit un texte libre saisi à la main (fallback)
+ *
+ * Le résumé est régénérable et éditable. Le mode freeform reste accessible
+ * via un accordéon — utile quand l'apprenant n'a pas encore discuté avec
+ * OrientAI ou veut décrire un sujet hors conversation.
+ */
+export function ConversationContextPicker({
+  value,
+  onChange,
+}: ConversationContextPickerProps) {
+  const { conversations, hydrated } = useConversations()
+  const { status, error, generate, reset } = useSummarize()
+
+  const summaryEditableRef = useRef<HTMLTextAreaElement | null>(null)
+  const lastGeneratedForIdRef = useRef<string | null>(null)
+  const radioGroupId = useId()
+
+  // Mode freeform forcé si l'utilisateur l'a choisi explicitement, OU si
+  // hydraté + 0 conversation disponible (état initial vide gracieux).
+  const initialFreeformOpen =
+    value?.type === "freeform" || (hydrated && conversations.length === 0)
+  const [freeformOpen, setFreeformOpen] = useState(initialFreeformOpen)
+
+  // Conversation sélectionnée (vue dérivée du value parent)
+  const selectedConversationId =
+    value?.type === "conversation" ? value.conversationId : null
+
+  const selectedConversation = useMemo(
+    () => conversations.find((c) => c.id === selectedConversationId) ?? null,
+    [conversations, selectedConversationId],
+  )
+
+  // Génère un résumé quand on choisit une conversation pour la première fois.
+  // Si l'utilisateur revient sur la même, on garde le summary édité (pas de
+  // re-génération automatique destructive).
+  useEffect(() => {
+    if (!selectedConversation) return
+    if (lastGeneratedForIdRef.current === selectedConversation.id) return
+    if (value?.type === "conversation" && value.summary.length > 0) {
+      // Restauration — on garde la valeur existante (édition utilisateur)
+      lastGeneratedForIdRef.current = selectedConversation.id
+      return
+    }
+
+    lastGeneratedForIdRef.current = selectedConversation.id
+    void generateSummaryFor(selectedConversation)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedConversation])
+
+  async function generateSummaryFor(conversation: StoredConversation) {
+    const messages = conversation.messages.slice(-20).map((m) => ({
+      role: m.role,
+      content: m.content,
+    }))
+    if (messages.length === 0) return
+
+    const result = await generate({
+      messages,
+      conversationTitle: conversation.title,
+      audience: "counselor",
+    })
+
+    if (result?.summary) {
+      onChange({
+        type: "conversation",
+        conversationId: conversation.id,
+        conversationTitle: conversation.title,
+        summary: result.summary,
+      })
+    }
+  }
+
+  function handleSelectConversation(conversation: StoredConversation | null) {
+    if (!conversation) {
+      reset()
+      lastGeneratedForIdRef.current = null
+      onChange(null)
+      return
+    }
+
+    setFreeformOpen(false)
+    // Marque la sélection — le useEffect déclenchera la génération si nécessaire
+    onChange({
+      type: "conversation",
+      conversationId: conversation.id,
+      conversationTitle: conversation.title,
+      summary: "", // sera rempli par la génération
+    })
+  }
+
+  function handleRegenerate() {
+    if (!selectedConversation) return
+    lastGeneratedForIdRef.current = null // permet la re-génération
+    void generateSummaryFor(selectedConversation)
+  }
+
+  function handleSummaryEdit(nextSummary: string) {
+    if (!selectedConversation) return
+    onChange({
+      type: "conversation",
+      conversationId: selectedConversation.id,
+      conversationTitle: selectedConversation.title,
+      summary: nextSummary,
+    })
+  }
+
+  function handleFreeformChange(text: string, topicTag?: string) {
+    onChange({
+      type: "freeform",
+      text,
+      topicTag,
+    })
+  }
+
+  const showSummary =
+    status === "generating" ||
+    status === "error" ||
+    (value?.type === "conversation" && value.summary.length > 0)
+
+  return (
+    <div className="flex flex-col gap-4">
+      {/* État vide gracieux — aucune conversation disponible */}
+      {hydrated && conversations.length === 0 && (
+        <div className="rounded-[12px] border border-dashed border-border bg-paper p-4">
+          <div className="flex items-start gap-2.5">
+            <MessageSquare
+              aria-hidden="true"
+              className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+            />
+            <div className="text-[13px] leading-relaxed text-ink">
+              <p className="font-medium">Aucune conversation OrientAI pour l&apos;instant.</p>
+              <p className="mt-0.5 text-muted-foreground">
+                Discutez d&apos;abord avec OrientAI pour générer un résumé automatique,
+                ou décrivez votre sujet à la main ci-dessous.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Liste des conversations */}
+      {hydrated && conversations.length > 0 && (
+        <fieldset className="flex flex-col gap-2.5">
+          <legend className="mb-1 text-[12.5px] font-medium text-ink">
+            Choisir une conversation à transmettre au conseiller
+          </legend>
+          <div
+            role="radiogroup"
+            aria-labelledby={radioGroupId}
+            className="flex flex-col gap-2"
+          >
+            <span id={radioGroupId} className="sr-only">
+              Conversations OrientAI disponibles
+            </span>
+            {conversations.slice(0, 6).map((conversation) => (
+              <ConversationCard
+                key={conversation.id}
+                conversation={conversation}
+                selected={conversation.id === selectedConversationId}
+                onSelect={() =>
+                  handleSelectConversation(
+                    conversation.id === selectedConversationId ? null : conversation,
+                  )
+                }
+              />
+            ))}
+            {conversations.length > 6 && (
+              <p className="text-[11.5px] text-muted-foreground">
+                {conversations.length - 6} conversation
+                {conversations.length - 6 > 1 ? "s" : ""} plus anciennes — elles
+                restent disponibles dans la barre latérale.
+              </p>
+            )}
+          </div>
+        </fieldset>
+      )}
+
+      {/* Résumé Mistral pour le conseiller */}
+      {showSummary && (
+        <SummaryPreview
+          status={status}
+          error={error?.message ?? null}
+          summary={
+            value?.type === "conversation" ? value.summary : ""
+          }
+          onEdit={handleSummaryEdit}
+          onRegenerate={handleRegenerate}
+          onClear={() => handleSelectConversation(null)}
+          textareaRef={summaryEditableRef}
+        />
+      )}
+
+      {/* Fallback freeform — accordéon */}
+      <FreeformFallback
+        open={freeformOpen}
+        onToggle={(next) => {
+          setFreeformOpen(next)
+          if (next && value?.type !== "freeform") {
+            handleSelectConversation(null)
+            handleFreeformChange("", undefined)
+          }
+        }}
+        value={value?.type === "freeform" ? value : null}
+        onChange={handleFreeformChange}
+        hasConversations={conversations.length > 0}
+      />
+    </div>
+  )
+}
+
+interface ConversationCardProps {
+  conversation: StoredConversation
+  selected: boolean
+  onSelect: () => void
+}
+
+function ConversationCard({ conversation, selected, onSelect }: ConversationCardProps) {
+  const lastUserMessage = useMemo(
+    () => [...conversation.messages].reverse().find((m) => m.role === "user"),
+    [conversation.messages],
+  )
+
+  const messageCount = conversation.messages.length
+  const updatedRelative = formatRelativeDate(conversation.updatedAt)
+
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      onClick={onSelect}
+      className={cn(
+        "group flex flex-col gap-1.5 rounded-[12px] border bg-paper p-3.5 text-left transition-all duration-200",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        selected
+          ? "border-primary bg-primary/[0.04] shadow-[0_4px_18px_-8px_rgba(31,63,181,0.35)]"
+          : "border-border hover:border-primary/40",
+      )}
+    >
+      <div className="flex items-start gap-2.5">
+        <span
+          aria-hidden="true"
+          className={cn(
+            "mt-0.5 flex size-[18px] shrink-0 items-center justify-center rounded-full border transition-colors",
+            selected
+              ? "border-primary bg-primary"
+              : "border-muted-foreground/30 bg-paper",
+          )}
+        >
+          {selected && (
+            <span className="size-[8px] rounded-full bg-primary-foreground motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:duration-200" />
+          )}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[14px] font-semibold text-ink">
+            {conversation.title}
+          </p>
+          {lastUserMessage && (
+            <p className="mt-1 line-clamp-2 text-[12.5px] leading-snug text-muted-foreground">
+              {lastUserMessage.content}
+            </p>
+          )}
+          <p className="mt-1.5 text-[11.5px] text-muted-foreground">
+            {messageCount} message{messageCount > 1 ? "s" : ""} · {updatedRelative}
+          </p>
+        </div>
+      </div>
+    </button>
+  )
+}
+
+interface SummaryPreviewProps {
+  status: "idle" | "generating" | "success" | "error"
+  error: string | null
+  summary: string
+  onEdit: (next: string) => void
+  onRegenerate: () => void
+  onClear: () => void
+  textareaRef: React.RefObject<HTMLTextAreaElement | null>
+}
+
+function SummaryPreview({
+  status,
+  error,
+  summary,
+  onEdit,
+  onRegenerate,
+  onClear,
+  textareaRef,
+}: SummaryPreviewProps) {
+  const isGenerating = status === "generating"
+  const isError = status === "error"
+  const summaryId = useId()
+
+  return (
+    <div
+      aria-busy={isGenerating}
+      className={cn(
+        "flex flex-col gap-2.5 rounded-[12px] border bg-paper p-4 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1 motion-safe:duration-300",
+        isError ? "border-destructive/40" : "border-border",
+      )}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <p className="inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.06em] text-muted-foreground">
+          <Sparkles aria-hidden="true" className="size-[13px] text-primary" />
+          Résumé pour le conseiller
+        </p>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={onRegenerate}
+            disabled={isGenerating}
+            className="inline-flex items-center gap-1.5 rounded-[8px] border border-border bg-paper px-2.5 py-1.5 text-[12px] font-medium text-ink transition-colors hover:border-ink/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-50"
+            aria-label="Régénérer le résumé"
+          >
+            <RefreshCw
+              aria-hidden="true"
+              className={cn("size-[12px]", isGenerating && "animate-spin")}
+            />
+            Régénérer
+          </button>
+          <button
+            type="button"
+            onClick={onClear}
+            disabled={isGenerating}
+            className="inline-flex size-[28px] items-center justify-center rounded-[8px] text-muted-foreground transition-colors hover:bg-soft hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-50"
+            aria-label="Effacer le résumé et changer de conversation"
+          >
+            <Trash2 aria-hidden="true" className="size-[13px]" />
+          </button>
+        </div>
+      </div>
+
+      {isGenerating ? (
+        <SummarySkeleton />
+      ) : isError ? (
+        <div role="alert" className="text-[13px] text-destructive">
+          {error ?? "Une erreur est survenue."}
+          <button
+            type="button"
+            onClick={onRegenerate}
+            className="ml-2 inline-flex items-center gap-1 text-[12.5px] font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+          >
+            Réessayer
+          </button>
+        </div>
+      ) : (
+        <>
+          <label htmlFor={summaryId} className="sr-only">
+            Résumé éditable transmis au conseiller
+          </label>
+          <textarea
+            id={summaryId}
+            ref={textareaRef}
+            value={summary}
+            onChange={(e) => onEdit(e.target.value)}
+            rows={5}
+            aria-live="polite"
+            className="w-full resize-y rounded-[10px] border border-border bg-background p-3 text-[13.5px] leading-relaxed text-ink outline-none placeholder:text-muted-foreground focus:border-ink focus-visible:ring-2 focus-visible:ring-ring/40"
+          />
+          <p className="text-[11.5px] leading-snug text-muted-foreground">
+            Vous pouvez modifier ce résumé avant qu&apos;il ne soit transmis au
+            conseiller. Il restera confidentiel.
+          </p>
+        </>
+      )}
+    </div>
+  )
+}
+
+function SummarySkeleton() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      aria-label="Génération du résumé en cours"
+      className="flex flex-col gap-2 py-1"
+    >
+      <div className="flex items-center gap-2 text-[12.5px] text-muted-foreground">
+        <Loader2 aria-hidden="true" className="size-[14px] animate-spin text-primary" />
+        Génération du résumé…
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <div className="h-3 w-[92%] animate-pulse rounded bg-soft" />
+        <div className="h-3 w-[85%] animate-pulse rounded bg-soft" />
+        <div className="h-3 w-[78%] animate-pulse rounded bg-soft" />
+        <div className="h-3 w-[60%] animate-pulse rounded bg-soft" />
+      </div>
+    </div>
+  )
+}
+
+interface FreeformFallbackProps {
+  open: boolean
+  onToggle: (next: boolean) => void
+  value: { text: string; topicTag?: string } | null
+  onChange: (text: string, topicTag?: string) => void
+  hasConversations: boolean
+}
+
+function FreeformFallback({
+  open,
+  onToggle,
+  value,
+  onChange,
+  hasConversations,
+}: FreeformFallbackProps) {
+  const textId = useId()
+  const text = value?.text ?? ""
+  const topicTag = value?.topicTag
+
+  return (
+    <details
+      open={open}
+      onToggle={(e) => onToggle(e.currentTarget.open)}
+      className={cn(
+        "rounded-[12px] border bg-paper transition-colors",
+        open ? "border-border" : "border-border/60",
+      )}
+    >
+      <summary
+        className={cn(
+          "flex cursor-pointer list-none items-center justify-between gap-2 rounded-[12px] px-4 py-3 text-[13px] font-medium text-ink transition-colors hover:bg-soft/40",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+          "[&::-webkit-details-marker]:hidden",
+        )}
+      >
+        <span>
+          {hasConversations
+            ? "Pas la conversation que vous cherchez ? Décrire à la main"
+            : "Décrire votre sujet à la main"}
+        </span>
+        <span
+          aria-hidden="true"
+          className={cn(
+            "ml-2 text-muted-foreground transition-transform duration-200",
+            open ? "rotate-180" : "rotate-0",
+          )}
+        >
+          ▾
+        </span>
+      </summary>
+
+      <div className="flex flex-col gap-3 px-4 pb-4 pt-1">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={textId} className="text-[12.5px] font-medium text-ink">
+            Votre sujet
+          </label>
+          <textarea
+            id={textId}
+            value={text}
+            onChange={(e) => onChange(e.target.value, topicTag)}
+            rows={3}
+            placeholder="Décrivez votre situation et vos questions en quelques lignes."
+            className="w-full resize-y rounded-[10px] border border-border bg-background p-3 text-[13.5px] leading-relaxed text-ink outline-none placeholder:text-muted-foreground focus:border-ink focus-visible:ring-2 focus-visible:ring-ring/40"
+          />
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[12px] font-medium text-muted-foreground">
+            Catégorie (optionnel)
+          </span>
+          <TopicChips
+            selected={topicTag ?? null}
+            onSelect={(tag) => onChange(text, tag ?? undefined)}
+          />
+        </div>
+      </div>
+    </details>
+  )
+}
+
+/**
+ * Format relatif court : "il y a 2 jours", "à l'instant", "il y a 3h".
+ * Volontairement minimaliste — Intl.RelativeTimeFormat est overkill ici.
+ */
+function formatRelativeDate(iso: string): string {
+  const now = Date.now()
+  const then = Date.parse(iso)
+  if (Number.isNaN(then)) return ""
+  const diffMs = now - then
+  const minutes = Math.floor(diffMs / 60_000)
+  if (minutes < 1) return "à l'instant"
+  if (minutes < 60) return `il y a ${minutes} min`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return `il y a ${hours} h`
+  const days = Math.floor(hours / 24)
+  if (days < 7) return `il y a ${days} jour${days > 1 ? "s" : ""}`
+  const weeks = Math.floor(days / 7)
+  if (weeks < 5) return `il y a ${weeks} sem`
+  const months = Math.floor(days / 30)
+  return `il y a ${months} mois`
+}
