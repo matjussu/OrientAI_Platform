@@ -49,6 +49,14 @@ export function HomeChat() {
   const isEmpty = messages.length === 0 && status !== "loading"
 
   const askOrientAI = async (question: string) => {
+    // Capture l'historique AVANT d'ajouter la nouvelle question pour éviter
+    // de la dupliquer (sinon `question` ET `history[last]` seraient identiques).
+    // Cap à 6 messages : aligné avec le `max_length=6` du backend FastAPI
+    // (anti prompt-injection, cf src/api/schemas.py côté OrientIA).
+    const historyPayload = messages
+      .slice(-6)
+      .map((m) => ({ role: m.role, content: m.content }))
+
     appendUserMessage(question)
     setDraft("")
     setStatus("loading")
@@ -58,10 +66,11 @@ export function HomeChat() {
       const response = await fetch("/api/v1/ask", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        // TODO Sprint+1 : coordonner Claudette via Jarvis pour intégration
-        // backend du champ `audience` (adapter prompts FastAPI). Pour l'instant
-        // le backend ignore silencieusement (champ optionnel).
-        body: JSON.stringify({ question, audience: profile?.audience }),
+        body: JSON.stringify({
+          question,
+          audience: profile?.audience,
+          ...(historyPayload.length > 0 ? { history: historyPayload } : {}),
+        }),
       })
       const json = (await response.json()) as AnswerOutput | ApiError
 
