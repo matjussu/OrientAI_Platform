@@ -126,14 +126,6 @@ export default function DemoPage() {
           </Link>
           <p className="text-xs">
             Réponses calibrées sur les audits Sprint 11 v5b (anti-hallucination).
-            Pour vérifier les méthodes : voir{" "}
-            <Link
-              href="/methodologie"
-              className="text-primary underline underline-offset-4 hover:text-primary/80"
-            >
-              méthode anti-hallucination
-            </Link>
-            .
           </p>
         </footer>
       </main>

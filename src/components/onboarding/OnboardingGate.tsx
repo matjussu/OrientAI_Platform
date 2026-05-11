@@ -8,20 +8,18 @@ import { useProfile } from "@/contexts/profile-context"
 /**
  * Pages dispensées de l'obligation d'onboarding.
  * - /onboarding : la page elle-même (sinon redirect loop)
- * - /inria, /sources, /methodologie : pages publiques INRIA (showroom jury)
+ * - /inria : page publique INRIA (showroom jury)
  * - /demo : mode démo seeded (réservé démo INRIA, pas de personnalisation)
  */
 const EXEMPT_PATHNAMES = new Set<string>([
   "/onboarding",
   "/inria",
-  "/sources",
-  "/methodologie",
   "/demo",
 ])
 
 function isExempt(pathname: string): boolean {
   if (EXEMPT_PATHNAMES.has(pathname)) return true
-  // Sous-routes éventuelles : /inria/x, /sources/y, etc.
+  // Sous-routes éventuelles : /inria/x, /demo/y, etc.
   for (const exempt of EXEMPT_PATHNAMES) {
     if (pathname.startsWith(`${exempt}/`)) return true
   }

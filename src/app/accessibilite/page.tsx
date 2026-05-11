@@ -1,4 +1,3 @@
-import Link from "next/link"
 import { ExternalLink, Mail } from "lucide-react"
 
 import { DocLayout, DocSection } from "@/components/docs/DocLayout"
@@ -256,13 +255,6 @@ export default function AccessibilitePage() {
             GitHub
             <span className="sr-only"> (ouvre dans un nouvel onglet)</span>
           </a>
-          . Voir aussi{" "}
-          <Link
-            href="/methodologie"
-            className="focus-ring-strong rounded-sm text-primary underline underline-offset-4"
-          >
-            la page méthodologie
-          </Link>
           .
         </p>
       </DocSection>
