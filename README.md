@@ -1,6 +1,6 @@
 # OrientAI Platform
 
-> A web platform that helps high school and university students explore their post-secondary academic and career options through a conversational AI grounded in verified official sources — Parcoursup, ONISEP, RNCP, APEC, Métiers.
+> A web platform that helps high school and university students explore their post-secondary academic and career options through a conversational AI grounded in verified official sources : Parcoursup, ONISEP, RNCP, APEC, Métiers,...
 
 🌐 **Live**: [orientai-platform.fr](https://orientai-platform.fr)
 
