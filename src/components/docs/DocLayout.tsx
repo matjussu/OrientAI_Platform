@@ -54,7 +54,7 @@ export function DocLayout({ number, category, title, intro, children }: DocLayou
 }
 
 /**
- * Footer commun aux pages docs (/inria, /sources, /methodologie, /accessibilite).
+ * Footer commun aux pages docs (/inria, /accessibilite).
  * Lien permanent vers la déclaration d'accessibilité — exigence RGAA 4.1
  * (le lien "Accessibilité" doit être présent sur toutes les pages d'un service
  * se déclarant institutionnel).
@@ -69,18 +69,6 @@ function DocFooter() {
           className="focus-ring-strong rounded-sm transition-colors hover:text-primary focus-visible:text-primary"
         >
           Accessibilité&nbsp;: conforme
-        </Link>
-        <Link
-          href="/methodologie"
-          className="focus-ring-strong rounded-sm transition-colors hover:text-primary focus-visible:text-primary"
-        >
-          Méthodologie
-        </Link>
-        <Link
-          href="/sources"
-          className="focus-ring-strong rounded-sm transition-colors hover:text-primary focus-visible:text-primary"
-        >
-          Sources
         </Link>
       </nav>
     </footer>

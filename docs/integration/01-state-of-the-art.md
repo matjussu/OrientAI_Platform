@@ -303,7 +303,7 @@ e7e7d8f feat: initial Next.js 16 + shadcn/ui + Hono bridge + QuestionInput #1 �
 |---|---|
 | `/` HomePage (chat) | ✅ Fonctionnel |
 | `/demo` (seeded) | ✅ Fonctionnel (failover anti-fragilité INRIA) |
-| `/inria`, `/sources`, `/methodologie` | ✅ Pages docu |
+| `/inria` | ✅ Page docu (showroom jury) |
 | `/onboarding` | ✅ Capture firstName + audience |
 | `/rendez-vous` | ⚠️ Stub (post-INRIA) |
 

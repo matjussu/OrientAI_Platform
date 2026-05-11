@@ -103,7 +103,7 @@
 ## 3. Niveau 1 — Issues mineures (P2)
 
 #### 🟡 P2-1. Links focus-visible avec underline seul
-- Fichiers : `src/app/inria/page.tsx`, `src/app/sources/page.tsx`, `src/app/methodologie/page.tsx`, `src/app/demo/page.tsx`, footer page d'accueil
+- Fichiers : `src/app/inria/page.tsx`, `src/app/demo/page.tsx`, footer page d'accueil
 - Problème : nombreux `<Link>` avec `focus-visible:underline` mais sans `ring`. Sur certains backgrounds (texte muted-foreground sur fond white), l'underline seul peut avoir contraste insuffisant.
 - Fix : ajouter `focus-visible:ring-2 focus-visible:ring-accent/40` global sur les liens dans `globals.css` ou wrapper.
 - ETA : 30 min
