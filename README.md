@@ -1,66 +1,66 @@
 # OrientAI Platform
 
-> Plateforme web qui aide les lycéens et étudiants (17-25 ans) à explorer leur orientation post-bac avec une IA conversationnelle ancrée sur des sources officielles vérifiées — Parcoursup, ONISEP, RNCP, APEC, Métiers.
+> A web platform that helps high school and university students explore their post-secondary academic and career options through a conversational AI grounded in verified official sources — Parcoursup, ONISEP, RNCP, APEC, Métiers.
 
-🌐 **En ligne** : [orientai-platform.fr](https://orientai-platform.fr)
+🌐 **Live**: [orientai-platform.fr](https://orientai-platform.fr)
 
 ---
 
-## Pourquoi ce projet
+## Why this project
 
-Ce projet est notre soumission au **Concours INRIA AI Grand Challenge 2026** (livrable 25 mai 2026).
+This project is our submission to the **INRIA AI Grand Challenge 2026**, a competition organised by [INRIA](https://www.inria.fr/) (French National Institute for Research in Digital Science and Technology). Final delivery: May 25, 2026.
 
-Le constat de départ : les outils IA généralistes (ChatGPT, Mistral chat, etc.) **hallucinent fréquemment sur l'orientation française**. Confusion entre BUT et DUT, écoles disparues citées comme actives, codes RNCP inventés, statistiques Parcoursup imaginées. Pour un lycéen anxieux qui découvre Parcoursup, ces erreurs ne sont pas anodines.
+The starting observation: general-purpose AI tools (ChatGPT, Mistral chat, etc.) **frequently hallucinate when it comes to French academic and career guidance**. They confuse BUT and DUT degrees, cite long-closed schools as active, fabricate RNCP codes, and invent Parcoursup statistics. For a student discovering the French higher-education system, those errors are not harmless.
 
-Notre réponse : un pipeline **RAG anti-hallucination** adossé à **55 606 fiches officielles** (Parcoursup + ONISEP + RNCP + APEC + Métiers), avec citation des sources visible côté utilisateur, et un mécanisme de « fallback gracieux » quand le modèle n'est pas sûr — il le dit, plutôt que d'inventer.
+Our answer: a **RAG anti-hallucination pipeline** backed by **55,606 official records** (Parcoursup + ONISEP + RNCP + APEC + Métiers), with source citations visible to the user, and a "graceful fallback" mechanism — when the model is not confident, it says so rather than making things up.
 
-## Ce que fait la plateforme
+## What the platform does
 
-- **Conversation orientation** — pose tes questions ("c'est quoi un BUT ?", "différence entre prépa et fac de droit ?", "métiers accessibles avec un bac STMG ?") et reçois une réponse adaptée (réponse courte, comparaison, fiche détaillée) selon la nature de la demande.
-- **Sources visibles** — chaque réponse cite ses fiches sources. Lien direct vers Parcoursup, ONISEP ou autre. Si l'IA ne sait pas, elle le dit et propose un humain.
-- **Calendrier Parcoursup** — démarches et échéances clés de l'année, présentées en frise éditoriale.
-- **Rendez-vous conseiller** — prise de RDV inline avec récap de la conversation transmis au conseiller (sur accord explicite, anonymisé).
-- **Accessibilité native** — conformité RGAA 4.1 / WCAG 2.2 AA, gate axe-core en CI sur chaque PR. Mode FALC, synthèse vocale et option dyslexie sur la roadmap.
+- **Guidance conversation** — ask your questions ("what is a BUT degree?", "difference between *classes préparatoires* and law school?", "which careers are accessible with a STMG track?") and get an answer tailored to the request (short reply, comparison, detailed fact sheet).
+- **Visible sources** — every answer cites its source records, with direct links to Parcoursup, ONISEP, or other official providers. When the AI does not know, it says so and offers a human alternative.
+- **Parcoursup calendar** — key procedures and deadlines of the academic year, presented as an editorial timeline.
+- **Counsellor appointment booking** — inline booking with a summary of the AI conversation forwarded to the counsellor (only with explicit user consent, anonymised).
+- **Native accessibility** — RGAA 4.1 / WCAG 2.2 AA compliant, axe-core a11y gate on every CI pull request. FALC (Easy-to-Read), text-to-speech, and dyslexia mode on the roadmap.
 
 ## Vision
 
 |  |  |
 |---|---|
-| **Public cible** | Lycéens et étudiants 17-25 ans (75 % mobile-first) |
-| **Différenciation** | Anti-hallu via RAG · sources visibles · ton bienveillant non-paternaliste |
-| **Privacy** | RGPD strict · pas de tracking mineurs · conversations minimisées |
-| **A11y** | RGAA 4.1 obligatoire · roadmap FALC, synthèse vocale, OpenDyslexic |
+| **Target audience** | High school and university students in academic transition (75% mobile-first) |
+| **Differentiation** | Anti-hallucination through RAG · visible sources · supportive, non-paternalistic tone |
+| **Privacy** | Strict GDPR compliance · no tracking of minors · minimal conversation retention |
+| **Accessibility** | RGAA 4.1 mandatory · roadmap: FALC, text-to-speech, OpenDyslexic font option |
 
-**Slogan** : *« L'humain au centre, la technologie comme boussole. »*
+**Tagline**: *"Humans at the center, technology as a compass."*
 
 ## Architecture
 
 ```
-[Lycéen 17-25 ans · 75 % mobile]
+[Student · 75% mobile traffic]
       ↓
-[Plateforme Next.js 16 App Router]   ← shadcn/ui · Tailwind v4 · police Marianne
-      ↓ Hono bridge type-safe (validation Zod)
-[FastAPI OrientIA backend]           ← pipeline RAG · Mistral · judge anti-hallu
+[Next.js 16 App Router platform]   ← shadcn/ui · Tailwind v4 · Marianne typeface
+      ↓ Type-safe Hono bridge (Zod validation)
+[FastAPI OrientIA backend]         ← RAG pipeline · Mistral · anti-hallucination judge
       ↓
-[55 606 fiches Parcoursup · ONISEP · RNCP · APEC · Métiers]
+[55,606 records: Parcoursup · ONISEP · RNCP · APEC · Métiers]
 ```
 
-## État du projet
+## Project status
 
-🟡 **Bêta** — soumission INRIA au 25 mai 2026, ouverture publique progressive ensuite.
+🟡 **Beta** — INRIA submission on May 25, 2026, with progressive public rollout afterwards.
 
-Petite équipe (2 étudiants), beaucoup de transparence : la rigueur méthodologique INRIA (anti-hallu, traçabilité, accessibilité) est l'angle qu'on défend, plus que la course aux features. On documente nos limites avant nos promesses.
+Small team (two students), strong emphasis on transparency: the methodological rigour expected by the INRIA AI Grand Challenge (anti-hallucination, traceability, accessibility) is the angle we defend — more than a race for features. We document our limitations before our promises.
 
 ## Documentation
 
-- [`docs/vision-design-ux.md`](./docs/vision-design-ux.md) — identité visuelle et principes UX
-- [`docs/integration/`](./docs/integration/) — état de l'art, contrat HTTP, spec FastAPI, plan d'intégration, audit production-readiness
-- [`docs/ux-audits/`](./docs/ux-audits/) — audits UX heuristiques internes
-- [`docs/accessibility-plan-2026-05-04.md`](./docs/accessibility-plan-2026-05-04.md) — plan RGAA 4.1 détaillé
+- [`docs/vision-design-ux.md`](./docs/vision-design-ux.md) — visual identity and UX principles
+- [`docs/integration/`](./docs/integration/) — state of the art, HTTP contract, FastAPI spec, integration plan, production-readiness audit
+- [`docs/ux-audits/`](./docs/ux-audits/) — internal heuristic UX audits
+- [`docs/accessibility-plan-2026-05-04.md`](./docs/accessibility-plan-2026-05-04.md) — detailed RGAA 4.1 plan
 
 ## Stack
 
-Next.js 16 · React 19 · TypeScript strict · Tailwind CSS v4 · shadcn/ui · Hono · Zod · Vitest + Playwright + axe-core · Vercel · police Marianne (État français) auto-hébergée.
+Next.js 16 · React 19 · TypeScript strict · Tailwind CSS v4 · shadcn/ui · Hono · Zod · Vitest + Playwright + axe-core · Vercel · self-hosted Marianne typeface (French government).
 
 ## Contact
 
