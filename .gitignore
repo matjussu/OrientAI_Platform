@@ -49,13 +49,11 @@ next-env.d.ts
 # OS
 Thumbs.db
 
-# Claude memory (local-only, contient apprentissages spécifiques machine)
-.claude/memory/*.md
-!.claude/memory/agent_journal.md
-!.claude/memory/agent_journal.md.template
-
-# Claude scheduled tasks lockfile (machine-local)
-.claude/scheduled_tasks.lock
+# Claude Code — outillage agent local, n'a rien à faire dans le repo public
+# (instructions internes, sub-agents, skills custom, mémoires, configs locales)
+CLAUDE.md
+AGENTS.md
+.claude/
 
 # WSL Zone.Identifier metadata (Windows-side ADS attachée aux fichiers téléchargés)
 *:Zone.Identifier
