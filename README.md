@@ -45,11 +45,6 @@ Our answer: a **RAG anti-hallucination pipeline** backed by **55,606 official re
 [55,606 records: Parcoursup · ONISEP · RNCP · APEC · Métiers]
 ```
 
-## Project status
-
-🟡 **Beta** — INRIA submission on May 25, 2026, with progressive public rollout afterwards.
-
-Small team (two students), strong emphasis on transparency: the methodological rigour expected by the INRIA AI Grand Challenge (anti-hallucination, traceability, accessibility) is the angle we defend — more than a race for features. We document our limitations before our promises.
 
 ## Documentation
 
