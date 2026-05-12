@@ -1,14 +1,17 @@
 import {
-  BookOpen,
-  Briefcase,
-  Building2,
-  Compass,
+  Brain,
+  Cpu,
   Euro,
   GraduationCap,
+  HeartPulse,
+  Landmark,
+  Leaf,
   type LucideIcon,
-  Map,
-  Star,
-  TrendingUp,
+  Megaphone,
+  Scale,
+  ShieldCheck,
+  Stethoscope,
+  Wrench,
 } from "lucide-react"
 
 import type { Audience } from "@/contexts/profile-context"
@@ -22,74 +25,81 @@ export interface PromptDef {
 }
 
 /**
- * Suggestions de prompts par audience — portées du design Direction A.
- * 4 prompts × 3 audiences. Affichés sur l'empty state du chat.
+ * Suggestions de prompts par audience — 4 prompts × 3 audiences.
+ * Affichés sur l'empty state du chat.
+ *
+ * Refresh 2026-05-12 (ordre Jarvis 2026-05-12-1040) : les 12 questions
+ * précédentes ont été auditées empiriquement sur le backend OrientAI
+ * (faithfulness LLM-judge + audit humain intention question×réponse).
+ * 11/12 remplacées pour aligner avec la couverture corpus v7 et garantir
+ * que chaque starter question retourne une réponse avec substance
+ * (chiffres concrets + sources cohérentes + matching intent).
  */
 export const PROMPTS: Record<Audience, readonly PromptDef[]> = {
   lyceen: [
-    {
-      text: "Quelles études après un bac S, SVT, maths ?",
-      hint: "Voies générales",
-      Icon: Compass,
-    },
     {
       text: "Comment fonctionne Parcoursup en 2026 ?",
       hint: "Calendrier & vœux",
       Icon: GraduationCap,
     },
     {
-      text: "Je n'ai aucune idée de ce que je veux faire.",
-      hint: "Test d'orientation",
-      Icon: Star,
+      text: "Quelles écoles d'infirmière accessibles via Parcoursup ?",
+      hint: "Métiers de santé",
+      Icon: Stethoscope,
     },
     {
-      text: "BTS, BUT ou licence : quelles différences ?",
-      hint: "Comparatif",
-      Icon: Map,
+      text: "Quelles poursuites d'études après un BUT informatique ?",
+      hint: "BUT & poursuites",
+      Icon: Cpu,
+    },
+    {
+      text: "Comment intégrer une école d'ingénieur directement après le bac ?",
+      hint: "Voies post-bac",
+      Icon: Wrench,
     },
   ],
   etudiant: [
     {
-      text: "Je veux me réorienter en cours d'année.",
-      hint: "Démarches",
-      Icon: BookOpen,
+      text: "Quels masters en intelligence artificielle ?",
+      hint: "Tech & IA",
+      Icon: Brain,
     },
     {
-      text: "Quels masters après une licence d'éco-gestion ?",
-      hint: "Mon Master",
-      Icon: Building2,
+      text: "Quels masters accessibles après une licence de droit ?",
+      hint: "Après licence",
+      Icon: Scale,
     },
     {
-      text: "Trouver une alternance dans le numérique.",
-      hint: "Boost CV",
-      Icon: Briefcase,
+      text: "Quels masters en finance accessibles après une licence ?",
+      hint: "Finance & banque",
+      Icon: Euro,
     },
     {
-      text: "Partir étudier à l'étranger : Erasmus+ ?",
-      hint: "Mobilité",
-      Icon: Map,
+      text: "Quels masters en marketing digital ?",
+      hint: "Marketing digital",
+      Icon: Megaphone,
     },
   ],
   salarie: [
     {
-      text: "Reconversion vers un métier de l'environnement.",
-      hint: "Métiers d'avenir",
-      Icon: Briefcase,
+      text: "Quels masters spécialisés en cybersécurité ?",
+      hint: "Cybersécurité",
+      Icon: ShieldCheck,
     },
     {
-      text: "Quels métiers recrutent en 2026 ?",
-      hint: "France Travail",
-      Icon: TrendingUp,
+      text: "Quels métiers de la transition écologique ?",
+      hint: "Transition écolo",
+      Icon: Leaf,
     },
     {
-      text: "Salaire moyen junior data analyst en France ?",
-      hint: "Benchmarks",
-      Icon: Euro,
+      text: "Quels masters en management public accessibles à un fonctionnaire ?",
+      hint: "Secteur public",
+      Icon: Landmark,
     },
     {
-      text: "Je ne sais plus ce que je veux faire.",
-      hint: "Bilan de compétences",
-      Icon: Compass,
+      text: "Quels masters en management de la santé ?",
+      hint: "Management santé",
+      Icon: HeartPulse,
     },
   ],
 } as const
