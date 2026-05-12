@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { Geist_Mono, Inter, Instrument_Serif } from "next/font/google"
+import { Analytics } from "@vercel/analytics/next"
 
 import { OnboardingGate } from "@/components/onboarding/OnboardingGate"
 import { Toaster } from "@/components/ui/sonner"
@@ -64,6 +65,7 @@ export default function RootLayout({
           </CompletionsProvider>
         </ProfileProvider>
         <Toaster position="bottom-right" richColors closeButton />
+        <Analytics />
       </body>
     </html>
   )
