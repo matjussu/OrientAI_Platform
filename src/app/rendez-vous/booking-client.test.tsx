@@ -56,7 +56,7 @@ describe("BookingClient", () => {
     expect(screen.queryByLabelText(/Récapitulatif du rendez-vous/i)).toBeNull()
   })
 
-  it("confirm button stays disabled until all required fields are filled", async () => {
+  it("confirm button stays disabled in demo mode (page is a maquette)", async () => {
     const user = userEvent.setup()
     wrap()
 
@@ -65,10 +65,20 @@ describe("BookingClient", () => {
     )
     await user.click(counselorClaire!)
 
+    // Démo : le label change pour signaler l'état non-réservable.
     const confirm = screen.getByRole("button", {
-      name: /Confirmer le rendez-vous/i,
+      name: /Démonstration — non réservable/i,
     }) as HTMLButtonElement
     expect(confirm.disabled).toBe(true)
+    expect(confirm.getAttribute("aria-disabled")).toBe("true")
+  })
+
+  it("renders the demo banner explaining the page is a maquette", () => {
+    wrap()
+    const banner = screen.getByRole("note", { name: /Information démonstration/i })
+    expect(banner).toBeDefined()
+    expect(banner.textContent).toMatch(/Démonstration\.?/)
+    expect(banner.textContent).toMatch(/fictifs/i)
   })
 
   it("has no a11y violations on initial state", async () => {
