@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useState } from "react"
 import { motion } from "motion/react"
 import { toast } from "sonner"
 
@@ -11,8 +11,7 @@ import type { MessageData } from "@/components/chat/Message"
 import { useConversations } from "@/contexts/conversations-context"
 import { useProfile } from "@/contexts/profile-context"
 import { useA11yPrefs } from "@/hooks/use-a11y-prefs"
-import type { ApiError, Source } from "@/lib/api/schemas"
-import { askOrientiaStream } from "@/lib/orientia-stream-client"
+import type { AnswerOutput, ApiError } from "@/lib/api/schemas"
 
 /**
  * Entry animation MessageInput — alignée Hero + PromptCard + booking-enter.
@@ -24,17 +23,6 @@ const MESSAGE_INPUT_REVEAL = {
   transition: { duration: 0.6, delay: 0.07, ease: [0.16, 1, 0.3, 1] as const },
 }
 
-/**
- * ID stable du message en cours de streaming. Distinct des UUID générés par
- * `appendAssistantMessage` — vit uniquement dans le state local de HomeChat,
- * jamais persisté en localStorage (cleanup automatique sur unmount via
- * AbortController qui rejette le stream avant le `done` event).
- */
-const STREAMING_MESSAGE_ID = "__stream-pending__"
-
-/** Endpoint Hono qui proxy l'upstream FastAPI SSE (cf route.ts). */
-const STREAM_ENDPOINT = "/api/v1/ask/stream"
-
 export function HomeChat() {
   const {
     activeConversation,
@@ -43,7 +31,6 @@ export function HomeChat() {
     appendUserMessage,
     appendAssistantMessage,
     deleteConversation,
-    registerInflightAbort,
   } = useConversations()
   const { prefs } = useA11yPrefs()
   const { profile } = useProfile()
@@ -51,59 +38,21 @@ export function HomeChat() {
   const [draft, setDraft] = useState("")
   const [error, setError] = useState<ApiError | undefined>(undefined)
 
-  // freshAssistantId vestigial — utilisé par le typewriter pour les messages
-  // post-réponse non-streaming. Avec le SSE wiring le typewriter est désactivé
-  // par défaut (le stream lui-même = animation progressive naturelle), donc
-  // on ne le set plus. Conservé pour rétro-compat avec Conversation.tsx props.
-  const [freshAssistantId] = useState<string | null>(null)
-
-  /**
-   * Message en cours d'arrivée côté SSE — state local non-persisté. Apparait
-   * concaténé à la fin de `messages` dans la liste rendue. À `done` event,
-   * le message est persisté via `appendAssistantMessage` et streamingMessage
-   * reset à null.
-   *
-   * Pourquoi pas dans `ConversationsContext` ? Évite de polluer localStorage
-   * avec des messages incomplets si user navigate ou stop mid-stream. Cleanup
-   * automatique sur unmount + cancellation.
-   */
-  const [streamingMessage, setStreamingMessage] = useState<MessageData | null>(null)
-
-  /**
-   * AbortController du stream en cours. Permet :
-   * - Cleanup sur unmount (useEffect return) — résout "réponse fantôme silencieuse"
-   * - Stop button user (MessageInput onStop) — UX cancellation explicite
-   * - Switch conversation (ConversationsContext.setActiveId / startNewConversation
-   *   abort le controller via registerInflightAbort)
-   */
-  const abortControllerRef = useRef<AbortController | null>(null)
-
-  // Cleanup sur unmount : abort le stream si en cours.
-  // Critical pour résoudre :
-  //   (a) nav vers /rendez-vous mid-stream → réponse silencieuse dans historique
-  //   (b) HMR dev → warning React "state update on unmounted component"
-  useEffect(() => {
-    return () => {
-      abortControllerRef.current?.abort()
-    }
-  }, [])
+  // Track UNIQUEMENT l'ID du dernier message assistant créé pendant cette
+  // session de page (entre 2 mounts de HomeChat). Quand l'utilisateur navigue
+  // ailleurs et revient, le composant remount, freshAssistantId revient à
+  // null → aucun message ancien ne joue le typewriter. C'est plus robuste
+  // que de comparer createdAt vs mountedAt (timestamps proches au ms = fragile).
+  const [freshAssistantId, setFreshAssistantId] = useState<string | null>(null)
 
   const messages: MessageData[] = (activeConversation?.messages ?? []) as MessageData[]
-
-  // Le streamingMessage est concatené à la fin de la liste pour rendu live
-  // dans Conversation. Quand done event → persistance via appendAssistantMessage
-  // + streamingMessage = null → la conversation contient le message final.
-  const renderedMessages: MessageData[] = streamingMessage
-    ? [...messages, streamingMessage]
-    : messages
-
-  const isEmpty =
-    messages.length === 0 && status !== "loading" && !streamingMessage
+  const isEmpty = messages.length === 0 && status !== "loading"
 
   const askOrientAI = async (question: string) => {
     // Capture l'historique AVANT d'ajouter la nouvelle question pour éviter
-    // de la dupliquer. Cap à 6 messages : aligné avec le `max_length=6` du
-    // backend FastAPI (anti prompt-injection, cf src/api/schemas.py OrientIA).
+    // de la dupliquer (sinon `question` ET `history[last]` seraient identiques).
+    // Cap à 6 messages : aligné avec le `max_length=6` du backend FastAPI
+    // (anti prompt-injection, cf src/api/schemas.py côté OrientIA).
     const historyPayload = messages
       .slice(-6)
       .map((m) => ({ role: m.role, content: m.content }))
@@ -113,118 +62,36 @@ export function HomeChat() {
     setStatus("loading")
     setError(undefined)
 
-    const controller = new AbortController()
-    abortControllerRef.current = controller
-    registerInflightAbort(controller)
-
-    const baseTimestamp = new Date().toISOString()
-    let accContent = ""
-    let accSources: Source[] = []
-    let accScore: number | null = null
-    let accVerdict: "FIDELE" | "INFIDELE" | null = null
-
     try {
-      for await (const event of askOrientiaStream(
-        {
+      const response = await fetch("/api/v1/ask", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
           question,
           audience: profile?.audience,
           ...(historyPayload.length > 0 ? { history: historyPayload } : {}),
-        },
-        { endpointUrl: STREAM_ENDPOINT, signal: controller.signal },
-      )) {
-        switch (event.type) {
-          case "sources": {
-            accSources = [...event.sources]
-            setStreamingMessage({
-              id: STREAMING_MESSAGE_ID,
-              role: "assistant",
-              content: accContent,
-              sources: accSources,
-              faithfulness_score: accScore,
-              faithfulness_verdict: accVerdict,
-              createdAt: baseTimestamp,
-            })
-            break
-          }
-          case "token": {
-            accContent += event.content
-            setStreamingMessage((prev) =>
-              prev
-                ? { ...prev, content: accContent }
-                : {
-                    id: STREAMING_MESSAGE_ID,
-                    role: "assistant",
-                    content: accContent,
-                    sources: accSources,
-                    faithfulness_score: accScore,
-                    faithfulness_verdict: accVerdict,
-                    createdAt: baseTimestamp,
-                  },
-            )
-            break
-          }
-          case "faithfulness": {
-            accScore = event.score
-            accVerdict = event.verdict ?? null
-            setStreamingMessage((prev) =>
-              prev
-                ? {
-                    ...prev,
-                    faithfulness_score: accScore,
-                    faithfulness_verdict: accVerdict,
-                  }
-                : prev,
-            )
-            break
-          }
-          case "done": {
-            // Persiste le message complet. PAS de setFreshAssistantId — le user
-            // a déjà vu le contenu streamer live, pas besoin de re-jouer le
-            // typewriter par-dessus (double animation).
-            appendAssistantMessage({
-              content: accContent,
-              sources: accSources.length > 0 ? accSources : undefined,
-              faithfulness_score: accScore,
-              faithfulness_verdict: accVerdict,
-            })
-            setStreamingMessage(null)
-            setStatus("idle")
-            break
-          }
-          case "error": {
-            const apiErr: ApiError = {
-              error: event.error,
-              code: (event.code as ApiError["code"]) ?? "INTERNAL",
-              ...(event.request_id ? { request_id: event.request_id } : {}),
-            }
-            setError(apiErr)
-            setStatus("error")
-            toast.error("OrientAI n'a pas pu répondre", { description: apiErr.error })
-            setStreamingMessage(null)
-            break
-          }
-        }
-      }
-    } catch (err) {
-      // AbortError = cancellation user-initiated (Stop button, navigation,
-      // new conversation, unmount). Pas une vraie erreur : on persiste le
-      // contenu partiel marqué "(génération interrompue)" pour que le user
-      // retrouve son contexte au retour. Si rien n'a été streamé, on drop.
-      if (err instanceof DOMException && err.name === "AbortError") {
-        if (accContent.trim().length > 0) {
-          appendAssistantMessage({
-            content: `${accContent}\n\n*(génération interrompue)*`,
-            sources: accSources.length > 0 ? accSources : undefined,
-            faithfulness_score: accScore,
-            faithfulness_verdict: accVerdict,
-          })
-        }
-        setStreamingMessage(null)
-        setStatus("idle")
+        }),
+      })
+      const json = (await response.json()) as AnswerOutput | ApiError
+
+      if (!response.ok) {
+        const apiError = json as ApiError
+        setError(apiError)
+        setStatus("error")
+        toast.error("OrientAI n'a pas pu répondre", { description: apiError.error })
         return
       }
 
-      // Autres erreurs réseau (fetch reject hors abort, parsing failure, etc.)
+      const answer = json as AnswerOutput
+      const newId = appendAssistantMessage({
+        content: answer.answer,
+        sources: answer.sources,
+        faithfulness_score: answer.faithfulness_score,
+        faithfulness_verdict: answer.faithfulness_verdict,
+      })
+      if (newId) setFreshAssistantId(newId)
+      setStatus("idle")
+    } catch (err) {
       const fallback: ApiError = {
         error: "Connexion impossible. Vérifie ta connexion réseau et réessaie.",
         code: "ORIENTIA_UNAVAILABLE",
@@ -232,18 +99,8 @@ export function HomeChat() {
       setError(fallback)
       setStatus("error")
       toast.error("Erreur réseau", { description: fallback.error })
-      setStreamingMessage(null)
-      console.error("[HomeChat] stream failure", err)
-    } finally {
-      // Toujours désinscrire l'abort controller du context (sinon une session
-      // ultérieure "Nouvelle conversation" essaiera d'abort un controller stale).
-      abortControllerRef.current = null
-      registerInflightAbort(null)
+      console.error("[HomeChat] fetch failure", err)
     }
-  }
-
-  const handleStop = () => {
-    abortControllerRef.current?.abort()
   }
 
   const handleRetry = () => {
@@ -289,12 +146,11 @@ export function HomeChat() {
     <div className="flex flex-1 flex-col">
       <div className="flex-1 overflow-y-auto">
         <Conversation
-          messages={renderedMessages}
+          messages={messages}
           status={status}
           error={error}
           onRetry={handleRetry}
           freshAssistantId={freshAssistantId}
-          streamingMessageId={streamingMessage?.id ?? null}
           streamingDisabled={prefs.streamingDisabled}
           voiceOutput={prefs.voiceOutput}
         />
@@ -303,7 +159,6 @@ export function HomeChat() {
         value={draft}
         onValueChange={setDraft}
         onSubmit={askOrientAI}
-        onStop={handleStop}
         isLoading={status === "loading"}
         sticky
       />

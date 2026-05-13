@@ -27,7 +27,7 @@ import {
   useRef,
   useState,
 } from "react"
-import { ArrowUp, Mic, Square } from "lucide-react"
+import { ArrowUp, Mic } from "lucide-react"
 import { toast } from "sonner"
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
@@ -85,13 +85,6 @@ export interface MessageInputProps {
   value: string
   onValueChange: (next: string) => void
   onSubmit: (question: string) => void
-  /**
-   * Handler "Stop generation" — quand fourni ET `isLoading === true`, le bouton
-   * Submit (ArrowUp) est remplacé par un bouton Stop (Square icon, style
-   * destructive subtle). Permet à l'utilisateur d'annuler le stream SSE en cours
-   * (cf home-chat.tsx → controller.abort() qui rejoint le catch AbortError).
-   */
-  onStop?: () => void
   isLoading?: boolean
   autoFocus?: boolean
   /** Sticky bottom (zone chat) — default true */
@@ -106,7 +99,6 @@ export function MessageInput({
   value,
   onValueChange,
   onSubmit,
-  onStop,
   isLoading = false,
   autoFocus = false,
   sticky = true,
@@ -253,11 +245,6 @@ export function MessageInput({
   }
 
   const submitShortcutHint = `Envoyer · ${isMac ? "⌘" : "Ctrl"} + Entrée`
-  const stopAvailable = isLoading && typeof onStop === "function"
-
-  const handleStopClick = () => {
-    onStop?.()
-  }
 
   return (
     <form
@@ -356,63 +343,35 @@ export function MessageInput({
               </span>
             </div>
 
-            {stopAvailable ? (
-              // Mode "Stop generation" — remplace temporairement Submit pendant
-              // que le stream SSE est en cours. Icône Square + style destructive
-              // subtle. Click → onStop() → AbortController.abort() côté home-chat.
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <button
-                      type="button"
-                      onClick={handleStopClick}
-                      aria-label="Arrêter la génération en cours"
-                      className={cn(
-                        "focus-ring-strong relative flex size-9 shrink-0 items-center justify-center rounded-[10px] transition-all",
-                        "active:scale-95",
-                        "bg-destructive/15 text-destructive hover:bg-destructive/25",
-                      )}
-                    />
-                  }
-                >
-                  <Square
-                    aria-hidden="true"
-                    className="size-[14px] fill-current stroke-[2.2]"
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <button
+                    type="submit"
+                    disabled={!isValid || isLoading}
+                    aria-label={isLoading ? "OrientAI réfléchit" : submitShortcutHint}
+                    className={cn(
+                      "focus-ring-strong relative flex size-9 shrink-0 items-center justify-center rounded-[10px] transition-all",
+                      "disabled:cursor-not-allowed",
+                      "active:scale-95",
+                      isValid && !isLoading
+                        ? "bg-primary text-primary-foreground hover:opacity-95"
+                        : "bg-soft text-muted-foreground",
+                    )}
                   />
-                </TooltipTrigger>
-                <TooltipContent>Arrêter la génération</TooltipContent>
-              </Tooltip>
-            ) : (
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <button
-                      type="submit"
-                      disabled={!isValid || isLoading}
-                      aria-label={isLoading ? "OrientAI réfléchit" : submitShortcutHint}
-                      className={cn(
-                        "focus-ring-strong relative flex size-9 shrink-0 items-center justify-center rounded-[10px] transition-all",
-                        "disabled:cursor-not-allowed",
-                        "active:scale-95",
-                        isValid && !isLoading
-                          ? "bg-primary text-primary-foreground hover:opacity-95"
-                          : "bg-soft text-muted-foreground",
-                      )}
-                    />
-                  }
-                >
-                  {isLoading ? (
-                    <span
-                      aria-hidden="true"
-                      className="size-3 animate-pulse rounded-full bg-primary-foreground"
-                    />
-                  ) : (
-                    <ArrowUp aria-hidden="true" className="size-[17px] stroke-[2.2]" />
-                  )}
-                </TooltipTrigger>
-                <TooltipContent>{submitShortcutHint}</TooltipContent>
-              </Tooltip>
-            )}
+                }
+              >
+                {isLoading ? (
+                  <span
+                    aria-hidden="true"
+                    className="size-3 animate-pulse rounded-full bg-primary-foreground"
+                  />
+                ) : (
+                  <ArrowUp aria-hidden="true" className="size-[17px] stroke-[2.2]" />
+                )}
+              </TooltipTrigger>
+              <TooltipContent>{submitShortcutHint}</TooltipContent>
+            </Tooltip>
           </div>
         </div>
 
