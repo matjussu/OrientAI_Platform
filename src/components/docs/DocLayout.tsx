@@ -54,7 +54,7 @@ export function DocLayout({ number, category, title, intro, children }: DocLayou
 }
 
 /**
- * Footer commun aux pages docs (/inria, /accessibilite).
+ * Footer commun aux pages docs (/accessibilite).
  * Lien permanent vers la déclaration d'accessibilité — exigence RGAA 4.1
  * (le lien "Accessibilité" doit être présent sur toutes les pages d'un service
  * se déclarant institutionnel).

@@ -386,8 +386,7 @@ export function BookingClient() {
  * Banner annonçant explicitement que la page est une démonstration et que les
  * conseillers / créneaux affichés sont fictifs. Désamorce le risque de
  * tromperie utilisateur (lycéen qui essaierait de prendre un vrai RDV) et de
- * malentendu jury INRIA. Cohérent avec le pattern du callout warning de /llm
- * et du badge "Démo" de /demo.
+ * malentendu jury INRIA.
  */
 function DemoBanner() {
   return (

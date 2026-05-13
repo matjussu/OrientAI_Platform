@@ -1,7 +1,9 @@
 /**
  * Seeds de réponses OrientAI utilisées par :
  * - Le mode mock du `askOrientiaStream` (dev sans backend exposé)
- * - La route `/demo` (anti-fragilité jury INRIA si backend down jour J)
+ *
+ * Note 2026-05-13 : route `/demo` retirée (cleanup pages éditoriales),
+ * mais les seeds restent utiles pour tests / preview futur.
  *
  * Les seeds sont basées sur les exemples auditées Sprint 11 P1.1 v5b
  * (`~/projets/OrientIA/docs/sprint11-P1-1-rerun-v5b-raw-2026-05-01.jsonl`).
@@ -396,8 +398,8 @@ export function findSeedForQuestion(question: string): SeedAnswer {
 }
 
 /**
- * Liste publique des seeds — utilisée par la route `/demo` pour afficher
- * une conversation pré-remplie qui montre les capabilities OrientAI.
+ * Liste publique des seeds — historiquement utilisée par la route `/demo`
+ * (retirée 2026-05-13). Conservée pour tests / preview futur si réactivation.
  */
 export const DEMO_SEED_QUESTIONS = [
   "Le bac L existe-t-il toujours ?",
