@@ -29,6 +29,12 @@ interface MessageProps {
    *  la session courante. Reset à false après navigation/remount → pas de
    *  re-typewriter sur les anciens messages affichés depuis localStorage. */
   isFresh?: boolean
+  /**
+   * True si le message est en cours d'arrivée via SSE (live streaming).
+   * Désactive le typewriter (le stream lui-même = animation progressive
+   * naturelle) mais maintient le caret-blink visible pour signaler "en cours".
+   */
+  isStreaming?: boolean
   /** Si true, désactive le typewriter (RGAA niveau 2) */
   streamingDisabled?: boolean
   /** Si true, affiche le bouton TTS (RGAA niveau 2 — synthèse vocale) */
@@ -43,17 +49,27 @@ interface MessageProps {
 export function Message({
   message,
   isFresh = false,
+  isStreaming = false,
   streamingDisabled = false,
   voiceOutput = false,
 }: MessageProps) {
   const isUser = message.role === "user"
-  const typewriterEnabled = !streamingDisabled && !isUser && isFresh
+  // Le typewriter est désactivé pour les messages en streaming SSE : le contenu
+  // arrive déjà progressivement via le stream, pas besoin de re-jouer un fake
+  // typewriter par-dessus. Garde le caret-blink visible via `isTyping=true`
+  // pour signaler "en cours" à l'utilisateur.
+  const typewriterEnabled = !streamingDisabled && !isUser && isFresh && !isStreaming
 
-  const { displayed, isTyping } = useTypewriter(message.content, {
+  const { displayed, isTyping: typewriterTyping } = useTypewriter(message.content, {
     enabled: typewriterEnabled,
   })
 
-  const renderedContent = isUser ? message.content : displayed
+  const renderedContent = isUser
+    ? message.content
+    : isStreaming
+      ? message.content // streaming = affichage direct, le stream alimente le content
+      : displayed
+  const isTyping = typewriterTyping || isStreaming
 
   if (isUser) {
     return (

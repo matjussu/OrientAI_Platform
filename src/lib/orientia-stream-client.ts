@@ -21,11 +21,22 @@ import { StreamEventSchema, type QuestionInput, type StreamEvent } from "@/lib/a
 import { findSeedForQuestion } from "@/lib/api/seed/answers"
 
 interface StreamOptions {
-  /** URL backend OrientAI. Si absent ou égal à "mock" → utilise mockStream */
+  /**
+   * URL backend OrientAI. Si absent ou égal à "mock" → utilise mockStream.
+   * Pattern : le client appelle directement le FastAPI OrientIA via cette URL.
+   * Suffixé automatiquement par `/answer/stream` dans `realSSEStream`.
+   */
   apiUrl?: string
+  /**
+   * URL endpoint SSE complet (relative ou absolue) — bypass la construction
+   * automatique `apiUrl + /answer/stream`. Cas d'usage : appeler la route
+   * Hono côté plateforme (e.g. `/api/v1/ask/stream`) qui proxy l'upstream
+   * FastAPI. Force le mode "real" si défini (skip mock fallback).
+   */
+  endpointUrl?: string
   /** API key Bearer (forwardée si présente) */
   apiKey?: string
-  /** Force mock mode même si apiUrl est défini (utile pour tests / démo) */
+  /** Force mock mode même si apiUrl/endpointUrl est défini (utile tests / démo) */
   useMock?: boolean
   /** Timeout total en ms (défaut 60s, plus large que non-streaming car SSE long) */
   timeoutMs?: number
@@ -55,7 +66,21 @@ const sleep = (ms: number, signal?: AbortSignal) =>
 
 /**
  * Génère un stream mock depuis les seeds locaux.
- * Émet : N×token (caractère par caractère) → sources → faithfulness → done.
+ * Émet : sources → N×token → faithfulness → done.
+ *
+ * **Ordre aligné sur la doc `docs/integration/02-http-contract.md:255`** (source
+ * de vérité explicite — backend Claudette suit la même).
+ *
+ * Rationale UX du ordering `sources` AVANT `tokens` :
+ * - Les sources retrievées par le RAG sont disponibles AVANT que Mistral commence
+ *   à générer du texte (étape retrieve termine côté backend avant l'étape generate).
+ *   Les exposer immédiatement = user voit ce qui va alimenter la réponse pendant
+ *   que les tokens streament en parallèle.
+ * - UX cohérence : cards sources visibles dès le début du stream plutôt qu'après.
+ *   Réduit l'anxiété ("d'où vient cette info ?") en parallèle de la lecture.
+ *
+ * Précédente version émettait tokens AVANT sources — mismatch doc + Claudette
+ * détecté par cross-check Pattern #4 Jarvis 2026-05-13 22:58 CEST.
  */
 export async function* mockStream(
   input: QuestionInput,
@@ -68,6 +93,13 @@ export async function* mockStream(
   // Petit délai initial pour mimer la latence d'embedding + retrieve
   await sleep(180, signal)
 
+  // Sources émises EN PREMIER (post-retrieve, pre-generate) — alignement doc.
+  if (signal?.aborted) throw new DOMException("Aborted", "AbortError")
+  yield { type: "sources", sources: [...seed.sources] }
+
+  // Petit délai entre retrieve done et début generate (perçu naturel)
+  await sleep(120, signal)
+
   // Stream tokens par mots (plus naturel que char-by-char pour les longs textes)
   const tokens = chunkIntoTokens(seed.answer)
   for (const token of tokens) {
@@ -76,11 +108,7 @@ export async function* mockStream(
     await sleep(speedMs, signal)
   }
 
-  // Petite pause avant les sources (effet "fin de génération")
-  await sleep(120, signal)
-  yield { type: "sources", sources: [...seed.sources] }
-
-  // Faithfulness
+  // Faithfulness (calculé par le judge post-generate)
   if (typeof seed.faithfulness_score === "number") {
     await sleep(60, signal)
     yield {
@@ -165,16 +193,35 @@ function extractEventPayload(rawEvent: string): unknown | null {
 
 /**
  * Stream réel depuis le backend OrientAI via SSE.
- * Contrat attendu : POST `${apiUrl}/answer/stream` avec body `{ question, history }`,
- * réponse text/event-stream avec événements `data: {<StreamEvent JSON>}\n\n`.
+ *
+ * Deux modes :
+ * - `endpointUrl` défini → POST directement vers cette URL (usage côté plateforme :
+ *   route Hono `/api/v1/ask/stream` qui proxy l'upstream FastAPI)
+ * - `apiUrl` défini → POST `${apiUrl}/answer/stream` (usage direct backend FastAPI,
+ *   bypass plateforme — rare, plutôt pour tests intégration server-to-server)
+ *
+ * Contrat attendu : réponse `text/event-stream` avec événements
+ * `data: {<StreamEvent JSON>}\n\n` matchant `StreamEventSchema` discriminated union.
  */
 export async function* realSSEStream(
   input: QuestionInput,
   options: StreamOptions,
 ): AsyncGenerator<StreamEvent, void, undefined> {
-  const { apiUrl, apiKey, timeoutMs = DEFAULT_TIMEOUT_MS, signal, fetchImpl = fetch } = options
+  const {
+    apiUrl,
+    endpointUrl,
+    apiKey,
+    timeoutMs = DEFAULT_TIMEOUT_MS,
+    signal,
+    fetchImpl = fetch,
+  } = options
 
-  if (!apiUrl) throw new Error("realSSEStream: apiUrl is required")
+  // endpointUrl prend priorité sur apiUrl (cas plateforme via Hono).
+  const resolvedUrl = endpointUrl ?? (apiUrl ? `${apiUrl.replace(/\/$/, "")}/answer/stream` : null)
+
+  if (!resolvedUrl) {
+    throw new Error("realSSEStream: either endpointUrl or apiUrl is required")
+  }
 
   const controller = new AbortController()
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs)
@@ -182,7 +229,7 @@ export async function* realSSEStream(
   signal?.addEventListener("abort", externalAbortHandler, { once: true })
 
   try {
-    const response = await fetchImpl(`${apiUrl.replace(/\/$/, "")}/answer/stream`, {
+    const response = await fetchImpl(resolvedUrl, {
       method: "POST",
       headers: {
         "content-type": "application/json",
@@ -194,10 +241,52 @@ export async function* realSSEStream(
     })
 
     if (!response.ok) {
-      throw new Error(`OrientAI streaming HTTP ${response.status}`)
+      // La route Hono /api/v1/ask/stream renvoie un JSON `ApiError` (pas du SSE)
+      // sur erreur pre-stream (4xx/5xx) — typiquement 400 VALIDATION_ERROR
+      // (H1 max_length Claudette), 504 ORIENTIA_TIMEOUT (H2 timeout), 502
+      // ORIENTIA_UNAVAILABLE (upstream down), 429 RATE_LIMITED, etc.
+      //
+      // On parse le body et on yield un `type: "error"` event avec le code Zod
+      // approprié plutôt que de throw une `Error` générique — sinon le consumer
+      // côté home-chat catch tomberait dans le fallback ORIENTIA_UNAVAILABLE
+      // générique et perdrait la sémantique mappée par Fix #4 (PR #29 mergée).
+      //
+      // Fallback gracieux si JSON malformé ou body absent : on émet quand même
+      // un event error pour que le consumer puisse afficher une UX cohérente.
+      let errorPayload: { error: string; code: string; request_id?: string } | null = null
+      try {
+        const json: unknown = await response.json()
+        if (
+          typeof json === "object" &&
+          json !== null &&
+          typeof (json as Record<string, unknown>).error === "string" &&
+          typeof (json as Record<string, unknown>).code === "string"
+        ) {
+          const requestId = (json as Record<string, unknown>).request_id
+          errorPayload = {
+            error: (json as { error: string }).error,
+            code: (json as { code: string }).code,
+            ...(typeof requestId === "string" ? { request_id: requestId } : {}),
+          }
+        }
+      } catch {
+        // Parse JSON failed (body vide, malformé, ou pas JSON) — fallback générique
+      }
+      yield {
+        type: "error",
+        error: errorPayload?.error ?? `OrientAI streaming HTTP ${response.status}`,
+        code: errorPayload?.code ?? "ORIENTIA_UNAVAILABLE",
+        ...(errorPayload?.request_id ? { request_id: errorPayload.request_id } : {}),
+      }
+      return
     }
     if (!response.body) {
-      throw new Error("OrientAI streaming response has no body")
+      yield {
+        type: "error",
+        error: "OrientAI streaming response has no body",
+        code: "ORIENTIA_UNAVAILABLE",
+      }
+      return
     }
 
     const reader = response.body.getReader()
@@ -239,8 +328,10 @@ export async function* askOrientiaStream(
   input: QuestionInput,
   options: StreamOptions = {},
 ): AsyncGenerator<StreamEvent, void, undefined> {
-  const { apiUrl, useMock = false, signal, mockSpeedMs } = options
-  const shouldMock = useMock || !apiUrl || apiUrl === "mock"
+  const { apiUrl, endpointUrl, useMock = false, signal, mockSpeedMs } = options
+  // Mock si : (a) useMock explicit, (b) aucune URL fournie, (c) apiUrl sentinel "mock"
+  const shouldMock =
+    useMock || (apiUrl === undefined && endpointUrl === undefined) || apiUrl === "mock"
 
   if (shouldMock) {
     yield* mockStream(input, mockSpeedMs, signal)
