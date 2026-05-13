@@ -34,7 +34,10 @@ test("UI shows validation error when /api/v1/ask returns 400 VALIDATION_ERROR (s
   // Simule la réponse Hono post-Fix #4 quand le backend OrientIA a renvoyé 422
   // (history.content trop long). La route catch OrientiaValidationError et
   // renvoie 400 code VALIDATION_ERROR avec un message user-friendly.
-  await page.route("**/api/v1/ask", (route) =>
+  // Bundle P2 : home-chat appelle désormais `/api/v1/ask/stream` (route SSE).
+  // Sur erreur pre-stream (4xx/5xx), la route Hono renvoie un JSON ApiError —
+  // realSSEStream parse le body et yield un `type: "error"` event au consumer.
+  await page.route("**/api/v1/ask/stream", (route) =>
     route.fulfill({
       status: 400,
       contentType: "application/json",
@@ -71,7 +74,10 @@ test("UI shows timeout error when /api/v1/ask returns 504 ORIENTIA_TIMEOUT (scen
   // (pipeline RAG dépasse son budget temps). La route catch OrientiaTimeoutError
   // (distinct du timeout local AbortController, désormais aussi déclenché par
   // 504 upstream) et renvoie 504 code ORIENTIA_TIMEOUT.
-  await page.route("**/api/v1/ask", (route) =>
+  // Bundle P2 : home-chat appelle désormais `/api/v1/ask/stream` (route SSE).
+  // Sur erreur pre-stream (4xx/5xx), la route Hono renvoie un JSON ApiError —
+  // realSSEStream parse le body et yield un `type: "error"` event au consumer.
+  await page.route("**/api/v1/ask/stream", (route) =>
     route.fulfill({
       status: 504,
       contentType: "application/json",

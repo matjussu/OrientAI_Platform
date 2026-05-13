@@ -40,6 +40,16 @@ interface ConversationsContextValue {
   renameConversation: (id: string, title: string) => void
   clearAll: () => void
   setStatus: (status: ConversationStatus) => void
+  /**
+   * Register/clear l'AbortController du fetch en cours (e.g., stream SSE).
+   * Permet à `startNewConversation()` et `setActiveId(otherId)` d'abort le
+   * fetch en vol AVANT de switch de conversation — sinon la réponse arrive
+   * dans le vide (early return `appendAssistantMessage` si activeIdRef null).
+   *
+   * Pattern cohérent avec le shadow-ref `activeIdRef` (cf décision Jarvis
+   * 2026-05-13 = option 1 ref exposée). `null` désinscrit (post-done/error).
+   */
+  registerInflightAbort: (controller: AbortController | null) => void
 }
 
 const ConversationsContext = createContext<ConversationsContextValue | null>(null)
@@ -59,6 +69,13 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
   // closure (still has activeId=null). The ref is updated synchronously
   // inside `appendUserMessage` so the callback can read the latest id.
   const activeIdRef = useRef<string | null>(null)
+
+  // Shadow ref pour l'AbortController du fetch SSE en cours. Permet à
+  // `startNewConversation()` / `setActiveId(other)` d'annuler le stream
+  // avant de switch de conversation — évite que la réponse arrive dans
+  // le vide (early return `appendAssistantMessage` sur ref null) =
+  // "réponse perdue silencieusement" identifié soir 13/05.
+  const inflightAbortRef = useRef<AbortController | null>(null)
 
   // Hydration depuis localStorage côté client uniquement. setState dans
   // useEffect est intentionnel : on doit attendre le mount pour accéder à
@@ -100,16 +117,34 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
   )
 
   const setActiveId = useCallback((id: string | null) => {
+    // Abort fetch en cours AVANT de switch (sinon la réponse arrive dans le
+    // vide via appendAssistantMessage early-return sur ref null).
+    if (inflightAbortRef.current) {
+      inflightAbortRef.current.abort()
+      inflightAbortRef.current = null
+    }
     setActiveIdState(id)
     activeIdRef.current = id
     setStatus("idle")
   }, [])
 
   const startNewConversation = useCallback(() => {
+    // Idem setActiveId : abort le fetch en cours avant le reset.
+    if (inflightAbortRef.current) {
+      inflightAbortRef.current.abort()
+      inflightAbortRef.current = null
+    }
     setActiveIdState(null)
     activeIdRef.current = null
     setStatus("idle")
   }, [])
+
+  const registerInflightAbort = useCallback(
+    (controller: AbortController | null) => {
+      inflightAbortRef.current = controller
+    },
+    [],
+  )
 
   const appendUserMessage = useCallback(
     (content: string): StoredMessage => {
@@ -242,6 +277,7 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
       renameConversation,
       clearAll,
       setStatus,
+      registerInflightAbort,
     }),
     [
       conversations,
@@ -256,6 +292,7 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
       deleteConversation,
       renameConversation,
       clearAll,
+      registerInflightAbort,
     ],
   )
 

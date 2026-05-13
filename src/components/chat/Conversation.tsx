@@ -19,6 +19,15 @@ interface ConversationProps {
    * uniquement pour ce message ; tous les autres messages historiques restent
    * affichés instantanément même au remount du composant). */
   freshAssistantId: string | null
+  /**
+   * ID du message en cours de streaming (live SSE). Distinct du freshAssistantId :
+   * - streamingMessageId désactive le typewriter (le contenu arrive déjà progressivement
+   *   via SSE, pas besoin de re-jouer un fake typewriter par-dessus)
+   * - Active le caret-blink visible pour signaler "encore en cours"
+   * Null/undefined quand pas de streaming actif (optionnel pour backward-compat
+   * avec tests a11y existants pre-P2).
+   */
+  streamingMessageId?: string | null
   /** Si true, désactive le typewriter effect côté Message */
   streamingDisabled: boolean
   /** Si true, affiche le bouton TTS sur chaque message assistant (RGAA niveau 2) */
@@ -31,6 +40,7 @@ export function Conversation({
   error,
   onRetry,
   freshAssistantId,
+  streamingMessageId = null,
   streamingDisabled,
   voiceOutput,
 }: ConversationProps) {
@@ -54,13 +64,14 @@ export function Conversation({
           key={message.id}
           message={message}
           isFresh={message.id === freshAssistantId}
+          isStreaming={message.id === streamingMessageId}
           streamingDisabled={streamingDisabled}
           voiceOutput={voiceOutput}
         />
       ))}
 
       <AnimatePresence>
-        {status === "loading" && <ThinkingLoader key="loader" />}
+        {status === "loading" && !streamingMessageId && <ThinkingLoader key="loader" />}
       </AnimatePresence>
 
       {status === "error" && error && (
