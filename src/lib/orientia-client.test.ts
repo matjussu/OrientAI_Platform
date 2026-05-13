@@ -5,6 +5,7 @@ import {
   OrientiaContractDriftError,
   OrientiaTimeoutError,
   OrientiaUnavailableError,
+  OrientiaValidationError,
 } from "./orientia-client"
 import type { QuestionInput } from "./api/schemas"
 
@@ -127,40 +128,67 @@ describe("askOrientia (orientia-client.ts)", () => {
   })
 
   // ------------------------------------------------------------------
-  // Cross-issue (Fix #4 dispatch séparé) — propagation backend Claudette
+  // Propagation backend Claudette H1 (422 max_length) + H2 (504 timeout)
   // ------------------------------------------------------------------
   //
-  // L'audit dynamique de Fix #3 a révélé que `orientia-client.ts` map TOUTE
-  // réponse non-ok et non-5xx en `OrientiaUnavailableError` (cf branche `if
-  // (!response.ok)` ligne 77-85). Conséquence pour les fix backend Claudette :
+  // Tests actifs depuis Fix #4 (ordre Jarvis 2026-05-13-2240). Antérieurement
+  // `it.todo` (Fix #3 PR #28) car `orientia-client.ts` mappait TOUTE response
+  // non-ok non-5xx en `OrientiaUnavailableError`. Fix #4 a introduit la classe
+  // `OrientiaValidationError` + branchements distincts pour 422 (validation,
+  // pas retry) et 504 (timeout, distinct du timeout local AbortController,
+  // pas retry pour gain ~3.5s latence perçue user).
   //
-  // - **H1 (422 max_length)** : Claudette retournera 422 si une `history[].content`
-  //   dépasse la limite serveur. Notre client le mappe sur `OrientiaUnavailableError`
-  //   → la route Hono renvoie 502 `ORIENTIA_UNAVAILABLE` au lieu d'un code
-  //   `VALIDATION_ERROR` qui correspondrait à la réalité (problème d'input,
-  //   pas d'indisponibilité). User voit "OrientIA temporairement indisponible"
-  //   au lieu de "Ta question/historique est trop long" → expérience trompeuse.
-  //
-  // - **H2 (504 timeout backend)** : Claudette retournera 504 si le pipeline RAG
-  //   dépasse son budget temps interne (décision Jarvis 2026-05-13 = réutiliser
-  //   le code Zod existant `ORIENTIA_TIMEOUT`). Notre client traite 504 comme
-  //   un 5xx retryable → retry 3× puis throw `OrientiaUnavailableError`. La
-  //   route Hono renvoie alors 502 au lieu de 504. User voit "indisponible"
-  //   au lieu de "OrientIA a mis trop de temps".
-  //
-  // Ces 2 tests restent `it.todo` jusqu'à ce que Fix #4 (cross-issue dispatché
-  // séparément) modifie `orientia-client.ts` pour distinguer 422 / 504 du cas
-  // général. Quand Fix #4 land, remplacer `it.todo` par `it` + l'assertion
-  // appropriée (probablement un nouveau type d'erreur `OrientiaValidationError`
-  // côté 422 + re-route 504 vers `OrientiaTimeoutError` existant côté H2).
-  //
-  // Ref : order-cross-issue 2026-05-13 (Frontia → Jarvis) suite Fix #3 brief
-  // 2026-05-13-2226-frontia-fix-opportunites-structurelles.
+  // Conséquence UX post-Fix #4 : user voit "trop long" (422 → code
+  // VALIDATION_ERROR côté route Hono → 400) ou "OrientIA a mis trop de temps"
+  // (504 → code ORIENTIA_TIMEOUT → 504) au lieu d'un générique "indisponible"
+  // qui masquait la vraie cause.
 
-  it.todo(
-    "propagates 422 from backend as validation-mappable error (cross-issue Fix #4 H1 propagation)",
-  )
-  it.todo(
-    "propagates 504 from backend as OrientiaTimeoutError (cross-issue Fix #4 H2 propagation)",
-  )
+  it("propagates 422 from backend as OrientiaValidationError (no retry, exposes body for debug)", async () => {
+    const upstreamBody = JSON.stringify({
+      detail: "history[].content exceeds max_length 2000 chars",
+    })
+    const fetchImpl = vi.fn().mockResolvedValue(
+      new Response(upstreamBody, {
+        status: 422,
+        headers: { "content-type": "application/json" },
+      }),
+    )
+
+    await expect(
+      askOrientia(VALID_INPUT, { ...DEFAULT_OPTS, fetchImpl }),
+    ).rejects.toThrow(OrientiaValidationError)
+
+    // Pas de retry sur 422 (input problem, pas transitoire)
+    expect(fetchImpl).toHaveBeenCalledTimes(1)
+
+    // Le body backend brut est exposé sur l'instance pour debug — la route Hono
+    // côté serveur le tronque/loggue mais ne le renvoie pas au user (qui voit
+    // un message générique "trop long").
+    try {
+      await askOrientia(VALID_INPUT, {
+        ...DEFAULT_OPTS,
+        fetchImpl: vi.fn().mockResolvedValue(
+          new Response("payload too long detail", { status: 422 }),
+        ),
+      })
+    } catch (error) {
+      expect(error).toBeInstanceOf(OrientiaValidationError)
+      expect((error as OrientiaValidationError).body).toContain("payload too long")
+    }
+  })
+
+  it("propagates 504 from backend as OrientiaTimeoutError (no retry, distinct from generic 5xx)", async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValue(new Response("Pipeline budget exceeded", { status: 504 }))
+
+    await expect(
+      askOrientia(VALID_INPUT, { ...DEFAULT_OPTS, fetchImpl }),
+    ).rejects.toThrow(OrientiaTimeoutError)
+
+    // 504 court-circuite le retry loop (contrairement aux autres 5xx) — gain
+    // ~3.5s de latence perçue user vs ancien comportement (retry 500 + 1000 +
+    // 2000ms backoff avant de finalement throw Unavailable).
+    expect(fetchImpl).toHaveBeenCalledTimes(1)
+  })
 })

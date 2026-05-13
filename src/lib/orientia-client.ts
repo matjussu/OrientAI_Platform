@@ -22,6 +22,25 @@ export class OrientiaContractDriftError extends Error {
   }
 }
 
+/**
+ * Levée quand le backend OrientIA refuse explicitement la demande pour cause de
+ * validation (HTTP 422). Typique : `history[].content` dépasse `max_length`
+ * serveur, ou input mal formaté côté backend. **Pas retryée** — c'est un input
+ * problem côté client, pas une indisponibilité transitoire.
+ *
+ * Le `body` brut backend est exposé pour debug (à tronquer côté UI avant
+ * affichage user — il peut contenir des détails serveur Pydantic verbose).
+ *
+ * Mappée par `route.ts` Hono sur le code `ApiError` Zod `VALIDATION_ERROR`
+ * (qui existe déjà dans l'enum, pas de schema migration).
+ */
+export class OrientiaValidationError extends Error {
+  constructor(public readonly body: string) {
+    super("OrientIA backend rejected request (validation)")
+    this.name = "OrientiaValidationError"
+  }
+}
+
 interface AskOptions {
   apiUrl: string
   apiKey?: string
@@ -75,12 +94,35 @@ export async function askOrientia(
       clearTimeout(timeoutHandle)
 
       if (!response.ok) {
+        const body = await response.text().catch(() => "")
+
+        // 422 backend = validation rejected (e.g., history.content trop long
+        // depuis le bump `max_tokens` côté OrientIA). Pas une indisponibilité,
+        // pas de retry — c'est un input problem que la couche UX doit signaler
+        // distinctement à l'utilisateur (cf route.ts → code VALIDATION_ERROR).
+        if (response.status === 422) {
+          throw new OrientiaValidationError(body)
+        }
+
+        // 504 backend = timeout côté pipeline OrientIA (RAG + Mistral + judge).
+        // Distinct du timeout local AbortController (timedOut flag) — ici le
+        // backend a explicitement répondu 504, donc on bypasse le retry 5xx
+        // pour signaler clairement le timeout (cf route.ts → ORIENTIA_TIMEOUT).
+        // Cohérent décision peer Jarvis 2026-05-13 : réutiliser code Zod existant
+        // (pas de schema migration côté ApiErrorSchema).
+        if (response.status === 504) {
+          throw new OrientiaTimeoutError()
+        }
+
+        // Autres 5xx transients → retry exponential backoff (logic existante)
         if (isRetryable5xx(response.status) && attempt < maxRetries) {
           await sleep(RETRY_BASE_DELAY_MS * 2 ** attempt)
           continue
         }
+
+        // Fallback : 4xx non-422 + 5xx épuisés → unavailable (catch-all)
         throw new OrientiaUnavailableError(
-          `Upstream HTTP ${response.status}: ${await response.text().catch(() => "")}`,
+          `Upstream HTTP ${response.status}: ${body}`,
         )
       }
 
@@ -108,7 +150,8 @@ export async function askOrientia(
 
       if (
         error instanceof OrientiaContractDriftError ||
-        error instanceof OrientiaTimeoutError
+        error instanceof OrientiaTimeoutError ||
+        error instanceof OrientiaValidationError
       ) {
         throw error
       }
