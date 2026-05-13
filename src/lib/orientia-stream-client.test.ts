@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import { askOrientiaStream } from "./orientia-stream-client"
 import type { StreamEvent } from "@/lib/api/schemas"
@@ -95,5 +95,66 @@ describe("askOrientiaStream — mock mode", () => {
 
     expect(concat).toContain("Bac L")
     expect(concat.toLowerCase()).toContain("2021")
+  })
+})
+
+describe("realSSEStream — error mapping HTTP → SSE error event", () => {
+  it("yields a type:error event with backend code when route returns 400 ApiError JSON body", async () => {
+    // Simule la response Hono `/api/v1/ask/stream` quand le backend OrientIA a
+    // renvoyé 422 max_length → route mappe 400 VALIDATION_ERROR (cf route.ts).
+    // realSSEStream doit parse le JSON body et yield un type:error event avec
+    // le code Zod, PAS throw une Error générique (qui casserait Fix #4 propagation).
+    const apiErrorBody = JSON.stringify({
+      error:
+        "OrientIA n'a pas pu traiter cette demande : ta question ou l'historique est trop long.",
+      code: "VALIDATION_ERROR",
+      request_id: "test-req-123",
+    })
+    const fetchImpl = vi.fn().mockResolvedValue(
+      new Response(apiErrorBody, {
+        status: 400,
+        headers: { "content-type": "application/json" },
+      }),
+    )
+
+    const events: StreamEvent[] = []
+    for await (const event of askOrientiaStream(
+      { question: "Question test mapping erreur HTTP" },
+      { endpointUrl: "https://orientia.example.test/api/v1/ask/stream", fetchImpl },
+    )) {
+      events.push(event)
+    }
+
+    expect(events).toHaveLength(1)
+    expect(events[0]).toMatchObject({
+      type: "error",
+      code: "VALIDATION_ERROR",
+    })
+    if (events[0].type === "error") {
+      expect(events[0].error).toContain("ta question ou l'historique est trop long")
+    }
+  })
+
+  it("yields a fallback error event when route returns 500 with non-JSON body", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(
+      new Response("Internal Server Error plain text", { status: 500 }),
+    )
+
+    const events: StreamEvent[] = []
+    for await (const event of askOrientiaStream(
+      { question: "Question test fallback HTTP" },
+      { endpointUrl: "https://orientia.example.test/api/v1/ask/stream", fetchImpl },
+    )) {
+      events.push(event)
+    }
+
+    expect(events).toHaveLength(1)
+    expect(events[0]).toMatchObject({
+      type: "error",
+      code: "ORIENTIA_UNAVAILABLE", // fallback
+    })
+    if (events[0].type === "error") {
+      expect(events[0].error).toContain("HTTP 500")
+    }
   })
 })

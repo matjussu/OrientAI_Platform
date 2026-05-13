@@ -241,10 +241,49 @@ export async function* realSSEStream(
     })
 
     if (!response.ok) {
-      throw new Error(`OrientAI streaming HTTP ${response.status}`)
+      // La route Hono /api/v1/ask/stream renvoie un JSON `ApiError` (pas du SSE)
+      // sur erreur pre-stream (4xx/5xx) — typiquement 400 VALIDATION_ERROR
+      // (H1 max_length Claudette), 504 ORIENTIA_TIMEOUT (H2 timeout), 502
+      // ORIENTIA_UNAVAILABLE (upstream down), 429 RATE_LIMITED, etc.
+      //
+      // On parse le body et on yield un `type: "error"` event avec le code Zod
+      // approprié plutôt que de throw une `Error` générique — sinon le consumer
+      // côté home-chat catch tomberait dans le fallback ORIENTIA_UNAVAILABLE
+      // générique et perdrait la sémantique mappée par Fix #4 (PR #29 mergée).
+      //
+      // Fallback gracieux si JSON malformé ou body absent : on émet quand même
+      // un event error pour que le consumer puisse afficher une UX cohérente.
+      let errorPayload: { error: string; code: string } | null = null
+      try {
+        const json: unknown = await response.json()
+        if (
+          typeof json === "object" &&
+          json !== null &&
+          typeof (json as Record<string, unknown>).error === "string" &&
+          typeof (json as Record<string, unknown>).code === "string"
+        ) {
+          errorPayload = {
+            error: (json as { error: string }).error,
+            code: (json as { code: string }).code,
+          }
+        }
+      } catch {
+        // Parse JSON failed (body vide, malformé, ou pas JSON) — fallback générique
+      }
+      yield {
+        type: "error",
+        error: errorPayload?.error ?? `OrientAI streaming HTTP ${response.status}`,
+        code: errorPayload?.code ?? "ORIENTIA_UNAVAILABLE",
+      }
+      return
     }
     if (!response.body) {
-      throw new Error("OrientAI streaming response has no body")
+      yield {
+        type: "error",
+        error: "OrientAI streaming response has no body",
+        code: "ORIENTIA_UNAVAILABLE",
+      }
+      return
     }
 
     const reader = response.body.getReader()
