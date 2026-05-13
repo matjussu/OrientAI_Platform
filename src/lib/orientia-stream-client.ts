@@ -253,7 +253,7 @@ export async function* realSSEStream(
       //
       // Fallback gracieux si JSON malformé ou body absent : on émet quand même
       // un event error pour que le consumer puisse afficher une UX cohérente.
-      let errorPayload: { error: string; code: string } | null = null
+      let errorPayload: { error: string; code: string; request_id?: string } | null = null
       try {
         const json: unknown = await response.json()
         if (
@@ -262,9 +262,11 @@ export async function* realSSEStream(
           typeof (json as Record<string, unknown>).error === "string" &&
           typeof (json as Record<string, unknown>).code === "string"
         ) {
+          const requestId = (json as Record<string, unknown>).request_id
           errorPayload = {
             error: (json as { error: string }).error,
             code: (json as { code: string }).code,
+            ...(typeof requestId === "string" ? { request_id: requestId } : {}),
           }
         }
       } catch {
@@ -274,6 +276,7 @@ export async function* realSSEStream(
         type: "error",
         error: errorPayload?.error ?? `OrientAI streaming HTTP ${response.status}`,
         code: errorPayload?.code ?? "ORIENTIA_UNAVAILABLE",
+        ...(errorPayload?.request_id ? { request_id: errorPayload.request_id } : {}),
       }
       return
     }

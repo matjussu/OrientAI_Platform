@@ -132,6 +132,8 @@ describe("realSSEStream — error mapping HTTP → SSE error event", () => {
     })
     if (events[0].type === "error") {
       expect(events[0].error).toContain("ta question ou l'historique est trop long")
+      // request_id préservé bout-en-bout pour affichage UI "Identifiant technique : ..."
+      expect(events[0].request_id).toBe("test-req-123")
     }
   })
 

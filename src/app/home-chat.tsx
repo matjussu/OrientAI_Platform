@@ -195,6 +195,7 @@ export function HomeChat() {
             const apiErr: ApiError = {
               error: event.error,
               code: (event.code as ApiError["code"]) ?? "INTERNAL",
+              ...(event.request_id ? { request_id: event.request_id } : {}),
             }
             setError(apiErr)
             setStatus("error")

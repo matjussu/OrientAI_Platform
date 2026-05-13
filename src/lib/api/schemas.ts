@@ -115,6 +115,13 @@ export const StreamEventSchema = z.discriminatedUnion("type", [
     type: z.literal("error"),
     error: z.string(),
     code: z.string(),
+    /**
+     * Identifiant technique optionnel (UUID v4 généré côté route Hono ou
+     * backend OrientIA). Affiché dans le UI sous "Identifiant technique : ..."
+     * pour permettre au user de citer l'erreur quand il contacte support.
+     * Préservé bout-en-bout depuis le JSON ApiError body côté Hono.
+     */
+    request_id: z.string().optional(),
   }),
 ])
 
