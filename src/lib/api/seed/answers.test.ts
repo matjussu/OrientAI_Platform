@@ -38,7 +38,7 @@ describe("findSeedForQuestion", () => {
     expect(seed.answer).toBe(FALLBACK_ANSWER.answer)
   })
 
-  it("exposes 4 demo seed questions for /demo route", () => {
+  it("exposes 4 demo seed questions (legacy /demo route, kept for preview)", () => {
     expect(DEMO_SEED_QUESTIONS).toHaveLength(4)
   })
 })
