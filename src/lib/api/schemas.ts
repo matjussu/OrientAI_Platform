@@ -2,7 +2,15 @@ import { z } from "zod"
 
 export const HistoryMessageSchema = z.object({
   role: z.enum(["user", "assistant"]),
-  content: z.string().min(1).max(2000),
+  // .max() volontairement absent : le contenu d'un message d'historique peut
+  // dépasser 2000 chars depuis le bump `max_tokens=400→800` côté backend
+  // OrientIA (PR #131, 2026-05-12) — les réponses long-tail font 2200+ chars.
+  // La taille totale du payload reste bornée par :
+  //   - `QuestionInputSchema.question.max(500)` (input user)
+  //   - `history.max(20)` (longueur tableau)
+  //   - `max_tokens=800` côté backend Mistral (cap chars output ~2200)
+  // → payload total worst-case ≈ 20 × 2200 chars = 44 KB, transit Vercel OK.
+  content: z.string().min(1),
 })
 
 export const QuestionInputSchema = z.object({
