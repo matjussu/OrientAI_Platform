@@ -10,6 +10,7 @@ import {
   OrientiaContractDriftError,
   OrientiaTimeoutError,
   OrientiaUnavailableError,
+  OrientiaValidationError,
 } from "@/lib/orientia-client"
 import {
   COUNSELOR_SUMMARY_SYSTEM_PROMPT,
@@ -121,6 +122,28 @@ app.post(
             request_id: requestId,
           },
           504,
+        )
+      }
+
+      if (error instanceof OrientiaValidationError) {
+        // body backend tronqué : il peut contenir des détails Pydantic verbose
+        // qu'on ne veut ni leak intégralement aux logs ni renvoyer à l'utilisateur.
+        // 500 chars suffisent pour debug, le user-facing reste un message générique.
+        console.error(
+          JSON.stringify({
+            ...baseLog,
+            error_type: "validation_upstream",
+            body: error.body.slice(0, 500),
+          }),
+        )
+        return c.json(
+          {
+            error:
+              "OrientIA n'a pas pu traiter cette demande : ta question ou l'historique est trop long. Réessaie avec une question plus courte.",
+            code: "VALIDATION_ERROR",
+            request_id: requestId,
+          },
+          400,
         )
       }
 
