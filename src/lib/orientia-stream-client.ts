@@ -55,7 +55,21 @@ const sleep = (ms: number, signal?: AbortSignal) =>
 
 /**
  * Génère un stream mock depuis les seeds locaux.
- * Émet : N×token (caractère par caractère) → sources → faithfulness → done.
+ * Émet : sources → N×token → faithfulness → done.
+ *
+ * **Ordre aligné sur la doc `docs/integration/02-http-contract.md:255`** (source
+ * de vérité explicite — backend Claudette suit la même).
+ *
+ * Rationale UX du ordering `sources` AVANT `tokens` :
+ * - Les sources retrievées par le RAG sont disponibles AVANT que Mistral commence
+ *   à générer du texte (étape retrieve termine côté backend avant l'étape generate).
+ *   Les exposer immédiatement = user voit ce qui va alimenter la réponse pendant
+ *   que les tokens streament en parallèle.
+ * - UX cohérence : cards sources visibles dès le début du stream plutôt qu'après.
+ *   Réduit l'anxiété ("d'où vient cette info ?") en parallèle de la lecture.
+ *
+ * Précédente version émettait tokens AVANT sources — mismatch doc + Claudette
+ * détecté par cross-check Pattern #4 Jarvis 2026-05-13 22:58 CEST.
  */
 export async function* mockStream(
   input: QuestionInput,
@@ -68,6 +82,13 @@ export async function* mockStream(
   // Petit délai initial pour mimer la latence d'embedding + retrieve
   await sleep(180, signal)
 
+  // Sources émises EN PREMIER (post-retrieve, pre-generate) — alignement doc.
+  if (signal?.aborted) throw new DOMException("Aborted", "AbortError")
+  yield { type: "sources", sources: [...seed.sources] }
+
+  // Petit délai entre retrieve done et début generate (perçu naturel)
+  await sleep(120, signal)
+
   // Stream tokens par mots (plus naturel que char-by-char pour les longs textes)
   const tokens = chunkIntoTokens(seed.answer)
   for (const token of tokens) {
@@ -76,11 +97,7 @@ export async function* mockStream(
     await sleep(speedMs, signal)
   }
 
-  // Petite pause avant les sources (effet "fin de génération")
-  await sleep(120, signal)
-  yield { type: "sources", sources: [...seed.sources] }
-
-  // Faithfulness
+  // Faithfulness (calculé par le judge post-generate)
   if (typeof seed.faithfulness_score === "number") {
     await sleep(60, signal)
     yield {
