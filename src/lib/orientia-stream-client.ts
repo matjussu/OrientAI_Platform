@@ -21,11 +21,22 @@ import { StreamEventSchema, type QuestionInput, type StreamEvent } from "@/lib/a
 import { findSeedForQuestion } from "@/lib/api/seed/answers"
 
 interface StreamOptions {
-  /** URL backend OrientAI. Si absent ou égal à "mock" → utilise mockStream */
+  /**
+   * URL backend OrientAI. Si absent ou égal à "mock" → utilise mockStream.
+   * Pattern : le client appelle directement le FastAPI OrientIA via cette URL.
+   * Suffixé automatiquement par `/answer/stream` dans `realSSEStream`.
+   */
   apiUrl?: string
+  /**
+   * URL endpoint SSE complet (relative ou absolue) — bypass la construction
+   * automatique `apiUrl + /answer/stream`. Cas d'usage : appeler la route
+   * Hono côté plateforme (e.g. `/api/v1/ask/stream`) qui proxy l'upstream
+   * FastAPI. Force le mode "real" si défini (skip mock fallback).
+   */
+  endpointUrl?: string
   /** API key Bearer (forwardée si présente) */
   apiKey?: string
-  /** Force mock mode même si apiUrl est défini (utile pour tests / démo) */
+  /** Force mock mode même si apiUrl/endpointUrl est défini (utile tests / démo) */
   useMock?: boolean
   /** Timeout total en ms (défaut 60s, plus large que non-streaming car SSE long) */
   timeoutMs?: number
@@ -182,16 +193,35 @@ function extractEventPayload(rawEvent: string): unknown | null {
 
 /**
  * Stream réel depuis le backend OrientAI via SSE.
- * Contrat attendu : POST `${apiUrl}/answer/stream` avec body `{ question, history }`,
- * réponse text/event-stream avec événements `data: {<StreamEvent JSON>}\n\n`.
+ *
+ * Deux modes :
+ * - `endpointUrl` défini → POST directement vers cette URL (usage côté plateforme :
+ *   route Hono `/api/v1/ask/stream` qui proxy l'upstream FastAPI)
+ * - `apiUrl` défini → POST `${apiUrl}/answer/stream` (usage direct backend FastAPI,
+ *   bypass plateforme — rare, plutôt pour tests intégration server-to-server)
+ *
+ * Contrat attendu : réponse `text/event-stream` avec événements
+ * `data: {<StreamEvent JSON>}\n\n` matchant `StreamEventSchema` discriminated union.
  */
 export async function* realSSEStream(
   input: QuestionInput,
   options: StreamOptions,
 ): AsyncGenerator<StreamEvent, void, undefined> {
-  const { apiUrl, apiKey, timeoutMs = DEFAULT_TIMEOUT_MS, signal, fetchImpl = fetch } = options
+  const {
+    apiUrl,
+    endpointUrl,
+    apiKey,
+    timeoutMs = DEFAULT_TIMEOUT_MS,
+    signal,
+    fetchImpl = fetch,
+  } = options
 
-  if (!apiUrl) throw new Error("realSSEStream: apiUrl is required")
+  // endpointUrl prend priorité sur apiUrl (cas plateforme via Hono).
+  const resolvedUrl = endpointUrl ?? (apiUrl ? `${apiUrl.replace(/\/$/, "")}/answer/stream` : null)
+
+  if (!resolvedUrl) {
+    throw new Error("realSSEStream: either endpointUrl or apiUrl is required")
+  }
 
   const controller = new AbortController()
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs)
@@ -199,7 +229,7 @@ export async function* realSSEStream(
   signal?.addEventListener("abort", externalAbortHandler, { once: true })
 
   try {
-    const response = await fetchImpl(`${apiUrl.replace(/\/$/, "")}/answer/stream`, {
+    const response = await fetchImpl(resolvedUrl, {
       method: "POST",
       headers: {
         "content-type": "application/json",
@@ -256,8 +286,10 @@ export async function* askOrientiaStream(
   input: QuestionInput,
   options: StreamOptions = {},
 ): AsyncGenerator<StreamEvent, void, undefined> {
-  const { apiUrl, useMock = false, signal, mockSpeedMs } = options
-  const shouldMock = useMock || !apiUrl || apiUrl === "mock"
+  const { apiUrl, endpointUrl, useMock = false, signal, mockSpeedMs } = options
+  // Mock si : (a) useMock explicit, (b) aucune URL fournie, (c) apiUrl sentinel "mock"
+  const shouldMock =
+    useMock || (apiUrl === undefined && endpointUrl === undefined) || apiUrl === "mock"
 
   if (shouldMock) {
     yield* mockStream(input, mockSpeedMs, signal)
