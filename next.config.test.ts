@@ -1,0 +1,80 @@
+import { describe, expect, it } from "vitest"
+
+import nextConfig, { SECURITY_HEADERS } from "./next.config"
+
+/**
+ * Tests snapshot + assertions ciblées sur la config Next 16 hardening
+ * (cf next.config.ts). Vitest snapshot évite Playwright E2E pour vérifier des
+ * headers statiques (over-engineering — décision Jarvis 2026-05-13).
+ *
+ * Régénérer le snapshot si ajout/retrait d'un header :
+ *   pnpm vitest run next.config.test.ts -u
+ */
+describe("next.config.ts hardening", () => {
+  it("exposes 6 SECURITY_HEADERS entries", () => {
+    expect(SECURITY_HEADERS).toHaveLength(6)
+  })
+
+  it("matches snapshot of SECURITY_HEADERS", () => {
+    expect(SECURITY_HEADERS).toMatchSnapshot()
+  })
+
+  it("CSP includes default-src 'self', frame-ancestors 'none', object-src 'none'", () => {
+    const csp = SECURITY_HEADERS.find((h) => h.key === "Content-Security-Policy")
+    expect(csp).toBeDefined()
+    expect(csp!.value).toContain("default-src 'self'")
+    expect(csp!.value).toContain("frame-ancestors 'none'")
+    expect(csp!.value).toContain("object-src 'none'")
+    expect(csp!.value).toContain("base-uri 'self'")
+    // Pas de wildcard '*' nulle part — tout est explicit self ou data:
+    expect(csp!.value).not.toMatch(/(^|\s)\*/)
+  })
+
+  it("HSTS uses 2-year max-age + includeSubDomains + preload", () => {
+    const hsts = SECURITY_HEADERS.find((h) => h.key === "Strict-Transport-Security")
+    expect(hsts).toBeDefined()
+    expect(hsts!.value).toContain("max-age=63072000") // 2 ans (jours × 86400)
+    expect(hsts!.value).toContain("includeSubDomains")
+    expect(hsts!.value).toContain("preload")
+  })
+
+  it("Permissions-Policy allows microphone=(self) only, denies camera/geo/payment", () => {
+    const perms = SECURITY_HEADERS.find((h) => h.key === "Permissions-Policy")
+    expect(perms).toBeDefined()
+    // microphone autorisé pour SpeechRecognition fr-FR (MessageInput.tsx)
+    expect(perms!.value).toContain("microphone=(self)")
+    // camera, geolocation, payment explicitement refusés
+    expect(perms!.value).toContain("camera=()")
+    expect(perms!.value).toContain("geolocation=()")
+    expect(perms!.value).toContain("payment=()")
+  })
+
+  it("X-Frame-Options DENY + X-Content-Type-Options nosniff + Referrer-Policy strict-origin", () => {
+    expect(
+      SECURITY_HEADERS.find((h) => h.key === "X-Frame-Options")?.value,
+    ).toBe("DENY")
+    expect(
+      SECURITY_HEADERS.find((h) => h.key === "X-Content-Type-Options")?.value,
+    ).toBe("nosniff")
+    expect(
+      SECURITY_HEADERS.find((h) => h.key === "Referrer-Policy")?.value,
+    ).toBe("strict-origin-when-cross-origin")
+  })
+
+  it("headers() wires SECURITY_HEADERS pour toutes les routes via /(.*)", async () => {
+    const headers = await nextConfig.headers!()
+    expect(headers).toHaveLength(1)
+    expect(headers[0].source).toBe("/(.*)")
+    expect(headers[0].headers).toEqual(SECURITY_HEADERS)
+  })
+
+  it("optimizePackageImports cible les gros packages tree-shake-friendly", () => {
+    const optims = nextConfig.experimental?.optimizePackageImports
+    expect(optims).toBeDefined()
+    expect(optims).toContain("lucide-react") // ~1500 icônes exportées
+    expect(optims).toContain("motion") // framer-motion v12
+    expect(optims).toContain("react-markdown") // remark/rehype internals
+    expect(optims).toContain("@base-ui/react") // shadcn base-nova primitives
+    expect(optims).toContain("sonner") // toast notifications
+  })
+})
