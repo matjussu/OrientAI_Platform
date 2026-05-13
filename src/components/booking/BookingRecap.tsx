@@ -33,6 +33,12 @@ interface BookingRecapProps {
   ready: boolean
   /** Labels des étapes encore à remplir (ex: ["Format", "Date"]) */
   missingSteps: string[]
+  /**
+   * Mode démonstration : conseillers fictifs, RDV non réellement réservable.
+   * Force le bouton submit en disabled + change label & hint. Cohérent avec le
+   * DemoBanner affiché en tête de page (cf booking-client.tsx).
+   */
+  demoMode?: boolean
 }
 
 export function BookingRecap({
@@ -43,6 +49,7 @@ export function BookingRecap({
   context,
   ready,
   missingSteps,
+  demoMode = false,
 }: BookingRecapProps) {
   const contextLabel =
     context?.type === "conversation"
@@ -110,20 +117,27 @@ export function BookingRecap({
 
         <button
           type="submit"
-          disabled={!ready}
+          disabled={!ready || demoMode}
+          aria-disabled={demoMode || !ready}
+          title={demoMode ? "Démonstration · Réservation non disponible" : undefined}
           className={cn(
             "mt-1 inline-flex items-center justify-center gap-2 rounded-[10px] px-4 py-3 text-[14px] font-semibold transition-all",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-            ready
+            ready && !demoMode
               ? "bg-primary text-primary-foreground hover:opacity-95 active:scale-[0.99]"
               : "cursor-not-allowed bg-soft text-muted-foreground",
           )}
         >
-          Confirmer le rendez-vous
-          <ArrowRight aria-hidden="true" className="size-[15px] stroke-[2]" />
+          {demoMode ? "Démonstration — non réservable" : "Confirmer le rendez-vous"}
+          {!demoMode && <ArrowRight aria-hidden="true" className="size-[15px] stroke-[2]" />}
         </button>
 
-        {ready ? (
+        {demoMode ? (
+          <p className="text-center text-[11.5px] leading-snug text-muted-foreground">
+            Cette page montre l&apos;expérience cible. Le bouton est volontairement
+            désactivé.
+          </p>
+        ) : ready ? (
           <p className="text-center text-[11.5px] leading-snug text-muted-foreground">
             Annulation gratuite jusqu&apos;à 12h avant le rendez-vous.
           </p>

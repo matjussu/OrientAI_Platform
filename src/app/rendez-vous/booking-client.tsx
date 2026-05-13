@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState } from "react"
-import { Building2, Check, Shield, Video } from "lucide-react"
+import { Building2, Check, Info, Shield, Video } from "lucide-react"
 
 import { BookingConfirmation } from "@/components/booking/BookingConfirmation"
 import { BookingRecap } from "@/components/booking/BookingRecap"
@@ -145,7 +145,9 @@ export function BookingClient() {
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (ready) setConfirmed(true)
+    // Démonstration : la réservation n'est pas réellement bookable. Le bouton
+    // submit est marqué disabled visuellement + aria, ce noop est une sécurité
+    // supplémentaire au cas où un keyboard handler bypasse l'état disabled.
   }
 
   const handleReset = () => {
@@ -179,6 +181,8 @@ export function BookingClient() {
       aria-label="Formulaire de prise de rendez-vous"
       className="mx-auto w-full max-w-[1320px] px-6 py-6 sm:py-8"
     >
+      <DemoBanner />
+
       {/* Page title — entry animation 0ms */}
       <header className="booking-enter mb-6 max-w-[720px]">
         <h1 className="font-heading text-[42px] font-bold leading-[1.05] tracking-[-0.02em] text-ink sm:text-[52px]">
@@ -370,10 +374,41 @@ export function BookingClient() {
             context={context}
             ready={ready}
             missingSteps={missingSteps}
+            demoMode
           />
         )}
       </div>
     </form>
+  )
+}
+
+/**
+ * Banner annonçant explicitement que la page est une démonstration et que les
+ * conseillers / créneaux affichés sont fictifs. Désamorce le risque de
+ * tromperie utilisateur (lycéen qui essaierait de prendre un vrai RDV) et de
+ * malentendu jury INRIA. Cohérent avec le pattern du callout warning de /llm
+ * et du badge "Démo" de /demo.
+ */
+function DemoBanner() {
+  return (
+    <div
+      role="note"
+      aria-label="Information démonstration"
+      className="booking-enter mb-5 flex items-start gap-3 rounded-[12px] border border-accent/35 bg-accent/10 px-4 py-3 text-[13.5px] leading-snug text-ink sm:items-center"
+    >
+      <span
+        aria-hidden="true"
+        className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-[8px] bg-accent/15 text-accent sm:mt-0"
+      >
+        <Info className="size-4 stroke-[2.2]" />
+      </span>
+      <p className="min-w-0">
+        <strong className="font-semibold text-accent">Démonstration.</strong>{" "}
+        Les conseillers, disponibilités et créneaux affichés sont fictifs — la page
+        montre l&apos;expérience cible. Aucun rendez-vous n&apos;est réellement
+        réservable depuis cette maquette.
+      </p>
+    </div>
   )
 }
 
