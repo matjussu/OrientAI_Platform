@@ -297,9 +297,10 @@ function DossierClient() {
           </p>
           <p>
             Pendant que le service public d&apos;orientation se contracte, les effectifs
-            de psychologues de l&apos;Éducation nationale ont chuté de près d&apos;un tiers
-            en quarante ans<FootnoteRef n={3} />, une nouvelle source d&apos;information
-            s&apos;est imposée en quelques années à peine : l&apos;IA générative.{" "}
+            de psychologues et conseillers d&apos;orientation de l&apos;Éducation nationale
+            ont chuté de près d&apos;un tiers en quarante ans<FootnoteRef n={3} />, une
+            nouvelle source d&apos;information s&apos;est imposée en quelques années à
+            peine : l&apos;IA générative.{" "}
             <strong className="font-semibold text-primary">93&nbsp;%</strong> des 18-25 ans
             l&apos;utilisent, et{" "}
             <strong className="font-semibold text-primary">52&nbsp;%</strong> déclarent
@@ -341,9 +342,21 @@ function DossierClient() {
 
         <p className="text-[14.5px] leading-relaxed text-ink">
           OrientAI est une plateforme publique d&apos;aide à l&apos;orientation post-bac et
-          professionnelle, pensée pour le contexte français et conforme par construction
-          aux exigences européennes sur les systèmes d&apos;IA à haut risque
-          <FootnoteRef n={5} />.
+          professionnelle, pensée pour le contexte français, 100&nbsp;% souveraine et
+          conforme par construction aux exigences européennes sur les systèmes d&apos;IA
+          à haut risque<FootnoteRef n={5} />. Elle articule un assistant conversationnel
+          sourcé (Mistral, RAG), un relais vers des conseillers reconnus par l&apos;État,
+          et un tableau de bord administratif unifié.
+        </p>
+
+        <p className="text-[14.5px] leading-relaxed text-ink">
+          OrientAI est, à ce stade, un prototype développé pour l&apos;AI Grand
+          Challenge 2026 organisé par l&apos;INRIA. Son ambition est de démontrer
+          qu&apos;une alternative française aux assistants commerciaux est techniquement
+          possible, sociologiquement nécessaire, et institutionnellement déployable.
+          Le présent dossier expose le périmètre, l&apos;architecture et les engagements
+          méthodologiques qui rendent cette ambition crédible pour un passage à
+          l&apos;échelle, en partenariat avec les opérateurs publics existants.
         </p>
 
         <blockquote
@@ -360,11 +373,6 @@ function DossierClient() {
             Thèse fondatrice
           </footer>
         </blockquote>
-
-        <p className="text-[14.5px] leading-relaxed text-ink">
-          La plateforme s&apos;articule autour de trois modules complémentaires, détaillés
-          à la section suivante.
-        </p>
       </section>
 
       {/* Section 3 — Architecture */}
@@ -556,8 +564,7 @@ function DossierClient() {
       {/* Footer page */}
       <footer className="mt-16 border-t border-border pt-6">
         <p className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-muted-foreground">
-          OrientAI · Dossier candidature INRIA AI Grand Challenge 2026 · version 12/12 ·
-          remis au jury le 11 mai 2026
+          OrientAI · Dossier candidature INRIA AI Grand Challenge 2026
         </p>
         <p className="mt-2 text-[12px] text-muted-foreground">
           L&apos;humain au centre, la technologie comme boussole.
