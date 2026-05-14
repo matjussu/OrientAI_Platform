@@ -32,28 +32,28 @@ const REPO_URL = "https://github.com/matjussu/OrientAI_Platform"
 const FOOTNOTES: ReadonlyArray<{ id: number; label: string; href: string }> = [
   {
     id: 1,
-    label: "Parcoursup : catalogue des formations 2026",
-    href: `${REPO_URL}#ref-1-parcoursup-catalogue`,
+    label: "Parcoursup : catalogue officiel des formations 2026",
+    href: "https://www.parcoursup.gouv.fr/",
   },
   {
     id: 2,
-    label: "MESRI : statistiques de réorientation dans le supérieur",
-    href: `${REPO_URL}#ref-2-mesri-reorientations`,
+    label: "Bechichi (2026) : IPP Note 122 sur les réorientations",
+    href: "https://www.ipp.eu/publication/quels-effets-dune-reorientation-en-premiere-annee-detudes-superieures-sur-la-reussite-des-etudiants/",
   },
   {
     id: 3,
-    label: "Cour des comptes / DEPP : effectifs psychologues Éducation nationale",
-    href: `${REPO_URL}#ref-3-effectifs-psy-en`,
+    label: "Assemblée nationale (2025) : Effectifs PsyEN Q11482",
+    href: "https://questions.assemblee-nationale.fr/q17/17-11482QE.htm",
   },
   {
     id: 4,
-    label: "Enquête IFOP / Diplomeo : usage IA générative chez les 18-25 ans",
-    href: `${REPO_URL}#ref-4-ifop-ia-orientation`,
+    label: "Heaven (2025) : Born AI / Pôle Léonard de Vinci & Talan (2024)",
+    href: "https://www.blogdumoderateur.com/etude-93-18-25-ans-utilisent-ia-2025/",
   },
   {
     id: 5,
-    label: "Règlement européen IA Act : systèmes IA à haut risque (Annexe III)",
-    href: `${REPO_URL}#ref-5-ia-act-haut-risque`,
+    label: "Règlement européen IA Act (2024/1689) : Annexe III systèmes haut risque éducation",
+    href: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202401689",
   },
 ]
 
@@ -357,6 +357,7 @@ function DossierClient() {
                 <StatRow value="−33 %" label="Effectifs de psychologues de l'Éducation nationale (40 ans)." refs={[3]} />
                 <StatRow value="93 %" label="Des 18-25 ans utilisent déjà l'IA générative." refs={[4]} />
                 <StatRow value="52 %" label="Déclarent qu'elle influence leurs choix d'orientation." refs={[4]} />
+                <StatRow value="4" label="Catégories d'IA en éducation classées haut risque par l'AI Act européen (Annexe III)." refs={[5]} />
               </tbody>
             </table>
           </div>
