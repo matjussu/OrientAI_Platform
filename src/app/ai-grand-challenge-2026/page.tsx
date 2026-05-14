@@ -197,11 +197,11 @@ function DossierClient() {
         </header>
         <p className="text-[14.5px] leading-relaxed text-ink">
           OrientAI est une plateforme publique d&apos;aide à l&apos;orientation post-bac et
-          professionnelle, pensée pour le contexte français et conforme par construction
-          aux exigences européennes sur les systèmes d&apos;IA à haut risque. Elle
-          articule un assistant conversationnel sourcé (RAG), un relais vers des
-          conseillers reconnus par l&apos;État, et un tableau de bord administratif
-          unifié.
+          professionnelle, pensée pour le contexte français, 100&nbsp;% souveraine et
+          conforme par construction aux exigences européennes sur les systèmes d&apos;IA
+          à haut risque<FootnoteRef n={5} />. Elle articule un assistant conversationnel
+          sourcé (Mistral, RAG), un relais vers des conseillers reconnus par l&apos;État,
+          et un tableau de bord administratif unifié.
         </p>
       </section>
 
@@ -339,15 +339,6 @@ function DossierClient() {
           title="Une plateforme publique, pensée pour le contexte français, conforme par construction."
           id="section-2-proposition"
         />
-
-        <p className="text-[14.5px] leading-relaxed text-ink">
-          OrientAI est une plateforme publique d&apos;aide à l&apos;orientation post-bac et
-          professionnelle, pensée pour le contexte français, 100&nbsp;% souveraine et
-          conforme par construction aux exigences européennes sur les systèmes d&apos;IA
-          à haut risque<FootnoteRef n={5} />. Elle articule un assistant conversationnel
-          sourcé (Mistral, RAG), un relais vers des conseillers reconnus par l&apos;État,
-          et un tableau de bord administratif unifié.
-        </p>
 
         <p className="text-[14.5px] leading-relaxed text-ink">
           OrientAI est, à ce stade, un prototype développé pour l&apos;AI Grand
