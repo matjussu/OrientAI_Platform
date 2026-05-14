@@ -350,12 +350,13 @@ function DossierClient() {
         </p>
 
         <p className="text-[14.5px] leading-relaxed text-ink">
-          OrientAI est, à ce stade, un prototype développé par deux étudiants pour
-          l&apos;AI Grand Challenge 2026 organisé par l&apos;INRIA. Son rôle n&apos;est
-          pas de remplacer un service public mature, mais de démontrer la faisabilité
-          technique d&apos;une réponse française, sourcée et conforme à l&apos;orientation
-          augmentée par l&apos;IA. Une preuve de concept ouverte, qui appelle un passage
-          à l&apos;échelle institutionnel pour devenir utile à une cohorte entière.
+          OrientAI est, à ce stade, un prototype développé pour l&apos;AI Grand
+          Challenge 2026 organisé par l&apos;INRIA. Son ambition est de démontrer
+          qu&apos;une alternative française aux assistants commerciaux est techniquement
+          possible, sociologiquement nécessaire, et institutionnellement déployable.
+          Le présent dossier expose le périmètre, l&apos;architecture et les engagements
+          méthodologiques qui rendent cette ambition crédible pour un passage à
+          l&apos;échelle, en partenariat avec les opérateurs publics existants.
         </p>
 
         <blockquote
