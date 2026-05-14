@@ -28,7 +28,7 @@ export function EmptyStateHero() {
 
   return (
     <motion.header {...REVEAL} className="flex flex-col gap-3">
-      <h1 className="font-heading text-[42px] font-bold leading-[1.05] tracking-[-0.025em] text-ink sm:text-[52px]">
+      <h1 className="font-heading text-[28px] font-bold leading-[1.05] tracking-[-0.025em] text-ink sm:text-[34px] md:text-[42px] lg:text-[52px]">
         {firstName ? (
           <>
             Bonjour <span className="italic text-accent">{firstName}</span>.
