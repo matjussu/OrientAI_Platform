@@ -25,6 +25,13 @@ const instrumentSerif = Instrument_Serif({
   display: "swap",
 })
 
+// TODO Marianne — `next/font/google` TypeScript bindings ne typent pas Marianne
+// (version courante du package). Fallback Inter pour V1 page `/ai-grand-challenge-2026`
+// (validation Matteo Q1 ordre 2026-05-14-1722 : "Inter fallback acceptable").
+// Future iteration : `next/font/local` avec woff2 Marianne self-hosted (download
+// depuis https://fonts.google.com/specimen/Marianne ou DSFR Etalab) + élargir
+// CSP `font-src` si Google Fonts CDN choisi à la place du self-host.
+
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
