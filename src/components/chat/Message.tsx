@@ -76,9 +76,11 @@ export function Message({
       <motion.article
         aria-label="Votre question"
         aria-atomic="true"
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+        // D3 "Premium & Distinctif" — blur 4→0 + y 10→0 + opacity 0→1, easeOutExpo
+        // 500ms (légèrement raccourci vs assistant 600ms pour rythmer user→assistant).
+        initial={{ opacity: 0, y: 10, filter: "blur(4px)" }}
+        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
         className="flex w-full justify-end"
       >
         <div className="max-w-[78%] rounded-[18px_18px_4px_18px] bg-primary px-4 py-3 text-[14.5px] leading-snug text-primary-foreground">
@@ -92,9 +94,11 @@ export function Message({
     <motion.article
       aria-label="Réponse OrientAI"
       aria-atomic="true"
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+      // D3 "Premium & Distinctif" — blur 4→0 + y 10→0 + opacity 0→1, easeOutExpo
+      // 600ms (cohérent .booking-enter keyframe existant + MESSAGE_INPUT_REVEAL).
+      initial={{ opacity: 0, y: 10, filter: "blur(4px)" }}
+      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
       className="flex w-full gap-3.5"
     >
       <div
@@ -188,9 +192,10 @@ export function Message({
 
         {!isTyping && message.sources && message.sources.length > 0 && (
           <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            // D3 — blur signature sur container sources (apparition coordonnée post-message)
+            initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
             className="flex flex-col gap-2 border-t border-border pt-3.5"
           >
             <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
@@ -200,11 +205,13 @@ export function Message({
               {message.sources.map((source, index) => (
                 <motion.li
                   key={getSourceKey(source, index)}
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
+                  // D3 — blur stagger 140ms entre cards (vs 50ms avant) pour
+                  // emphase "cards apparaissent une par une" effet premium.
+                  initial={{ opacity: 0, y: 4, filter: "blur(2px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                   transition={{
-                    duration: 0.3,
-                    delay: index * 0.05,
+                    duration: 0.5,
+                    delay: index * 0.14,
                     ease: [0.16, 1, 0.3, 1],
                   }}
                 >
@@ -217,9 +224,13 @@ export function Message({
 
         {!isTyping && typeof message.faithfulness_score === "number" && (
           <motion.div
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.2 }}
+            // D3 — glow-in signature : blur + y + zoom subtle + radial glow pulse
+            // via classe CSS `d3-faithfulness-glow` (cf globals.css keyframes).
+            // Délai 200ms post-sources pour rythme narratif.
+            initial={{ opacity: 0, y: 6, scale: 0.96, filter: "blur(3px)" }}
+            animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+            transition={{ duration: 0.6, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="d3-faithfulness-glow"
           >
             <FaithfulnessWarning
               score={message.faithfulness_score}

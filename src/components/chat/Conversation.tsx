@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef } from "react"
-import { AnimatePresence } from "motion/react"
+import { AnimatePresence, motion } from "motion/react"
 import { RotateCcw } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -75,8 +75,14 @@ export function Conversation({
       </AnimatePresence>
 
       {status === "error" && error && (
-        <div
+        // D3 "Premium & Distinctif" — apparition signature error state.
+        // Slide top + zoom-in + blur 3→0 + opacity, 600ms easeOutExpo.
+        // Attire l'attention sans paniquer (anti-flash rouge agressif).
+        <motion.div
           role="alert"
+          initial={{ opacity: 0, y: -8, scale: 0.95, filter: "blur(3px)" }}
+          animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
           className="flex flex-col gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
         >
           <div className="flex flex-col gap-1">
@@ -102,7 +108,7 @@ export function Conversation({
               </Button>
             </div>
           )}
-        </div>
+        </motion.div>
       )}
 
       <div ref={bottomRef} aria-hidden="true" />

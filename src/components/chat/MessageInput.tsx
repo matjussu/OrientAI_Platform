@@ -28,6 +28,7 @@ import {
   useState,
 } from "react"
 import { ArrowUp, Mic, Square } from "lucide-react"
+import { motion } from "motion/react"
 import { toast } from "sonner"
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
@@ -360,58 +361,77 @@ export function MessageInput({
               // Mode "Stop generation" — remplace temporairement Submit pendant
               // que le stream SSE est en cours. Icône Square + style destructive
               // subtle. Click → onStop() → AbortController.abort() côté home-chat.
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <button
-                      type="button"
-                      onClick={handleStopClick}
-                      aria-label="Arrêter la génération en cours"
-                      className={cn(
-                        "focus-ring-strong relative flex size-9 shrink-0 items-center justify-center rounded-[10px] transition-all",
-                        "active:scale-95",
-                        "bg-destructive/15 text-destructive hover:bg-destructive/25",
-                      )}
-                    />
-                  }
-                >
-                  <Square
-                    aria-hidden="true"
-                    className="size-[14px] fill-current stroke-[2.2]"
-                  />
-                </TooltipTrigger>
-                <TooltipContent>Arrêter la génération</TooltipContent>
-              </Tooltip>
-            ) : (
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <button
-                      type="submit"
-                      disabled={!isValid || isLoading}
-                      aria-label={isLoading ? "OrientAI réfléchit" : submitShortcutHint}
-                      className={cn(
-                        "focus-ring-strong relative flex size-9 shrink-0 items-center justify-center rounded-[10px] transition-all",
-                        "disabled:cursor-not-allowed",
-                        "active:scale-95",
-                        isValid && !isLoading
-                          ? "bg-primary text-primary-foreground hover:opacity-95"
-                          : "bg-soft text-muted-foreground",
-                      )}
-                    />
-                  }
-                >
-                  {isLoading ? (
-                    <span
+              // D3 "Premium & Distinctif" — apparition blur + scale crossfade signature.
+              <motion.div
+                key="stop"
+                initial={{ opacity: 0, scale: 0.92, filter: "blur(3px)" }}
+                animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+                exit={{ opacity: 0, scale: 0.92, filter: "blur(3px)" }}
+                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <button
+                        type="button"
+                        onClick={handleStopClick}
+                        aria-label="Arrêter la génération en cours"
+                        className={cn(
+                          "focus-ring-strong relative flex size-9 shrink-0 items-center justify-center rounded-[10px] transition-all",
+                          "active:scale-95",
+                          "bg-destructive/15 text-destructive hover:bg-destructive/25",
+                        )}
+                      />
+                    }
+                  >
+                    <Square
                       aria-hidden="true"
-                      className="size-3 animate-pulse rounded-full bg-primary-foreground"
+                      className="size-[14px] fill-current stroke-[2.2]"
                     />
-                  ) : (
-                    <ArrowUp aria-hidden="true" className="size-[17px] stroke-[2.2]" />
-                  )}
-                </TooltipTrigger>
-                <TooltipContent>{submitShortcutHint}</TooltipContent>
-              </Tooltip>
+                  </TooltipTrigger>
+                  <TooltipContent>Arrêter la génération</TooltipContent>
+                </Tooltip>
+              </motion.div>
+            ) : (
+              // D3 signature crossfade Submit ↔ Stop. Mêmes valeurs blur+scale
+              // mais ENTRÉE plus rapide (300ms) pour réactivité retour idle.
+              <motion.div
+                key="submit"
+                initial={{ opacity: 0, scale: 0.92, filter: "blur(3px)" }}
+                animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+                exit={{ opacity: 0, scale: 0.92, filter: "blur(3px)" }}
+                transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <button
+                        type="submit"
+                        disabled={!isValid || isLoading}
+                        aria-label={isLoading ? "OrientAI réfléchit" : submitShortcutHint}
+                        className={cn(
+                          "focus-ring-strong relative flex size-9 shrink-0 items-center justify-center rounded-[10px] transition-all",
+                          "disabled:cursor-not-allowed",
+                          "active:scale-95",
+                          isValid && !isLoading
+                            ? "bg-primary text-primary-foreground hover:opacity-95"
+                            : "bg-soft text-muted-foreground",
+                        )}
+                      />
+                    }
+                  >
+                    {isLoading ? (
+                      <span
+                        aria-hidden="true"
+                        className="size-3 animate-pulse rounded-full bg-primary-foreground"
+                      />
+                    ) : (
+                      <ArrowUp aria-hidden="true" className="size-[17px] stroke-[2.2]" />
+                    )}
+                  </TooltipTrigger>
+                  <TooltipContent>{submitShortcutHint}</TooltipContent>
+                </Tooltip>
+              </motion.div>
             )}
           </div>
         </div>
