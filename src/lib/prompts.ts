@@ -2,8 +2,8 @@ import {
   Brain,
   Cpu,
   Euro,
-  GraduationCap,
   HeartPulse,
+  KeyRound,
   Landmark,
   Leaf,
   type LucideIcon,
@@ -38,9 +38,9 @@ export interface PromptDef {
 export const PROMPTS: Record<Audience, readonly PromptDef[]> = {
   lyceen: [
     {
-      text: "Comment fonctionne Parcoursup en 2026 ?",
-      hint: "Calendrier & vœux",
-      Icon: GraduationCap,
+      text: "Y a-t-il des logements CROUS à Lyon pour la rentrée ?",
+      hint: "Logement étudiant",
+      Icon: KeyRound,
     },
     {
       text: "Quelles écoles d'infirmière accessibles via Parcoursup ?",
