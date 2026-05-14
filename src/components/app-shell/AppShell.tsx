@@ -66,7 +66,7 @@ export function AppShell({ children }: AppShellProps) {
         <main
           id="main"
           tabIndex={-1}
-          className="relative flex min-h-0 flex-1 flex-col overflow-y-auto outline-none"
+          className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden outline-none"
         >
           {children}
         </main>
