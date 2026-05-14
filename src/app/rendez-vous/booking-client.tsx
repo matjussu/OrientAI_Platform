@@ -185,7 +185,7 @@ export function BookingClient() {
 
       {/* Page title — entry animation 0ms */}
       <header className="booking-enter mb-6 max-w-[720px]">
-        <h1 className="font-heading text-[42px] font-bold leading-[1.05] tracking-[-0.02em] text-ink sm:text-[52px]">
+        <h1 className="font-heading text-[28px] font-bold leading-[1.05] tracking-[-0.02em] text-ink sm:text-[34px] md:text-[42px] lg:text-[52px]">
           Prendre rendez-vous
           <br />
           <span className="italic text-muted-foreground">

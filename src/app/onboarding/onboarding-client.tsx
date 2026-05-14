@@ -107,7 +107,7 @@ export function OnboardingClient() {
             </span>
             <h1
               id="onboarding-heading"
-              className="font-heading text-[34px] font-normal italic leading-[1.15] tracking-[-0.02em] text-ink"
+              className="font-heading text-[24px] font-normal italic leading-[1.15] tracking-[-0.02em] text-ink sm:text-[28px] md:text-[34px]"
             >
               Faisons connaissance.
             </h1>
