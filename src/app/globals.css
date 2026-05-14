@@ -433,6 +433,51 @@
   }
 }
 
+/* D3 "Premium & Distinctif" — radial glow pulse signature autour du
+   FaithfulnessWarning quand il apparaît. Signal sémantique "réponse fidèle aux
+   sources" reconnaissable. Pulse unique (pas infinite) pour ne pas distraire
+   pendant la lecture. */
+@keyframes d3-faithfulness-glow-pulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+}
+
+.d3-faithfulness-glow {
+  position: relative;
+  isolation: isolate;
+}
+.d3-faithfulness-glow::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: 18px;
+  /* Glow vert si verdict FIDELE (default amber soft) — calé sur palette FaithfulnessWarning */
+  background: radial-gradient(
+    60% 80% at 50% 50%,
+    rgba(180, 121, 31, 0.30),
+    transparent 70%
+  );
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+  animation: d3-faithfulness-glow-pulse 1200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: 600ms;
+}
+/* Variant verdict FIDELE → glow vert (emerald). À appliquer via classe additionnelle
+   `.d3-faithfulness-glow.is-fidele` mais on garde simple : amber par défaut suffit
+   (FaithfulnessWarning utilise déjà amber palette). Pour différencier verdict FIDELE
+   vs INFIDELE plus tard, on pourra ajouter ::after.is-fidele override gradient color. */
+
 .animate-shimmer {
   background-size: 200% 100%;
   animation: shimmer 1.9s linear infinite;
