@@ -21,7 +21,7 @@ import { AppShell } from "@/components/app-shell/AppShell"
  */
 
 export const metadata: Metadata = {
-  title: "AI Grand Challenge 2026 — Dossier de présentation OrientAI",
+  title: "AI Grand Challenge 2026 · Dossier de présentation OrientAI",
   description:
     "Dossier de candidature OrientAI au concours INRIA AI Grand Challenge 2026. Une réponse française, sourcée et supervisée, à la fracture informationnelle de l'orientation post-bac.",
 }
@@ -32,27 +32,27 @@ const REPO_URL = "https://github.com/matjussu/OrientAI_Platform"
 const FOOTNOTES: ReadonlyArray<{ id: number; label: string; href: string }> = [
   {
     id: 1,
-    label: "Parcoursup — Catalogue des formations 2026",
+    label: "Parcoursup : catalogue des formations 2026",
     href: `${REPO_URL}#ref-1-parcoursup-catalogue`,
   },
   {
     id: 2,
-    label: "MESRI — Statistiques de réorientation dans le supérieur",
+    label: "MESRI : statistiques de réorientation dans le supérieur",
     href: `${REPO_URL}#ref-2-mesri-reorientations`,
   },
   {
     id: 3,
-    label: "Cour des comptes / DEPP — Effectifs psychologues Éducation nationale",
+    label: "Cour des comptes / DEPP : effectifs psychologues Éducation nationale",
     href: `${REPO_URL}#ref-3-effectifs-psy-en`,
   },
   {
     id: 4,
-    label: "Enquête IFOP / Diplomeo — Usage IA générative chez les 18-25 ans",
+    label: "Enquête IFOP / Diplomeo : usage IA générative chez les 18-25 ans",
     href: `${REPO_URL}#ref-4-ifop-ia-orientation`,
   },
   {
     id: 5,
-    label: "Règlement européen IA Act — Systèmes IA à haut risque (Annexe III)",
+    label: "Règlement européen IA Act : systèmes IA à haut risque (Annexe III)",
     href: `${REPO_URL}#ref-5-ia-act-haut-risque`,
   },
 ]
@@ -75,7 +75,7 @@ function FootnoteRef({ n }: FootnoteRefProps) {
         href={fn.href}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={`Source ${n} — ${fn.label} (ouvre dans un nouvel onglet)`}
+        aria-label={`Source ${n} : ${fn.label} (ouvre dans un nouvel onglet)`}
         className="focus-ring-strong ml-0.5 inline-block rounded-sm px-0.5 text-[10px] font-semibold tracking-wider text-accent transition-colors hover:text-primary"
       >
         [{n}]
@@ -126,29 +126,6 @@ function ThematicCard({ index, title, body }: ThematicCardProps) {
   )
 }
 
-interface DocumentVersionProps {
-  documentVersion?: string
-}
-
-function DocumentMetaBadges({ documentVersion = "12/12" }: DocumentVersionProps) {
-  return (
-    <ul
-      aria-label="Métadonnées du dossier"
-      className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted-foreground"
-    >
-      <li className="flex items-center gap-1">
-        <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
-        Dossier
-      </li>
-      <li>· DDC-2026-051</li>
-      <li>· v1.0</li>
-      <li>· Remis au jury</li>
-      <li className="ml-auto text-right text-ink/70">11 mai 2026</li>
-      <li className="text-right font-mono text-ink/70">{documentVersion}</li>
-    </ul>
-  )
-}
-
 interface SectionHeaderProps {
   index: string
   eyebrow: string
@@ -182,10 +159,10 @@ function DossierClient() {
       itemScope
       itemType="https://schema.org/Article"
     >
-      {/* Header méta + giant heading */}
+      {/* Header — wordmark concours + giant heading. Meta badges (DDC, version,
+          remise jury) retirés en V2 sur arbitrage Matteo (cohérence visuelle
+          mobile, allégement bandeau). */}
       <header className="mb-12 flex flex-col gap-6 border-b border-border pb-12">
-        <DocumentMetaBadges />
-
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
           <div className="flex flex-col gap-3">
             <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
@@ -208,12 +185,16 @@ function DossierClient() {
 
           <aside
             aria-label="Concours AI Grand Challenge 2026"
-            className="flex shrink-0 flex-col items-end gap-1 self-start text-right font-heading"
+            // V2 mobile fix : wordmark en TOP (order-first) + alignment LEFT +
+            // taille AUGMENTÉE mobile (text-[44px] vs sm:text-[28px]). Sur
+            // desktop, retour au layout original (order-last + items-end +
+            // text-right + taille normale). Arbitrage Matteo 2026-05-14.
+            className="order-first flex shrink-0 flex-col items-start gap-1 self-start text-left font-heading sm:order-last sm:items-end sm:text-right"
           >
-            <span className="text-[24px] italic leading-none text-accent sm:text-[28px]">
+            <span className="text-[44px] italic leading-none text-accent sm:text-[28px]">
               &apos;26
             </span>
-            <span className="font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-ink/80">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink/80 sm:text-[9px] sm:tracking-[0.18em]">
               AI Grand
               <br />
               Challenge
@@ -324,7 +305,7 @@ function DossierClient() {
       >
         <SectionHeader
           index="01"
-          eyebrow="Section 1 — Contexte"
+          eyebrow="Section 1 · Contexte"
           title="Une fracture informationnelle qui se creuse à mesure que l'État se retire."
           id="section-1-constat"
         />
@@ -334,14 +315,14 @@ function DossierClient() {
             Plus de <strong className="font-semibold text-primary">25 000 formations</strong>{" "}
             coexistent aujourd&apos;hui sur Parcoursup. Un étudiant sur deux estime avoir
             manqué d&apos;information pour faire son choix. Un sur trois se réoriente après
-            son entrée dans le supérieur — une bifurcation qui coûte en moyenne{" "}
+            son entrée dans le supérieur, une bifurcation qui coûte en moyenne{" "}
             <strong className="font-semibold text-primary">13&nbsp;200&nbsp;€</strong> par
             étudiant à la collectivité, et une année à celui qui la vit.
           </p>
           <p>
-            Pendant que le service public d&apos;orientation se contracte — les effectifs
+            Pendant que le service public d&apos;orientation se contracte, les effectifs
             de psychologues de l&apos;Éducation nationale ont chuté de près d&apos;un tiers
-            en quarante ans — une nouvelle source d&apos;information s&apos;est imposée en
+            en quarante ans, une nouvelle source d&apos;information s&apos;est imposée en
             quelques années à peine : l&apos;IA générative.{" "}
             <strong className="font-semibold text-primary">93&nbsp;%</strong> des 18-25 ans
             l&apos;utilisent, et{" "}
@@ -350,30 +331,35 @@ function DossierClient() {
           </p>
         </div>
 
-        {/* Tableau chiffres clés */}
-        <figure className="my-3 overflow-hidden rounded-[14px] border border-border bg-paper">
+        {/* Tableau chiffres clés
+            V2 mobile fix : wrapper `<div class="overflow-x-auto">` + table
+            `min-w-[420px]` permet scroll horizontal au lieu de crop sur iPhone SE
+            375px. Arbitrage Matteo 2026-05-14. */}
+        <figure className="my-3 rounded-[14px] border border-border bg-paper">
           <figcaption className="flex items-center justify-between border-b border-border bg-soft/40 px-4 py-2">
             <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-accent">
-              Tableau 1 — Chiffres clés
+              Tableau 1 · Chiffres clés
             </span>
             <span className="font-mono text-[10px] uppercase text-muted-foreground">
               Cf. réf. [1-4]
             </span>
           </figcaption>
-          <table className="w-full">
-            <caption className="sr-only">
-              Chiffres clés du contexte d&apos;orientation post-bac en France 2026 avec
-              références bibliographiques.
-            </caption>
-            <tbody>
-              <StatRow value="25 000" label="Formations coexistent aujourd'hui sur Parcoursup." refs={[1]} />
-              <StatRow value="1 sur 3" label="Étudiants se réoriente après son entrée dans le supérieur." refs={[2]} />
-              <StatRow value="13 200 €" label="Coût moyen d'une réorientation pour la collectivité." refs={[2]} />
-              <StatRow value="−33 %" label="Effectifs de psychologues de l'Éducation nationale (40 ans)." refs={[3]} />
-              <StatRow value="93 %" label="Des 18-25 ans utilisent déjà l'IA générative." refs={[4]} />
-              <StatRow value="52 %" label="Déclarent qu'elle influence leurs choix d'orientation." refs={[4]} />
-            </tbody>
-          </table>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[420px]">
+              <caption className="sr-only">
+                Chiffres clés du contexte d&apos;orientation post-bac en France 2026 avec
+                références bibliographiques.
+              </caption>
+              <tbody>
+                <StatRow value="25 000" label="Formations coexistent aujourd'hui sur Parcoursup." refs={[1]} />
+                <StatRow value="1 sur 3" label="Étudiants se réoriente après son entrée dans le supérieur." refs={[2]} />
+                <StatRow value="13 200 €" label="Coût moyen d'une réorientation pour la collectivité." refs={[2]} />
+                <StatRow value="−33 %" label="Effectifs de psychologues de l'Éducation nationale (40 ans)." refs={[3]} />
+                <StatRow value="93 %" label="Des 18-25 ans utilisent déjà l'IA générative." refs={[4]} />
+                <StatRow value="52 %" label="Déclarent qu'elle influence leurs choix d'orientation." refs={[4]} />
+              </tbody>
+            </table>
+          </div>
         </figure>
 
         <p className="text-[14.5px] leading-relaxed text-ink">
@@ -386,7 +372,7 @@ function DossierClient() {
           <ThematicCard
             index="01"
             title="Souveraineté des données"
-            body="Résultats scolaires, aspirations, situations familiales — aujourd'hui confiés à des opérateurs étrangers, hors du périmètre de protection prévu par le RGPD et le Cloud de confiance."
+            body="Résultats scolaires, aspirations, situations familiales, aujourd'hui confiés à des opérateurs étrangers, hors du périmètre de protection prévu par le RGPD et le Cloud de confiance."
           />
           <ThematicCard
             index="02"
@@ -403,7 +389,7 @@ function DossierClient() {
       >
         <SectionHeader
           index="02"
-          eyebrow="Section 2 — Proposition"
+          eyebrow="Section 2 · Proposition"
           title="Une plateforme publique, pensée pour le contexte français, conforme par construction."
           id="section-2-proposition"
         />
@@ -443,7 +429,7 @@ function DossierClient() {
       >
         <SectionHeader
           index="03"
-          eyebrow="Section 3 — Architecture"
+          eyebrow="Section 3 · Architecture"
           title="Trois modules complémentaires."
           id="section-3-architecture"
         />
@@ -480,8 +466,8 @@ function DossierClient() {
             </h3>
           </header>
           <p className="text-[14px] leading-relaxed text-ink/85">
-            Quand un utilisateur a besoin d&apos;un accompagnement humain — projet
-            atypique, situation complexe, doute structurel — la plateforme oriente vers
+            Quand un utilisateur a besoin d&apos;un accompagnement humain (projet
+            atypique, situation complexe, doute structurel), la plateforme oriente vers
             les services publics et associatifs reconnus par l&apos;État : Centres
             d&apos;Information et d&apos;Orientation (CIO), réseau France Travail,
             psychologues de l&apos;Éducation nationale, missions locales. L&apos;IA ne se
@@ -509,7 +495,7 @@ function DossierClient() {
             Aggrégation des démarches administratives critiques sur une seule frise
             visuelle : Parcoursup, MonMaster, DSE, CVEC, inscription, APL. Un calendrier
             partagé entre l&apos;étudiant, sa famille et les services scolaires, qui
-            réduit le risque d&apos;oubli — première cause de réorientation forcée chez
+            réduit le risque d&apos;oubli, première cause de réorientation forcée chez
             les boursiers.
           </p>
           <ul
@@ -530,7 +516,7 @@ function DossierClient() {
       >
         <SectionHeader
           index="04"
-          eyebrow="Section 4 — Concours et ressources"
+          eyebrow="Section 4 · Concours et ressources"
           title="Sources, code, et engagement de transparence."
           id="section-4-concours"
         />
@@ -593,7 +579,7 @@ function DossierClient() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="focus-ring-strong rounded-sm hover:text-primary hover:underline"
-                  aria-label={`${fn.label} — ouvre dans un nouvel onglet`}
+                  aria-label={`${fn.label} : ouvre dans un nouvel onglet`}
                 >
                   {fn.label}
                   <span className="sr-only"> (ouvre dans un nouvel onglet)</span>
@@ -612,7 +598,7 @@ function DossierClient() {
       {/* Footer page */}
       <footer className="mt-16 border-t border-border pt-6">
         <p className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-muted-foreground">
-          OrientAI — Dossier candidature INRIA AI Grand Challenge 2026 · version 12/12 ·
+          OrientAI · Dossier candidature INRIA AI Grand Challenge 2026 · version 12/12 ·
           remis au jury le 11 mai 2026
         </p>
         <p className="mt-2 text-[12px] text-muted-foreground">
