@@ -41,6 +41,13 @@ export const metadata: Metadata = {
   title: "OrientAI — L'humain au centre, la technologie comme boussole",
   description:
     "Plateforme d'orientation augmentée par l'IA pour les étudiants : réponses sourcées, anti-hallucination, accessibilité RGAA 4.1. Aucune inscription, aucun tracking.",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon.png", type: "image/png", sizes: "256x256" },
+    ],
+    apple: { url: "/apple-icon.png", type: "image/png", sizes: "256x256" },
+  },
 }
 
 export default function RootLayout({
