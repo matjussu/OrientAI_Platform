@@ -3,7 +3,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { Calendar, Compass, Plus, Settings, Star } from "lucide-react"
+import { Calendar, Compass, FileText, Plus, Settings, Star } from "lucide-react"
 import { toast } from "sonner"
 
 import { useConversations } from "@/contexts/conversations-context"
@@ -212,9 +212,35 @@ export function Sidebar({ className, onSettingsClick, onNavigate }: SidebarProps
           </div>
         </nav>
 
+        {/* Concours — section dédiée juste au-dessus du footer profil.
+            Item de fin, séparé visuellement (border-top léger) pour signaler
+            son rôle "candidature institutionnelle" distinct des features
+            opérationnelles (Mes ressources). */}
+        <nav
+          aria-label="Concours et candidatures"
+          className="mt-auto flex flex-col gap-1.5 border-t border-sidebar-border pt-3"
+        >
+          <h2 className="px-2 text-[13px] font-semibold uppercase tracking-[0.08em] text-sidebar-foreground/60">
+            Concours
+          </h2>
+          <Link
+            href="/ai-grand-challenge-2026"
+            onClick={onNavigate}
+            className={cn(
+              "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[15px] font-medium transition-colors focus-ring-strong-dark",
+              pathname === "/ai-grand-challenge-2026"
+                ? "bg-sidebar-accent font-semibold"
+                : "hover:bg-sidebar-accent",
+            )}
+          >
+            <FileText aria-hidden="true" className="size-[15px] shrink-0" />
+            <span className="truncate">AI Grand Challenge 2026</span>
+          </Link>
+        </nav>
+
         {/* Footer profile */}
         {profile && (
-          <div className="mt-auto flex items-center gap-2.5 border-t border-sidebar-border pt-3">
+          <div className="flex items-center gap-2.5 border-t border-sidebar-border pt-3">
             <span
               aria-hidden="true"
               className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent text-[12px] font-bold text-accent-foreground"
