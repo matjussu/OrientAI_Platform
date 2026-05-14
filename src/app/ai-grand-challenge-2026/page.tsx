@@ -84,30 +84,6 @@ function FootnoteRef({ n }: FootnoteRefProps) {
   )
 }
 
-interface StatRowProps {
-  value: string
-  label: string
-  refs: number[]
-}
-
-function StatRow({ value, label, refs }: StatRowProps) {
-  return (
-    <tr className="border-b border-border last:border-0">
-      <td className="py-3 pr-4 font-heading text-[22px] font-bold leading-none text-ink sm:text-[26px]">
-        {value}
-      </td>
-      <td className="py-3 pr-4 text-[13.5px] leading-snug text-ink/85">{label}</td>
-      <td className="py-3 text-right font-mono text-[11px] text-accent">
-        {refs.map((n) => (
-          <span key={n} className="ml-1 inline-block">
-            [{n}]
-          </span>
-        ))}
-      </td>
-    </tr>
-  )
-}
-
 interface ThematicCardProps {
   index: string
   title: string
@@ -313,55 +289,23 @@ function DossierClient() {
         <div className="flex flex-col gap-4 text-[14.5px] leading-relaxed text-ink">
           <p>
             Plus de <strong className="font-semibold text-primary">25 000 formations</strong>{" "}
-            coexistent aujourd&apos;hui sur Parcoursup. Un étudiant sur deux estime avoir
-            manqué d&apos;information pour faire son choix. Un sur trois se réoriente après
-            son entrée dans le supérieur, une bifurcation qui coûte en moyenne{" "}
+            coexistent aujourd&apos;hui sur Parcoursup<FootnoteRef n={1} />. Un étudiant sur
+            deux estime avoir manqué d&apos;information pour faire son choix. Un sur trois se
+            réoriente après son entrée dans le supérieur, une bifurcation qui coûte en moyenne{" "}
             <strong className="font-semibold text-primary">13&nbsp;200&nbsp;€</strong> par
-            étudiant à la collectivité, et une année à celui qui la vit.
+            étudiant à la collectivité, et une année à celui qui la vit<FootnoteRef n={2} />.
           </p>
           <p>
             Pendant que le service public d&apos;orientation se contracte, les effectifs
             de psychologues de l&apos;Éducation nationale ont chuté de près d&apos;un tiers
-            en quarante ans, une nouvelle source d&apos;information s&apos;est imposée en
-            quelques années à peine : l&apos;IA générative.{" "}
+            en quarante ans<FootnoteRef n={3} />, une nouvelle source d&apos;information
+            s&apos;est imposée en quelques années à peine : l&apos;IA générative.{" "}
             <strong className="font-semibold text-primary">93&nbsp;%</strong> des 18-25 ans
             l&apos;utilisent, et{" "}
             <strong className="font-semibold text-primary">52&nbsp;%</strong> déclarent
-            qu&apos;elle influence directement leurs choix d&apos;orientation.
+            qu&apos;elle influence directement leurs choix d&apos;orientation<FootnoteRef n={4} />.
           </p>
         </div>
-
-        {/* Tableau chiffres clés
-            V2 mobile fix : wrapper `<div class="overflow-x-auto">` + table
-            `min-w-[420px]` permet scroll horizontal au lieu de crop sur iPhone SE
-            375px. Arbitrage Matteo 2026-05-14. */}
-        <figure className="my-3 rounded-[14px] border border-border bg-paper">
-          <figcaption className="flex items-center justify-between border-b border-border bg-soft/40 px-4 py-2">
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-accent">
-              Tableau 1 · Chiffres clés
-            </span>
-            <span className="font-mono text-[10px] uppercase text-muted-foreground">
-              Cf. réf. [1-4]
-            </span>
-          </figcaption>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[420px]">
-              <caption className="sr-only">
-                Chiffres clés du contexte d&apos;orientation post-bac en France 2026 avec
-                références bibliographiques.
-              </caption>
-              <tbody>
-                <StatRow value="25 000" label="Formations coexistent aujourd'hui sur Parcoursup." refs={[1]} />
-                <StatRow value="1 sur 3" label="Étudiants se réoriente après son entrée dans le supérieur." refs={[2]} />
-                <StatRow value="13 200 €" label="Coût moyen d'une réorientation pour la collectivité." refs={[2]} />
-                <StatRow value="−33 %" label="Effectifs de psychologues de l'Éducation nationale (40 ans)." refs={[3]} />
-                <StatRow value="93 %" label="Des 18-25 ans utilisent déjà l'IA générative." refs={[4]} />
-                <StatRow value="52 %" label="Déclarent qu'elle influence leurs choix d'orientation." refs={[4]} />
-                <StatRow value="4" label="Catégories d'IA en éducation classées haut risque par l'AI Act européen (Annexe III)." refs={[5]} />
-              </tbody>
-            </table>
-          </div>
-        </figure>
 
         <p className="text-[14.5px] leading-relaxed text-ink">
           Cette adoption massive a précédé toute réflexion publique sur deux enjeux
@@ -545,6 +489,19 @@ function DossierClient() {
                 <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.65.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0022 12.017C22 6.484 17.522 2 12 2z" />
               </svg>
               github.com/matjussu/OrientAI_Platform
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://github.com/matjussu/OrientIA"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="focus-ring-strong inline-flex items-center gap-2 rounded-sm text-[13.5px] font-medium text-primary underline-offset-2 hover:underline"
+            >
+              <svg aria-hidden="true" className="size-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.65.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+              </svg>
+              github.com/matjussu/OrientIA
             </a>
           </li>
           <li>
