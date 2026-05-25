@@ -8,11 +8,18 @@ import { useProfile } from "@/contexts/profile-context"
 /**
  * Pages dispensées de l'obligation d'onboarding.
  * - /onboarding : la page elle-même (sinon redirect loop)
+ * - /ai-grand-challenge-2026 : dossier de présentation INRIA, publique
+ *   par nature, partageable sans login pour la campagne de votes du concours
+ *   (ajouté 2026-05-25 — visiteur arrive directement sur le dossier, le funnel
+ *   onboarding se déclenche normalement s'il tente d'utiliser l'app ensuite).
  *
  * Note 2026-05-13 : /inria et /demo retirés (pages éditoriales supprimées,
  * décision Matteo post-soumission INRIA).
  */
-const EXEMPT_PATHNAMES = new Set<string>(["/onboarding"])
+const EXEMPT_PATHNAMES = new Set<string>([
+  "/onboarding",
+  "/ai-grand-challenge-2026",
+])
 
 function isExempt(pathname: string): boolean {
   return EXEMPT_PATHNAMES.has(pathname)
