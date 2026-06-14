@@ -8,9 +8,12 @@ import remarkGfm from "remark-gfm"
 import { useTypewriter } from "@/hooks/use-typewriter"
 import { cn } from "@/lib/utils"
 import { getSourceKey, type Source } from "@/lib/api/schemas"
+import type { NarrativeResponse } from "@/lib/api/narrative-schemas"
 
 import { FaithfulnessWarning } from "./FaithfulnessWarning"
 import { SourceTag } from "./SourceTag"
+import { StructuredAnswer } from "./structured/StructuredAnswer"
+import { buildSourceResolver } from "./structured/source-resolver"
 import { TTSButton } from "./TTSButton"
 
 export interface MessageData {
@@ -21,6 +24,13 @@ export interface MessageData {
   faithfulness_score?: number | null
   faithfulness_verdict?: "FIDELE" | "INFIDELE" | null
   createdAt: string
+  /**
+   * Rendu "mode recit" structure (NarrativeResponse). ADDITIF et OPTIONNEL :
+   * absent en prod (flag backend OFF). Quand present sur un message assistant,
+   * StructuredAnswer remplace le rendu markdown brut. markdown_full reste la
+   * source de verite (fallback). Voir src/components/chat/structured/.
+   */
+  structured?: NarrativeResponse
 }
 
 interface MessageProps {
@@ -71,6 +81,13 @@ export function Message({
       : displayed
   const isTyping = typewriterTyping || isStreaming
 
+  // Mode recit structure : on n'active le rendu type qu'une fois la reponse
+  // complete (pas pendant typewriter/streaming, ou le contenu arrive encore par
+  // tokens). Pendant l'animation, on garde le rendu markdown brut progressif ;
+  // le swap vers StructuredAnswer se fait au repos. markdown_full reste la
+  // source de verite cote StructuredAnswer (fallback interne).
+  const showStructured = !isUser && !!message.structured && !isTyping
+
   if (isUser) {
     return (
       <motion.article
@@ -109,6 +126,12 @@ export function Message({
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col gap-3.5">
+        {showStructured ? (
+          <StructuredAnswer
+            narrative={message.structured!}
+            resolveUrl={buildSourceResolver(message.structured!)}
+          />
+        ) : (
         <div
           className={cn(
             "prose prose-sm max-w-none text-ink",
@@ -178,6 +201,7 @@ export function Message({
             {renderedContent}
           </ReactMarkdown>
         </div>
+        )}
 
         {voiceOutput && !isTyping && (
           <motion.div
