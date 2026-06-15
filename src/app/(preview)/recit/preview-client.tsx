@@ -18,12 +18,12 @@ const FORMAT_META: Record<
 > = {
   comparaison: {
     label: "Comparaison",
-    intent: "Table face a face, salaire et insertion mis en avant",
+    intent: "Table face a face, stats cles mises en avant dans la grille",
     question: "BUT GEA ou BTS Comptabilite-Gestion, lequel choisir ?",
   },
   trajectoire: {
     label: "Trajectoire",
-    intent: "Timeline verticale : d'ou tu pars vers le premier pas",
+    intent: "Un parcours lu d'un trait, formations cles depliables",
     question: "Comment devenir data analyst en partant d'un bac general ?",
   },
   validation: {

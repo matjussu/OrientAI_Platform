@@ -529,6 +529,28 @@
   border-radius: inherit;
 }
 
+/* Mode récit — jalon de trajectoire dépliable (<details>/<summary>).
+
+   Le détail s'ouvre via une grille de hauteur 0fr -> 1fr : on n'anime jamais
+   `height` (règle perf, propriétés composables uniquement) et on garde le DOM
+   natif <details> (a11y clavier + lecteur d'écran gratuite). L'easing reprend
+   la courbe signature de Direction A (easeOutExpo). Le reset reduced-motion
+   global ci-dessous neutralise la transition sans masquer le contenu. */
+.trajectory-step > summary {
+  list-style: none;
+}
+.trajectory-step > summary::-webkit-details-marker {
+  display: none;
+}
+.trajectory-step-detail {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.trajectory-step[open] > .trajectory-step-detail {
+  grid-template-rows: 1fr;
+}
+
 /* Reduced motion — désactiver toutes les animations */
 @media (prefers-reduced-motion: reduce) {
   *,

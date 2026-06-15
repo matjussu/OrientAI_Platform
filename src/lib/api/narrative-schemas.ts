@@ -79,6 +79,26 @@ export const NarrativeOverlaysSchema = z
   })
   .passthrough()
 
+/**
+ * Entree du map autoritaire des sources, top-level de la reponse.
+ *
+ * Le backend resout chaque ref `S1`..`SN` vers SA fiche reelle :
+ *   - `url` = vraie fiche (Parcoursup / ONISEP / France Travail) -> chip cliquable
+ *   - `url` = null = pas de vraie fiche (beaucoup de RNCP / MonMaster n'en ont
+ *     pas) -> chip NON cliquable, mais toujours lisible. C'est structurel et
+ *     VOULU, pas un trou a combler avec un lien de recherche creux.
+ *
+ * `url` nullable ET optional : defensif (une reponse ancienne sans le champ ne
+ * casse pas), passthrough pour absorber un futur champ (ex `kind`).
+ */
+export const NarrativeSourceSchema = z
+  .object({
+    ref: z.string(),
+    label: z.string().optional().default(""),
+    url: z.string().nullable().optional().default(null),
+  })
+  .passthrough()
+
 export const NarrativeResponseSchema = z
   .object({
     format: NarrativeFormatSchema,
@@ -87,6 +107,9 @@ export const NarrativeResponseSchema = z
       reassure: false,
     }),
     blocks: z.array(NarrativeBlockSchema).optional().default([]),
+    // Map autoritaire ref -> {label, url}. Additif : absent des anciennes
+    // reponses (default []), le resolveur retombe alors sur un best-effort.
+    sources: z.array(NarrativeSourceSchema).optional().default([]),
     markdown_full: z.string(),
     parse_confidence: z.number().min(0).max(1).optional().default(1),
     truncated: z.boolean().optional().default(false),
@@ -100,6 +123,7 @@ export type ComparisonCriterion = z.infer<typeof ComparisonCriterionSchema>
 export type ComparisonTable = z.infer<typeof ComparisonTableSchema>
 export type NarrativeBlock = z.infer<typeof NarrativeBlockSchema>
 export type NarrativeOverlays = z.infer<typeof NarrativeOverlaysSchema>
+export type NarrativeSource = z.infer<typeof NarrativeSourceSchema>
 export type NarrativeResponse = z.infer<typeof NarrativeResponseSchema>
 
 /**

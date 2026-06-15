@@ -4,51 +4,65 @@ import { parseMarkdownLink } from "@/lib/api/narrative-parse"
 /**
  * Construit un resolveur code source -> url a partir d'une reponse narrative.
  *
- * En PROD, le mapping viendra du champ `sources` de la reponse (urls reelles des
- * fiches). Tant qu'il n'est pas branche, on derive un best-effort depuis les
- * urls des pistes et des options de table : on associe chaque code source aux
- * urls presentes dans le meme bloc. C'est un placeholder honnete pour la preview
- * (les chips deviennent cliquables vers une fiche pertinente du bloc), pas une
- * resolution exacte code->fiche.
+ * SOURCE DE VERITE : le champ top-level `sources` de la reponse (map autoritaire
+ * ref -> {label, url}). Le backend a deja resolu chaque ref `S1`..`SN` vers SA
+ * fiche reelle. Le resolveur ne fait que lire ce map :
+ *   - url presente  -> chip cliquable vers la vraie fiche
+ *   - url == null   -> chip NON cliquable (pas de vraie fiche : RNCP / MonMaster
+ *     n'en ont souvent pas). Jamais de href creux ni de lien de recherche.
  *
- * Strategie : on prend la PREMIERE url rencontree dans un bloc qui cite ce code.
- * Si aucune url n'est associable, le resolveur renvoie null (chip non cliquable).
+ * Fallback best-effort (reponses anciennes SANS le champ `sources`, ou ref
+ * absente du map) : on derive depuis les urls des pistes / options du bloc qui
+ * cite le code. C'est un filet defensif, pas le chemin nominal. Si rien n'est
+ * associable, le resolveur renvoie null (chip non cliquable).
  */
 export function buildSourceResolver(
   narrative: NarrativeResponse,
 ): (code: string) => string | null {
-  const map = new Map<string, string>()
+  // 1. Map autoritaire : ref normalisee -> url|null. Une entree presente dans
+  //    le map (meme avec url null) est faisant autorite : on NE retombe PAS sur
+  //    le best-effort pour elle (un null voulu reste un null).
+  const authoritative = new Map<string, string | null>()
+  for (const src of narrative.sources ?? []) {
+    if (!src?.ref) continue
+    authoritative.set(src.ref.toUpperCase(), src.url ?? null)
+  }
 
+  // 2. Filet best-effort pour les codes ABSENTS du map autoritaire.
+  const fallback = new Map<string, string>()
   const register = (codes: string[] | undefined, url: string | null) => {
     if (!url || !codes) return
     for (const raw of codes) {
       const code = raw.toUpperCase()
-      if (!map.has(code)) map.set(code, url)
+      if (!fallback.has(code)) fallback.set(code, url)
     }
   }
 
   for (const block of narrative.blocks ?? []) {
-    // Pistes : url directe ou encodee dans le titre markdown.
     for (const piste of block.items ?? []) {
       const url = piste.url ?? parseMarkdownLink(piste.titre).url
       register(piste.sources, url)
     }
-    // Table : urls des options reliees aux sources des criteres.
     if (block.table) {
-      const optionUrls = block.table.options
-        .map((opt) => parseMarkdownLink(opt).url)
-        .filter((u): u is string => u !== null)
-      const firstUrl = optionUrls[0] ?? null
+      const firstUrl =
+        block.table.options
+          .map((opt) => parseMarkdownLink(opt).url)
+          .find((u): u is string => u !== null) ?? null
       for (const crit of block.table.criteria) {
         register(crit.sources, firstUrl)
       }
     }
-    // Sources de bloc : on les relie a la premiere url de piste du bloc.
     const firstPisteUrl =
       block.items?.map((p) => p.url ?? parseMarkdownLink(p.titre).url).find(Boolean) ??
       null
     register(block.sources, firstPisteUrl)
   }
 
-  return (code: string) => map.get(code.toUpperCase()) ?? null
+  return (code: string) => {
+    const key = code.toUpperCase()
+    // Le map autoritaire tranche, y compris pour un null voulu.
+    if (authoritative.has(key)) return authoritative.get(key) ?? null
+    // Code hors map (reponse ancienne) : filet best-effort.
+    return fallback.get(key) ?? null
+  }
 }

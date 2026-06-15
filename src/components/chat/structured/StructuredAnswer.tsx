@@ -14,6 +14,7 @@ import { ComparisonTable } from "./ComparisonTable"
 import { NarrativeProse } from "./NarrativeProse"
 import { NarrativeTimeline } from "./NarrativeTimeline"
 import { OptionsList } from "./OptionsList"
+import { TrajectoryPath } from "./TrajectoryPath"
 import { VigilanceBlock } from "./VigilanceBlock"
 
 interface StructuredAnswerProps {
@@ -35,6 +36,17 @@ function stripHeadingNumber(heading: string | null | undefined): string {
   return heading.replace(/^\s*\d+\s*[.)]\s*/, "").trim()
 }
 
+/** Options de rendu d'un bloc (variantes selon le format conteneur). */
+interface RenderBlockOpts {
+  resolveUrl?: (code: string) => string | null
+  /**
+   * Rendu compact des pistes (jalons deplaiables) au lieu des cartes pleines.
+   * Active dans la trajectoire : on LIT un parcours, on ne deroule pas un
+   * catalogue de cartes empilees.
+   */
+  compactOptions?: boolean
+}
+
 /**
  * Rend un bloc selon son role. Renvoie null si le bloc n'a rien d'exploitable
  * (ex bloc vide) -> le conteneur ne dessine pas d'espace fantome.
@@ -45,8 +57,9 @@ function stripHeadingNumber(heading: string | null | undefined): string {
  */
 function renderBlockBody(
   block: NarrativeBlock,
-  resolveUrl?: (code: string) => string | null,
+  opts: RenderBlockOpts = {},
 ): React.ReactNode {
+  const { resolveUrl, compactOptions = false } = opts
   switch (block.role) {
     case "lead":
     case "justification":
@@ -76,7 +89,11 @@ function renderBlockBody(
 
     case "options":
       if (block.items && block.items.length > 0) {
-        return <OptionsList items={block.items} resolveUrl={resolveUrl} />
+        return compactOptions ? (
+          <TrajectoryPath items={block.items} resolveUrl={resolveUrl} />
+        ) : (
+          <OptionsList items={block.items} resolveUrl={resolveUrl} />
+        )
       }
       // Pas d'items structures -> fallback markdown (cas "conseil").
       return block.markdown ? (
@@ -103,7 +120,7 @@ function BlockSection({
   block: NarrativeBlock
   resolveUrl?: (code: string) => string | null
 }) {
-  const body = renderBlockBody(block, resolveUrl)
+  const body = renderBlockBody(block, { resolveUrl })
   if (!body) return null
 
   return (
@@ -196,8 +213,14 @@ function ReassureChip() {
 }
 
 /**
- * Layout dedie trajectoire : timeline verticale. L'enchainement lead ->
- * passerelles -> options -> closing devient une suite d'etapes numerotees.
+ * Layout dedie trajectoire : un PARCOURS lu de haut en bas, pas un catalogue.
+ *
+ * L'enchainement lead ("d'ou tu pars") -> passerelles -> options ("le chemin
+ * concret") -> closing ("premier pas") devient une suite d'etapes le long d'un
+ * rail vertical. La difference cle avec l'iteration 0 : l'etape "le chemin
+ * concret" rend ses formations en COMPACT (jalons deplaiables via
+ * compactOptions), au lieu d'empiler des cartes pleines. Le lyceen lit la
+ * progression d'un trait et ouvre la formation qui l'interesse.
  */
 function TrajectoireLayout({
   narrative,
@@ -206,9 +229,15 @@ function TrajectoireLayout({
   narrative: NarrativeResponse
   resolveUrl?: (code: string) => string | null
 }) {
-  const steps = narrative.blocks.filter(
-    (b) => renderBlockBody(b, resolveUrl) !== null,
-  )
+  // Dans la trajectoire, le role `options` ("le chemin concret") passe en
+  // compact. Les autres roles gardent leur rendu narratif (prose).
+  const renderStep = (block: NarrativeBlock) =>
+    renderBlockBody(block, {
+      resolveUrl,
+      compactOptions: block.role === "options",
+    })
+
+  const steps = narrative.blocks.filter((b) => renderStep(b) !== null)
 
   return (
     <NarrativeTimeline>
@@ -219,7 +248,7 @@ function TrajectoireLayout({
           title={stripHeadingNumber(block.heading) || defaultStepTitle(block.role)}
           isLast={i === steps.length - 1}
         >
-          {renderBlockBody(block, resolveUrl)}
+          {renderStep(block)}
         </NarrativeTimeline.Step>
       ))}
     </NarrativeTimeline>

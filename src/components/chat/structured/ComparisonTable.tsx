@@ -9,13 +9,10 @@ import {
   detectStatKind,
   extractSourceMarkers,
   isUnavailableValue,
-  mergeSources,
   parseMarkdownLink,
-  type StatKind,
 } from "@/lib/api/narrative-parse"
 
 import { SourceChip } from "./SourceChip"
-import { StatCallout } from "./StatCallout"
 
 interface ComparisonTableProps {
   table: ComparisonTableData
@@ -30,12 +27,6 @@ interface ResolvedCell {
   sources: string[]
   unavailable: boolean
   isStat: boolean
-}
-
-/** Raccourcit un libelle d'option pour le label de callout (evite les pavers). */
-function truncateLabel(label: string, max = 34): string {
-  if (label.length <= max) return label
-  return `${label.slice(0, max - 1).trimEnd()}…`
 }
 
 function resolveCell(rawValue: string, criterionLabel: string): ResolvedCell {
@@ -134,65 +125,20 @@ function CellContent({
  *   - < md : la table se reorganise en cartes empilees, une par option, avec
  *     paires label/valeur. Aucune donnee perdue, aucun debordement horizontal.
  *
- * Les valeurs salaire / taux d'emploi / selectivite sont mises en avant (encre
- * pleine + semibold). Les valeurs absentes deviennent une reserve "Non
- * communique" muted (honnetete : le pipeline ne fabrique pas la donnee).
+ * Les valeurs salaire / taux d'emploi / selectivite sont mises en avant DANS la
+ * grille (encre pleine + semibold via cell.isStat). On NE prefixe PAS la table
+ * d'un bandeau de stats isolees : en comparaison face a face, une stat sortie de
+ * sa colonne fait doublon avec la grille et casse la lecture cote a cote. La
+ * mise en avant vit dans les cellules, pas avant elles.
+ *
+ * Les valeurs absentes deviennent une reserve "Non communique" muted (honnetete :
+ * le pipeline ne fabrique pas la donnee).
  */
-/** Une stat phare extraite pour le bandeau de callouts. */
-interface HeadlineStat {
-  optionLabel: string
-  kind: Exclude<StatKind, null>
-  value: string
-  criterionLabel: string
-  sources: string[]
-}
-
-/**
- * Priorite d'affichage des stats phares : le salaire parle le plus a un lyceen,
- * puis l'insertion, puis la selectivite.
- */
-const STAT_PRIORITY: Record<Exclude<StatKind, null>, number> = {
-  salary: 0,
-  employment: 1,
-  selectivity: 2,
-}
-
-/**
- * Extrait UNE stat phare par option : la plus prioritaire disponible. Sert au
- * bandeau de callouts au-dessus de la table - les chiffres qui pesent dans la
- * decision, visibles avant meme de lire la grille.
- */
-function extractHeadlineStats(table: ComparisonTableData): HeadlineStat[] {
-  const out: HeadlineStat[] = []
-  for (const opt of table.options) {
-    const optLabel = parseMarkdownLink(opt).label
-    let best: HeadlineStat | null = null
-    for (const crit of table.criteria) {
-      const raw = crit.values[opt] ?? ""
-      if (isUnavailableValue(raw)) continue
-      const kind = detectStatKind(crit.label, raw)
-      if (!kind) continue
-      if (best && STAT_PRIORITY[kind] >= STAT_PRIORITY[best.kind]) continue
-      const { text, sources } = extractSourceMarkers(raw)
-      best = {
-        optionLabel: optLabel,
-        kind,
-        value: text || raw,
-        criterionLabel: crit.label,
-        sources: mergeSources(crit.sources, sources),
-      }
-    }
-    if (best) out.push(best)
-  }
-  return out
-}
-
 export function ComparisonTable({ table, resolveUrl }: ComparisonTableProps) {
   const { options, criteria } = table
 
   // Pre-resolution des en-tetes d'options (url pour relier les chips sources).
   const optionMeta = options.map((opt) => parseMarkdownLink(opt))
-  const headlineStats = extractHeadlineStats(table)
 
   return (
     <motion.div
@@ -201,23 +147,6 @@ export function ComparisonTable({ table, resolveUrl }: ComparisonTableProps) {
       transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
       className="flex flex-col gap-3"
     >
-      {/* Bandeau de stats phares : le chiffre decisif par option, mis en avant
-          avant la grille detaillee. N'apparait que si au moins une stat existe. */}
-      {headlineStats.length > 0 && (
-        <div className="flex flex-wrap gap-2.5">
-          {headlineStats.map((stat) => (
-            <StatCallout
-              key={`${stat.optionLabel}-${stat.criterionLabel}`}
-              kind={stat.kind}
-              value={stat.value}
-              label={`${truncateLabel(stat.optionLabel)} - ${stat.criterionLabel}`}
-              sources={stat.sources}
-              resolveUrl={resolveUrl}
-            />
-          ))}
-        </div>
-      )}
-
       {/* Desktop : vraie table semantique */}
       <div className="hidden overflow-hidden rounded-xl bg-paper ring-1 ring-foreground/8 md:block">
         <table className="w-full border-collapse text-left">
