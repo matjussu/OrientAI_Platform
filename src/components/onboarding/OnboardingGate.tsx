@@ -19,6 +19,9 @@ import { useProfile } from "@/contexts/profile-context"
 const EXEMPT_PATHNAMES = new Set<string>([
   "/onboarding",
   "/ai-grand-challenge-2026",
+  // /recit : preview interne du mode recit (noindex), sans etat applicatif.
+  // Pas de funnel onboarding pour visualiser et capturer les composants.
+  "/recit",
 ])
 
 function isExempt(pathname: string): boolean {
