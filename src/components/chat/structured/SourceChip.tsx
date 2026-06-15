@@ -58,9 +58,19 @@ export function SourceChip({ code, url, className }: SourceChipProps) {
     )
   }
 
+  // Pas d'URL reelle -> marqueur de citation STATIQUE, visuellement distinct de
+  // la chip cliquable : pas de pilule (bg/ring), pas de dot corail (reserve aux
+  // elements actifs/signature), texte muted. Objectif : ne PAS avoir l'air
+  // cliquable (retour Matteo iter1 - une source non liee ne doit pas suggerer un
+  // lien mort). text-muted-foreground = 5:1 AA (RGAA), reste lisible.
   return (
-    <span className={baseClass} aria-label={`Source ${code}`}>
-      <span aria-hidden="true" className="size-1 rounded-full bg-accent" />
+    <span
+      className={cn(
+        "inline-flex items-center font-mono text-[10.5px] font-medium tabular-nums text-muted-foreground",
+        className,
+      )}
+      aria-label={`Source ${code}, reference non liee`}
+    >
       {code}
     </span>
   )
