@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest"
 
 import { askOrientiaStream } from "./orientia-stream-client"
-import type { StreamEvent } from "@/lib/api/schemas"
+import { StreamEventSchema, type StreamEvent } from "@/lib/api/schemas"
+import { NARRATIVE_MOCKS } from "@/lib/api/seed/narrative-mock"
 
 async function collect(generator: AsyncGenerator<StreamEvent>): Promise<StreamEvent[]> {
   const events: StreamEvent[] = []
@@ -158,5 +159,51 @@ describe("realSSEStream — error mapping HTTP → SSE error event", () => {
     if (events[0].type === "error") {
       expect(events[0].error).toContain("HTTP 500")
     }
+  })
+})
+
+describe("realSSEStream — structured frame (câblage live 1738) + forward-compat", () => {
+  const sse = (events: object[]) =>
+    events.map((e) => `data: ${JSON.stringify(e)}\n\n`).join("")
+
+  it("yields the structured event and SKIPS unknown frames (forward-compat)", async () => {
+    const body = sse([
+      { type: "sources", sources: [] },
+      { type: "token", content: "Bonjour" },
+      { type: "structured", structured: NARRATIVE_MOCKS.trajectoire },
+      { type: "future_unknown_frame", whatever: 1 }, // doit être SKIPPÉE, jamais crash
+      { type: "done", latency_ms: 12 },
+    ])
+    const fetchImpl = vi.fn().mockResolvedValue(
+      new Response(body, { status: 200, headers: { "content-type": "text/event-stream" } }),
+    )
+
+    const events: StreamEvent[] = []
+    for await (const event of askOrientiaStream(
+      { question: "Je suis en L2 de droit, je veux basculer vers la data" },
+      { endpointUrl: "https://orientia.example.test/api/v1/ask/stream", fetchImpl },
+    )) {
+      events.push(event)
+    }
+
+    const structured = events.find((e) => e.type === "structured")
+    expect(structured).toBeDefined()
+    if (structured && structured.type === "structured") {
+      expect(structured.structured.format).toBe("trajectoire")
+      expect(structured.structured.blocks.length).toBeGreaterThan(0)
+    }
+    // la frame inconnue n'apparaît jamais dans la sortie (skippée silencieusement)
+    expect(events.some((e) => (e as { type: string }).type === "future_unknown_frame")).toBe(false)
+    expect(events.at(-1)?.type).toBe("done")
+  })
+
+  it("StreamEventSchema accepts a structured frame and rejects an unknown type", () => {
+    expect(
+      StreamEventSchema.safeParse({
+        type: "structured",
+        structured: NARRATIVE_MOCKS.comparaison,
+      }).success,
+    ).toBe(true)
+    expect(StreamEventSchema.safeParse({ type: "nope" }).success).toBe(false)
   })
 })

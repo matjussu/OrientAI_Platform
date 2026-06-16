@@ -305,6 +305,11 @@ export async function* realSSEStream(
         const payload = extractEventPayload(rawEvent)
         if (!payload) continue
         const parsed = StreamEventSchema.safeParse(payload)
+        // Forward-compat (ordre 1738) : une frame qui ne matche AUCUNE variante du
+        // discriminatedUnion (ex. un `structured` émis par un backend plus récent
+        // que ce front) est silencieusement SKIPPÉE — pas de yield, pas d'event
+        // `error`. Garantit qu'un désync back/front ne casse jamais le stream
+        // (le rendu retombe sur le markdown plat). NE PAS throw sur frame inconnue.
         if (parsed.success) {
           yield parsed.data
           if (parsed.data.type === "done" || parsed.data.type === "error") return

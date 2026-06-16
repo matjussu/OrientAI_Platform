@@ -1,5 +1,7 @@
 import { z } from "zod"
 
+import { NarrativeResponseSchema } from "./narrative-schemas"
+
 export const HistoryMessageSchema = z.object({
   role: z.enum(["user", "assistant"]),
   // .max() volontairement absent : le contenu d'un message d'historique peut
@@ -101,6 +103,13 @@ export const StreamEventSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("sources"),
     sources: z.array(SourceSchema),
+  }),
+  // `structured` (câblage live ordre 1738) : NarrativeResponse typé émis par le
+  // backend OrientIA après les tokens, en mode récit. Permet à home-chat de
+  // basculer sur StructuredAnswer (cartes/timeline) au lieu du markdown plat.
+  z.object({
+    type: z.literal("structured"),
+    structured: NarrativeResponseSchema,
   }),
   z.object({
     type: z.literal("faithfulness"),

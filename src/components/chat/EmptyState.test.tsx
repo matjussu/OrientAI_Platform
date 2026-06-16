@@ -29,9 +29,10 @@ describe("EmptyStateHero", () => {
 describe("EmptyStatePrompts", () => {
   it("renders four suggestion cards (default audience: lyceen)", () => {
     wrap(<EmptyStatePrompts onSelectSuggestion={vi.fn()} />)
-    // Hints alignés sur PROMPTS.lyceen actuel (cf src/lib/prompts.ts post-PR #23
-    // refresh 12 questions data-driven 2026-05-12).
-    expect(screen.getByText(/Calendrier & vœux/i)).toBeDefined()
+    // Hints alignés sur PROMPTS.lyceen actuel (cf src/lib/prompts.ts). 1re question
+    // = "Logement étudiant" (CROUS Lyon) depuis #41 ; l'ancien "Calendrier & vœux"
+    // (Parcoursup) a été remplacé — maintenance test pour réaligner sur la réalité.
+    expect(screen.getByText(/Logement étudiant/i)).toBeDefined()
     expect(screen.getByText(/Métiers de santé/i)).toBeDefined()
     expect(screen.getByText(/BUT & poursuites/i)).toBeDefined()
     expect(screen.getByText(/Voies post-bac/i)).toBeDefined()

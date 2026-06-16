@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest"
 
 import {
   StoredHistorySchema,
+  StoredMessageSchema,
   deriveTitle,
   generateId,
   loadHistory,
@@ -9,6 +10,7 @@ import {
   saveHistory,
   type StoredConversation,
 } from "./conversations"
+import { NARRATIVE_MOCKS } from "@/lib/api/seed/narrative-mock"
 
 const STORAGE_KEY = "orientai_history_v2"
 
@@ -190,5 +192,42 @@ describe("StoredHistorySchema", () => {
       ],
     }
     expect(StoredHistorySchema.safeParse(input).success).toBe(true)
+  })
+})
+
+describe("StoredMessageSchema — structured (câblage live ordre 1738)", () => {
+  it("preserves the structured NarrativeResponse through a save/load roundtrip", () => {
+    saveHistory({
+      version: 2,
+      conversations: [
+        {
+          id: "c1",
+          title: "Récit",
+          createdAt: "2026-06-16T00:00:00.000Z",
+          updatedAt: "2026-06-16T00:00:00.000Z",
+          messages: [
+            {
+              id: "m1",
+              role: "assistant",
+              content: "**1. D'où tu pars**...",
+              createdAt: "2026-06-16T00:00:00.000Z",
+              structured: NARRATIVE_MOCKS.trajectoire,
+            },
+          ],
+        },
+      ],
+    })
+    const loaded = loadHistory()
+    expect(loaded.conversations[0]?.messages[0]?.structured?.format).toBe("trajectoire")
+  })
+
+  it("accepts a message WITHOUT structured (rétrocompat, pas de bump de version)", () => {
+    const parsed = StoredMessageSchema.safeParse({
+      id: "m2",
+      role: "assistant",
+      content: "réponse classique",
+      createdAt: "2026-06-16T00:00:00.000Z",
+    })
+    expect(parsed.success).toBe(true)
   })
 })
