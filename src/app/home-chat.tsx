@@ -12,6 +12,7 @@ import { useConversations } from "@/contexts/conversations-context"
 import { useProfile } from "@/contexts/profile-context"
 import { useA11yPrefs } from "@/hooks/use-a11y-prefs"
 import type { ApiError, Source } from "@/lib/api/schemas"
+import { shouldFallbackToMarkdown, type NarrativeResponse } from "@/lib/api/narrative-schemas"
 import { askOrientiaStream } from "@/lib/orientia-stream-client"
 
 /**
@@ -122,6 +123,7 @@ export function HomeChat() {
     let accSources: Source[] = []
     let accScore: number | null = null
     let accVerdict: "FIDELE" | "INFIDELE" | null = null
+    let accStructured: NarrativeResponse | undefined
 
     try {
       for await (const event of askOrientiaStream(
@@ -177,6 +179,19 @@ export function HomeChat() {
             )
             break
           }
+          case "structured": {
+            // Récit structuré (ordre 1738) : si la structure dérivée est exploitable
+            // (shouldFallbackToMarkdown=false), on la garde -> StructuredAnswer rend
+            // les cartes/timeline au repos. Sinon undefined -> fallback markdown plat
+            // (zéro régression). Message.tsx gate déjà sur !isTyping.
+            accStructured = shouldFallbackToMarkdown(event.structured)
+              ? undefined
+              : event.structured
+            setStreamingMessage((prev) =>
+              prev ? { ...prev, structured: accStructured } : prev,
+            )
+            break
+          }
           case "done": {
             // Persiste le message complet. PAS de setFreshAssistantId — le user
             // a déjà vu le contenu streamer live, pas besoin de re-jouer le
@@ -186,6 +201,7 @@ export function HomeChat() {
               sources: accSources.length > 0 ? accSources : undefined,
               faithfulness_score: accScore,
               faithfulness_verdict: accVerdict,
+              structured: accStructured,
             })
             setStreamingMessage(null)
             setStatus("idle")

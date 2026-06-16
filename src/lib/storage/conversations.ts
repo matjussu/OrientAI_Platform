@@ -1,6 +1,7 @@
 import { z } from "zod"
 
 import { SourceSchema } from "@/lib/api/schemas"
+import { NarrativeResponseSchema } from "@/lib/api/narrative-schemas"
 
 // Bumped to v2 lors du switch au format brut OrientIA (2026-05-08).
 // Les conversations v1 (`{fiche_id, fiche_nom, score}`) ne matchent plus le
@@ -22,6 +23,11 @@ export const StoredMessageSchema = z.object({
   sources: z.array(StoredSourceSchema).optional(),
   faithfulness_score: z.number().nullable().optional(),
   faithfulness_verdict: z.enum(["FIDELE", "INFIDELE"]).nullable().optional(),
+  // Récit structuré (ordre 1738) : persiste le NarrativeResponse pour que le
+  // rendu riche (StructuredAnswer) survive après `done` (le message rendu vient
+  // alors de l'historique, pas du streamingMessage). Optionnel = rétrocompatible
+  // (anciens messages sans structured -> markdown), pas de bump de version.
+  structured: NarrativeResponseSchema.optional(),
   createdAt: z.string(),
 })
 
