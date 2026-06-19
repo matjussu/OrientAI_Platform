@@ -6,7 +6,7 @@ import { AppShell } from "@/components/app-shell/AppShell"
  * Page dossier de présentation INRIA AI Grand Challenge 2026.
  *
  * Long-format éditorial — narrative + stats + 2 cards thématiques + blockquote
- * thèse + footnotes interactives (refs [1]-[5] vers GitHub repo) + PDF download
+ * thèse + footnotes interactives (refs [1]-[7] vers sources publiques) + PDF download
  * statique. Inspirée maquette Direction A `/docs/Direction A _ Page _ Le projet _
  * _dossier_.html` validée Matteo 2026-05-14.
  *
@@ -16,8 +16,8 @@ import { AppShell } from "@/components/app-shell/AppShell"
  * Typo : Inter heading (fallback Marianne non typée dans next/font/google
  * package courant — cf TODO layout.tsx). Visual proche cohérent Direction A.
  *
- * Read-only — la mise à jour du contenu (PDF + URLs footnotes définitives)
- * passera par Matteo en V2.
+ * Sources footnotes [1]-[7] = URLs publiques réelles. Seule la mise à jour du
+ * PDF statique reste à faire par Matteo.
  */
 
 export const metadata: Metadata = {
@@ -26,8 +26,8 @@ export const metadata: Metadata = {
     "Dossier de candidature OrientAI au concours INRIA AI Grand Challenge 2026. Une réponse française, sourcée et supervisée, à la fracture informationnelle de l'orientation post-bac.",
 }
 
-// URLs footnotes (placeholder GitHub — à remplacer par Matteo via PR séparée).
-// Les ancres `#ref-N` permettent un scroll-to-section côté sommaire/concours.
+// Sources footnotes — URLs publiques réelles (Parcoursup, IPP, Assemblée nationale,
+// Born AI/Heaven, Pôle Léonard de Vinci x Talan, IA Act, Jexplore/OpinionWay).
 const REPO_URL = "https://github.com/matjussu/OrientAI_Platform"
 const FOOTNOTES: ReadonlyArray<{ id: number; label: string; href: string }> = [
   {
@@ -37,23 +37,33 @@ const FOOTNOTES: ReadonlyArray<{ id: number; label: string; href: string }> = [
   },
   {
     id: 2,
-    label: "Bechichi (2026) : IPP Note 122 sur les réorientations",
+    label: "Bechichi (2026), IPP Note n°122 : réorientations en première année d'études supérieures",
     href: "https://www.ipp.eu/publication/quels-effets-dune-reorientation-en-premiere-annee-detudes-superieures-sur-la-reussite-des-etudiants/",
   },
   {
     id: 3,
-    label: "Assemblée nationale (2025) : Effectifs PsyEN Q11482",
+    label: "Assemblée nationale (2025), question écrite n°11482 : effectifs PsyEN (second degré)",
     href: "https://questions.assemblee-nationale.fr/q17/17-11482QE.htm",
   },
   {
     id: 4,
-    label: "Heaven (2025) : Born AI / Pôle Léonard de Vinci & Talan (2024)",
+    label: "Born AI (agence Heaven, 2025) : usage de l'IA par les 18-25 ans",
     href: "https://www.blogdumoderateur.com/etude-93-18-25-ans-utilisent-ia-2025/",
   },
   {
     id: 5,
-    label: "Règlement européen IA Act (2024/1689) : Annexe III systèmes haut risque éducation",
-    href: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202401689",
+    label: "Pôle Léonard de Vinci x Talan (2024) : impact des IA génératives sur les étudiants",
+    href: "https://www.devinci.fr/le-pole-leonard-de-vinci-et-talan-publient-une-etude-edifiante-autour-de-limpact-des-ia-generatives-sur-les-etudiants/",
+  },
+  {
+    id: 6,
+    label: "Règlement européen sur l'IA (2024/1689), Annexe III : systèmes à haut risque (éducation)",
+    href: "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+  },
+  {
+    id: 7,
+    label: "Jexplore / OpinionWay (2024) : les jeunes de 16-22 ans et l'orientation",
+    href: "https://www.opinion-way.com/fr/publications/les-jeunes-et-lorientation-2025-19751/",
   },
 ]
 
@@ -127,7 +137,9 @@ function SectionHeader({ index, eyebrow, title, id }: SectionHeaderProps) {
   )
 }
 
-function DossierClient() {
+// Exporté (en plus du default) pour permettre un test axe-core ciblé du contenu
+// du dossier sans monter toute l'AppShell. Le routing reste sur le default export.
+export function DossierClient() {
   return (
     <article
       lang="fr"
@@ -179,6 +191,100 @@ function DossierClient() {
         </div>
       </header>
 
+      {/* Contacts — bloc demandé Matteo (QR VivaTech) : sous le hero, au-dessus du résumé exécutif. */}
+      <section
+        aria-label="Contact"
+        className="mb-12 flex flex-col gap-4 rounded-[14px] border border-border bg-paper p-5 sm:p-6"
+      >
+        <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-accent">
+          Contact
+        </h2>
+        <ul className="grid gap-5 sm:grid-cols-2">
+          <li className="flex flex-col gap-1.5">
+            <span className="text-[14px] font-semibold text-ink">Matteo Lepietre</span>
+            <a
+              href="mailto:matteo.lepietre@dauphine.eu"
+              className="focus-ring-strong inline-flex w-fit items-center gap-1.5 rounded-sm text-[13px] text-primary underline-offset-2 hover:underline"
+            >
+              <svg
+                aria-hidden="true"
+                className="size-3.5 shrink-0"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M3 8l9 6 9-6M5 5h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2z"
+                />
+              </svg>
+              matteo.lepietre@dauphine.eu
+            </a>
+            <a
+              href="https://www.linkedin.com/in/matteo-lepietre"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn de Matteo Lepietre (ouvre dans un nouvel onglet)"
+              className="focus-ring-strong inline-flex w-fit items-center gap-1.5 rounded-sm text-[13px] text-primary underline-offset-2 hover:underline"
+            >
+              <svg
+                aria-hidden="true"
+                className="size-3.5 shrink-0"
+                fill="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path d="M19 3a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h14zM8.339 18.337V9.94H5.55v8.397h2.789zM6.945 8.79a1.616 1.616 0 100-3.233 1.616 1.616 0 000 3.233zM18.45 18.337v-4.604c0-2.46-.526-4.346-3.4-4.346-1.38 0-2.306.756-2.686 1.474h-.038V9.94h-2.676v8.397h2.789v-4.153c0-1.096.208-2.156 1.565-2.156 1.337 0 1.355 1.251 1.355 2.226v4.083h2.789z" />
+              </svg>
+              LinkedIn
+              <span className="sr-only"> (ouvre dans un nouvel onglet)</span>
+            </a>
+          </li>
+          <li className="flex flex-col gap-1.5">
+            <span className="text-[14px] font-semibold text-ink">Ella Faouzi</span>
+            <a
+              href="mailto:ella.faouzi@dauphine.eu"
+              className="focus-ring-strong inline-flex w-fit items-center gap-1.5 rounded-sm text-[13px] text-primary underline-offset-2 hover:underline"
+            >
+              <svg
+                aria-hidden="true"
+                className="size-3.5 shrink-0"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M3 8l9 6 9-6M5 5h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2z"
+                />
+              </svg>
+              ella.faouzi@dauphine.eu
+            </a>
+            <a
+              href="https://www.linkedin.com/in/ella-faouzi"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn d'Ella Faouzi (ouvre dans un nouvel onglet)"
+              className="focus-ring-strong inline-flex w-fit items-center gap-1.5 rounded-sm text-[13px] text-primary underline-offset-2 hover:underline"
+            >
+              <svg
+                aria-hidden="true"
+                className="size-3.5 shrink-0"
+                fill="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path d="M19 3a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h14zM8.339 18.337V9.94H5.55v8.397h2.789zM6.945 8.79a1.616 1.616 0 100-3.233 1.616 1.616 0 000 3.233zM18.45 18.337v-4.604c0-2.46-.526-4.346-3.4-4.346-1.38 0-2.306.756-2.686 1.474h-.038V9.94h-2.676v8.397h2.789v-4.153c0-1.096.208-2.156 1.565-2.156 1.337 0 1.355 1.251 1.355 2.226v4.083h2.789z" />
+              </svg>
+              LinkedIn
+              <span className="sr-only"> (ouvre dans un nouvel onglet)</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
       {/* Résumé exécutif */}
       <section
         aria-labelledby="resume-executif"
@@ -198,8 +304,8 @@ function DossierClient() {
         <p className="text-[14.5px] leading-relaxed text-ink">
           OrientAI est une plateforme publique d&apos;aide à l&apos;orientation post-bac et
           professionnelle, pensée pour le contexte français, 100&nbsp;% souveraine et
-          conforme par construction aux exigences européennes sur les systèmes d&apos;IA
-          à haut risque<FootnoteRef n={5} />. Elle articule un assistant conversationnel
+          conçue pour répondre aux exigences européennes sur les systèmes d&apos;IA
+          à haut risque<FootnoteRef n={6} />. Elle articule un assistant conversationnel
           sourcé (Mistral, RAG), un relais vers des conseillers reconnus par l&apos;État,
           et un tableau de bord administratif unifié.
         </p>
@@ -288,23 +394,23 @@ function DossierClient() {
 
         <div className="flex flex-col gap-4 text-[14.5px] leading-relaxed text-ink">
           <p>
-            Plus de <strong className="font-semibold text-primary">25 000 formations</strong>{" "}
-            coexistent aujourd&apos;hui sur Parcoursup<FootnoteRef n={1} />. Un étudiant sur
-            deux estime avoir manqué d&apos;information pour faire son choix. Un sur trois se
-            réoriente après son entrée dans le supérieur, une bifurcation qui coûte en moyenne{" "}
-            <strong className="font-semibold text-primary">13&nbsp;200&nbsp;€</strong> par
-            étudiant à la collectivité, et une année à celui qui la vit<FootnoteRef n={2} />.
+            Près de <strong className="font-semibold text-primary">25 000 formations</strong>{" "}
+            coexistent aujourd&apos;hui sur Parcoursup<FootnoteRef n={1} />. Plus d&apos;un jeune sur
+            deux (56&nbsp;%) regrette son orientation par manque d&apos;information<FootnoteRef n={7} />. Un sur trois se
+            réoriente après son entrée dans le supérieur, une bifurcation qui allonge les études d&apos;environ un an et génère près de{" "}
+            <strong className="font-semibold text-primary">13&nbsp;000&nbsp;€</strong> de dépenses
+            éducatives supplémentaires par étudiant<FootnoteRef n={2} />.
           </p>
           <p>
             Pendant que le service public d&apos;orientation se contracte, les effectifs
-            de psychologues et conseillers d&apos;orientation de l&apos;Éducation nationale
-            ont chuté de près d&apos;un tiers en quarante ans<FootnoteRef n={3} />, une
+            de psychologues de l&apos;Éducation nationale affectés au second degré
+            ont reculé de près d&apos;un tiers depuis le début des années 1980<FootnoteRef n={3} />, une
             nouvelle source d&apos;information s&apos;est imposée en quelques années à
             peine : l&apos;IA générative.{" "}
             <strong className="font-semibold text-primary">93&nbsp;%</strong> des 18-25 ans
-            l&apos;utilisent, et{" "}
-            <strong className="font-semibold text-primary">52&nbsp;%</strong> déclarent
-            qu&apos;elle influence directement leurs choix d&apos;orientation<FootnoteRef n={4} />.
+            l&apos;utilisent<FootnoteRef n={4} />, et{" "}
+            <strong className="font-semibold text-primary">52&nbsp;%</strong> des étudiants considèrent
+            qu&apos;elle influence leurs choix<FootnoteRef n={5} />.
           </p>
         </div>
 
@@ -436,7 +542,7 @@ function DossierClient() {
             </h3>
           </header>
           <p className="text-[14px] leading-relaxed text-ink/85">
-            Aggrégation des démarches administratives critiques sur une seule frise
+            Agrégation des démarches administratives critiques sur une seule frise
             visuelle : Parcoursup, MonMaster, DSE, CVEC, inscription, APL. Un calendrier
             partagé entre l&apos;étudiant, sa famille et les services scolaires, qui
             réduit le risque d&apos;oubli, première cause de réorientation forcée chez
@@ -544,11 +650,6 @@ function DossierClient() {
               </li>
             ))}
           </ol>
-          <p className="text-[11px] italic text-muted-foreground">
-            URLs placeholder pointant vers le repository GitHub OrientAI_Platform.
-            Renseignement définitif des sources publiques (DOIs, rapports PDF, datasets)
-            en V2 par Matteo.
-          </p>
         </div>
       </section>
 
