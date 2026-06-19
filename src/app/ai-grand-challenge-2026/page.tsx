@@ -223,7 +223,7 @@ export function DossierClient() {
               matteo.lepietre@dauphine.eu
             </a>
             <a
-              href="https://www.linkedin.com/in/matteolepietre"
+              href="https://www.linkedin.com/in/matteo-lepietre"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="LinkedIn de Matteo Lepietre (ouvre dans un nouvel onglet)"
