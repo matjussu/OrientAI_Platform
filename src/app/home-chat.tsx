@@ -7,6 +7,7 @@ import { toast } from "sonner"
 import { Conversation } from "@/components/chat/Conversation"
 import { EmptyStateHero, EmptyStatePrompts } from "@/components/chat/EmptyState"
 import { MessageInput } from "@/components/chat/MessageInput"
+import { PrototypeNotice } from "@/components/chat/PrototypeNotice"
 import type { MessageData } from "@/components/chat/Message"
 import { useConversations } from "@/contexts/conversations-context"
 import { useProfile } from "@/contexts/profile-context"
@@ -283,6 +284,7 @@ export function HomeChat() {
       <div className="flex flex-1 flex-col px-6 py-10 sm:py-14">
         <div className="mx-auto flex w-full max-w-[880px] flex-col gap-7">
           <EmptyStateHero />
+          <PrototypeNotice />
           <motion.div {...MESSAGE_INPUT_REVEAL}>
             <MessageInput
               value={draft}

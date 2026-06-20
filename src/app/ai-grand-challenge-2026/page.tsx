@@ -193,8 +193,9 @@ export function DossierClient() {
 
       {/* Contacts — bloc demandé Matteo (QR VivaTech) : sous le hero, au-dessus du résumé exécutif. */}
       <section
+        id="contact"
         aria-label="Contact"
-        className="mb-12 flex flex-col gap-4 rounded-[14px] border border-border bg-paper p-5 sm:p-6"
+        className="mb-12 flex scroll-mt-20 flex-col gap-4 rounded-[14px] border border-border bg-paper p-5 sm:p-6"
       >
         <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-accent">
           Contact
