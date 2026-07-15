@@ -43,7 +43,7 @@ const FALLBACK_ANSWER: SeedAnswer = {
 2. Croiser avec une fiche Parcoursup ou ONISEP
 3. Demander à OrientAI une réponse plus précise quand tu auras formulé ta question
 
-**Limites** : sans backend live, je ne peux pas faire le RAG sur les ~47 000 fiches indexées. La démo seedée affiche cependant des réponses calibrées sur des cas réels audités Sprint 11.`,
+**Limites** : sans backend live, je ne peux pas faire le RAG sur les ~52 000 fiches indexées. La démo seedée affiche cependant des réponses calibrées sur des cas réels audités Sprint 11.`,
   sources: [
     {
       source: "onisep",
