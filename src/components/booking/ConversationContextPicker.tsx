@@ -32,7 +32,6 @@ export function ConversationContextPicker({
   const { status, error, generate, reset } = useSummarize()
 
   const summaryEditableRef = useRef<HTMLTextAreaElement | null>(null)
-  const lastGeneratedForIdRef = useRef<string | null>(null)
   const autoSelectDoneRef = useRef(false)
   const radioGroupId = useId()
   const searchInputId = useId()
@@ -78,22 +77,14 @@ export function ConversationContextPicker({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated, conversations.length])
 
-  // Génère un résumé quand on choisit une conversation pour la première fois.
-  // Si l'utilisateur revient sur la même, on garde le summary édité (pas de
-  // re-génération automatique destructive).
-  useEffect(() => {
-    if (!selectedConversation) return
-    if (lastGeneratedForIdRef.current === selectedConversation.id) return
-    if (value?.type === "conversation" && value.summary.length > 0) {
-      // Restauration — on garde la valeur existante (édition utilisateur)
-      lastGeneratedForIdRef.current = selectedConversation.id
-      return
-    }
-
-    lastGeneratedForIdRef.current = selectedConversation.id
-    void generateSummaryFor(selectedConversation)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedConversation])
+  // PAS de génération automatique : le contenu de la conversation part vers
+  // le service d'IA (Mistral) pour produire le résumé, donc l'envoi exige un
+  // consentement explicite (RGPD, audience mineurs). La génération n'est
+  // déclenchée QUE par le bouton du SummaryConsentPrompt ou par Régénérer.
+  const needsConsent =
+    !!selectedConversation &&
+    status === "idle" &&
+    !(value?.type === "conversation" && value.summary.length > 0)
 
   // Filtrage par search (titre + dernier message user, case-insensitive)
   const filteredConversations = useMemo(() => {
@@ -132,7 +123,6 @@ export function ConversationContextPicker({
   function handleSelectConversation(conversation: StoredConversation | null) {
     if (!conversation) {
       reset()
-      lastGeneratedForIdRef.current = null
       onChange(null)
       return
     }
@@ -149,7 +139,6 @@ export function ConversationContextPicker({
 
   function handleRegenerate() {
     if (!selectedConversation) return
-    lastGeneratedForIdRef.current = null // permet la re-génération
     void generateSummaryFor(selectedConversation)
   }
 
@@ -271,6 +260,16 @@ export function ConversationContextPicker({
         </fieldset>
       )}
 
+      {/* Consentement explicite avant l'envoi de la conversation au service
+          de résumé (RGPD : rien ne part sans action utilisateur) */}
+      {needsConsent && (
+        <SummaryConsentPrompt
+          onAccept={() => {
+            if (selectedConversation) void generateSummaryFor(selectedConversation)
+          }}
+        />
+      )}
+
       {/* Résumé Mistral pour le conseiller */}
       {showSummary && (
         <SummaryPreview
@@ -362,6 +361,43 @@ function ConversationCard({ conversation, selected, onSelect }: ConversationCard
         </div>
       </div>
     </button>
+  )
+}
+
+interface SummaryConsentPromptProps {
+  onAccept: () => void
+}
+
+/**
+ * Gate de consentement RGPD avant génération du résumé conseiller.
+ * Dit clairement ce qui part, où, et pour quoi faire — vocabulaire lycéen,
+ * pas de jargon juridique. Rien n'est envoyé tant que le bouton n'est pas
+ * cliqué (l'alternative main levée reste l'accordéon freeform en dessous).
+ */
+function SummaryConsentPrompt({ onAccept }: SummaryConsentPromptProps) {
+  return (
+    <div className="flex flex-col gap-3 rounded-[12px] border border-border bg-paper p-4 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1 motion-safe:duration-300">
+      <p className="inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.06em] text-muted-foreground">
+        <Sparkles aria-hidden="true" className="size-[13px] text-primary" />
+        Résumé pour le conseiller
+      </p>
+      <p className="text-[13px] leading-relaxed text-ink">
+        Pour préparer le rendez-vous, OrientAI peut résumer cette conversation.
+        Les derniers messages seront envoyés à notre service d&apos;IA pour
+        générer le résumé, que vous pourrez relire et modifier avant envoi au
+        conseiller. Rien n&apos;est transmis sans votre accord.
+      </p>
+      <div>
+        <button
+          type="button"
+          onClick={onAccept}
+          className="inline-flex items-center gap-1.5 rounded-[10px] bg-primary px-3.5 py-2 text-[13px] font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        >
+          <Sparkles aria-hidden="true" className="size-[13px]" />
+          J&apos;accepte, générer le résumé
+        </button>
+      </div>
+    </div>
   )
 }
 

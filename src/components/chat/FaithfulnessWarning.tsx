@@ -7,8 +7,16 @@ interface FaithfulnessWarningProps {
   verdict?: "FIDELE" | "INFIDELE"
 }
 
+// Seuil calibre sur la distribution reelle du honesty_score backend
+// (batterie baseline 404 reponses : min 0.85, mediane 1.00, 2% sous 0.90).
+// Le score part de 1.0 et perd 0.02-0.15 par warning : 0.90 = au moins deux
+// signaux doux cumules. L'ancien seuil 0.30 etait inatteignable (0/404).
+// Les cas graves (claim hors corpus, regle bloquante) arrivent deja avec
+// verdict INFIDELE, teste independamment du score.
+const SCORE_WARN_THRESHOLD = 0.9
+
 export function FaithfulnessWarning({ score, verdict }: FaithfulnessWarningProps) {
-  if (score >= 0.3 && verdict !== "INFIDELE") return null
+  if (score >= SCORE_WARN_THRESHOLD && verdict !== "INFIDELE") return null
 
   return (
     <aside

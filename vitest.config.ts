@@ -10,7 +10,8 @@ export default defineConfig({
     setupFiles: ["./vitest.setup.ts"],
     css: false,
     // Playwright specs sont lancées via `pnpm test:e2e`, pas vitest.
-    exclude: ["**/node_modules/**", "**/dist/**", "tests/e2e/**"],
+    // verify/ = specs verify-kit v2 (Playwright local, harness hors repo).
+    exclude: ["**/node_modules/**", "**/dist/**", "tests/e2e/**", "verify/**"],
   },
   resolve: {
     alias: {

@@ -10,7 +10,9 @@ import { cn } from "@/lib/utils"
 import { getSourceKey, type Source } from "@/lib/api/schemas"
 import type { NarrativeResponse } from "@/lib/api/narrative-schemas"
 
+import { CrisisSupport } from "./CrisisSupport"
 import { FaithfulnessWarning } from "./FaithfulnessWarning"
+import { isCrisisMessage } from "@/lib/crisis"
 import { SourceTag } from "./SourceTag"
 import { StructuredAnswer } from "./structured/StructuredAnswer"
 import { buildSourceResolver } from "./structured/source-resolver"
@@ -88,6 +90,12 @@ export function Message({
   // source de verite cote StructuredAnswer (fallback interne).
   const showStructured = !isUser && !!message.structured && !isTyping
 
+  // Reponse de crise (detresse) : encart dedie avec numeros tel: cliquables.
+  // Meme pattern que showStructured : swap au repos, markdown brut pendant
+  // l'animation. Prioritaire sur le rendu structure (une reponse de crise
+  // n'est jamais une reponse d'orientation).
+  const showCrisis = !isUser && !isTyping && isCrisisMessage(message.content)
+
   if (isUser) {
     return (
       <motion.article
@@ -126,7 +134,9 @@ export function Message({
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col gap-3.5">
-        {showStructured ? (
+        {showCrisis ? (
+          <CrisisSupport content={message.content} />
+        ) : showStructured ? (
           <StructuredAnswer
             narrative={message.structured!}
             resolveUrl={buildSourceResolver(message.structured!)}
