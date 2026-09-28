@@ -6,13 +6,15 @@ import { cn } from "@/lib/utils"
 
 interface ThinkingLoaderProps {
   className?: string
+  /** Étape en cours annoncée par le backend v2 (« je cherche la commune Lille ») ; texte fixe sinon. */
+  etape?: string | null
 }
 
 /**
  * Loader entre soumission utilisateur et réponse — Direction A.
  * Avatar carré "O" + texte "Recherche dans les sources officielles…" + 3 dots animés.
  */
-export function ThinkingLoader({ className }: ThinkingLoaderProps) {
+export function ThinkingLoader({ className, etape }: ThinkingLoaderProps) {
   return (
     <motion.div
       role="status"
@@ -45,7 +47,7 @@ export function ThinkingLoader({ className }: ThinkingLoaderProps) {
             style={{ animationDelay: "360ms" }}
           />
         </span>
-        <span>Recherche dans les sources officielles…</span>
+        <span aria-live="polite">{etape ? `${etape.charAt(0).toUpperCase()}${etape.slice(1)}…` : "Recherche dans les sources officielles…"}</span>
       </div>
     </motion.div>
   )

@@ -1,5 +1,3 @@
-import { gateway } from "@ai-sdk/gateway"
-import { generateText } from "ai"
 import { Hono } from "hono"
 import { handle } from "hono/vercel"
 import { zValidator } from "@hono/zod-validator"
@@ -19,12 +17,54 @@ import {
 import { SummarizeInputSchema } from "@/lib/booking/schemas"
 
 export const runtime = "nodejs"
+// Le cerveau v2 peut mettre jusqu'à 121 s (échéance 120 s, OrientIA docs/prod/CONTRAT-interface-v2.md, section 4) :
+// la fonction du relais doit tenir au-delà du client (180 s). La limite réelle du plan Vercel est mesurée avant la
+// bascule par la sonde /v2/sonde (CONTRAT-prod, section 5, étape 4).
+export const maxDuration = 200
+
+/**
+ * Amont servi par `/api/v1/ask/stream` : `v1` (défaut, `/answer/stream`) ou `v2` (`/v2/answer/stream`). Lu à chaque
+ * requête ; sur Vercel, la changer demande un redéploiement (choix C2 de Matteo, retour arrière par le retour
+ * instantané Vercel).
+ */
+function backendVersion(): "v1" | "v2" {
+  return process.env.ORIENTIA_BACKEND_VERSION === "v2" ? "v2" : "v1"
+}
 
 const app = new Hono().basePath("/api")
 
 app.get("/health", (c) =>
   c.json({ ok: true, service: "orientai-platform", time: new Date().toISOString() }),
 )
+
+/**
+ * GET /api/v1/sonde-duree?duree=N — sonde gratuite de la durée maximale d'un flux sur Vercel (OrientIA
+ * docs/prod/CONTRAT-prod.md, section 5, étape 4). Keepalive toutes les 15 s pendant N secondes (240 au plus), puis
+ * `done`. Aucun backend, aucun modèle. Refusée en production (VERCEL_ENV=production) : elle ne sert que sur une
+ * prévisualisation ou en local.
+ */
+app.get("/v1/sonde-duree", (c) => {
+  if (process.env.VERCEL_ENV === "production") return c.json({ error: "Not found", code: "INTERNAL" }, 404)
+  const duree = Math.max(1, Math.min(Number(c.req.query("duree") ?? 190) || 190, 240))
+  const encodeur = new TextEncoder()
+  const t0 = Date.now()
+  const flux = new ReadableStream({
+    async start(controleur) {
+      controleur.enqueue(encodeur.encode(`data: ${JSON.stringify({ type: "etape", texte: `sonde de ${duree} s` })}\n\n`))
+      while (Date.now() - t0 < duree * 1000) {
+        await new Promise((r) => setTimeout(r, Math.min(15_000, duree * 1000 - (Date.now() - t0))))
+        controleur.enqueue(encodeur.encode(": keepalive\n\n"))
+      }
+      controleur.enqueue(
+        encodeur.encode(`data: ${JSON.stringify({ type: "done", latency_ms: Date.now() - t0, sonde: true })}\n\n`),
+      )
+      controleur.close()
+    },
+  })
+  return new Response(flux, {
+    headers: { "content-type": "text/event-stream", "cache-control": "no-cache, no-transform" },
+  })
+})
 
 /**
  * POST /api/v1/falc-rewrite — RGAA niveau 2 actionnable, FALC (Facile à Lire et à
@@ -236,6 +276,18 @@ app.post(
     const requestId = crypto.randomUUID()
     const apiUrl = process.env.ORIENTIA_API_URL
     const startedAt = Date.now()
+    const version = backendVersion()
+
+    if (version === "v2" && !input.conversation_id) {
+      return c.json(
+        {
+          error: "Identifiant de conversation manquant.",
+          code: "VALIDATION_ERROR",
+          request_id: requestId,
+        },
+        400,
+      )
+    }
 
     if (!apiUrl) {
       console.error(
@@ -257,16 +309,25 @@ app.post(
     }
 
     try {
-      const upstream = await fetch(`${apiUrl.replace(/\/$/, "")}/answer/stream`, {
+      const chemin = version === "v2" ? "/v2/answer/stream" : "/answer/stream"
+      const corps =
+        version === "v2"
+          ? { question: input.question, conversation_id: input.conversation_id, history: input.history?.slice(-6) }
+          : input
+      const upstream = await fetch(`${apiUrl.replace(/\/$/, "")}${chemin}`, {
         method: "POST",
         headers: {
           "content-type": "application/json",
           accept: "text/event-stream",
+          "x-request-id": requestId,
           ...(process.env.ORIENTIA_API_KEY
             ? { authorization: `Bearer ${process.env.ORIENTIA_API_KEY}` }
             : {}),
         },
-        body: JSON.stringify(input),
+        body: JSON.stringify(corps),
+        // L'élève qui arrête ou quitte coupe aussi la lecture de l'amont (avant : aucun signal, F section 2). Le tour
+        // v2 va quand même au bout côté serveur (CONTRAT-interface-v2, section 4).
+        signal: c.req.raw.signal,
       })
 
       // Mapping des codes upstream cohérent avec /v1/ask (route non-streaming).
@@ -274,6 +335,30 @@ app.post(
       // au format JSON (pas SSE) — le client distinguera content-type pour parser.
       if (!upstream.ok) {
         const upstreamBody = await upstream.text().catch(() => "")
+
+        // Codes du backend v2 transmis tels quels : conversation occupée (409), v2 non démarré (503).
+        if (version === "v2" && (upstream.status === 409 || upstream.status === 503)) {
+          let code = upstream.status === 409 ? "CONVERSATION_OCCUPEE" : "V2_INDISPONIBLE"
+          try {
+            const parsed: unknown = JSON.parse(upstreamBody)
+            if (parsed && typeof (parsed as { code?: unknown }).code === "string") {
+              code = (parsed as { code: string }).code
+            }
+          } catch {
+            // corps illisible : le code déduit du statut reste
+          }
+          return c.json(
+            {
+              error:
+                upstream.status === 409
+                  ? "Une réponse est déjà en cours pour cette conversation. Attends-la, puis réessaie."
+                  : "OrientAI est temporairement indisponible. Réessaie dans un instant.",
+              code,
+              request_id: requestId,
+            },
+            upstream.status as 409 | 503,
+          )
+        }
 
         if (upstream.status === 422) {
           console.error(
@@ -373,6 +458,7 @@ app.post(
           "cache-control": "no-cache, no-transform",
           connection: "keep-alive",
           "x-request-id": requestId,
+          "x-orientia-backend": version,
         },
       })
     } catch (error) {
@@ -400,14 +486,58 @@ app.post(
 
 /**
  * POST /api/v1/summarize — résumé d'une conversation OrientAI à destination
- * d'un conseiller d'orientation, généré par Mistral Small via Vercel AI Gateway.
+ * d'un conseiller d'orientation, généré par Mistral Small appelé en direct sur son point d'accès UE (ordre
+ * 2026-09-28-1525, choix C6 : plus de Vercel AI Gateway, intermédiaire américain ; modèle épinglé, plus de -latest).
+ * Point d'accès déjà utilisé par le backend v2 aux bancs (OrientIA src/v2/pipeline.py, SERVEUR).
  *
  * Pattern : le client envoie les messages depuis localStorage (les conversations
  * ne sont pas en DB). On limite à 20 messages × 8000 caractères pour borner les
  * coûts gateway. Anti-hallu : prompt système strict, temperature 0.2.
  */
 const SUMMARIZE_TIMEOUT_MS = 20_000
-const SUMMARIZE_MODEL = "mistral/mistral-small-latest"
+const SUMMARIZE_MODEL = "mistral-small-2603"
+const MISTRAL_EU_CHAT_URL = "https://api.eu.mistral.ai/v1/chat/completions"
+
+class ResumeDelaiDepasse extends Error {}
+
+/** Appel direct à Mistral (UE), sans SDK : même forme de requête que l'API chat de Mistral. */
+async function resumerMistral(
+  cle: string,
+  system: string,
+  prompt: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<{ text: string; totalTokens?: number }> {
+  let reponse: Response
+  try {
+    reponse = await fetchImpl(MISTRAL_EU_CHAT_URL, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${cle}` },
+      body: JSON.stringify({
+        model: SUMMARIZE_MODEL,
+        temperature: 0.2,
+        max_tokens: 350,
+        messages: [
+          { role: "system", content: system },
+          { role: "user", content: prompt },
+        ],
+      }),
+      signal: AbortSignal.timeout(SUMMARIZE_TIMEOUT_MS),
+    })
+  } catch (err) {
+    if (err instanceof DOMException && (err.name === "TimeoutError" || err.name === "AbortError")) {
+      throw new ResumeDelaiDepasse()
+    }
+    throw err
+  }
+  if (!reponse.ok) {
+    throw new Error(`Mistral HTTP ${reponse.status}`)
+  }
+  const json = (await reponse.json()) as {
+    choices?: { message?: { content?: string } }[]
+    usage?: { total_tokens?: number }
+  }
+  return { text: json.choices?.[0]?.message?.content ?? "", totalTokens: json.usage?.total_tokens }
+}
 
 app.post(
   "/v1/summarize",
@@ -430,13 +560,14 @@ app.post(
     const requestId = crypto.randomUUID()
     const startedAt = Date.now()
 
-    if (!process.env.AI_GATEWAY_API_KEY) {
+    const cleMistral = process.env.MISTRAL_API_KEY
+    if (!cleMistral) {
       console.error(
         JSON.stringify({
           level: "error",
           route: "/api/v1/summarize",
           request_id: requestId,
-          error: "AI_GATEWAY_API_KEY not configured",
+          error: "MISTRAL_API_KEY not configured",
         }),
       )
       return c.json(
@@ -450,21 +581,11 @@ app.post(
     }
 
     try {
-      const result = await Promise.race([
-        generateText({
-          model: gateway(SUMMARIZE_MODEL),
-          system: COUNSELOR_SUMMARY_SYSTEM_PROMPT,
-          prompt: formatConversationForSummary(input.messages),
-          temperature: 0.2,
-          maxOutputTokens: 350,
-        }),
-        new Promise<never>((_, reject) =>
-          setTimeout(
-            () => reject(new Error("GATEWAY_TIMEOUT")),
-            SUMMARIZE_TIMEOUT_MS,
-          ),
-        ),
-      ])
+      const result = await resumerMistral(
+        cleMistral,
+        COUNSELOR_SUMMARY_SYSTEM_PROMPT,
+        formatConversationForSummary(input.messages),
+      )
 
       const summary = result.text.trim()
 
@@ -496,7 +617,7 @@ app.post(
           request_id: requestId,
           latency_ms: latency,
           model: SUMMARIZE_MODEL,
-          tokens_used: result.usage?.totalTokens,
+          tokens_used: result.totalTokens,
           input_messages: input.messages.length,
         }),
       )
@@ -505,13 +626,13 @@ app.post(
         summary,
         model: SUMMARIZE_MODEL,
         latency_ms: latency,
-        tokens_used: result.usage?.totalTokens,
+        tokens_used: result.totalTokens,
       })
     } catch (error) {
       const latency = Date.now() - startedAt
       const message = error instanceof Error ? error.message : String(error)
 
-      if (message === "GATEWAY_TIMEOUT") {
+      if (error instanceof ResumeDelaiDepasse) {
         console.error(
           JSON.stringify({
             level: "error",
@@ -537,7 +658,7 @@ app.post(
           route: "/api/v1/summarize",
           request_id: requestId,
           latency_ms: latency,
-          error_type: "gateway_error",
+          error_type: "mistral_error",
           message,
         }),
       )

@@ -36,6 +36,7 @@ const STREAMING_MESSAGE_ID = "__stream-pending__"
 
 /** Endpoint Hono qui proxy l'upstream FastAPI SSE (cf route.ts). */
 const STREAM_ENDPOINT = "/api/v1/ask/stream"
+const STREAM_TIMEOUT_MS = 180_000
 
 export function HomeChat() {
   const {
@@ -70,6 +71,9 @@ export function HomeChat() {
    * automatique sur unmount + cancellation.
    */
   const [streamingMessage, setStreamingMessage] = useState<MessageData | null>(null)
+
+  /** Dernière phrase d'étape du backend v2 (événement `etape`), affichée par le loader pendant l'attente. */
+  const [etape, setEtape] = useState<string | null>(null)
 
   /**
    * AbortController du stream en cours. Permet :
@@ -110,10 +114,13 @@ export function HomeChat() {
       .slice(-6)
       .map((m) => ({ role: m.role, content: m.content }))
 
-    appendUserMessage(question)
+    // L'id de la conversation part avec la question : le backend v2 garde l'état de la conversation par cet id
+    // (OrientIA docs/prod/CONTRAT-interface-v2.md, section 1). Le v1 l'ignore.
+    const { conversationId } = appendUserMessage(question)
     setDraft("")
     setStatus("loading")
     setError(undefined)
+    setEtape(null)
 
     const controller = new AbortController()
     abortControllerRef.current = controller
@@ -131,11 +138,18 @@ export function HomeChat() {
         {
           question,
           audience: profile?.audience,
+          conversation_id: conversationId,
           ...(historyPayload.length > 0 ? { history: historyPayload } : {}),
         },
-        { endpointUrl: STREAM_ENDPOINT, signal: controller.signal },
+        // 180 s : au-dessus du budget de la route v2 (150 s), lui-même au-dessus de l'échéance du cerveau (120 s)
+        // (OrientIA docs/prod/CONTRAT-interface-v2.md, section 4). Sans effet sur le v1, qui coupe à 55 s.
+        { endpointUrl: STREAM_ENDPOINT, signal: controller.signal, timeoutMs: STREAM_TIMEOUT_MS },
       )) {
         switch (event.type) {
+          case "etape": {
+            setEtape(event.texte)
+            break
+          }
           case "sources": {
             accSources = [...event.sources]
             setStreamingMessage({
@@ -194,6 +208,21 @@ export function HomeChat() {
             break
           }
           case "done": {
+            // Jamais de message vide enregistré : l'historique exige au moins 1 caractère par message, et un seul
+            // message vide faisait échouer en 400 toutes les questions suivantes de la conversation (mesuré le 28/09,
+            // schemas.ts HistoryMessageSchema). Le backend v2 ne doit pas l'envoyer (REPONSE_VIDE) : défense en profondeur.
+            if (accContent.trim().length === 0) {
+              const vide: ApiError = {
+                error: "OrientAI n'a pas produit de réponse. Réessaie dans un instant.",
+                code: "REPONSE_VIDE",
+              }
+              setError(vide)
+              setStatus("error")
+              toast.error("OrientAI n'a pas pu répondre", { description: vide.error })
+              setStreamingMessage(null)
+              setEtape(null)
+              break
+            }
             // Persiste le message complet. PAS de setFreshAssistantId — le user
             // a déjà vu le contenu streamer live, pas besoin de re-jouer le
             // typewriter par-dessus (double animation).
@@ -206,6 +235,7 @@ export function HomeChat() {
             })
             setStreamingMessage(null)
             setStatus("idle")
+            setEtape(null)
             break
           }
           case "error": {
@@ -315,6 +345,7 @@ export function HomeChat() {
           streamingMessageId={streamingMessage?.id ?? null}
           streamingDisabled={prefs.streamingDisabled}
           voiceOutput={prefs.voiceOutput}
+          etape={etape}
         />
       </div>
       <MessageInput

@@ -224,7 +224,13 @@ export async function* realSSEStream(
   }
 
   const controller = new AbortController()
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs)
+  // Distingue l'expiration du délai d'un Stop de l'élève : les deux passent par abort(), mais l'expiration doit
+  // s'afficher comme une erreur (avant : traitée en silence comme un Stop, OrientIA docs/prod/mesures/front_2026-09-28.md).
+  let delaiExpire = false
+  const timeoutId = setTimeout(() => {
+    delaiExpire = true
+    controller.abort()
+  }, timeoutMs)
   const externalAbortHandler = () => controller.abort()
   signal?.addEventListener("abort", externalAbortHandler, { once: true })
 
@@ -316,6 +322,16 @@ export async function* realSSEStream(
         }
       }
     }
+  } catch (err) {
+    if (delaiExpire && err instanceof DOMException && err.name === "AbortError") {
+      yield {
+        type: "error",
+        error: `OrientAI n'a pas répondu en ${Math.round(timeoutMs / 1000)} secondes. Réessaie dans un instant.`,
+        code: "ORIENTIA_TIMEOUT",
+      }
+      return
+    }
+    throw err
   } finally {
     clearTimeout(timeoutId)
     signal?.removeEventListener("abort", externalAbortHandler)

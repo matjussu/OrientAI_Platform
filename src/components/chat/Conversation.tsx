@@ -32,6 +32,8 @@ interface ConversationProps {
   streamingDisabled: boolean
   /** Si true, affiche le bouton TTS sur chaque message assistant (RGAA niveau 2) */
   voiceOutput: boolean
+  /** Dernière étape annoncée par le backend v2 pendant l'attente, affichée par le loader */
+  etape?: string | null
 }
 
 export function Conversation({
@@ -43,6 +45,7 @@ export function Conversation({
   streamingMessageId = null,
   streamingDisabled,
   voiceOutput,
+  etape = null,
 }: ConversationProps) {
   const bottomRef = useRef<HTMLDivElement | null>(null)
 
@@ -71,7 +74,7 @@ export function Conversation({
       ))}
 
       <AnimatePresence>
-        {status === "loading" && !streamingMessageId && <ThinkingLoader key="loader" />}
+        {status === "loading" && !streamingMessageId && <ThinkingLoader key="loader" etape={etape} />}
       </AnimatePresence>
 
       {status === "error" && error && (

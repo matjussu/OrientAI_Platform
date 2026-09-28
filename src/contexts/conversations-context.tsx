@@ -32,7 +32,8 @@ interface ConversationsContextValue {
   hydrated: boolean
   setActiveId: (id: string | null) => void
   startNewConversation: () => void
-  appendUserMessage: (content: string) => StoredMessage
+  /** Rend aussi l'id de la conversation, connu tout de suite (le v2 le reçoit avec la question). */
+  appendUserMessage: (content: string) => StoredMessage & { conversationId: string }
   appendAssistantMessage: (
     message: Omit<StoredMessage, "id" | "role" | "createdAt">,
   ) => string | null
@@ -147,7 +148,7 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
   )
 
   const appendUserMessage = useCallback(
-    (content: string): StoredMessage => {
+    (content: string): StoredMessage & { conversationId: string } => {
       const now = new Date().toISOString()
       const message: StoredMessage = {
         id: generateId(),
@@ -160,6 +161,10 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
       // dans le closure (ex : 1ère question d'une nouvelle session, activeId
       // était null au render précédent mais peut avoir été créé ailleurs).
       const currentId = activeIdRef.current
+      // L'id de la conversation est fixé ICI, pas dans l'updater de setHistory : React peut exécuter l'updater plus
+      // tard, et l'appelant en a besoin tout de suite pour l'envoyer au backend v2 (ordre 2026-09-28-1525, lot 2).
+      const conversationId = currentId ?? generateId()
+      activeIdRef.current = conversationId
 
       setHistory((prev) => {
         const existing = prev.conversations.find((c) => c.id === currentId)
@@ -174,7 +179,7 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
           }
         }
         const newConv: StoredConversation = {
-          id: generateId(),
+          id: conversationId,
           title: deriveTitle(content),
           messages: [message],
           createdAt: now,
@@ -191,7 +196,7 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
         }
       })
 
-      return message
+      return { ...message, conversationId }
     },
     [],
   )
