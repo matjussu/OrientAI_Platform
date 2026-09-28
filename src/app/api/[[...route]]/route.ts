@@ -38,6 +38,35 @@ app.get("/health", (c) =>
 )
 
 /**
+ * GET /api/v1/sonde-duree?duree=N — sonde gratuite de la durée maximale d'un flux sur Vercel (OrientIA
+ * docs/prod/CONTRAT-prod.md, section 5, étape 4). Keepalive toutes les 15 s pendant N secondes (240 au plus), puis
+ * `done`. Aucun backend, aucun modèle. Refusée en production (VERCEL_ENV=production) : elle ne sert que sur une
+ * prévisualisation ou en local.
+ */
+app.get("/v1/sonde-duree", (c) => {
+  if (process.env.VERCEL_ENV === "production") return c.json({ error: "Not found", code: "INTERNAL" }, 404)
+  const duree = Math.max(1, Math.min(Number(c.req.query("duree") ?? 190) || 190, 240))
+  const encodeur = new TextEncoder()
+  const t0 = Date.now()
+  const flux = new ReadableStream({
+    async start(controleur) {
+      controleur.enqueue(encodeur.encode(`data: ${JSON.stringify({ type: "etape", texte: `sonde de ${duree} s` })}\n\n`))
+      while (Date.now() - t0 < duree * 1000) {
+        await new Promise((r) => setTimeout(r, Math.min(15_000, duree * 1000 - (Date.now() - t0))))
+        controleur.enqueue(encodeur.encode(": keepalive\n\n"))
+      }
+      controleur.enqueue(
+        encodeur.encode(`data: ${JSON.stringify({ type: "done", latency_ms: Date.now() - t0, sonde: true })}\n\n`),
+      )
+      controleur.close()
+    },
+  })
+  return new Response(flux, {
+    headers: { "content-type": "text/event-stream", "cache-control": "no-cache, no-transform" },
+  })
+})
+
+/**
  * POST /api/v1/falc-rewrite — RGAA niveau 2 actionnable, FALC (Facile à Lire et à
  * Comprendre). Stub volontairement explicite : la reformulation automatique
  * d'une réponse OrientIA en FALC nécessite un LLM dédié coordonné avec le
