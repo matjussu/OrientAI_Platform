@@ -22,6 +22,14 @@ export const QuestionInputSchema = z.object({
     .max(500, "Ta question est trop longue (500 caractères maximum)."),
   history: z.array(HistoryMessageSchema).max(20).optional(),
   audience: z.enum(["lyceen", "etudiant", "salarie"]).optional(),
+  /**
+   * Id de la conversation (celui du localStorage), envoyé au backend v2 qui garde l'état de la conversation côté
+   * serveur (OrientIA docs/prod/CONTRAT-interface-v2.md, section 1). Ignoré par le v1.
+   */
+  conversation_id: z
+    .string()
+    .regex(/^[A-Za-z0-9_-]{8,64}$/)
+    .optional(),
 })
 
 /**
@@ -84,6 +92,11 @@ export const ApiErrorSchema = z.object({
     "CONTRACT_DRIFT",
     "RATE_LIMITED",
     "INTERNAL",
+    // Backend v2 (OrientIA docs/prod/CONTRAT-interface-v2.md, sections 2 et 4)
+    "CONVERSATION_OCCUPEE",
+    "V2_INDISPONIBLE",
+    "MODELE_EN_PANNE",
+    "REPONSE_VIDE",
   ]),
   request_id: z.string().optional(),
 })
@@ -99,6 +112,12 @@ export const StreamEventSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("token"),
     content: z.string(),
+  }),
+  // `etape` (backend v2) : phrase d'étape émise à chaque recherche, avant la réponse (« je cherche la commune
+  // Lille »). Un front qui ne la connaît pas l'ignore : c'est ce qui rend la bascule v1/v2 réversible.
+  z.object({
+    type: z.literal("etape"),
+    texte: z.string(),
   }),
   z.object({
     type: z.literal("sources"),
