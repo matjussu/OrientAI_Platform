@@ -27,8 +27,8 @@ function tour(id: string, turn = 0) {
   const f = t.trames.find((x) => x.type === "formations") as (Formations & { type: string }) | undefined
   const fin = t.trames.find((x) => x.type === "done") as { verification: Verification }
   const token = t.trames.find((x) => x.type === "token") as { content: string }
-  const { type: _t, ...formations } = f ?? { type: "" }
-  return { formations: f ? (formations as Formations) : undefined, verification: fin.verification, texte: token.content }
+  const formations = f ? { blocs: f.blocs, tableaux_remplaces: f.tableaux_remplaces } : undefined
+  return { formations, verification: fin.verification, texte: token.content }
 }
 
 function message(id: string, turn = 0): MessageData {
@@ -142,7 +142,7 @@ describe("ligne « Vérifié » (5.2)", () => {
     expect(bouton.getAttribute("aria-expanded")).toBe("false")
     fireEvent.click(bouton)
     expect(bouton.getAttribute("aria-expanded")).toBe("true")
-    expect(screen.getByText(/recherche refusée, je la reformule/)).toBeTruthy()
+    expect(screen.getByText(/recherche refusée, je la reformule/i)).toBeTruthy()
   })
 
   it("ouverte d'office sur une absence affirmée (R6, G5-08.2 réel)", () => {
@@ -173,7 +173,7 @@ describe("Message avec formations", () => {
   })
 
   it("un message d'avant le lot (sans formations) se rend comme avant", () => {
-    const { formations: _f, verification: _v, ...ancien } = message("F-R16")
+    const ancien: MessageData = { ...message("F-R16"), formations: undefined, verification: undefined }
     const { container } = render(<Message message={ancien} />)
     expect(container.querySelector('[data-testid="formations"]')).toBeNull()
     expect(container.querySelector('[data-testid="verifie"]')).toBeNull()

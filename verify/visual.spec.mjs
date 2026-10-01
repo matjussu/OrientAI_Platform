@@ -8,6 +8,8 @@
  *   ~/projets/.claude/verify-kit/node_modules/.bin/playwright test \
  *     --config ~/projets/.claude/verify-kit/visual.config.mjs
  */
+import { readFileSync } from "node:fs"
+
 import { test, expect } from "/home/matteo_linux/projets/.claude/verify-kit/test.mjs"
 import { settle } from "/home/matteo_linux/projets/.claude/verify-kit/harness.mjs"
 
@@ -125,4 +127,51 @@ test("consentement resume conseiller", async ({ page }) => {
   await expect(
     btn.locator("xpath=ancestor::div[contains(@class,'rounded-[12px]')][1]"),
   ).toHaveScreenshot("consentement-resume.png")
+})
+
+// ─────────────────────────── Lot B « forme » (OrientIA ordre 2026-10-01-1750) ───────────────────────────
+// Trames réelles du palier 0 (v2f), rejouées par la route du back : src/lib/api/__fixtures__/trames_palier0_v2f.jsonl.
+// Baselines générées avec --update-snapshots=missing, jamais par une mise à jour de toute la suite.
+const TOURS_FORME = readFileSync(new URL("../src/lib/api/__fixtures__/trames_palier0_v2f.jsonl", import.meta.url), "utf-8")
+  .split("\n")
+  .filter(Boolean)
+  .map((l) => JSON.parse(l))
+
+async function jouerTour(page, id, turn, largeur) {
+  if (largeur) await page.setViewportSize(Array.isArray(largeur) ? { width: largeur[0], height: largeur[1] } : { width: largeur, height: 900 })
+  const t = TOURS_FORME.find((x) => x.id === id && x.turn === turn)
+  await seedProfile(page)
+  await page.route("**/api/v1/ask/stream", (route) =>
+    route.fulfill({
+      status: 200,
+      headers: { "content-type": "text/event-stream" },
+      body: t.trames.map((e) => `data: ${JSON.stringify(e)}\n\n`).join(""),
+    }),
+  )
+  await page.goto("/")
+  await settle(page)
+  await ask(page, t.question)
+  const article = page.getByRole("article", { name: "Réponse OrientAI" }).last()
+  await article.getByTestId("formations").waitFor({ state: "visible", timeout: 15000 })
+  await settle(page)
+  return article
+}
+
+for (const [nom, id, turn, largeur] of [
+  ["forme-liste-mobile", "F-R16", 0, null],
+  ["forme-fiche-mobile", "F-HSAN-21", 0, null],
+  // Tableau de 13 lignes : fenêtre haute, pour que la capture d'élément ne soit pas recollée sous l'en-tête fixe.
+  ["forme-tableau-mobile", "G5-08", 1, [375, 2600]],
+  ["forme-deux-plateformes-desktop", "V-INF-01", 0, 1280],
+  ["forme-tableau-desktop", "G5-08", 1, 1280],
+]) {
+  test(`forme ${nom}`, async ({ page }) => {
+    const article = await jouerTour(page, id, turn, largeur)
+    await expect(article.getByTestId("formations")).toHaveScreenshot(`${nom}.png`)
+  })
+}
+
+test("forme verifie ouvert sur absence", async ({ page }) => {
+  const article = await jouerTour(page, "G5-08", 2, null)
+  await expect(article.getByTestId("verifie")).toHaveScreenshot("forme-verifie-absence-mobile.png")
 })

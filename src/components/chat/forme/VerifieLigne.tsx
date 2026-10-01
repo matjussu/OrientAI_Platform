@@ -45,10 +45,12 @@ export function VerifieLigne({ verification }: { verification: Verification }) {
       <div id={id} hidden={!ouvert} className="rounded-lg border border-border bg-soft/60 px-3.5 py-3">
         <ol className="flex flex-col gap-1.5 text-[12.5px] leading-snug">
           {verification.etapes.map((e) => (
-            <li key={e.n} className="flex flex-wrap gap-x-1.5">
+            <li key={e.n} className="flex flex-col">
               <span className="text-ink">{e.texte.charAt(0).toUpperCase() + e.texte.slice(1)}</span>
               {e.texte_fin ? (
-                <span className={cn(e.erreur ? "text-accent" : "text-muted-foreground")}>: {e.texte_fin}</span>
+                <span className={cn("text-[12px]", e.erreur ? "text-accent" : "text-muted-foreground")}>
+                  {e.texte_fin.charAt(0).toUpperCase() + e.texte_fin.slice(1)}
+                </span>
               ) : null}
             </li>
           ))}

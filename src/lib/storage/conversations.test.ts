@@ -290,7 +290,7 @@ describe("StoredMessageSchema — formations et verification (lot B, G11)", () =
   })
 
   it("charge un message d'avant le lot (sans ces champs) : texte seul", () => {
-    const { formations: _f, verification: _v, ...ancien } = message
+    const ancien = { id: message.id, role: message.role, content: message.content, createdAt: message.createdAt }
     expect(StoredMessageSchema.safeParse(ancien).success).toBe(true)
   })
 

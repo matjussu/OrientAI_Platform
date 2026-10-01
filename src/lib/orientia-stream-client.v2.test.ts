@@ -209,8 +209,8 @@ describe("trames réelles du palier 0 (v2f, rejouées par la route du back) : sc
     .filter(Boolean)
     .map((l) => JSON.parse(l) as { id: string; turn: number; trames: Record<string, unknown>[] })
 
-  it("8 tours, aucune trame rejetée, aucun marqueur dans un token", () => {
-    expect(tours).toHaveLength(8)
+  it("9 tours, aucune trame rejetée, aucun marqueur dans un token", () => {
+    expect(tours).toHaveLength(9)
     for (const t of tours) {
       for (const trame of t.trames) {
         const r = StreamEventSchema.safeParse(trame)
@@ -221,9 +221,9 @@ describe("trames réelles du palier 0 (v2f, rejouées par la route du back) : sc
     }
   })
 
-  it("le compte à côté du témoin : 7 trames formations validées, et une trame abîmée est bien rejetée", () => {
+  it("le compte à côté du témoin : 8 trames formations validées, et une trame abîmée est bien rejetée", () => {
     const formations = tours.flatMap((t) => t.trames.filter((x) => x.type === "formations"))
-    expect(formations.filter((f) => StreamEventSchema.safeParse(f).success)).toHaveLength(7)
+    expect(formations.filter((f) => StreamEventSchema.safeParse(f).success)).toHaveLength(8)
     expect(StreamEventSchema.safeParse({ ...formations[0], blocs: [] }).success).toBe(false)
     expect(StreamEventSchema.safeParse({ ...formations[0], tableaux_remplaces: undefined }).success).toBe(false)
   })

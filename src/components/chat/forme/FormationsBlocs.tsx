@@ -27,11 +27,11 @@ function LienExterne({ href, children, className }: { href: string; children: Re
   )
 }
 
-function NomFormation({ f, titre: Titre = "p" }: { f: FormationBloc; titre?: "p" | "h4" }) {
+function NomFormation({ f, titre: Titre = "p", compact = false }: { f: FormationBloc; titre?: "p" | "h4"; compact?: boolean }) {
   const lieu = [f.etablissement, f.commune].filter(Boolean).join(", ")
   return (
     <div className="min-w-0">
-      <Titre className="text-[14px] font-semibold leading-snug text-ink">
+      <Titre className={cn("font-semibold leading-snug text-ink", compact ? "text-[13px] sm:text-[14px]" : "text-[14px]")}>
         {f.lien ? (
           <LienExterne href={f.lien} className="underline decoration-primary/30 underline-offset-2 hover:decoration-primary">
             {f.nom}
@@ -51,14 +51,41 @@ function NomFormation({ f, titre: Titre = "p" }: { f: FormationBloc; titre?: "p"
   )
 }
 
+/** Libellé court de la source : la session n'est ajoutée que si le libellé ne la dit pas déjà. */
+export function texteSource(c: Chiffre): string {
+  return c.session && !c.source.libelle.includes(c.session) ? `${c.source.libelle}, ${c.session}` : c.source.libelle
+}
+
 function SourceChiffre({ c }: { c: Chiffre }) {
-  const texte = c.source.libelle + (c.session ? `, ${c.session}` : "")
+  const texte = texteSource(c)
   return c.source.url ? (
-    <LienExterne href={c.source.url} className="font-mono text-[10.5px] text-muted-foreground hover:text-ink">
+    <LienExterne href={c.source.url} className="font-mono text-[10.5px] leading-tight text-muted-foreground hover:text-ink">
       {texte}
     </LienExterne>
   ) : (
-    <span className="font-mono text-[10.5px] text-muted-foreground">{texte}</span>
+    <span className="font-mono text-[10.5px] leading-tight text-muted-foreground">{texte}</span>
+  )
+}
+
+/** Dans une cellule de tableau, la source tient dans une icône : lien nommé pour les lecteurs d'écran, info-bulle sinon. */
+function SourceIcone({ c }: { c: Chiffre }) {
+  const texte = `source : ${texteSource(c)}`
+  return c.source.url ? (
+    <a
+      href={c.source.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={texte}
+      className="focus-ring-strong inline-flex rounded text-muted-foreground hover:text-ink"
+    >
+      <ExternalLink aria-hidden="true" className="size-3" />
+      <span className="sr-only">{texte} (ouvre dans un nouvel onglet)</span>
+    </a>
+  ) : (
+    <span title={texte} className="inline-flex text-[10px] text-muted-foreground">
+      <span aria-hidden="true">·</span>
+      <span className="sr-only">{texte}</span>
+    </span>
   )
 }
 
@@ -87,14 +114,14 @@ function Liste({ formations }: { formations: FormationBloc[] }) {
   return (
     <ul className="flex flex-col divide-y divide-border rounded-xl border border-border bg-card" data-forme="liste">
       {formations.map((f) => (
-        <li key={f.id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+        <li key={f.id} className="flex flex-col gap-2.5 px-4 py-3">
           <NomFormation f={f} />
           {f.chiffres.length > 0 && (
-            <dl className="flex shrink-0 flex-wrap gap-x-4 gap-y-1 sm:justify-end">
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
               {f.chiffres.map((c) => (
-                <div key={c.champ} className="flex flex-col sm:items-end">
-                  <dt className="text-[11px] text-muted-foreground">{c.libelle}</dt>
-                  <dd className="flex flex-col sm:items-end">
+                <div key={c.champ} className="flex min-w-0 flex-col">
+                  <dt className="text-[11px] leading-tight text-muted-foreground">{c.libelle}</dt>
+                  <dd className="flex min-w-0 flex-col">
                     <span className="text-[14px] font-semibold tabular-nums text-ink">{formaterValeur(c.valeur, c.unite)}</span>
                     <SourceChiffre c={c} />
                   </dd>
@@ -162,7 +189,7 @@ function Tableau({ bloc }: { bloc: Bloc }) {
         <table className="w-full border-collapse text-left text-[13px]">
           <thead>
             <tr className="border-b border-border">
-              <th scope="col" className="min-w-[200px] px-3 py-2 text-[12px] font-semibold text-muted-foreground">
+              <th scope="col" className="min-w-[116px] px-2 py-2 text-[12px] font-semibold text-muted-foreground sm:min-w-[240px] sm:px-3">
                 Formation
               </th>
               {colonnes.map(([champ, libelle]) => {
@@ -173,7 +200,7 @@ function Tableau({ bloc }: { bloc: Bloc }) {
                     key={champ}
                     scope="col"
                     aria-sort={actif ? (tri.sens === "asc" ? "ascending" : "descending") : "none"}
-                    className="px-3 py-2 text-right text-[12px] font-semibold text-muted-foreground"
+                    className="px-2 py-2 text-right align-bottom text-[12px] font-semibold leading-tight text-muted-foreground sm:px-3"
                   >
                     <button
                       type="button"
@@ -194,24 +221,24 @@ function Tableau({ bloc }: { bloc: Bloc }) {
               return [
                 entete ? (
                   <tr key={`g-${f.id}`} className="bg-soft/70">
-                    <th colSpan={colonnes.length + 1} scope="colgroup" className="px-3 py-1.5 text-[12px] font-semibold text-ink">
+                    <th colSpan={colonnes.length + 1} scope="colgroup" className="px-2 py-1.5 text-left text-[12px] font-semibold text-ink sm:px-3">
                       {f.etablissement}
                     </th>
                   </tr>
                 ) : null,
                 <tr key={f.id} className="border-b border-border last:border-0">
-                  <td className="px-3 py-2 align-top">
-                    <NomFormation f={groupe ? { ...f, etablissement: null } : f} />
+                  <td className="px-2 py-2 align-top sm:px-3">
+                    <NomFormation f={groupe ? { ...f, etablissement: null } : f} compact />
                   </td>
                   {colonnes.map(([champ]) => {
                     const c = f.chiffres.find((x) => x.champ === champ)
                     return (
-                      <td key={champ} className="px-3 py-2 text-right align-top">
+                      <td key={champ} className="px-2 py-2 text-right align-top sm:px-3">
                         {c ? (
-                          <div className="flex flex-col items-end">
+                          <span className="inline-flex items-center gap-1 whitespace-nowrap">
                             <span className="font-semibold tabular-nums text-ink">{formaterValeur(c.valeur, c.unite)}</span>
-                            <SourceChiffre c={c} />
-                          </div>
+                            <SourceIcone c={c} />
+                          </span>
                         ) : (
                           <span className="text-muted-foreground">
                             <span aria-hidden="true">·</span>

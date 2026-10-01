@@ -159,8 +159,7 @@ export function HomeChat() {
             break
           }
           case "formations": {
-            const { type: _type, ...bloc } = event
-            accFormations = bloc
+            accFormations = { blocs: event.blocs, tableaux_remplaces: event.tableaux_remplaces }
             break
           }
           case "sources": {
