@@ -483,6 +483,31 @@
   animation: shimmer 1.9s linear infinite;
 }
 
+/* Animation A (lot B « forme », OrientIA docs/forme/CONTRAT-forme-lotB.md 5.1) : un reflet qui parcourt UNE ligne, la
+   phrase de l'étape en cours. Texte peint par un dégradé (background-clip), donc lisible même immobile ; sans
+   préférence de mouvement réduit seulement, le reflet défile. */
+.reflet-ligne {
+  color: var(--muted-foreground);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reflet-ligne {
+    color: transparent;
+    background-image: linear-gradient(
+      100deg,
+      var(--muted-foreground) 0%,
+      var(--muted-foreground) 40%,
+      var(--ink) 50%,
+      var(--muted-foreground) 60%,
+      var(--muted-foreground) 100%
+    );
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: shimmer 2.4s linear infinite;
+  }
+}
+
 .animate-thinking-dot {
   animation: thinking-dot 1.4s ease-in-out infinite;
 }
