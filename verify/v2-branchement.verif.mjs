@@ -1,7 +1,8 @@
 /**
  * Vérif d'interactions du branchement v2 (ordre 2026-09-28-1525, lot 2 ; OrientIA docs/prod/CONTRAT-interface-v2.md).
  *
- * Chaîne réelle navigateur -> relais Hono (/api/v1/ask/stream, ORIENTIA_BACKEND_VERSION=v2) -> faux backend v2 local
+ * Chaîne réelle navigateur -> relais Hono (/api/v1/ask/stream) -> faux backend v2 local. Depuis le lot 3 (retrait du v1,
+ * 01/10/2026), le relais ne lit plus ORIENTIA_BACKEND_VERSION : elle n'est plus posée ici, ce qui prouve qu'il sert le v2 sans elle ;
  * qui envoie ses trames avec de vraies pauses (Playwright route.fulfill ne sait pas étaler un flux). Aucun appel payant.
  *   1. le loader affiche la phrase d'étape du backend pendant l'attente ;
  *   2. le relais appelle /v2/answer/stream avec l'id de conversation, le même aux deux tours ;
@@ -55,7 +56,7 @@ const back = http.createServer(async (req, res) => {
 await new Promise((r) => back.listen(portBack, "127.0.0.1", r))
 
 const srv = await startPreview({
-  command: `ORIENTIA_API_URL=http://127.0.0.1:${portBack} ORIENTIA_BACKEND_VERSION=v2 ORIENTIA_API_KEY= ./node_modules/.bin/next start -p {port}`,
+  command: `ORIENTIA_API_URL=http://127.0.0.1:${portBack} ORIENTIA_API_KEY= ./node_modules/.bin/next start -p {port}`,
   readyPath: "/api/health",
   timeoutMs: 60000,
 })

@@ -4,13 +4,6 @@ import { zValidator } from "@hono/zod-validator"
 
 import { QuestionInputSchema } from "@/lib/api/schemas"
 import {
-  askOrientia,
-  OrientiaContractDriftError,
-  OrientiaTimeoutError,
-  OrientiaUnavailableError,
-  OrientiaValidationError,
-} from "@/lib/orientia-client"
-import {
   COUNSELOR_SUMMARY_SYSTEM_PROMPT,
   formatConversationForSummary,
 } from "@/lib/booking/prompts"
@@ -23,13 +16,10 @@ export const runtime = "nodejs"
 export const maxDuration = 200
 
 /**
- * Amont servi par `/api/v1/ask/stream` : `v1` (défaut, `/answer/stream`) ou `v2` (`/v2/answer/stream`). Lu à chaque
- * requête ; sur Vercel, la changer demande un redéploiement (choix C2 de Matteo, retour arrière par le retour
- * instantané Vercel).
+ * Message des routes du v1, retirées au lot 3 (OrientIA, ordre 2026-10-01-1412) : le même que le backend
+ * (`src/api/server.py`), pour qu'un client resté sur l'ancien contrat reçoive la même réponse des deux côtés.
  */
-function backendVersion(): "v1" | "v2" {
-  return process.env.ORIENTIA_BACKEND_VERSION === "v2" ? "v2" : "v1"
-}
+const V1_RETIRE = "Le v1 est retiré depuis le 01/10/2026 ; la plateforme utilise /v2/answer/stream."
 
 const app = new Hono().basePath("/api")
 
@@ -87,158 +77,20 @@ app.post("/v1/falc-rewrite", (c) => {
   )
 })
 
-app.post(
-  "/v1/ask",
-  zValidator("json", QuestionInputSchema, (result, c) => {
-    if (!result.success) {
-      const requestId = crypto.randomUUID()
-      const firstIssue = result.error.issues[0]
-      return c.json(
-        {
-          error:
-            firstIssue?.message ??
-            "Question invalide. Elle doit contenir entre 3 et 500 caractères.",
-          code: "VALIDATION_ERROR",
-          request_id: requestId,
-        },
-        400,
-      )
-    }
-  }),
-  async (c) => {
-    const input = c.req.valid("json")
-    const requestId = crypto.randomUUID()
-    const apiUrl = process.env.ORIENTIA_API_URL
-
-    if (!apiUrl) {
-      console.error(
-        JSON.stringify({
-          level: "error",
-          route: "/api/v1/ask",
-          request_id: requestId,
-          error: "ORIENTIA_API_URL not configured",
-        }),
-      )
-      return c.json(
-        { error: "OrientIA backend not configured", code: "INTERNAL", request_id: requestId },
-        500,
-      )
-    }
-
-    const startedAt = Date.now()
-
-    try {
-      const answer = await askOrientia(input, {
-        apiUrl,
-        apiKey: process.env.ORIENTIA_API_KEY,
-      })
-
-      console.info(
-        JSON.stringify({
-          level: "info",
-          route: "/api/v1/ask",
-          request_id: requestId,
-          latency_ms: Date.now() - startedAt,
-          faithfulness_score: answer.faithfulness_score,
-          sources_count: answer.sources.length,
-        }),
-      )
-
-      return c.json(answer)
-    } catch (error) {
-      const baseLog = {
-        level: "error",
-        route: "/api/v1/ask",
-        request_id: requestId,
-        latency_ms: Date.now() - startedAt,
-      }
-
-      if (error instanceof OrientiaTimeoutError) {
-        console.error(JSON.stringify({ ...baseLog, error_type: "timeout" }))
-        return c.json(
-          {
-            error: "OrientIA a mis trop de temps à répondre. Réessaie dans un instant.",
-            code: "ORIENTIA_TIMEOUT",
-            request_id: requestId,
-          },
-          504,
-        )
-      }
-
-      if (error instanceof OrientiaValidationError) {
-        // body backend tronqué : il peut contenir des détails Pydantic verbose
-        // qu'on ne veut ni leak intégralement aux logs ni renvoyer à l'utilisateur.
-        // 500 chars suffisent pour debug, le user-facing reste un message générique.
-        console.error(
-          JSON.stringify({
-            ...baseLog,
-            error_type: "validation_upstream",
-            body: error.body.slice(0, 500),
-          }),
-        )
-        return c.json(
-          {
-            error:
-              "OrientIA n'a pas pu traiter cette demande : ta question ou l'historique est trop long. Réessaie avec une question plus courte.",
-            code: "VALIDATION_ERROR",
-            request_id: requestId,
-          },
-          400,
-        )
-      }
-
-      if (error instanceof OrientiaContractDriftError) {
-        console.error(
-          JSON.stringify({ ...baseLog, error_type: "contract_drift", issues: error.issues }),
-        )
-        return c.json(
-          {
-            error: "Réponse OrientIA inattendue. Cet incident a été noté.",
-            code: "CONTRACT_DRIFT",
-            request_id: requestId,
-          },
-          422,
-        )
-      }
-
-      if (error instanceof OrientiaUnavailableError) {
-        console.error(
-          JSON.stringify({
-            ...baseLog,
-            error_type: "unavailable",
-            cause: error.cause instanceof Error ? error.cause.message : String(error.cause),
-          }),
-        )
-        return c.json(
-          {
-            error: "OrientIA est temporairement indisponible. Réessaie dans un instant.",
-            code: "ORIENTIA_UNAVAILABLE",
-            request_id: requestId,
-          },
-          502,
-        )
-      }
-
-      console.error(
-        JSON.stringify({
-          ...baseLog,
-          error_type: "unknown",
-          message: error instanceof Error ? error.message : String(error),
-        }),
-      )
-      return c.json(
-        { error: "Erreur interne", code: "INTERNAL", request_id: requestId },
-        500,
-      )
-    }
-  },
+/**
+ * POST /api/v1/ask — ancienne route synchrone, qui relayait `/answer` du v1. Aucun écran ne l'appelait (lot 3, mesure
+ * du 01/10 : seule la route et ses tests la nommaient) ; un éventuel client externe n'est pas mesurable (journaux Vercel
+ * de l'offre Hobby trop courts). Elle rend donc 410 avec le message du backend plutôt que de disparaître en 404.
+ */
+app.post("/v1/ask", (c) =>
+  c.json({ error: V1_RETIRE, code: "GONE", request_id: crypto.randomUUID() }, 410),
 )
 
 /**
  * POST /api/v1/ask/stream — version SSE streaming de `/v1/ask`.
  *
  * Pattern proxy : on relaie le `text/event-stream` de l'upstream FastAPI
- * `${ORIENTIA_API_URL}/answer/stream` côté Claudette directement vers le
+ * `${ORIENTIA_API_URL}/v2/answer/stream` (cerveau v2, seul servi depuis le lot 3) directement vers le
  * client. Pas de re-parse côté Hono (le client TS parse via `realSSEStream`
  * + `StreamEventSchema.safeParse` qui ignore les events invalides en
  * fail-safe).
@@ -276,9 +128,8 @@ app.post(
     const requestId = crypto.randomUUID()
     const apiUrl = process.env.ORIENTIA_API_URL
     const startedAt = Date.now()
-    const version = backendVersion()
 
-    if (version === "v2" && !input.conversation_id) {
+    if (!input.conversation_id) {
       return c.json(
         {
           error: "Identifiant de conversation manquant.",
@@ -309,12 +160,8 @@ app.post(
     }
 
     try {
-      const chemin = version === "v2" ? "/v2/answer/stream" : "/answer/stream"
-      const corps =
-        version === "v2"
-          ? { question: input.question, conversation_id: input.conversation_id, history: input.history?.slice(-6) }
-          : input
-      const upstream = await fetch(`${apiUrl.replace(/\/$/, "")}${chemin}`, {
+      const corps = { question: input.question, conversation_id: input.conversation_id, history: input.history?.slice(-6) }
+      const upstream = await fetch(`${apiUrl.replace(/\/$/, "")}/v2/answer/stream`, {
         method: "POST",
         headers: {
           "content-type": "application/json",
@@ -330,14 +177,14 @@ app.post(
         signal: c.req.raw.signal,
       })
 
-      // Mapping des codes upstream cohérent avec /v1/ask (route non-streaming).
+      // Mapping des codes upstream (repris de l'ancienne route synchrone /v1/ask).
       // Si upstream renvoie 422 ou 504, on renvoie le code Zod `ApiError` correspondant
       // au format JSON (pas SSE) — le client distinguera content-type pour parser.
       if (!upstream.ok) {
         const upstreamBody = await upstream.text().catch(() => "")
 
         // Codes du backend v2 transmis tels quels : conversation occupée (409), v2 non démarré (503).
-        if (version === "v2" && (upstream.status === 409 || upstream.status === 503)) {
+        if (upstream.status === 409 || upstream.status === 503) {
           let code = upstream.status === 409 ? "CONVERSATION_OCCUPEE" : "V2_INDISPONIBLE"
           try {
             const parsed: unknown = JSON.parse(upstreamBody)
@@ -458,7 +305,7 @@ app.post(
           "cache-control": "no-cache, no-transform",
           connection: "keep-alive",
           "x-request-id": requestId,
-          "x-orientia-backend": version,
+          "x-orientia-backend": "v2",
         },
       })
     } catch (error) {
