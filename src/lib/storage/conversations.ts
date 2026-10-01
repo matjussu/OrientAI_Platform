@@ -1,6 +1,7 @@
 import { z } from "zod"
 
 import { SourceSchema } from "@/lib/api/schemas"
+import { FormationsSchema, VerificationSchema } from "@/lib/api/forme-schemas"
 import { NarrativeResponseSchema } from "@/lib/api/narrative-schemas"
 
 // Bumped to v2 lors du switch au format brut OrientIA (2026-05-08).
@@ -28,6 +29,11 @@ export const StoredMessageSchema = z.object({
   // alors de l'historique, pas du streamingMessage). Optionnel = rétrocompatible
   // (anciens messages sans structured -> markdown), pas de bump de version.
   structured: NarrativeResponseSchema.optional(),
+  // Lot B « forme » (contrat d'interface v1.1) : blocs et ligne « Vérifié ». Facultatifs, sans changer de version
+  // de stockage, comme `structured` : un message d'avant le lot se rend en texte seul, et un front d'avant le lot
+  // retire ces clés (z.object sans strict) au lieu de jeter l'historique (garantie G11, conversations.test.ts).
+  formations: FormationsSchema.optional(),
+  verification: VerificationSchema.optional(),
   createdAt: z.string(),
 })
 

@@ -12,6 +12,7 @@ import type { MessageData } from "@/components/chat/Message"
 import { useConversations } from "@/contexts/conversations-context"
 import { useProfile } from "@/contexts/profile-context"
 import { useA11yPrefs } from "@/hooks/use-a11y-prefs"
+import type { Formations } from "@/lib/api/forme-schemas"
 import type { ApiError, Source } from "@/lib/api/schemas"
 import { shouldFallbackToMarkdown, type NarrativeResponse } from "@/lib/api/narrative-schemas"
 import { askOrientiaStream } from "@/lib/orientia-stream-client"
@@ -132,6 +133,7 @@ export function HomeChat() {
     let accScore: number | null = null
     let accVerdict: "FIDELE" | "INFIDELE" | null = null
     let accStructured: NarrativeResponse | undefined
+    let accFormations: Formations | undefined
 
     try {
       for await (const event of askOrientiaStream(
@@ -148,6 +150,17 @@ export function HomeChat() {
         switch (event.type) {
           case "etape": {
             setEtape(event.texte)
+            break
+          }
+          case "etape_fin": {
+            // Une erreur d'outil se dit comme telle (« recherche refusée, je la reformule ») ; un résultat normal
+            // laisse la phrase en place jusqu'à l'étape suivante (contrat lot B, 5.1).
+            if (event.erreur) setEtape(event.texte)
+            break
+          }
+          case "formations": {
+            const { type: _type, ...bloc } = event
+            accFormations = bloc
             break
           }
           case "sources": {
@@ -232,6 +245,8 @@ export function HomeChat() {
               faithfulness_score: accScore,
               faithfulness_verdict: accVerdict,
               structured: accStructured,
+              formations: accFormations,
+              verification: event.verification,
             })
             setStreamingMessage(null)
             setStatus("idle")

@@ -1,5 +1,6 @@
 import { z } from "zod"
 
+import { FormationsSchema, VerificationSchema } from "./forme-schemas"
 import { NarrativeResponseSchema } from "./narrative-schemas"
 
 export const HistoryMessageSchema = z.object({
@@ -115,10 +116,22 @@ export const StreamEventSchema = z.discriminatedUnion("type", [
   }),
   // `etape` (backend v2) : phrase d'étape émise à chaque recherche, avant la réponse (« je cherche la commune
   // Lille »). Un front qui ne la connaît pas l'ignore : c'est ce qui rend la bascule v1/v2 réversible.
+  // v1.1 (lot B) : `n` et `outil` ajoutés à `etape` ; `etape_fin` donne le résultat de l'outil du même rang.
   z.object({
     type: z.literal("etape"),
     texte: z.string(),
+    n: z.number().int().optional(),
+    outil: z.string().optional(),
   }),
+  z.object({
+    type: z.literal("etape_fin"),
+    n: z.number().int().nullable().optional(),
+    trouve: z.number().int().nullable().optional(),
+    erreur: z.string().nullable().optional(),
+    texte: z.string(),
+  }),
+  // v1.1 (lot B) : blocs construits par le code, entre `sources` et `token`. Un front qui ne la connaît pas la saute.
+  FormationsSchema.extend({ type: z.literal("formations") }),
   z.object({
     type: z.literal("sources"),
     sources: z.array(SourceSchema),
@@ -135,9 +148,12 @@ export const StreamEventSchema = z.discriminatedUnion("type", [
     score: z.number().min(0).max(1),
     verdict: z.enum(["FIDELE", "INFIDELE"]).optional(),
   }),
+  // `verification` (v1.1) est facultative : un back v1.0 ne l'envoie pas. Pas de `.strict()` ici : un `done` enrichi
+  // serait sauté et le flux ne finirait jamais (vecteur V15, levier `schema_done_strict` dans le test).
   z.object({
     type: z.literal("done"),
     latency_ms: z.number().nonnegative(),
+    verification: VerificationSchema.optional(),
   }),
   z.object({
     type: z.literal("error"),

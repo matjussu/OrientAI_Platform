@@ -8,10 +8,14 @@ import remarkGfm from "remark-gfm"
 import { useTypewriter } from "@/hooks/use-typewriter"
 import { cn } from "@/lib/utils"
 import { getSourceKey, type Source } from "@/lib/api/schemas"
+import type { Formations, Verification } from "@/lib/api/forme-schemas"
 import type { NarrativeResponse } from "@/lib/api/narrative-schemas"
 
 import { CrisisSupport } from "./CrisisSupport"
 import { FaithfulnessWarning } from "./FaithfulnessWarning"
+import { decouper } from "./forme/decouper"
+import { FormationsBlocs } from "./forme/FormationsBlocs"
+import { VerifieLigne } from "./forme/VerifieLigne"
 import { isCrisisMessage } from "@/lib/crisis"
 import { SourceTag } from "./SourceTag"
 import { StructuredAnswer } from "./structured/StructuredAnswer"
@@ -33,6 +37,10 @@ export interface MessageData {
    * source de verite (fallback). Voir src/components/chat/structured/.
    */
   structured?: NarrativeResponse
+  /** Lot B « forme » (contrat d'interface v1.1) : blocs construits par le code, absents d'un back v1.0. */
+  formations?: Formations
+  /** Lot B : de quoi replier le loader en « Vérifié sur N fiches officielles ». */
+  verification?: Verification
 }
 
 interface MessageProps {
@@ -141,77 +149,13 @@ export function Message({
             narrative={message.structured!}
             resolveUrl={buildSourceResolver(message.structured!)}
           />
+        ) : !isTyping && message.formations ? (
+          <TexteEtBlocs texte={message.content} formations={message.formations} />
         ) : (
-        <div
-          className={cn(
-            "prose prose-sm max-w-none text-ink",
-            // Spacing & rythme
-            "prose-p:my-2 prose-p:leading-relaxed",
-            // Headings discrets (rare dans les réponses OrientIA mais possibles)
-            "prose-headings:font-semibold prose-headings:text-ink prose-h3:text-[15px] prose-h3:mb-1.5",
-            // Gras → primary, italique → muted
-            "prose-strong:text-primary prose-strong:font-semibold",
-            "prose-em:not-italic prose-em:text-muted-foreground prose-em:bg-soft prose-em:px-1 prose-em:py-0.5 prose-em:rounded",
-            // Listes — bullets corail discrets, espacement compact
-            "prose-ul:my-2 prose-ul:pl-5 prose-li:my-0.5 prose-li:marker:text-accent",
-            "prose-ol:my-2 prose-ol:pl-5 prose-ol:marker:text-accent",
-            // Liens — primary + underline subtil + focus ring renforcé (RGAA 7.3)
-            "prose-a:text-primary prose-a:underline prose-a:decoration-primary/40 prose-a:underline-offset-2 hover:prose-a:decoration-primary",
-            "prose-a:focus-visible:outline-none prose-a:focus-visible:rounded-sm",
-            "[&_.prose-a-focus]:outline-none",
-            // Code inline (rare mais possible)
-            "prose-code:bg-soft prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-code:text-[13px] prose-code:before:content-[''] prose-code:after:content-['']",
-            // Blockquote
-            "prose-blockquote:border-l-2 prose-blockquote:border-accent prose-blockquote:pl-3 prose-blockquote:italic prose-blockquote:text-muted-foreground",
-            // Horizontal rule
-            "prose-hr:my-4 prose-hr:border-border",
-            // Taille texte body cohérent avec design system
-            "text-[14.5px] leading-relaxed",
-            isTyping && "typewriter-caret",
-          )}
-        >
-          <ReactMarkdown
-            remarkPlugins={[remarkGfm]}
-            components={{
-              // Liens : new tab + sécu pour externes ; icône visible + texte SR pour
-              // signaler "ouvre dans un nouvel onglet" (WCAG 3.2.4 / RGAA 13.8).
-              // Focus visible renforcé via focus-ring-strong (outline 3px Bleu Marine).
-              a: ({ href, children, ...rest }) => {
-                const isExternal = !!href && /^https?:\/\//i.test(href)
-                return (
-                  <a
-                    href={href}
-                    target={isExternal ? "_blank" : undefined}
-                    rel={isExternal ? "noopener noreferrer" : undefined}
-                    className="focus-ring-strong"
-                    {...rest}
-                  >
-                    {children}
-                    {isExternal && (
-                      <>
-                        <ExternalLink
-                          aria-hidden="true"
-                          className="ml-0.5 inline-block size-3 align-[-1px]"
-                        />
-                        <span className="sr-only"> (ouvre dans un nouvel onglet)</span>
-                      </>
-                    )}
-                  </a>
-                )
-              },
-              // Heading shift — la page a déjà un h1 et h2/h3 structurels.
-              // Les réponses OrientIA ne doivent jamais introduire un h1/h2 à la
-              // racine du document : on rebase 2 niveaux plus bas (RGAA 9.1).
-              h1: ({ children, ...rest }) => <h3 {...rest}>{children}</h3>,
-              h2: ({ children, ...rest }) => <h4 {...rest}>{children}</h4>,
-              h3: ({ children, ...rest }) => <h5 {...rest}>{children}</h5>,
-              h4: ({ children, ...rest }) => <h6 {...rest}>{children}</h6>,
-            }}
-          >
-            {renderedContent}
-          </ReactMarkdown>
-        </div>
+          <MarkdownTexte texte={renderedContent} isTyping={isTyping} />
         )}
+
+        {!isTyping && message.verification && <VerifieLigne verification={message.verification} />}
 
         {voiceOutput && !isTyping && (
           <motion.div
@@ -274,5 +218,102 @@ export function Message({
         )}
       </div>
     </motion.article>
+  )
+}
+
+/** Rendu markdown d'un texte de réponse (styles Direction A). */
+function MarkdownTexte({ texte, isTyping = false }: { texte: string; isTyping?: boolean }) {
+  return (
+    <div
+      className={cn(
+        "prose prose-sm max-w-none text-ink",
+        // Spacing & rythme
+        "prose-p:my-2 prose-p:leading-relaxed",
+        // Headings discrets (rare dans les réponses OrientIA mais possibles)
+        "prose-headings:font-semibold prose-headings:text-ink prose-h3:text-[15px] prose-h3:mb-1.5",
+        // Gras → primary, italique → muted
+        "prose-strong:text-primary prose-strong:font-semibold",
+        "prose-em:not-italic prose-em:text-muted-foreground prose-em:bg-soft prose-em:px-1 prose-em:py-0.5 prose-em:rounded",
+        // Listes — bullets corail discrets, espacement compact
+        "prose-ul:my-2 prose-ul:pl-5 prose-li:my-0.5 prose-li:marker:text-accent",
+        "prose-ol:my-2 prose-ol:pl-5 prose-ol:marker:text-accent",
+        // Liens — primary + underline subtil + focus ring renforcé (RGAA 7.3)
+        "prose-a:text-primary prose-a:underline prose-a:decoration-primary/40 prose-a:underline-offset-2 hover:prose-a:decoration-primary",
+        "prose-a:focus-visible:outline-none prose-a:focus-visible:rounded-sm",
+        "[&_.prose-a-focus]:outline-none",
+        // Code inline (rare mais possible)
+        "prose-code:bg-soft prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-code:text-[13px] prose-code:before:content-[''] prose-code:after:content-['']",
+        // Blockquote
+        "prose-blockquote:border-l-2 prose-blockquote:border-accent prose-blockquote:pl-3 prose-blockquote:italic prose-blockquote:text-muted-foreground",
+        // Horizontal rule
+        "prose-hr:my-4 prose-hr:border-border",
+        // Taille texte body cohérent avec design system
+        "text-[14.5px] leading-relaxed",
+        isTyping && "typewriter-caret",
+      )}
+    >
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        components={{
+          // Liens : new tab + sécu pour externes ; icône visible + texte SR pour
+          // signaler "ouvre dans un nouvel onglet" (WCAG 3.2.4 / RGAA 13.8).
+          // Focus visible renforcé via focus-ring-strong (outline 3px Bleu Marine).
+          a: ({ href, children, ...rest }) => {
+            const isExternal = !!href && /^https?:\/\//i.test(href)
+            return (
+              <a
+                href={href}
+                target={isExternal ? "_blank" : undefined}
+                rel={isExternal ? "noopener noreferrer" : undefined}
+                className="focus-ring-strong"
+                {...rest}
+              >
+                {children}
+                {isExternal && (
+                  <>
+                    <ExternalLink
+                      aria-hidden="true"
+                      className="ml-0.5 inline-block size-3 align-[-1px]"
+                    />
+                    <span className="sr-only"> (ouvre dans un nouvel onglet)</span>
+                  </>
+                )}
+              </a>
+            )
+          },
+          // Heading shift — la page a déjà un h1 et h2/h3 structurels.
+          // Les réponses OrientIA ne doivent jamais introduire un h1/h2 à la
+          // racine du document : on rebase 2 niveaux plus bas (RGAA 9.1).
+          h1: ({ children, ...rest }) => <h3 {...rest}>{children}</h3>,
+          h2: ({ children, ...rest }) => <h4 {...rest}>{children}</h4>,
+          h3: ({ children, ...rest }) => <h5 {...rest}>{children}</h5>,
+          h4: ({ children, ...rest }) => <h6 {...rest}>{children}</h6>,
+        }}
+      >
+        {texte}
+      </ReactMarkdown>
+    </div>
+  )
+}
+
+/**
+ * Texte, blocs de formations et tableaux remplacés (R7) : le texte est coupé autour de ses tableaux ; le premier
+ * tableau désigné par le back est remplacé par les blocs, les autres tableaux désignés sont masqués. Sans tableau
+ * désigné, les blocs suivent le texte (contrat 2.2).
+ */
+function TexteEtBlocs({ texte, formations }: { texte: string; formations: Formations }) {
+  const remplaces = new Set(formations.tableaux_remplaces)
+  const segments = decouper(texte)
+  const premier = segments.findIndex((x) => x.type === "tableau" && remplaces.has(x.rang))
+  return (
+    <>
+      {segments.map((x, k) => {
+        if (x.type === "tableau" && remplaces.has(x.rang)) {
+          return k === premier ? <FormationsBlocs key={k} formations={formations} /> : null
+        }
+        return x.texte.trim() ? <MarkdownTexte key={k} texte={x.texte} /> : null
+      })}
+      {premier < 0 && <FormationsBlocs formations={formations} />}
+    </>
   )
 }

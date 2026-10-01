@@ -13,9 +13,10 @@ import { z } from "zod"
 import { askOrientiaStream } from "./orientia-stream-client"
 import { StreamEventSchema, type StreamEvent } from "@/lib/api/schemas"
 
-// sha256 de docs/prod/vecteurs_sse_v2.json dans OrientIA (branche feat/prod-v2-route, 28/09). Si le back change ses
-// vecteurs, recopier le fichier ET mettre à jour cette valeur : une copie qui diverge fait rougir ce test.
-const SHA_VECTEURS_BACK = "e048dfb36997d0f3ca0d65b38acc89967a8c5b91d214e4519149b576abc829bc"
+// sha256 de docs/prod/vecteurs_sse_v2.json dans OrientIA (branche feat/forme-lotB-back, 01/10 : contrat d'interface
+// v1.1, vecteurs V12 à V15). Si le back change ses vecteurs, recopier le fichier ET mettre à jour cette valeur : une
+// copie qui diverge fait rougir ce test.
+const SHA_VECTEURS_BACK = "a6766a8e5930d9c0eb8f9ce0553b45410aed428494d28fde01f669981dab5e9f"
 const CHEMIN = join(__dirname, "api/__fixtures__/vecteurs_sse_v2.json")
 const BRUT = readFileSync(CHEMIN)
 
@@ -137,3 +138,94 @@ describe("réversibilité : un client sans `etape` lit quand même la v2", () =>
     expect(resultats.filter((r) => r.ok).map((r) => r.type)).toEqual(["sources", "token", "done"])
   })
 })
+
+// ─────────────────────────── Lot B « forme » : contrat d'interface v1.1 ───────────────────────────
+
+function corps(v: Vecteur): Record<string, unknown>[] {
+  return (v.flux ?? []).filter((t) => t.startsWith("data: ")).map((t) => JSON.parse(t.slice(6)))
+}
+
+describe("vecteurs SSE v1.1 (lot B) : client", () => {
+  for (const id of ["V12", "V13", "V14"]) {
+    it(`${id} : chaque trame passe le schéma, dans l'ordre du back`, async () => {
+      const v = VECTEURS[id]
+      const evenements = await collecter(fetchFlux(v.flux ?? []))
+      expect(evenements.map((e) => e.type)).toEqual(typesAttendus(v))
+    })
+  }
+
+  it("V12 : la trame formations porte 1 bloc liste de 3, done porte verification", async () => {
+    const evenements = await collecter(fetchFlux(VECTEURS.V12.flux ?? []))
+    const f = evenements.find((e) => e.type === "formations")
+    expect(f && f.type === "formations" && f.blocs.map((b) => [b.plateforme, b.forme, b.formations.length])).toEqual([
+      ["parcoursup", "liste", 3],
+    ])
+    const fin = evenements.find((e) => e.type === "done")
+    expect(fin && fin.type === "done" && fin.verification?.fiches).toBe(3)
+  })
+
+  it("V14 : etape_fin dit l'erreur, verification.ouvrir vaut true", async () => {
+    const evenements = await collecter(fetchFlux(VECTEURS.V14.flux ?? []))
+    const erreur = evenements.find((e) => e.type === "etape_fin" && e.erreur)
+    expect(erreur && erreur.type === "etape_fin" && erreur.texte).toBe("recherche refusee, je la reformule")
+    const fin = evenements.find((e) => e.type === "done")
+    expect(fin && fin.type === "done" && fin.verification?.ouvrir).toBe(true)
+  })
+})
+
+/** Schéma du front de prod d'AVANT le lot B, reconstruit : sans `etape_fin` ni `formations`, `done` sans `verification`. */
+function schemaAvantLotB(doneStrict = false) {
+  const garde = StreamEventSchema.options.filter(
+    (o) => !["etape_fin", "formations", "done"].includes(o.shape.type.value as string),
+  )
+  const done = z.object({ type: z.literal("done"), latency_ms: z.number().nonnegative() })
+  const options = [...garde, doneStrict ? done.strict() : done]
+  return z.discriminatedUnion("type", options as unknown as [typeof options[number], ...typeof options])
+}
+
+function acceptees(schema: z.ZodTypeAny, v: Vecteur): string[] {
+  return corps(v)
+    .filter((p) => schema.safeParse(p).success)
+    .map((p) => p.type as string)
+}
+
+describe("V15 : le flux v1.1 contre le client de prod inchangé (bascule back réversible)", () => {
+  it("le client d'avant saute etape_fin et formations, lit la réponse et finit sur done", () => {
+    const ok = acceptees(schemaAvantLotB(), VECTEURS.V15)
+    expect(ok).toEqual(["etape", "etape", "sources", "token", "done"])
+    const token = corps(VECTEURS.V15).find((p) => p.type === "token") as { content: string }
+    expect(token.content.length).toBeGreaterThan(0)
+    expect(token.content).not.toContain("[[")
+  })
+
+  it("levier schema_done_strict : un done .strict() serait sauté, le flux ne finirait jamais (le test sait rougir)", () => {
+    expect(acceptees(schemaAvantLotB(true), VECTEURS.V15)).not.toContain("done")
+  })
+})
+
+describe("trames réelles du palier 0 (v2f, rejouées par la route du back) : schéma du front", () => {
+  const tours = readFileSync(join(__dirname, "api/__fixtures__/trames_palier0_v2f.jsonl"), "utf-8")
+    .split("\n")
+    .filter(Boolean)
+    .map((l) => JSON.parse(l) as { id: string; turn: number; trames: Record<string, unknown>[] })
+
+  it("8 tours, aucune trame rejetée, aucun marqueur dans un token", () => {
+    expect(tours).toHaveLength(8)
+    for (const t of tours) {
+      for (const trame of t.trames) {
+        const r = StreamEventSchema.safeParse(trame)
+        expect(r.success, `${t.id}.${t.turn} ${String(trame.type)} : ${r.success ? "" : r.error.message}`).toBe(true)
+      }
+      const token = t.trames.find((x) => x.type === "token") as { content: string }
+      expect(token.content).not.toMatch(/\[\[(psup|psup_app|mm):/)
+    }
+  })
+
+  it("le compte à côté du témoin : 7 trames formations validées, et une trame abîmée est bien rejetée", () => {
+    const formations = tours.flatMap((t) => t.trames.filter((x) => x.type === "formations"))
+    expect(formations.filter((f) => StreamEventSchema.safeParse(f).success)).toHaveLength(7)
+    expect(StreamEventSchema.safeParse({ ...formations[0], blocs: [] }).success).toBe(false)
+    expect(StreamEventSchema.safeParse({ ...formations[0], tableaux_remplaces: undefined }).success).toBe(false)
+  })
+})
+

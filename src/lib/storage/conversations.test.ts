@@ -231,3 +231,82 @@ describe("StoredMessageSchema — structured (câblage live ordre 1738)", () => 
     expect(parsed.success).toBe(true)
   })
 })
+
+// ─────────────────────────── Lot B « forme » : garantie G11 ───────────────────────────
+// OrientIA docs/forme/CONTRAT-forme-lotB.md, 5.4 : un message d'avant le lot se charge (texte seul) ; un front d'avant
+// le lot lit un historique qui contient des messages du lot (il retire les clés inconnues au lieu de tout jeter).
+describe("StoredMessageSchema — formations et verification (lot B, G11)", () => {
+  const formations = {
+    blocs: [
+      {
+        plateforme: "parcoursup",
+        forme: "fiche",
+        groupe_par_etablissement: false,
+        formations: [
+          {
+            id: "psup:101",
+            espace: "psup",
+            nom: "BUT - Informatique",
+            specialite: null,
+            etablissement: "IUT de Rodez",
+            commune: "Rodez",
+            apprentissage: false,
+            lien: "https://dossierappel.parcoursup.fr/x?g_ta_cod=101",
+            chiffres: [
+              {
+                champ: "taux_acces",
+                libelle: "Taux d'accès",
+                session: "2025",
+                valeur: 49,
+                unite: "pct",
+                source: { id: "parcoursup_2025", libelle: "Parcoursup 2025 (MESR)", url: null },
+              },
+            ],
+          },
+        ],
+      },
+    ],
+    tableaux_remplaces: [],
+  }
+  const verification = { etapes: [], chiffres_verifies: 1, fiches: 1, pages_procedure: 0, ouvrir: false }
+  const message = {
+    id: "m1",
+    role: "assistant" as const,
+    content: "Le BUT de Rodez.",
+    formations,
+    verification,
+    createdAt: "2026-10-01T18:00:00.000Z",
+  }
+  const historique = (m: unknown) => ({
+    version: 2,
+    conversations: [{ id: "c1", title: "t", messages: [m], createdAt: "2026-10-01", updatedAt: "2026-10-01" }],
+  })
+
+  it("garde formations et verification à l'aller-retour du stockage", () => {
+    saveHistory(StoredHistorySchema.parse(historique(message)))
+    const m = loadHistory().conversations[0].messages[0]
+    expect(m.formations?.blocs[0].formations[0].id).toBe("psup:101")
+    expect(m.verification?.fiches).toBe(1)
+  })
+
+  it("charge un message d'avant le lot (sans ces champs) : texte seul", () => {
+    const { formations: _f, verification: _v, ...ancien } = message
+    expect(StoredMessageSchema.safeParse(ancien).success).toBe(true)
+  })
+
+  it("un front d'avant le lot (schéma sans ces champs) garde l'historique et retire les clés", () => {
+    const avant = StoredMessageSchema.omit({ formations: true, verification: true })
+    const r = avant.safeParse(message)
+    expect(r.success).toBe(true)
+    expect(r.success && "formations" in r.data).toBe(false)
+  })
+
+  it("levier : un schéma d'avant en .strict() jetterait le message (le test sait rougir)", () => {
+    const avantStrict = StoredMessageSchema.omit({ formations: true, verification: true }).strict()
+    expect(avantStrict.safeParse(message).success).toBe(false)
+  })
+
+  it("un bloc mal formé est refusé (pas de bloc vide stocké)", () => {
+    expect(StoredMessageSchema.safeParse({ ...message, formations: { ...formations, blocs: [] } }).success).toBe(false)
+  })
+})
