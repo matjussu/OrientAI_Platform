@@ -17,6 +17,7 @@ import { PossibilitesProvider } from "@/contexts/possibilites-context"
 import { FichesReponseSchema, type Fiche } from "@/lib/api/fiches-schemas"
 import type { FormationBloc, Formations } from "@/lib/api/forme-schemas"
 import { CLE } from "@/lib/storage/possibilites"
+import { gardesBaseUIHorsSafari } from "@/test/a11y-harness"
 
 const BRUT = JSON.parse(readFileSync(join(__dirname, "../../lib/api/__fixtures__/fiches_reelles.json"), "utf-8"))
 const FICHES = new Map(FichesReponseSchema.parse(BRUT).fiches.map((f) => [f.id, f]))
@@ -200,16 +201,7 @@ describe("accessibilité", () => {
     monter()
     const { dialogue } = await ouvrir("BUT - Informatique")
     await within(dialogue).findByText("30 %")
-    // Gardes de focus de Base UI : sous Safari, la bibliothèque leur donne role="button" sans nom, pour VoiceOver ;
-    // ailleurs, aria-hidden (node_modules/@base-ui/react/esm/utils/FocusGuard.js, v1.4.1). jsdom se déclare Safari
-    // (navigator.vendor = « Apple Computer, Inc. », relevé le 02/10). On les remet dans l'état non-Safari, celui de
-    // Chromium, et elles seules ; le harnais du palier 4 rejoue axe dans un vrai Chromium, sans retouche.
-    const gardes = document.querySelectorAll("[data-base-ui-focus-guard]")
-    expect(gardes.length).toBeGreaterThan(0)
-    gardes.forEach((g) => {
-      g.removeAttribute("role")
-      g.setAttribute("aria-hidden", "true")
-    })
+    expect(gardesBaseUIHorsSafari()).toBeGreaterThan(0)
     expect(await axe(document.body)).toHaveNoViolations()
   })
 
