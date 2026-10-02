@@ -1,6 +1,8 @@
 # Scripts de construction des dépendances (lot du panneau, OrientIA docs/panneau/CONTRAT-panneau.md section 8, choix
-# K6 de Matteo, 11143). pnpm 11 a retiré `ignoredBuiltDependencies` et inscrit ici, à chaque commande, les paquets non
-# tranchés avec la valeur « set this to true or false » (doc pnpm : settings/build, notes de version 11.0 et 11.23).
+# K6 de Matteo, 11143). pnpm 11 a retiré `ignoredBuiltDependencies` et, à chaque installation qui rencontre ces
+# scripts, inscrit ici les paquets non tranchés avec la valeur « set this to true or false », puis échoue
+# (ERR_PNPM_IGNORED_BUILDS). Doc pnpm : settings/build, notes de version 11.0 et 11.23 ; mesuré le 02/10 sur une
+# installation neuve en 11.25 (main réécrit et échoue, ce fichier passe intact).
 # `false` partout : c'est le comportement d'avant, aucun de ces scripts n'a jamais tourné. L'ancienne clé reste tant
 # que la CI et Vercel installent pnpm 10 (.github/workflows/a11y.yml ; journal de build Vercel du 02/10 : « Using
 # pnpm@10.x based on project creation date », pnpm v10.28.0). msw y est ajouté : sans lui, pnpm 10 le signalait
