@@ -9,6 +9,7 @@
  * entre onglets (`storage`), les toasts, le cache des fiches de la route, et l'état du panneau.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 
 import { PanneauFiche } from "@/components/panneau/PanneauFiche"
@@ -39,10 +40,15 @@ export type EtatFiche = { statut: "chargement" } | { statut: "ok"; fiche: Fiche 
 interface PossibilitesContexte {
   donnees: Possibilites
   etat: EtatLecture
+  /** Faux jusqu'à la première lecture du stockage (il n'existe pas au rendu serveur) : la page n'affiche pas l'état
+   * vide avant de savoir. */
+  pret: boolean
   estEnregistree: (id: string) => boolean
   basculer: (id: string, instantane: Instantane) => void
   ouvrir: (id: string, contexte: EntreePanneau[], declencheur?: HTMLElement | null) => void
   fiche: (id: string) => EtatFiche
+  /** Rafraîchit par la route tous les enregistrements (contrat 5.5, à chaque ouverture de « Mes possibilités »). */
+  rafraichirEnregistrees: () => Promise<void>
 }
 
 const Contexte = createContext<PossibilitesContexte | null>(null)
@@ -57,6 +63,8 @@ const DUREE_TOAST_MS = 3800    // valeur de la maquette v1
 export function PossibilitesProvider({ children }: { children: ReactNode }) {
   const [donnees, setDonnees] = useState<Possibilites>({ version: 1, items: [] })
   const [etat, setEtat] = useState<EtatLecture>("vide")
+  const [pret, setPret] = useState(false)
+  const router = useRouter()
   const etatRef = useRef<EtatLecture>("vide")
   const donneesRef = useRef(donnees)
   const bloqueSignale = useRef(false)
@@ -74,6 +82,7 @@ export function PossibilitesProvider({ children }: { children: ReactNode }) {
       donneesRef.current = l.donnees
       setEtat(l.etat)
       setDonnees(l.donnees)
+      setPret(true)
     }
     relire()
     const surStockage = (e: StorageEvent) => {
@@ -115,10 +124,13 @@ export function PossibilitesProvider({ children }: { children: ReactNode }) {
           action: { label: "Annuler", onClick: () => enregistrer(remettre(donneesRef.current, retire, rang)) },
         })
       } else {
-        toast("Ajoutée à Mes possibilités", { duration: DUREE_TOAST_MS })
+        toast("Ajoutée à Mes possibilités", {
+          duration: DUREE_TOAST_MS,
+          action: { label: "Voir", onClick: () => router.push("/mes-possibilites") },
+        })
       }
     },
-    [enregistrer],
+    [enregistrer, router],
   )
 
   const majFiches = useCallback((maj: (m: Map<string, EtatFiche>) => void) => {
@@ -130,10 +142,10 @@ export function PossibilitesProvider({ children }: { children: ReactNode }) {
 
   /** Charge en un appel les fiches du contexte encore inconnues ; rafraîchit au passage les enregistrements concernés. */
   const charger = useCallback(
-    async (ids: string[]) => {
+    async (ids: string[], forcer = false) => {
       const manquants = ids.filter((i) => {
         const e = fichesRef.current.get(i)
-        return !e || e.statut === "indisponible"
+        return forcer ? e?.statut !== "chargement" : !e || e.statut === "indisponible"
       })
       if (manquants.length === 0) return
       majFiches((m) => manquants.forEach((i) => m.set(i, { statut: "chargement" })))
@@ -162,11 +174,16 @@ export function PossibilitesProvider({ children }: { children: ReactNode }) {
     [charger],
   )
 
+  const rafraichirEnregistrees = useCallback(
+    () => charger(donneesRef.current.items.map((i) => i.id), true),
+    [charger],
+  )
+
   const fiche = useCallback((id: string): EtatFiche => fiches.get(id) ?? { statut: "chargement" }, [fiches])
 
   const valeur = useMemo(
-    () => ({ donnees, etat, estEnregistree, basculer, ouvrir, fiche }),
-    [donnees, etat, estEnregistree, basculer, ouvrir, fiche],
+    () => ({ donnees, etat, pret, estEnregistree, basculer, ouvrir, fiche, rafraichirEnregistrees }),
+    [donnees, etat, pret, estEnregistree, basculer, ouvrir, fiche, rafraichirEnregistrees],
   )
 
   return (

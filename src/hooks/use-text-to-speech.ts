@@ -1,6 +1,8 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react"
+
+const sansAbonnement = () => () => {}
 
 /**
  * Web Speech Synthesis API wrapper — symétrique du SpeechRecognition câblé
@@ -15,14 +17,14 @@ import { useCallback, useEffect, useRef, useState } from "react"
  * qui consomme le hook (évite que la voix continue après navigation).
  */
 export function useTextToSpeech() {
-  const [supported, setSupported] = useState(false)
+  const supported = useSyncExternalStore(
+    sansAbonnement,
+    () => "speechSynthesis" in window,
+    () => false,
+  )
   const [isSpeaking, setIsSpeaking] = useState(false)
   const [isPaused, setIsPaused] = useState(false)
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null)
-
-  useEffect(() => {
-    setSupported(typeof window !== "undefined" && "speechSynthesis" in window)
-  }, [])
 
   useEffect(() => {
     return () => {

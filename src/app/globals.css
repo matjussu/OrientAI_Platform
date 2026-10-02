@@ -73,6 +73,12 @@
   --color-soft: var(--soft);
   --color-ink: var(--ink);
   --color-paper: var(--paper);
+  --color-dom-info: var(--dom-info);
+  --color-dom-info-bg: var(--dom-info-bg);
+  --color-dom-sante: var(--dom-sante);
+  --color-dom-sante-bg: var(--dom-sante-bg);
+  --color-dom-sci: var(--dom-sci);
+  --color-dom-sci-bg: var(--dom-sci-bg);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -160,6 +166,14 @@
   --sidebar-accent-foreground: #FFFFFF;
   --sidebar-border: rgba(255, 255, 255, 0.10);
   --sidebar-ring: #E55A3C;
+  /* Domaines de « Mes possibilités » (lot du panneau), valeurs claires de la maquette retenue du 02/10. La couleur
+     n'y porte jamais seule l'information : chaque domaine a son libellé. */
+  --dom-info: #1F3FB5;
+  --dom-info-bg: #E9EDFA;
+  --dom-sante: #B4432E;
+  --dom-sante-bg: #FBEAE5;
+  --dom-sci: #2F6F5E;
+  --dom-sci-bg: #E4F1EC;
 }
 
 /* Mode dark dormant — revisité Sprint+1 post-INRIA.

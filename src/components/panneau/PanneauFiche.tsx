@@ -21,6 +21,9 @@ import { usePossibilites, type EntreePanneau } from "@/contexts/possibilites-con
 import type { Fiche } from "@/lib/api/fiches-schemas"
 import type { Chiffre } from "@/lib/api/forme-schemas"
 import { domaineAffiche, LIBELLE_DOMAINE } from "@/lib/panneau/domaines"
+import { nomLisible } from "@/lib/panneau/noms"
+import { placer, SANS_DUREE, type Placement } from "@/lib/panneau/durees"
+import { poursuites } from "@/lib/panneau/poursuites"
 import { suitesGenerales } from "@/lib/panneau/suites"
 import { instantaneDeLaFiche, type Instantane } from "@/lib/storage/possibilites"
 import { cn } from "@/lib/utils"
@@ -125,6 +128,36 @@ function texteCout(cout: Chiffre[]): string | null {
   return null
 }
 
+function texteDureeFiche(p: Placement): string {
+  const [a, b] = p.annees
+  const n = b - a + 1
+  const ans = `${n} ${n > 1 ? "ans" : "an"}`
+  return a === 1 ? `${ans} après le bac` : `${ans}, de bac+${a} à bac+${b}`
+}
+
+/** Durée de la frise, avec sa source (G-P10) : texte officiel, ou déduction déclarée. */
+function Duree({ placement }: { placement: Placement | null }) {
+  if (!placement) return <p className="text-[14px] text-ink">{SANS_DUREE}.</p>
+  const s = placement.source
+  const reference = s.url ? (
+    <a href={s.url} target="_blank" rel="noopener noreferrer" className="focus-ring-strong rounded hover:text-ink">
+      {s.reference}
+      <span className="sr-only"> (ouvre dans un nouvel onglet)</span>
+    </a>
+  ) : (
+    <span>{s.reference}</span>
+  )
+  return (
+    <>
+      <p className="text-[14px] text-ink">{texteDureeFiche(placement)}</p>
+      <p className="font-mono text-[10.5px] leading-snug text-muted-foreground">
+        {s.genre === "deduction" ? <>{s.mention} : </> : null}
+        {reference}
+      </p>
+    </>
+  )
+}
+
 function Contenu({ entree, fiche, etat }: { entree: EntreePanneau; fiche: Fiche | null; etat: string }) {
   const possibilites = usePossibilites()
   const i: Instantane = fiche ? instantaneDeLaFiche(fiche) : entree.instantane
@@ -136,6 +169,13 @@ function Contenu({ entree, fiche, etat }: { entree: EntreePanneau; fiche: Fiche 
   const [definition, setDefinition] = useState(false)
   const cout = r?.cout ? texteCout(r.cout) : null
   const suites = suitesGenerales(i.type, i.type_libelle)
+  const placement = placer(i)
+  // Poursuites parmi les formations enregistrées (contrat 5.3) : dans la fiche, donc atteignables au doigt et au
+  // clavier, sur téléphone comme sur ordinateur.
+  const liens = poursuites(
+    { id: entree.id, ...i },
+    (possibilites?.donnees.items ?? []).map((it) => ({ id: it.id, ...it.instantane })),
+  )
   const lieu = [i.etablissement, i.commune].filter(Boolean).join(" · ")
 
   return (
@@ -148,7 +188,12 @@ function Contenu({ entree, fiche, etat }: { entree: EntreePanneau; fiche: Fiche 
       </div>
 
       <div>
-        <Dialog.Title className="font-heading text-[26px] italic leading-tight text-ink">{i.nom}</Dialog.Title>
+        <Dialog.Title className="font-heading text-[26px] italic leading-tight text-ink">{nomLisible(i)}</Dialog.Title>
+        {nomLisible(i) !== i.nom && (
+          <p className="mt-1 text-[12.5px] text-muted-foreground">
+            Intitulé officiel : <span className="text-ink/80">{i.nom}</span>
+          </p>
+        )}
         {i.specialite && <p className="mt-1 text-[14px] text-ink/80">{i.specialite}</p>}
         {lieu && <p className="mt-0.5 text-[13.5px] text-muted-foreground">{lieu}</p>}
       </div>
@@ -257,17 +302,45 @@ function Contenu({ entree, fiche, etat }: { entree: EntreePanneau; fiche: Fiche 
         </>
       )}
 
-      {suites.length > 0 && (
+      <section className="flex flex-col gap-1.5" aria-labelledby="panneau-duree">
+        <h3 id="panneau-duree" className="text-[13px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+          Durée
+        </h3>
+        <Duree placement={placement} />
+      </section>
+
+      {(suites.length > 0 || liens) && (
         <section className="flex flex-col gap-1.5" aria-labelledby="panneau-apres">
           <h3 id="panneau-apres" className="text-[13px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
             Et après
           </h3>
-          <ul className="list-disc pl-5 text-[14px] text-ink">
-            {suites.map((s) => (
-              <li key={s}>{s}</li>
-            ))}
-          </ul>
-          <p className="text-[12px] text-muted-foreground">Repères généraux, à vérifier sur la fiche officielle.</p>
+          {suites.length > 0 && (
+            <>
+              <ul className="list-disc pl-5 text-[14px] text-ink">
+                {suites.map((s) => (
+                  <li key={s}>{s}</li>
+                ))}
+              </ul>
+              <p className="text-[12px] text-muted-foreground">Repères généraux, à vérifier sur la fiche officielle.</p>
+            </>
+          )}
+          {liens && (
+            <div className="mt-1.5 flex flex-col gap-1 rounded-xl bg-primary/10 px-3 py-2.5">
+              <p className="text-[13px] text-ink">
+                {liens.sens === "vers"
+                  ? "Parmi tes formations enregistrées, elle peut mener à :"
+                  : "Parmi tes formations enregistrées, elle peut se préparer après :"}
+              </p>
+              <ul className="list-disc pl-5 text-[13.5px] text-ink">
+                {liens.liees.map((g) => (
+                  <li key={g.id}>
+                    {nomLisible(g)}
+                    {g.etablissement ? <span className="text-muted-foreground">, {g.etablissement}</span> : null}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </section>
       )}
 
