@@ -3,10 +3,11 @@
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { Calendar, Compass, FileText, Plus, Settings, Star } from "lucide-react"
+import { Bookmark, Calendar, Compass, FileText, Plus, Settings, Star } from "lucide-react"
 import { toast } from "sonner"
 
 import { useConversations } from "@/contexts/conversations-context"
+import { usePossibilites } from "@/contexts/possibilites-context"
 import { type Audience, useProfile } from "@/contexts/profile-context"
 import { cn } from "@/lib/utils"
 
@@ -54,6 +55,14 @@ export function Sidebar({ className, onSettingsClick, onNavigate }: SidebarProps
   const { profile } = useProfile()
   const pathname = usePathname()
   const router = useRouter()
+  const possibilites = usePossibilites()
+  // « Mes possibilités » (lot du panneau, contrat 5.2) : compteur des formations enregistrées, 0 en gris. Absent hors
+  // du fournisseur (tests de la barre seule).
+  const nbPossibilites = possibilites?.pret ? possibilites.donnees.items.length : undefined
+  const ressources: readonly ResourceItem[] = [
+    { id: "possibilites", label: "Mes possibilités", Icon: Bookmark, href: "/mes-possibilites", badge: nbPossibilites },
+    ...RESOURCES,
+  ]
 
   const handleNew = () => {
     startNewConversation()
@@ -121,7 +130,7 @@ export function Sidebar({ className, onSettingsClick, onNavigate }: SidebarProps
             Mes ressources
           </h2>
           <div className="flex flex-col gap-px">
-            {RESOURCES.map((item) => {
+            {ressources.map((item) => {
               const Icon = item.Icon
               const isActive = item.href ? pathname === item.href : false
               const baseClasses =
@@ -143,7 +152,12 @@ export function Sidebar({ className, onSettingsClick, onNavigate }: SidebarProps
                     )}
                   </span>
                   {item.badge !== undefined && (
-                    <span className="shrink-0 rounded-full bg-sidebar-accent px-1.5 py-0.5 text-[12.5px] font-semibold">
+                    <span
+                      className={cn(
+                        "shrink-0 rounded-full bg-sidebar-accent px-1.5 py-0.5 text-[12.5px] font-semibold",
+                        item.badge === 0 && "text-sidebar-foreground/60",
+                      )}
+                    >
                       {item.badge}
                     </span>
                   )}
