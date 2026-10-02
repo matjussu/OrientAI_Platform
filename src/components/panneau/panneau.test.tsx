@@ -19,6 +19,8 @@ import type { FormationBloc, Formations } from "@/lib/api/forme-schemas"
 import { CLE } from "@/lib/storage/possibilites"
 import { gardesBaseUIHorsSafari } from "@/test/a11y-harness"
 
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/" }))
+
 const BRUT = JSON.parse(readFileSync(join(__dirname, "../../lib/api/__fixtures__/fiches_reelles.json"), "utf-8"))
 const FICHES = new Map(FichesReponseSchema.parse(BRUT).fiches.map((f) => [f.id, f]))
 
