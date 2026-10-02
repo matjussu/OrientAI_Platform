@@ -5,8 +5,8 @@
  * du palier 0 (src/lib/api/__fixtures__/trames_palier0_v2f.jsonl : tours v2f joués le 01/10, rejoués par la route du
  * back sur la vraie base), avec de vraies pauses entre les étapes. Aucun appel au modèle.
  *   1. pendant l'attente, UNE ligne montre la phrase de l'étape en cours, et l'erreur d'outil dite comme telle ;
- *   2. la réponse arrive avec son bloc (liste, tableau, fiche, deux plateformes) et la ligne « Vérifié » repliée ;
- *   3. « Vérifié » se déplie au clic ; ouvert d'office sur une absence (R6) ;
+ *   2. la réponse arrive avec son bloc (liste, tableau, fiche, deux plateformes), sans ligne « Vérifié » ;
+ *   3. « Vérifié » seulement sur une absence (R6), ouvert d'office (ordre 2026-10-02-1541, choix a de Matteo, 11210) ;
  *   4. tableau triable au clic (aria-sort) ;
  *   5. R7 : le tableau écrit par le modèle n'est plus affiché hors du bloc ;
  *   6. aucun marqueur [[id]] à l'écran, aucun défilement horizontal de page, 0 erreur console.
@@ -40,7 +40,16 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms))
 
 // Le faux back choisit le tour par sa question (la question réelle du banc, envoyée telle quelle par le scénario).
 const portBack = await freePort(8793)
+const FICHES = JSON.parse(readFileSync("src/lib/api/__fixtures__/fiches_reelles.json", "utf-8")).fiches
 const back = http.createServer(async (req, res) => {
+  // Route des fiches (lot du panneau) : le panneau ouvert au contrôle 2c la lit. Les ids absents du jeu sont rendus
+  // inconnus, comme la vraie route.
+  if (req.method === "GET" && req.url.startsWith("/v2/fiches")) {
+    const ids = (new URL(req.url, "http://x").searchParams.get("ids") ?? "").split(",").filter(Boolean)
+    res.writeHead(200, { "content-type": "application/json" })
+    res.end(JSON.stringify({ fiches: FICHES.filter((f) => ids.includes(f.id)), inconnus: ids.filter((i) => !FICHES.some((f) => f.id === i)) }))
+    return
+  }
   let corps = ""
   for await (const bout of req) corps += bout
   const json = JSON.parse(corps || "{}")
@@ -126,13 +135,9 @@ try {
     await article.locator('[data-forme="liste"]').waitFor({ timeout: 30000 })
     await settle(s.page)
     check((await article.locator('[data-forme="liste"] > li').count()) === 4, "2. liste de 4 formations (F-R10)")
-    const verifie = article.getByRole("button", { name: /Vérifié sur/ })
-    check((await verifie.getAttribute("aria-expanded")) === "false", "2b. « Vérifié » replié par défaut")
+    // Ordre 2026-10-02-1541 : « Vérifié » retiré hors absence ; F-R10 n'affirme pas d'absence.
+    check((await article.getByRole("button", { name: /Vérifié sur/ }).count()) === 0, "2b. pas de « Vérifié » hors absence")
     await s.page.screenshot({ path: `${CAPTURES}/forme-liste${SUFFIXE}.png`, fullPage: true })
-    await verifie.click()
-    check((await verifie.getAttribute("aria-expanded")) === "true", "3. « Vérifié » se déplie au clic")
-    await settle(s.page)
-    await article.screenshot({ path: `${CAPTURES}/forme-verifie-ouvert${SUFFIXE}.png` })
     check(!/\[\[(psup|psup_app|mm):/.test((await article.textContent()) ?? ""), "6. aucun marqueur à l'écran (F-R10)")
     check(await sansDefilementHorizontal(s.page), "6b. pas de défilement horizontal (F-R10)")
   }
@@ -162,10 +167,16 @@ try {
   {
     const article = await poser(s, tour("F-HSAN-21"))
     await article.locator('[data-forme="fiche"]').waitFor({ timeout: 30000 })
-    const lien = await article.locator('[data-forme="fiche"] h4 a').getAttribute("href")
-    check(/^https:\/\/dossierappel\.parcoursup\.fr\//.test(lien ?? ""), `2c. fiche : le nom renvoie à la fiche Parcoursup (${lien})`)
     await settle(s.page)
     await s.page.screenshot({ path: `${CAPTURES}/forme-fiche${SUFFIXE}.png`, fullPage: true })
+    // Depuis le lot du panneau (P2, 02/10), le nom ouvre le panneau ; le lien officiel est dans le panneau.
+    await article.locator('[data-forme="fiche"] h4 button').first().click()
+    const dialogue = s.page.getByRole("dialog")
+    await dialogue.waitFor()
+    const lien = await dialogue.getByRole("link", { name: /Fiche officielle/ }).first().getAttribute("href")
+    check(/^https:\/\/dossierappel\.parcoursup\.fr\//.test(lien ?? ""), `2c. fiche : le nom ouvre le panneau, qui renvoie à la fiche Parcoursup (${lien})`)
+    await s.page.keyboard.press("Escape")
+    await dialogue.waitFor({ state: "detached" })
   }
 
   // 5 : R7, F-HSAN-02
