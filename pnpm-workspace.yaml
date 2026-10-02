@@ -5,8 +5,9 @@
 # installation neuve en 11.25 (main réécrit et échoue, ce fichier passe intact).
 # `false` partout : c'est le comportement d'avant, aucun de ces scripts n'a jamais tourné. L'ancienne clé reste tant
 # que la CI et Vercel installent pnpm 10 (.github/workflows/a11y.yml ; journal de build Vercel du 02/10 : « Using
-# pnpm@10.x based on project creation date », pnpm v10.28.0). msw y est ajouté : sans lui, pnpm 10 le signalait
-# comme script ignoré non tranché.
+# pnpm@10.x based on project creation date », pnpm v10.28.0). msw y figure aussi, par cohérence ; pnpm 10.28 affiche
+# quand même « Ignored build scripts: msw » dans le journal Vercel (relevé le 02/10 après l'ajout) : c'est un message,
+# le script ne tourne pas et le build réussit.
 allowBuilds:
   msw: false
   sharp: false
