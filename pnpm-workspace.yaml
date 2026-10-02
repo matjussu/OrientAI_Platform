@@ -2,11 +2,14 @@
 # K6 de Matteo, 11143). pnpm 11 a retiré `ignoredBuiltDependencies` et inscrit ici, à chaque commande, les paquets non
 # tranchés avec la valeur « set this to true or false » (doc pnpm : settings/build, notes de version 11.0 et 11.23).
 # `false` partout : c'est le comportement d'avant, aucun de ces scripts n'a jamais tourné. L'ancienne clé reste tant
-# que la CI installe pnpm 10 (.github/workflows/a11y.yml).
+# que la CI et Vercel installent pnpm 10 (.github/workflows/a11y.yml ; journal de build Vercel du 02/10 : « Using
+# pnpm@10.x based on project creation date », pnpm v10.28.0). msw y est ajouté : sans lui, pnpm 10 le signalait
+# comme script ignoré non tranché.
 allowBuilds:
   msw: false
   sharp: false
   unrs-resolver: false
 ignoredBuiltDependencies:
+  - msw
   - sharp
   - unrs-resolver
