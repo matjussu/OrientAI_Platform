@@ -83,6 +83,8 @@ function getSpeechRecognitionConstructor(): SpeechRecognitionConstructor | null 
 }
 
 export interface MessageInputProps {
+  /** Élément posé juste au-dessus du champ, qui suit la zone collante (bouton « Aller à la fin »). */
+  auDessus?: React.ReactNode
   value: string
   onValueChange: (next: string) => void
   onSubmit: (question: string) => void
@@ -111,6 +113,7 @@ export function MessageInput({
   isLoading = false,
   autoFocus = false,
   sticky = true,
+  auDessus,
   impact = false,
   placeholder = "Posez votre question à OrientAI…",
   className,
@@ -274,6 +277,7 @@ export function MessageInput({
       )}
     >
       <div className="relative">
+        {auDessus && <div className="absolute bottom-full left-1/2 mb-3 -translate-x-1/2">{auDessus}</div>}
         {impact && (
           <div
             aria-hidden="true"
