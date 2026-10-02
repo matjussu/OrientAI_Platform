@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from "react"
 import { motion } from "motion/react"
+import { ArrowDown } from "lucide-react"
 import { toast } from "sonner"
 
-import { Conversation } from "@/components/chat/Conversation"
+import { allerALaFin, Conversation } from "@/components/chat/Conversation"
 import { EmptyStateHero, EmptyStatePrompts } from "@/components/chat/EmptyState"
 import { MessageInput } from "@/components/chat/MessageInput"
 import { PrototypeNotice } from "@/components/chat/PrototypeNotice"
@@ -53,6 +54,8 @@ export function HomeChat() {
   const { profile } = useProfile()
 
   const [draft, setDraft] = useState("")
+  // Fin de la conversation dans la vue ? Sinon, bouton « Aller à la fin » (ordre 2026-10-02-1541).
+  const [finVisible, setFinVisible] = useState(true)
   const [error, setError] = useState<ApiError | undefined>(undefined)
 
   // freshAssistantId vestigial — utilisé par le typewriter pour les messages
@@ -349,6 +352,9 @@ export function HomeChat() {
 
   return (
     <div className="flex flex-1 flex-col">
+      {/* Titre de page pour les lecteurs d'écran : la vue conversation n'en avait pas (axe page-has-heading-one,
+          mesuré dans Chromium le 02/10). */}
+      <h1 className="sr-only">Conversation avec OrientAI</h1>
       <div className="flex-1 overflow-y-auto">
         <Conversation
           messages={renderedMessages}
@@ -360,6 +366,7 @@ export function HomeChat() {
           streamingDisabled={prefs.streamingDisabled}
           voiceOutput={prefs.voiceOutput}
           etape={etape}
+          onFinVisible={setFinVisible}
         />
       </div>
       <MessageInput
@@ -369,6 +376,18 @@ export function HomeChat() {
         onStop={handleStop}
         isLoading={status === "loading"}
         sticky
+        auDessus={
+          !finVisible && (
+            <button
+              type="button"
+              onClick={allerALaFin}
+              aria-label="Aller à la fin de la conversation"
+              className="focus-ring-strong inline-flex size-11 items-center justify-center rounded-full border border-border bg-card text-ink shadow-md transition-colors hover:bg-soft"
+            >
+              <ArrowDown aria-hidden="true" className="size-5" />
+            </button>
+          )
+        }
       />
     </div>
   )
