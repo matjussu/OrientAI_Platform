@@ -46,6 +46,11 @@ test("happy stream : sources + tokens + faithfulness + done → UI assemble corr
       sources: [
         { source: "parcoursup", nom: "Calendrier 2026", annee: "2026" },
         { source: "onisep", nom: "Fiche orientation" },
+        {
+          source: "procedure",
+          titre: "Qui est concerné par Parcoursup ? | Parcoursup",
+          provenance: "https://www.parcoursup.gouv.fr/qui-est-concerne",
+        },
       ],
     },
     { type: "token", content: "Parcoursup" },
@@ -74,9 +79,15 @@ test("happy stream : sources + tokens + faithfulness + done → UI assemble corr
   const conversationLog = page.getByRole("log", { name: /Conversation avec OrientAI/i })
   await expect(conversationLog).toContainText("Parcoursup est la plateforme nationale d'admission post-bac.")
 
-  // Les 2 sources doivent être visibles via leurs noms (SourceTag rend le nom)
-  await expect(conversationLog).toContainText("Calendrier 2026")
-  await expect(conversationLog).toContainText("Fiche orientation")
+  // Ordre 2026-10-02-1541 : plus de liste à puces « Sources ». Les pages de procédure passent dans une ligne
+  // « Textes officiels », avec leur lien ; ces deux sources sans identifiant de fiche n'y figurent pas.
+  await expect(conversationLog.getByText("Textes officiels :")).toBeVisible()
+  await expect(conversationLog.getByRole("link", { name: /Qui est concerné par Parcoursup/ })).toHaveAttribute(
+    "href",
+    "https://www.parcoursup.gouv.fr/qui-est-concerne",
+  )
+  await expect(conversationLog).not.toContainText("Calendrier 2026")
+  await expect(conversationLog).not.toContainText("Fiche orientation")
 
   // Le bouton Stop disparaît + Submit revient une fois done event reçu
   // (status === "idle"). On vérifie via aria-label inversion.
