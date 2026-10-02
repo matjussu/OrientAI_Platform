@@ -1,3 +1,12 @@
+# Scripts de construction des dépendances (lot du panneau, OrientIA docs/panneau/CONTRAT-panneau.md section 8, choix
+# K6 de Matteo, 11143). pnpm 11 a retiré `ignoredBuiltDependencies` et inscrit ici, à chaque commande, les paquets non
+# tranchés avec la valeur « set this to true or false » (doc pnpm : settings/build, notes de version 11.0 et 11.23).
+# `false` partout : c'est le comportement d'avant, aucun de ces scripts n'a jamais tourné. L'ancienne clé reste tant
+# que la CI installe pnpm 10 (.github/workflows/a11y.yml).
+allowBuilds:
+  msw: false
+  sharp: false
+  unrs-resolver: false
 ignoredBuiltDependencies:
   - sharp
   - unrs-resolver

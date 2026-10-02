@@ -48,7 +48,14 @@ export function decouper(texte: string): Segment[] {
 export function formaterValeur(valeur: number | string, unite: string): string {
   if (typeof valeur !== "number") return String(valeur)
   const nombre = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(valeur).replace(/ /g, " ")
-  if (unite === "pct") return `${nombre} %`
-  if (unite === "eur") return `${nombre} €`
+  // `pct` et `eur` : unités des outils (trame `formations`) ; `%` et `EUR` : unités de la base, rendues par la route
+  // des fiches (lot du panneau).
+  if (unite === "pct" || unite === "%") return `${nombre} %`
+  if (unite === "eur" || unite === "EUR") return `${nombre} €`
   return nombre
+}
+
+/** Libellé court de la source : la session n'est ajoutée que si le libellé ne la dit pas déjà. */
+export function texteSource(c: { session: string | null; source: { libelle: string } }): string {
+  return c.session && !c.source.libelle.includes(c.session) ? `${c.source.libelle}, ${c.session}` : c.source.libelle
 }

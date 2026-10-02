@@ -1,0 +1,186 @@
+"use client"
+
+/**
+ * « Mes possibilités » et panneau de fiche (lot du panneau, OrientIA docs/panneau/CONTRAT-panneau.md, sections 5.1 et
+ * 5.5). Un seul fournisseur pour les deux : le signet d'un bloc, le bouton « Enregistrer » du panneau et, au palier 3,
+ * la frise lisent le même état.
+ *
+ * Le stockage vit dans `src/lib/storage/possibilites.ts` (fonctions pures). Ici : l'état React, la synchronisation
+ * entre onglets (`storage`), les toasts, le cache des fiches de la route, et l'état du panneau.
+ */
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { toast } from "sonner"
+
+import { PanneauFiche } from "@/components/panneau/PanneauFiche"
+import { chargerFiches } from "@/lib/api/fiches"
+import type { Fiche } from "@/lib/api/fiches-schemas"
+import {
+  basculer as basculerItem,
+  contient,
+  ecrire,
+  lire,
+  PLAFOND,
+  rafraichir as rafraichirItems,
+  remettre,
+  stockageNavigateur,
+  CLE,
+  type EtatLecture,
+  type Instantane,
+  type Possibilites,
+} from "@/lib/storage/possibilites"
+
+export interface EntreePanneau {
+  id: string
+  instantane: Instantane
+}
+
+export type EtatFiche = { statut: "chargement" } | { statut: "ok"; fiche: Fiche } | { statut: "inconnue" } | { statut: "indisponible" }
+
+interface PossibilitesContexte {
+  donnees: Possibilites
+  etat: EtatLecture
+  estEnregistree: (id: string) => boolean
+  basculer: (id: string, instantane: Instantane) => void
+  ouvrir: (id: string, contexte: EntreePanneau[], declencheur?: HTMLElement | null) => void
+  fiche: (id: string) => EtatFiche
+}
+
+const Contexte = createContext<PossibilitesContexte | null>(null)
+
+/** `null` hors du fournisseur : les blocs du lot B restent alors tels quels (nom en lien officiel, sans signet). */
+export function usePossibilites(): PossibilitesContexte | null {
+  return useContext(Contexte)
+}
+
+const DUREE_TOAST_MS = 3800    // valeur de la maquette v1
+
+export function PossibilitesProvider({ children }: { children: ReactNode }) {
+  const [donnees, setDonnees] = useState<Possibilites>({ version: 1, items: [] })
+  const [etat, setEtat] = useState<EtatLecture>("vide")
+  const etatRef = useRef<EtatLecture>("vide")
+  const donneesRef = useRef(donnees)
+  const bloqueSignale = useRef(false)
+  const [fiches, setFiches] = useState<Map<string, EtatFiche>>(new Map())
+  const fichesRef = useRef(fiches)
+  const [panneau, setPanneau] = useState<{
+    contexte: EntreePanneau[]; position: number; ouvert: boolean; declencheur: HTMLElement | null
+  }>({ contexte: [], position: 0, ouvert: false, declencheur: null })
+
+  // Lecture au montage (le stockage n'existe pas au rendu serveur), puis à chaque écriture d'un autre onglet.
+  useEffect(() => {
+    const relire = () => {
+      const l = lire(stockageNavigateur())
+      etatRef.current = l.etat
+      donneesRef.current = l.donnees
+      setEtat(l.etat)
+      setDonnees(l.donnees)
+    }
+    relire()
+    const surStockage = (e: StorageEvent) => {
+      if (e.key === CLE) relire()
+    }
+    window.addEventListener("storage", surStockage)
+    return () => window.removeEventListener("storage", surStockage)
+  }, [])
+
+  const enregistrer = useCallback((suivantes: Possibilites) => {
+    donneesRef.current = suivantes
+    setDonnees(suivantes)
+    const ok = ecrire(stockageNavigateur(), suivantes, etatRef.current)
+    if (ok) {
+      etatRef.current = "ok"
+      setEtat("ok")
+    } else if (!bloqueSignale.current) {
+      bloqueSignale.current = true
+      toast.info("Enregistrement limité à cette visite : ton navigateur bloque le stockage.")
+    }
+  }, [])
+
+  const estEnregistree = useCallback((id: string) => contient(donnees, id), [donnees])
+
+  const basculer = useCallback(
+    (id: string, instantane: Instantane) => {
+      const avant = donneesRef.current
+      const rang = avant.items.findIndex((i) => i.id === id)
+      const suivantes = basculerItem(avant, id, instantane, new Date().toISOString())
+      if (!suivantes) {
+        toast.info(`Tu as déjà enregistré ${PLAFOND} formations : retire-en une pour en ajouter une autre.`)
+        return
+      }
+      enregistrer(suivantes)
+      if (rang >= 0) {
+        const retire = avant.items[rang]
+        toast("Retirée de Mes possibilités", {
+          duration: DUREE_TOAST_MS,
+          action: { label: "Annuler", onClick: () => enregistrer(remettre(donneesRef.current, retire, rang)) },
+        })
+      } else {
+        toast("Ajoutée à Mes possibilités", { duration: DUREE_TOAST_MS })
+      }
+    },
+    [enregistrer],
+  )
+
+  const majFiches = useCallback((maj: (m: Map<string, EtatFiche>) => void) => {
+    const m = new Map(fichesRef.current)
+    maj(m)
+    fichesRef.current = m
+    setFiches(m)
+  }, [])
+
+  /** Charge en un appel les fiches du contexte encore inconnues ; rafraîchit au passage les enregistrements concernés. */
+  const charger = useCallback(
+    async (ids: string[]) => {
+      const manquants = ids.filter((i) => {
+        const e = fichesRef.current.get(i)
+        return !e || e.statut === "indisponible"
+      })
+      if (manquants.length === 0) return
+      majFiches((m) => manquants.forEach((i) => m.set(i, { statut: "chargement" })))
+      const r = await chargerFiches(manquants)
+      majFiches((m) => {
+        for (const i of manquants) {
+          const f = r?.fiches.get(i)
+          m.set(i, f ? { statut: "ok", fiche: f } : r?.inconnus.has(i) ? { statut: "inconnue" } : { statut: "indisponible" })
+        }
+      })
+      if (r && donneesRef.current.items.some((i) => r.fiches.has(i.id) || r.inconnus.has(i.id))) {
+        enregistrer(rafraichirItems(donneesRef.current, r.fiches, r.inconnus, new Date().toISOString()))
+      }
+    },
+    [enregistrer, majFiches],
+  )
+
+  const ouvrir = useCallback(
+    (id: string, contexte: EntreePanneau[], origine?: HTMLElement | null) => {
+      const declencheur = origine ?? (document.activeElement as HTMLElement | null)
+      const liste = contexte
+      const position = Math.max(0, liste.findIndex((e) => e.id === id))
+      setPanneau({ contexte: liste, position, ouvert: true, declencheur })
+      void charger(liste.map((e) => e.id))
+    },
+    [charger],
+  )
+
+  const fiche = useCallback((id: string): EtatFiche => fiches.get(id) ?? { statut: "chargement" }, [fiches])
+
+  const valeur = useMemo(
+    () => ({ donnees, etat, estEnregistree, basculer, ouvrir, fiche }),
+    [donnees, etat, estEnregistree, basculer, ouvrir, fiche],
+  )
+
+  return (
+    <Contexte.Provider value={valeur}>
+      {children}
+      <PanneauFiche
+        declencheur={panneau.declencheur}
+        ouvert={panneau.ouvert}
+        contexte={panneau.contexte}
+        position={panneau.position}
+        allerA={(p) => setPanneau((x) => ({ ...x, position: p }))}
+        // Le contexte est gardé pendant l'animation de sortie : seul le drapeau tombe.
+        fermer={() => setPanneau((x) => ({ ...x, ouvert: false }))}
+      />
+    </Contexte.Provider>
+  )
+}

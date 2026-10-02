@@ -34,6 +34,11 @@ export const FormationBlocSchema = z
     apprentissage: z.boolean().optional(),
     lien: z.string().nullable().optional(),
     chiffres: z.array(ChiffreSchema),
+    // v1.2 (lot du panneau, OrientIA docs/panneau/CONTRAT-panneau.md section 4) : de quoi ranger la formation sur la
+    // frise dès l'enregistrement. Facultatifs : un back v1.1 ou un message stocké avant le lot ne les a pas.
+    type: z.string().nullable().optional(),
+    type_libelle: z.string().nullable().optional(),
+    domaine: z.string().nullable().optional(),
   })
   .passthrough()
 

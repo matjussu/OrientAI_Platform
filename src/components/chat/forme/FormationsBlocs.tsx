@@ -1,12 +1,16 @@
 "use client"
 
-import { ArrowDown, ArrowUp, ArrowUpDown, ExternalLink } from "lucide-react"
+import { ArrowDown, ArrowUp, ArrowUpDown, Bookmark, BookmarkCheck, ExternalLink } from "lucide-react"
 import { useMemo, useState } from "react"
 
+import { usePossibilites } from "@/contexts/possibilites-context"
 import type { Bloc, Chiffre, FormationBloc, Formations } from "@/lib/api/forme-schemas"
+import { instantaneDuBloc } from "@/lib/storage/possibilites"
 import { cn } from "@/lib/utils"
 
-import { formaterValeur } from "./decouper"
+import { formaterValeur, texteSource } from "./decouper"
+
+export { texteSource }
 
 /**
  * Blocs de formations construits par le code (lot B « forme », OrientIA docs/forme/CONTRAT-forme-lotB.md, sections 2
@@ -27,12 +31,48 @@ function LienExterne({ href, children, className }: { href: string; children: Re
   )
 }
 
-function NomFormation({ f, titre: Titre = "p", compact = false }: { f: FormationBloc; titre?: "p" | "h4"; compact?: boolean }) {
-  const lieu = [f.etablissement, f.commune].filter(Boolean).join(", ")
+/**
+ * Lot du panneau (OrientIA docs/panneau/CONTRAT-panneau.md, 5.1) : dans le fournisseur « Mes possibilités », le nom
+ * ouvre le panneau de fiche (précédent/suivant parcourent les formations du bloc) et un signet enregistre. Hors du
+ * fournisseur, le rendu du lot B reste : le nom est le lien officiel.
+ */
+function Signet({ f }: { f: FormationBloc }) {
+  const possibilites = usePossibilites()
+  if (!possibilites) return null
+  const on = possibilites.estEnregistree(f.id)
   return (
-    <div className="min-w-0">
+    <button
+      type="button"
+      aria-pressed={on}
+      aria-label={`${on ? "Retirer" : "Enregistrer"} ${f.nom}${f.etablissement ? `, ${f.etablissement}` : ""}`}
+      onClick={() => possibilites.basculer(f.id, instantaneDuBloc(f))}
+      className="focus-ring-strong -my-2 -mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-soft hover:text-ink"
+    >
+      {on ? <BookmarkCheck aria-hidden="true" className="size-[18px] text-primary" /> : <Bookmark aria-hidden="true" className="size-[18px]" />}
+    </button>
+  )
+}
+
+function NomFormation({
+  f, bloc, titre: Titre = "p", compact = false, sansEtablissement = false,
+}: { f: FormationBloc; bloc: FormationBloc[]; titre?: "p" | "h4"; compact?: boolean; sansEtablissement?: boolean }) {
+  const possibilites = usePossibilites()
+  // Tableau groupé : l'établissement est déjà dit par l'en-tête du groupe (l'instantané du signet, lui, le garde).
+  const lieu = [sansEtablissement ? null : f.etablissement, f.commune].filter(Boolean).join(", ")
+  return (
+    <div className="flex min-w-0 items-start gap-2">
+      <div className="min-w-0 flex-1">
       <Titre className={cn("font-semibold leading-snug text-ink", compact ? "text-[13px] sm:text-[14px]" : "text-[14px]")}>
-        {f.lien ? (
+        {possibilites ? (
+          <button
+            type="button"
+            onClick={(e) => possibilites.ouvrir(f.id, bloc.map((x) => ({ id: x.id, instantane: instantaneDuBloc(x) })), e.currentTarget)}
+            aria-haspopup="dialog"
+            className="focus-ring-strong rounded text-left underline decoration-primary/30 underline-offset-2 hover:decoration-primary"
+          >
+            {f.nom}
+          </button>
+        ) : f.lien ? (
           <LienExterne href={f.lien} className="underline decoration-primary/30 underline-offset-2 hover:decoration-primary">
             {f.nom}
           </LienExterne>
@@ -48,13 +88,11 @@ function NomFormation({ f, titre: Titre = "p", compact = false }: { f: Formation
         </p>
       ) : null}
     </div>
+    <Signet f={f} />
+    </div>
   )
 }
 
-/** Libellé court de la source : la session n'est ajoutée que si le libellé ne la dit pas déjà. */
-export function texteSource(c: Chiffre): string {
-  return c.session && !c.source.libelle.includes(c.session) ? `${c.source.libelle}, ${c.session}` : c.source.libelle
-}
 
 function SourceChiffre({ c }: { c: Chiffre }) {
   const texte = texteSource(c)
@@ -92,7 +130,7 @@ function SourceIcone({ c }: { c: Chiffre }) {
 function Fiche({ f }: { f: FormationBloc }) {
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4" data-forme="fiche">
-      <NomFormation f={f} titre="h4" />
+      <NomFormation f={f} bloc={[f]} titre="h4" />
       {f.chiffres.length > 0 && (
         <dl className="grid grid-cols-1 gap-x-5 gap-y-2.5 sm:grid-cols-2">
           {f.chiffres.map((c) => (
@@ -115,7 +153,7 @@ function Liste({ formations }: { formations: FormationBloc[] }) {
     <ul className="flex flex-col divide-y divide-border rounded-xl border border-border bg-card" data-forme="liste">
       {formations.map((f) => (
         <li key={f.id} className="flex flex-col gap-2.5 px-4 py-3">
-          <NomFormation f={f} />
+          <NomFormation f={f} bloc={formations} />
           {f.chiffres.length > 0 && (
             <dl className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
               {f.chiffres.map((c) => (
@@ -228,7 +266,7 @@ function Tableau({ bloc }: { bloc: Bloc }) {
                 ) : null,
                 <tr key={f.id} className="border-b border-border last:border-0">
                   <td className="px-2 py-2 align-top sm:px-3">
-                    <NomFormation f={groupe ? { ...f, etablissement: null } : f} compact />
+                    <NomFormation f={f} bloc={visibles} compact sansEtablissement={groupe} />
                   </td>
                   {colonnes.map(([champ]) => {
                     const c = f.chiffres.find((x) => x.champ === champ)
