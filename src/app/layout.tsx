@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { CompletionsProvider } from "@/contexts/completions-context"
 import { ConversationsProvider } from "@/contexts/conversations-context"
+import { PossibilitesProvider } from "@/contexts/possibilites-context"
 import { ProfileProvider } from "@/contexts/profile-context"
 
 import "./globals.css"
@@ -71,8 +72,10 @@ export default function RootLayout({
           <CompletionsProvider>
             <ConversationsProvider>
               <TooltipProvider delay={150}>
-                <OnboardingGate />
-                {children}
+                <PossibilitesProvider>
+                  <OnboardingGate />
+                  {children}
+                </PossibilitesProvider>
               </TooltipProvider>
             </ConversationsProvider>
           </CompletionsProvider>

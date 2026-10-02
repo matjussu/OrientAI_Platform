@@ -11,12 +11,13 @@ import { describe, expect, it } from "vitest"
 import { z } from "zod"
 
 import { askOrientiaStream } from "./orientia-stream-client"
+import { BlocSchema, FormationBlocSchema, type Formations } from "@/lib/api/forme-schemas"
 import { StreamEventSchema, type StreamEvent } from "@/lib/api/schemas"
 
-// sha256 de docs/prod/vecteurs_sse_v2.json dans OrientIA (branche feat/forme-lotB-back, 01/10 : contrat d'interface
-// v1.1, vecteurs V12 à V15). Si le back change ses vecteurs, recopier le fichier ET mettre à jour cette valeur : une
-// copie qui diverge fait rougir ce test.
-const SHA_VECTEURS_BACK = "a6766a8e5930d9c0eb8f9ce0553b45410aed428494d28fde01f669981dab5e9f"
+// sha256 de docs/prod/vecteurs_sse_v2.json dans OrientIA (branche feat/panneau-p1-back, 02/10 : contrat d'interface
+// v1.2, V12, V13 et V15 réécrits avec type, type_libelle et domaine, V16 ajouté). Si le back change ses vecteurs,
+// recopier le fichier ET mettre à jour cette valeur : une copie qui diverge fait rougir ce test.
+const SHA_VECTEURS_BACK = "3e5e379fea2ca0c6fe93ed7a4186c31a0dc1474131f6d37af0cac6f087244dae"
 const CHEMIN = join(__dirname, "api/__fixtures__/vecteurs_sse_v2.json")
 const BRUT = readFileSync(CHEMIN)
 
@@ -200,6 +201,43 @@ describe("V15 : le flux v1.1 contre le client de prod inchangé (bascule back r�
 
   it("levier schema_done_strict : un done .strict() serait sauté, le flux ne finirait jamais (le test sait rougir)", () => {
     expect(acceptees(schemaAvantLotB(true), VECTEURS.V15)).not.toContain("done")
+  })
+})
+
+// ─────────────────────────── Lot du panneau : contrat d'interface v1.2 ───────────────────────────
+
+/** Schéma du client de prod du lot B (dpl_7F7x4S81), reconstruit : `FormationBlocSchema` sans les trois clés v1.2,
+ * en passthrough comme il l'était. `strict` est le levier de G-P7 (OrientIA docs/panneau/CONTRAT-panneau.md, 7). */
+function schemaLotB(strict = false) {
+  const bloc = FormationBlocSchema.omit({ type: true, type_libelle: true, domaine: true })
+  const formation = strict ? bloc.strict() : bloc
+  const formations = z
+    .object({
+      type: z.literal("formations"),
+      blocs: z.array(BlocSchema.extend({ formations: z.array(formation).min(1) })).min(1),
+      tableaux_remplaces: z.array(z.number().int().nonnegative()),
+    })
+    .passthrough()
+  const garde = StreamEventSchema.options.filter((o) => o.shape.type.value !== "formations")
+  const options = [...garde, formations]
+  return z.discriminatedUnion("type", options as unknown as [typeof options[number], ...typeof options])
+}
+
+describe("V16 : le flux v1.2 contre le client de prod du lot B (le back du panneau se déploie seul)", () => {
+  it("V16 porte bien les clés v1.2 (sinon le test ne prouverait rien)", () => {
+    const f = corps(VECTEURS.V16).find((p) => p.type === "formations") as Formations
+    expect(f.blocs[0].formations.every((x) => x.type && x.type_libelle && x.domaine)).toBe(true)
+  })
+
+  it("le client du lot B lit toutes les trames, formations comprise, et finit sur done", () => {
+    const ok = acceptees(schemaLotB(), VECTEURS.V16)
+    expect(ok).toEqual(corps(VECTEURS.V16).map((p) => p.type))
+    expect(ok).toContain("formations")
+    expect(ok.at(-1)).toBe("done")
+  })
+
+  it("levier G-P7 : un FormationBlocSchema .strict() sauterait la trame formations (le test sait rougir)", () => {
+    expect(acceptees(schemaLotB(true), VECTEURS.V16)).not.toContain("formations")
   })
 })
 

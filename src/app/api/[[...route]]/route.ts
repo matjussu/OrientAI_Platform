@@ -28,6 +28,52 @@ app.get("/health", (c) =>
 )
 
 /**
+ * GET /api/v2/fiches?ids=a,b,c — relais de la route de lecture du back (lot du panneau, OrientIA
+ * docs/panneau/CONTRAT-panneau.md, section 3.1). Bearer côté serveur, jamais exposé au navigateur. Le corps et le
+ * statut du back sont transmis tels quels (200, 400 `IDS_INVALIDES`, 503 `V2_INDISPONIBLE`) ; un back injoignable,
+ * ou plus lent que l'échéance, rend 503 `ORIENTIA_UNAVAILABLE`. Aucun modèle n'est appelé, ni ici ni derrière.
+ */
+const FICHES_ECHEANCE_MS = 8_000   // supposée : la latence de bout en bout se mesure sur la préversion (contrat 3.2)
+
+app.get("/v2/fiches", async (c) => {
+  const requestId = crypto.randomUUID()
+  const apiUrl = process.env.ORIENTIA_API_URL
+  const ids = c.req.query("ids") ?? ""
+  if (!apiUrl) {
+    return c.json({ error: "OrientIA backend not configured", code: "INTERNAL", request_id: requestId }, 500)
+  }
+  const startedAt = Date.now()
+  try {
+    const upstream = await fetch(`${apiUrl.replace(/\/$/, "")}/v2/fiches?ids=${encodeURIComponent(ids)}`, {
+      headers: {
+        accept: "application/json",
+        "x-request-id": requestId,
+        ...(process.env.ORIENTIA_API_KEY ? { authorization: `Bearer ${process.env.ORIENTIA_API_KEY}` } : {}),
+      },
+      signal: AbortSignal.timeout(FICHES_ECHEANCE_MS),
+    })
+    const corps = await upstream.text()
+    console.info(
+      JSON.stringify({ level: "info", route: "/api/v2/fiches", request_id: requestId, status: upstream.status,
+                       latency_ms: Date.now() - startedAt }),
+    )
+    return new Response(corps, {
+      status: upstream.status,
+      headers: { "content-type": upstream.headers.get("content-type") ?? "application/json", "cache-control": "no-store" },
+    })
+  } catch (error) {
+    console.error(
+      JSON.stringify({ level: "error", route: "/api/v2/fiches", request_id: requestId, latency_ms: Date.now() - startedAt,
+                       error: error instanceof Error ? error.name : "inconnue" }),
+    )
+    return c.json(
+      { error: "Les fiches sont indisponibles pour l'instant.", code: "ORIENTIA_UNAVAILABLE", request_id: requestId },
+      503,
+    )
+  }
+})
+
+/**
  * GET /api/v1/sonde-duree?duree=N — sonde gratuite de la durée maximale d'un flux sur Vercel (OrientIA
  * docs/prod/CONTRAT-prod.md, section 5, étape 4). Keepalive toutes les 15 s pendant N secondes (240 au plus), puis
  * `done`. Aucun backend, aucun modèle. Refusée en production (VERCEL_ENV=production) : elle ne sert que sur une
