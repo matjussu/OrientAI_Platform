@@ -119,7 +119,7 @@ for (const appareil of ["desktop", "mobile"]) {
 // Ordinateur, 30 : poursuites au survol d'un BUT (traits tracés, master éclairé), puis panneau depuis la barre.
 {
   const s = await ouvrirPage("desktop", 30)
-  const but = s.page.getByRole("button", { name: /^BUT - Informatique, I\.U\.T\. Nantes/ })
+  const but = s.page.getByRole("button", { name: /^BUT Informatique, I\.U\.T\. Nantes/ })
   await but.hover()
   await s.page.waitForTimeout(300)
   const traits = await s.page.locator("svg path.stroke-primary").count()
@@ -135,7 +135,7 @@ for (const appareil of ["desktop", "mobile"]) {
   await s.page.keyboard.press("Escape")
   await dialogue.waitFor({ state: "detached" })
   const focus = await s.page.evaluate(() => document.activeElement?.getAttribute("aria-label") || "")
-  check(focus.startsWith("BUT - Informatique, I.U.T. Nantes"), "ordinateur : Échap ferme, focus rendu à la barre")
+  check(focus.startsWith("BUT Informatique, I.U.T. Nantes"), "ordinateur : Échap ferme, focus rendu à la barre")
   check(s.consoleErrors.length === 0, "ordinateur, panneau : 0 erreur console")
   await s.close()
 }

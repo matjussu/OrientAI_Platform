@@ -4,6 +4,7 @@
 import type { Domaine } from "@/lib/panneau/domaines"
 import { SANS_DUREE, texteDuree } from "@/lib/panneau/durees"
 import type { EntreeFrise } from "@/lib/panneau/frise"
+import { nomLisible } from "@/lib/panneau/noms"
 
 export const DISPARUE = "Cette formation n'est plus dans nos données"
 
@@ -16,6 +17,9 @@ export const TEINTE: Record<Domaine | "aucun", { fond: string; trait: string; te
 }
 
 export const teinte = (d: Domaine | null) => TEINTE[d ?? "aucun"]
+
+/** Nom lisible (voie b de Matteo, 11169) ; l'intitulé officiel reste dans la fiche. */
+export const nom = (e: EntreeFrise) => nomLisible(e.item.instantane)
 
 export function lieu(e: EntreeFrise): string {
   const i = e.item.instantane
@@ -44,6 +48,6 @@ export function duree(e: EntreeFrise): string {
 /** Libellé complet d'une barre ou d'une ligne : nom, établissement, ville, durée, puis l'action (contrat 5.4). */
 export function libelleOuvrir(e: EntreeFrise): string {
   const i = e.item.instantane
-  const parties = [i.nom, i.etablissement, i.commune, duree(e)].filter(Boolean)
+  const parties = [nom(e), i.etablissement, i.commune, duree(e)].filter(Boolean)
   return `${parties.join(", ")}${e.item.disparue_le ? `. ${DISPARUE}` : ""}. Ouvrir la fiche`
 }

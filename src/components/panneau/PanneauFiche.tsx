@@ -21,6 +21,7 @@ import { usePossibilites, type EntreePanneau } from "@/contexts/possibilites-con
 import type { Fiche } from "@/lib/api/fiches-schemas"
 import type { Chiffre } from "@/lib/api/forme-schemas"
 import { domaineAffiche, LIBELLE_DOMAINE } from "@/lib/panneau/domaines"
+import { nomLisible } from "@/lib/panneau/noms"
 import { placer, SANS_DUREE, type Placement } from "@/lib/panneau/durees"
 import { poursuites } from "@/lib/panneau/poursuites"
 import { suitesGenerales } from "@/lib/panneau/suites"
@@ -187,7 +188,12 @@ function Contenu({ entree, fiche, etat }: { entree: EntreePanneau; fiche: Fiche 
       </div>
 
       <div>
-        <Dialog.Title className="font-heading text-[26px] italic leading-tight text-ink">{i.nom}</Dialog.Title>
+        <Dialog.Title className="font-heading text-[26px] italic leading-tight text-ink">{nomLisible(i)}</Dialog.Title>
+        {nomLisible(i) !== i.nom && (
+          <p className="mt-1 text-[12.5px] text-muted-foreground">
+            Intitulé officiel : <span className="text-ink/80">{i.nom}</span>
+          </p>
+        )}
         {i.specialite && <p className="mt-1 text-[14px] text-ink/80">{i.specialite}</p>}
         {lieu && <p className="mt-0.5 text-[13.5px] text-muted-foreground">{lieu}</p>}
       </div>
@@ -328,7 +334,7 @@ function Contenu({ entree, fiche, etat }: { entree: EntreePanneau; fiche: Fiche 
               <ul className="list-disc pl-5 text-[13.5px] text-ink">
                 {liens.liees.map((g) => (
                   <li key={g.id}>
-                    {g.nom}
+                    {nomLisible(g)}
                     {g.etablissement ? <span className="text-muted-foreground">, {g.etablissement}</span> : null}
                   </li>
                 ))}

@@ -14,7 +14,7 @@ import { couloir, repliTelephone, type EntreeFrise } from "@/lib/panneau/frise"
 import { suitesGenerales } from "@/lib/panneau/suites"
 import { cn } from "@/lib/utils"
 
-import { acces, DISPARUE, libelleOuvrir, lieu, places, teinte } from "./commun"
+import { acces, DISPARUE, libelleOuvrir, lieu, nom, places, teinte } from "./commun"
 
 const PISTE: CSSProperties = { gridTemplateColumns: "repeat(5, minmax(0, 1fr)) minmax(0, 0.8fr)" }
 // La règle déborde de la marge de la page (-mx-4) pour couvrir toute la largeur, puis se recale sur la piste des lignes :
@@ -86,7 +86,7 @@ export function FriseTelephone({ domaines, liste, total, deplies, basculerDeplie
                     >
                       <span className="min-w-0">
                         <span className="block text-[14.5px] font-semibold leading-snug [overflow-wrap:anywhere]">
-                          {e.item.instantane.nom}
+                          {nom(e)}
                         </span>
                         <span className="block text-[12px] leading-snug text-muted-foreground [overflow-wrap:anywhere]">
                           {lieu(e)}

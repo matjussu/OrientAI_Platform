@@ -118,8 +118,8 @@ describe("état 6", () => {
     expect(screen.getByRole("heading", { level: 2, name: "Santé" })).toBeTruthy()
     expect(screen.getByRole("group", { name: "Filtrer par domaine" })).toBeTruthy()
     expect(screen.queryByText(/^Voir les \d+ autres$/)).toBeNull()
-    expect(barre(/^BUT - Informatique, I\.U\.T\. Nantes, Carquefou, 3 ans\. Ouvrir la fiche$/)).toBeTruthy()
-    expect(barre(/^Master Informatique.*bac\+4 à bac\+5\. Ouvrir la fiche$|^INFORMATIQUE - Informatique.*bac\+4 à bac\+5\. Ouvrir la fiche$/)).toBeTruthy()
+    expect(barre(/^BUT Informatique, I\.U\.T\. Nantes, Carquefou, 3 ans\. Ouvrir la fiche$/)).toBeTruthy()
+    expect(barre(/^Master Informatique, Université de Bordeaux, Talence, bac\+4 à bac\+5\. Ouvrir la fiche$/)).toBeTruthy()
   })
 
   it("rafraîchit les enregistrements par la route à l'ouverture, en un appel", async () => {
@@ -140,7 +140,7 @@ describe("état 6", () => {
   it("poursuites au focus : le BUT éclaire le master, estompe les autres", async () => {
     stocker(SIX)
     await monter()
-    const but = barre(/^BUT - Informatique/)
+    const but = barre(/^BUT Informatique/)
     act(() => but.focus())
     const li = (b: HTMLElement) => b.closest("li")!
     expect(li(barre(/bac\+4 à bac\+5/)).className).not.toContain("opacity-35")
@@ -152,7 +152,7 @@ describe("état 6", () => {
   it("ouvrir une barre : panneau avec précédent/suivant sur les barres visibles", async () => {
     stocker(SIX)
     await monter()
-    fireEvent.click(barre(/^BUT - Informatique/))
+    fireEvent.click(barre(/^BUT Informatique/))
     const dialogue = await screen.findByRole("dialog")
     expect(within(dialogue).getByText(/^\d+ \/ 6$/)).toBeTruthy()
     expect(within(dialogue).getByText("3 ans après le bac")).toBeTruthy()
@@ -163,8 +163,8 @@ describe("état 6", () => {
   it("Retirer : la formation quitte la frise et le stockage", async () => {
     stocker(SIX)
     await monter()
-    fireEvent.click(screen.getByRole("button", { name: "Retirer BUT - Informatique" }))
-    expect(screen.queryByRole("button", { name: "Retirer BUT - Informatique" })).toBeNull()
+    fireEvent.click(screen.getByRole("button", { name: "Retirer BUT Informatique" }))
+    expect(screen.queryByRole("button", { name: "Retirer BUT Informatique" })).toBeNull()
     const d = JSON.parse(window.localStorage.getItem(CLE)!) as Possibilites
     expect(d.items.map((i) => i.id)).not.toContain("psup:5482")
   })
@@ -188,7 +188,7 @@ describe("état 30", () => {
     stocker(FICHES.map((f) => f.id))
     await monter()
     expect(await screen.findByText("Durée non précisée dans nos données")).toBeTruthy()
-    expect(barre(/^CUPGE.*durée non précisée dans nos données\. Ouvrir la fiche$/)).toBeTruthy()
+    expect(barre(/^Prépa universitaire \(CUPGE\).*durée non précisée dans nos données\. Ouvrir la fiche$/)).toBeTruthy()
   })
 
   it("téléphone : règle collante, une formation par ligne, 5 visibles par domaine replié", async () => {
@@ -222,7 +222,7 @@ describe("route", () => {
     stocker(SIX)
     await monter()
     await waitFor(() => expect(appels).toHaveLength(1))
-    expect(barre(/^BUT - Informatique/)).toBeTruthy()
+    expect(barre(/^BUT Informatique/)).toBeTruthy()
   })
 })
 
@@ -244,7 +244,7 @@ describe("accessibilité", () => {
   it("axe, panneau ouvert depuis la frise", async () => {
     stocker(SIX)
     await monter()
-    fireEvent.click(barre(/^BUT - Informatique/))
+    fireEvent.click(barre(/^BUT Informatique/))
     const dialogue = await screen.findByRole("dialog")
     await within(dialogue).findByText("30 %")
     expect(gardesBaseUIHorsSafari()).toBeGreaterThan(0)

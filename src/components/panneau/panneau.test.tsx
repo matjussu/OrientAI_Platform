@@ -17,6 +17,7 @@ import { PossibilitesProvider } from "@/contexts/possibilites-context"
 import { FichesReponseSchema, type Fiche } from "@/lib/api/fiches-schemas"
 import type { FormationBloc, Formations } from "@/lib/api/forme-schemas"
 import { CLE } from "@/lib/storage/possibilites"
+import { nomLisible } from "@/lib/panneau/noms"
 import { gardesBaseUIHorsSafari } from "@/test/a11y-harness"
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/" }))
@@ -81,7 +82,9 @@ describe("ouverture depuis un bloc de la conversation", () => {
   it("le nom ouvre le panneau, titré par la formation, focus sur Fermer ; un seul appel pour tout le bloc", async () => {
     monter()
     const { dialogue } = await ouvrir("BUT - Informatique")
-    expect(within(dialogue).getByRole("heading", { level: 2 }).textContent).toBe("BUT - Informatique")
+    // Titre : le nom lisible (voie b, 11169) ; l'intitulé officiel reste écrit juste dessous.
+    expect(within(dialogue).getByRole("heading", { level: 2 }).textContent).toBe("BUT Informatique")
+    expect(within(dialogue).getByText("BUT - Informatique")).toBeTruthy()
     await waitFor(() => expect(document.activeElement?.getAttribute("aria-label")).toBe("Fermer la fiche"))
     expect(appels).toEqual([IDS])
   })
@@ -116,7 +119,7 @@ describe("clavier : précédent, suivant, Échap", () => {
     expect(d.getByText("1 / 3")).toBeTruthy()
     expect((d.getByRole("button", { name: "Formation précédente" }) as HTMLButtonElement).disabled).toBe(true)
     fireEvent.keyDown(dialogue, { key: "ArrowRight" })
-    expect(d.getByRole("heading", { level: 2 }).textContent).toBe(FICHES.get("psup:32042")!.nom)
+    expect(d.getByRole("heading", { level: 2 }).textContent).toBe(nomLisible(FICHES.get("psup:32042")!))
     fireEvent.click(d.getByRole("button", { name: "Formation suivante" }))
     expect(d.getByText("3 / 3")).toBeTruthy()
     fireEvent.keyDown(dialogue, { key: "ArrowLeft" })

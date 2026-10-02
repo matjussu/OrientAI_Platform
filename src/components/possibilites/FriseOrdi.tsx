@@ -18,7 +18,7 @@ import { couloir, repliOrdi, type EntreeFrise } from "@/lib/panneau/frise"
 import { poursuites } from "@/lib/panneau/poursuites"
 import { cn } from "@/lib/utils"
 
-import { acces, DISPARUE, libelleOuvrir, lieu, places, teinte } from "./commun"
+import { acces, DISPARUE, libelleOuvrir, lieu, nom, places, teinte } from "./commun"
 import type { Domaine } from "@/lib/panneau/domaines"
 
 const ANNEES = "repeat(5, minmax(132px, 1fr)) 116px"
@@ -183,7 +183,7 @@ export function FriseOrdi({ domaines, liste, total, deplies, basculerDeplie, ouv
                               onClick={(ev) => ouvrir(e, ev.currentTarget, lecture)}
                               className="focus-ring-strong flex h-full w-full min-w-0 flex-col gap-0.5 rounded-xl py-2 pr-10 pl-3 text-left"
                             >
-                              <span className="truncate text-[13.5px] font-semibold leading-snug">{e.item.instantane.nom}</span>
+                              <span className="truncate text-[13.5px] font-semibold leading-snug">{nom(e)}</span>
                               <span className="truncate text-[12px] text-ink/75">{lieu(e)}</span>
                               <span className="mt-0.5 flex flex-wrap gap-x-2 font-mono text-[11px] text-muted-foreground">
                                 {disparue ? (
@@ -202,7 +202,7 @@ export function FriseOrdi({ domaines, liste, total, deplies, basculerDeplie, ouv
                             </button>
                             <button
                               type="button"
-                              aria-label={`Retirer ${e.item.instantane.nom}`}
+                              aria-label={`Retirer ${nom(e)}`}
                               onClick={() => retirer(e)}
                               className="focus-ring-strong absolute top-0 right-0 inline-flex size-11 items-center justify-center rounded-xl text-muted-foreground opacity-60 hover:text-ink hover:opacity-100 focus-visible:opacity-100 group-hover:opacity-100"
                             >
@@ -259,14 +259,14 @@ export function FriseOrdi({ domaines, liste, total, deplies, basculerDeplie, ouv
                                 e.item.disparue_le && "text-muted-foreground",
                               )}
                             >
-                              <span className="truncate text-[13px] font-semibold">{e.item.instantane.nom}</span>
+                              <span className="truncate text-[13px] font-semibold">{nom(e)}</span>
                               <span className="truncate text-[11.5px] text-muted-foreground">
                                 {e.item.disparue_le ? DISPARUE : lieu(e)}
                               </span>
                             </button>
                             <button
                               type="button"
-                              aria-label={`Retirer ${e.item.instantane.nom}`}
+                              aria-label={`Retirer ${nom(e)}`}
                               onClick={() => retirer(e)}
                               className="focus-ring-strong absolute top-0 right-0 inline-flex size-11 items-center justify-center rounded-xl text-muted-foreground hover:text-ink"
                             >
