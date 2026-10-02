@@ -13,10 +13,23 @@
  */
 import http from "node:http"
 import { mkdirSync, readFileSync } from "node:fs"
+import { createRequire } from "node:module"
 
 import { startPreview, launchPage, makeCheck, gotoWithRetry, settle, freePort } from "/home/matteo_linux/projets/.claude/verify-kit/harness.mjs"
 
 const { check, done } = makeCheck()
+// axe dans un vrai Chromium (palier 4) : le moteur installé avec vitest-axe, injecté dans la page. Pas de retouche des
+// gardes de focus de Base UI ici : Chromium n'est pas Safari, elles y sont aria-hidden.
+const AXE = createRequire(createRequire(import.meta.url).resolve("vitest-axe")).resolve("axe-core/axe.min.js")
+const REGLES_AXE = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]
+async function axe(page, nom) {
+  await page.addScriptTag({ path: AXE })
+  const r = await page.evaluate(async (tags) => {
+    const res = await window.axe.run(document, { runOnly: { type: "tag", values: tags }, resultTypes: ["violations"] })
+    return { violations: res.violations.map((v) => `${v.id} (${v.nodes.length}) ${v.nodes[0]?.target?.join(" ") ?? ""}`) }
+  }, REGLES_AXE)
+  check(r.violations.length === 0, `${nom} : axe Chromium, 0 violation${r.violations.length ? ` -> ${r.violations.join(" | ")}` : ""}`)
+}
 const CAPTURES = process.env.CAPTURES || "verify/captures/possibilites"
 mkdirSync(CAPTURES, { recursive: true })
 
@@ -111,9 +124,21 @@ for (const appareil of ["desktop", "mobile"]) {
     }
     check(!(await s.page.getByText(/formations? sur Parcoursup|10 vœux/).count()), `${nom} : pas d'encadré récapitulatif`)
     await s.page.screenshot({ path: `${CAPTURES}/${nom}.png` })
+    await axe(s.page, nom)
     check(s.consoleErrors.length === 0, `${nom} : 0 erreur console${s.consoleErrors.length ? ` (${s.consoleErrors[0]})` : ""}`)
     await s.close()
   }
+}
+
+// Témoin de l'instrument : axe doit voir une image sans alternative posée dans la page. Sans ce rouge attendu, les
+// « 0 violation » ci-dessus ne prouveraient rien.
+{
+  const s = await ouvrirPage("desktop", 6)
+  await s.page.evaluate(() => document.querySelector("main").insertAdjacentHTML("beforeend", '<img src="/icon.png">'))
+  await s.page.addScriptTag({ path: AXE })
+  const ids = await s.page.evaluate(async () => (await window.axe.run(document)).violations.map((v) => v.id))
+  check(ids.includes("image-alt"), `témoin axe : image sans alt détectée (${ids.join(", ") || "rien"})`)
+  await s.close()
 }
 
 // Ordinateur, 30 : poursuites au survol d'un BUT (traits tracés, master éclairé), puis panneau depuis la barre.
@@ -131,6 +156,7 @@ for (const appareil of ["desktop", "mobile"]) {
   await dialogue.getByText("30 %").waitFor({ timeout: 10000 })
   await settle(s.page)
   await s.page.screenshot({ path: `${CAPTURES}/desktop-30-panneau.png` })
+  await axe(s.page, "ordinateur, panneau ouvert")
   check(await dialogue.getByText(/^\d+ \/ \d+$/).isVisible(), "ordinateur : compteur précédent/suivant")
   await s.page.keyboard.press("Escape")
   await dialogue.waitFor({ state: "detached" })
@@ -179,6 +205,17 @@ for (const appareil of ["desktop", "mobile"]) {
   await dialogue.waitFor()
   await settle(s.page)
   await s.page.screenshot({ path: `${CAPTURES}/mobile-30-panneau.png` })
+  await axe(s.page, "téléphone, feuille du panneau ouverte")
+  await s.page.keyboard.press("Escape")
+  await dialogue.waitFor({ state: "detached" })
+  // Menu téléphone (feuille de la barre latérale), avec l'entrée « Mes possibilités » et son compteur.
+  await s.page.getByRole("button", { name: "Ouvrir la navigation" }).click()
+  const menu = s.page.getByRole("dialog", { name: "Navigation OrientAI" })
+  await menu.waitFor()
+  await settle(s.page)
+  check(await menu.getByRole("link", { name: /Mes possibilités\s*30/ }).isVisible(), "téléphone : menu, « Mes possibilités » avec son compteur (30)")
+  await s.page.screenshot({ path: `${CAPTURES}/mobile-30-menu.png` })
+  await axe(s.page, "téléphone, feuille du menu ouverte")
   check(s.consoleErrors.length === 0, "téléphone, panneau : 0 erreur console")
   await s.close()
 }
