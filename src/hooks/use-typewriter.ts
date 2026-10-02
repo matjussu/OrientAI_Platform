@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useState } from "react"
 
 interface UseTypewriterOptions {
   /** Vitesse en ms par caractère (default 18ms ≈ 55 char/s — proche d'un humain rapide) */
@@ -25,29 +25,22 @@ export function useTypewriter(text: string, options: UseTypewriterOptions = {}) 
 
   const shouldType = enabled && !reducedMotion && text.length > 0
 
-  const [displayed, setDisplayed] = useState(shouldType ? "" : text)
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  // Avancement rattaché au texte qu'il tape : un nouveau texte repart de zéro dès le rendu, sans
+  // remettre l'état à zéro dans l'effet (react-hooks/set-state-in-effect, P3.0 du lot du panneau).
+  const [avance, setAvance] = useState({ texte: text, index: 0 })
+  const index = avance.texte === text ? avance.index : 0
+  const displayed = shouldType ? text.slice(0, index) : text
 
   useEffect(() => {
-    if (!shouldType) {
-      setDisplayed(text)
-      return
-    }
-
-    setDisplayed("")
-    let index = 0
-
-    intervalRef.current = setInterval(() => {
-      index += 1
-      setDisplayed(text.slice(0, index))
-      if (index >= text.length) {
-        if (intervalRef.current) clearInterval(intervalRef.current)
-      }
+    if (!shouldType) return
+    const intervalle = setInterval(() => {
+      setAvance((prev) => {
+        const suivant = (prev.texte === text ? prev.index : 0) + 1
+        if (suivant >= text.length) clearInterval(intervalle)
+        return { texte: text, index: Math.min(suivant, text.length) }
+      })
     }, speedMs)
-
-    return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current)
-    }
+    return () => clearInterval(intervalle)
   }, [text, speedMs, shouldType])
 
   return {
