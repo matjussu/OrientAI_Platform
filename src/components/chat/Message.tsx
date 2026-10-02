@@ -7,7 +7,7 @@ import remarkGfm from "remark-gfm"
 
 import { useTypewriter } from "@/hooks/use-typewriter"
 import { cn } from "@/lib/utils"
-import { getSourceKey, type Source } from "@/lib/api/schemas"
+import type { Source } from "@/lib/api/schemas"
 import type { Formations, Verification } from "@/lib/api/forme-schemas"
 import type { NarrativeResponse } from "@/lib/api/narrative-schemas"
 
@@ -15,9 +15,9 @@ import { CrisisSupport } from "./CrisisSupport"
 import { FaithfulnessWarning } from "./FaithfulnessWarning"
 import { decouper } from "./forme/decouper"
 import { FormationsBlocs } from "./forme/FormationsBlocs"
+import { aDesBlocs, piedSources, TextesOfficiels } from "./forme/TextesOfficiels"
 import { VerifieLigne } from "./forme/VerifieLigne"
 import { isCrisisMessage } from "@/lib/crisis"
-import { SourceTag } from "./SourceTag"
 import { StructuredAnswer } from "./structured/StructuredAnswer"
 import { buildSourceResolver } from "./structured/source-resolver"
 import { TTSButton } from "./TTSButton"
@@ -103,6 +103,7 @@ export function Message({
   // l'animation. Prioritaire sur le rendu structure (une reponse de crise
   // n'est jamais une reponse d'orientation).
   const showCrisis = !isUser && !isTyping && isCrisisMessage(message.content)
+  const pied = !isUser ? piedSources(message.sources, aDesBlocs(message.formations)) : null
 
   if (isUser) {
     return (
@@ -155,7 +156,20 @@ export function Message({
           <MarkdownTexte texte={renderedContent} isTyping={isTyping} />
         )}
 
-        {!isTyping && message.verification && <VerifieLigne verification={message.verification} />}
+        {/* « Vérifié » seulement quand la réponse affirme une absence (R6 du lot B, ouvert d'office) : c'est la seule
+            preuve montrée de « rien trouvé ». Partout ailleurs, retiré (ordre 2026-10-02-1541, choix a de Matteo,
+            11210 ; 2 tours sur 72 l'ouvraient). */}
+        {!isTyping && message.verification?.ouvrir && (
+          <Entree rang={1}>
+            <VerifieLigne verification={message.verification} />
+          </Entree>
+        )}
+
+        {!isTyping && pied && (
+          <Entree rang={2}>
+            <TextesOfficiels pied={pied} />
+          </Entree>
+        )}
 
         {voiceOutput && !isTyping && (
           <motion.div
@@ -165,38 +179,6 @@ export function Message({
             className="-mt-1"
           >
             <TTSButton text={message.content} />
-          </motion.div>
-        )}
-
-        {!isTyping && message.sources && message.sources.length > 0 && (
-          <motion.div
-            // D3 — blur signature sur container sources (apparition coordonnée post-message)
-            initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col gap-2 border-t border-border pt-3.5"
-          >
-            <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-              Sources
-            </p>
-            <ul className="flex flex-wrap gap-2">
-              {message.sources.map((source, index) => (
-                <motion.li
-                  key={getSourceKey(source, index)}
-                  // D3 — blur stagger 140ms entre cards (vs 50ms avant) pour
-                  // emphase "cards apparaissent une par une" effet premium.
-                  initial={{ opacity: 0, y: 4, filter: "blur(2px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  transition={{
-                    duration: 0.5,
-                    delay: index * 0.14,
-                    ease: [0.16, 1, 0.3, 1],
-                  }}
-                >
-                  <SourceTag source={source} index={index} />
-                </motion.li>
-              ))}
-            </ul>
           </motion.div>
         )}
 
@@ -230,7 +212,9 @@ function MarkdownTexte({ texte, isTyping = false }: { texte: string; isTyping?: 
         // Spacing & rythme
         "prose-p:my-2 prose-p:leading-relaxed",
         // Headings discrets (rare dans les réponses OrientIA mais possibles)
-        "prose-headings:font-semibold prose-headings:text-ink prose-h3:text-[15px] prose-h3:mb-1.5",
+        // Titres des réponses : h2 à h4 (voir le rebasage plus bas), à la taille qu'avait l'ancien h4.
+        "prose-headings:font-semibold prose-headings:text-ink",
+        "prose-h2:text-[15px] prose-h2:mt-5 prose-h2:mb-1.5 prose-h3:text-[14.5px] prose-h3:mt-4 prose-h3:mb-1 prose-h4:text-[14.5px]",
         // Gras → primary, italique → muted
         "prose-strong:text-primary prose-strong:font-semibold",
         "prose-em:not-italic prose-em:text-muted-foreground prose-em:bg-soft prose-em:px-1 prose-em:py-0.5 prose-em:rounded",
@@ -281,13 +265,14 @@ function MarkdownTexte({ texte, isTyping = false }: { texte: string; isTyping?: 
               </a>
             )
           },
-          // Heading shift — la page a déjà un h1 et h2/h3 structurels.
-          // Les réponses OrientIA ne doivent jamais introduire un h1/h2 à la
-          // racine du document : on rebase 2 niveaux plus bas (RGAA 9.1).
-          h1: ({ children, ...rest }) => <h3 {...rest}>{children}</h3>,
-          h2: ({ children, ...rest }) => <h4 {...rest}>{children}</h4>,
-          h3: ({ children, ...rest }) => <h5 {...rest}>{children}</h5>,
-          h4: ({ children, ...rest }) => <h6 {...rest}>{children}</h6>,
+          // Titres rebasés sous le h1 de la page (RGAA 9.1). L'ancien commentaire disait « la page a déjà un h1 et
+          // h2/h3 structurels » et rebasait de deux niveaux (## devenait h4) : c'était faux, axe dans Chromium relève
+          // page-has-heading-one sur la vue conversation, puis heading-order (h1 suivi d'un h4) une fois le h1 posé
+          // (ordre 2026-10-02-1541, 02/10). Le modèle écrit des « ## » (3 dans F-QSAN-18) : ils deviennent des h2.
+          h1: ({ children, ...rest }) => <h2 {...rest}>{children}</h2>,
+          h2: ({ children, ...rest }) => <h2 {...rest}>{children}</h2>,
+          h3: ({ children, ...rest }) => <h3 {...rest}>{children}</h3>,
+          h4: ({ children, ...rest }) => <h4 {...rest}>{children}</h4>,
         }}
       >
         {texte}
@@ -309,11 +294,40 @@ function TexteEtBlocs({ texte, formations }: { texte: string; formations: Format
     <>
       {segments.map((x, k) => {
         if (x.type === "tableau" && remplaces.has(x.rang)) {
-          return k === premier ? <FormationsBlocs key={k} formations={formations} /> : null
+          return k === premier ? (
+            <Entree key={k} rang={k}>
+              <FormationsBlocs formations={formations} />
+            </Entree>
+          ) : null
         }
-        return x.texte.trim() ? <MarkdownTexte key={k} texte={x.texte} /> : null
+        return x.texte.trim() ? (
+          <Entree key={k} rang={k}>
+            <MarkdownTexte texte={x.texte} />
+          </Entree>
+        ) : null
       })}
-      {premier < 0 && <FormationsBlocs formations={formations} />}
+      {premier < 0 && (
+        <Entree rang={segments.length}>
+          <FormationsBlocs formations={formations} />
+        </Entree>
+      )}
     </>
+  )
+}
+
+/**
+ * Apparition en cascade des parties d'une réponse (texte, blocs, pied) : fondu et montée de 8 px, 70 ms entre deux
+ * parties, mêmes valeurs que l'attente et MESSAGE_INPUT_REVEAL (0,6 s, easeOutExpo). Sous `prefers-reduced-motion`,
+ * le MotionConfig de la conversation retire le mouvement (ordre 2026-10-02-1541).
+ */
+function Entree({ rang, children }: { rang: number; children: React.ReactNode }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, delay: Math.min(rang, 6) * 0.07, ease: [0.16, 1, 0.3, 1] }}
+    >
+      {children}
+    </motion.div>
   )
 }

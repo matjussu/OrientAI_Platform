@@ -166,10 +166,18 @@ describe("Message avec formations", () => {
     expect(texte.indexOf(m.content.split("\n")[0].slice(0, 30))).toBeLessThan(texte.indexOf(bloc.textContent!.slice(0, 20)))
   })
 
-  it("sans tableau désigné : le bloc suit le texte, puis la ligne « Vérifié »", () => {
+  it("sans tableau désigné : le bloc suit le texte ; pas de « Vérifié » hors absence (ordre 2026-10-02-1541)", () => {
     const { container } = render(<Message message={message("F-R16")} />)
     const enfants = [...container.querySelectorAll('[data-testid="formations"], [data-testid="verifie"]')]
+    expect(enfants.map((e) => e.getAttribute("data-testid"))).toEqual(["formations"])
+  })
+
+  it("R6 : une réponse qui affirme une absence garde « Vérifié », ouvert d'office, après le bloc", () => {
+    const m = message("F-R16")
+    const { container } = render(<Message message={{ ...m, verification: { ...m.verification!, ouvrir: true } }} />)
+    const enfants = [...container.querySelectorAll('[data-testid="formations"], [data-testid="verifie"]')]
     expect(enfants.map((e) => e.getAttribute("data-testid"))).toEqual(["formations", "verifie"])
+    expect(screen.getByRole("button", { name: /^Vérifié sur/ }).getAttribute("aria-expanded")).toBe("true")
   })
 
   it("un message d'avant le lot (sans formations) se rend comme avant", () => {
