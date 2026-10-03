@@ -163,7 +163,8 @@ function Contenu({ entree, fiche, etat }: { entree: EntreePanneau; fiche: Fiche 
   const possibilites = usePossibilites()
   const i: Instantane = fiche ? instantaneDeLaFiche(fiche) : entree.instantane
   // Domaines (marche M2) : principaux en badges aux couleurs de la frise, secondaires en « Avec aussi » ; sans bloc
-  // relu, le domaine d'avant.
+  // relu, le domaine d'avant. Libellés « Avec aussi : » et « Double licence : A et B » relus par Matteo (11313) ; les
+  // principaux d'un double diplôme viennent dans l'ordre de l'intitulé (le back les rend ainsi).
   const rg = rangement(i)
   const nomsPrincipaux = rg.principaux.map((d) => LIBELLE_DOMAINE[d])
   const mm = i.espace === "mm"

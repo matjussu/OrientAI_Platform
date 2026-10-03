@@ -157,7 +157,7 @@ for (const appareil of ["desktop", "mobile"]) {
     if (dialogue && VERSION === "apres") {
       const texte = await dialogue.textContent()
       if (cle === "eco") check(texte.includes("Économie et gestion") && texte.includes("Avec aussi : Informatique"), `${nom} : Économie et gestion, avec aussi Informatique`)
-      if (cle === "double") check(/Double licence : (Informatique et Maths|Maths et Informatique)/.test(texte), `${nom} : « Double licence : A et B »`)
+      if (cle === "double") check(texte.includes("Double licence : Maths et Informatique"), `${nom} : « Double licence : Maths et Informatique », ordre de l'intitulé (11313)`)
       if (cle === "las") check(texte.includes("Santé") && texte.includes("Avec aussi : Droit"), `${nom} : LAS en Santé, avec aussi Droit`)
       if (cle === "bts") check(texte.includes("Sciences de l'ingénieur") && texte.includes("Avec aussi : Informatique"), `${nom} : CIEL en Sciences de l'ingénieur, avec aussi Informatique`)
       if (cle === "sans-bloc") check(texte.includes("Maths et sciences") && !texte.includes("Avec aussi"), `${nom} : sans bloc, l'affichage d'avant`)

@@ -309,7 +309,8 @@ describe("domaines (marche M2) : couloirs par domaine principal, double licence,
       fireEvent.keyDown(dialogue, { key: "Escape" })
       await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
       if (double) {
-        expect(double.textContent).toMatch(/^Double licence : (Informatique et Maths|Maths et Informatique)$/)
+        // Ordre de l'intitulé, « Mathématiques / Informatique » (Matteo 11313).
+        expect(double.textContent).toBe("Double licence : Maths et Informatique")
         return
       }
     }

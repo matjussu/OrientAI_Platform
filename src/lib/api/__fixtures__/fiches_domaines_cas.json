@@ -572,12 +572,12 @@
    "domaines": {
     "principaux": [
      {
-      "cle": "info",
-      "libelle": "Informatique"
-     },
-     {
       "cle": "maths",
       "libelle": "Maths"
+     },
+     {
+      "cle": "info",
+      "libelle": "Informatique"
      }
     ],
     "secondaires": [],
@@ -1142,5 +1142,5 @@
   }
  ],
  "inconnus": [],
- "base_sha_fichier": "2a80b99a9137"
+ "base_sha_fichier": "43bd6039c36d"
 }

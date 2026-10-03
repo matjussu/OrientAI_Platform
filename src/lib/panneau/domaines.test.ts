@@ -57,8 +57,9 @@ describe("rangement", () => {
   })
 
   it("double licence : deux principaux au même rang, et la marque", () => {
+    // Ordre de l'intitulé, « Mathématiques / Informatique » (Matteo 11313), gardé tel que le back le rend.
     const r = rangement(instantaneDeLaFiche(fiche("psup:11477")))
-    expect(r.principaux.sort()).toEqual(["info", "maths"])
+    expect(r.principaux).toEqual(["maths", "info"])
     expect(r.double).toBe(true)
   })
 
