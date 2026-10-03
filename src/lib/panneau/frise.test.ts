@@ -19,8 +19,8 @@ const TOUTES = reelles.map((_, k) => item(k))
 describe("frise sur les 30 fiches réelles", () => {
   const liste = entrees(TOUTES)
 
-  it("trois domaines, dans l'ordre", () => {
-    expect(domainesPresents(liste)).toEqual(["info", "sante", "sci"])
+  it("sans bloc domaines (prod d'avant M2) : les trois couloirs d'avant, « Maths et sciences » rangé après Maths", () => {
+    expect(domainesPresents(liste)).toEqual(["info", "sci", "sante"])
   })
 
   it("chaque formation est dans exactement un couloir, placée ou sans durée", () => {
@@ -70,5 +70,30 @@ describe("cas limites", () => {
       expect(repliOrdi(couloir(six, d), false).replie).toBe(false)
       expect(repliTelephone(couloir(six, d), false).replie).toBe(false)
     }
+  })
+})
+
+describe("domaines (marche M2) sur les mêmes 30 fiches, rendues avec leur bloc", () => {
+  const m2 = FichesReponseSchema.parse(
+    JSON.parse(readFileSync(join(__dirname, "../api/__fixtures__/fiches_reelles_m2.json"), "utf8")),
+  ).fiches
+  const items = m2.map((f): Item => ({ id: f.id, ajoute_le: "2026-10-03", maj_le: "2026-10-03", instantane: instantaneDeLaFiche(f) }))
+
+  it("les couloirs suivent les principaux, dans l'ordre des libellés relus", () => {
+    expect(domainesPresents(entrees(items))).toEqual(["info", "maths", "physique_chimie", "sante"])
+  })
+
+  it("une double licence est dans ses deux couloirs, et n'est comptée qu'une fois dans « Tous »", () => {
+    const cas = FichesReponseSchema.parse(
+      JSON.parse(readFileSync(join(__dirname, "../api/__fixtures__/fiches_domaines_cas.json"), "utf8")),
+    ).fiches
+    const double = cas.find((f) => f.domaines?.double_diplome)!
+    const liste = entrees([...items, { id: double.id, ajoute_le: "2026-10-03", maj_le: "2026-10-03", instantane: instantaneDeLaFiche(double) }])
+    const avec = domainesPresents(liste).filter((d) => {
+      const c = couloir(liste, d)
+      return [...c.barres.map((b) => b.entree.item.id), ...c.sansDuree.map((e) => e.item.id)].includes(double.id)
+    })
+    expect(avec.sort()).toEqual(["info", "maths"])
+    expect(new Set(liste.map((e) => e.item.id)).size).toBe(liste.length)
   })
 })

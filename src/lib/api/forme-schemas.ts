@@ -23,6 +23,17 @@ export const ChiffreSchema = z
   })
   .passthrough()
 
+const LibelleDomaineSchema = z.object({ cle: z.string(), libelle: z.string() }).passthrough()
+
+/** Bloc `domaines` d'une formation (v1.3) : principaux (deux pour un double diplôme), secondaires. */
+export const DomainesSchema = z
+  .object({
+    principaux: z.array(LibelleDomaineSchema),
+    secondaires: z.array(LibelleDomaineSchema),
+    double_diplome: z.boolean(),
+  })
+  .passthrough()
+
 export const FormationBlocSchema = z
   .object({
     id: z.string(),
@@ -39,6 +50,8 @@ export const FormationBlocSchema = z
     type: z.string().nullable().optional(),
     type_libelle: z.string().nullable().optional(),
     domaine: z.string().nullable().optional(),
+    // v1.3 (domaines, marche M2, contrat du panneau section 17) : présent seulement quand un rangement est relu.
+    domaines: DomainesSchema.optional(),
   })
   .passthrough()
 

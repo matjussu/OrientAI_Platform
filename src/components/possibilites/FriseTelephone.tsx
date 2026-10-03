@@ -38,7 +38,9 @@ export function FriseTelephone({ domaines, liste, total, deplies, basculerDeplie
     const c = couloir(liste, d)
     return { c, r: repliTelephone(c, deplies.has(cleDomaine(d))) }
   })
-  const lecture = couloirs.flatMap(({ r }) => r.visibles)
+  // Une double licence est dans ses deux couloirs, mais lue une seule fois (précédent/suivant du panneau).
+  const vues = new Set<string>()
+  const lecture = couloirs.flatMap(({ r }) => r.visibles).filter((e) => !vues.has(e.item.id) && vues.add(e.item.id))
 
   return (
     <div className="flex flex-col gap-3.5">

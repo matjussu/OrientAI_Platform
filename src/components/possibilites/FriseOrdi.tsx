@@ -40,6 +40,7 @@ const cleDomaine = (d: Domaine | null) => d ?? "aucun"
 
 export function FriseOrdi({ domaines, liste, total, deplies, basculerDeplie, ouvrir, retirer }: Props) {
   const frise = useRef<HTMLDivElement>(null)
+  // Clé « couloir|id » : une double licence a une barre dans chacun de ses deux couloirs (marche M2 des domaines).
   const barres = useRef(new Map<string, HTMLElement>())
   const [eclairage, setEclairage] = useState<{
     actif: string; ids: ReadonlySet<string>; traits: { d: string; x: number; y: number }[]
@@ -54,32 +55,33 @@ export function FriseOrdi({ domaines, liste, total, deplies, basculerDeplie, ouv
     [domaines, liste, deplies],
   )
   // Ordre de lecture des barres visibles, puis des formations sans durée : c'est le précédent/suivant du panneau.
-  const lecture = useMemo(
-    () => couloirs.flatMap(({ c, r }) => [...r.visibles.map((b) => b.entree), ...c.sansDuree]),
-    [couloirs],
-  )
+  // Une formation présente dans deux couloirs n'y est lue qu'une fois, à sa première place.
+  const lecture = useMemo(() => {
+    const vues = new Set<string>()
+    return couloirs
+      .flatMap(({ c, r }) => [...r.visibles.map((b) => b.entree), ...c.sansDuree])
+      .filter((e) => !vues.has(e.item.id) && vues.add(e.item.id))
+  }, [couloirs])
 
   /** Éclaire les poursuites d'une barre : formations reliées, et traits mesurés dans le DOM au moment du geste. */
-  const eclairer = (id: string | null) => {
+  const eclairer = (id: string | null, cle?: string) => {
     const source = id ? lecture.find((e) => e.item.id === id) : null
     const cadre = frise.current
-    const depart = id ? barres.current.get(id) : null
+    const depart = id && cle ? barres.current.get(`${cle}|${id}`) : null
     if (!id || !source || !cadre || !depart) return setEclairage(null)
     const visibles = lecture.filter((e) => e.placement).map((e) => ({ id: e.item.id, ...e.item.instantane }))
     const p = poursuites({ id, ...source.item.instantane }, visibles)
     if (!p) return setEclairage({ actif: id, ids: new Set(), traits: [] })
     const R = cadre.getBoundingClientRect()
     const A = depart.getBoundingClientRect()
-    const traits = p.liees.flatMap((g) => {
-      const el = barres.current.get(g.id)
-      if (!el) return []
+    const traits = p.liees.flatMap((g) => [...barres.current].filter(([k]) => k.endsWith(`|${g.id}`)).map(([, el]) => {
       const B = el.getBoundingClientRect()
       const [P, Q] = p.sens === "depuis" ? [B, A] : [A, B]
       const x1 = P.right - R.left, y1 = P.top + P.height / 2 - R.top
       const x2 = Q.left - R.left, y2 = Q.top + Q.height / 2 - R.top
       const mx = (x1 + x2) / 2
-      return [{ d: `M${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`, x: x2, y: y2 }]
-    })
+      return { d: `M${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`, x: x2, y: y2 }
+    }))
     setEclairage({ actif: id, ids: new Set(p.liees.map((g) => g.id)), traits })
   }
   const actif = eclairage?.actif ?? null
@@ -159,13 +161,13 @@ export function FriseOrdi({ domaines, liste, total, deplies, basculerDeplie, ouv
                           <li
                             key={id}
                             ref={(el) => {
-                              if (el) barres.current.set(id, el)
-                              else barres.current.delete(id)
+                              if (el) barres.current.set(`${cle}|${id}`, el)
+                              else barres.current.delete(`${cle}|${id}`)
                             }}
                             style={{ gridColumn: `${a} / ${f + 1}`, gridRow: rang + 1 }}
-                            onPointerEnter={(ev) => ev.pointerType === "mouse" && eclairer(id)}
+                            onPointerEnter={(ev) => ev.pointerType === "mouse" && eclairer(id, cle)}
                             onPointerLeave={(ev) => ev.pointerType === "mouse" && eclairer(null)}
-                            onFocus={() => actif !== id && eclairer(id)}
+                            onFocus={() => actif !== id && eclairer(id, cle)}
                             onBlur={(ev) => !ev.currentTarget.contains(ev.relatedTarget as Node | null) && eclairer(null)}
                             className={cn(
                               "group relative mx-1.5 min-w-0 rounded-xl border border-transparent transition-[opacity,box-shadow,transform] duration-200 motion-reduce:transition-none",

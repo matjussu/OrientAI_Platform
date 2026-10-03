@@ -1,0 +1,4890 @@
+{
+ "fiches": [
+  {
+   "id": "psup:5482",
+   "espace": "psup",
+   "plateforme": "parcoursup",
+   "nom": "BUT - Informatique",
+   "specialite": "spécialité Informatique",
+   "etablissement": "I.U.T. Nantes",
+   "commune": "Carquefou",
+   "statut": "Public",
+   "apprentissage": false,
+   "type": "but",
+   "type_libelle": "BUT (bachelor universitaire de technologie)",
+   "domaine": "informatique",
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=5482&typeBac=0&originePc=0",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 30,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "valeur": 78,
+     "unite": "places",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=5482&typeBac=0&originePc=0"
+     }
+    },
+    "candidats": {
+     "champ": "candidats_ont_postule",
+     "libelle": "Candidats ayant postulé",
+     "session": "2025",
+     "valeur": 2351,
+     "unite": "candidats",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=5482&typeBac=0&originePc=0"
+     }
+    },
+    "mentions_admis": [
+     {
+      "champ": "part_mention_tbf",
+      "libelle": "Part mention très bien avec félicitations",
+      "session": "2025",
+      "valeur": 1,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_tb",
+      "libelle": "Part mention très bien",
+      "session": "2025",
+      "valeur": 10,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_b",
+      "libelle": "Part mention bien",
+      "session": "2025",
+      "valeur": 34,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_ab",
+      "libelle": "Part mention assez bien",
+      "session": "2025",
+      "valeur": 44,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_sans_mention",
+      "libelle": "Part sans mention",
+      "session": "2025",
+      "valeur": 10,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ],
+    "bac_admis": [
+     {
+      "champ": "repartition_admis_bac_general",
+      "libelle": "Répartition des admis, bac général",
+      "session": "2025",
+      "valeur": 61,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=5482&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_techno",
+      "libelle": "Répartition des admis, bac technologique",
+      "session": "2025",
+      "valeur": 39,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=5482&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_pro",
+      "libelle": "Répartition des admis, bac professionnel",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=5482&typeBac=0&originePc=0"
+      }
+     }
+    ],
+    "cout": [
+     {
+      "champ": "cout.droits_inscription_eur",
+      "libelle": "Droits d'inscription annuels",
+      "session": null,
+      "valeur": 178,
+      "unite": "EUR",
+      "source": {
+       "id": "tableau_droits_2026_2027",
+       "libelle": "Tableau ministériel « Montant des droits de scolarité au titre de l'année universitaire 2026-2027, établissements publics relevant du ministre chargé de l'enseignement supérieur », republié par l'Université de Reims (PDF sha256 b2b8c9c003d29331...)",
+       "url": "https://www.univ-reims.fr/media-files/65970/i02-droits-inscription-2025-2026.pdf"
+      }
+     },
+     {
+      "champ": "cout.cvec_eur",
+      "libelle": "CVEC",
+      "session": null,
+      "valeur": 105,
+      "unite": "EUR",
+      "source": {
+       "id": "service_public_f36520",
+       "libelle": "Service-Public, fiche F36520 « Droits d'inscription » (page « vérifié le 20 août 2026 »), d'après l'arrêté du 19 avril 2019",
+       "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F36520/2"
+      }
+     }
+    ]
+   },
+   "absences": [],
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "info",
+      "libelle": "Informatique"
+     }
+    ],
+    "secondaires": [],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "psup:32042",
+   "espace": "psup",
+   "plateforme": "parcoursup",
+   "nom": "Licence - Informatique",
+   "specialite": "mention Informatique",
+   "etablissement": "Nantes Université",
+   "commune": "Nantes",
+   "statut": "Public",
+   "apprentissage": false,
+   "type": "licence",
+   "type_libelle": "Licence",
+   "domaine": "informatique",
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=32042&typeBac=0&originePc=0",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 57,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "valeur": 139,
+     "unite": "places",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=32042&typeBac=0&originePc=0"
+     }
+    },
+    "candidats": {
+     "champ": "candidats_ont_postule",
+     "libelle": "Candidats ayant postulé",
+     "session": "2025",
+     "valeur": 1654,
+     "unite": "candidats",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=32042&typeBac=0&originePc=0"
+     }
+    },
+    "mentions_admis": [
+     {
+      "champ": "part_mention_tbf",
+      "libelle": "Part mention très bien avec félicitations",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_tb",
+      "libelle": "Part mention très bien",
+      "session": "2025",
+      "valeur": 1,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_b",
+      "libelle": "Part mention bien",
+      "session": "2025",
+      "valeur": 8,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_ab",
+      "libelle": "Part mention assez bien",
+      "session": "2025",
+      "valeur": 37,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_sans_mention",
+      "libelle": "Part sans mention",
+      "session": "2025",
+      "valeur": 54,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ],
+    "bac_admis": [
+     {
+      "champ": "repartition_admis_bac_general",
+      "libelle": "Répartition des admis, bac général",
+      "session": "2025",
+      "valeur": 100,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=32042&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_techno",
+      "libelle": "Répartition des admis, bac technologique",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=32042&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_pro",
+      "libelle": "Répartition des admis, bac professionnel",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=32042&typeBac=0&originePc=0"
+      }
+     }
+    ],
+    "cout": [
+     {
+      "champ": "cout.droits_inscription_eur",
+      "libelle": "Droits d'inscription annuels",
+      "session": null,
+      "valeur": 178,
+      "unite": "EUR",
+      "source": {
+       "id": "tableau_droits_2026_2027",
+       "libelle": "Tableau ministériel « Montant des droits de scolarité au titre de l'année universitaire 2026-2027, établissements publics relevant du ministre chargé de l'enseignement supérieur », republié par l'Université de Reims (PDF sha256 b2b8c9c003d29331...)",
+       "url": "https://www.univ-reims.fr/media-files/65970/i02-droits-inscription-2025-2026.pdf"
+      }
+     },
+     {
+      "champ": "cout.cvec_eur",
+      "libelle": "CVEC",
+      "session": null,
+      "valeur": 105,
+      "unite": "EUR",
+      "source": {
+       "id": "service_public_f36520",
+       "libelle": "Service-Public, fiche F36520 « Droits d'inscription » (page « vérifié le 20 août 2026 »), d'après l'arrêté du 19 avril 2019",
+       "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F36520/2"
+      }
+     }
+    ]
+   },
+   "absences": [],
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "info",
+      "libelle": "Informatique"
+     }
+    ],
+    "secondaires": [],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "psup:32116",
+   "espace": "psup",
+   "plateforme": "parcoursup",
+   "nom": "CPGE - MP2I",
+   "specialite": "voie MP2I (mathématiques, physique, ingénierie et informatique)",
+   "etablissement": "Lycée général Clemenceau",
+   "commune": "Nantes",
+   "statut": "Public",
+   "apprentissage": false,
+   "type": "cpge",
+   "type_libelle": "CPGE (classe préparatoire aux grandes écoles)",
+   "domaine": "informatique",
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=32116&typeBac=0&originePc=0",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 14,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "valeur": 48,
+     "unite": "places",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=32116&typeBac=0&originePc=0"
+     }
+    },
+    "candidats": {
+     "champ": "candidats_ont_postule",
+     "libelle": "Candidats ayant postulé",
+     "session": "2025",
+     "valeur": 2040,
+     "unite": "candidats",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=32116&typeBac=0&originePc=0"
+     }
+    },
+    "mentions_admis": [
+     {
+      "champ": "part_mention_tbf",
+      "libelle": "Part mention très bien avec félicitations",
+      "session": "2025",
+      "valeur": 12,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_tb",
+      "libelle": "Part mention très bien",
+      "session": "2025",
+      "valeur": 77,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_b",
+      "libelle": "Part mention bien",
+      "session": "2025",
+      "valeur": 10,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_ab",
+      "libelle": "Part mention assez bien",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_sans_mention",
+      "libelle": "Part sans mention",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ],
+    "bac_admis": [
+     {
+      "champ": "repartition_admis_bac_general",
+      "libelle": "Répartition des admis, bac général",
+      "session": "2025",
+      "valeur": 100,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=32116&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_techno",
+      "libelle": "Répartition des admis, bac technologique",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=32116&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_pro",
+      "libelle": "Répartition des admis, bac professionnel",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=32116&typeBac=0&originePc=0"
+      }
+     }
+    ],
+    "cout": [
+     {
+      "champ": "cout.droits_inscription_eur",
+      "libelle": "Droits d'inscription annuels",
+      "session": null,
+      "valeur": 178,
+      "unite": "EUR",
+      "source": {
+       "id": "tableau_droits_2026_2027",
+       "libelle": "Tableau ministériel « Montant des droits de scolarité au titre de l'année universitaire 2026-2027, établissements publics relevant du ministre chargé de l'enseignement supérieur », republié par l'Université de Reims (PDF sha256 b2b8c9c003d29331...)",
+       "url": "https://www.univ-reims.fr/media-files/65970/i02-droits-inscription-2025-2026.pdf"
+      }
+     },
+     {
+      "champ": "cout.cvec_eur",
+      "libelle": "CVEC",
+      "session": null,
+      "valeur": 105,
+      "unite": "EUR",
+      "source": {
+       "id": "service_public_f36520",
+       "libelle": "Service-Public, fiche F36520 « Droits d'inscription » (page « vérifié le 20 août 2026 »), d'après l'arrêté du 19 avril 2019",
+       "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F36520/2"
+      }
+     }
+    ]
+   },
+   "absences": [],
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "maths",
+      "libelle": "Maths"
+     }
+    ],
+    "secondaires": [
+     {
+      "cle": "info",
+      "libelle": "Informatique"
+     }
+    ],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "psup:5469",
+   "espace": "psup",
+   "plateforme": "parcoursup",
+   "nom": "BTS - Services - Services informatiques aux organisations",
+   "specialite": "spécialité Services informatiques aux organisations",
+   "etablissement": "Lycée général et technologique La Colinière",
+   "commune": "Nantes",
+   "statut": "Public",
+   "apprentissage": false,
+   "type": "bts",
+   "type_libelle": "BTS (brevet de technicien supérieur)",
+   "domaine": "informatique",
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=5469&typeBac=0&originePc=0",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 43,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "valeur": 33,
+     "unite": "places",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=5469&typeBac=0&originePc=0"
+     }
+    },
+    "candidats": {
+     "champ": "candidats_ont_postule",
+     "libelle": "Candidats ayant postulé",
+     "session": "2025",
+     "valeur": 722,
+     "unite": "candidats",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=5469&typeBac=0&originePc=0"
+     }
+    },
+    "mentions_admis": [
+     {
+      "champ": "part_mention_tbf",
+      "libelle": "Part mention très bien avec félicitations",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_tb",
+      "libelle": "Part mention très bien",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_b",
+      "libelle": "Part mention bien",
+      "session": "2025",
+      "valeur": 12,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_ab",
+      "libelle": "Part mention assez bien",
+      "session": "2025",
+      "valeur": 52,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_sans_mention",
+      "libelle": "Part sans mention",
+      "session": "2025",
+      "valeur": 36,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ],
+    "bac_admis": [
+     {
+      "champ": "repartition_admis_bac_general",
+      "libelle": "Répartition des admis, bac général",
+      "session": "2025",
+      "valeur": 26,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=5469&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_techno",
+      "libelle": "Répartition des admis, bac technologique",
+      "session": "2025",
+      "valeur": 39,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=5469&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_pro",
+      "libelle": "Répartition des admis, bac professionnel",
+      "session": "2025",
+      "valeur": 35,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=5469&typeBac=0&originePc=0"
+      }
+     }
+    ],
+    "cout": [
+     {
+      "champ": "cout.droits_inscription_eur",
+      "libelle": "Droits d'inscription annuels",
+      "session": null,
+      "valeur": 0,
+      "unite": "EUR",
+      "source": {
+       "id": "service_public_f36520",
+       "libelle": "Service-Public, fiche F36520 « Droits d'inscription » (page « vérifié le 20 août 2026 »), d'après l'arrêté du 19 avril 2019",
+       "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F36520/2"
+      }
+     }
+    ]
+   },
+   "absences": [],
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "info",
+      "libelle": "Informatique"
+     }
+    ],
+    "secondaires": [],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "psup:39126",
+   "espace": "psup",
+   "plateforme": "parcoursup",
+   "nom": "Licence - Informatique - Parcours Info - Maths",
+   "specialite": "mention Informatique",
+   "etablissement": "Nantes Université",
+   "commune": "Nantes",
+   "statut": "Public",
+   "apprentissage": false,
+   "type": "licence",
+   "type_libelle": "Licence",
+   "domaine": "informatique",
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=39126&typeBac=0&originePc=0",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 68,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "valeur": 24,
+     "unite": "places",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=39126&typeBac=0&originePc=0"
+     }
+    },
+    "candidats": {
+     "champ": "candidats_ont_postule",
+     "libelle": "Candidats ayant postulé",
+     "session": "2025",
+     "valeur": 531,
+     "unite": "candidats",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=39126&typeBac=0&originePc=0"
+     }
+    },
+    "mentions_admis": [
+     {
+      "champ": "part_mention_tbf",
+      "libelle": "Part mention très bien avec félicitations",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_tb",
+      "libelle": "Part mention très bien",
+      "session": "2025",
+      "valeur": 24,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_b",
+      "libelle": "Part mention bien",
+      "session": "2025",
+      "valeur": 18,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_ab",
+      "libelle": "Part mention assez bien",
+      "session": "2025",
+      "valeur": 41,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_sans_mention",
+      "libelle": "Part sans mention",
+      "session": "2025",
+      "valeur": 18,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ],
+    "bac_admis": [
+     {
+      "champ": "repartition_admis_bac_general",
+      "libelle": "Répartition des admis, bac général",
+      "session": "2025",
+      "valeur": 100,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=39126&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_techno",
+      "libelle": "Répartition des admis, bac technologique",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=39126&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_pro",
+      "libelle": "Répartition des admis, bac professionnel",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=39126&typeBac=0&originePc=0"
+      }
+     }
+    ],
+    "cout": [
+     {
+      "champ": "cout.droits_inscription_eur",
+      "libelle": "Droits d'inscription annuels",
+      "session": null,
+      "valeur": 178,
+      "unite": "EUR",
+      "source": {
+       "id": "tableau_droits_2026_2027",
+       "libelle": "Tableau ministériel « Montant des droits de scolarité au titre de l'année universitaire 2026-2027, établissements publics relevant du ministre chargé de l'enseignement supérieur », republié par l'Université de Reims (PDF sha256 b2b8c9c003d29331...)",
+       "url": "https://www.univ-reims.fr/media-files/65970/i02-droits-inscription-2025-2026.pdf"
+      }
+     },
+     {
+      "champ": "cout.cvec_eur",
+      "libelle": "CVEC",
+      "session": null,
+      "valeur": 105,
+      "unite": "EUR",
+      "source": {
+       "id": "service_public_f36520",
+       "libelle": "Service-Public, fiche F36520 « Droits d'inscription » (page « vérifié le 20 août 2026 »), d'après l'arrêté du 19 avril 2019",
+       "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F36520/2"
+      }
+     }
+    ]
+   },
+   "absences": [],
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "info",
+      "libelle": "Informatique"
+     }
+    ],
+    "secondaires": [],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "psup:5605",
+   "espace": "psup",
+   "plateforme": "parcoursup",
+   "nom": "BTS - Services - Services informatiques aux organisations",
+   "specialite": "spécialité Services informatiques aux organisations",
+   "etablissement": "Lycée général et technologique Carcouët",
+   "commune": "Nantes",
+   "statut": "Public",
+   "apprentissage": false,
+   "type": "bts",
+   "type_libelle": "BTS (brevet de technicien supérieur)",
+   "domaine": "informatique",
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=5605&typeBac=0&originePc=0",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 29,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "valeur": 33,
+     "unite": "places",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=5605&typeBac=0&originePc=0"
+     }
+    },
+    "candidats": {
+     "champ": "candidats_ont_postule",
+     "libelle": "Candidats ayant postulé",
+     "session": "2025",
+     "valeur": 766,
+     "unite": "candidats",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=5605&typeBac=0&originePc=0"
+     }
+    },
+    "mentions_admis": [
+     {
+      "champ": "part_mention_tbf",
+      "libelle": "Part mention très bien avec félicitations",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_tb",
+      "libelle": "Part mention très bien",
+      "session": "2025",
+      "valeur": 4,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_b",
+      "libelle": "Part mention bien",
+      "session": "2025",
+      "valeur": 21,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_ab",
+      "libelle": "Part mention assez bien",
+      "session": "2025",
+      "valeur": 29,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_sans_mention",
+      "libelle": "Part sans mention",
+      "session": "2025",
+      "valeur": 46,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ],
+    "bac_admis": [
+     {
+      "champ": "repartition_admis_bac_general",
+      "libelle": "Répartition des admis, bac général",
+      "session": "2025",
+      "valeur": 30,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=5605&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_techno",
+      "libelle": "Répartition des admis, bac technologique",
+      "session": "2025",
+      "valeur": 32,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=5605&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_pro",
+      "libelle": "Répartition des admis, bac professionnel",
+      "session": "2025",
+      "valeur": 38,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=5605&typeBac=0&originePc=0"
+      }
+     }
+    ],
+    "cout": [
+     {
+      "champ": "cout.droits_inscription_eur",
+      "libelle": "Droits d'inscription annuels",
+      "session": null,
+      "valeur": 0,
+      "unite": "EUR",
+      "source": {
+       "id": "service_public_f36520",
+       "libelle": "Service-Public, fiche F36520 « Droits d'inscription » (page « vérifié le 20 août 2026 »), d'après l'arrêté du 19 avril 2019",
+       "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F36520/2"
+      }
+     }
+    ]
+   },
+   "absences": [],
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "info",
+      "libelle": "Informatique"
+     }
+    ],
+    "secondaires": [],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "psup:5421",
+   "espace": "psup",
+   "plateforme": "parcoursup",
+   "nom": "CPGE - MPSI",
+   "specialite": "voie MPSI (mathématiques, physique et sciences de l'ingénieur)",
+   "etablissement": "Lycée général Clemenceau",
+   "commune": "Nantes",
+   "statut": "Public",
+   "apprentissage": false,
+   "type": "cpge",
+   "type_libelle": "CPGE (classe préparatoire aux grandes écoles)",
+   "domaine": "sciences_fondamentales",
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=5421&typeBac=0&originePc=0",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 11,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "valeur": 95,
+     "unite": "places",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=5421&typeBac=0&originePc=0"
+     }
+    },
+    "candidats": {
+     "champ": "candidats_ont_postule",
+     "libelle": "Candidats ayant postulé",
+     "session": "2025",
+     "valeur": 3975,
+     "unite": "candidats",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=5421&typeBac=0&originePc=0"
+     }
+    },
+    "mentions_admis": [
+     {
+      "champ": "part_mention_tbf",
+      "libelle": "Part mention très bien avec félicitations",
+      "session": "2025",
+      "valeur": 28,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_tb",
+      "libelle": "Part mention très bien",
+      "session": "2025",
+      "valeur": 66,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_b",
+      "libelle": "Part mention bien",
+      "session": "2025",
+      "valeur": 5,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_ab",
+      "libelle": "Part mention assez bien",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_sans_mention",
+      "libelle": "Part sans mention",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ],
+    "bac_admis": [
+     {
+      "champ": "repartition_admis_bac_general",
+      "libelle": "Répartition des admis, bac général",
+      "session": "2025",
+      "valeur": 100,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=5421&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_techno",
+      "libelle": "Répartition des admis, bac technologique",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=5421&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_pro",
+      "libelle": "Répartition des admis, bac professionnel",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=5421&typeBac=0&originePc=0"
+      }
+     }
+    ],
+    "cout": [
+     {
+      "champ": "cout.droits_inscription_eur",
+      "libelle": "Droits d'inscription annuels",
+      "session": null,
+      "valeur": 178,
+      "unite": "EUR",
+      "source": {
+       "id": "tableau_droits_2026_2027",
+       "libelle": "Tableau ministériel « Montant des droits de scolarité au titre de l'année universitaire 2026-2027, établissements publics relevant du ministre chargé de l'enseignement supérieur », republié par l'Université de Reims (PDF sha256 b2b8c9c003d29331...)",
+       "url": "https://www.univ-reims.fr/media-files/65970/i02-droits-inscription-2025-2026.pdf"
+      }
+     },
+     {
+      "champ": "cout.cvec_eur",
+      "libelle": "CVEC",
+      "session": null,
+      "valeur": 105,
+      "unite": "EUR",
+      "source": {
+       "id": "service_public_f36520",
+       "libelle": "Service-Public, fiche F36520 « Droits d'inscription » (page « vérifié le 20 août 2026 »), d'après l'arrêté du 19 avril 2019",
+       "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F36520/2"
+      }
+     }
+    ]
+   },
+   "absences": [],
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "maths",
+      "libelle": "Maths"
+     }
+    ],
+    "secondaires": [],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "psup:27984",
+   "espace": "psup",
+   "plateforme": "parcoursup",
+   "nom": "Licence - Parcours d'Accès Spécifique Santé (PASS)",
+   "specialite": "option Sciences et Techniques des Activités Physiques et Sportives",
+   "etablissement": "Nantes Université",
+   "commune": "Nantes",
+   "statut": "Public",
+   "apprentissage": false,
+   "type": "pass",
+   "type_libelle": "PASS (parcours d'accès spécifique santé)",
+   "domaine": "sante",
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=27984&typeBac=0&originePc=0",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 15,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "valeur": 80,
+     "unite": "places",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=27984&typeBac=0&originePc=0"
+     }
+    },
+    "candidats": {
+     "champ": "candidats_ont_postule",
+     "libelle": "Candidats ayant postulé",
+     "session": "2025",
+     "valeur": 2992,
+     "unite": "candidats",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=27984&typeBac=0&originePc=0"
+     }
+    },
+    "mentions_admis": [
+     {
+      "champ": "part_mention_tbf",
+      "libelle": "Part mention très bien avec félicitations",
+      "session": "2025",
+      "valeur": 4,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_tb",
+      "libelle": "Part mention très bien",
+      "session": "2025",
+      "valeur": 54,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_b",
+      "libelle": "Part mention bien",
+      "session": "2025",
+      "valeur": 35,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_ab",
+      "libelle": "Part mention assez bien",
+      "session": "2025",
+      "valeur": 8,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_sans_mention",
+      "libelle": "Part sans mention",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ],
+    "bac_admis": [
+     {
+      "champ": "repartition_admis_bac_general",
+      "libelle": "Répartition des admis, bac général",
+      "session": "2025",
+      "valeur": 100,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=27984&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_techno",
+      "libelle": "Répartition des admis, bac technologique",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=27984&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_pro",
+      "libelle": "Répartition des admis, bac professionnel",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=27984&typeBac=0&originePc=0"
+      }
+     }
+    ],
+    "cout": [
+     {
+      "champ": "cout.droits_inscription_eur",
+      "libelle": "Droits d'inscription annuels",
+      "session": null,
+      "valeur": 178,
+      "unite": "EUR",
+      "source": {
+       "id": "tableau_droits_2026_2027",
+       "libelle": "Tableau ministériel « Montant des droits de scolarité au titre de l'année universitaire 2026-2027, établissements publics relevant du ministre chargé de l'enseignement supérieur », republié par l'Université de Reims (PDF sha256 b2b8c9c003d29331...)",
+       "url": "https://www.univ-reims.fr/media-files/65970/i02-droits-inscription-2025-2026.pdf"
+      }
+     },
+     {
+      "champ": "cout.cvec_eur",
+      "libelle": "CVEC",
+      "session": null,
+      "valeur": 105,
+      "unite": "EUR",
+      "source": {
+       "id": "service_public_f36520",
+       "libelle": "Service-Public, fiche F36520 « Droits d'inscription » (page « vérifié le 20 août 2026 »), d'après l'arrêté du 19 avril 2019",
+       "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F36520/2"
+      }
+     }
+    ]
+   },
+   "absences": [],
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "sante",
+      "libelle": "Santé"
+     }
+    ],
+    "secondaires": [
+     {
+      "cle": "sport",
+      "libelle": "Sport"
+     }
+    ],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "psup:23381",
+   "espace": "psup",
+   "plateforme": "parcoursup",
+   "nom": "D.E Infirmier",
+   "specialite": null,
+   "etablissement": "IFSI CHRU Rennes",
+   "commune": "Rennes",
+   "statut": "Public",
+   "apprentissage": false,
+   "type": "ifsi",
+   "type_libelle": "IFSI (institut de formation en soins infirmiers), diplôme d'État d'infirmier",
+   "domaine": "sante",
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=23381&typeBac=0&originePc=0",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 22,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "valeur": 139,
+     "unite": "places",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=23381&typeBac=0&originePc=0"
+     }
+    },
+    "candidats": {
+     "champ": "candidats_ont_postule",
+     "libelle": "Candidats ayant postulé",
+     "session": "2025",
+     "valeur": 5818,
+     "unite": "candidats",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=23381&typeBac=0&originePc=0"
+     }
+    },
+    "mentions_admis": [
+     {
+      "champ": "part_mention_tbf",
+      "libelle": "Part mention très bien avec félicitations",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_tb",
+      "libelle": "Part mention très bien",
+      "session": "2025",
+      "valeur": 8,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_b",
+      "libelle": "Part mention bien",
+      "session": "2025",
+      "valeur": 39,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_ab",
+      "libelle": "Part mention assez bien",
+      "session": "2025",
+      "valeur": 43,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_sans_mention",
+      "libelle": "Part sans mention",
+      "session": "2025",
+      "valeur": 9,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ],
+    "bac_admis": [
+     {
+      "champ": "repartition_admis_bac_general",
+      "libelle": "Répartition des admis, bac général",
+      "session": "2025",
+      "valeur": 76,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=23381&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_techno",
+      "libelle": "Répartition des admis, bac technologique",
+      "session": "2025",
+      "valeur": 20,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=23381&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_pro",
+      "libelle": "Répartition des admis, bac professionnel",
+      "session": "2025",
+      "valeur": 4,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=23381&typeBac=0&originePc=0"
+      }
+     }
+    ]
+   },
+   "absences": [
+    {
+     "rubrique": "cout",
+     "raison": null
+    }
+   ],
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "sante",
+      "libelle": "Santé"
+     }
+    ],
+    "secondaires": [],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "psup:23384",
+   "espace": "psup",
+   "plateforme": "parcoursup",
+   "nom": "D.E Infirmier",
+   "specialite": null,
+   "etablissement": "IFSI CH Guillaume Régnier",
+   "commune": "Rennes",
+   "statut": "Public",
+   "apprentissage": false,
+   "type": "ifsi",
+   "type_libelle": "IFSI (institut de formation en soins infirmiers), diplôme d'État d'infirmier",
+   "domaine": "sante",
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=23384&typeBac=0&originePc=0",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 25,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "valeur": 94,
+     "unite": "places",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=23384&typeBac=0&originePc=0"
+     }
+    },
+    "candidats": {
+     "champ": "candidats_ont_postule",
+     "libelle": "Candidats ayant postulé",
+     "session": "2025",
+     "valeur": 4842,
+     "unite": "candidats",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=23384&typeBac=0&originePc=0"
+     }
+    },
+    "mentions_admis": [
+     {
+      "champ": "part_mention_tbf",
+      "libelle": "Part mention très bien avec félicitations",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_tb",
+      "libelle": "Part mention très bien",
+      "session": "2025",
+      "valeur": 16,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_b",
+      "libelle": "Part mention bien",
+      "session": "2025",
+      "valeur": 40,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_ab",
+      "libelle": "Part mention assez bien",
+      "session": "2025",
+      "valeur": 35,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_sans_mention",
+      "libelle": "Part sans mention",
+      "session": "2025",
+      "valeur": 8,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ],
+    "bac_admis": [
+     {
+      "champ": "repartition_admis_bac_general",
+      "libelle": "Répartition des admis, bac général",
+      "session": "2025",
+      "valeur": 66,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=23384&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_techno",
+      "libelle": "Répartition des admis, bac technologique",
+      "session": "2025",
+      "valeur": 25,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=23384&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_pro",
+      "libelle": "Répartition des admis, bac professionnel",
+      "session": "2025",
+      "valeur": 9,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=23384&typeBac=0&originePc=0"
+      }
+     }
+    ],
+    "cout": [
+     {
+      "champ": "cout.scolarite_total_eur",
+      "libelle": "Frais de scolarité du cycle",
+      "session": null,
+      "valeur": 0,
+      "unite": "EUR",
+      "source": {
+       "id": "onisep_ideo_actions_es",
+       "libelle": "Onisep",
+       "url": "https://api.opendata.onisep.fr/downloads/605344579a7d7/605344579a7d7.csv"
+      }
+     },
+     {
+      "champ": "cout.texte_source",
+      "libelle": "Texte publié par la source",
+      "session": null,
+      "valeur": "0 euros en 2026",
+      "unite": null,
+      "source": {
+       "id": "onisep_ideo_actions_es",
+       "libelle": "Onisep",
+       "url": "https://api.opendata.onisep.fr/downloads/605344579a7d7/605344579a7d7.csv"
+      }
+     }
+    ]
+   },
+   "absences": [],
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "sante",
+      "libelle": "Santé"
+     }
+    ],
+    "secondaires": [],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "psup:27362",
+   "espace": "psup",
+   "plateforme": "parcoursup",
+   "nom": "Licence - Parcours d'Accès Spécifique Santé (PASS)",
+   "specialite": "option Informatique",
+   "etablissement": "Université de Rennes (EPE)",
+   "commune": "Rennes",
+   "statut": "Public",
+   "apprentissage": false,
+   "type": "pass",
+   "type_libelle": "PASS (parcours d'accès spécifique santé)",
+   "domaine": "sante",
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=27362&typeBac=0&originePc=0",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 56,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "valeur": 40,
+     "unite": "places",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=27362&typeBac=0&originePc=0"
+     }
+    },
+    "candidats": {
+     "champ": "candidats_ont_postule",
+     "libelle": "Candidats ayant postulé",
+     "session": "2025",
+     "valeur": 1339,
+     "unite": "candidats",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=27362&typeBac=0&originePc=0"
+     }
+    },
+    "mentions_admis": [
+     {
+      "champ": "part_mention_tbf",
+      "libelle": "Part mention très bien avec félicitations",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_tb",
+      "libelle": "Part mention très bien",
+      "session": "2025",
+      "valeur": 15,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_b",
+      "libelle": "Part mention bien",
+      "session": "2025",
+      "valeur": 44,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_ab",
+      "libelle": "Part mention assez bien",
+      "session": "2025",
+      "valeur": 28,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_sans_mention",
+      "libelle": "Part sans mention",
+      "session": "2025",
+      "valeur": 13,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ],
+    "bac_admis": [
+     {
+      "champ": "repartition_admis_bac_general",
+      "libelle": "Répartition des admis, bac général",
+      "session": "2025",
+      "valeur": 100,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=27362&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_techno",
+      "libelle": "Répartition des admis, bac technologique",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=27362&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_pro",
+      "libelle": "Répartition des admis, bac professionnel",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=27362&typeBac=0&originePc=0"
+      }
+     }
+    ],
+    "cout": [
+     {
+      "champ": "cout.droits_inscription_eur",
+      "libelle": "Droits d'inscription annuels",
+      "session": null,
+      "valeur": 178,
+      "unite": "EUR",
+      "source": {
+       "id": "tableau_droits_2026_2027",
+       "libelle": "Tableau ministériel « Montant des droits de scolarité au titre de l'année universitaire 2026-2027, établissements publics relevant du ministre chargé de l'enseignement supérieur », republié par l'Université de Reims (PDF sha256 b2b8c9c003d29331...)",
+       "url": "https://www.univ-reims.fr/media-files/65970/i02-droits-inscription-2025-2026.pdf"
+      }
+     },
+     {
+      "champ": "cout.cvec_eur",
+      "libelle": "CVEC",
+      "session": null,
+      "valeur": 105,
+      "unite": "EUR",
+      "source": {
+       "id": "service_public_f36520",
+       "libelle": "Service-Public, fiche F36520 « Droits d'inscription » (page « vérifié le 20 août 2026 »), d'après l'arrêté du 19 avril 2019",
+       "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F36520/2"
+      }
+     }
+    ]
+   },
+   "absences": [],
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "sante",
+      "libelle": "Santé"
+     }
+    ],
+    "secondaires": [
+     {
+      "cle": "info",
+      "libelle": "Informatique"
+     }
+    ],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "psup:26778",
+   "espace": "psup",
+   "plateforme": "parcoursup",
+   "nom": "Licence - Portail Physique, Chimie, Sciences de la Terre et Mécanique (PCSTM)",
+   "specialite": "majeure Physique, Chimie, Sciences de la Terre et Mécanique (PCSTM)",
+   "etablissement": "Université de Rennes (EPE)",
+   "commune": "Rennes",
+   "statut": "Public",
+   "apprentissage": false,
+   "type": "las",
+   "type_libelle": "LAS (licence avec option accès santé)",
+   "domaine": "sante",
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=26778&typeBac=0&originePc=0",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 98,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "valeur": 80,
+     "unite": "places",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=26778&typeBac=0&originePc=0"
+     }
+    },
+    "candidats": {
+     "champ": "candidats_ont_postule",
+     "libelle": "Candidats ayant postulé",
+     "session": "2025",
+     "valeur": 642,
+     "unite": "candidats",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=26778&typeBac=0&originePc=0"
+     }
+    },
+    "mentions_admis": [
+     {
+      "champ": "part_mention_tbf",
+      "libelle": "Part mention très bien avec félicitations",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_tb",
+      "libelle": "Part mention très bien",
+      "session": "2025",
+      "valeur": 5,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_b",
+      "libelle": "Part mention bien",
+      "session": "2025",
+      "valeur": 11,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_ab",
+      "libelle": "Part mention assez bien",
+      "session": "2025",
+      "valeur": 25,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_sans_mention",
+      "libelle": "Part sans mention",
+      "session": "2025",
+      "valeur": 59,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ],
+    "bac_admis": [
+     {
+      "champ": "repartition_admis_bac_general",
+      "libelle": "Répartition des admis, bac général",
+      "session": "2025",
+      "valeur": 74,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=26778&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_techno",
+      "libelle": "Répartition des admis, bac technologique",
+      "session": "2025",
+      "valeur": 14,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=26778&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_pro",
+      "libelle": "Répartition des admis, bac professionnel",
+      "session": "2025",
+      "valeur": 10,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=26778&typeBac=0&originePc=0"
+      }
+     }
+    ],
+    "cout": [
+     {
+      "champ": "cout.droits_inscription_eur",
+      "libelle": "Droits d'inscription annuels",
+      "session": null,
+      "valeur": 178,
+      "unite": "EUR",
+      "source": {
+       "id": "tableau_droits_2026_2027",
+       "libelle": "Tableau ministériel « Montant des droits de scolarité au titre de l'année universitaire 2026-2027, établissements publics relevant du ministre chargé de l'enseignement supérieur », republié par l'Université de Reims (PDF sha256 b2b8c9c003d29331...)",
+       "url": "https://www.univ-reims.fr/media-files/65970/i02-droits-inscription-2025-2026.pdf"
+      }
+     },
+     {
+      "champ": "cout.cvec_eur",
+      "libelle": "CVEC",
+      "session": null,
+      "valeur": 105,
+      "unite": "EUR",
+      "source": {
+       "id": "service_public_f36520",
+       "libelle": "Service-Public, fiche F36520 « Droits d'inscription » (page « vérifié le 20 août 2026 »), d'après l'arrêté du 19 avril 2019",
+       "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F36520/2"
+      }
+     }
+    ]
+   },
+   "absences": [],
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "sante",
+      "libelle": "Santé"
+     }
+    ],
+    "secondaires": [],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "psup:33536",
+   "espace": "psup",
+   "plateforme": "parcoursup",
+   "nom": "Licence - Parcours d'Accès Spécifique Santé (PASS)",
+   "specialite": "option Math-Physique",
+   "etablissement": "Université Paris Cité",
+   "commune": "Paris",
+   "statut": "Public",
+   "apprentissage": false,
+   "type": "pass",
+   "type_libelle": "PASS (parcours d'accès spécifique santé)",
+   "domaine": "sante",
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=33536&typeBac=0&originePc=0",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 9,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "valeur": 70,
+     "unite": "places",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=33536&typeBac=0&originePc=0"
+     }
+    },
+    "candidats": {
+     "champ": "candidats_ont_postule",
+     "libelle": "Candidats ayant postulé",
+     "session": "2025",
+     "valeur": 11593,
+     "unite": "candidats",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=33536&typeBac=0&originePc=0"
+     }
+    },
+    "mentions_admis": [
+     {
+      "champ": "part_mention_tbf",
+      "libelle": "Part mention très bien avec félicitations",
+      "session": "2025",
+      "valeur": 34,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_tb",
+      "libelle": "Part mention très bien",
+      "session": "2025",
+      "valeur": 59,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_b",
+      "libelle": "Part mention bien",
+      "session": "2025",
+      "valeur": 5,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_ab",
+      "libelle": "Part mention assez bien",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_sans_mention",
+      "libelle": "Part sans mention",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ],
+    "bac_admis": [
+     {
+      "champ": "repartition_admis_bac_general",
+      "libelle": "Répartition des admis, bac général",
+      "session": "2025",
+      "valeur": 100,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=33536&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_techno",
+      "libelle": "Répartition des admis, bac technologique",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=33536&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_pro",
+      "libelle": "Répartition des admis, bac professionnel",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=33536&typeBac=0&originePc=0"
+      }
+     }
+    ],
+    "cout": [
+     {
+      "champ": "cout.droits_inscription_eur",
+      "libelle": "Droits d'inscription annuels",
+      "session": null,
+      "valeur": 178,
+      "unite": "EUR",
+      "source": {
+       "id": "tableau_droits_2026_2027",
+       "libelle": "Tableau ministériel « Montant des droits de scolarité au titre de l'année universitaire 2026-2027, établissements publics relevant du ministre chargé de l'enseignement supérieur », republié par l'Université de Reims (PDF sha256 b2b8c9c003d29331...)",
+       "url": "https://www.univ-reims.fr/media-files/65970/i02-droits-inscription-2025-2026.pdf"
+      }
+     },
+     {
+      "champ": "cout.cvec_eur",
+      "libelle": "CVEC",
+      "session": null,
+      "valeur": 105,
+      "unite": "EUR",
+      "source": {
+       "id": "service_public_f36520",
+       "libelle": "Service-Public, fiche F36520 « Droits d'inscription » (page « vérifié le 20 août 2026 »), d'après l'arrêté du 19 avril 2019",
+       "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F36520/2"
+      }
+     }
+    ]
+   },
+   "absences": [],
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "sante",
+      "libelle": "Santé"
+     }
+    ],
+    "secondaires": [],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "psup:28097",
+   "espace": "psup",
+   "plateforme": "parcoursup",
+   "nom": "Licence - Parcours d'Accès Spécifique Santé (PASS)",
+   "specialite": "option Droit",
+   "etablissement": "Université Paris Cité",
+   "commune": "Paris",
+   "statut": "Public",
+   "apprentissage": false,
+   "type": "pass",
+   "type_libelle": "PASS (parcours d'accès spécifique santé)",
+   "domaine": "sante",
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=28097&typeBac=0&originePc=0",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 27,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "valeur": 140,
+     "unite": "places",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=28097&typeBac=0&originePc=0"
+     }
+    },
+    "candidats": {
+     "champ": "candidats_ont_postule",
+     "libelle": "Candidats ayant postulé",
+     "session": "2025",
+     "valeur": 9894,
+     "unite": "candidats",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=28097&typeBac=0&originePc=0"
+     }
+    },
+    "mentions_admis": [
+     {
+      "champ": "part_mention_tbf",
+      "libelle": "Part mention très bien avec félicitations",
+      "session": "2025",
+      "valeur": 2,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_tb",
+      "libelle": "Part mention très bien",
+      "session": "2025",
+      "valeur": 23,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_b",
+      "libelle": "Part mention bien",
+      "session": "2025",
+      "valeur": 46,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_ab",
+      "libelle": "Part mention assez bien",
+      "session": "2025",
+      "valeur": 23,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_sans_mention",
+      "libelle": "Part sans mention",
+      "session": "2025",
+      "valeur": 6,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ],
+    "bac_admis": [
+     {
+      "champ": "repartition_admis_bac_general",
+      "libelle": "Répartition des admis, bac général",
+      "session": "2025",
+      "valeur": 94,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=28097&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_techno",
+      "libelle": "Répartition des admis, bac technologique",
+      "session": "2025",
+      "valeur": 6,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=28097&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_pro",
+      "libelle": "Répartition des admis, bac professionnel",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=28097&typeBac=0&originePc=0"
+      }
+     }
+    ],
+    "cout": [
+     {
+      "champ": "cout.droits_inscription_eur",
+      "libelle": "Droits d'inscription annuels",
+      "session": null,
+      "valeur": 178,
+      "unite": "EUR",
+      "source": {
+       "id": "tableau_droits_2026_2027",
+       "libelle": "Tableau ministériel « Montant des droits de scolarité au titre de l'année universitaire 2026-2027, établissements publics relevant du ministre chargé de l'enseignement supérieur », republié par l'Université de Reims (PDF sha256 b2b8c9c003d29331...)",
+       "url": "https://www.univ-reims.fr/media-files/65970/i02-droits-inscription-2025-2026.pdf"
+      }
+     },
+     {
+      "champ": "cout.cvec_eur",
+      "libelle": "CVEC",
+      "session": null,
+      "valeur": 105,
+      "unite": "EUR",
+      "source": {
+       "id": "service_public_f36520",
+       "libelle": "Service-Public, fiche F36520 « Droits d'inscription » (page « vérifié le 20 août 2026 »), d'après l'arrêté du 19 avril 2019",
+       "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F36520/2"
+      }
+     }
+    ]
+   },
+   "absences": [],
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "sante",
+      "libelle": "Santé"
+     }
+    ],
+    "secondaires": [
+     {
+      "cle": "droit",
+      "libelle": "Droit"
+     }
+    ],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "mm:1603218DIU47",
+   "espace": "mm",
+   "plateforme": "monmaster",
+   "nom": "INFORMATIQUE - Informatique",
+   "specialite": "Informatique",
+   "etablissement": "Université de Bordeaux",
+   "commune": "Talence",
+   "statut": null,
+   "apprentissage": false,
+   "type": "master",
+   "type_libelle": "Master",
+   "domaine": "informatique",
+   "lien": "https://monmaster.gouv.fr/formation/0333298F/1603218DIU47/detail",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 27,
+     "unite": "%",
+     "source": {
+      "id": "page_publique_monmaster",
+      "libelle": "fiche MonMaster",
+      "url": "https://monmaster.gouv.fr/formation/0333298F/1603218DIU47/detail"
+     }
+    },
+    "places": {
+     "champ": "capacite_accueil",
+     "libelle": "Capacité d'accueil",
+     "session": "2026",
+     "valeur": 125,
+     "unite": "places",
+     "source": {
+      "id": "page_publique_monmaster",
+      "libelle": "fiche MonMaster",
+      "url": "https://monmaster.gouv.fr/formation/0333298F/1603218DIU47/detail"
+     }
+    },
+    "candidats": {
+     "champ": "candidatures_campagne_precedente",
+     "libelle": "Nombre de candidatures lors de la campagne précédente",
+     "session": "2025",
+     "valeur": 1655,
+     "unite": "candidatures",
+     "source": {
+      "id": "page_publique_monmaster",
+      "libelle": "fiche MonMaster",
+      "url": "https://monmaster.gouv.fr/formation/0333298F/1603218DIU47/detail"
+     }
+    }
+   },
+   "absences": [
+    {
+     "rubrique": "mentions_admis",
+     "raison": null
+    },
+    {
+     "rubrique": "bac_admis",
+     "raison": null
+    },
+    {
+     "rubrique": "cout",
+     "raison": null
+    }
+   ],
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "info",
+      "libelle": "Informatique"
+     }
+    ],
+    "secondaires": [],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "mm:1603218DH2WG",
+   "espace": "mm",
+   "plateforme": "monmaster",
+   "nom": "INFORMATIQUE - Cryptologie et sécurité informatique",
+   "specialite": "Cryptologie et sécurité informatique",
+   "etablissement": "Université de Bordeaux",
+   "commune": "Talence",
+   "statut": null,
+   "apprentissage": false,
+   "type": "master",
+   "type_libelle": "Master",
+   "domaine": "informatique",
+   "lien": "https://monmaster.gouv.fr/formation/0333298F/1603218DH2WG/detail",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 13,
+     "unite": "%",
+     "source": {
+      "id": "page_publique_monmaster",
+      "libelle": "fiche MonMaster",
+      "url": "https://monmaster.gouv.fr/formation/0333298F/1603218DH2WG/detail"
+     }
+    },
+    "places": {
+     "champ": "capacite_accueil",
+     "libelle": "Capacité d'accueil",
+     "session": "2026",
+     "valeur": 13,
+     "unite": "places",
+     "source": {
+      "id": "page_publique_monmaster",
+      "libelle": "fiche MonMaster",
+      "url": "https://monmaster.gouv.fr/formation/0333298F/1603218DH2WG/detail"
+     }
+    },
+    "candidats": {
+     "champ": "candidatures_campagne_precedente",
+     "libelle": "Nombre de candidatures lors de la campagne précédente",
+     "session": "2025",
+     "valeur": 697,
+     "unite": "candidatures",
+     "source": {
+      "id": "page_publique_monmaster",
+      "libelle": "fiche MonMaster",
+      "url": "https://monmaster.gouv.fr/formation/0333298F/1603218DH2WG/detail"
+     }
+    }
+   },
+   "absences": [
+    {
+     "rubrique": "mentions_admis",
+     "raison": null
+    },
+    {
+     "rubrique": "bac_admis",
+     "raison": null
+    },
+    {
+     "rubrique": "cout",
+     "raison": null
+    }
+   ],
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "info",
+      "libelle": "Informatique"
+     }
+    ],
+    "secondaires": [],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "mm:1602453X53DC",
+   "espace": "mm",
+   "plateforme": "monmaster",
+   "nom": "MATHEMATIQUES APPLIQUEES, STATISTIQUE - Image, Optimisation, et sciences des Données",
+   "specialite": "Image, Optimisation, et sciences des Données",
+   "etablissement": "Université de Bordeaux",
+   "commune": "Talence",
+   "statut": null,
+   "apprentissage": false,
+   "type": "master",
+   "type_libelle": "Master",
+   "domaine": "sciences_fondamentales",
+   "lien": "https://monmaster.gouv.fr/formation/0333298F/1602453X53DC/detail",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 38,
+     "unite": "%",
+     "source": {
+      "id": "page_publique_monmaster",
+      "libelle": "fiche MonMaster",
+      "url": "https://monmaster.gouv.fr/formation/0333298F/1602453X53DC/detail"
+     }
+    },
+    "places": {
+     "champ": "capacite_accueil",
+     "libelle": "Capacité d'accueil",
+     "session": "2026",
+     "valeur": 15,
+     "unite": "places",
+     "source": {
+      "id": "page_publique_monmaster",
+      "libelle": "fiche MonMaster",
+      "url": "https://monmaster.gouv.fr/formation/0333298F/1602453X53DC/detail"
+     }
+    },
+    "candidats": {
+     "champ": "candidatures_campagne_precedente",
+     "libelle": "Nombre de candidatures lors de la campagne précédente",
+     "session": "2025",
+     "valeur": 317,
+     "unite": "candidatures",
+     "source": {
+      "id": "page_publique_monmaster",
+      "libelle": "fiche MonMaster",
+      "url": "https://monmaster.gouv.fr/formation/0333298F/1602453X53DC/detail"
+     }
+    }
+   },
+   "absences": [
+    {
+     "rubrique": "mentions_admis",
+     "raison": null
+    },
+    {
+     "rubrique": "bac_admis",
+     "raison": null
+    },
+    {
+     "rubrique": "cout",
+     "raison": null
+    }
+   ],
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "maths",
+      "libelle": "Maths"
+     }
+    ],
+    "secondaires": [
+     {
+      "cle": "info",
+      "libelle": "Informatique"
+     }
+    ],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "mm:1601877WG3VE",
+   "espace": "mm",
+   "plateforme": "monmaster",
+   "nom": "METHODES INFORMATIQUES APPLIQUEES A LA GESTION DES ENTREPRISES-MIAGE - Sciences du numérique et management",
+   "specialite": "Sciences du numérique et management",
+   "etablissement": "Université de Bordeaux",
+   "commune": "Talence",
+   "statut": null,
+   "apprentissage": false,
+   "type": "master",
+   "type_libelle": "Master",
+   "domaine": "informatique",
+   "lien": "https://monmaster.gouv.fr/formation/0333298F/1601877WG3VE/detail",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 25,
+     "unite": "%",
+     "source": {
+      "id": "page_publique_monmaster",
+      "libelle": "fiche MonMaster",
+      "url": "https://monmaster.gouv.fr/formation/0333298F/1601877WG3VE/detail"
+     }
+    },
+    "places": {
+     "champ": "capacite_accueil",
+     "libelle": "Capacité d'accueil",
+     "session": "2026",
+     "valeur": 51,
+     "unite": "places",
+     "source": {
+      "id": "page_publique_monmaster",
+      "libelle": "fiche MonMaster",
+      "url": "https://monmaster.gouv.fr/formation/0333298F/1601877WG3VE/detail"
+     }
+    },
+    "candidats": {
+     "champ": "candidatures_campagne_precedente",
+     "libelle": "Nombre de candidatures lors de la campagne précédente",
+     "session": "2025",
+     "valeur": 830,
+     "unite": "candidatures",
+     "source": {
+      "id": "page_publique_monmaster",
+      "libelle": "fiche MonMaster",
+      "url": "https://monmaster.gouv.fr/formation/0333298F/1601877WG3VE/detail"
+     }
+    }
+   },
+   "absences": [
+    {
+     "rubrique": "mentions_admis",
+     "raison": null
+    },
+    {
+     "rubrique": "bac_admis",
+     "raison": null
+    },
+    {
+     "rubrique": "cout",
+     "raison": null
+    }
+   ],
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "info",
+      "libelle": "Informatique"
+     }
+    ],
+    "secondaires": [],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "psup:6888",
+   "espace": "psup",
+   "plateforme": "parcoursup",
+   "nom": "BUT - Informatique",
+   "specialite": "spécialité Informatique",
+   "etablissement": "Institut universitaire de technologie de Lille - Université de Lille",
+   "commune": "Villeneuve-d'Ascq",
+   "statut": "Public",
+   "apprentissage": false,
+   "type": "but",
+   "type_libelle": "BUT (bachelor universitaire de technologie)",
+   "domaine": "informatique",
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=6888&typeBac=0&originePc=0",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 18,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "valeur": 136,
+     "unite": "places",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=6888&typeBac=0&originePc=0"
+     }
+    },
+    "candidats": {
+     "champ": "candidats_ont_postule",
+     "libelle": "Candidats ayant postulé",
+     "session": "2025",
+     "valeur": 2058,
+     "unite": "candidats",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=6888&typeBac=0&originePc=0"
+     }
+    },
+    "mentions_admis": [
+     {
+      "champ": "part_mention_tbf",
+      "libelle": "Part mention très bien avec félicitations",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_tb",
+      "libelle": "Part mention très bien",
+      "session": "2025",
+      "valeur": 6,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_b",
+      "libelle": "Part mention bien",
+      "session": "2025",
+      "valeur": 22,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_ab",
+      "libelle": "Part mention assez bien",
+      "session": "2025",
+      "valeur": 31,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_sans_mention",
+      "libelle": "Part sans mention",
+      "session": "2025",
+      "valeur": 41,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ],
+    "bac_admis": [
+     {
+      "champ": "repartition_admis_bac_general",
+      "libelle": "Répartition des admis, bac général",
+      "session": "2025",
+      "valeur": 57,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=6888&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_techno",
+      "libelle": "Répartition des admis, bac technologique",
+      "session": "2025",
+      "valeur": 43,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=6888&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_pro",
+      "libelle": "Répartition des admis, bac professionnel",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=6888&typeBac=0&originePc=0"
+      }
+     }
+    ],
+    "cout": [
+     {
+      "champ": "cout.droits_inscription_eur",
+      "libelle": "Droits d'inscription annuels",
+      "session": null,
+      "valeur": 178,
+      "unite": "EUR",
+      "source": {
+       "id": "tableau_droits_2026_2027",
+       "libelle": "Tableau ministériel « Montant des droits de scolarité au titre de l'année universitaire 2026-2027, établissements publics relevant du ministre chargé de l'enseignement supérieur », republié par l'Université de Reims (PDF sha256 b2b8c9c003d29331...)",
+       "url": "https://www.univ-reims.fr/media-files/65970/i02-droits-inscription-2025-2026.pdf"
+      }
+     },
+     {
+      "champ": "cout.cvec_eur",
+      "libelle": "CVEC",
+      "session": null,
+      "valeur": 105,
+      "unite": "EUR",
+      "source": {
+       "id": "service_public_f36520",
+       "libelle": "Service-Public, fiche F36520 « Droits d'inscription » (page « vérifié le 20 août 2026 »), d'après l'arrêté du 19 avril 2019",
+       "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F36520/2"
+      }
+     }
+    ]
+   },
+   "absences": [],
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "info",
+      "libelle": "Informatique"
+     }
+    ],
+    "secondaires": [],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "psup:35489",
+   "espace": "psup",
+   "plateforme": "parcoursup",
+   "nom": "Licence - Portail Mathématiques et informatique appliquées aux sciences humaines et sociales - Mathématiques, économie, finances",
+   "specialite": "majeure Mathématiques et informatique appliquées aux sciences humaines et sociales - Mathématiques, économie, finances",
+   "etablissement": "Université de Lille",
+   "commune": "Lille",
+   "statut": "Public",
+   "apprentissage": false,
+   "type": "las",
+   "type_libelle": "LAS (licence avec option accès santé)",
+   "domaine": "sante",
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=35489&typeBac=0&originePc=0",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 78,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "valeur": 35,
+     "unite": "places",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "mentions_admis": [
+     {
+      "champ": "part_mention_tbf",
+      "libelle": "Part mention très bien avec félicitations",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_tb",
+      "libelle": "Part mention très bien",
+      "session": "2025",
+      "valeur": 5,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_b",
+      "libelle": "Part mention bien",
+      "session": "2025",
+      "valeur": 19,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_ab",
+      "libelle": "Part mention assez bien",
+      "session": "2025",
+      "valeur": 24,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_sans_mention",
+      "libelle": "Part sans mention",
+      "session": "2025",
+      "valeur": 52,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ],
+    "cout": [
+     {
+      "champ": "cout.droits_inscription_eur",
+      "libelle": "Droits d'inscription annuels",
+      "session": null,
+      "valeur": 178,
+      "unite": "EUR",
+      "source": {
+       "id": "tableau_droits_2026_2027",
+       "libelle": "Tableau ministériel « Montant des droits de scolarité au titre de l'année universitaire 2026-2027, établissements publics relevant du ministre chargé de l'enseignement supérieur », republié par l'Université de Reims (PDF sha256 b2b8c9c003d29331...)",
+       "url": "https://www.univ-reims.fr/media-files/65970/i02-droits-inscription-2025-2026.pdf"
+      }
+     },
+     {
+      "champ": "cout.cvec_eur",
+      "libelle": "CVEC",
+      "session": null,
+      "valeur": 105,
+      "unite": "EUR",
+      "source": {
+       "id": "service_public_f36520",
+       "libelle": "Service-Public, fiche F36520 « Droits d'inscription » (page « vérifié le 20 août 2026 »), d'après l'arrêté du 19 avril 2019",
+       "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F36520/2"
+      }
+     }
+    ]
+   },
+   "absences": [
+    {
+     "rubrique": "candidats",
+     "raison": "la page publique n'affiche pas ce chiffre pour cette formation"
+    },
+    {
+     "rubrique": "bac_admis",
+     "raison": "la page publique n'affiche pas ce chiffre pour cette formation"
+    }
+   ],
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "sante",
+      "libelle": "Santé"
+     }
+    ],
+    "secondaires": [
+     {
+      "cle": "maths",
+      "libelle": "Maths"
+     },
+     {
+      "cle": "info",
+      "libelle": "Informatique"
+     }
+    ],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "psup:27055",
+   "espace": "psup",
+   "plateforme": "parcoursup",
+   "nom": "Licence - Portail portail Mathématiques / Informatique",
+   "specialite": "majeure portail Mathématiques / Informatique",
+   "etablissement": "Université Claude Bernard Lyon 1",
+   "commune": "Villeurbanne",
+   "statut": "Public",
+   "apprentissage": false,
+   "type": "las",
+   "type_libelle": "LAS (licence avec option accès santé)",
+   "domaine": "sante",
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=27055&typeBac=0&originePc=0",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 44,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "valeur": 35,
+     "unite": "places",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=27055&typeBac=0&originePc=0"
+     }
+    },
+    "candidats": {
+     "champ": "candidats_ont_postule",
+     "libelle": "Candidats ayant postulé",
+     "session": "2025",
+     "valeur": 1598,
+     "unite": "candidats",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=27055&typeBac=0&originePc=0"
+     }
+    },
+    "mentions_admis": [
+     {
+      "champ": "part_mention_tbf",
+      "libelle": "Part mention très bien avec félicitations",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_tb",
+      "libelle": "Part mention très bien",
+      "session": "2025",
+      "valeur": 15,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_b",
+      "libelle": "Part mention bien",
+      "session": "2025",
+      "valeur": 30,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_ab",
+      "libelle": "Part mention assez bien",
+      "session": "2025",
+      "valeur": 30,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_sans_mention",
+      "libelle": "Part sans mention",
+      "session": "2025",
+      "valeur": 25,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ],
+    "bac_admis": [
+     {
+      "champ": "repartition_admis_bac_general",
+      "libelle": "Répartition des admis, bac général",
+      "session": "2025",
+      "valeur": 100,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=27055&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_techno",
+      "libelle": "Répartition des admis, bac technologique",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=27055&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_pro",
+      "libelle": "Répartition des admis, bac professionnel",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=27055&typeBac=0&originePc=0"
+      }
+     }
+    ],
+    "cout": [
+     {
+      "champ": "cout.droits_inscription_eur",
+      "libelle": "Droits d'inscription annuels",
+      "session": null,
+      "valeur": 178,
+      "unite": "EUR",
+      "source": {
+       "id": "tableau_droits_2026_2027",
+       "libelle": "Tableau ministériel « Montant des droits de scolarité au titre de l'année universitaire 2026-2027, établissements publics relevant du ministre chargé de l'enseignement supérieur », republié par l'Université de Reims (PDF sha256 b2b8c9c003d29331...)",
+       "url": "https://www.univ-reims.fr/media-files/65970/i02-droits-inscription-2025-2026.pdf"
+      }
+     },
+     {
+      "champ": "cout.cvec_eur",
+      "libelle": "CVEC",
+      "session": null,
+      "valeur": 105,
+      "unite": "EUR",
+      "source": {
+       "id": "service_public_f36520",
+       "libelle": "Service-Public, fiche F36520 « Droits d'inscription » (page « vérifié le 20 août 2026 »), d'après l'arrêté du 19 avril 2019",
+       "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F36520/2"
+      }
+     }
+    ]
+   },
+   "absences": [],
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "sante",
+      "libelle": "Santé"
+     }
+    ],
+    "secondaires": [
+     {
+      "cle": "info",
+      "libelle": "Informatique"
+     },
+     {
+      "cle": "maths",
+      "libelle": "Maths"
+     }
+    ],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "psup:28739",
+   "espace": "psup",
+   "plateforme": "parcoursup",
+   "nom": "Licence - Sciences de la vie -  Accès Santé",
+   "specialite": "majeure Sciences de la vie",
+   "etablissement": "Université de Poitiers",
+   "commune": "Poitiers",
+   "statut": "Public",
+   "apprentissage": false,
+   "type": "las",
+   "type_libelle": "LAS (licence avec option accès santé)",
+   "domaine": "sante",
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=28739&typeBac=0&originePc=0",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 23,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "valeur": 160,
+     "unite": "places",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=28739&typeBac=0&originePc=0"
+     }
+    },
+    "candidats": {
+     "champ": "candidats_ont_postule",
+     "libelle": "Candidats ayant postulé",
+     "session": "2025",
+     "valeur": 2115,
+     "unite": "candidats",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=28739&typeBac=0&originePc=0"
+     }
+    },
+    "mentions_admis": [
+     {
+      "champ": "part_mention_tbf",
+      "libelle": "Part mention très bien avec félicitations",
+      "session": "2025",
+      "valeur": 2,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_tb",
+      "libelle": "Part mention très bien",
+      "session": "2025",
+      "valeur": 24,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_b",
+      "libelle": "Part mention bien",
+      "session": "2025",
+      "valeur": 52,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_ab",
+      "libelle": "Part mention assez bien",
+      "session": "2025",
+      "valeur": 21,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_sans_mention",
+      "libelle": "Part sans mention",
+      "session": "2025",
+      "valeur": 1,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ],
+    "bac_admis": [
+     {
+      "champ": "repartition_admis_bac_general",
+      "libelle": "Répartition des admis, bac général",
+      "session": "2025",
+      "valeur": 100,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=28739&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_techno",
+      "libelle": "Répartition des admis, bac technologique",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=28739&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_pro",
+      "libelle": "Répartition des admis, bac professionnel",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=28739&typeBac=0&originePc=0"
+      }
+     }
+    ],
+    "cout": [
+     {
+      "champ": "cout.droits_inscription_eur",
+      "libelle": "Droits d'inscription annuels",
+      "session": null,
+      "valeur": 178,
+      "unite": "EUR",
+      "source": {
+       "id": "tableau_droits_2026_2027",
+       "libelle": "Tableau ministériel « Montant des droits de scolarité au titre de l'année universitaire 2026-2027, établissements publics relevant du ministre chargé de l'enseignement supérieur », republié par l'Université de Reims (PDF sha256 b2b8c9c003d29331...)",
+       "url": "https://www.univ-reims.fr/media-files/65970/i02-droits-inscription-2025-2026.pdf"
+      }
+     },
+     {
+      "champ": "cout.cvec_eur",
+      "libelle": "CVEC",
+      "session": null,
+      "valeur": 105,
+      "unite": "EUR",
+      "source": {
+       "id": "service_public_f36520",
+       "libelle": "Service-Public, fiche F36520 « Droits d'inscription » (page « vérifié le 20 août 2026 »), d'après l'arrêté du 19 avril 2019",
+       "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F36520/2"
+      }
+     }
+    ]
+   },
+   "absences": [],
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "sante",
+      "libelle": "Santé"
+     }
+    ],
+    "secondaires": [
+     {
+      "cle": "vie",
+      "libelle": "Sciences de la vie"
+     }
+    ],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "psup:28736",
+   "espace": "psup",
+   "plateforme": "parcoursup",
+   "nom": "Licence - Mathématiques -  Accès Santé",
+   "specialite": "majeure Mathématiques",
+   "etablissement": "Université de Poitiers",
+   "commune": "Poitiers",
+   "statut": "Public",
+   "apprentissage": false,
+   "type": "las",
+   "type_libelle": "LAS (licence avec option accès santé)",
+   "domaine": "sante",
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=28736&typeBac=0&originePc=0",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 73,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "valeur": 40,
+     "unite": "places",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=28736&typeBac=0&originePc=0"
+     }
+    },
+    "candidats": {
+     "champ": "candidats_ont_postule",
+     "libelle": "Candidats ayant postulé",
+     "session": "2025",
+     "valeur": 411,
+     "unite": "candidats",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=28736&typeBac=0&originePc=0"
+     }
+    },
+    "mentions_admis": [
+     {
+      "champ": "part_mention_tbf",
+      "libelle": "Part mention très bien avec félicitations",
+      "session": "2025",
+      "valeur": 5,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_tb",
+      "libelle": "Part mention très bien",
+      "session": "2025",
+      "valeur": 13,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_b",
+      "libelle": "Part mention bien",
+      "session": "2025",
+      "valeur": 47,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_ab",
+      "libelle": "Part mention assez bien",
+      "session": "2025",
+      "valeur": 24,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_sans_mention",
+      "libelle": "Part sans mention",
+      "session": "2025",
+      "valeur": 11,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ],
+    "bac_admis": [
+     {
+      "champ": "repartition_admis_bac_general",
+      "libelle": "Répartition des admis, bac général",
+      "session": "2025",
+      "valeur": 100,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=28736&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_techno",
+      "libelle": "Répartition des admis, bac technologique",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=28736&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_pro",
+      "libelle": "Répartition des admis, bac professionnel",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=28736&typeBac=0&originePc=0"
+      }
+     }
+    ],
+    "cout": [
+     {
+      "champ": "cout.droits_inscription_eur",
+      "libelle": "Droits d'inscription annuels",
+      "session": null,
+      "valeur": 178,
+      "unite": "EUR",
+      "source": {
+       "id": "tableau_droits_2026_2027",
+       "libelle": "Tableau ministériel « Montant des droits de scolarité au titre de l'année universitaire 2026-2027, établissements publics relevant du ministre chargé de l'enseignement supérieur », republié par l'Université de Reims (PDF sha256 b2b8c9c003d29331...)",
+       "url": "https://www.univ-reims.fr/media-files/65970/i02-droits-inscription-2025-2026.pdf"
+      }
+     },
+     {
+      "champ": "cout.cvec_eur",
+      "libelle": "CVEC",
+      "session": null,
+      "valeur": 105,
+      "unite": "EUR",
+      "source": {
+       "id": "service_public_f36520",
+       "libelle": "Service-Public, fiche F36520 « Droits d'inscription » (page « vérifié le 20 août 2026 »), d'après l'arrêté du 19 avril 2019",
+       "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F36520/2"
+      }
+     }
+    ]
+   },
+   "absences": [],
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "sante",
+      "libelle": "Santé"
+     }
+    ],
+    "secondaires": [
+     {
+      "cle": "maths",
+      "libelle": "Maths"
+     }
+    ],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "psup:26467",
+   "espace": "psup",
+   "plateforme": "parcoursup",
+   "nom": "Formation Bac + 3 - Bachelors - Bacs séries générale, STI2D, STAV, STL, ST2S, bacs pros identifiés",
+   "specialite": null,
+   "etablissement": "ESILV - Paris la Défense",
+   "commune": "Courbevoie",
+   "statut": "Privé",
+   "apprentissage": false,
+   "type": "ecole_ingenieur",
+   "type_libelle": "Bachelor d'une école d'ingénieurs, recrutement post-bac (bac + 3)",
+   "domaine": "cyber",
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=26467&typeBac=0&originePc=0",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 70,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "valeur": 55,
+     "unite": "places",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=26467&typeBac=0&originePc=0"
+     }
+    },
+    "candidats": {
+     "champ": "candidats_ont_postule",
+     "libelle": "Candidats ayant postulé",
+     "session": "2025",
+     "valeur": 504,
+     "unite": "candidats",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=26467&typeBac=0&originePc=0"
+     }
+    },
+    "mentions_admis": [
+     {
+      "champ": "part_mention_tbf",
+      "libelle": "Part mention très bien avec félicitations",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_tb",
+      "libelle": "Part mention très bien",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_b",
+      "libelle": "Part mention bien",
+      "session": "2025",
+      "valeur": 11,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_ab",
+      "libelle": "Part mention assez bien",
+      "session": "2025",
+      "valeur": 31,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_sans_mention",
+      "libelle": "Part sans mention",
+      "session": "2025",
+      "valeur": 58,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ],
+    "bac_admis": [
+     {
+      "champ": "repartition_admis_bac_general",
+      "libelle": "Répartition des admis, bac général",
+      "session": "2025",
+      "valeur": 82,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=26467&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_techno",
+      "libelle": "Répartition des admis, bac technologique",
+      "session": "2025",
+      "valeur": 16,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=26467&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_pro",
+      "libelle": "Répartition des admis, bac professionnel",
+      "session": "2025",
+      "valeur": 2,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=26467&typeBac=0&originePc=0"
+      }
+     }
+    ]
+   },
+   "absences": [
+    {
+     "rubrique": "cout",
+     "raison": null
+    }
+   ],
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "info",
+      "libelle": "Informatique"
+     }
+    ],
+    "secondaires": [],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "psup:13055",
+   "espace": "psup",
+   "plateforme": "parcoursup",
+   "nom": "CUPGE - Classe Préparatoire Universitaire - Physique - Chimie",
+   "specialite": null,
+   "etablissement": "Université de Lorraine - Faculté des Sciences et Technologies - site de Nancy (54)",
+   "commune": "Vandœuvre-lès-Nancy",
+   "statut": "Public",
+   "apprentissage": false,
+   "type": "cupge",
+   "type_libelle": "Classe Préparatoire Universitaire - Physique - Chimie",
+   "domaine": "sciences_fondamentales",
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=13055&typeBac=0&originePc=0",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 85,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "valeur": 36,
+     "unite": "places",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "mentions_admis": [
+     {
+      "champ": "part_mention_tbf",
+      "libelle": "Part mention très bien avec félicitations",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_tb",
+      "libelle": "Part mention très bien",
+      "session": "2025",
+      "valeur": 29,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_b",
+      "libelle": "Part mention bien",
+      "session": "2025",
+      "valeur": 29,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_ab",
+      "libelle": "Part mention assez bien",
+      "session": "2025",
+      "valeur": 29,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_sans_mention",
+      "libelle": "Part sans mention",
+      "session": "2025",
+      "valeur": 7,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ]
+   },
+   "absences": [
+    {
+     "rubrique": "candidats",
+     "raison": "la page publique n'affiche pas ce chiffre pour cette formation"
+    },
+    {
+     "rubrique": "bac_admis",
+     "raison": "la page publique n'affiche pas ce chiffre pour cette formation"
+    },
+    {
+     "rubrique": "cout",
+     "raison": null
+    }
+   ],
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "physique_chimie",
+      "libelle": "Physique-chimie"
+     }
+    ],
+    "secondaires": [],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "psup:19412",
+   "espace": "psup",
+   "plateforme": "parcoursup",
+   "nom": "D.E manipulateur/trice en électroradiologie médicale",
+   "specialite": null,
+   "etablissement": "Institut de formation des manipulateurs d'electroradiologie médicale",
+   "commune": "Nantes",
+   "statut": "Public",
+   "apprentissage": false,
+   "type": "diplome_sante",
+   "type_libelle": "D.E manipulateur/trice en électroradiologie médicale",
+   "domaine": "sante",
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=19412&typeBac=0&originePc=0",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 26,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "valeur": 27,
+     "unite": "places",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=19412&typeBac=0&originePc=0"
+     }
+    },
+    "candidats": {
+     "champ": "candidats_ont_postule",
+     "libelle": "Candidats ayant postulé",
+     "session": "2025",
+     "valeur": 896,
+     "unite": "candidats",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=19412&typeBac=0&originePc=0"
+     }
+    },
+    "mentions_admis": [
+     {
+      "champ": "part_mention_tbf",
+      "libelle": "Part mention très bien avec félicitations",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_tb",
+      "libelle": "Part mention très bien",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_b",
+      "libelle": "Part mention bien",
+      "session": "2025",
+      "valeur": 8,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_ab",
+      "libelle": "Part mention assez bien",
+      "session": "2025",
+      "valeur": 77,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_sans_mention",
+      "libelle": "Part sans mention",
+      "session": "2025",
+      "valeur": 15,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ],
+    "bac_admis": [
+     {
+      "champ": "repartition_admis_bac_general",
+      "libelle": "Répartition des admis, bac général",
+      "session": "2025",
+      "valeur": 75,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=19412&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_techno",
+      "libelle": "Répartition des admis, bac technologique",
+      "session": "2025",
+      "valeur": 25,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=19412&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_pro",
+      "libelle": "Répartition des admis, bac professionnel",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=19412&typeBac=0&originePc=0"
+      }
+     }
+    ]
+   },
+   "absences": [
+    {
+     "rubrique": "cout",
+     "raison": null
+    }
+   ],
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "sante",
+      "libelle": "Santé"
+     }
+    ],
+    "secondaires": [],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "psup:23199",
+   "espace": "psup",
+   "plateforme": "parcoursup",
+   "nom": "D.E Infirmier",
+   "specialite": null,
+   "etablissement": "IFSI CHU NANTES",
+   "commune": "Nantes",
+   "statut": "Public",
+   "apprentissage": false,
+   "type": "ifsi",
+   "type_libelle": "IFSI (institut de formation en soins infirmiers), diplôme d'État d'infirmier",
+   "domaine": "sante",
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=23199&typeBac=0&originePc=0",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 29,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "valeur": 228,
+     "unite": "places",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=23199&typeBac=0&originePc=0"
+     }
+    },
+    "candidats": {
+     "champ": "candidats_ont_postule",
+     "libelle": "Candidats ayant postulé",
+     "session": "2025",
+     "valeur": 5545,
+     "unite": "candidats",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=23199&typeBac=0&originePc=0"
+     }
+    },
+    "mentions_admis": [
+     {
+      "champ": "part_mention_tbf",
+      "libelle": "Part mention très bien avec félicitations",
+      "session": "2025",
+      "valeur": 4,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_tb",
+      "libelle": "Part mention très bien",
+      "session": "2025",
+      "valeur": 8,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_b",
+      "libelle": "Part mention bien",
+      "session": "2025",
+      "valeur": 28,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_ab",
+      "libelle": "Part mention assez bien",
+      "session": "2025",
+      "valeur": 35,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_sans_mention",
+      "libelle": "Part sans mention",
+      "session": "2025",
+      "valeur": 25,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ],
+    "bac_admis": [
+     {
+      "champ": "repartition_admis_bac_general",
+      "libelle": "Répartition des admis, bac général",
+      "session": "2025",
+      "valeur": 82,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=23199&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_techno",
+      "libelle": "Répartition des admis, bac technologique",
+      "session": "2025",
+      "valeur": 10,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=23199&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_pro",
+      "libelle": "Répartition des admis, bac professionnel",
+      "session": "2025",
+      "valeur": 8,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=23199&typeBac=0&originePc=0"
+      }
+     }
+    ],
+    "cout": [
+     {
+      "champ": "cout.scolarite_total_eur",
+      "libelle": "Frais de scolarité du cycle",
+      "session": null,
+      "valeur": 0,
+      "unite": "EUR",
+      "source": {
+       "id": "onisep_ideo_actions_es",
+       "libelle": "Onisep",
+       "url": "https://api.opendata.onisep.fr/downloads/605344579a7d7/605344579a7d7.csv"
+      }
+     },
+     {
+      "champ": "cout.texte_source",
+      "libelle": "Texte publié par la source",
+      "session": null,
+      "valeur": "0 euros en 2026",
+      "unite": null,
+      "source": {
+       "id": "onisep_ideo_actions_es",
+       "libelle": "Onisep",
+       "url": "https://api.opendata.onisep.fr/downloads/605344579a7d7/605344579a7d7.csv"
+      }
+     }
+    ]
+   },
+   "absences": [],
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "sante",
+      "libelle": "Santé"
+     }
+    ],
+    "secondaires": [],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "mm:1702555D5FKN",
+   "espace": "mm",
+   "plateforme": "monmaster",
+   "nom": "INFORMATIQUE - Smart computing (SMART)",
+   "specialite": "Smart computing (SMART)",
+   "etablissement": "Nantes Université",
+   "commune": "Nantes",
+   "statut": null,
+   "apprentissage": false,
+   "type": "master",
+   "type_libelle": "Master",
+   "domaine": "informatique",
+   "lien": "https://monmaster.gouv.fr/formation/0442953W/1702555D5FKN/detail",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 31,
+     "unite": "%",
+     "source": {
+      "id": "page_publique_monmaster",
+      "libelle": "fiche MonMaster",
+      "url": "https://monmaster.gouv.fr/formation/0442953W/1702555D5FKN/detail"
+     }
+    },
+    "places": {
+     "champ": "capacite_accueil",
+     "libelle": "Capacité d'accueil",
+     "session": "2026",
+     "valeur": 14,
+     "unite": "places",
+     "source": {
+      "id": "page_publique_monmaster",
+      "libelle": "fiche MonMaster",
+      "url": "https://monmaster.gouv.fr/formation/0442953W/1702555D5FKN/detail"
+     }
+    },
+    "candidats": {
+     "champ": "candidatures_campagne_precedente",
+     "libelle": "Nombre de candidatures lors de la campagne précédente",
+     "session": "2025",
+     "valeur": 144,
+     "unite": "candidatures",
+     "source": {
+      "id": "page_publique_monmaster",
+      "libelle": "fiche MonMaster",
+      "url": "https://monmaster.gouv.fr/formation/0442953W/1702555D5FKN/detail"
+     }
+    }
+   },
+   "absences": [
+    {
+     "rubrique": "mentions_admis",
+     "raison": null
+    },
+    {
+     "rubrique": "bac_admis",
+     "raison": null
+    },
+    {
+     "rubrique": "cout",
+     "raison": null
+    }
+   ],
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "info",
+      "libelle": "Informatique"
+     }
+    ],
+    "secondaires": [],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "mm:1703389KLMHD",
+   "espace": "mm",
+   "plateforme": "monmaster",
+   "nom": "METHODES INFORMATIQUES APPLIQUEES A LA GESTION DES ENTREPRISES-MIAGE - M1 MIAGE- International DataScience/FinTech",
+   "specialite": "M1 MIAGE- International DataScience/FinTech",
+   "etablissement": "Université de Rennes",
+   "commune": "Rennes",
+   "statut": null,
+   "apprentissage": false,
+   "type": "master",
+   "type_libelle": "Master",
+   "domaine": "informatique",
+   "lien": "https://monmaster.gouv.fr/formation/0353074B/1703389KLMHD/detail",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 22,
+     "unite": "%",
+     "source": {
+      "id": "page_publique_monmaster",
+      "libelle": "fiche MonMaster",
+      "url": "https://monmaster.gouv.fr/formation/0353074B/1703389KLMHD/detail"
+     }
+    },
+    "places": {
+     "champ": "capacite_accueil",
+     "libelle": "Capacité d'accueil",
+     "session": "2026",
+     "valeur": 10,
+     "unite": "places",
+     "source": {
+      "id": "page_publique_monmaster",
+      "libelle": "fiche MonMaster",
+      "url": "https://monmaster.gouv.fr/formation/0353074B/1703389KLMHD/detail"
+     }
+    },
+    "candidats": {
+     "champ": "candidatures_campagne_precedente",
+     "libelle": "Nombre de candidatures lors de la campagne précédente",
+     "session": "2025",
+     "valeur": 114,
+     "unite": "candidatures",
+     "source": {
+      "id": "page_publique_monmaster",
+      "libelle": "fiche MonMaster",
+      "url": "https://monmaster.gouv.fr/formation/0353074B/1703389KLMHD/detail"
+     }
+    }
+   },
+   "absences": [
+    {
+     "rubrique": "mentions_admis",
+     "raison": null
+    },
+    {
+     "rubrique": "bac_admis",
+     "raison": null
+    },
+    {
+     "rubrique": "cout",
+     "raison": null
+    }
+   ],
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "info",
+      "libelle": "Informatique"
+     }
+    ],
+    "secondaires": [],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "psup:7520",
+   "espace": "psup",
+   "plateforme": "parcoursup",
+   "nom": "BUT - Informatique",
+   "specialite": "spécialité Informatique",
+   "etablissement": "I.U.T. de Lens",
+   "commune": "Lens",
+   "statut": "Public",
+   "apprentissage": false,
+   "type": "but",
+   "type_libelle": "BUT (bachelor universitaire de technologie)",
+   "domaine": "informatique",
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=7520&typeBac=0&originePc=0",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 51,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "valeur": 78,
+     "unite": "places",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=7520&typeBac=0&originePc=0"
+     }
+    },
+    "candidats": {
+     "champ": "candidats_ont_postule",
+     "libelle": "Candidats ayant postulé",
+     "session": "2025",
+     "valeur": 1003,
+     "unite": "candidats",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=7520&typeBac=0&originePc=0"
+     }
+    },
+    "mentions_admis": [
+     {
+      "champ": "part_mention_tbf",
+      "libelle": "Part mention très bien avec félicitations",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_tb",
+      "libelle": "Part mention très bien",
+      "session": "2025",
+      "valeur": 3,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_b",
+      "libelle": "Part mention bien",
+      "session": "2025",
+      "valeur": 17,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_ab",
+      "libelle": "Part mention assez bien",
+      "session": "2025",
+      "valeur": 61,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_sans_mention",
+      "libelle": "Part sans mention",
+      "session": "2025",
+      "valeur": 19,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ],
+    "bac_admis": [
+     {
+      "champ": "repartition_admis_bac_general",
+      "libelle": "Répartition des admis, bac général",
+      "session": "2025",
+      "valeur": 65,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=7520&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_techno",
+      "libelle": "Répartition des admis, bac technologique",
+      "session": "2025",
+      "valeur": 35,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=7520&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_pro",
+      "libelle": "Répartition des admis, bac professionnel",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=7520&typeBac=0&originePc=0"
+      }
+     }
+    ],
+    "cout": [
+     {
+      "champ": "cout.droits_inscription_eur",
+      "libelle": "Droits d'inscription annuels",
+      "session": null,
+      "valeur": 178,
+      "unite": "EUR",
+      "source": {
+       "id": "tableau_droits_2026_2027",
+       "libelle": "Tableau ministériel « Montant des droits de scolarité au titre de l'année universitaire 2026-2027, établissements publics relevant du ministre chargé de l'enseignement supérieur », republié par l'Université de Reims (PDF sha256 b2b8c9c003d29331...)",
+       "url": "https://www.univ-reims.fr/media-files/65970/i02-droits-inscription-2025-2026.pdf"
+      }
+     },
+     {
+      "champ": "cout.cvec_eur",
+      "libelle": "CVEC",
+      "session": null,
+      "valeur": 105,
+      "unite": "EUR",
+      "source": {
+       "id": "service_public_f36520",
+       "libelle": "Service-Public, fiche F36520 « Droits d'inscription » (page « vérifié le 20 août 2026 »), d'après l'arrêté du 19 avril 2019",
+       "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F36520/2"
+      }
+     }
+    ]
+   },
+   "absences": [],
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "info",
+      "libelle": "Informatique"
+     }
+    ],
+    "secondaires": [],
+    "double_diplome": false
+   }
+  }
+ ],
+ "inconnus": [],
+ "base_sha_fichier": "43bd6039c36d"
+}
