@@ -6,7 +6,7 @@
  */
 import { z } from "zod"
 
-import { ChiffreSchema } from "@/lib/api/forme-schemas"
+import { ChiffreSchema, DomainesSchema } from "@/lib/api/forme-schemas"
 
 export const RUBRIQUES = ["taux_acces", "places", "candidats", "mentions_admis", "bac_admis", "cout"] as const
 export type Rubrique = (typeof RUBRIQUES)[number]
@@ -29,6 +29,8 @@ export const FicheSchema = z
     type: z.string().nullable(),
     type_libelle: z.string().nullable(),
     domaine: z.string().nullable(),
+    // v1.3 (domaines, marche M2) : absent quand aucun rangement n'est relu.
+    domaines: DomainesSchema.optional(),
     lien: z.string().nullable(),
     rubriques: z
       .object({

@@ -79,6 +79,26 @@
   --color-dom-sante-bg: var(--dom-sante-bg);
   --color-dom-sci: var(--dom-sci);
   --color-dom-sci-bg: var(--dom-sci-bg);
+  --color-dom-maths: var(--dom-maths);
+  --color-dom-maths-bg: var(--dom-maths-bg);
+  --color-dom-physique-chimie: var(--dom-physique-chimie);
+  --color-dom-physique-chimie-bg: var(--dom-physique-chimie-bg);
+  --color-dom-ingenieur: var(--dom-ingenieur);
+  --color-dom-ingenieur-bg: var(--dom-ingenieur-bg);
+  --color-dom-vie: var(--dom-vie);
+  --color-dom-vie-bg: var(--dom-vie-bg);
+  --color-dom-sport: var(--dom-sport);
+  --color-dom-sport-bg: var(--dom-sport-bg);
+  --color-dom-eco-gestion: var(--dom-eco-gestion);
+  --color-dom-eco-gestion-bg: var(--dom-eco-gestion-bg);
+  --color-dom-droit: var(--dom-droit);
+  --color-dom-droit-bg: var(--dom-droit-bg);
+  --color-dom-lettres-com: var(--dom-lettres-com);
+  --color-dom-lettres-com-bg: var(--dom-lettres-com-bg);
+  --color-dom-sciences-humaines: var(--dom-sciences-humaines);
+  --color-dom-sciences-humaines-bg: var(--dom-sciences-humaines-bg);
+  --color-dom-arts: var(--dom-arts);
+  --color-dom-arts-bg: var(--dom-arts-bg);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -174,6 +194,29 @@
   --dom-sante-bg: #FBEAE5;
   --dom-sci: #2F6F5E;
   --dom-sci-bg: #E4F1EC;
+  /* Marche M2 des domaines (03/10) : neuf teintes de plus pour les 12 libellés relus par Matteo (11302). Contraste
+     mesuré le 03/10 : texte sur le fond de page de 4,98 à 8,42:1, sur sa teinte claire de 4,76 à 7,70:1 (AA). Maths
+     reprend le vert de « Maths et sciences ». */
+  --dom-maths: #2F6F5E;
+  --dom-maths-bg: #E4F1EC;
+  --dom-physique-chimie: #6A3D9A;
+  --dom-physique-chimie-bg: #EDE8F3;
+  --dom-ingenieur: #7A5300;
+  --dom-ingenieur-bg: #EFEAE0;
+  --dom-vie: #3D6B1F;
+  --dom-vie-bg: #E8EDE4;
+  --dom-sport: #A12F66;
+  --dom-sport-bg: #F4E6ED;
+  --dom-eco-gestion: #0B6372;
+  --dom-eco-gestion-bg: #E2ECEE;
+  --dom-droit: #5C4033;
+  --dom-droit-bg: #EBE8E7;
+  --dom-lettres-com: #8E2F4F;
+  --dom-lettres-com-bg: #F1E6EA;
+  --dom-sciences-humaines: #4A5590;
+  --dom-sciences-humaines-bg: #E9EBF2;
+  --dom-arts: #A04A00;
+  --dom-arts-bg: #F4E9E0;
 }
 
 /* Mode dark dormant — revisité Sprint+1 post-INRIA.

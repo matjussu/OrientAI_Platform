@@ -251,3 +251,74 @@ describe("accessibilité", () => {
     expect(await axe(document.body)).toHaveNoViolations()
   })
 })
+
+describe("domaines (marche M2) : couloirs par domaine principal, double licence, panneau", () => {
+  const CAS_BRUT = JSON.parse(readFileSync(join(__dirname, "../../lib/api/__fixtures__/fiches_domaines_cas.json"), "utf-8"))
+  const CAS = FichesReponseSchema.parse(CAS_BRUT).fiches
+  const DOUBLE = CAS.find((f) => f.domaines?.double_diplome)!
+
+  beforeEach(() => {
+    const d: Possibilites = {
+      version: 1,
+      items: CAS.map((f) => ({ id: f.id, ajoute_le: "2026-10-03T09:00:00Z", maj_le: "2026-10-03T09:00:00Z", instantane: instantaneDeLaFiche(f) })),
+    }
+    window.localStorage.setItem(CLE, JSON.stringify(d))
+    vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(new Response(JSON.stringify(CAS_BRUT), { status: 200 }))))
+  })
+
+  it("un couloir par domaine principal, avec les libellés relus", async () => {
+    await monter()
+    const titres = (await screen.findAllByRole("heading", { level: 2 })).map((h) => h.textContent)
+    expect(titres).toEqual(["Informatique", "Maths", "Sciences de l'ingénieur", "Santé", "Économie et gestion", "Arts, design et image"])
+  })
+
+  it("la double licence est dans ses deux couloirs, comptée une fois dans « Tous »", async () => {
+    await monter()
+    const groupe = await screen.findByRole("group", { name: "Filtrer par domaine" })
+    expect(within(groupe).getByRole("button", { name: /^Tous/ }).textContent).toBe(`Tous${CAS.length}`)
+    const libelles = (titre: string) => new Set(
+      within(screen.getByRole("heading", { level: 2, name: titre }).closest("section")!)
+        .getAllByRole("button", { name: /Ouvrir la fiche$/ }).map((b) => b.getAttribute("aria-label")),
+    )
+    const communs = [...libelles("Informatique")].filter((l) => libelles("Maths").has(l))
+    // Témoin : un seul libellé en commun, celui de la double licence (son établissement est dans le libellé).
+    expect(communs).toHaveLength(1)
+    expect(communs[0]).toContain(DOUBLE.etablissement!.split(" ")[0])
+    const ailleurs = ["Sciences de l'ingénieur", "Santé", "Économie et gestion", "Arts, design et image"]
+      .filter((t) => libelles(t).has(communs[0]))
+    expect(ailleurs).toEqual([])
+  })
+
+  it("panneau : « Double licence : A et B », et « Avec aussi » pour les secondaires", async () => {
+    await monter()
+    const section = (await screen.findByRole("heading", { level: 2, name: "Économie et gestion" })).closest("section")!
+    fireEvent.click(within(section).getAllByRole("button", { name: /Ouvrir la fiche$/ })[0])
+    let dialogue = await screen.findByRole("dialog")
+    expect(within(dialogue).getByText("Économie et gestion")).toBeTruthy()
+    expect(within(dialogue).getByText("Avec aussi : Informatique")).toBeTruthy()
+    // Précédent/suivant : la double licence n'est lue qu'une fois.
+    expect(within(dialogue).getByText(new RegExp(`^\\d+ / ${CAS.length}$`))).toBeTruthy()
+    fireEvent.keyDown(dialogue, { key: "Escape" })
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    const maths = screen.getByRole("heading", { level: 2, name: "Maths" }).closest("section")!
+    const boutons = within(maths).getAllByRole("button", { name: /Ouvrir la fiche$/ })
+    for (const b of boutons) {
+      fireEvent.click(b)
+      dialogue = await screen.findByRole("dialog")
+      const double = within(dialogue).queryByText(/^Double licence : /)
+      fireEvent.keyDown(dialogue, { key: "Escape" })
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+      if (double) {
+        expect(double.textContent).toMatch(/^Double licence : (Informatique et Maths|Maths et Informatique)$/)
+        return
+      }
+    }
+    throw new Error("aucun panneau de double licence trouvé dans le couloir Maths")
+  })
+
+  it("axe : aucune violation sur la frise des cas", async () => {
+    const { container } = await monter()
+    await screen.findAllByRole("heading", { level: 2 })
+    expect(await axe(container)).toHaveNoViolations()
+  })
+})

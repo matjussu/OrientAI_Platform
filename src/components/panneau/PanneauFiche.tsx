@@ -20,7 +20,8 @@ import { formaterValeur, texteSource } from "@/components/chat/forme/decouper"
 import { usePossibilites, type EntreePanneau } from "@/contexts/possibilites-context"
 import type { Fiche } from "@/lib/api/fiches-schemas"
 import type { Chiffre } from "@/lib/api/forme-schemas"
-import { domaineAffiche, LIBELLE_DOMAINE } from "@/lib/panneau/domaines"
+import { teinte } from "@/components/possibilites/commun"
+import { LIBELLE_DOMAINE, rangement } from "@/lib/panneau/domaines"
 import { nomLisible } from "@/lib/panneau/noms"
 import { placer, SANS_DUREE, type Placement } from "@/lib/panneau/durees"
 import { poursuites } from "@/lib/panneau/poursuites"
@@ -161,7 +162,10 @@ function Duree({ placement }: { placement: Placement | null }) {
 function Contenu({ entree, fiche, etat }: { entree: EntreePanneau; fiche: Fiche | null; etat: string }) {
   const possibilites = usePossibilites()
   const i: Instantane = fiche ? instantaneDeLaFiche(fiche) : entree.instantane
-  const domaine = domaineAffiche(i.domaine)
+  // Domaines (marche M2) : principaux en badges aux couleurs de la frise, secondaires en « Avec aussi » ; sans bloc
+  // relu, le domaine d'avant.
+  const rg = rangement(i)
+  const nomsPrincipaux = rg.principaux.map((d) => LIBELLE_DOMAINE[d])
   const mm = i.espace === "mm"
   const plateforme = mm ? "MonMaster" : "Parcoursup"
   const enregistree = possibilites?.estEnregistree(entree.id) ?? false
@@ -181,7 +185,17 @@ function Contenu({ entree, fiche, etat }: { entree: EntreePanneau; fiche: Fiche 
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap gap-1.5 text-[11.5px]">
-        {domaine && <span className="rounded-full bg-primary/10 px-2.5 py-0.5 font-medium text-primary">{LIBELLE_DOMAINE[domaine]}</span>}
+        {rg.double ? (
+          <span className="rounded-full bg-soft px-2.5 py-0.5 font-medium text-ink">
+            {i.type === "licence" ? "Double licence" : "Double diplôme"} : {nomsPrincipaux.join(" et ")}
+          </span>
+        ) : (
+          rg.principaux.map((d) => (
+            <span key={d} className={cn("rounded-full px-2.5 py-0.5 font-medium", teinte(d).fond, teinte(d).texte)}>
+              {LIBELLE_DOMAINE[d]}
+            </span>
+          ))
+        )}
         <span className="rounded-full bg-soft px-2.5 py-0.5 text-ink">{plateforme}</span>
         {fiche?.statut && <span className="rounded-full bg-soft px-2.5 py-0.5 text-ink">{fiche.statut}</span>}
         {i.apprentissage && <span className="rounded-full bg-soft px-2.5 py-0.5 text-ink">Apprentissage</span>}
@@ -196,6 +210,11 @@ function Contenu({ entree, fiche, etat }: { entree: EntreePanneau; fiche: Fiche 
         )}
         {i.specialite && <p className="mt-1 text-[14px] text-ink/80">{i.specialite}</p>}
         {lieu && <p className="mt-0.5 text-[13.5px] text-muted-foreground">{lieu}</p>}
+        {rg.secondaires.length > 0 && (
+          <p className="mt-1.5 text-[13px] text-ink/80">
+            Avec aussi : {rg.secondaires.map((d) => LIBELLE_DOMAINE[d]).join(", ")}
+          </p>
+        )}
       </div>
 
       <div className="flex flex-wrap gap-2">

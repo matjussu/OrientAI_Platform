@@ -14,10 +14,10 @@ import { askOrientiaStream } from "./orientia-stream-client"
 import { BlocSchema, FormationBlocSchema, type Formations } from "@/lib/api/forme-schemas"
 import { StreamEventSchema, type StreamEvent } from "@/lib/api/schemas"
 
-// sha256 de docs/prod/vecteurs_sse_v2.json dans OrientIA (branche feat/panneau-p1-back, 02/10 : contrat d'interface
-// v1.2, V12, V13 et V15 réécrits avec type, type_libelle et domaine, V16 ajouté). Si le back change ses vecteurs,
+// sha256 de docs/prod/vecteurs_sse_v2.json dans OrientIA (branche feat/domaines-m2, 03/10 : contrat d'interface v1.3,
+// V17 ajouté, bloc domaines ; avant, feat/panneau-p1-back du 02/10, v1.2 et V16). Si le back change ses vecteurs,
 // recopier le fichier ET mettre à jour cette valeur : une copie qui diverge fait rougir ce test.
-const SHA_VECTEURS_BACK = "3e5e379fea2ca0c6fe93ed7a4186c31a0dc1474131f6d37af0cac6f087244dae"
+const SHA_VECTEURS_BACK = "44778a052afc8725986b4a320920d065fdcc136e9547366f29c32cd940ed8b0e"
 const CHEMIN = join(__dirname, "api/__fixtures__/vecteurs_sse_v2.json")
 const BRUT = readFileSync(CHEMIN)
 
@@ -238,6 +238,41 @@ describe("V16 : le flux v1.2 contre le client de prod du lot B (le back du panne
 
   it("levier G-P7 : un FormationBlocSchema .strict() sauterait la trame formations (le test sait rougir)", () => {
     expect(acceptees(schemaLotB(true), VECTEURS.V16)).not.toContain("formations")
+  })
+})
+
+/** Schéma du client de prod du lot du panneau (avant M2) : `FormationBlocSchema` sans le bloc `domaines`, en
+ * passthrough comme il l'est. `strict` est le levier de la garantie 17.2 du contrat du panneau. */
+function schemaPanneau(strict = false) {
+  const bloc = FormationBlocSchema.omit({ domaines: true })
+  const formation = strict ? bloc.strict() : bloc
+  const formations = z
+    .object({
+      type: z.literal("formations"),
+      blocs: z.array(BlocSchema.extend({ formations: z.array(formation).min(1) })).min(1),
+      tableaux_remplaces: z.array(z.number().int().nonnegative()),
+    })
+    .passthrough()
+  const garde = StreamEventSchema.options.filter((o) => o.shape.type.value !== "formations")
+  const options = [...garde, formations]
+  return z.discriminatedUnion("type", options as unknown as [typeof options[number], ...typeof options])
+}
+
+describe("V17 : le flux v1.3 (bloc domaines) contre le client de prod du lot du panneau (le back de M2 se déploie seul)", () => {
+  it("V17 porte bien le bloc sur deux formations et l'omet sur la troisième (sinon le test ne prouverait rien)", () => {
+    const f = corps(VECTEURS.V17).find((p) => p.type === "formations") as Formations
+    expect(f.blocs[0].formations.map((x) => Boolean((x as { domaines?: unknown }).domaines))).toEqual([true, true, false])
+  })
+
+  it("le client de prod lit toutes les trames, formations comprise, et finit sur done", () => {
+    const ok = acceptees(schemaPanneau(), VECTEURS.V17)
+    expect(ok).toEqual(corps(VECTEURS.V17).map((p) => p.type))
+    expect(ok).toContain("formations")
+    expect(ok.at(-1)).toBe("done")
+  })
+
+  it("levier : un FormationBlocSchema .strict() sauterait la trame formations (le test sait rougir)", () => {
+    expect(acceptees(schemaPanneau(true), VECTEURS.V17)).not.toContain("formations")
   })
 })
 

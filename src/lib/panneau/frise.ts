@@ -2,19 +2,26 @@
  * Modèle de la frise « Mes possibilités » (OrientIA docs/panneau/CONTRAT-panneau.md, sections 5.2 et 5.3 ; maquette
  * retenue `renderFrise` et `renderFrisePhone`). Fonctions pures : le composant ne fait que dessiner ce qu'elles rendent.
  *
- * Une ligne par domaine affiché (K2), dans l'ordre Informatique, Santé, Maths et sciences ; les formations d'un message
- * d'avant la v1.2 dont la route n'a pas encore donné le domaine vont dans un dernier couloir « Domaine non précisé ».
- * Une formation sans durée sourcée (G-P10, K3 = a) n'a pas de barre : elle est listée sous son domaine.
+ * Une ligne par domaine principal (marche M2 des domaines, contrat du panneau section 17), dans l'ordre des libellés
+ * relus ; une double licence est dans ses deux couloirs, et ne compte qu'une fois dans « Tous ». Une formation sans
+ * bloc `domaines` garde l'affichage d'avant (K2) ; celles d'un message d'avant la v1.2 dont la route n'a pas encore donné
+ * le domaine vont dans un dernier couloir « Domaine non précisé ». Une formation sans durée sourcée (G-P10, K3 = a)
+ * n'a pas de barre : elle est listée sous son domaine.
  */
-import { domaineAffiche, ORDRE_DOMAINES, type Domaine } from "@/lib/panneau/domaines"
+import { ORDRE_DOMAINES, rangement, type Domaine } from "@/lib/panneau/domaines"
 import { placer, type Placement } from "@/lib/panneau/durees"
 import type { Item } from "@/lib/storage/possibilites"
 
 export interface EntreeFrise {
   item: Item
-  domaine: Domaine | null
+  /** Domaines principaux (deux pour un double diplôme) ; vide si rien n'est connu. */
+  principaux: Domaine[]
   placement: Placement | null
 }
+
+/** La formation est-elle dans ce couloir ? `null` : le couloir « Domaine non précisé ». */
+export const dans = (e: EntreeFrise, domaine: Domaine | null) =>
+  domaine === null ? e.principaux.length === 0 : e.principaux.includes(domaine)
 
 export interface BarrePlacee {
   entree: EntreeFrise
@@ -40,15 +47,15 @@ export const LIGNES_REPLIEES = 5
 export function entrees(items: readonly Item[]): EntreeFrise[] {
   return items.map((item) => ({
     item,
-    domaine: domaineAffiche(item.instantane.domaine),
+    principaux: rangement(item.instantane).principaux,
     placement: placer(item.instantane),
   }))
 }
 
 /** Domaines présents, dans l'ordre d'affichage. */
 export function domainesPresents(liste: readonly EntreeFrise[]): (Domaine | null)[] {
-  const presents: (Domaine | null)[] = ORDRE_DOMAINES.filter((d) => liste.some((e) => e.domaine === d))
-  if (liste.some((e) => e.domaine === null)) presents.push(null)
+  const presents: (Domaine | null)[] = ORDRE_DOMAINES.filter((d) => liste.some((e) => dans(e, d)))
+  if (liste.some((e) => dans(e, null))) presents.push(null)
   return presents
 }
 
@@ -56,7 +63,7 @@ const debut = (e: EntreeFrise) => e.placement!.annees[0]
 const fin = (e: EntreeFrise) => e.placement!.annees[1]
 
 export function couloir(liste: readonly EntreeFrise[], domaine: Domaine | null): Couloir {
-  const du = liste.filter((e) => e.domaine === domaine)
+  const du = liste.filter((e) => dans(e, domaine))
   const placees = du.filter((e) => e.placement)
   // Ordinateur : par année de début, la plus longue d'abord (maquette) ; le tri est stable, l'ordre d'enregistrement
   // départage le reste.

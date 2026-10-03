@@ -13,7 +13,7 @@ import { useEffect, useMemo, useRef, useState, type RefObject } from "react"
 
 import { usePossibilites } from "@/contexts/possibilites-context"
 import { LIBELLE_DOMAINE, type Domaine } from "@/lib/panneau/domaines"
-import { domainesPresents, entrees, type EntreeFrise } from "@/lib/panneau/frise"
+import { dans, domainesPresents, entrees, type EntreeFrise } from "@/lib/panneau/frise"
 import { cn } from "@/lib/utils"
 
 import { teinte } from "./commun"
@@ -103,7 +103,7 @@ export function MesPossibilites() {
             <div role="group" aria-label="Filtrer par domaine" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none] min-[600px]:mx-0 min-[600px]:flex-wrap min-[600px]:px-0">
               {(["tous", ...domaines] as const).map((d) => {
                 const presse = filtreActif === d
-                const compte = d === "tous" ? n : liste.filter((e) => e.domaine === d).length
+                const compte = d === "tous" ? n : liste.filter((e) => dans(e, d)).length
                 return (
                   <button
                     key={d ?? "aucun"}
