@@ -8,6 +8,8 @@
 //       calcule l'écart lui-même, pixel à pixel dans le navigateur (second instrument, indépendant de celui de
 //       Playwright) : rouge = pixel différent, gris = identique ; les zones acceptées sont cerclées de bleu.
 //       Écrit aussi le compte de pixels différents sur la sortie standard.
+//       --origine <o.png> : référence dérivée (references.mjs, deriver) ; l'artboard d'origine est montré en tête,
+//       l'écart reste calculé contre --ref (accord Jarvis du 15/10 21h12 : les planches montrent aussi l'origine).
 import { chromium } from "/home/matteo_linux/projets/.claude/verify-kit/node_modules/@playwright/test/index.mjs"
 import { readFileSync } from "node:fs"
 
@@ -16,13 +18,14 @@ const opt = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] : null)
 const img = (buf) => "data:image/png;base64," + buf.toString("base64")
 const dims = (buf) => ({ w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) })
 
-let ref, site, diff, sortie, W, zones
+let ref, site, diff, sortie, W, zones, origine
 if (opt("--ref")) {
   ref = readFileSync(opt("--ref"))
   site = readFileSync(opt("--site"))
   sortie = opt("--sortie")
   W = Number(opt("--largeur") || 640)
   zones = JSON.parse(opt("--zones") || "[]")
+  origine = opt("--origine") ? readFileSync(opt("--origine")) : null
 } else {
   const [dossier, nom, s, largeur = "640"] = args
   const lire = (x) => readFileSync(`${dossier}/${nom}-${x}.png`)
@@ -36,9 +39,10 @@ if (opt("--ref")) {
 const { w, h } = dims(ref)
 const H = Math.round((h * W) / w)
 const b = await chromium.launch()
-const p = await b.newPage({ viewport: { width: 3 * W + 48, height: H + 50 } })
+const p = await b.newPage({ viewport: { width: (origine ? 4 : 3) * W + (origine ? 60 : 48), height: H + 50 } })
 await p.setContent(`<body style="margin:0;background:#fff;font:14px system-ui;display:flex;gap:12px;padding:12px">
-  <figure style="margin:0"><figcaption>Atelier</figcaption><img id="a" src="${img(ref)}" style="width:${W}px;height:${H}px;outline:1px solid #ccc"></figure>
+  ${origine ? `<figure style="margin:0"><figcaption>Atelier d'origine</figcaption><img src="${img(origine)}" style="width:${W}px;height:${H}px;outline:1px solid #ccc"></figure>` : ""}
+  <figure style="margin:0"><figcaption>${origine ? "Référence dérivée" : "Atelier"}</figcaption><img id="a" src="${img(ref)}" style="width:${W}px;height:${H}px;outline:1px solid #ccc"></figure>
   <figure style="margin:0"><figcaption>Site</figcaption><img id="b" src="${img(site)}" style="width:${W}px;height:${H}px;outline:1px solid #ccc"></figure>
   <figure style="margin:0"><figcaption id="t">Écarts</figcaption>${diff ? `<img src="${img(diff)}" style="width:${W}px;height:${H}px;outline:1px solid #ccc">` : `<canvas id="c" style="width:${W}px;height:${H}px;outline:1px solid #ccc"></canvas>`}</figure></body>`)
 let n = null

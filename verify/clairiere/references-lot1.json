@@ -138,12 +138,12 @@
     "titre": "2.2 Réponse simple : téléphone",
     "w": 390,
     "h": 844,
-    "sha256": "d9cbef4861ef2d94857eee965f86cf0c32a2d566c2166b6e83835d2a0410291f",
+    "sha256": "d63404e90e3c2dc25b1280d9ab206ce7dc1bf86e51781783eab0d5e8df615864",
     "derivee": {
       "retires": {
         "sup.src": 3
       },
-      "sha256": "325bdfa1e5e5c6132778462e292daa13c6d2e91a14885c2fdcb82dc12ff176dc"
+      "sha256": "22122ef9caf2da76a140876518376a3f59c148a5c4e7988b421fd025807d5712"
     }
   },
   "Conv-3-formations-ordi.png": {
