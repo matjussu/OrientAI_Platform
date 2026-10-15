@@ -38,6 +38,8 @@ ferme avec la mesure qui le ferme.
 | « Effacer l'historique » sans confirmation | 3 ou avant bascule | l'atelier ne dessine de confirmation que pour « Tout effacer » (9.2) ; effacement immédiat |
 | Deux contextes réécrivent leur clé vide au montage | 1 ou 3 | après « Tout effacer », orientai_history_v2 et orientai_calendar_completions_v1 reviennent vides au rechargement (reglages.verif.mjs : aucune donnée ne revient, mesure du départ de page) ; aucune donnée, mais la clé existe |
 | Liens de l'accueil vers /calendrier | 1 | Accueil.tsx et Raccourcis.tsx (lot 1) ; servis par la redirection 308 vers /echeances (curl, 15/10) |
+| Contraste : placeholder sur le récapitulatif vert de Rendez-vous | 3 (3c) | audit axe des références (15/10) : rgba(244,241,232,.6) sur rgba(244,241,232,.08), de 3,64 à 4,75:1 selon le vert ; règle de Matteo (12731) : mesurer sur le fond réel, foncer au point le plus clair du dégradé |
+| Contraste : carrousel animé de Mes possibilités vide | 2 | audit axe des références (15/10) : cartes en fondu, 1,55 et 1,72:1 à l'instant mesuré ; règle de Matteo (12731) : carrousel décoratif, cartes conformes à pleine opacité |
 
 ## Fermés
 
@@ -59,3 +61,4 @@ ferme avec la mesure qui le ferme.
 | Échéances : filtre Master, bouton de tête de la Rentrée, étape passée non cochée, durée du toast | Matteo 12731 (15/10, 20h07) : filtre Master retiré (atelier retouché, 4 fichiers Ech recopiés de la sauvegarde) ; « Ouvrir etudiant.gouv.fr » ; l'étape passée non cochée disparaît ; toast de 8 s |
 | Commentaire faux « 27 événements » | S timeline.ts retiré au sous-lot 3a avec buckets.ts et l'ancien calendrier (aucun autre usage : grep sur src, 15/10) ; liens repris et cités dans src/lib/clairiere/echeances.ts |
 | Écran 1.6 : rendez-vous au CIO alors que seule la version équipe va en prod | variante équipe posée dans la sauvegarde et validée par Matteo (12678, 15/10) |
+| Contraste du texte discret et des placeholders (audit axe des 80 références, 15/10) | Matteo 12731 : règle unique, tout texte à 4,5:1 au moins, foncé au plus proche. clairiere.css e44fae5f : #6B776E -> #67736A (jeton entier : placeholder du champ de question, notes de chiffres, « Pas de chiffres ici »), .signal-champ::placeholder #7B857D -> #6B756D, .champ-r.clair input::placeholder #8A948C -> #6F7971. Références refaites : les 10 écrans qui portent ces règles, et eux seuls (liste attendue calculée à part, identique). axe sur les références : plus aucun de ces trois cas |
