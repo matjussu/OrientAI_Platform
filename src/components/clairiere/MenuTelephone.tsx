@@ -118,7 +118,7 @@ export function MenuTelephone() {
 
         <div style={{ position: "relative", display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "8px" }}>
           {tuile("/mes-possibilites", "#CFDCC6", <IcoSignet taille={18} />, "Mes possibilités", nbPossibilites > 0 ? `${nbPossibilites} sauvegardée${nbPossibilites > 1 ? "s" : ""}` : null, true)}
-          {tuile("/calendrier", "#E8B04B", <IcoCalendrier taille={18} />, "Échéances", "Vos dates", true)}
+          {tuile("/echeances", "#E8B04B", <IcoCalendrier taille={18} />, "Échéances", "Vos dates", true)}
           {tuile("/rendez-vous", "#F4F1E8", <IcoPersonne taille={18} />, "Rendez-vous", "Conseiller", false)}
         </div>
 
