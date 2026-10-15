@@ -36,7 +36,7 @@ import { fileURLToPath } from "node:url"
 import { tmpdir } from "node:os"
 
 import { test, expect } from "/home/matteo_linux/projets/.claude/verify-kit/test.mjs"
-import { construirePage, empreinte, nomDerivee, nomMasque } from "./references.mjs"
+import { construirePage, deriver, empreinte, nomDerivee, nomMasque } from "./references.mjs"
 import { apparier, relever } from "./decalage.mjs"
 import { figerDefilement } from "./defilement.mjs"
 import { captureStable, compterEcarts, ecrireCaptureStable } from "./exact.mjs"
@@ -156,6 +156,9 @@ for (const [ref, m] of Object.entries(manifeste)) {
       await servirPoliceLocale(p)
       await p.goto(construirePage(m.ecran, tmp).url)
       await p.evaluate(() => document.fonts.ready)
+      // Écran à référence dérivée : la garde apparie le site à l'artboard dérivé, celui que compare le compte strict
+      // (sinon un élément retiré ou déplacé par décision serait compté sans paire ou fautif).
+      if (ECARTS_ACCEPTES[m.ecran]?.derivation) await deriver(p, ECARTS_ACCEPTES[m.ecran].derivation)
       const atelier = await relever(p, decl.portee.atelier)
       await p.close()
       const r = apparier(atelier, await relever(page, decl.portee.site, decl.translation), decl)

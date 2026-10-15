@@ -74,7 +74,11 @@ export const nomMasque = (ref) => ref.replace(/\.png$/, "-masque.png")
  * et garde son empreinte ; la dérivée a la sienne (`derivee` du manifeste). Tout l'écran reste comparé au seuil 0
  * contre elle. Chaque retrait doit trouver au moins une cible, sinon la dérivation échoue (déclaration fausse).
  *   derivation : { retirer: [sélecteur...], retirer_si_texte: [{ selecteur, texte }...] (élément de ce texte exact),
- *                  retirer_texte: [{ selecteur, texte }...] (fragment de texte retiré d'un nœud) }
+ *                  retirer_texte: [{ selecteur, texte }...] (fragment de texte retiré d'un nœud),
+ *                  deplacer: [{ selecteur, apres }...] (éléments posés juste après le premier `apres`, dans leur ordre ;
+ *                  accord Jarvis 15/10 23h33 pour 3.4 : cartes et note sous l'essentiel, le moteur ne donnant pas leur
+ *                  place dans le texte) }
+ * Les déplacements passent après les retraits.
  */
 export const nomDerivee = (ref) => ref.replace(/\.png$/, "-derivee.png")
 
@@ -108,6 +112,15 @@ export async function deriver(page, derivation) {
       }
       if (!n) throw new Error(`dérivation : texte introuvable dans ${selecteur} : « ${texte} »`)
       compte[`${selecteur} « ${texte} »`] = n
+    }
+    for (const { selecteur, apres } of d.deplacer ?? []) {
+      const ancre = document.querySelector(apres)
+      const els = [...document.querySelectorAll(selecteur)]
+      if (!ancre) throw new Error(`dérivation : aucun ${apres} où déplacer ${selecteur}`)
+      if (!els.length) throw new Error(`dérivation : rien à déplacer pour ${selecteur}`)
+      if (els.some((e) => e === ancre || e.contains(ancre))) throw new Error(`dérivation : ${selecteur} contient ${apres}`)
+      ancre.after(...els)
+      compte[`${selecteur} -> après ${apres}`] = els.length
     }
     return compte
   }, derivation)

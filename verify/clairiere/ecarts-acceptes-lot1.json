@@ -202,5 +202,305 @@
     "raison": "Q16 : pas de coût annuel (3e fait des cartes ; 0 sur 419 formations réelles le portent). Les exposants et la phrase « Coût : … » de la note sont hors de la fenêtre sur cet écran : leur retrait ne change aucun pixel (témoin de dérivation.verif.mjs, 15/10), non déclarés.",
     "mesure": "fil en défilement natif ; trame formations : 0 sur 419 avec coût, sélectivité ou prépa intégrée",
     "accord": "Q16 : décision Matteo 12739 (15/10 21h03) ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Cas-1-crise-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant"
+    ],
+    "mesure": "fil en défilement natif (aucun exposant sur cet écran)",
+    "accord": "défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Cas-1-crise-tel.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant"
+    ],
+    "mesure": "fil en défilement natif (aucun exposant sur cet écran)",
+    "accord": "défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Cas-5-hors-sujet-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant"
+    ],
+    "mesure": "fil en défilement natif (aucun exposant sur cet écran)",
+    "accord": "défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Cas-5-hors-sujet-tel.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant"
+    ],
+    "mesure": "fil en défilement natif (aucun exposant sur cet écran)",
+    "accord": "défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Cas-2-aide-fort-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
+    "mesure": "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Cas-2-aide-fort-tel.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
+    "mesure": "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Cas-3-aide-leger-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
+    "mesure": "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Cas-3-aide-leger-tel.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
+    "mesure": "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Pan-1-reponse-incomplete-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
+    "mesure": "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Pan-1-reponse-incomplete-tel.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
+    "mesure": "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Pan-2-connexion-perdue-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
+    "mesure": "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Pan-2-connexion-perdue-tel.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
+    "mesure": "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Pan-3-claire-indisponible-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
+    "mesure": "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Pan-3-claire-indisponible-tel.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
+    "mesure": "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Pan-4-reponse-arretee-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
+    "mesure": "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Pan-4-reponse-arretee-tel.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
+    "mesure": "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Pan-5-signaler-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
+    "mesure": "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Pan-5-signaler-tel.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
+    "mesure": "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Pan-6-signale-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
+    "mesure": "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Pan-6-signale-tel.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
+    "mesure": "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Cas-4-phrase-douce-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ],
+      "deplacer": [
+        {
+          "selecteur": ".claire > .cartes-f",
+          "apres": ".claire > .essentiel"
+        },
+        {
+          "selecteur": ".claire > .note-chiffres",
+          "apres": ".claire > .cartes-f"
+        }
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10). Cartes et note remontées sous l'essentiel : le moteur ne donne pas la place des cartes dans le texte (OrientIA src/api/forme.py n'envoie aucune position, designation.retirer enlève les marqueurs), le site les pose après l'essentiel comme 2.3 et 4.1. Écart visible avec l'écran validé : montré à Matteo avec l'original.",
+    "mesure": "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; déplacement : décision Jarvis 15/10 23h33, à confirmer par Matteo ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Cas-4-phrase-douce-tel.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ],
+      "deplacer": [
+        {
+          "selecteur": ".claire > .cartes-f",
+          "apres": ".claire > .essentiel"
+        },
+        {
+          "selecteur": ".claire > .note-chiffres",
+          "apres": ".claire > .cartes-f"
+        }
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10). Cartes et note remontées sous l'essentiel : le moteur ne donne pas la place des cartes dans le texte (OrientIA src/api/forme.py n'envoie aucune position, designation.retirer enlève les marqueurs), le site les pose après l'essentiel comme 2.3 et 4.1. Écart visible avec l'écran validé : montré à Matteo avec l'original.",
+    "mesure": "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; déplacement : décision Jarvis 15/10 23h33, à confirmer par Matteo ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
   }
 }
