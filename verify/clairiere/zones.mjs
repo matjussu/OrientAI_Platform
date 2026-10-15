@@ -30,6 +30,16 @@ export async function mesurerZones(page, zones) {
       out.push({ x: bas(r.left), y, width: haut(r.left + g) - bas(r.left), height: haut(r.top + g) - y })
       out.push({ x: bas(r.right - d), y, width: haut(r.right) - bas(r.right - d), height: haut(r.top + d) - y })
     }
+    // Un seul coin : le haut gauche, carré du rayon (accord Jarvis du 15/10 19h40 pour 7.3 ordinateur : on ne masque
+    // pas par symétrie un coin qui n'a aucun écart).
+    if (z.coin_haut_gauche_de) {
+      const el = document.querySelector(z.coin_haut_gauche_de)
+      const r = el.getBoundingClientRect()
+      const g = parseFloat(getComputedStyle(el).borderTopLeftRadius)
+      const x = bas(r.left)
+      const y = bas(r.top)
+      out.push({ x, y, width: haut(r.left + g) - x, height: haut(r.top + g) - y })
+    }
     return out
   }, zones)
 }
