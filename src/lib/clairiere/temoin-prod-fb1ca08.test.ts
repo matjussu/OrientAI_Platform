@@ -1,8 +1,10 @@
 /**
  * Témoin du moteur M1 (contrats Clairière C1 à C4) : le client de flux de la prod lit pareil un flux enrichi.
  *
- * Le client (src/lib/orientia-stream-client.ts) et ses schémas (src/lib/api/schemas.ts, forme-schemas.ts) sont ceux
- * de fb1ca08 : `git diff fb1ca08 -- <ces fichiers>` ne change qu'un message d'erreur de délai (15/10). Chaque vecteur
+ * Le client (src/lib/orientia-stream-client.ts) et forme-schemas.ts sont ceux de fb1ca08 : `git diff fb1ca08 -- <ces
+ * fichiers>` ne change qu'un message d'erreur de délai (15/10). Le schéma `done` de schemas.ts a changé au lot 1
+ * (passthrough) : le témoin repasse donc chaque `done` par le schéma de fb1ca08, recopié ci-dessous
+ * (`git show fb1ca08:src/lib/api/schemas.ts`, l. 153-157), ce qui rend exactement ce que la prod garde. Chaque vecteur
  * SSE existant est rejoué deux fois, tel quel puis avec les clés que le moteur M1 ajoute à `done` (valeurs prises dans
  * les vecteurs des contrats, que le test du moteur rejoue de son côté) : les événements rendus doivent être égaux, une
  * fois retirées les trois listes de `verification`. Mesure du 15/10 : le schéma `verification` de la prod est en
@@ -55,6 +57,14 @@ function fetchFlux(trames: string[]): typeof fetch {
   return (async () => new Response(new TextEncoder().encode(corps), { status: 200, headers: { "content-type": "text/event-stream" } })) as typeof fetch
 }
 
+import { VerificationSchema } from "@/lib/api/forme-schemas"
+
+const DONE_FB1CA08 = z.object({
+  type: z.literal("done"),
+  latency_ms: z.number().nonnegative(),
+  verification: VerificationSchema.optional(),
+})
+
 async function evenements(trames: string[]): Promise<StreamEvent[]> {
   const out: StreamEvent[] = []
   for await (const e of askOrientiaStream(
@@ -62,7 +72,7 @@ async function evenements(trames: string[]): Promise<StreamEvent[]> {
     { endpointUrl: "/api/v1/ask/stream", fetchImpl: fetchFlux(trames) },
   )) {
     // latency_ms : mesurée par le client à la réception, elle varie d'un passage à l'autre.
-    out.push(e.type === "done" ? { ...e, latency_ms: 0 } : e)
+    out.push(e.type === "done" ? ({ ...DONE_FB1CA08.parse(e), latency_ms: 0 } as StreamEvent) : e)
   }
   return out
 }

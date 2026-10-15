@@ -150,11 +150,15 @@ export const StreamEventSchema = z.discriminatedUnion("type", [
   }),
   // `verification` (v1.1) est facultative : un back v1.0 ne l'envoie pas. Pas de `.strict()` ici : un `done` enrichi
   // serait sauté et le flux ne finirait jamais (vecteur V15, levier `schema_done_strict` dans le test).
-  z.object({
-    type: z.literal("done"),
-    latency_ms: z.number().nonnegative(),
-    verification: VerificationSchema.optional(),
-  }),
+  // Refonte Clairière (lot 1) : `passthrough` pour garder les clés que lit l'affichage (court_circuit, aide, crise,
+  // tour_id ; contrats C1 à C4), relues par DoneClairiereSchema. Les clés typées ici ne changent pas.
+  z
+    .object({
+      type: z.literal("done"),
+      latency_ms: z.number().nonnegative(),
+      verification: VerificationSchema.optional(),
+    })
+    .passthrough(),
   z.object({
     type: z.literal("error"),
     error: z.string(),

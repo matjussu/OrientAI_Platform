@@ -1,0 +1,31 @@
+/**
+ * Titre d'une conversation (refonte Clairière, lot 1b). Neutre (« Conversation ») à la création et pendant le premier
+ * tour ; à la fin du tour, il reste neutre si une réponse est une crise (C1) ou un court-circuit servi par le moteur de
+ * prod (repli C1-R1), sinon il devient le titre de la question. Une question de crise n'apparaît ainsi jamais en titre
+ * ni dans l'historique (README de l'atelier, cas sensibles).
+ *
+ * Titre de la question : la question coupée à 60 caractères (deriveTitle, fb1ca08) tant que Q17 n'est pas tranchée
+ * (titre reformulé demandé à part, recommandation de Jarvis du 15/10).
+ */
+import { deriveTitle, type StoredConversation, type StoredMessage } from "@/lib/storage/conversations"
+
+import { modeleReponse, type DoneClairiere } from "./reponse"
+
+export const TITRE_NEUTRE = "Conversation"
+
+export function donneesDone(m: StoredMessage): DoneClairiere {
+  return { ...(m.clairiere ?? {}), ...(m.verification ? { verification: m.verification } : {}) } as DoneClairiere
+}
+
+export function estNeutre(c: StoredConversation): boolean {
+  return c.messages.some((m) => m.role === "assistant" && modeleReponse(m.content, donneesDone(m)).titreNeutre)
+}
+
+/** Le titre que la conversation doit porter maintenant, ou null s'il ne change pas. */
+export function titreAJour(c: StoredConversation): string | null {
+  if (estNeutre(c)) return c.title === TITRE_NEUTRE ? null : TITRE_NEUTRE
+  const repondue = c.messages.some((m) => m.role === "assistant")
+  const premiere = c.messages.find((m) => m.role === "user")
+  if (c.title === TITRE_NEUTRE && repondue && premiere) return deriveTitle(premiere.content)
+  return null
+}

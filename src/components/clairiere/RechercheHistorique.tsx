@@ -98,7 +98,7 @@ export function RechercheBarre({ fermer }: { fermer: () => void }) {
                   ref={(a) => {
                     liens.current[i] = a
                   }}
-                  href="/"
+                  href={`/conversation/${r.id}`}
                   className={i === choisi ? "actif" : undefined}
                   onClick={() => setActiveId(r.id)}
                 >
@@ -164,7 +164,7 @@ export function PageQuestions() {
         <ul className="res-cartes" aria-label={cherche ? "Résultats de la recherche" : "Vos questions"}>
           {cartes.map((r) => (
             <li key={r.id}>
-              <Link className="res-carte" href="/" onClick={() => setActiveId(r.id)}>
+              <Link className="res-carte" href={`/conversation/${r.id}`} onClick={() => setActiveId(r.id)}>
                 <span>{libelleJour(r.quand, aujourdhui)}</span>
                 <b>
                   <Surligne morceaux={r.titre} />

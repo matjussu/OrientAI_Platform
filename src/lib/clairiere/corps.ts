@@ -1,0 +1,90 @@
+/**
+ * Corps d'une réponse de Claire découpé en blocs de l'atelier (écrans 2.2, 2.3, 3.x) : le premier paragraphe devient
+ * l'essentiel (`.essentiel`), une ligne en gras seule un intertitre (`.inter`, en capitales comme dans l'atelier), les
+ * puces une liste (`.liste`), le reste des paragraphes (`.texte`).
+ *
+ * Formes mesurées sur les 79 réponses complètes du banc v2l (13/10) : 865 puces « - », 210 lignes en gras seules, aucun
+ * titre « # », aucun tableau, aucune réponse qui commence en gras (0 sur 79) : c'est la règle de
+ * l'atelier (« l'essentiel en gras d'abord », README) qui le met en avant.
+ *
+ * Une ligne en gras seule suivie de deux-points (« **Licence (3 ans)** : ») devient un intertitre sans ses deux-points,
+ * comme les intertitres de l'atelier ; c'est la seule chose que le découpage retire (test sur les réponses réelles).
+ *
+ * Typographie française à l'affichage (règle de l'ordre) : espace insécable avant « : ; ? ! » et dans « », entre un
+ * nombre et son unité. Le texte stocké n'est pas modifié.
+ */
+export type Bloc =
+  | { type: "essentiel"; texte: string }
+  | { type: "inter"; texte: string }
+  | { type: "texte"; texte: string }
+  | { type: "liste"; items: string[] }
+
+const GRAS_SEUL = /^\*\*(.+?)\*\*\s*:?\s*$/
+const PUCE = /^\s*[-*•] +/
+
+export function blocs(corps: string): Bloc[] {
+  const out: Bloc[] = []
+  for (const paragraphe of corps.split(/\n{2,}/)) {
+    let texte: string[] = []
+    let liste: string[] = []
+    const viderTexte = () => {
+      if (texte.length) out.push({ type: out.some((b) => b.type !== "inter") ? "texte" : "essentiel", texte: texte.join(" ").trim() })
+      texte = []
+    }
+    const viderListe = () => {
+      if (liste.length) out.push({ type: "liste", items: liste })
+      liste = []
+    }
+    for (const brut of paragraphe.split("\n")) {
+      const ligne = brut.trim()
+      if (!ligne) continue
+      const gras = ligne.match(GRAS_SEUL)
+      if (gras) {
+        viderTexte()
+        viderListe()
+        out.push({ type: "inter", texte: gras[1].trim().toLocaleUpperCase("fr-FR") })
+      } else if (PUCE.test(brut)) {
+        viderTexte()
+        liste.push(ligne.replace(PUCE, ""))
+      } else {
+        viderListe()
+        texte.push(ligne)
+      }
+    }
+    viderTexte()
+    viderListe()
+  }
+  return out
+}
+
+const NBSP = "\u00a0"
+
+export function typographie(t: string): string {
+  return t
+    .replace(/ ([:;?!»])/g, `${NBSP}$1`)
+    .replace(/« /g, `«${NBSP}`)
+    .replace(/(\d) (€|%|km|ans?|mois|places?|h)(?=[\s,.;:)]|$)/g, `$1${NBSP}$2`)
+}
+
+export type Segment = { texte: string; gras?: boolean; lien?: string }
+
+/** Gras **x** et liens [texte](url) en segments ; tout autre balisage reste du texte. */
+export function segments(t: string): Segment[] {
+  const out: Segment[] = []
+  const motif = /\*\*(.+?)\*\*|\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g
+  let dernier = 0
+  for (const m of t.matchAll(motif)) {
+    if (m.index! > dernier) out.push({ texte: typographie(t.slice(dernier, m.index)) })
+    out.push(m[1] !== undefined ? { texte: typographie(m[1]), gras: true } : { texte: typographie(m[2]), lien: m[3] })
+    dernier = m.index! + m[0].length
+  }
+  if (dernier < t.length) out.push({ texte: typographie(t.slice(dernier)) })
+  return out
+}
+
+/** Ligne du bloc « Sources : » du moteur : « Organisme : « titre », https://… (relevé le …) ». */
+export function source(ligne: string): { nom: string; lien: string | null } {
+  const url = ligne.match(/https?:\/\/[^\s,)]+/)?.[0] ?? null
+  const nom = ligne.split(/\s:\s|\s*«/)[0].replace(/[,.]\s*$/, "").trim()
+  return { nom: nom || ligne, lien: url }
+}

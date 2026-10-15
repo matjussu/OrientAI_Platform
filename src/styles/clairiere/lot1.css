@@ -18,3 +18,10 @@
     border-radius: 0 !important;
   }
 }
+
+/* Fil de la conversation (écrans 2.x, 3.x, 4.x, 6.x) : clairiere.css le met en overflow hidden (l'artboard est figé) ;
+   en prod il défile nativement (décision Jarvis du 15/10 18h48). La comparaison le refige à sa position par le gardien
+   du défilement (verify/clairiere/defilement.mjs), qui vérifie que les boîtes ne bougent pas entre les deux modes. */
+.fil[data-defilant] {
+  overflow-y: auto;
+}
