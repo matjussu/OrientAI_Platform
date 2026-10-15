@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Direction 2, lumière de clairière</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./clairiere.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}a{color:#1F3D2B}a:hover{color:#2A4C37}.jalons::before{background:rgba(244,241,232,.18)}</style>
+</helmet>
+<div style="width: 1280px; height: 860px; position: relative; overflow: hidden; background: #16301F; display: flex; font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; color: #F4F1E8">
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(ellipse 70% 55% at 62% 0%, rgba(207,220,198,.20), rgba(207,220,198,0) 70%), radial-gradient(ellipse 60% 50% at 62% 62%, rgba(31,61,43,1), rgba(22,48,31,0) 80%)"></div>
+  <div aria-hidden="true" style="position: absolute; left: 62%; top: -140px; width: 720px; height: 900px; margin-left: -360px; background: radial-gradient(ellipse 42% 100% at 50% 0%, rgba(246,214,140,.20), rgba(246,214,140,.07) 55%, rgba(246,214,140,0) 100%); filter: blur(12px)"></div>
+  <div aria-hidden="true" style="position: absolute; left: 62%; top: 470px; width: 760px; height: 300px; margin-left: -380px; border-radius: 50%; background: radial-gradient(closest-side, rgba(246,205,120,.42), rgba(232,176,75,.14) 60%, rgba(232,176,75,0)); mix-blend-mode: screen; filter: blur(20px)"></div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(ellipse 85% 85% at 62% 45%, rgba(0,0,0,0) 55%, rgba(6,16,10,.55) 100%)"></div>
+  <svg class="grain" aria-hidden="true" style="opacity: .18"><filter id="g2"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#g2)"/></svg>
+
+  <nav aria-label="Navigation principale" style="position: relative; width: 264px; flex: none; padding: 22px 14px 14px; display: flex; flex-direction: column; gap: 6px; border-right: 1px solid rgba(244,241,232,.08); background: rgba(10,24,16,.22); backdrop-filter: blur(14px)">
+    <div class="side-haut">
+      <a href="#" aria-label="Clairière, accueil" style="display: flex"><img src="/_blob/f1680cd359f21400d359e3ad28185be5" alt="" style="height: 27px; width: 117px"></a>
+      <button class="ico" type="button" aria-label="Replier le menu" style="color: #F4F1E8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
+    </div>
+    <a class="btn-nouvelle" href="#" style="background: rgba(244,241,232,.10); color: #F4F1E8; border: 1px solid rgba(244,241,232,.16); box-shadow: inset 0 1px 0 rgba(255,255,255,.10)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nouvelle question</a>
+    <div class="nav">
+      <a href="#"><i style="background: transparent; border: 1px solid rgba(244,241,232,.14)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg></i>Mes possibilités</a>
+      <a href="#"><i style="background: transparent; border: 1px solid rgba(244,241,232,.14)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></i>Échéances</a>
+      <a href="#"><i style="background: transparent; border: 1px solid rgba(244,241,232,.14)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></i>Rendez-vous</a>
+    </div>
+    <div class="side-sep" aria-hidden="true" style="background: rgba(244,241,232,.08)"></div>
+    <p class="side-lib" style="color: #CFDCC6">Vos questions</p>
+    <p class="side-vide" style="color: #CFDCC6">Elles s'afficheront ici, gardées sur cet appareil.</p>
+    <a class="carte-compte" href="#" style="background: rgba(244,241,232,.06); border: 1px solid rgba(244,241,232,.10)">
+      <span class="avatar" style="background: #5E8A5A"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+      <span><b>Ajouter votre prénom</b><small style="color: #CFDCC6">Gardé sur cet appareil</small></span>
+    </a>
+  </nav>
+
+  <main style="position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 0 28px 24px">
+    <section style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding-top: 20px">
+      <h1 class="salut" style="font-size: 60px; text-align: center">Bonjour.<span style="color: #CFDCC6">Quelle est votre question ?</span></h1>
+      <form class="champ" style="width: 680px; box-shadow: 0 0 0 1px rgba(255,255,255,.6) inset, 0 0 0 8px rgba(244,241,232,.08), 0 0 80px rgba(246,205,120,.18), 0 30px 60px -20px rgba(0,0,0,.6)" action="#">
+        <label class="vh" for="q-d2">Votre question</label>
+        <textarea id="q-d2" placeholder="Ex. : quelles licences d'informatique près de Lyon ?"></textarea>
+        <div class="champ-pied">
+          <span class="badge-sources"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Sources officielles</span>
+          <button class="micro" type="button" aria-label="Dicter la question"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+          <button class="envoyer" type="submit">Envoyer<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+        </div>
+      </form>
+      <div class="puces">
+        <a class="puce" href="#" style="backdrop-filter: blur(8px)">Licence ou BUT en informatique ?</a>
+        <a class="puce" href="#" style="backdrop-filter: blur(8px)">Devenir kiné : le parcours</a>
+        <a class="puce" href="#" style="backdrop-filter: blur(8px)">Prépa MPSI : mes chances ?</a>
+      </div>
+      <a href="#" style="font-size: 14px; color: #CFDCC6; text-underline-offset: 3px">Comment Claire répond ?</a>
+    </section>
+
+    <section aria-labelledby="fr-d2" style="flex: none; height: 182px; border-radius: 20px; padding: 18px 24px; background: rgba(244,241,232,.07); border: 1px solid rgba(244,241,232,.12); backdrop-filter: blur(16px); box-shadow: inset 0 1px 0 rgba(255,255,255,.08)">
+      <div class="frise-tete">
+        <h2 id="fr-d2" style="margin: 0; font-size: 17px; font-weight: 700; color: #F4F1E8">Les grandes dates</h2>
+        <a href="#" style="font-size: 14px; font-weight: 600; text-decoration: none; color: #F4F1E8">Calendrier complet <span aria-hidden="true">→</span></a>
+      </div>
+      <ol class="jalons" style="list-style: none; margin: 20px 0 0; padding: 0">
+        <li class="jalon proche"><span class="pt" style="box-shadow: 0 0 0 5px rgba(232,176,75,.25), 0 0 18px rgba(246,205,120,.6)"></span><span class="date" style="color: #F4F1E8">20 janv.</span><span class="quoi" style="color: #F4F1E8">Ouverture des vœux</span><span class="dans" style="color: #E8B04B">dans 98 jours</span></li>
+        <li class="jalon"><span class="pt" style="background: #16301F; border-color: #7FA176"></span><span class="date" style="color: #F4F1E8">11 mars</span><span class="quoi" style="color: #F4F1E8">Dernier jour pour les vœux</span><span class="dans" style="color: #CFDCC6">dans 148 jours</span></li>
+        <li class="jalon"><span class="pt" style="background: #16301F; border-color: #7FA176"></span><span class="date" style="color: #F4F1E8">1er avril</span><span class="quoi" style="color: #F4F1E8">Confirmation des vœux</span><span class="dans" style="color: #CFDCC6">dans 169 jours</span></li>
+        <li class="jalon"><span class="pt" style="background: #16301F; border-color: #7FA176"></span><span class="date" style="color: #F4F1E8">2 juin</span><span class="quoi" style="color: #F4F1E8">Premières réponses</span><span class="dans" style="color: #CFDCC6">dans 231 jours</span></li>
+      </ol>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

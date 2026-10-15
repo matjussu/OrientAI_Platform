@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Frise C, la saison en quatre phases</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./clairiere.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}a{color:#1F3D2B}a:hover{color:#2A4C37}</style>
+</helmet>
+<div style="width: 992px; height: 230px; background: #F4F1E8; padding: 15px 0; font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; color: #1F3D2B">
+  <section class="frise" aria-labelledby="fc" style="height: 200px">
+    <div class="frise-tete">
+      <h2 id="fc">Votre saison Parcoursup</h2>
+      <a href="#">Calendrier complet <span aria-hidden="true">→</span></a>
+    </div>
+    <div style="position: relative; margin-top: 30px">
+      <div style="position: absolute; left: 0; top: -24px; display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #1F3D2B">
+        <span style="width: 10px; height: 10px; border-radius: 9px; background: #1F3D2B; box-shadow: 0 0 0 3px rgba(31,61,43,.18)"></span>Aujourd'hui
+      </div>
+      <div role="img" aria-label="Quatre phases d'ici juin : s'informer jusqu'au 20 janvier, formuler ses vœux jusqu'au 11 mars, confirmer jusqu'au 1er avril, attendre les réponses jusqu'au 2 juin" style="display: flex; gap: 4px; height: 44px">
+        <div style="width: 42.4%; border-radius: 12px 4px 4px 12px; background: #CFDCC6; display: flex; align-items: center; padding: 0 14px; font-size: 14.5px; font-weight: 700">S'informer</div>
+        <div style="width: 21.6%; border-radius: 4px; background: #E8B04B; display: flex; align-items: center; padding: 0 12px; font-size: 14.5px; font-weight: 700">Formuler ses vœux</div>
+        <div style="width: 9.1%; border-radius: 4px; background: #5E8A5A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700">Confirmer</div>
+        <div style="flex: 1; border-radius: 4px 12px 12px 4px; background: #E4DFD1; display: flex; align-items: center; padding: 0 12px; font-size: 14.5px; font-weight: 700">Réponses</div>
+      </div>
+      <div style="position: relative; height: 46px; margin-top: 10px; font-size: 13.5px">
+        <div style="position: absolute; left: 42.4%; display: flex; flex-direction: column; gap: 2px"><b style="font-size: 15px">20 janv.</b><span style="color: #4D5C51">dans 98 jours</span></div>
+        <div style="position: absolute; left: 64.4%; display: flex; flex-direction: column; gap: 2px"><b style="font-size: 15px">11 mars</b><span style="color: #4D5C51">148 j</span></div>
+        <div style="position: absolute; left: 73.9%; display: flex; flex-direction: column; gap: 2px"><b style="font-size: 15px">1er avril</b><span style="color: #4D5C51">169 j</span></div>
+        <div style="position: absolute; right: 0; display: flex; flex-direction: column; gap: 2px; text-align: right"><b style="font-size: 15px">2 juin</b><span style="color: #4D5C51">231 j</span></div>
+      </div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":992,"height":230}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
