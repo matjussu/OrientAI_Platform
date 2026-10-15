@@ -110,10 +110,10 @@ export const PAGES = {
   },
   echeances: {
     route: "/echeances (remplace /calendrier, redirection)",
-    composants: [COQUILLE, "Page Échéances : nouvelle (remplace S calendar-client.tsx, LyceenCalendar, EtudiantCalendar, SalarieStub, CalendarTimeline, EditorialHero)", "Calculs de dates : repris de S src/lib/calendar/buckets.ts (getNextEvent, formats français), sans les phrases de décompte l.224-288"],
+    composants: [COQUILLE, "Page Échéances : nouvelle (remplace S calendar-client.tsx, LyceenCalendar, EtudiantCalendar, SalarieStub, CalendarTimeline, EditorialHero)", "Calculs de dates (sous-lot 3a) : src/lib/clairiere/echeances.ts, prochaine étape (règle déduite des écrans 7.1 et 7.2), mois, frise ; testés contre les textes de l'atelier (echeances.test.ts). S buckets.ts n'est pas repris : ses formats et ses décomptes ne sont pas ceux de l'atelier ; retiré avec timeline.ts, liens repris et cités"],
     donnees: ["dates", "completions"],
     manques: ["S-dates-2027"],
-    lot: "3",
+    lot: "3 (sous-lot 3a)",
   },
   rendezvous: {
     route: "/rendez-vous",
@@ -208,7 +208,7 @@ export const ECRANS = {
   // 7. Échéances
   "Ech-1-annee-ordi.dc.html": { composants: ["Prochaine étape en tête (date en grand, site officiel, C'est fait)", "Frise de l'année déc. à sept., une piste par démarche, trait ocre pour aujourd'hui", "Filtres par démarche"] },
   "Ech-1-annee-tel.dc.html": { composants: ["Filtres défilants sur une ligne"] },
-  "Ech-2-coche-ordi.dc.html": { composants: ["« C'est fait » en un geste avec Annuler (sonner repris de S layout.tsx:83, à mesurer contre l'atelier)"] },
+  "Ech-2-coche-ordi.dc.html": { composants: ["« C'est fait » en un geste avec Annuler (toast de l'atelier, pas sonner : la classe .toast de clairiere.css, en position absolue comme l'atelier ; en position fixe le texte est lissé autrement, 175 pixels au compte strict)"] },
   "Ech-2-coche-tel.dc.html": {},
   "Ech-3-bas-ordi.dc.html": { composants: ["« Déjà fait » avec « Remettre à faire », provenance des dates"] },
   "Ech-3-bas-tel.dc.html": {},
