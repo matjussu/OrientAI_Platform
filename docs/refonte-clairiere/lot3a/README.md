@@ -51,6 +51,20 @@ axe a trouvé les mois passés de la frise à 2,97:1 (`.fe-m.passe` #8A948C sur 
 cette classe : leurs deux références ont été refaites (refusées sans `--accepter-nouvelle-empreinte`, puis acceptées) ;
 les 9 autres ont gardé leur empreinte.
 
+## Décisions de Matteo (12731, 15/10 20h07)
+
+Échéances validée. Filtre Master retiré : les fichiers Ech-1 et Ech-2 (ordinateur et téléphone) sont recopiés de la
+sauvegarde retouchée ; seules les références de 7.1 et 7.2 ordinateur changent d'empreinte (le bouton était hors
+cadre au téléphone, empreintes inchangées : mesuré par references.mjs, qui refuse sans `--accepter-nouvelle-empreinte`).
+Bouton de la Rentrée « Ouvrir etudiant.gouv.fr », étape passée non cochée qui disparaît, toast de 8 s : validés.
+
+## Hydratation (React 418), mesurée le 15/10
+
+Build de prod (aperçu Vercel et local), horloge du navigateur au 10/02/2027 puis au 15/06/2027 : 0 erreur
+d'hydratation, contenu conforme au jour simulé (tête, mois actuel, premier mois) ; le HTML servi ne contient aucune
+section de mois (rien de daté n'est pré-rendu). Témoin : l'accueil du lot 0 non corrigé donne la 418 au 10/02/2027
+avec le même instrument.
+
 ## Ce qui reste ouvert
 
-- Voir BACKLOG.md : filtre Master sans étape, boutons de tête supposés, étape passée non cochée, durée du toast.
+- Voir BACKLOG.md.

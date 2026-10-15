@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Extrait de l'atelier tous les textes affichés par la page Échéances (écrans 7.1 à 7.3), pour ne rien retaper
 // (règle : une liste s'extrait de sa source par un script). Produit src/lib/clairiere/echeances-atelier.json :
-//   filtres  : les 4 démarches de l'écran 7.1 (nom, classe, couleur de la pastille, pressé ou non) ;
+//   filtres  : les 3 démarches de l'écran 7.1 (le filtre Master est retiré, Matteo 12731) (nom, classe, couleur de la pastille, pressé ou non) ;
 //   etapes   : les étapes de la liste mois par mois de 7.1 (mois, « JUSQU'AU » ou « DÈS LE », date, titre, détail,
 //              démarche), puis celles de « Déjà fait » de 7.3 (titre seul) ;
 //   tetes    : la « Prochaine étape » de 7.1 et de 7.2 (date, titre, texte, bouton) ;
@@ -28,7 +28,7 @@ const un = (racine, sel) => {
   return el
 }
 const demarche = (el) => {
-  const c = [...el.classList].find((x) => ["ps", "bl", "re", "ms"].includes(x))
+  const c = [...el.classList].find((x) => ["ps", "bl", "re"].includes(x))
   if (!c) throw new Error(`démarche illisible : ${el.className}`)
   return c
 }
@@ -39,7 +39,7 @@ const a3 = doc("Ech-3-bas-ordi.dc.html")
 const t1 = doc("Ech-1-annee-tel.dc.html")
 const t3 = doc("Ech-3-bas-tel.dc.html")
 
-const CLES_FILTRES = { Parcoursup: "ps", "Bourse et logement": "bl", Rentrée: "re", Master: "ms" }
+const CLES_FILTRES = { Parcoursup: "ps", "Bourse et logement": "bl", Rentrée: "re" }
 const filtres = [...a1.querySelectorAll(".filtre")].map((b) => {
   const nom = texte(b)
   if (!(nom in CLES_FILTRES)) throw new Error(`filtre inconnu : ${nom}`)
@@ -107,8 +107,8 @@ const telephone = {
   faite: texte(un(t3, '[aria-label="Déjà fait"] .ech-date')),
 }
 
-if (filtres.length !== 4 || etapes.length !== 10 || faites.length !== 1 || frise.pistes.length !== 3 || cochees.length !== 1) {
-  throw new Error(`attendu 4 filtres, 10 étapes, 1 faite, 3 pistes, 1 barre cochée ; trouvé ${filtres.length}, ${etapes.length}, ${faites.length}, ${frise.pistes.length}, ${cochees.length}`)
+if (filtres.length !== 3 || etapes.length !== 10 || faites.length !== 1 || frise.pistes.length !== 3 || cochees.length !== 1) {
+  throw new Error(`attendu 3 filtres, 10 étapes, 1 faite, 3 pistes, 1 barre cochée ; trouvé ${filtres.length}, ${etapes.length}, ${faites.length}, ${frise.pistes.length}, ${cochees.length}`)
 }
 
 const json =

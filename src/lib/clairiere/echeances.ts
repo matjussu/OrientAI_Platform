@@ -13,7 +13,7 @@
 import atelier from "./echeances-atelier.json"
 import type { CompletionsMap } from "@/lib/calendar/completions"
 
-export type Demarche = "ps" | "bl" | "re" | "ms"
+export type Demarche = "ps" | "bl" | "re"
 
 export const FILTRES = atelier.filtres as { cle: Demarche; nom: string; couleur: string; presse: boolean }[]
 export const NOM_DEMARCHE: Record<Demarche, string> = Object.fromEntries(FILTRES.map((f) => [f.cle, f.nom])) as Record<Demarche, string>
@@ -43,14 +43,13 @@ const DEMO: { id: string; titre: string; ouverture: string; fin: string; lien: s
 
 /**
  * Bouton de la tête pour une étape sans tête dans l'atelier (il n'en dessine que deux : vœux et bourse). Libellés
- * de l'atelier pour Parcoursup et le Crous ; pour la Rentrée, le nom du site tel que la note du bas le cite
- * (« Parcoursup, etudiant.gouv.fr, Crous »). SUPPOSÉ : aucun écran ne montre ce cas.
+ * de l'atelier pour Parcoursup et le Crous ; pour la Rentrée, « Ouvrir etudiant.gouv.fr », validé par Matteo (12731,
+ * 15/10) avec le retrait du filtre Master.
  */
 const BOUTON_PAR_DEMARCHE: Record<Demarche, string> = {
   ps: atelier.tetes[0].bouton,
   bl: atelier.tetes[1].bouton,
   re: "Ouvrir etudiant.gouv.fr",
-  ms: "Ouvrir MonMaster",
 }
 
 export interface Etape {

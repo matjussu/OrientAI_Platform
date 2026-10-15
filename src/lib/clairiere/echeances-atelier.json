@@ -18,12 +18,6 @@
       "nom": "Rentrée",
       "couleur": "rgb(207, 198, 174)",
       "presse": true
-    },
-    {
-      "cle": "ms",
-      "nom": "Master",
-      "couleur": "transparent",
-      "presse": false
     }
   ],
   "etapes": [

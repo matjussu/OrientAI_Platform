@@ -30,10 +30,6 @@ ferme avec la mesure qui le ferme.
 | Réservation inerte, aucun rendez-vous enregistré | 3 | S booking-client.tsx:146-151, 377 |
 | Fonction d'effacement absente | 3 | README de l'atelier l.40 |
 | Identité de l'atelier : 1 rouge sur 11 passages (faux rouge) | tous | sous-lot 3a, 15/10 : écran 1.2, premier passage de la session, artefact non conservé ; harnais d'origine 3 sur 3 dans la même session ; 10 passages suivants verts. Si ça se reproduit, garder l'artefact (consigne Jarvis) |
-| Filtre Master sans étape | 3 ou avant bascule | l'atelier n'a aucune date de démo Master (filtre non pressé en 7.1) ; le filtre bascule mais n'ajoute rien (echeances.ts) |
-| Bouton de tête des étapes sans tête dans l'atelier | avant bascule | l'atelier n'en dessine que deux (vœux, bourse) ; Rentrée « Ouvrir etudiant.gouv.fr » et Master « Ouvrir MonMaster » SUPPOSÉS (echeances.ts, BOUTON_PAR_DEMARCHE) |
-| Étape dont la fin est passée sans être cochée | 3 | aucun écran ; elle quitte la page (ni tête, ni liste) : prochaineEtape et la liste filtrent fin >= jour (echeances.ts) |
-| Durée de la confirmation « Rangé dans Déjà fait » | 1 (charte du mouvement) | 8 s, choisie (DUREE_TOAST_MS, Echeances.tsx) ; aucun écran ne la fixe |
 | Liens de l'accueil vers /calendrier | 1 | Accueil.tsx et Raccourcis.tsx (lot 1) ; servis par la redirection 308 vers /echeances (curl, 15/10) |
 
 ## Fermés
@@ -46,5 +42,6 @@ ferme avec la mesure qui le ferme.
 | Copie à l'octet de clairiere.css avec témoin | src/lib/clairiere/clairiere.test.ts, rouge sous CLAIRIERE_SABOTAGE=copie (15/10) |
 | Jour fictif des écrans de la home | 15/01/2027, calculé (Jarvis 15/10) : seule date de janvier des générateurs = le 20 ; src/lib/clairiere/dates.ts, rouge sous CLAIRIERE_SABOTAGE=jour |
 | Mois passés de la frise d'Échéances : contraste 2,97:1 (axe, 15/10) | #6B756D (4,54:1) validé par Matteo (12703), dans l'atelier et le site ; axe 0 violation sur /echeances (sous-lot 3a) |
+| Échéances : filtre Master, bouton de tête de la Rentrée, étape passée non cochée, durée du toast | Matteo 12731 (15/10, 20h07) : filtre Master retiré (atelier retouché, 4 fichiers Ech recopiés de la sauvegarde) ; « Ouvrir etudiant.gouv.fr » ; l'étape passée non cochée disparaît ; toast de 8 s |
 | Commentaire faux « 27 événements » | S timeline.ts retiré au sous-lot 3a avec buckets.ts et l'ancien calendrier (aucun autre usage : grep sur src, 15/10) ; liens repris et cités dans src/lib/clairiere/echeances.ts |
 | Écran 1.6 : rendez-vous au CIO alors que seule la version équipe va en prod | variante équipe posée dans la sauvegarde et validée par Matteo (12678, 15/10) |
