@@ -103,27 +103,6 @@ app.get("/v1/sonde-duree", (c) => {
 })
 
 /**
- * POST /api/v1/falc-rewrite — RGAA niveau 2 actionnable, FALC (Facile à Lire et à
- * Comprendre). Stub volontairement explicite : la reformulation automatique
- * d'une réponse OrientIA en FALC nécessite un LLM dédié coordonné avec le
- * pipeline OrientIA (Claudette, Sprint 14). Retourner 503 + Retry-After permet
- * au frontend de tester la chaîne contractuelle dès maintenant et de remplacer
- * le payload par l'appel réel sans changement côté UI.
- */
-app.post("/v1/falc-rewrite", (c) => {
-  c.header("Retry-After", "1209600") // ~14 jours, cible Sprint 14
-  return c.json(
-    {
-      error:
-        "La reformulation FALC automatique n'est pas encore disponible. Endpoint prévu Sprint 14 (coordination backend OrientIA).",
-      code: "FALC_NOT_YET_AVAILABLE",
-      sprint_target: "S14",
-    },
-    503,
-  )
-})
-
-/**
  * POST /api/v1/ask — ancienne route synchrone, qui relayait `/answer` du v1. Aucun écran ne l'appelait (lot 3, mesure
  * du 01/10 : seule la route et ses tests la nommaient) ; un éventuel client externe n'est pas mesurable (journaux Vercel
  * de l'offre Hobby trop courts). Elle rend donc 410 avec le message du backend plutôt que de disparaître en 404.
