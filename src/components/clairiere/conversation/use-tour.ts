@@ -50,15 +50,32 @@ async function demanderTitre(question: string): Promise<string | null> {
 
 export type Panne = { genre: "arretee" | "reseau" | "indisponible" | "vide"; erreur?: ApiError }
 
+/**
+ * Arrivée de la réponse (charte du prototype, l. 1404-1410 et tableau l. 996) : les étapes se replient (« repli »,
+ * 240 ms), puis la réponse arrive en cascade (« montre ») 80 ms plus tard. Seulement pour un tour joué en direct ; en
+ * mouvement réduit, directement « montre » (fondu). Une conversation relue depuis le stockage n'a pas de phase.
+ */
+export type Arrivee = "repli" | "montre" | null
+const REPLI_MS = 240 + 80
+const reduit = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+
 export function useTour(conversationId: string) {
   const { activeConversation, appendUserMessage, appendAssistantMessage, renameConversation, setStatus, registerInflightAbort } = useConversations()
   const [titreEnAttente, setTitreEnAttente] = useState(false)
   const [enCours, setEnCours] = useState(false)
   const [etapes, setEtapes] = useState<EtapeAffichee[]>([])
   const [panne, setPanne] = useState<Panne | null>(null)
+  const [arrivee, setArrivee] = useState<Arrivee>(null)
   const abort = useRef<AbortController | null>(null)
+  const minuterie = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  useEffect(() => () => abort.current?.abort(), [])
+  useEffect(
+    () => () => {
+      abort.current?.abort()
+      if (minuterie.current) clearTimeout(minuterie.current)
+    },
+    [],
+  )
 
   const lancer = useCallback(
     async (question: string, dejaAjoutee = false) => {
@@ -73,6 +90,8 @@ export function useTour(conversationId: string) {
       setEnCours(true)
       setPanne(null)
       setEtapes([])
+      setArrivee(null)
+      if (minuterie.current) clearTimeout(minuterie.current)
       setStatus("loading")
       const controller = new AbortController()
       abort.current = controller
@@ -104,6 +123,11 @@ export function useTour(conversationId: string) {
               verification: e.verification,
               ...(lu.success ? { clairiere: lu.data } : {}),
             })
+            if (reduit()) setArrivee("montre")
+            else {
+              setArrivee("repli")
+              minuterie.current = setTimeout(() => setArrivee("montre"), REPLI_MS)
+            }
             // Titre posé à la fin du tour, jamais après une crise ni un court-circuit du moteur de prod (titre neutre).
             setEnCours(false)
             setStatus("idle")
@@ -131,5 +155,5 @@ export function useTour(conversationId: string) {
   )
 
   const arreter = useCallback(() => abort.current?.abort(), [])
-  return { lancer, arreter, enCours, etapes, panne, titreEnAttente }
+  return { lancer, arreter, enCours, etapes, panne, titreEnAttente, arrivee }
 }

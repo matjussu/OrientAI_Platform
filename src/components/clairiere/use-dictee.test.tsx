@@ -10,7 +10,8 @@ vi.mock("sonner", () => ({ toast: { info: (...a: unknown[]) => info(...a), error
 
 import { ChampConversation } from "./conversation/VueConversation"
 
-let derniere: Reco | null = null
+const demarrees: Reco[] = []
+const derniere = () => demarrees.at(-1) ?? null
 class Reco {
   lang = ""
   interimResults = true
@@ -19,7 +20,7 @@ class Reco {
   onerror: ((e: unknown) => void) | null = null
   onend: (() => void) | null = null
   start = vi.fn(() => {
-    derniere = this
+    demarrees.push(this)
   })
   stop = vi.fn(() => this.onend?.())
   abort = vi.fn()
@@ -29,7 +30,7 @@ const monter = () => render(<ChampConversation variante="ordi" enCours={false} o
 
 describe("dictée", () => {
   beforeEach(() => {
-    derniere = null
+    demarrees.length = 0
     info.mockClear()
   })
   afterEach(() => vi.unstubAllGlobals())
@@ -38,13 +39,13 @@ describe("dictée", () => {
     vi.stubGlobal("webkitSpeechRecognition", Reco)
     monter()
     fireEvent.click(screen.getByRole("button", { name: "Dicter la question" }))
-    expect(derniere?.lang).toBe("fr-FR")
+    expect(derniere()?.lang).toBe("fr-FR")
     const arreter = screen.getByRole("button", { name: "Arrêter la dictée" })
     expect(arreter.getAttribute("aria-pressed")).toBe("true")
-    act(() => derniere!.onresult!({ results: [[{ transcript: " quelles licences à Lyon ? " }]] }))
+    act(() => derniere()!.onresult!({ results: [[{ transcript: " quelles licences à Lyon ? " }]] }))
     expect((screen.getByRole("textbox", { name: "Votre question" }) as HTMLTextAreaElement).value).toBe("quelles licences à Lyon ?")
     act(() => arreter.click())
-    expect(derniere!.stop).toHaveBeenCalledTimes(1)
+    expect(derniere()!.stop).toHaveBeenCalledTimes(1)
     expect(screen.getByRole("button", { name: "Dicter la question" }).getAttribute("aria-pressed")).toBe("false")
   })
 
@@ -53,6 +54,6 @@ describe("dictée", () => {
     monter()
     fireEvent.click(screen.getByRole("button", { name: "Dicter la question" }))
     expect(info).toHaveBeenCalledTimes(1)
-    expect(derniere).toBeNull()
+    expect(derniere()).toBeNull()
   })
 })

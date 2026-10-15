@@ -314,14 +314,15 @@ export function ReponseClaire({
   variante,
   ouvrirVerifie,
   formations,
+  montre = false,
   ...actions
-}: { modele: ModeleReponse; texte: string; variante: Variante; ouvrirVerifie: boolean; formations?: Formations } & Omit<ActionsProps, "texte" | "drapeau">) {
+}: { modele: ModeleReponse; texte: string; variante: Variante; ouvrirVerifie: boolean; formations?: Formations; montre?: boolean } & Omit<ActionsProps, "texte" | "drapeau">) {
   const tel = variante === "tel"
   const m = modele
   return (
-    // Écart entre blocs : celui de la classe (14 px). 2.2 téléphone seul met 12 px en ligne (2.3, 6.1, 6.2 téléphone :
-    // 14 px, relevé du 15/10) : un même composant suit la majorité.
-    <div className="claire">
+    // Écart entre blocs : celui de la classe (14 px), sur tous les écrans de réponse (2.2 téléphone corrigé dans
+    // l'atelier par Jarvis le 15/10). `montre` : arrivée en cascade d'un tour joué en direct (lot1.css).
+    <div className={montre ? "claire montre" : "claire"}>
       {m.badge && m.verifie && <Verifie libelle={m.badge} panneau={m.verifie} ouvertAuDepart={ouvrirVerifie} tel={tel} />}
       {m.aide?.placement === "avant" && <EncartAide aide={m.aide} />}
       {m.crise ? (

@@ -52,22 +52,24 @@ export function PageConversation() {
   }, [conversation, renameConversation, tour.enCours, tour.titreEnAttente])
   const titre = !conversation || estNeutre(conversation) ? TITRE_NEUTRE : conversation.title
 
+  // Dernière réponse du tour joué en direct : cachée pendant le repli des étapes, puis montrée en cascade.
+  const derniere = tour.arrivee ? conversation?.messages.findLast((m) => m.role === "assistant")?.id : undefined
   const fil = (variante: Variante) => (
     <>
       {(conversation?.messages ?? []).map((m) =>
-        m.role === "user" ? (
+        m.id === derniere && tour.arrivee === "repli" ? null : m.role === "user" ? (
           <p key={m.id} className="bulle-moi" style={variante === "tel" ? { margin: "0", maxWidth: "88%", fontSize: "15.5px" } : { margin: "0" }}>
             {m.content}
           </p>
         ) : (
           <Fragment key={m.id}>
-            <ReponseClaire modele={modeleReponse(m.content, donneesDone(m))} texte={m.content} variante={variante} ouvrirVerifie={Boolean(m.verification?.ouvrir)} formations={m.formations} />
+            <ReponseClaire modele={modeleReponse(m.content, donneesDone(m))} texte={m.content} variante={variante} ouvrirVerifie={Boolean(m.verification?.ouvrir)} formations={m.formations} montre={m.id === derniere && tour.arrivee === "montre"} />
           </Fragment>
         ),
       )}
-      {tour.enCours && (
+      {(tour.enCours || tour.arrivee === "repli") && (
         <div className="claire" aria-live="polite">
-          <Etapes etapes={tour.etapes} enCours />
+          <Etapes etapes={tour.etapes} enCours={tour.enCours} plie={tour.arrivee === "repli"} />
         </div>
       )}
     </>

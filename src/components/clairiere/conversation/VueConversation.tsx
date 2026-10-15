@@ -1,6 +1,6 @@
 "use client"
 
-import { useId, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react"
+import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react"
 
 import { majuscule } from "@/lib/clairiere/reponse"
 
@@ -21,9 +21,26 @@ export interface EtapeAffichee {
   fin: string | null
 }
 
-export function Etapes({ etapes, enCours }: { etapes: EtapeAffichee[]; enCours: boolean }) {
+/** Repli des étapes à l'arrivée de la réponse (prototype : grille 1fr à 0fr et fondu, 240 ms, courbe de sortie). */
+function useRepli(plie: boolean) {
+  const ref = useRef<HTMLOListElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!plie || !el) return
+    el.style.overflow = "hidden"
+    el.animate([{ height: `${el.offsetHeight}px`, opacity: 1 }, { height: "0px", opacity: 0, paddingTop: "0px", paddingBottom: "0px" }], {
+      duration: 240,
+      easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+      fill: "forwards",
+    })
+  }, [plie])
+  return ref
+}
+
+export function Etapes({ etapes, enCours, plie = false }: { etapes: EtapeAffichee[]; enCours: boolean; plie?: boolean }) {
+  const ref = useRepli(plie)
   return (
-    <ol className="etapes">
+    <ol className="etapes" ref={ref}>
       {etapes.map((e, i) => {
         const cours = enCours && i === etapes.length - 1
         return cours ? (
