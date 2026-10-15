@@ -1,0 +1,409 @@
+{
+ "base": {
+  "chemin": "/home/matteo_linux/projets/OrientIA-wt-v2m/data/embeddings/base_c_20261013_v2j/base_etape_c.sqlite",
+  "sha256": "8f1827b322de3114d7b0c5b2d86911bebb7ad9aba95e9724d674ca54a7eb4950"
+ },
+ "moteur": {
+  "depot": "/home/matteo_linux/projets/OrientIA",
+  "ref": "094f628f13b033b0dfdca1c97d28b42dfee7d016"
+ },
+ "commande": "python -B -I docs/refonte-clairiere/lot2/mesures/couverture_fiche.py --depot <OrientIA> --ref 094f628f --base <base>",
+ "temoin_positif": {
+  "id": "psup:4188",
+  "lu": {
+   "taux_acces": 45,
+   "places": 294,
+   "candidats": 3054,
+   "mentions": {
+    "part_mention_tb": 2,
+    "part_mention_b": 15,
+    "part_mention_ab": 34,
+    "part_mention_sans_mention": 49
+   },
+   "bac_general": 97,
+   "serie_taux": {
+    "2023": 53,
+    "2024": 57,
+    "2025": 45
+   },
+   "boursiers": 21,
+   "academie": 68,
+   "cout": {
+    "cout.droits_inscription_eur": 178,
+    "cout.cvec_eur": 105
+   },
+   "selectivite": "formation non sélective",
+   "departement": "31",
+   "commune": "Toulouse"
+  }
+ },
+ "lieux_a_plus_de_20_km_de_leur_commune": {
+  "psup:11858": {
+   "km": 31,
+   "intitule": "BUT - Réseaux et télécommunications",
+   "commune": "Kourou"
+  },
+  "psup:28062": {
+   "km": 45,
+   "intitule": "D.E Audioprothésiste",
+   "commune": "Rennes"
+  },
+  "psup:35500": {
+   "km": 95,
+   "intitule": "Licence - Parcours d'Accès Spécifique Santé (PASS)",
+   "commune": "Rennes"
+  },
+  "psup:39284": {
+   "km": 216,
+   "intitule": "Certificat de capacité d'Orthoptiste",
+   "commune": "Paris"
+  },
+  "psup:42672": {
+   "km": 8050,
+   "intitule": "Certificat de capacité d'Orthoptiste",
+   "commune": "Paris"
+  }
+ },
+ "base_entiere": {
+  "formations": {
+   "mm": 480,
+   "psup": 2939,
+   "psup_app": 526
+  },
+  "faits": {
+   "taux_acces_route": {
+    "psup": 2937,
+    "psup_app": 0,
+    "mm": 372
+   },
+   "places_route": {
+    "psup": 2939,
+    "psup_app": 526,
+    "mm": 480
+   },
+   "candidats_route": {
+    "psup": 2800,
+    "psup_app": 526,
+    "mm": 471
+   },
+   "anneau_complet (taux, places, candidats)": {
+    "psup": 2800,
+    "psup_app": 0,
+    "mm": 372
+   },
+   "serie_taux_3_sessions": {
+    "psup": 2682,
+    "psup_app": 0,
+    "mm": 0
+   },
+   "serie_taux_2_sessions_ou_plus": {
+    "psup": 2817,
+    "psup_app": 0,
+    "mm": 0
+   },
+   "mentions_5_parts": {
+    "psup": 2939,
+    "psup_app": 0,
+    "mm": 0
+   },
+   "mentions_au_moins_1": {
+    "psup": 2939,
+    "psup_app": 0,
+    "mm": 0
+   },
+   "mention_tbf_non_nulle": {
+    "psup": 684,
+    "psup_app": 0,
+    "mm": 0
+   },
+   "bac_general": {
+    "psup": 2788,
+    "psup_app": 0,
+    "mm": 0
+   },
+   "boursiers": {
+    "psup": 2939,
+    "psup_app": 0,
+    "mm": 0
+   },
+   "academie": {
+    "psup": 2939,
+    "psup_app": 0,
+    "mm": 0
+   },
+   "promo_3_chiffres": {
+    "psup": 2788,
+    "psup_app": 0,
+    "mm": 0
+   },
+   "cout_un_chiffre_au_moins": {
+    "psup": 2549,
+    "psup_app": 526,
+    "mm": 0
+   },
+   "cout_droits_et_cvec": {
+    "psup": 1618,
+    "psup_app": 0,
+    "mm": 0
+   },
+   "cout_scolarite_annuelle": {
+    "psup": 170,
+    "psup_app": 0,
+    "mm": 0
+   },
+   "cout_texte_seul": {
+    "psup": 0,
+    "psup_app": 0,
+    "mm": 0
+   },
+   "coordonnees": {
+    "psup": 2939,
+    "psup_app": 526,
+    "mm": 462
+   },
+   "coordonnees_precision_formation": {
+    "psup": 2937,
+    "psup_app": 516,
+    "mm": 0
+   },
+   "coordonnees_hors_metropole": {
+    "psup": 152,
+    "psup_app": 10,
+    "mm": 5
+   },
+   "coordonnees_a_plus_de_20_km_de_la_commune": {
+    "psup": 5,
+    "psup_app": 0,
+    "mm": 0
+   },
+   "plusieurs_lieux": {
+    "psup": 0,
+    "psup_app": 0,
+    "mm": 49
+   },
+   "departement": {
+    "psup": 2939,
+    "psup_app": 526,
+    "mm": 480
+   },
+   "statut": {
+    "psup": 2939,
+    "psup_app": 526,
+    "mm": 0
+   },
+   "selectivite": {
+    "psup": 2939,
+    "psup_app": 526,
+    "mm": 0
+   },
+   "non_selective": {
+    "psup": 1002,
+    "psup_app": 2,
+    "mm": 0
+   },
+   "prepa_integree_filiere_ingenieur_bac5": {
+    "psup": 11,
+    "psup_app": 0,
+    "mm": 0
+   },
+   "prepa_integree_intitule": {
+    "psup": 3,
+    "psup_app": 0,
+    "mm": 0
+   },
+   "insertion_etablissement": {
+    "psup": 478,
+    "psup_app": 42,
+    "mm": 453
+   },
+   "insertion_etablissement_avec_taux": {
+    "psup": 478,
+    "psup_app": 42,
+    "mm": 412
+   },
+   "insertion_nationale_seule": {
+    "psup": 238,
+    "psup_app": 7,
+    "mm": 55
+   },
+   "fiche_sans_aucun_chiffre": {
+    "psup": 0,
+    "psup_app": 0,
+    "mm": 0
+   }
+  }
+ },
+ "trames_reelles": {
+  "fichier": "src/lib/api/__fixtures__/trames_v2f_72.jsonl",
+  "occurrences": 419,
+  "distinctes": 313,
+  "absentes_de_la_base": 0,
+  "formations": {
+   "psup": 371,
+   "mm": 7,
+   "psup_app": 41
+  },
+  "faits": {
+   "taux_acces_route": {
+    "psup": 371,
+    "psup_app": 0,
+    "mm": 6
+   },
+   "places_route": {
+    "psup": 371,
+    "psup_app": 41,
+    "mm": 7
+   },
+   "candidats_route": {
+    "psup": 368,
+    "psup_app": 41,
+    "mm": 7
+   },
+   "anneau_complet (taux, places, candidats)": {
+    "psup": 368,
+    "psup_app": 0,
+    "mm": 6
+   },
+   "serie_taux_3_sessions": {
+    "psup": 357,
+    "psup_app": 0,
+    "mm": 0
+   },
+   "serie_taux_2_sessions_ou_plus": {
+    "psup": 364,
+    "psup_app": 0,
+    "mm": 0
+   },
+   "mentions_5_parts": {
+    "psup": 371,
+    "psup_app": 0,
+    "mm": 0
+   },
+   "mentions_au_moins_1": {
+    "psup": 371,
+    "psup_app": 0,
+    "mm": 0
+   },
+   "mention_tbf_non_nulle": {
+    "psup": 99,
+    "psup_app": 0,
+    "mm": 0
+   },
+   "bac_general": {
+    "psup": 368,
+    "psup_app": 0,
+    "mm": 0
+   },
+   "boursiers": {
+    "psup": 371,
+    "psup_app": 0,
+    "mm": 0
+   },
+   "academie": {
+    "psup": 371,
+    "psup_app": 0,
+    "mm": 0
+   },
+   "promo_3_chiffres": {
+    "psup": 368,
+    "psup_app": 0,
+    "mm": 0
+   },
+   "cout_un_chiffre_au_moins": {
+    "psup": 333,
+    "psup_app": 41,
+    "mm": 0
+   },
+   "cout_droits_et_cvec": {
+    "psup": 235,
+    "psup_app": 0,
+    "mm": 0
+   },
+   "cout_scolarite_annuelle": {
+    "psup": 17,
+    "psup_app": 0,
+    "mm": 0
+   },
+   "cout_texte_seul": {
+    "psup": 0,
+    "psup_app": 0,
+    "mm": 0
+   },
+   "coordonnees": {
+    "psup": 371,
+    "psup_app": 41,
+    "mm": 7
+   },
+   "coordonnees_precision_formation": {
+    "psup": 371,
+    "psup_app": 37,
+    "mm": 0
+   },
+   "coordonnees_hors_metropole": {
+    "psup": 7,
+    "psup_app": 2,
+    "mm": 0
+   },
+   "coordonnees_a_plus_de_20_km_de_la_commune": {
+    "psup": 1,
+    "psup_app": 0,
+    "mm": 0
+   },
+   "plusieurs_lieux": {
+    "psup": 0,
+    "psup_app": 0,
+    "mm": 0
+   },
+   "departement": {
+    "psup": 371,
+    "psup_app": 41,
+    "mm": 7
+   },
+   "statut": {
+    "psup": 371,
+    "psup_app": 41,
+    "mm": 0
+   },
+   "selectivite": {
+    "psup": 371,
+    "psup_app": 41,
+    "mm": 0
+   },
+   "non_selective": {
+    "psup": 119,
+    "psup_app": 0,
+    "mm": 0
+   },
+   "prepa_integree_filiere_ingenieur_bac5": {
+    "psup": 0,
+    "psup_app": 0,
+    "mm": 0
+   },
+   "prepa_integree_intitule": {
+    "psup": 0,
+    "psup_app": 0,
+    "mm": 0
+   },
+   "insertion_etablissement": {
+    "psup": 102,
+    "psup_app": 4,
+    "mm": 7
+   },
+   "insertion_etablissement_avec_taux": {
+    "psup": 102,
+    "psup_app": 4,
+    "mm": 7
+   },
+   "insertion_nationale_seule": {
+    "psup": 75,
+    "psup_app": 0,
+    "mm": 0
+   },
+   "fiche_sans_aucun_chiffre": {
+    "psup": 0,
+    "psup_app": 0,
+    "mm": 0
+   }
+  }
+ }
+}

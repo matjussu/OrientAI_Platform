@@ -1,0 +1,886 @@
+{
+ "contrat": "C5-fiche",
+ "etat": "proposé (phase A du lot 2, 15/10/2026)",
+ "sources": {
+  "base_sha256": "8f1827b322de3114d7b0c5b2d86911bebb7ad9aba95e9724d674ca54a7eb4950",
+  "moteur_ref": "094f628f13b033b0dfdca1c97d28b42dfee7d016",
+  "atelier": {
+   "Conv-5-fiche-ordi.dc.html": "0369f91cb2aac3f9434fa479d6d1c6525ba44a6c659c69f02506fc197ad2be79",
+   "Conv-3-formations-ordi.dc.html": "2a074102756d76ab8d415ca27cb259f4f69bfa2f97ea1856787a20daa22c9fb2"
+  },
+  "prototype": "5c6030b993a2cfc879785fba23f19681114940b11ddc3a05d34bcc1c1ad9c132"
+ },
+ "regles": {
+  "prepa_integree": "formation.filiere = « Formation d'ingénieur Bac + 5 »",
+  "departement": "nom le plus fréquent de la table lieu pour le code ; clé absente sinon",
+  "departements_a_deux_graphies": {
+   "79": [
+    "Deux-Sèvres",
+    "Deux-sèvres"
+   ],
+   "95": [
+    "Val-d'Oise",
+    "Val-d'oise"
+   ],
+   "63": [
+    "Puy-de-Dôme",
+    "Puy-de-dôme"
+   ],
+   "66": [
+    "Pyrénées-Orientales",
+    "Pyrénées-orientales"
+   ],
+   "64": [
+    "Pyrénées-Atlantiques",
+    "Pyrénées-atlantiques"
+   ],
+   "71": [
+    "Saône-et-Loire",
+    "Saône-et-loire"
+   ]
+  },
+  "selectivite": {
+   "formation sélective": "selective",
+   "formation non sélective": "non_selective"
+  },
+  "metropole": [
+   41.2,
+   51.2,
+   -5.3,
+   9.7
+  ]
+ },
+ "projection_vignette": {
+  "source": "fonction proj() du prototype (prototype/prototype-clairiere.html)",
+  "formule": "x = (lon + 5.2) * cos(46.5 deg) * 14.2, y = (51.3 - lat) * 14.2, arrondis au dixième (viewBox 150 x 145)",
+  "repere_psup_4188": [
+   65.2,
+   109.9
+  ],
+  "appuis": [
+   {
+    "sommet": "xmax",
+    "commune": "Lauterbourg",
+    "atelier": [
+     131.0,
+     33.4
+    ],
+    "projete": [
+     130.9,
+     33.2
+    ],
+    "ecart_px": 0.22
+   },
+   {
+    "sommet": "ymin",
+    "commune": "Bray-Dunes",
+    "atelier": [
+     74.0,
+     3.5
+    ],
+    "projete": [
+     75.5,
+     3.2
+    ],
+    "ecart_px": 1.53
+   },
+   {
+    "sommet": "xmin",
+    "commune": "Plouarzel",
+    "atelier": [
+     4.4,
+     46.9
+    ],
+    "projete": [
+     4.7,
+     40.6
+    ],
+    "ecart_px": 6.31
+   },
+   {
+    "sommet": "ymax",
+    "commune": "Cerbère",
+    "atelier": [
+     81.6,
+     126.0
+    ],
+    "projete": [
+     81.6,
+     125.7
+    ],
+    "ecart_px": 0.3
+   },
+   {
+    "sommet": "corse_ymin",
+    "commune": "Ersa",
+    "atelier": [
+     142.7,
+     117.9
+    ],
+    "projete": [
+     142.5,
+     118.0
+    ],
+    "ecart_px": 0.22
+   }
+  ]
+ },
+ "vecteurs": [
+  {
+   "id": "C5-V1",
+   "but": "Atelier 2.4 : Licence Informatique, Toulouse III (tous les ajouts)",
+   "entree": {
+    "id": "psup:4188",
+    "espace": "psup"
+   },
+   "trame": {
+    "fiche_ajouts": {
+     "selectivite": "non_selective",
+     "lieu": {
+      "commune": "Toulouse",
+      "code_departement": "31",
+      "lat": 43.5608,
+      "lon": 1.46936,
+      "precision": "formation",
+      "departement": "Haute-Garonne"
+     },
+     "rubriques": {
+      "taux_acces_serie": [
+       {
+        "champ": "taux_acces",
+        "libelle": "Taux d'accès",
+        "session": "2023",
+        "valeur": 53,
+        "unite": "%",
+        "source_id": "parcoursup_2023"
+       },
+       {
+        "champ": "taux_acces",
+        "libelle": "Taux d'accès",
+        "session": "2024",
+        "valeur": 57,
+        "unite": "%",
+        "source_id": "parcoursup_2024"
+       },
+       {
+        "champ": "taux_acces",
+        "libelle": "Taux d'accès",
+        "session": "2025",
+        "valeur": 45,
+        "unite": "%",
+        "source_id": "parcoursup_2025"
+       }
+      ],
+      "boursiers": {
+       "champ": "part_boursiers",
+       "libelle": "Part de boursiers",
+       "session": "2025",
+       "valeur": 21,
+       "unite": "%",
+       "source_id": "parcoursup_2025"
+      },
+      "academie": {
+       "champ": "part_meme_academie",
+       "libelle": "Part d'admis de la même académie",
+       "session": "2025",
+       "valeur": 68,
+       "unite": "%",
+       "source_id": "parcoursup_2025"
+      }
+     }
+    },
+    "formation_ajouts": {
+     "selectivite": "non_selective",
+     "cout": [
+      {
+       "champ": "cout.droits_inscription_eur",
+       "session": null,
+       "valeur": 178,
+       "unite": "EUR",
+       "source_id": "tableau_droits_2026_2027"
+      },
+      {
+       "champ": "cout.cvec_eur",
+       "session": null,
+       "valeur": 105,
+       "unite": "EUR",
+       "source_id": "service_public_f36520"
+      }
+     ]
+    },
+    "absents": [
+     "prepa_integree",
+     "insertion"
+    ]
+   },
+   "affichage": {
+    "etiquettes_c5": [
+     "Non sélective"
+    ],
+    "vignette": {
+     "texte": "Toulouse (31)",
+     "aria": "Voir sur la carte : Toulouse, Haute-Garonne",
+     "repere": [
+      65.2,
+      109.9
+     ]
+    },
+    "tendance": {
+     "valeurs": [
+      "53 %",
+      "57 %",
+      "45 %"
+     ],
+     "annees": [
+      "2023",
+      "2024",
+      "2025"
+     ],
+     "aria": "Taux de proposition : 53 % en 2023, 57 % en 2024, 45 % en 2025"
+    },
+    "promo_c5": {
+     "boursiers": "21 %",
+     "academie": "68 %"
+    },
+    "carte_cout": "178 € par an"
+   }
+  },
+  {
+   "id": "C5-V2",
+   "but": "Atelier 2.3 : BUT Informatique, Blagnac (sélective, coût sur la carte)",
+   "entree": {
+    "id": "psup:4197",
+    "espace": "psup"
+   },
+   "trame": {
+    "fiche_ajouts": {
+     "selectivite": "selective",
+     "lieu": {
+      "commune": "Blagnac",
+      "code_departement": "31",
+      "lat": 43.6488,
+      "lon": 1.37499,
+      "precision": "formation",
+      "departement": "Haute-Garonne"
+     },
+     "rubriques": {
+      "taux_acces_serie": [
+       {
+        "champ": "taux_acces",
+        "libelle": "Taux d'accès",
+        "session": "2023",
+        "valeur": 40,
+        "unite": "%",
+        "source_id": "parcoursup_2023"
+       },
+       {
+        "champ": "taux_acces",
+        "libelle": "Taux d'accès",
+        "session": "2024",
+        "valeur": 44,
+        "unite": "%",
+        "source_id": "parcoursup_2024"
+       },
+       {
+        "champ": "taux_acces",
+        "libelle": "Taux d'accès",
+        "session": "2025",
+        "valeur": 40,
+        "unite": "%",
+        "source_id": "parcoursup_2025"
+       }
+      ],
+      "boursiers": {
+       "champ": "part_boursiers",
+       "libelle": "Part de boursiers",
+       "session": "2025",
+       "valeur": 23,
+       "unite": "%",
+       "source_id": "parcoursup_2025"
+      },
+      "academie": {
+       "champ": "part_meme_academie",
+       "libelle": "Part d'admis de la même académie",
+       "session": "2025",
+       "valeur": 75,
+       "unite": "%",
+       "source_id": "parcoursup_2025"
+      }
+     }
+    },
+    "formation_ajouts": {
+     "selectivite": "selective",
+     "cout": [
+      {
+       "champ": "cout.droits_inscription_eur",
+       "session": null,
+       "valeur": 178,
+       "unite": "EUR",
+       "source_id": "tableau_droits_2026_2027"
+      },
+      {
+       "champ": "cout.cvec_eur",
+       "session": null,
+       "valeur": 105,
+       "unite": "EUR",
+       "source_id": "service_public_f36520"
+      }
+     ]
+    },
+    "absents": [
+     "prepa_integree",
+     "insertion"
+    ]
+   },
+   "affichage": {
+    "etiquettes_c5": [],
+    "vignette": {
+     "texte": "Blagnac (31)",
+     "aria": "Voir sur la carte : Blagnac, Haute-Garonne",
+     "repere": [
+      64.3,
+      108.6
+     ]
+    },
+    "tendance": {
+     "valeurs": [
+      "40 %",
+      "44 %",
+      "40 %"
+     ],
+     "annees": [
+      "2023",
+      "2024",
+      "2025"
+     ],
+     "aria": "Taux de proposition : 40 % en 2023, 44 % en 2024, 40 % en 2025"
+    },
+    "promo_c5": {
+     "boursiers": "23 %",
+     "academie": "75 %"
+    },
+    "carte_cout": "178 € par an"
+   }
+  },
+  {
+   "id": "C5-V3",
+   "but": "Prépa intégrée (règle sur la filière)",
+   "entree": {
+    "id": "psup:29189",
+    "espace": "psup"
+   },
+   "trame": {
+    "fiche_ajouts": {
+     "selectivite": "selective",
+     "prepa_integree": true,
+     "lieu": {
+      "commune": "Rennes",
+      "code_departement": "35",
+      "lat": 48.1237,
+      "lon": -1.63536,
+      "precision": "formation",
+      "departement": "Ille-et-Vilaine"
+     },
+     "rubriques": {
+      "taux_acces_serie": [
+       {
+        "champ": "taux_acces",
+        "libelle": "Taux d'accès",
+        "session": "2023",
+        "valeur": 16,
+        "unite": "%",
+        "source_id": "parcoursup_2023"
+       },
+       {
+        "champ": "taux_acces",
+        "libelle": "Taux d'accès",
+        "session": "2024",
+        "valeur": 26,
+        "unite": "%",
+        "source_id": "parcoursup_2024"
+       },
+       {
+        "champ": "taux_acces",
+        "libelle": "Taux d'accès",
+        "session": "2025",
+        "valeur": 26,
+        "unite": "%",
+        "source_id": "parcoursup_2025"
+       }
+      ],
+      "boursiers": {
+       "champ": "part_boursiers",
+       "libelle": "Part de boursiers",
+       "session": "2025",
+       "valeur": 0,
+       "unite": "%",
+       "source_id": "parcoursup_2025"
+      },
+      "academie": {
+       "champ": "part_meme_academie",
+       "libelle": "Part d'admis de la même académie",
+       "session": "2025",
+       "valeur": 25,
+       "unite": "%",
+       "source_id": "parcoursup_2025"
+      }
+     }
+    },
+    "formation_ajouts": {
+     "selectivite": "selective",
+     "prepa_integree": true,
+     "cout": []
+    },
+    "absents": [
+     "insertion"
+    ]
+   },
+   "affichage": {
+    "etiquettes_c5": [
+     "Prépa intégrée"
+    ],
+    "vignette": {
+     "texte": "Rennes (35)",
+     "aria": "Voir sur la carte : Rennes, Ille-et-Vilaine",
+     "repere": [
+      34.8,
+      45.1
+     ]
+    },
+    "tendance": {
+     "valeurs": [
+      "16 %",
+      "26 %",
+      "26 %"
+     ],
+     "annees": [
+      "2023",
+      "2024",
+      "2025"
+     ],
+     "aria": "Taux de proposition : 16 % en 2023, 26 % en 2024, 26 % en 2025"
+    },
+    "promo_c5": {
+     "boursiers": "0 %",
+     "academie": "25 %"
+    }
+   }
+  },
+  {
+   "id": "C5-V4",
+   "but": "Apprentissage : pas de taux, pas de série, pas de promo",
+   "entree": {
+    "id": "psup_app:10057",
+    "espace": "psup_app"
+   },
+   "trame": {
+    "fiche_ajouts": {
+     "selectivite": "selective",
+     "lieu": {
+      "commune": "Versailles",
+      "code_departement": "78",
+      "lat": 48.7947,
+      "lon": 2.12151,
+      "precision": "formation",
+      "departement": "Yvelines"
+     }
+    },
+    "formation_ajouts": {
+     "selectivite": "selective",
+     "cout": [
+      {
+       "champ": "cout.gratuit_pour_l_apprenti",
+       "session": null,
+       "valeur": 1,
+       "unite": "0/1",
+       "source_id": "code_travail_l6211_1"
+      },
+      {
+       "champ": "cout.texte_source",
+       "session": null,
+       "valeur": "La formation est gratuite pour l'apprenti et pour son représentant légal.",
+       "unite": null,
+       "source_id": "code_travail_l6211_1"
+      }
+     ]
+    },
+    "absents": [
+     "prepa_integree",
+     "rubriques.taux_acces_serie",
+     "rubriques.boursiers",
+     "rubriques.academie",
+     "insertion"
+    ]
+   },
+   "affichage": {
+    "etiquettes_c5": [],
+    "vignette": {
+     "texte": "Versailles (78)",
+     "aria": "Voir sur la carte : Versailles, Yvelines",
+     "repere": [
+      71.6,
+      35.6
+     ]
+    },
+    "tendance": null,
+    "promo_c5": {}
+   }
+  },
+  {
+   "id": "C5-V5",
+   "but": "Master : une session, lieu au centre de la commune, ni statut ni sélectivité",
+   "entree": {
+    "id": "mm:0900828A12M7",
+    "espace": "mm"
+   },
+   "trame": {
+    "fiche_ajouts": {
+     "lieu": {
+      "commune": "Villetaneuse",
+      "code_departement": "93",
+      "lat": 48.9574,
+      "lon": 2.3441,
+      "precision": "commune",
+      "departement": "Seine-Saint-Denis"
+     }
+    },
+    "formation_ajouts": {
+     "cout": []
+    },
+    "absents": [
+     "selectivite",
+     "prepa_integree",
+     "rubriques.taux_acces_serie",
+     "rubriques.boursiers",
+     "rubriques.academie",
+     "insertion"
+    ]
+   },
+   "affichage": {
+    "etiquettes_c5": [],
+    "vignette": {
+     "texte": "Villetaneuse (93)",
+     "aria": "Voir sur la carte : Villetaneuse, Seine-Saint-Denis",
+     "repere": [
+      73.7,
+      33.3
+     ]
+    },
+    "tendance": null,
+    "promo_c5": {}
+   }
+  },
+  {
+   "id": "C5-V6",
+   "but": "Deux sessions : série rendue, tendance absente à l'écran",
+   "entree": {
+    "id": "psup:39586",
+    "espace": "psup"
+   },
+   "trame": {
+    "fiche_ajouts": {
+     "selectivite": "selective",
+     "lieu": {
+      "commune": "Castres",
+      "code_departement": "81",
+      "lat": 43.6211,
+      "lon": 2.26621,
+      "precision": "formation",
+      "departement": "Tarn"
+     },
+     "rubriques": {
+      "taux_acces_serie": [
+       {
+        "champ": "taux_acces",
+        "libelle": "Taux d'accès",
+        "session": "2024",
+        "valeur": 66,
+        "unite": "%",
+        "source_id": "parcoursup_2024"
+       },
+       {
+        "champ": "taux_acces",
+        "libelle": "Taux d'accès",
+        "session": "2025",
+        "valeur": 49,
+        "unite": "%",
+        "source_id": "parcoursup_2025"
+       }
+      ],
+      "boursiers": {
+       "champ": "part_boursiers",
+       "libelle": "Part de boursiers",
+       "session": "2025",
+       "valeur": 25,
+       "unite": "%",
+       "source_id": "parcoursup_2025"
+      },
+      "academie": {
+       "champ": "part_meme_academie",
+       "libelle": "Part d'admis de la même académie",
+       "session": "2025",
+       "valeur": 68,
+       "unite": "%",
+       "source_id": "parcoursup_2025"
+      }
+     }
+    },
+    "formation_ajouts": {
+     "selectivite": "selective",
+     "cout": [
+      {
+       "champ": "cout.droits_inscription_eur",
+       "session": null,
+       "valeur": 178,
+       "unite": "EUR",
+       "source_id": "tableau_droits_2026_2027"
+      },
+      {
+       "champ": "cout.cvec_eur",
+       "session": null,
+       "valeur": 105,
+       "unite": "EUR",
+       "source_id": "service_public_f36520"
+      }
+     ]
+    },
+    "absents": [
+     "prepa_integree",
+     "insertion"
+    ]
+   },
+   "affichage": {
+    "etiquettes_c5": [],
+    "vignette": {
+     "texte": "Castres (81)",
+     "aria": "Voir sur la carte : Castres, Tarn",
+     "repere": [
+      73.0,
+      109.0
+     ]
+    },
+    "tendance": null,
+    "promo_c5": {
+     "boursiers": "25 %",
+     "academie": "68 %"
+    }
+   }
+  },
+  {
+   "id": "C5-V7",
+   "but": "Mention TBF non nulle (proposé : TB = TB + TBF à l'écran, 4 segments comme l'atelier)",
+   "entree": {
+    "id": "psup:10022",
+    "espace": "psup"
+   },
+   "trame": {
+    "fiche_ajouts": {
+     "selectivite": "selective",
+     "lieu": {
+      "commune": "Saint-Germain-en-Laye",
+      "code_departement": "78",
+      "lat": 48.89324,
+      "lon": 2.09738,
+      "precision": "formation",
+      "departement": "Yvelines"
+     },
+     "rubriques": {
+      "taux_acces_serie": [
+       {
+        "champ": "taux_acces",
+        "libelle": "Taux d'accès",
+        "session": "2023",
+        "valeur": 54,
+        "unite": "%",
+        "source_id": "parcoursup_2023"
+       },
+       {
+        "champ": "taux_acces",
+        "libelle": "Taux d'accès",
+        "session": "2024",
+        "valeur": 37,
+        "unite": "%",
+        "source_id": "parcoursup_2024"
+       },
+       {
+        "champ": "taux_acces",
+        "libelle": "Taux d'accès",
+        "session": "2025",
+        "valeur": 36,
+        "unite": "%",
+        "source_id": "parcoursup_2025"
+       }
+      ],
+      "boursiers": {
+       "champ": "part_boursiers",
+       "libelle": "Part de boursiers",
+       "session": "2025",
+       "valeur": 4,
+       "unite": "%",
+       "source_id": "parcoursup_2025"
+      },
+      "academie": {
+       "champ": "part_meme_academie",
+       "libelle": "Part d'admis de la même académie",
+       "session": "2025",
+       "valeur": 89,
+       "unite": "%",
+       "source_id": "parcoursup_2025"
+      }
+     }
+    },
+    "formation_ajouts": {
+     "selectivite": "selective",
+     "cout": [
+      {
+       "champ": "cout.droits_inscription_eur",
+       "session": null,
+       "valeur": 178,
+       "unite": "EUR",
+       "source_id": "tableau_droits_2026_2027"
+      },
+      {
+       "champ": "cout.cvec_eur",
+       "session": null,
+       "valeur": 105,
+       "unite": "EUR",
+       "source_id": "service_public_f36520"
+      }
+     ]
+    },
+    "absents": [
+     "prepa_integree",
+     "insertion"
+    ]
+   },
+   "affichage": {
+    "etiquettes_c5": [],
+    "vignette": {
+     "texte": "Saint-Germain-en-Laye (78)",
+     "aria": "Voir sur la carte : Saint-Germain-en-Laye, Yvelines",
+     "repere": [
+      71.3,
+      34.2
+     ]
+    },
+    "tendance": {
+     "valeurs": [
+      "54 %",
+      "37 %",
+      "36 %"
+     ],
+     "annees": [
+      "2023",
+      "2024",
+      "2025"
+     ],
+     "aria": "Taux de proposition : 54 % en 2023, 37 % en 2024, 36 % en 2025"
+    },
+    "promo_c5": {
+     "boursiers": "4 %",
+     "academie": "89 %"
+    }
+   }
+  },
+  {
+   "id": "C5-V8",
+   "but": "Coordonnées hors métropole pour une commune de métropole (défaut de la base) : vignette absente",
+   "entree": {
+    "id": "psup:42672",
+    "espace": "psup"
+   },
+   "trame": {
+    "fiche_ajouts": {
+     "selectivite": "selective",
+     "lieu": {
+      "commune": "Paris",
+      "code_departement": "75",
+      "lat": -12.8673,
+      "lon": 45.20674,
+      "precision": "formation",
+      "departement": "Paris"
+     },
+     "rubriques": {
+      "taux_acces_serie": [
+       {
+        "champ": "taux_acces",
+        "libelle": "Taux d'accès",
+        "session": "2024",
+        "valeur": 15,
+        "unite": "%",
+        "source_id": "parcoursup_2024"
+       },
+       {
+        "champ": "taux_acces",
+        "libelle": "Taux d'accès",
+        "session": "2025",
+        "valeur": 12,
+        "unite": "%",
+        "source_id": "parcoursup_2025"
+       }
+      ],
+      "boursiers": {
+       "champ": "part_boursiers",
+       "libelle": "Part de boursiers",
+       "session": "2025",
+       "valeur": 0,
+       "unite": "%",
+       "source_id": "parcoursup_2025"
+      },
+      "academie": {
+       "champ": "part_meme_academie",
+       "libelle": "Part d'admis de la même académie",
+       "session": "2025",
+       "valeur": 0,
+       "unite": "%",
+       "source_id": "parcoursup_2025"
+      }
+     }
+    },
+    "formation_ajouts": {
+     "selectivite": "selective",
+     "cout": []
+    },
+    "absents": [
+     "prepa_integree",
+     "insertion"
+    ]
+   },
+   "affichage": {
+    "etiquettes_c5": [],
+    "vignette": null,
+    "tendance": null,
+    "promo_c5": {
+     "boursiers": "0 %",
+     "academie": "0 %"
+    }
+   }
+  },
+  {
+   "id": "C5-R1",
+   "but": "Repli : moteur sans C5 (prod v2l) ; rien de C5 à l'écran, cartes sans coût",
+   "entree": null,
+   "trame": {
+    "fiche_ajouts": {},
+    "formation_ajouts": {},
+    "absents": [
+     "selectivite",
+     "prepa_integree",
+     "lieu",
+     "rubriques.taux_acces_serie",
+     "rubriques.boursiers",
+     "rubriques.academie",
+     "cout (trame)",
+     "insertion"
+    ]
+   },
+   "affichage": {
+    "etiquettes_c5": [],
+    "vignette": null,
+    "tendance": null,
+    "promo_c5": {},
+    "carte_cout": null
+   }
+  }
+ ]
+}
