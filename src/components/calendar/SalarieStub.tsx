@@ -72,7 +72,7 @@ export function SalarieStub({ firstName }: SalarieStubProps) {
         className="max-w-[560px] text-[14px] leading-relaxed text-muted-foreground"
       >
         Cette page sera livrée au Sprint 12+, après la soumission INRIA du 25 mai.
-        En attendant, OrientAI connaît déjà tous ces dispositifs — pose-lui tes questions.
+        En attendant, Claire connaît déjà tous ces dispositifs : pose-lui tes questions.
       </motion.p>
 
       <motion.div variants={ITEM} className="pt-2">
@@ -83,7 +83,7 @@ export function SalarieStub({ firstName }: SalarieStubProps) {
           )}
         >
           <span aria-hidden="true">→</span>
-          Échanger avec OrientAI
+          Échanger avec Claire
         </Link>
       </motion.div>
     </motion.section>

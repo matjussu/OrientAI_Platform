@@ -115,7 +115,7 @@ export function MessageInput({
   sticky = true,
   auDessus,
   impact = false,
-  placeholder = "Posez votre question à OrientAI…",
+  placeholder = "Posez votre question à Claire…",
   className,
 }: MessageInputProps) {
   const fieldId = useId()
@@ -412,7 +412,7 @@ export function MessageInput({
                       <button
                         type="submit"
                         disabled={!isValid || isLoading}
-                        aria-label={isLoading ? "OrientAI réfléchit" : submitShortcutHint}
+                        aria-label={isLoading ? "Claire réfléchit" : submitShortcutHint}
                         className={cn(
                           "focus-ring-strong relative flex size-9 shrink-0 items-center justify-center rounded-[10px] transition-all",
                           "disabled:cursor-not-allowed",

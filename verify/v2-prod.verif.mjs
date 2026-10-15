@@ -74,11 +74,11 @@ try {
     check(flux[0]?.backend === ATTENDU, `x-orientia-backend = ${ATTENDU} (reçu ${flux[0]?.backend})`)
     const erreur = await s.page.getByText("Une erreur est survenue").count()
     check(erreur === 0, "aucun bloc d'erreur affiché")
-    const log = s.page.getByRole("log", { name: /Conversation avec OrientAI/i })
+    const log = s.page.getByRole("log", { name: /Conversation avec Claire/i })
     const texte = (await log.innerText()).replace(QUESTION, "").trim()
     check(texte.length > 50, `réponse affichée (${texte.length} caractères hors question)`)
     if (FORME) {
-      const article = s.page.getByRole("article", { name: "Réponse OrientAI" }).last()
+      const article = s.page.getByRole("article", { name: "Réponse de Claire" }).last()
       const blocs = await article.getByTestId("formations").count()
       const formes = await article.locator("[data-forme]").evaluateAll((els) => els.map((e) => e.getAttribute("data-forme")))
       check(blocs === 1, `lot B : bloc de formations affiché (${formes.join(", ") || "aucun"})`)

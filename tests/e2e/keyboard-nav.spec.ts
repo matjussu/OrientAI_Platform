@@ -41,7 +41,7 @@ test("skip-link is reachable via first Tab and jumps to main", async ({
  */
 test("Tab cycle reaches the chat textarea", async ({ page }) => {
   await page.goto("/")
-  const textarea = page.getByRole("textbox", { name: /question d'orientation/i })
+  const textarea = page.getByRole("textbox", { name: /^votre question/i })
   await expect(textarea).toBeVisible()
   for (let i = 0; i < 35; i++) {
     if (await textarea.evaluate((el) => el === document.activeElement)) break
@@ -59,7 +59,7 @@ test("Tab cycle reaches the chat textarea", async ({ page }) => {
 test("A11y drawer traps focus and closes on Escape", async ({ page }) => {
   await page.goto("/")
   const trigger = page
-    .getByRole("button", { name: /Paramètres d'accessibilité/i })
+    .getByRole("link", { name: "Réglages" })
     .first()
   await trigger.scrollIntoViewIfNeeded()
   await trigger.click()

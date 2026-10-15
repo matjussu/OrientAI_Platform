@@ -245,7 +245,7 @@ app.post(
               error:
                 upstream.status === 409
                   ? "Une réponse est déjà en cours pour cette conversation. Attends-la, puis réessaie."
-                  : "OrientAI est temporairement indisponible. Réessaie dans un instant.",
+                  : "Claire est temporairement indisponible. Réessaie dans un instant.",
               code,
               request_id: requestId,
             },

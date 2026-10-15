@@ -29,7 +29,7 @@ const REPONSE_V2 = (texte: string) =>
   ])
 
 async function poser(page: import("@playwright/test").Page, question: string) {
-  const textarea = page.getByRole("textbox", { name: /question d'orientation/i })
+  const textarea = page.getByRole("textbox", { name: /^votre question/i })
   await textarea.fill(question)
   await textarea.press("Enter")
 }
@@ -41,7 +41,7 @@ test("l'id de conversation part avec chaque question et ne change pas d'un tour 
     return route.fulfill({ status: 200, contentType: "text/event-stream", body: REPONSE_V2(`Réponse ${corps.length}.`) })
   })
   await page.goto("/")
-  const log = page.getByRole("log", { name: /Conversation avec OrientAI/i })
+  const log = page.getByRole("log", { name: /Conversation avec Claire/i })
   await poser(page, "Je suis en terminale à Lille")
   await expect(log).toContainText("Réponse 1.")
   await poser(page, "Quelles licences d'informatique ?")
@@ -71,7 +71,7 @@ test("un done sans texte n'enregistre pas de message vide et la question suivant
   await expect(page.getByRole("alert").filter({ hasText: /pas produit de réponse/i })).toBeVisible()
 
   await poser(page, "Et maintenant ?")
-  const log = page.getByRole("log", { name: /Conversation avec OrientAI/i })
+  const log = page.getByRole("log", { name: /Conversation avec Claire/i })
   await expect(log).toContainText("Deuxième réponse, complète.")
   const historique = (corps[1].history ?? []) as Array<{ content: string }>
   expect(historique.every((m) => m.content.trim().length > 0)).toBe(true)

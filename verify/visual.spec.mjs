@@ -151,7 +151,7 @@ async function jouerTour(page, id, turn, largeur) {
   await page.goto("/")
   await settle(page)
   await ask(page, t.question)
-  const article = page.getByRole("article", { name: "Réponse OrientAI" }).last()
+  const article = page.getByRole("article", { name: "Réponse de Claire" }).last()
   await article.getByTestId("formations").waitFor({ state: "visible", timeout: 15000 })
   await settle(page)
   return article

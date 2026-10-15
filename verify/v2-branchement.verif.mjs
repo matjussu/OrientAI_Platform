@@ -80,7 +80,7 @@ try {
   await loader2.waitFor({ timeout: 10000 })
   check(await loader2.isVisible(), "1b. le loader suit l'étape suivante")
 
-  const log = s.page.getByRole("log", { name: /Conversation avec OrientAI/i })
+  const log = s.page.getByRole("log", { name: /Conversation avec Claire/i })
   await log.getByText("Tour 1.", { exact: false }).waitFor({ timeout: 15000 })
   await settle(s.page)
   await s.page.screenshot({ path: `${CAPTURES}/v2-reponse${SUFFIXE}.png` })

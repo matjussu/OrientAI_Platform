@@ -64,7 +64,7 @@ describe("MessageInput", () => {
   it("disables submit while loading", () => {
     render(<ControlledHarness initial="Question valide pour test" isLoading />)
     const button = screen.getByRole("button", {
-      name: /orientai réfléchit/i,
+      name: /claire réfléchit/i,
     }) as HTMLButtonElement
     expect(button.disabled).toBe(true)
   })

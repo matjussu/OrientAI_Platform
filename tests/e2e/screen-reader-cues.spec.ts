@@ -29,7 +29,7 @@ test("Conversation has role=log + aria-live=polite + aria-relevant=additions", a
 }) => {
   await page.goto("/")
   // Soumettre une question pour faire apparaître la conversation
-  const textarea = page.getByRole("textbox", { name: /question d'orientation/i })
+  const textarea = page.getByRole("textbox", { name: /^votre question/i })
   await textarea.fill("Quelles études après un bac STMG ?")
   await page.keyboard.press("Control+Enter")
 
@@ -45,7 +45,7 @@ test("Conversation has role=log + aria-live=polite + aria-relevant=additions", a
  */
 test("user message is announced as atomic block", async ({ page }) => {
   await page.goto("/")
-  const textarea = page.getByRole("textbox", { name: /question d'orientation/i })
+  const textarea = page.getByRole("textbox", { name: /^votre question/i })
   await textarea.fill("Comment financer un BUT ?")
   await page.keyboard.press("Control+Enter")
 

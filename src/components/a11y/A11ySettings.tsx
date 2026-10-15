@@ -65,7 +65,7 @@ const SECTIONS: PrefSection[] = [
         key: "voiceOutput",
         title: "Synthèse vocale",
         description:
-          "Affiche un bouton d'écoute sur chaque réponse OrientAI (voix française).",
+          "Affiche un bouton d'écoute sur chaque réponse de Claire (voix française).",
         icon: Volume2,
       },
       {
@@ -100,7 +100,7 @@ export function A11ySettings({ open, onOpenChange }: A11ySettingsProps) {
     }
     if (key === "voiceOutput" && willEnable) {
       toast.info("Synthèse vocale activée", {
-        description: "Un bouton de lecture apparaît sur chaque réponse OrientAI.",
+        description: "Un bouton de lecture apparaît sur chaque réponse de Claire.",
       })
     }
   }
@@ -117,7 +117,7 @@ export function A11ySettings({ open, onOpenChange }: A11ySettingsProps) {
             Accessibilité
           </SheetTitle>
           <SheetDescription className="text-[13px] leading-relaxed text-muted-foreground">
-            OrientAI vise la conformité{" "}
+            Clairière vise la conformité{" "}
             <strong className="font-semibold text-ink/85">RGAA 4.1 niveau 2</strong>. Vos
             préférences sont stockées localement sur cet appareil.
           </SheetDescription>

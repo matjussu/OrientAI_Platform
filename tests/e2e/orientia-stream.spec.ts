@@ -70,13 +70,13 @@ test("happy stream : sources + tokens + faithfulness + done → UI assemble corr
   )
 
   await page.goto("/")
-  const textarea = page.getByRole("textbox", { name: /question d'orientation/i })
+  const textarea = page.getByRole("textbox", { name: /^votre question/i })
   await textarea.fill("Comment fonctionne Parcoursup ?")
   await textarea.press("Enter")
 
   // Le contenu assemblé doit apparaître dans le log Conversation (scope alert
   // ailleurs cf feedback_playwright_nextjs_locators.md).
-  const conversationLog = page.getByRole("log", { name: /Conversation avec OrientAI/i })
+  const conversationLog = page.getByRole("log", { name: /Conversation avec Claire/i })
   await expect(conversationLog).toContainText("Parcoursup est la plateforme nationale d'admission post-bac.")
 
   // Ordre 2026-10-02-1541 : plus de liste à puces « Sources ». Les pages de procédure passent dans une ligne
@@ -111,7 +111,7 @@ test("cancel pre-stream : Stop button → status idle, pas de message persisté"
   })
 
   await page.goto("/")
-  const textarea = page.getByRole("textbox", { name: /question d'orientation/i })
+  const textarea = page.getByRole("textbox", { name: /^votre question/i })
   await textarea.fill("Question test scenario cancel")
   await textarea.press("Enter")
 
@@ -129,9 +129,9 @@ test("cancel pre-stream : Stop button → status idle, pas de message persisté"
 
   // Le log de conversation contient juste le message user (1 article role).
   // L'assistant n'a pas créé de message car accContent était vide au cancel.
-  const conversationLog = page.getByRole("log", { name: /Conversation avec OrientAI/i })
+  const conversationLog = page.getByRole("log", { name: /Conversation avec Claire/i })
   await expect(conversationLog.getByRole("article", { name: /Votre question/i })).toHaveCount(1)
-  await expect(conversationLog.getByRole("article", { name: /Réponse OrientAI/i })).toHaveCount(0)
+  await expect(conversationLog.getByRole("article", { name: /Réponse de Claire/i })).toHaveCount(0)
 })
 
 test("nav unmount cleanup : changer de page mid-stream → pas d'erreur React + message partiel persisté", async ({
@@ -167,7 +167,7 @@ test("nav unmount cleanup : changer de page mid-stream → pas d'erreur React + 
   })
 
   await page.goto("/")
-  const textarea = page.getByRole("textbox", { name: /question d'orientation/i })
+  const textarea = page.getByRole("textbox", { name: /^votre question/i })
   await textarea.fill("Question test scenario nav unmount")
   await textarea.press("Enter")
 
@@ -177,7 +177,8 @@ test("nav unmount cleanup : changer de page mid-stream → pas d'erreur React + 
   // Navigue vers /rendez-vous via le link sidebar Mes Ressources.
   // Note : avant de tester nav réelle, on vérifie que la sidebar est ouverte
   // (sur desktop par défaut elle l'est).
-  const sidebarLink = page.getByRole("link", { name: /Prendre rendez-vous/i })
+  // Refonte Clairière (lot 0) : le lien de la barre latérale s'appelle « Rendez-vous » (atelier, écran 1.1).
+  const sidebarLink = page.getByRole("navigation", { name: "Navigation principale" }).getByRole("link", { name: "Rendez-vous" })
   await sidebarLink.click()
 
   // Attend que la page rendez-vous soit chargée.
