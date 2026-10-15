@@ -33,8 +33,8 @@ Compte : 80 écrans retenus sur 9 pages, 16 explorations archivées (non implém
 | 1.5 | 1.5 Retour : ordinateur (prénom, historique, compteurs)<br>`Home-2-retour-ordi.dc.html` | 1280x860 (ordinateur) | / | 1 |
 | 1.5 | 1.5 Retour : téléphone<br>`Home-2-retour-tel.dc.html` | 390x844 (téléphone) | / | 1 |
 | 1.5 | 1.5 Retour : menu ouvert, historique en cartes glissantes<br>`Home-2-menu-tel-retour.dc.html` | 390x844 (téléphone) | / | 0 (feuille) puis 1 (historique en cartes glissantes) |
-| 1.6 | 1.6 Retour avec un rendez-vous pris : ordinateur (il devient la date proche de « Vos dates »)<br>`Home-3-rdv-ordi.dc.html` | 1280x860 (ordinateur) | / | 1 |
-| 1.6 | 1.6 Retour avec un rendez-vous pris : téléphone (la carte de la prochaine date)<br>`Home-3-rdv-tel.dc.html` | 390x844 (téléphone) | / | 1 |
+| 1.6 | 1.6 Retour avec un rendez-vous pris : ordinateur (visio avec l'équipe, il devient la date proche de « Vos dates »)<br>`Home-3-rdv-ordi.dc.html` | 1280x860 (ordinateur) | / | 1 |
+| 1.6 | 1.6 Retour avec un rendez-vous pris : téléphone (visio avec l'équipe, la carte de la prochaine date)<br>`Home-3-rdv-tel.dc.html` | 390x844 (téléphone) | / | 1 |
 | 1.7 | 1.7 Recherche dans l'historique : ordinateur (la loupe de « Vos questions », titres et texte)<br>`Home-4-recherche-ordi.dc.html` | 1280x860 (ordinateur) | / | 1 |
 | 1.7 | 1.7 Recherche dans l'historique : téléphone (page « Vos questions », ouverte par « Tout voir »)<br>`Home-4-recherche-tel.dc.html` | 390x844 (téléphone) | /questions (nouvelle, téléphone, ouverte par « Tout voir ») | 1 |
 
@@ -92,13 +92,13 @@ Compte : 80 écrans retenus sur 9 pages, 16 explorations archivées (non implém
 - Données : `profil`, `historique`, `possibilites`, `dates`, `fixe`
 - Manques : `S-dates-2027`
 
-### 1.6 Retour avec un rendez-vous pris : ordinateur (il devient la date proche de « Vos dates »)
+### 1.6 Retour avec un rendez-vous pris : ordinateur (visio avec l'équipe, il devient la date proche de « Vos dates »)
 
 - Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Accueil : nouveau (remplace S src/app/home-chat.tsx état vide l.333-347, EmptyStateHero, PrototypeNotice) ; Champ de question : remplacé (S MessageInput.tsx) ; Frise « Vos dates » : nouvelle ; Le rendez-vous devient la date proche de « Vos dates » ; Variante équipe (visio avec Ella, 18 h 00) validée par Matteo (12678, 15/10) : la SAUVEGARDE fait foi, pas l'atelier en ligne ; fichier à recopier dans atelier/ et empreinte à refaire au début du lot 1 (consigne de Jarvis du 15/10)
 - Données : `profil`, `historique`, `possibilites`, `dates`, `fixe`, `rdv`
 - Manques : `S-dates-2027`, `S-rdv-stockage`
 
-### 1.6 Retour avec un rendez-vous pris : téléphone (la carte de la prochaine date)
+### 1.6 Retour avec un rendez-vous pris : téléphone (visio avec l'équipe, la carte de la prochaine date)
 
 - Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Accueil : nouveau (remplace S src/app/home-chat.tsx état vide l.333-347, EmptyStateHero, PrototypeNotice) ; Champ de question : remplacé (S MessageInput.tsx) ; Frise « Vos dates » : nouvelle ; Carte « Votre rendez-vous » ; Variante équipe validée (Matteo 12678), même consigne que l'écran ordinateur
 - Données : `profil`, `historique`, `possibilites`, `dates`, `fixe`, `rdv`

@@ -21,7 +21,11 @@ import { IcoMenu, IcoReplier } from "./icones"
 interface ContexteCoquille {
   menuOuvert: boolean
   ouvrirMenu: () => void
+  /** Lance la sortie du menu (charte du mouvement) ; il est démonté par finSortieMenu à la fin de l'animation. */
   fermerMenu: () => void
+  /** Sortie du menu en cours : le menu est encore monté, il joue son animation de sortie. */
+  menuSortie: boolean
+  finSortieMenu: () => void
   repliee: boolean
   basculerRepli: () => void
   ouvrirReglages: () => void
@@ -50,6 +54,7 @@ interface Props {
 
 function Fournisseur({ children }: { children: ReactNode }) {
   const [menuOuvert, setMenuOuvert] = useState(false)
+  const [menuSortie, setMenuSortie] = useState(false)
   const [repliee, setRepliee] = useState(false)
   const [reglages, setReglages] = useState(false)
   // Lu une fois au montage : le rendu serveur et le client peuvent différer d'un jour autour de minuit, sans autre
@@ -62,17 +67,25 @@ function Fournisseur({ children }: { children: ReactNode }) {
     document.documentElement.dataset.coquille = "prete"
   }, [])
 
-  const ouvrirMenu = useCallback(() => setMenuOuvert(true), [])
-  const fermerMenu = useCallback(() => setMenuOuvert(false), [])
+  const ouvrirMenu = useCallback(() => {
+    setMenuSortie(false)
+    setMenuOuvert(true)
+  }, [])
+  const fermerMenu = useCallback(() => setMenuSortie(true), [])
+  const finSortieMenu = useCallback(() => {
+    setMenuSortie(false)
+    setMenuOuvert(false)
+  }, [])
   const basculerRepli = useCallback(() => setRepliee((r) => !r), [])
   const ouvrirReglages = useCallback(() => {
+    setMenuSortie(false)
     setMenuOuvert(false)
     setReglages(true)
   }, [])
 
   const valeur = useMemo(
-    () => ({ menuOuvert, ouvrirMenu, fermerMenu, repliee, basculerRepli, ouvrirReglages, aujourdhui }),
-    [menuOuvert, ouvrirMenu, fermerMenu, repliee, basculerRepli, ouvrirReglages, aujourdhui],
+    () => ({ menuOuvert, ouvrirMenu, fermerMenu, menuSortie, finSortieMenu, repliee, basculerRepli, ouvrirReglages, aujourdhui }),
+    [menuOuvert, ouvrirMenu, fermerMenu, menuSortie, finSortieMenu, repliee, basculerRepli, ouvrirReglages, aujourdhui],
   )
 
   return (
@@ -110,6 +123,7 @@ function CoquilleAtelier({ ordi, tel, styleTel = { background: "#F4F1E8", paddin
       >
         {/* Écran 1.4 : la page recule (réduite à .93, décalée de 22 px, coins de 34 px) derrière la feuille. */}
         <div
+          data-page-recul=""
           aria-hidden={menuOuvert || undefined}
           inert={menuOuvert}
           style={
@@ -144,7 +158,7 @@ function CoquilleAncienneCorps({ titre, children }: { titre: string; children: R
   return (
     <div className={menuOuvert ? "cq-u cq-menu-ouvert" : "cq-u"}>
       {!repliee && <BarreLaterale classe="cq-u-barre" />}
-      <div className="cq-u-page" aria-hidden={menuOuvert || undefined} inert={menuOuvert}>
+      <div className="cq-u-page" data-page-recul="" aria-hidden={menuOuvert || undefined} inert={menuOuvert}>
         <main id="main" tabIndex={-1} className="lecture cq-u-main" style={{ outline: "none" }}>
           <div className="lecture-tete cq-u-ordi-tete">
             {repliee && (
