@@ -14,7 +14,7 @@ Compte : 80 écrans retenus sur 9 pages, 16 explorations archivées (non implém
 | 4. Pannes | 12 | 1 |
 | 5. Mes possibilités | 6 | 2 |
 | 6. Vérifié | 4 | 1 |
-| 7. Échéances | 6 | 3 |
+| 7. Échéances | 6 | 3 (sous-lot 3a) |
 | 8. Rendez-vous | 14 | hors refonte, plus tard (version CIO, Matteo 12674) ; 3 |
 | 9. Réglages | 7 | 3 ; 3, après le lot 1 (agit sur la conversation) |
 
@@ -425,46 +425,46 @@ Compte : 80 écrans retenus sur 9 pages, 16 explorations archivées (non implém
 
 | N° | Écran (fichier) | Artboard | Route | Lot |
 |---|---|---|---|---|
-| 7.1 | 7.1 En pleine année : ordinateur (prochaine étape, frise de l'année, mois par mois ; dates de démo)<br>`Ech-1-annee-ordi.dc.html` | 1280x860 (ordinateur) | /echeances (remplace /calendrier, redirection) | 3 |
-| 7.1 | 7.1 En pleine année : téléphone (filtres, prochaine étape, mois par mois)<br>`Ech-1-annee-tel.dc.html` | 390x844 (téléphone) | /echeances (remplace /calendrier, redirection) | 3 |
-| 7.2 | 7.2 Une étape cochée : ordinateur (la suivante passe en tête, Annuler dans la confirmation)<br>`Ech-2-coche-ordi.dc.html` | 1280x860 (ordinateur) | /echeances (remplace /calendrier, redirection) | 3 |
-| 7.2 | 7.2 Une étape cochée : téléphone<br>`Ech-2-coche-tel.dc.html` | 390x844 (téléphone) | /echeances (remplace /calendrier, redirection) | 3 |
-| 7.3 | 7.3 Bas de page : ordinateur (Déjà fait, d'où viennent les dates)<br>`Ech-3-bas-ordi.dc.html` | 1280x860 (ordinateur) | /echeances (remplace /calendrier, redirection) | 3 |
-| 7.3 | 7.3 Bas de page : téléphone<br>`Ech-3-bas-tel.dc.html` | 390x844 (téléphone) | /echeances (remplace /calendrier, redirection) | 3 |
+| 7.1 | 7.1 En pleine année : ordinateur (prochaine étape, frise de l'année, mois par mois ; dates de démo)<br>`Ech-1-annee-ordi.dc.html` | 1280x860 (ordinateur) | /echeances (remplace /calendrier, redirection) | 3 (sous-lot 3a) |
+| 7.1 | 7.1 En pleine année : téléphone (filtres, prochaine étape, mois par mois)<br>`Ech-1-annee-tel.dc.html` | 390x844 (téléphone) | /echeances (remplace /calendrier, redirection) | 3 (sous-lot 3a) |
+| 7.2 | 7.2 Une étape cochée : ordinateur (la suivante passe en tête, Annuler dans la confirmation)<br>`Ech-2-coche-ordi.dc.html` | 1280x860 (ordinateur) | /echeances (remplace /calendrier, redirection) | 3 (sous-lot 3a) |
+| 7.2 | 7.2 Une étape cochée : téléphone<br>`Ech-2-coche-tel.dc.html` | 390x844 (téléphone) | /echeances (remplace /calendrier, redirection) | 3 (sous-lot 3a) |
+| 7.3 | 7.3 Bas de page : ordinateur (Déjà fait, d'où viennent les dates)<br>`Ech-3-bas-ordi.dc.html` | 1280x860 (ordinateur) | /echeances (remplace /calendrier, redirection) | 3 (sous-lot 3a) |
+| 7.3 | 7.3 Bas de page : téléphone<br>`Ech-3-bas-tel.dc.html` | 390x844 (téléphone) | /echeances (remplace /calendrier, redirection) | 3 (sous-lot 3a) |
 
 ### 7.1 En pleine année : ordinateur (prochaine étape, frise de l'année, mois par mois ; dates de démo)
 
-- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Échéances : nouvelle (remplace S calendar-client.tsx, LyceenCalendar, EtudiantCalendar, SalarieStub, CalendarTimeline, EditorialHero) ; Calculs de dates : repris de S src/lib/calendar/buckets.ts (getNextEvent, formats français), sans les phrases de décompte l.224-288 ; Prochaine étape en tête (date en grand, site officiel, C'est fait) ; Frise de l'année déc. à sept., une piste par démarche, trait ocre pour aujourd'hui ; Filtres par démarche
+- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Échéances : nouvelle (remplace S calendar-client.tsx, LyceenCalendar, EtudiantCalendar, SalarieStub, CalendarTimeline, EditorialHero) ; Calculs de dates (sous-lot 3a) : src/lib/clairiere/echeances.ts, prochaine étape (règle déduite des écrans 7.1 et 7.2), mois, frise ; testés contre les textes de l'atelier (echeances.test.ts). S buckets.ts n'est pas repris : ses formats et ses décomptes ne sont pas ceux de l'atelier ; retiré avec timeline.ts, liens repris et cités ; Prochaine étape en tête (date en grand, site officiel, C'est fait) ; Frise de l'année déc. à sept., une piste par démarche, trait ocre pour aujourd'hui ; Filtres par démarche
 - Données : `dates`, `completions`
 - Manques : `S-dates-2027`
 
 ### 7.1 En pleine année : téléphone (filtres, prochaine étape, mois par mois)
 
-- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Échéances : nouvelle (remplace S calendar-client.tsx, LyceenCalendar, EtudiantCalendar, SalarieStub, CalendarTimeline, EditorialHero) ; Calculs de dates : repris de S src/lib/calendar/buckets.ts (getNextEvent, formats français), sans les phrases de décompte l.224-288 ; Filtres défilants sur une ligne
+- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Échéances : nouvelle (remplace S calendar-client.tsx, LyceenCalendar, EtudiantCalendar, SalarieStub, CalendarTimeline, EditorialHero) ; Calculs de dates (sous-lot 3a) : src/lib/clairiere/echeances.ts, prochaine étape (règle déduite des écrans 7.1 et 7.2), mois, frise ; testés contre les textes de l'atelier (echeances.test.ts). S buckets.ts n'est pas repris : ses formats et ses décomptes ne sont pas ceux de l'atelier ; retiré avec timeline.ts, liens repris et cités ; Filtres défilants sur une ligne
 - Données : `dates`, `completions`
 - Manques : `S-dates-2027`
 
 ### 7.2 Une étape cochée : ordinateur (la suivante passe en tête, Annuler dans la confirmation)
 
-- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Échéances : nouvelle (remplace S calendar-client.tsx, LyceenCalendar, EtudiantCalendar, SalarieStub, CalendarTimeline, EditorialHero) ; Calculs de dates : repris de S src/lib/calendar/buckets.ts (getNextEvent, formats français), sans les phrases de décompte l.224-288 ; « C'est fait » en un geste avec Annuler (sonner repris de S layout.tsx:83, à mesurer contre l'atelier)
+- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Échéances : nouvelle (remplace S calendar-client.tsx, LyceenCalendar, EtudiantCalendar, SalarieStub, CalendarTimeline, EditorialHero) ; Calculs de dates (sous-lot 3a) : src/lib/clairiere/echeances.ts, prochaine étape (règle déduite des écrans 7.1 et 7.2), mois, frise ; testés contre les textes de l'atelier (echeances.test.ts). S buckets.ts n'est pas repris : ses formats et ses décomptes ne sont pas ceux de l'atelier ; retiré avec timeline.ts, liens repris et cités ; « C'est fait » en un geste avec Annuler (toast de l'atelier, pas sonner : la classe .toast de clairiere.css, en position absolue comme l'atelier ; en position fixe le texte est lissé autrement, 175 pixels au compte strict)
 - Données : `dates`, `completions`
 - Manques : `S-dates-2027`
 
 ### 7.2 Une étape cochée : téléphone
 
-- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Échéances : nouvelle (remplace S calendar-client.tsx, LyceenCalendar, EtudiantCalendar, SalarieStub, CalendarTimeline, EditorialHero) ; Calculs de dates : repris de S src/lib/calendar/buckets.ts (getNextEvent, formats français), sans les phrases de décompte l.224-288
+- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Échéances : nouvelle (remplace S calendar-client.tsx, LyceenCalendar, EtudiantCalendar, SalarieStub, CalendarTimeline, EditorialHero) ; Calculs de dates (sous-lot 3a) : src/lib/clairiere/echeances.ts, prochaine étape (règle déduite des écrans 7.1 et 7.2), mois, frise ; testés contre les textes de l'atelier (echeances.test.ts). S buckets.ts n'est pas repris : ses formats et ses décomptes ne sont pas ceux de l'atelier ; retiré avec timeline.ts, liens repris et cités
 - Données : `dates`, `completions`
 - Manques : `S-dates-2027`
 
 ### 7.3 Bas de page : ordinateur (Déjà fait, d'où viennent les dates)
 
-- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Échéances : nouvelle (remplace S calendar-client.tsx, LyceenCalendar, EtudiantCalendar, SalarieStub, CalendarTimeline, EditorialHero) ; Calculs de dates : repris de S src/lib/calendar/buckets.ts (getNextEvent, formats français), sans les phrases de décompte l.224-288 ; « Déjà fait » avec « Remettre à faire », provenance des dates
+- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Échéances : nouvelle (remplace S calendar-client.tsx, LyceenCalendar, EtudiantCalendar, SalarieStub, CalendarTimeline, EditorialHero) ; Calculs de dates (sous-lot 3a) : src/lib/clairiere/echeances.ts, prochaine étape (règle déduite des écrans 7.1 et 7.2), mois, frise ; testés contre les textes de l'atelier (echeances.test.ts). S buckets.ts n'est pas repris : ses formats et ses décomptes ne sont pas ceux de l'atelier ; retiré avec timeline.ts, liens repris et cités ; « Déjà fait » avec « Remettre à faire », provenance des dates
 - Données : `dates`, `completions`
 - Manques : `S-dates-2027`
 
 ### 7.3 Bas de page : téléphone
 
-- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Échéances : nouvelle (remplace S calendar-client.tsx, LyceenCalendar, EtudiantCalendar, SalarieStub, CalendarTimeline, EditorialHero) ; Calculs de dates : repris de S src/lib/calendar/buckets.ts (getNextEvent, formats français), sans les phrases de décompte l.224-288
+- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Échéances : nouvelle (remplace S calendar-client.tsx, LyceenCalendar, EtudiantCalendar, SalarieStub, CalendarTimeline, EditorialHero) ; Calculs de dates (sous-lot 3a) : src/lib/clairiere/echeances.ts, prochaine étape (règle déduite des écrans 7.1 et 7.2), mois, frise ; testés contre les textes de l'atelier (echeances.test.ts). S buckets.ts n'est pas repris : ses formats et ses décomptes ne sont pas ceux de l'atelier ; retiré avec timeline.ts, liens repris et cités
 - Données : `dates`, `completions`
 - Manques : `S-dates-2027`
 

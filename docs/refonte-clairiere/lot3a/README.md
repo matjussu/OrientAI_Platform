@@ -1,0 +1,50 @@
+# Sous-lot 3a de la refonte Clairière : Échéances
+
+Ordre 2026-10-15-1845 (Jarvis), sous-lot 3a. Branche `feat/clairiere-lot3a`, PR vers `refonte/clairiere`. Moteur non touché.
+
+## Ce que le sous-lot pose
+
+- Page `/echeances` (écrans 7.1 à 7.3, ordinateur et téléphone) dans la coquille du lot 0 : prochaine étape en tête,
+  frise de l'année (ordinateur), étapes rangées sous le mois de leur date, filtres par démarche, « C'est fait » avec
+  Annuler, « Déjà fait » avec « Remettre à faire ». `/calendrier` redirige vers `/echeances` (308).
+- Textes extraits de l'atelier par `scripts/refonte-clairiere/donnees-echeances.mjs` (`echeances-atelier.json`,
+  `--verifier`) ; dates, liens et règles dans `src/lib/clairiere/echeances.ts`, confrontés aux textes de l'atelier par
+  `echeances.test.ts` (11 tests ; levier `CLAIRIERE_SABOTAGE=echeance` : 2 rouges). Liens repris de timeline.ts (fb1ca08).
+- Étapes faites : clé existante `orientai_calendar_completions_v1`, identifiants neufs suffixés `-2027`.
+- Retirés : ancien calendrier (`calendar-client.tsx`, `src/components/calendar/*`), `timeline.ts`, `buckets.ts` et son
+  test (aucun autre usage, grep sur src). Le commentaire faux « 27 événements » part avec timeline.ts.
+- Coquille : le lien « Échéances » vise `/echeances` (barre latérale et menu du téléphone), annoncé à Jarvis.
+
+## Mesures (15/10, serveur de prod local, verify-kit v2)
+
+| Étape | Résultat |
+|---|---|
+| Gate statique (`verify-web.sh` : typecheck, lint, tests, build) | vert, 4 étapes sur 4 ; vitest 306 (340 au lot 0, moins les 45 de buckets.ts, plus 11) |
+| Lint a11y strict de la CI | 0 erreur |
+| e2e (`tests/e2e`, 13) | 13 verts |
+| Conformité au compte strict (exact.mjs), 11 écrans (lot 0 et Échéances) | 3 passages, 11 sur 11 ; identité de l'atelier 3 passages, 11 sur 11 |
+| Leviers sur les 6 écrans d'Échéances | luminosité, 1 px, gardien décalage, gardien taille : 6 rouges chacun ; couleur du texte de la note : rouge sur les 2 écrans où elle est visible (7.3), vert ailleurs (hors écran) ; décalage 1 px et un seul élément décalé (7.3 ordinateur) : rouges ; couleur de bordure de la zone : rouge (copie jetable) |
+| Comportement (`verify/clairiere/echeances.verif.mjs`) | 31 sur 32 ; le rouge : axe color-contrast, voir plus bas |
+| Coquille (`coquille.verif.mjs`) | tout vert |
+
+## Écarts acceptés (`verify/clairiere/ecarts-acceptes-lot3.json`)
+
+- Les 6 écrans : **tramage du conteneur défilant** (accord Jarvis 15/10 18h48). La page défile nativement ; la
+  comparaison la fige en overflow hidden, le gardien exige des boîtes identiques entre les deux modes. Écart auto /
+  hidden mesuré sur l'atelier 7.1 : 166 277 pixels pour 0 élément déplacé sur 292.
+- 7.3 ordinateur : **décalage sous-pixel du bas de page** (accord Jarvis 15/10 19h14). L'atelier aligne ce bas de page
+  en flex-end sur une hauteur de 1426,5 px, donc tout y est sur des demi-pixels ; une page qui défile s'arrête sur une
+  position entière (617,5 demandé, 617 relu). Avant translation : 141 408 pixels pour toHaveScreenshot, 200 067 au
+  compte strict, planche `planche-Ech-3-bas-ordi-brut-avant-translation.png`. Garde : 80 paires au moins, toutes
+  à exactement (0 ; 0,5), aucune ambiguë ; translation par position relative.
+- 7.3 ordinateur : **coin haut gauche** de la ligne « Déjà fait » (accord Jarvis 15/10 19h40) : 10 pixels, écart
+  maximal 9/255, arc en pointillés à une position en ,5 ; cause supposée (Skia), non prouvée. Masqué des deux côtés,
+  gardé par 5 assertions DOM. Ne vaut que sous la translation ci-dessus.
+
+Planches : `planche-<écran>.png` (atelier, site, carte des écarts ; zone acceptée cerclée de bleu).
+
+## Ce qui reste ouvert
+
+- Contraste des mois passés de la frise (2,97:1, couleur de l'atelier) : porté à Matteo par Jarvis (reco #6B756D,
+  4,54:1). Le contrôle axe reste rouge d'ici là.
+- Voir BACKLOG.md : filtre Master sans étape, boutons de tête supposés, étape passée non cochée, durée du toast.

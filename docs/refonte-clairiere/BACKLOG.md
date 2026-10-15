@@ -28,7 +28,13 @@ ferme avec la mesure qui le ferme.
 | Calendrier 2027 officiel non publié | 3 | TIMELINE_2026 : 24 événements, rien sur Parcoursup 2027 (S src/lib/calendar/timeline.ts:81, mesure vitest du 15/10 citée au README de l'atelier l.36) |
 | Réservation inerte, aucun rendez-vous enregistré | 3 | S booking-client.tsx:146-151, 377 |
 | Fonction d'effacement absente | 3 | README de l'atelier l.40 |
-| Commentaire faux « 27 événements » | 3 | S timeline.ts:73 dit 27 ; `awk "NR>=81 && NR<426" src/lib/calendar/timeline.ts \| grep -c 'id: "'` rend 24 (15/10) |
+| Identité de l'atelier : 1 rouge sur 11 passages (faux rouge) | tous | sous-lot 3a, 15/10 : écran 1.2, premier passage de la session, artefact non conservé ; harnais d'origine 3 sur 3 dans la même session ; 10 passages suivants verts. Si ça se reproduit, garder l'artefact (consigne Jarvis) |
+| Mois passés de la frise d'Échéances : contraste 2,97:1 | avant bascule | axe color-contrast sur /echeances (echeances.verif.mjs, 15/10) : .fe-m.passe #8A948C sur #FBF9F3, 4,5:1 exigé ; couleur de l'atelier, décision Matteo (garder ou foncer l'atelier) |
+| Filtre Master sans étape | 3 ou avant bascule | l'atelier n'a aucune date de démo Master (filtre non pressé en 7.1) ; le filtre bascule mais n'ajoute rien (echeances.ts) |
+| Bouton de tête des étapes sans tête dans l'atelier | avant bascule | l'atelier n'en dessine que deux (vœux, bourse) ; Rentrée « Ouvrir etudiant.gouv.fr » et Master « Ouvrir MonMaster » SUPPOSÉS (echeances.ts, BOUTON_PAR_DEMARCHE) |
+| Étape dont la fin est passée sans être cochée | 3 | aucun écran ; elle quitte la page (ni tête, ni liste) : prochaineEtape et la liste filtrent fin >= jour (echeances.ts) |
+| Durée de la confirmation « Rangé dans Déjà fait » | 1 (charte du mouvement) | 8 s, choisie (DUREE_TOAST_MS, Echeances.tsx) ; aucun écran ne la fixe |
+| Liens de l'accueil vers /calendrier | 1 | Accueil.tsx et Raccourcis.tsx (lot 1) ; servis par la redirection 308 vers /echeances (curl, 15/10) |
 
 ## Fermés
 
@@ -39,4 +45,5 @@ ferme avec la mesure qui le ferme.
 | Contrôle d'identité site / atelier à 0 pixel sur la coquille | 1.1 ordi, 1.1 tél, 1.2 à 0 pixel ; 1.4 et 1.5 à 0 pixel hors zone acceptée (docs/refonte-clairiere/lot0/README.md) |
 | Copie à l'octet de clairiere.css avec témoin | src/lib/clairiere/clairiere.test.ts, rouge sous CLAIRIERE_SABOTAGE=copie (15/10) |
 | Jour fictif des écrans de la home | 15/01/2027, calculé (Jarvis 15/10) : seule date de janvier des générateurs = le 20 ; src/lib/clairiere/dates.ts, rouge sous CLAIRIERE_SABOTAGE=jour |
+| Commentaire faux « 27 événements » | S timeline.ts retiré au sous-lot 3a avec buckets.ts et l'ancien calendrier (aucun autre usage : grep sur src, 15/10) ; liens repris et cités dans src/lib/clairiere/echeances.ts |
 | Écran 1.6 : rendez-vous au CIO alors que seule la version équipe va en prod | variante équipe posée dans la sauvegarde et validée par Matteo (12678, 15/10) |
