@@ -3,12 +3,10 @@
  * Un masque est un bloc magenta opaque posé au même endroit sur la référence ET sur le site, puis
  * comparé à 0 pixel comme le reste de l'écran.
  */
-import { readFileSync } from "node:fs"
-import { dirname, join } from "node:path"
-import { fileURLToPath } from "node:url"
+import { lireEcartsAcceptes } from "./lots.mjs"
 
-const ici = dirname(fileURLToPath(import.meta.url))
-export const ECARTS_ACCEPTES = JSON.parse(readFileSync(join(ici, "ecarts-acceptes.json"), "utf8"))
+// ecarts-acceptes.json (lot 0) et ecarts-acceptes-lot<N>.json, fusionnés (lots.mjs).
+export const ECARTS_ACCEPTES = lireEcartsAcceptes()
 
 /** Rectangles (px CSS) : bande de 0 au haut de l'élément, et les deux coins arrondis de son haut. */
 export async function mesurerZones(page, zones) {

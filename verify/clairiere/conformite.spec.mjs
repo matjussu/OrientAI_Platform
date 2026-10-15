@@ -13,6 +13,14 @@
  *
  * Levier de falsification VK_ECART (aucun | luminosite | couleur_fine | couleur | espacement | un_px) :
  * injecte un écart volontaire dans la cible ; la comparaison doit rougir.
+ * Leviers du gardien du défilement (CIBLE=site, écrans qui déclarent des conteneurs défilants) :
+ * VK_ECART=gardien_decalage | gardien_taille (defilement.mjs) ; le gardien doit rougir.
+ * Leviers de la garde du décalage sous-pixel (decalage.mjs, écran déclaré seulement) : VK_ECART=sous_pixel_1px (le
+ * site décalé d'1 px au lieu de 0,5) | sous_pixel_un_element (un seul élément décalé de 0,5 px de plus) ; et
+ * VK_ECART=couleur_texte (couleur de .note-e décalée d'un niveau, écrans Échéances).
+ *
+ * Fichiers par lot (lots.mjs) : manifestes references*.json, états etats*.mjs, écarts ecarts-acceptes*.json.
+ * VK_ECRANS=<motif> : ne joue que les écrans dont le fichier contient le motif (un lot à la fois).
  *
  * Lancer depuis la racine du projet :
  *   VK_TEST_DIR=$PWD/verify/clairiere ~/projets/.claude/verify-kit/node_modules/.bin/playwright test \
@@ -20,19 +28,27 @@
  * JAMAIS --update-snapshots ici : il écraserait l'atelier par le site. La spec le détecte au
  * run suivant par l'empreinte du manifeste references.json.
  */
-import { readFileSync, existsSync, mkdtempSync } from "node:fs"
+import { existsSync, mkdtempSync, readFileSync } from "node:fs"
 import { join, dirname } from "node:path"
 import { fileURLToPath } from "node:url"
 import { tmpdir } from "node:os"
 
 import { test, expect } from "/home/matteo_linux/projets/.claude/verify-kit/test.mjs"
-import { construirePage, empreinte } from "./references.mjs"
-import { ETATS } from "./etats.mjs"
+import { construirePage, empreinte, nomMasque } from "./references.mjs"
+import { apparier, relever } from "./decalage.mjs"
+import { figerDefilement } from "./defilement.mjs"
+import { captureStable, compterEcarts, ecrireCaptureStable } from "./exact.mjs"
+import { lireEtats, lireManifestes } from "./lots.mjs"
 import { servirPoliceLocale } from "./police.mjs"
 import { ECARTS_ACCEPTES, lireProprietes, poserMasques } from "./zones.mjs"
 
 const ici = dirname(fileURLToPath(import.meta.url))
-const manifeste = JSON.parse(readFileSync(join(ici, "references.json"), "utf8"))
+const manifeste = lireManifestes()
+const ETATS = await lireEtats()
+const TRAMAGE = "tramage du conteneur défilant"
+const DECALAGE = "décalage sous-pixel du bas de page"
+// Natures déclarées pour un écran (ecarts-acceptes*.json) : une chaîne ou une liste.
+const natures = (ecran) => [ECARTS_ACCEPTES[ecran]?.nature ?? []].flat()
 const CIBLE = process.env.CIBLE || "atelier"
 
 // Chaque écart porte sa sonde : [sélecteur, propriété] dont la valeur calculée doit changer,
@@ -47,13 +63,23 @@ const ECARTS = {
   couleur: { css: ":root{--ocre:#E2AA45}", sonde: ["html", "--ocre"] },
   espacement: { css: "body{padding-top:2px !important}", sonde: ["body", "padding-top"] },
   un_px: { css: "body{padding-top:1px !important}", sonde: ["body", "padding-top"] },
+  // CIBLE=site seulement, écrans défilants : leviers du gardien (defilement.mjs), appliqués au passage en hidden.
+  gardien_decalage: { gardien: "decalage" },
+  gardien_taille: { gardien: "taille" },
+  // Garde du décalage sous-pixel (decalage.mjs) : appliqués avant l'appariement.
+  sous_pixel_1px: { decalage: "tout" },
+  sous_pixel_un_element: { decalage: "un" },
+  couleur_texte: { css: ".note-e{color:#4D5C52 !important}", sonde: [".note-e", "color"] },
 }
 const ecart = process.env.VK_ECART || "aucun"
 if (!(ecart in ECARTS)) throw new Error(`VK_ECART inconnu : ${ecart}`)
 
 const tmp = mkdtempSync(join(tmpdir(), "clairiere-cible-"))
 
+
+const motif = process.env.VK_ECRANS
 for (const [ref, m] of Object.entries(manifeste)) {
+  if (motif && !m.ecran.includes(motif)) continue
   test(`${m.titre} (${m.ecran})`, async ({ page }) => {
     const chemin = join(ici, "__baselines__", ref)
     expect(existsSync(chemin), `référence absente : ${ref}`).toBe(true)
@@ -76,25 +102,64 @@ for (const [ref, m] of Object.entries(manifeste)) {
       await page.waitForLoadState("networkidle")
       await page.evaluate(() => document.fonts.ready)
       if (etat.geste) await etat.geste(page)
+      // Défilement natif en prod, figé en hidden pour la comparaison (accord Jarvis 15/10 18h48) : seulement si
+      // l'écart est déclaré pour cet écran, et le gardien exige des boîtes identiques entre les deux modes.
+      const accord = natures(m.ecran).includes(TRAMAGE)
+      expect(Boolean(etat.defilants), `défilement : l'état et ecarts-acceptes doivent tous deux le déclarer (${m.ecran})`).toBe(accord)
+      if (etat.defilants) {
+        await page.evaluate(() => document.fonts.ready)
+        const g = await figerDefilement(page, etat.defilants, ECARTS[ecart]?.gardien ?? null)
+        expect(g.total, "gardien : trop peu d'éléments mesurés pour prouver quoi que ce soit").toBeGreaterThan(20)
+        expect(g.differences, "gardien : la page figée n'a pas la mise en page de la page qui défile").toEqual([])
+      }
     }
     await page.waitForLoadState("networkidle")
     await page.evaluate(() => document.fonts.ready)
     expect(await page.evaluate(() => document.fonts.check('16px "Atkinson Hyperlegible Next"')), "police non chargée").toBe(true)
     const e = ECARTS[ecart]
-    if (e) {
+    if (e?.gardien && (CIBLE !== "site" || !ETATS[m.ecran]?.defilants)) throw new Error(`levier ${ecart} sur un écran sans défilement (${m.ecran})`)
+    if (e?.css) {
       const lire = () => page.$eval(e.sonde[0], (el, p) => getComputedStyle(el).getPropertyValue(p).trim(), e.sonde[1])
       const avant = await lire()
       await page.addStyleTag({ content: e.css })
       expect(await lire(), `levier ${ecart} sans effet sur ${e.sonde.join(" ")}`).not.toBe(avant)
     }
 
+    // Décalage sous-pixel déclaré (accord Jarvis 15/10 19h14, 7.3 ordinateur seulement) : garde d'appariement, puis
+    // translation du contenu figé ; la capture brute (avant translation) est gardée pour la planche.
+    const decl = CIBLE === "site" && natures(m.ecran).includes(DECALAGE) ? ECARTS_ACCEPTES[m.ecran].decalage : null
+    if (e?.decalage && !decl) throw new Error(`levier ${ecart} sur un écran sans décalage déclaré (${m.ecran})`)
+    if (decl) {
+      if (e?.decalage) {
+        const cible = e.decalage === "tout" ? decl.translation : decl.un_element
+        const avantY = await page.$eval(cible, (el) => el.getBoundingClientRect().y)
+        await page.addStyleTag({ content: `${cible}{position:relative !important;top:-${decl.dy}px !important}` })
+        expect(await page.$eval(cible, (el) => el.getBoundingClientRect().y), `levier ${ecart} sans effet sur ${cible}`).not.toBe(avantY)
+      }
+      const p = await page.context().newPage()
+      await p.setViewportSize({ width: m.w, height: m.h })
+      await servirPoliceLocale(p)
+      await p.goto(construirePage(m.ecran, tmp).url)
+      await p.evaluate(() => document.fonts.ready)
+      const atelier = await relever(p, decl.portee.atelier)
+      await p.close()
+      const r = apparier(atelier, await relever(page, decl.portee.site, decl.translation), decl)
+      expect(r.translatees, `décalage : ${r.translatees} paires dans le contenu translaté, au moins ${decl.minimum} exigées`).toBeGreaterThanOrEqual(decl.minimum)
+      expect(r.ambigus, "décalage : appariement ambigu").toEqual([])
+      expect(r.fautifs, `décalage : paires hors du décalage déclaré (${decl.dx} ; ${decl.dy})`).toEqual([])
+      if (process.env.VK_CAPTURES) await ecrireCaptureStable(page, join(process.env.VK_CAPTURES, ref.replace(/\.png$/, "-brut.png")), { x: 0, y: 0, width: m.w, height: m.h })
+      // Par position relative, pas par transform : une translation par transform trame le texte autrement qu'une
+      // position de mise en page en ,5 comme celle de l'atelier (86 517 pixels restants avec transform, 15/10).
+      await page.addStyleTag({ content: `${decl.translation}{position:relative !important;top:${decl.dy}px !important}` })
+    }
+
     // VK_CAPTURES=<dossier> : enregistre la capture du site AVANT les masques (planches et oracle vision).
-    if (process.env.VK_CAPTURES) await page.screenshot({ path: join(process.env.VK_CAPTURES, ref), clip: { x: 0, y: 0, width: m.w, height: m.h } })
+    if (process.env.VK_CAPTURES) await ecrireCaptureStable(page, join(process.env.VK_CAPTURES, ref), { x: 0, y: 0, width: m.w, height: m.h })
 
     // Zone acceptée (ecarts-acceptes.json) : assertions DOM lues sur l'artboard et sur le site, puis masques posés
     // aux rectangles mesurés sur l'artboard (manifeste), comparés à la référence masquée.
     let nomRef = ref
-    const accepte = CIBLE === "site" ? ECARTS_ACCEPTES[m.ecran] : null
+    const accepte = CIBLE === "site" && ECARTS_ACCEPTES[m.ecran]?.zones ? ECARTS_ACCEPTES[m.ecran] : null
     if (accepte) {
       expect(m.masque, `référence masquée absente du manifeste pour ${m.ecran} (relancer references.mjs)`).toBeTruthy()
       const p = await page.context().newPage()
@@ -105,10 +170,13 @@ for (const [ref, m] of Object.entries(manifeste)) {
       const lu = await lireProprietes(page, accepte.assertions, "site")
       expect(lu, `zone acceptée : le site ne reproduit pas ${accepte.assertions.map((a) => a.propriete).join(", ")} de l'atelier`).toEqual(attendu)
       await poserMasques(page, m.masque.zones)
-      nomRef = ref.replace(".png", ".masque.png")
+      nomRef = nomMasque(ref)
       expect(empreinte(join(ici, "__baselines__", nomRef)), `référence masquée ${nomRef} modifiée`).toBe(m.masque.sha256)
     }
 
+    // Le fichier que toHaveScreenshot lira doit être celui dont l'empreinte vient d'être vérifiée : sinon Playwright
+    // écrit la capture du site à sa place au premier passage et la compare à elle-même ensuite (references.mjs, nomMasque).
+    expect(test.info().snapshotPath(nomRef, { kind: "screenshot" }), "toHaveScreenshot lirait un autre fichier que la référence vérifiée").toBe(join(ici, "__baselines__", nomRef))
     await expect(page).toHaveScreenshot(nomRef, {
       clip: { x: 0, y: 0, width: m.w, height: m.h },
       scale: "device",
@@ -116,5 +184,8 @@ for (const [ref, m] of Object.entries(manifeste)) {
       maxDiffPixels: 0,
       animations: "disabled",
     })
+    // Compte strict (exact.mjs) : toHaveScreenshot écarte les pixels qu'il juge d'anticrénelage, même au seuil 0.
+    const strict = await compterEcarts(page.context(), readFileSync(join(ici, "__baselines__", nomRef)), await captureStable(page, { x: 0, y: 0, width: m.w, height: m.h }))
+    expect(strict, `compte strict contre ${nomRef}`).toEqual({ pixels: 0, total: m.w * m.h * 4 })
   })
 }
