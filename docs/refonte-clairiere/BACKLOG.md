@@ -25,6 +25,7 @@ ferme avec la mesure qui le ferme.
 | Vérifié : listes et filtres des recherches ratées | 1 | comptes seulement, M src/api/forme.py:161-172 ; `arguments` non copiés, :166 |
 | done.aide, done.court_circuit, done.secours lus nulle part | 1 | grep vide dans S src (inventaire site §3) |
 | Fiche : tendance, coordonnées, boursiers, académie, insertion | 2 | M src/api/fiches.py:8-9, 32-45 ; lat/lon seulement dans M src/v2/outils.py:651, 665 |
+| Vecteurs SSE existants divergés entre site et moteur (V12 à V17 : `v2f` côté site, `v2l` et `aide: null` côté moteur) | 1 (1b) | sha256 44778a05… (site src/lib/api/__fixtures__/vecteurs_sse_v2.json) contre 7ffef08d… (moteur docs/prod/vecteurs_sse_v2.json, 104ef0a1), 15/10 ; aucun test ne compare les deux copies |
 | Calendrier 2027 officiel non publié | 3 | TIMELINE_2026 : 24 événements, rien sur Parcoursup 2027 (S src/lib/calendar/timeline.ts:81, mesure vitest du 15/10 citée au README de l'atelier l.36) |
 | Réservation inerte, aucun rendez-vous enregistré | 3 | S booking-client.tsx:146-151, 377 |
 | Fonction d'effacement absente | 3 | README de l'atelier l.40 |
