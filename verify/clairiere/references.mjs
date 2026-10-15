@@ -19,7 +19,7 @@
 import { chromium } from "/home/matteo_linux/projets/.claude/verify-kit/node_modules/@playwright/test/index.mjs"
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from "node:fs"
 import { createHash } from "node:crypto"
-import { dirname, join } from "node:path"
+import { basename, dirname, join } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import { tmpdir } from "node:os"
 import { mkdtempSync } from "node:fs"
@@ -29,10 +29,12 @@ const atelier = join(ici, "../../docs/refonte-clairiere/atelier")
 const sortie = join(ici, "__baselines__")
 const manifeste = join(ici, "references.json")
 
-// Images de l'atelier sauvegardées (rendu.py, 15/10). Toute autre /_blob/ est une erreur.
+// Images de l'atelier, chemin relatif à atelier/ (2 premières : rendu.py, 15/10 ; la 3e : pièce
+// de l'atelier en ligne déposée par Jarvis le 15/10 pour l'écran 1.2). Toute autre /_blob/ est une erreur.
 const BLOBS = {
-  "2304b1eef6a00866159ab01a512cf036": "symbole-clair.svg",
-  f1680cd359f21400d359e3ad28185be5: "lockup-sombre.svg",
+  "2304b1eef6a00866159ab01a512cf036": "logos/symbole-clair.svg",
+  f1680cd359f21400d359e3ad28185be5: "logos/lockup-sombre.svg",
+  "6e925716a704b787457986259ead549e": "_blob/6e925716a704b787457986259ead549e.svg",
 }
 
 export function construirePage(nom, dossierTmp) {
@@ -40,8 +42,8 @@ export function construirePage(nom, dossierTmp) {
   const helmet = s.match(/<helmet>([\s\S]*?)<\/helmet>/)[1]
   let corps = s.match(/<\/helmet>([\s\S]*?)<\/x-dc>/)[1]
   const inconnus = [...new Set([...corps.matchAll(/\/_blob\/([0-9a-f]+)/g)].map((m) => m[1]))].filter((b) => !(b in BLOBS))
-  for (const [b, f] of Object.entries(BLOBS)) corps = corps.replaceAll(`/_blob/${b}`, f)
-  for (const f of Object.values(BLOBS)) copyFileSync(join(atelier, "logos", f), join(dossierTmp, f))
+  for (const [b, f] of Object.entries(BLOBS)) corps = corps.replaceAll(`/_blob/${b}`, basename(f))
+  for (const f of Object.values(BLOBS)) copyFileSync(join(atelier, f), join(dossierTmp, basename(f)))
   copyFileSync(join(atelier, "clairiere.css"), join(dossierTmp, "clairiere.css"))
   const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><link rel="stylesheet" href="clairiere.css">${helmet}</head><body>${corps}</body></html>`
   const cible = join(dossierTmp, nom.replace(".dc.html", ".html"))

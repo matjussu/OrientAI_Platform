@@ -19,7 +19,7 @@ export const SOURCES = {
   possibilites: "stockage local `orientai_possibilites_v1` (S src/lib/storage/possibilites.ts:17) + GET /api/v2/fiches pour le rafraîchissement (S src/lib/api/fiches.ts:15-36)",
   completions: "stockage local `orientai_calendar_completions_v1` (S src/lib/calendar/completions.ts:16)",
   dates: "SOURCE PROVISOIRE : dates de démo 2027 (décision du 14/10, README de l'atelier l.147-148), dans un module unique src/lib/clairiere/dates.ts à créer au lot 0, remplaçable par le calendrier officiel 2027 dès sa publication ; étapes, textes et liens repris de TIMELINE_2026 (S src/lib/calendar/timeline.ts:81, 24 événements)",
-  rdv: "SOURCE PROVISOIRE : CIO, conseillère et créneaux fictifs (README l.171) ; stockage local du rendez-vous à créer (S : la réservation est inerte, booking-client.tsx:146-151, 377)",
+  rdv: "SOURCE PROVISOIRE, outil d'agenda à choisir au lot 3 : créneaux réels d'Ella et de Matteo pour la version équipe (Matteo 12672, 12674) ; dans l'atelier, créneaux fictifs (README l.171) ; stockage local du rendez-vous à créer (S : la réservation est inerte, booking-client.tsx:146-151, 377)",
   resume: "POST /api/v1/summarize (S src/app/api/[[...route]]/route.ts:435-436, Mistral mistral-small-2603), règles de S src/lib/booking/prompts.ts",
   reglages: "stockage local `orientai_a11y_prefs_v1` réduit à dyslexie + taille du texte (S src/hooks/use-a11y-prefs.ts:6-14)",
   fixe: "données fixes du site (textes de l'atelier)",
@@ -58,8 +58,7 @@ export const MANQUES = {
   "S-rdv-reel": "à trancher avant la mise en ligne : vrai outil d'agenda et page Confidentialité (README l.47)",
   "S-dates-2027": "à trancher avant la mise en ligne : « dates 2027 à venir » tant que le calendrier officiel n'est pas publié (README l.45-46)",
   "S-tts": "site : TTSButton existe (S src/components/chat/Message.tsx:181), à reprendre dans la rangée copier / écouter / drapeau",
-  "S-cio": "site : aucune liste de CIO ; source réelle possible : annuaire de l'Éducation nationale (à vérifier, non mesuré)",
-  "S-blob-1.2": "atelier : le symbole de l'écran 1.2 (/_blob/6e925716…) n'est pas dans la sauvegarde ; le rendu de référence montre une image cassée (rendu.py ne connaît que 2 blobs)",
+  "S-rdv-1.6": "atelier : 1.6 montre un rendez-vous au CIO, or seule la version équipe (visio avec Ella ou Matteo) va en prod (Matteo 12674) ; aucun écran de l'atelier ne montre 1.6 avec un échange équipe : à redessiner ou à confirmer, question posée à Jarvis le 15/10",
 };
 
 // ---------------------------------------------------------------------------
@@ -121,7 +120,7 @@ export const PAGES = {
     route: "/rendez-vous",
     composants: [COQUILLE, "Page Rendez-vous : nouvelle (remplace S booking-client.tsx et ses 5 étapes, CounselorCard, BookingStepper)", "Résumé : repris de S ConversationContextPicker + use-summarize.ts:61", "Ajouter à mon agenda : génération .ics reprise de S BookingConfirmation.tsx:67, 122"],
     donnees: ["rdv", "resume", "historique"],
-    manques: ["S-rdv-stockage", "S-rdv-reel", "S-cio"],
+    manques: ["S-rdv-stockage", "S-rdv-reel"],
     lot: "3",
   },
   reglages: {
@@ -138,19 +137,22 @@ export const PAGES = {
 // s'AJOUTENT à ceux de la page (composants, donnees, manques) ou la remplacent
 // (route, lot).
 // ---------------------------------------------------------------------------
+// Version CIO de Rendez-vous : construite plus tard, quand il y aura des conseillers (Matteo 12674, 15/10).
+const HORS = "hors refonte, plus tard (version CIO, Matteo 12674)"
+
 export const ECRANS = {
   // 1. Home
   "Dir-1-matiere.dc.html": { lot: "0 (coquille) puis 1 (contenu)" },
   "Home-1-tel-d1.dc.html": { lot: "0 (coquille) puis 1 (contenu)", composants: ["Carte « Prochaine date Parcoursup » : nouvelle"] },
-  "Home-1b-sans-menu-ordi.dc.html": { lot: "0", composants: ["Repli de la barre latérale : repris de S AppShell.tsx:46-53, présentation nouvelle"], manques: ["S-blob-1.2"] },
+  "Home-1b-sans-menu-ordi.dc.html": { lot: "0", composants: ["Repli de la barre latérale : repris de S AppShell.tsx:46-53, présentation nouvelle", "Symbole : logos/symbole-sombre.svg sur le site ; pour la référence, la pièce de l'atelier en ligne déposée par Jarvis le 15/10 (atelier/_blob/6e925716….svg, mêmes 81 cercles, sérialisation différente)"] },
   "Home-1c-calendrier-vide-ordi.dc.html": { composants: ["3 cartes vers Mes possibilités, Échéances, Rendez-vous : nouvelles"], donnees: ["completions"] },
   "Home-1c-calendrier-vide-tel.dc.html": { donnees: ["completions"] },
   "Home-1d-menu-tel-feuille-verte.dc.html": { lot: "0", composants: ["Feuille du bas verte : nouvelle (remplace le tiroir gauche S SidebarMobile.tsx:37-40)"] },
   "Home-2-retour-ordi.dc.html": { composants: ["Historique groupé (Aujourd'hui, Cette semaine, Plus ancien) et compteur : nouveaux (remplace « Récents » S Sidebar.tsx:194-227)"] },
   "Home-2-retour-tel.dc.html": {},
   "Home-2-menu-tel-retour.dc.html": { lot: "0 (feuille) puis 1 (historique en cartes glissantes)", composants: ["Historique en cartes glissantes : nouveau"] },
-  "Home-3-rdv-ordi.dc.html": { donnees: ["rdv"], manques: ["S-rdv-stockage"], composants: ["Le rendez-vous devient la date proche de « Vos dates »"] },
-  "Home-3-rdv-tel.dc.html": { donnees: ["rdv"], manques: ["S-rdv-stockage"], composants: ["Carte « Votre rendez-vous »"] },
+  "Home-3-rdv-ordi.dc.html": { donnees: ["rdv"], manques: ["S-rdv-stockage", "S-rdv-1.6"], composants: ["Le rendez-vous devient la date proche de « Vos dates »"] },
+  "Home-3-rdv-tel.dc.html": { donnees: ["rdv"], manques: ["S-rdv-stockage", "S-rdv-1.6"], composants: ["Carte « Votre rendez-vous »"] },
   "Home-4-recherche-ordi.dc.html": { composants: ["Champ de recherche dans « Vos questions » : nouveau"], manques: ["S-recherche-historique"] },
   "Home-4-recherche-tel.dc.html": { route: "/questions (nouvelle, téléphone, ouverte par « Tout voir »)", composants: ["Page « Vos questions » : nouvelle"], manques: ["S-recherche-historique"] },
 
@@ -213,16 +215,16 @@ export const ECRANS = {
   "Ech-3-bas-tel.dc.html": {},
 
   // 8. Rendez-vous
-  "Rdv-1-reserver-ordi.dc.html": { composants: ["Ville ou code postal tapés, 3 CIO les plus proches + visio, semaine, créneaux, résumé modifiable, récapitulatif vert"] },
-  "Rdv-1-reserver-tel.dc.html": {},
-  "Rdv-1-reserver-tel-bas.dc.html": { composants: ["Résumé lu en entier, e-mail, barre Réserver"] },
-  "Rdv-1b-mois-ordi.dc.html": { composants: ["« Voir le mois » déplie le mois"] },
-  "Rdv-1b-mois-tel.dc.html": {},
-  "Rdv-2-confirme-ordi.dc.html": { composants: ["Confirmation façon Échéances : agenda, déplacer ou annuler, retirer le résumé"] },
-  "Rdv-2-confirme-tel.dc.html": {},
-  "Rdv-3-retour-ordi.dc.html": { composants: ["Le prochain rendez-vous en tête, un seul à venir à la fois"] },
-  "Rdv-3-retour-tel.dc.html": {},
-  "Rdv-4-equipe-ordi.dc.html": { composants: ["Avant les conseillers : 20 minutes en visio avec Ella ou Matteo"] },
+  "Rdv-1-reserver-ordi.dc.html": { composants: ["Ville ou code postal tapés, 3 CIO les plus proches + visio, semaine, créneaux, résumé modifiable, récapitulatif vert"], lot: HORS },
+  "Rdv-1-reserver-tel.dc.html": { lot: HORS },
+  "Rdv-1-reserver-tel-bas.dc.html": { composants: ["Résumé lu en entier, e-mail, barre Réserver"], lot: HORS },
+  "Rdv-1b-mois-ordi.dc.html": { composants: ["« Voir le mois » déplie le mois"], lot: HORS },
+  "Rdv-1b-mois-tel.dc.html": { lot: HORS },
+  "Rdv-2-confirme-ordi.dc.html": { composants: ["Confirmation façon Échéances : agenda, déplacer ou annuler, retirer le résumé"], lot: HORS },
+  "Rdv-2-confirme-tel.dc.html": { lot: HORS },
+  "Rdv-3-retour-ordi.dc.html": { composants: ["Le prochain rendez-vous en tête, un seul à venir à la fois"], lot: HORS },
+  "Rdv-3-retour-tel.dc.html": { lot: HORS },
+  "Rdv-4-equipe-ordi.dc.html": { composants: ["Version équipe, celle qui va en prod (Matteo 12674) : 20 minutes en visio avec Ella ou Matteo"] },
   "Rdv-4-equipe-tel.dc.html": {},
   "Rdv-4-equipe-tel-bas.dc.html": {},
   "Rdv-5-equipe-confirme-ordi.dc.html": {},

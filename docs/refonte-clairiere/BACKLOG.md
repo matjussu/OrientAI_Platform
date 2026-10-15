@@ -8,11 +8,11 @@ ferme avec la mesure qui le ferme.
 
 | Item | Lot | Mesure qui l'ouvre |
 |---|---|---|
-| Symbole de l'écran 1.2 absent de la sauvegarde | 0 | `node verify/clairiere/references.mjs Home-1b-sans-menu-ordi.dc.html` échoue : `/_blob/6e925716…` sans fichier (15/10) |
 | Police chargée par le réseau dans les références | 0 | 1 passage sur 5 sous le levier `--creme` avec des écarts de glyphes sur 2 écrans téléphone, cause non établie (PROPOSITION.md §2) |
 | Contrôle d'identité site / atelier à 0 pixel sur la coquille | 0 | aucun écran du site n'existe encore ; témoin de la méthode : PROPOSITION.md §2 |
 | Copie à l'octet de clairiere.css avec témoin | 0 | à créer (PROPOSITION.md §3.1) |
 | Renommage OrientAI vers Clairière dans l'interface et les métadonnées | 0 | 87 occurrences dans src hors tests (`grep -rno "OrientAI" src --include=*.ts --include=*.tsx \| grep -v '\.test\.' \| wc -l` sur fb1ca08) + 3 marques coupées par un span (`grep -rn "Orient<" src`) |
+| Écran 1.6 : rendez-vous au CIO alors que seule la version équipe va en prod | 1 | Matteo 12674 ; aucun écran 1.6 version équipe dans l'atelier |
 | Jour fictif des écrans de la home | 1 | 1.1 à 1.5 et 1.7 montrent le 20 janvier comme prochaine date, 1.6 est au 10/02/2027 (Q2) |
 | Crise : numéros en champ structuré | 1 | texte seul, M src/rag/scope_classifier.py:216-232 |
 | Encart d'aide : numéros en champ structuré | 1 | texte Markdown, M src/v2/routeur.py:166-169 |
@@ -25,3 +25,9 @@ ferme avec la mesure qui le ferme.
 | Réservation inerte, aucun rendez-vous enregistré | 3 | S booking-client.tsx:146-151, 377 |
 | Fonction d'effacement absente | 3 | README de l'atelier l.40 |
 | Commentaire faux « 27 événements » | 3 | S timeline.ts:73 dit 27 ; `awk "NR>=81 && NR<426" src/lib/calendar/timeline.ts | grep -c 'id: "'` rend 24 (15/10) |
+
+## Fermés
+
+| Item | Mesure qui le ferme |
+|---|---|
+| Symbole de l'écran 1.2 absent de la sauvegarde | pièce déposée par Jarvis le 15/10 (`atelier/_blob/6e925716a704b787457986259ead549e.svg`, sha256 5ec017b0…68899) ; rendu de référence : voir l'order-done du lot 0 |

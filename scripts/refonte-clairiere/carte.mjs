@@ -91,10 +91,11 @@ for (const [id, fs] of Object.entries(parPage)) {
 L.push("");
 const parLot = {};
 for (const f of retenus) {
-  const l = fusion(f).lot.match(/^\d/)[0];
+  const m = fusion(f).lot.match(/^\d/);
+  const l = m ? `lot ${m[0]}` : fusion(f).lot;
   parLot[l] = (parLot[l] || 0) + 1;
 }
-L.push("Écrans par lot (premier lot cité) : " + Object.entries(parLot).sort().map(([l, n]) => `lot ${l} : ${n}`).join(", ") + ".");
+L.push("Écrans par lot (premier lot cité) : " + Object.entries(parLot).sort().map(([l, n]) => `${l} : ${n}`).join(", ") + ".");
 L.push("");
 
 for (const [id, fs] of Object.entries(parPage)) {

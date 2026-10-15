@@ -151,7 +151,8 @@ Principe : aucune valeur n'est retapée ni réinterprétée en classes Tailwind.
 | 0 Fondations | coquille : 1.1 ordi et tél, 1.2, 1.4, menu de 1.5 (5 écrans) | rien | aucun |
 | 1 Cœur | 40 : home 1.1 à 1.7 (contenu), Conversation 2.1 à 2.3, Cas sensibles, Pannes et Signaler, Vérifié | lot 0 | C1 à C4 |
 | 2 Possibilités et fiche | 8 : 2.4 fiche, page 5 | lot 1 (cartes et signet de la conversation) | C5 |
-| 3 Échéances, Rendez-vous, Réglages | 27, dont 9.3 qui attend le lot 1 (il agit sur la conversation) | lot 0 | aucun |
+| 3 Échéances, Rendez-vous (version équipe), Réglages | 18 : page 7, 8.4 et 8.5, page 9 ; 9.3 attend le lot 1 (il agit sur la conversation) | lot 0 | aucun (outil d'agenda à choisir) |
+| Hors refonte | 9 : version CIO de Rendez-vous (8.1 à 8.3, 8.1 bis), construite quand il y aura des conseillers (Matteo 12674) | | |
 
 Parallèle : lots 1 et 3 après le lot 0, deux worktrees (proposition de Jarvis, d'accord). Ce qui les rendrait
 dépendants est posé au lot 0 pour qu'ils ne se croisent pas :
@@ -177,6 +178,12 @@ Contrats front / moteur à écrire au début du lot 1 (`docs/refonte-clairiere/c
   les a, insertion (exclue de /v2/fiches par conception, M fiches.py:8-9 : décision, Q7).
 
 ## 5. Questions
+
+Réponses de Jarvis et de Matteo du 15/10 (16h45 à 17h01) : Q1 `refonte/clairiere` (Matteo 12672) ; Q2 jour fictif
+calculé sur dates.ts, proposé 15/01/2027 s'il ne tombe aucune date de démo entre le 15 et le 20 (Jarvis) ; Q3 symbole
+sombre, pièce de l'atelier en ligne déposée dans `atelier/_blob/` ; Q4 oui ; Q5 et Q6 avant la bascule, d'ici là l'atelier
+tel quel ; Q7 à Q9 au début du lot concerné. Nouvelle : Q10 écran 1.6 (rendez-vous au CIO) face à la version équipe.
+
 
 - Q1 Cible des PR : branche d'intégration `refonte/clairiere` (proposée) ou `main` (Matteo).
 - Q2 Jour fictif de la home : 1.1, 1.3, 1.5 et 1.7 montrent le 20 janvier comme prochaine date, donc un jour antérieur au

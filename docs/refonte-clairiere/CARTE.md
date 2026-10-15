@@ -15,10 +15,10 @@ Compte : 80 écrans retenus sur 9 pages, 16 explorations archivées (non implém
 | 5. Mes possibilités | 6 | 2 |
 | 6. Vérifié | 4 | 1 |
 | 7. Échéances | 6 | 3 |
-| 8. Rendez-vous | 14 | 3 |
+| 8. Rendez-vous | 14 | hors refonte, plus tard (version CIO, Matteo 12674) ; 3 |
 | 9. Réglages | 7 | 3 ; 3, après le lot 1 (agit sur la conversation) |
 
-Écrans par lot (premier lot cité) : lot 0 : 5, lot 1 : 40, lot 2 : 8, lot 3 : 27.
+Écrans par lot (premier lot cité) : hors refonte, plus tard (version CIO, Matteo 12674) : 9, lot 0 : 5, lot 1 : 40, lot 2 : 8, lot 3 : 18.
 
 ## 1. Home
 
@@ -52,9 +52,9 @@ Compte : 80 écrans retenus sur 9 pages, 16 explorations archivées (non implém
 
 ### 1.2 Barre latérale masquée : ordinateur (sur téléphone le menu est toujours masqué)
 
-- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Accueil : nouveau (remplace S src/app/home-chat.tsx état vide l.333-347, EmptyStateHero, PrototypeNotice) ; Champ de question : remplacé (S MessageInput.tsx) ; Frise « Vos dates » : nouvelle ; Repli de la barre latérale : repris de S AppShell.tsx:46-53, présentation nouvelle
+- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Accueil : nouveau (remplace S src/app/home-chat.tsx état vide l.333-347, EmptyStateHero, PrototypeNotice) ; Champ de question : remplacé (S MessageInput.tsx) ; Frise « Vos dates » : nouvelle ; Repli de la barre latérale : repris de S AppShell.tsx:46-53, présentation nouvelle ; Symbole : logos/symbole-sombre.svg sur le site ; pour la référence, la pièce de l'atelier en ligne déposée par Jarvis le 15/10 (atelier/_blob/6e925716….svg, mêmes 81 cercles, sérialisation différente)
 - Données : `profil`, `historique`, `possibilites`, `dates`, `fixe`
-- Manques : `S-dates-2027`, `S-blob-1.2`
+- Manques : `S-dates-2027`
 
 ### 1.3 Calendrier vide : ordinateur (raccourcis vers les pages)
 
@@ -96,13 +96,13 @@ Compte : 80 écrans retenus sur 9 pages, 16 explorations archivées (non implém
 
 - Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Accueil : nouveau (remplace S src/app/home-chat.tsx état vide l.333-347, EmptyStateHero, PrototypeNotice) ; Champ de question : remplacé (S MessageInput.tsx) ; Frise « Vos dates » : nouvelle ; Le rendez-vous devient la date proche de « Vos dates »
 - Données : `profil`, `historique`, `possibilites`, `dates`, `fixe`, `rdv`
-- Manques : `S-dates-2027`, `S-rdv-stockage`
+- Manques : `S-dates-2027`, `S-rdv-stockage`, `S-rdv-1.6`
 
 ### 1.6 Retour avec un rendez-vous pris : téléphone (la carte de la prochaine date)
 
 - Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Accueil : nouveau (remplace S src/app/home-chat.tsx état vide l.333-347, EmptyStateHero, PrototypeNotice) ; Champ de question : remplacé (S MessageInput.tsx) ; Frise « Vos dates » : nouvelle ; Carte « Votre rendez-vous »
 - Données : `profil`, `historique`, `possibilites`, `dates`, `fixe`, `rdv`
-- Manques : `S-dates-2027`, `S-rdv-stockage`
+- Manques : `S-dates-2027`, `S-rdv-stockage`, `S-rdv-1.6`
 
 ### 1.7 Recherche dans l'historique : ordinateur (la loupe de « Vos questions », titres et texte)
 
@@ -472,15 +472,15 @@ Compte : 80 écrans retenus sur 9 pages, 16 explorations archivées (non implém
 
 | N° | Écran (fichier) | Artboard | Route | Lot |
 |---|---|---|---|---|
-| 8.1 | 8.1 Prendre rendez-vous : ordinateur (la ville tapée par l'élève, les 3 CIO les plus proches, quand, ce que Claire transmet ; CIO, conseillère et créneaux fictifs, résumé écrit selon prompts.ts)<br>`Rdv-1-reserver-ordi.dc.html` | 1280x860 (ordinateur) | /rendez-vous | 3 |
-| 8.1 | 8.1 Prendre rendez-vous : téléphone, haut de page<br>`Rdv-1-reserver-tel.dc.html` | 390x844 (téléphone) | /rendez-vous | 3 |
-| 8.1 | 8.1 Prendre rendez-vous : téléphone, bas de page (résumé lu en entier, e-mail)<br>`Rdv-1-reserver-tel-bas.dc.html` | 390x844 (téléphone) | /rendez-vous | 3 |
-| 8.1 bis | 8.1 bis Voir le mois : ordinateur (le mois entier à la place de la semaine)<br>`Rdv-1b-mois-ordi.dc.html` | 1280x860 (ordinateur) | /rendez-vous | 3 |
-| 8.1 bis | 8.1 bis Voir le mois : téléphone<br>`Rdv-1b-mois-tel.dc.html` | 390x844 (téléphone) | /rendez-vous | 3 |
-| 8.2 | 8.2 C'est réservé : ordinateur (la date en grand, agenda, déplacer ou annuler, ce qui a été transmis)<br>`Rdv-2-confirme-ordi.dc.html` | 1280x860 (ordinateur) | /rendez-vous | 3 |
-| 8.2 | 8.2 C'est réservé : téléphone<br>`Rdv-2-confirme-tel.dc.html` | 390x844 (téléphone) | /rendez-vous | 3 |
-| 8.3 | 8.3 En revenant : ordinateur (le rendez-vous à venir en tête, un seul à la fois)<br>`Rdv-3-retour-ordi.dc.html` | 1280x860 (ordinateur) | /rendez-vous | 3 |
-| 8.3 | 8.3 En revenant : téléphone<br>`Rdv-3-retour-tel.dc.html` | 390x844 (téléphone) | /rendez-vous | 3 |
+| 8.1 | 8.1 Prendre rendez-vous : ordinateur (la ville tapée par l'élève, les 3 CIO les plus proches, quand, ce que Claire transmet ; CIO, conseillère et créneaux fictifs, résumé écrit selon prompts.ts)<br>`Rdv-1-reserver-ordi.dc.html` | 1280x860 (ordinateur) | /rendez-vous | hors refonte, plus tard (version CIO, Matteo 12674) |
+| 8.1 | 8.1 Prendre rendez-vous : téléphone, haut de page<br>`Rdv-1-reserver-tel.dc.html` | 390x844 (téléphone) | /rendez-vous | hors refonte, plus tard (version CIO, Matteo 12674) |
+| 8.1 | 8.1 Prendre rendez-vous : téléphone, bas de page (résumé lu en entier, e-mail)<br>`Rdv-1-reserver-tel-bas.dc.html` | 390x844 (téléphone) | /rendez-vous | hors refonte, plus tard (version CIO, Matteo 12674) |
+| 8.1 bis | 8.1 bis Voir le mois : ordinateur (le mois entier à la place de la semaine)<br>`Rdv-1b-mois-ordi.dc.html` | 1280x860 (ordinateur) | /rendez-vous | hors refonte, plus tard (version CIO, Matteo 12674) |
+| 8.1 bis | 8.1 bis Voir le mois : téléphone<br>`Rdv-1b-mois-tel.dc.html` | 390x844 (téléphone) | /rendez-vous | hors refonte, plus tard (version CIO, Matteo 12674) |
+| 8.2 | 8.2 C'est réservé : ordinateur (la date en grand, agenda, déplacer ou annuler, ce qui a été transmis)<br>`Rdv-2-confirme-ordi.dc.html` | 1280x860 (ordinateur) | /rendez-vous | hors refonte, plus tard (version CIO, Matteo 12674) |
+| 8.2 | 8.2 C'est réservé : téléphone<br>`Rdv-2-confirme-tel.dc.html` | 390x844 (téléphone) | /rendez-vous | hors refonte, plus tard (version CIO, Matteo 12674) |
+| 8.3 | 8.3 En revenant : ordinateur (le rendez-vous à venir en tête, un seul à la fois)<br>`Rdv-3-retour-ordi.dc.html` | 1280x860 (ordinateur) | /rendez-vous | hors refonte, plus tard (version CIO, Matteo 12674) |
+| 8.3 | 8.3 En revenant : téléphone<br>`Rdv-3-retour-tel.dc.html` | 390x844 (téléphone) | /rendez-vous | hors refonte, plus tard (version CIO, Matteo 12674) |
 | 8.4 | 8.4 Avant les conseillers : ordinateur (la même page, avec l'équipe Clairière en visio)<br>`Rdv-4-equipe-ordi.dc.html` | 1280x860 (ordinateur) | /rendez-vous | 3 |
 | 8.4 | 8.4 Avant les conseillers : téléphone, haut de page<br>`Rdv-4-equipe-tel.dc.html` | 390x844 (téléphone) | /rendez-vous | 3 |
 | 8.4 | 8.4 Avant les conseillers : téléphone, bas de page<br>`Rdv-4-equipe-tel-bas.dc.html` | 390x844 (téléphone) | /rendez-vous | 3 |
@@ -491,85 +491,85 @@ Compte : 80 écrans retenus sur 9 pages, 16 explorations archivées (non implém
 
 - Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous : nouvelle (remplace S booking-client.tsx et ses 5 étapes, CounselorCard, BookingStepper) ; Résumé : repris de S ConversationContextPicker + use-summarize.ts:61 ; Ajouter à mon agenda : génération .ics reprise de S BookingConfirmation.tsx:67, 122 ; Ville ou code postal tapés, 3 CIO les plus proches + visio, semaine, créneaux, résumé modifiable, récapitulatif vert
 - Données : `rdv`, `resume`, `historique`
-- Manques : `S-rdv-stockage`, `S-rdv-reel`, `S-cio`
+- Manques : `S-rdv-stockage`, `S-rdv-reel`
 
 ### 8.1 Prendre rendez-vous : téléphone, haut de page
 
 - Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous : nouvelle (remplace S booking-client.tsx et ses 5 étapes, CounselorCard, BookingStepper) ; Résumé : repris de S ConversationContextPicker + use-summarize.ts:61 ; Ajouter à mon agenda : génération .ics reprise de S BookingConfirmation.tsx:67, 122
 - Données : `rdv`, `resume`, `historique`
-- Manques : `S-rdv-stockage`, `S-rdv-reel`, `S-cio`
+- Manques : `S-rdv-stockage`, `S-rdv-reel`
 
 ### 8.1 Prendre rendez-vous : téléphone, bas de page (résumé lu en entier, e-mail)
 
 - Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous : nouvelle (remplace S booking-client.tsx et ses 5 étapes, CounselorCard, BookingStepper) ; Résumé : repris de S ConversationContextPicker + use-summarize.ts:61 ; Ajouter à mon agenda : génération .ics reprise de S BookingConfirmation.tsx:67, 122 ; Résumé lu en entier, e-mail, barre Réserver
 - Données : `rdv`, `resume`, `historique`
-- Manques : `S-rdv-stockage`, `S-rdv-reel`, `S-cio`
+- Manques : `S-rdv-stockage`, `S-rdv-reel`
 
 ### 8.1 bis Voir le mois : ordinateur (le mois entier à la place de la semaine)
 
 - Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous : nouvelle (remplace S booking-client.tsx et ses 5 étapes, CounselorCard, BookingStepper) ; Résumé : repris de S ConversationContextPicker + use-summarize.ts:61 ; Ajouter à mon agenda : génération .ics reprise de S BookingConfirmation.tsx:67, 122 ; « Voir le mois » déplie le mois
 - Données : `rdv`, `resume`, `historique`
-- Manques : `S-rdv-stockage`, `S-rdv-reel`, `S-cio`
+- Manques : `S-rdv-stockage`, `S-rdv-reel`
 
 ### 8.1 bis Voir le mois : téléphone
 
 - Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous : nouvelle (remplace S booking-client.tsx et ses 5 étapes, CounselorCard, BookingStepper) ; Résumé : repris de S ConversationContextPicker + use-summarize.ts:61 ; Ajouter à mon agenda : génération .ics reprise de S BookingConfirmation.tsx:67, 122
 - Données : `rdv`, `resume`, `historique`
-- Manques : `S-rdv-stockage`, `S-rdv-reel`, `S-cio`
+- Manques : `S-rdv-stockage`, `S-rdv-reel`
 
 ### 8.2 C'est réservé : ordinateur (la date en grand, agenda, déplacer ou annuler, ce qui a été transmis)
 
 - Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous : nouvelle (remplace S booking-client.tsx et ses 5 étapes, CounselorCard, BookingStepper) ; Résumé : repris de S ConversationContextPicker + use-summarize.ts:61 ; Ajouter à mon agenda : génération .ics reprise de S BookingConfirmation.tsx:67, 122 ; Confirmation façon Échéances : agenda, déplacer ou annuler, retirer le résumé
 - Données : `rdv`, `resume`, `historique`
-- Manques : `S-rdv-stockage`, `S-rdv-reel`, `S-cio`
+- Manques : `S-rdv-stockage`, `S-rdv-reel`
 
 ### 8.2 C'est réservé : téléphone
 
 - Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous : nouvelle (remplace S booking-client.tsx et ses 5 étapes, CounselorCard, BookingStepper) ; Résumé : repris de S ConversationContextPicker + use-summarize.ts:61 ; Ajouter à mon agenda : génération .ics reprise de S BookingConfirmation.tsx:67, 122
 - Données : `rdv`, `resume`, `historique`
-- Manques : `S-rdv-stockage`, `S-rdv-reel`, `S-cio`
+- Manques : `S-rdv-stockage`, `S-rdv-reel`
 
 ### 8.3 En revenant : ordinateur (le rendez-vous à venir en tête, un seul à la fois)
 
 - Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous : nouvelle (remplace S booking-client.tsx et ses 5 étapes, CounselorCard, BookingStepper) ; Résumé : repris de S ConversationContextPicker + use-summarize.ts:61 ; Ajouter à mon agenda : génération .ics reprise de S BookingConfirmation.tsx:67, 122 ; Le prochain rendez-vous en tête, un seul à venir à la fois
 - Données : `rdv`, `resume`, `historique`
-- Manques : `S-rdv-stockage`, `S-rdv-reel`, `S-cio`
+- Manques : `S-rdv-stockage`, `S-rdv-reel`
 
 ### 8.3 En revenant : téléphone
 
 - Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous : nouvelle (remplace S booking-client.tsx et ses 5 étapes, CounselorCard, BookingStepper) ; Résumé : repris de S ConversationContextPicker + use-summarize.ts:61 ; Ajouter à mon agenda : génération .ics reprise de S BookingConfirmation.tsx:67, 122
 - Données : `rdv`, `resume`, `historique`
-- Manques : `S-rdv-stockage`, `S-rdv-reel`, `S-cio`
+- Manques : `S-rdv-stockage`, `S-rdv-reel`
 
 ### 8.4 Avant les conseillers : ordinateur (la même page, avec l'équipe Clairière en visio)
 
-- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous : nouvelle (remplace S booking-client.tsx et ses 5 étapes, CounselorCard, BookingStepper) ; Résumé : repris de S ConversationContextPicker + use-summarize.ts:61 ; Ajouter à mon agenda : génération .ics reprise de S BookingConfirmation.tsx:67, 122 ; Avant les conseillers : 20 minutes en visio avec Ella ou Matteo
+- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous : nouvelle (remplace S booking-client.tsx et ses 5 étapes, CounselorCard, BookingStepper) ; Résumé : repris de S ConversationContextPicker + use-summarize.ts:61 ; Ajouter à mon agenda : génération .ics reprise de S BookingConfirmation.tsx:67, 122 ; Version équipe, celle qui va en prod (Matteo 12674) : 20 minutes en visio avec Ella ou Matteo
 - Données : `rdv`, `resume`, `historique`
-- Manques : `S-rdv-stockage`, `S-rdv-reel`, `S-cio`
+- Manques : `S-rdv-stockage`, `S-rdv-reel`
 
 ### 8.4 Avant les conseillers : téléphone, haut de page
 
 - Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous : nouvelle (remplace S booking-client.tsx et ses 5 étapes, CounselorCard, BookingStepper) ; Résumé : repris de S ConversationContextPicker + use-summarize.ts:61 ; Ajouter à mon agenda : génération .ics reprise de S BookingConfirmation.tsx:67, 122
 - Données : `rdv`, `resume`, `historique`
-- Manques : `S-rdv-stockage`, `S-rdv-reel`, `S-cio`
+- Manques : `S-rdv-stockage`, `S-rdv-reel`
 
 ### 8.4 Avant les conseillers : téléphone, bas de page
 
 - Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous : nouvelle (remplace S booking-client.tsx et ses 5 étapes, CounselorCard, BookingStepper) ; Résumé : repris de S ConversationContextPicker + use-summarize.ts:61 ; Ajouter à mon agenda : génération .ics reprise de S BookingConfirmation.tsx:67, 122
 - Données : `rdv`, `resume`, `historique`
-- Manques : `S-rdv-stockage`, `S-rdv-reel`, `S-cio`
+- Manques : `S-rdv-stockage`, `S-rdv-reel`
 
 ### 8.5 Échange réservé : ordinateur
 
 - Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous : nouvelle (remplace S booking-client.tsx et ses 5 étapes, CounselorCard, BookingStepper) ; Résumé : repris de S ConversationContextPicker + use-summarize.ts:61 ; Ajouter à mon agenda : génération .ics reprise de S BookingConfirmation.tsx:67, 122
 - Données : `rdv`, `resume`, `historique`
-- Manques : `S-rdv-stockage`, `S-rdv-reel`, `S-cio`
+- Manques : `S-rdv-stockage`, `S-rdv-reel`
 
 ### 8.5 Échange réservé : téléphone
 
 - Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous : nouvelle (remplace S booking-client.tsx et ses 5 étapes, CounselorCard, BookingStepper) ; Résumé : repris de S ConversationContextPicker + use-summarize.ts:61 ; Ajouter à mon agenda : génération .ics reprise de S BookingConfirmation.tsx:67, 122
 - Données : `rdv`, `resume`, `historique`
-- Manques : `S-rdv-stockage`, `S-rdv-reel`, `S-cio`
+- Manques : `S-rdv-stockage`, `S-rdv-reel`
 
 ## 9. Réglages
 
@@ -632,7 +632,7 @@ Compte : 80 écrans retenus sur 9 pages, 16 explorations archivées (non implém
 - `possibilites` : stockage local `orientai_possibilites_v1` (S src/lib/storage/possibilites.ts:17) + GET /api/v2/fiches pour le rafraîchissement (S src/lib/api/fiches.ts:15-36)
 - `completions` : stockage local `orientai_calendar_completions_v1` (S src/lib/calendar/completions.ts:16)
 - `dates` : SOURCE PROVISOIRE : dates de démo 2027 (décision du 14/10, README de l'atelier l.147-148), dans un module unique src/lib/clairiere/dates.ts à créer au lot 0, remplaçable par le calendrier officiel 2027 dès sa publication ; étapes, textes et liens repris de TIMELINE_2026 (S src/lib/calendar/timeline.ts:81, 24 événements)
-- `rdv` : SOURCE PROVISOIRE : CIO, conseillère et créneaux fictifs (README l.171) ; stockage local du rendez-vous à créer (S : la réservation est inerte, booking-client.tsx:146-151, 377)
+- `rdv` : SOURCE PROVISOIRE, outil d'agenda à choisir au lot 3 : créneaux réels d'Ella et de Matteo pour la version équipe (Matteo 12672, 12674) ; dans l'atelier, créneaux fictifs (README l.171) ; stockage local du rendez-vous à créer (S : la réservation est inerte, booking-client.tsx:146-151, 377)
 - `resume` : POST /api/v1/summarize (S src/app/api/[[...route]]/route.ts:435-436, Mistral mistral-small-2603), règles de S src/lib/booking/prompts.ts
 - `reglages` : stockage local `orientai_a11y_prefs_v1` réduit à dyslexie + taille du texte (S src/hooks/use-a11y-prefs.ts:6-14)
 - `fixe` : données fixes du site (textes de l'atelier)
@@ -670,8 +670,7 @@ Préfixe M = côté moteur (OrientIA), S = côté site ou atelier.
 - `S-rdv-reel` (14 écrans) : à trancher avant la mise en ligne : vrai outil d'agenda et page Confidentialité (README l.47)
 - `S-dates-2027` (19 écrans) : à trancher avant la mise en ligne : « dates 2027 à venir » tant que le calendrier officiel n'est pas publié (README l.45-46)
 - `S-tts` (2 écrans) : site : TTSButton existe (S src/components/chat/Message.tsx:181), à reprendre dans la rangée copier / écouter / drapeau
-- `S-cio` (14 écrans) : site : aucune liste de CIO ; source réelle possible : annuaire de l'Éducation nationale (à vérifier, non mesuré)
-- `S-blob-1.2` (1 écran) : atelier : le symbole de l'écran 1.2 (/_blob/6e925716…) n'est pas dans la sauvegarde ; le rendu de référence montre une image cassée (rendu.py ne connaît que 2 blobs)
+- `S-rdv-1.6` (2 écrans) : atelier : 1.6 montre un rendez-vous au CIO, or seule la version équipe (visio avec Ella ou Matteo) va en prod (Matteo 12674) ; aucun écran de l'atelier ne montre 1.6 avec un échange équipe : à redessiner ou à confirmer, question posée à Jarvis le 15/10
 
 ## Explorations archivées (non implémentées)
 

@@ -19,5 +19,19 @@
     "w": 390,
     "h": 844,
     "sha256": "c3a9c44709c712b0de333527fa99a020b51ece9f63bc08b2dea20653884d9876"
+  },
+  "Home-1b-sans-menu-ordi.png": {
+    "ecran": "Home-1b-sans-menu-ordi.dc.html",
+    "titre": "1.2 Barre latérale masquée : ordinateur (sur téléphone le menu est toujours masqué)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "7275c5a7abec71b348beb68d6730bc214a7c3798cffa5ce7e0561ed24bde63ae"
+  },
+  "Home-2-menu-tel-retour.png": {
+    "ecran": "Home-2-menu-tel-retour.dc.html",
+    "titre": "1.5 Retour : menu ouvert, historique en cartes glissantes",
+    "w": 390,
+    "h": 844,
+    "sha256": "e6d95ff577b34e548752c2052dedfe957eab29c93af21f52d4cea95b0fb51fcd"
   }
 }
