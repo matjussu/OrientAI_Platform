@@ -67,26 +67,46 @@ async function stockage(page, fichierBarre, faites = {}) {
 
 const vue = (ordi) => (ordi ? ".cq-ordi" : ".cq-tel")
 
-/** Attend que les fondus correspondent à la position (ils suivent l'événement scroll, rendu par React). */
-async function poser(page, ordi, position) {
-  const s = vue(ordi)
-  await page.$eval(`${s} .ech-defile`, (el, bas) => (el.scrollTop = bas ? el.scrollHeight : 0), position === "bas")
-  await page.locator(`${s} [data-fondu="${position === "bas" ? "haut" : "bas"}"]`).waitFor()
-  await page.locator(`${s} [data-fondu="${position === "bas" ? "bas" : "haut"}"]`).waitFor({ state: "detached" })
+/**
+ * Pose la position de défilement et attend que les fondus la reflètent (ils suivent l'événement scroll, rendu par
+ * React). Une page qui ne dépasse pas n'a aucun fondu.
+ */
+async function poser(page, defile, position) {
+  const depasse = await page.$eval(defile, (el, bas) => {
+    el.scrollTop = bas ? el.scrollHeight : 0
+    return el.scrollHeight > el.clientHeight
+  }, position === "bas")
+  const cadre = `${defile} + [data-fondu], ${defile} ~ [data-fondu]`
+  if (!depasse) return page.locator(cadre).first().waitFor({ state: "detached" })
+  await page.locator(`${defile} ~ [data-fondu="${position === "bas" ? "haut" : "bas"}"]`).waitFor()
+  await page.locator(`${defile} ~ [data-fondu="${position === "bas" ? "bas" : "haut"}"]`).waitFor({ state: "detached" })
 }
 
-function echeance(fichier, { ordi, position = "haut", faites, geste }) {
+/** État d'une page du lot 3 : route, barre latérale lue dans l'artboard, conteneur défilant et sa position. */
+function etat({ route, barre, defile, pret, ordi, position = "haut", faites, geste }) {
+  const d = `${vue(ordi)} ${defile}`
   return {
-    route: "/echeances",
+    route,
     jour: JOUR,
-    stockage: (page) => stockage(page, "Ech-1-annee-ordi.dc.html", faites),
+    stockage: (page) => stockage(page, barre, faites),
     geste: async (page) => {
-      await page.locator(`${vue(ordi)} .ech-defile .note-e`).waitFor()
+      await page.locator(`${d} ${pret}`).first().waitFor()
+      // La position d'abord : un geste au bas de la page (téléphone, 9.2) le fait sur la page déjà descendue.
+      await poser(page, d, position)
       if (geste) await geste(page)
-      await poser(page, ordi, position)
+      await poser(page, d, position)
     },
-    defilants: [{ selecteur: `${vue(ordi)} .ech-defile`, position }],
+    defilants: [{ selecteur: d, position }],
   }
+}
+
+const echeance = (fichier, o) => etat({ route: "/echeances", barre: "Ech-1-annee-ordi.dc.html", defile: ".ech-defile", pret: ".note-e", ...o })
+const reglages = (fichier, o) => etat({ route: "/reglages", barre: "Reg-1-page-ordi.dc.html", defile: ".regl-defile", pret: ".donnees-r", ...o })
+
+// 9.2 : « Tout effacer sur cet appareil », la confirmation ouverte.
+const toutEffacer = (ordi) => async (page) => {
+  await page.locator(`${vue(ordi)} .btn-r.fort`).click()
+  await page.locator(`${vue(ordi)} [role="alertdialog"]`).waitFor()
 }
 
 // 7.2 : « C'est fait » de la prochaine étape (les vœux), confirmation affichée.
@@ -103,4 +123,9 @@ export const ETATS = {
   "Ech-2-coche-tel.dc.html": echeance("Ech-2-coche-tel.dc.html", { ordi: false, geste: cocherTete(false) }),
   "Ech-3-bas-ordi.dc.html": echeance("Ech-3-bas-ordi.dc.html", { ordi: true, position: "bas", faites: voeuxFaits }),
   "Ech-3-bas-tel.dc.html": echeance("Ech-3-bas-tel.dc.html", { ordi: false, position: "bas", faites: voeuxFaits }),
+  "Reg-1-page-ordi.dc.html": reglages("Reg-1-page-ordi.dc.html", { ordi: true }),
+  "Reg-1-page-tel.dc.html": reglages("Reg-1-page-tel.dc.html", { ordi: false }),
+  "Reg-1-page-tel-bas.dc.html": reglages("Reg-1-page-tel-bas.dc.html", { ordi: false, position: "bas" }),
+  "Reg-2-effacer-ordi.dc.html": reglages("Reg-2-effacer-ordi.dc.html", { ordi: true, geste: toutEffacer(true) }),
+  "Reg-2-effacer-tel.dc.html": reglages("Reg-2-effacer-tel.dc.html", { ordi: false, position: "bas", geste: toutEffacer(false) }),
 }
