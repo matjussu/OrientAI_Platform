@@ -94,15 +94,15 @@ Compte : 80 écrans retenus sur 9 pages, 16 explorations archivées (non implém
 
 ### 1.6 Retour avec un rendez-vous pris : ordinateur (il devient la date proche de « Vos dates »)
 
-- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Accueil : nouveau (remplace S src/app/home-chat.tsx état vide l.333-347, EmptyStateHero, PrototypeNotice) ; Champ de question : remplacé (S MessageInput.tsx) ; Frise « Vos dates » : nouvelle ; Le rendez-vous devient la date proche de « Vos dates »
+- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Accueil : nouveau (remplace S src/app/home-chat.tsx état vide l.333-347, EmptyStateHero, PrototypeNotice) ; Champ de question : remplacé (S MessageInput.tsx) ; Frise « Vos dates » : nouvelle ; Le rendez-vous devient la date proche de « Vos dates » ; Variante équipe (visio avec Ella, 18 h 00) validée par Matteo (12678, 15/10) : la SAUVEGARDE fait foi, pas l'atelier en ligne ; fichier à recopier dans atelier/ et empreinte à refaire au début du lot 1 (consigne de Jarvis du 15/10)
 - Données : `profil`, `historique`, `possibilites`, `dates`, `fixe`, `rdv`
-- Manques : `S-dates-2027`, `S-rdv-stockage`, `S-rdv-1.6`
+- Manques : `S-dates-2027`, `S-rdv-stockage`
 
 ### 1.6 Retour avec un rendez-vous pris : téléphone (la carte de la prochaine date)
 
-- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Accueil : nouveau (remplace S src/app/home-chat.tsx état vide l.333-347, EmptyStateHero, PrototypeNotice) ; Champ de question : remplacé (S MessageInput.tsx) ; Frise « Vos dates » : nouvelle ; Carte « Votre rendez-vous »
+- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Accueil : nouveau (remplace S src/app/home-chat.tsx état vide l.333-347, EmptyStateHero, PrototypeNotice) ; Champ de question : remplacé (S MessageInput.tsx) ; Frise « Vos dates » : nouvelle ; Carte « Votre rendez-vous » ; Variante équipe validée (Matteo 12678), même consigne que l'écran ordinateur
 - Données : `profil`, `historique`, `possibilites`, `dates`, `fixe`, `rdv`
-- Manques : `S-dates-2027`, `S-rdv-stockage`, `S-rdv-1.6`
+- Manques : `S-dates-2027`, `S-rdv-stockage`
 
 ### 1.7 Recherche dans l'historique : ordinateur (la loupe de « Vos questions », titres et texte)
 
@@ -670,7 +670,6 @@ Préfixe M = côté moteur (OrientIA), S = côté site ou atelier.
 - `S-rdv-reel` (14 écrans) : à trancher avant la mise en ligne : vrai outil d'agenda et page Confidentialité (README l.47)
 - `S-dates-2027` (19 écrans) : à trancher avant la mise en ligne : « dates 2027 à venir » tant que le calendrier officiel n'est pas publié (README l.45-46)
 - `S-tts` (2 écrans) : site : TTSButton existe (S src/components/chat/Message.tsx:181), à reprendre dans la rangée copier / écouter / drapeau
-- `S-rdv-1.6` (2 écrans) : atelier : 1.6 montre un rendez-vous au CIO, or seule la version équipe (visio avec Ella ou Matteo) va en prod (Matteo 12674) ; aucun écran de l'atelier ne montre 1.6 avec un échange équipe : à redessiner ou à confirmer, question posée à Jarvis le 15/10
 
 ## Explorations archivées (non implémentées)
 

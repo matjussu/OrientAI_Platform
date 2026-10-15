@@ -8,12 +8,16 @@ ferme avec la mesure qui le ferme.
 
 | Item | Lot | Mesure qui l'ouvre |
 |---|---|---|
-| Police chargée par le réseau dans les références | 0 | 1 passage sur 5 sous le levier `--creme` avec des écarts de glyphes sur 2 écrans téléphone, cause non établie (PROPOSITION.md §2) |
-| Contrôle d'identité site / atelier à 0 pixel sur la coquille | 0 | aucun écran du site n'existe encore ; témoin de la méthode : PROPOSITION.md §2 |
-| Copie à l'octet de clairiere.css avec témoin | 0 | à créer (PROPOSITION.md §3.1) |
-| Renommage OrientAI vers Clairière dans l'interface et les métadonnées | 0 | 87 occurrences dans src hors tests (`grep -rno "OrientAI" src --include=*.ts --include=*.tsx \| grep -v '\.test\.' \| wc -l` sur fb1ca08) + 3 marques coupées par un span (`grep -rn "Orient<" src`) |
-| Écran 1.6 : rendez-vous au CIO alors que seule la version équipe va en prod | 1 | Matteo 12674 ; aucun écran 1.6 version équipe dans l'atelier |
-| Jour fictif des écrans de la home | 1 | 1.1 à 1.5 et 1.7 montrent le 20 janvier comme prochaine date, 1.6 est au 10/02/2027 (Q2) |
+| Renommage : restes visibles (dossier du jury INRIA, /recit, erreurs techniques du flux, prompt de résumé, faux contacts de la réservation) | 1 et 3 | après le lot 0 : 45 occurrences dans src hors tests, dont 15 visibles listées dans la PR du lot 0 (avant : 87 (`grep -rno "OrientAI" src --include=*.ts --include=*.tsx \| grep -v '\.test\.' \| wc -l` sur fb1ca08) + 3 marques coupées par un span) |
+| Écrans 1.6 variante équipe : recopier depuis la sauvegarde, empreinte à refaire | 1 | Matteo 12678 ; l'atelier en ligne n'a pas la retouche (Jarvis, 15/10) |
+| Ancienne suite visuelle verify/visual.spec.mjs : 11 baselines rouges par construction | 1 | 11 rouges sur le lot 0 (police et palette), lecture des planches : mise en page intacte ; à retirer avec les composants qu'elles décrivent |
+| Carte de compte « Ajouter votre prénom » et roue : ouvrent l'ancien panneau, sans champ prénom | 3 | lien /reglages (page du lot 3), clic intercepté vers A11ySettings |
+| Bouton micro (dictée) sans effet sur l'accueil | 1 | Accueil.tsx, à brancher avec le champ de la conversation |
+| « Tout voir » du menu ramène à l'accueil | 1 | page « Vos questions » (écran 1.7) |
+| Mouvement de la coquille (ouverture du menu, charte du prototype) | 1 | aucune animation ajoutée au lot 0 ; prototype à copier dans docs/refonte-clairiere/ (Q4, accord de Jarvis) |
+| Largeurs entre 768 et 1280 px non comparées | 1 à 3 | aucun artboard ; seuil repris de fb1ca08 (AppShell.tsx:34) |
+| Sous-titre de la tuile Mes possibilités au retour sans formation sauvegardée | 1 | aucun écran ; tuile sans sous-titre (MenuTelephone.tsx) plutôt qu'un texte inventé |
+| Déclaration d'accessibilité : liste des anciens composants audités (TopBar, EmptyState) | avant bascule | src/app/accessibilite/page.tsx:135, :145 ; question Q5 |
 | Crise : numéros en champ structuré | 1 | texte seul, M src/rag/scope_classifier.py:216-232 |
 | Encart d'aide : numéros en champ structuré | 1 | texte Markdown, M src/v2/routeur.py:166-169 |
 | Crise et hors sujet indiscernables côté site | 1 | les deux passent par `court_circuit`, M routeur.py:291-332 |
@@ -24,10 +28,15 @@ ferme avec la mesure qui le ferme.
 | Calendrier 2027 officiel non publié | 3 | TIMELINE_2026 : 24 événements, rien sur Parcoursup 2027 (S src/lib/calendar/timeline.ts:81, mesure vitest du 15/10 citée au README de l'atelier l.36) |
 | Réservation inerte, aucun rendez-vous enregistré | 3 | S booking-client.tsx:146-151, 377 |
 | Fonction d'effacement absente | 3 | README de l'atelier l.40 |
-| Commentaire faux « 27 événements » | 3 | S timeline.ts:73 dit 27 ; `awk "NR>=81 && NR<426" src/lib/calendar/timeline.ts | grep -c 'id: "'` rend 24 (15/10) |
+| Commentaire faux « 27 événements » | 3 | S timeline.ts:73 dit 27 ; `awk "NR>=81 && NR<426" src/lib/calendar/timeline.ts \| grep -c 'id: "'` rend 24 (15/10) |
 
 ## Fermés
 
 | Item | Mesure qui le ferme |
 |---|---|
-| Symbole de l'écran 1.2 absent de la sauvegarde | pièce déposée par Jarvis le 15/10 (`atelier/_blob/6e925716a704b787457986259ead549e.svg`, sha256 5ec017b0…68899) ; rendu de référence : voir l'order-done du lot 0 |
+| Symbole de l'écran 1.2 absent de la sauvegarde | pièce déposée par Jarvis le 15/10 (`atelier/_blob/6e925716a704b787457986259ead549e.svg`, sha256 5ec017b0…68899) ; écran 1.2 du site, qui sert symbole-sombre.svg, à 0 pixel de cette référence (lot 0) |
+| Police chargée par le réseau dans les références | servie en local aux deux bouts (verify/clairiere/police.mjs) : mêmes empreintes qu'avec le réseau ; 10 passages d'identité + 10 du site à 5 sur 5 (lot 0, 15/10) |
+| Contrôle d'identité site / atelier à 0 pixel sur la coquille | 1.1 ordi, 1.1 tél, 1.2 à 0 pixel ; 1.4 et 1.5 à 0 pixel hors zone acceptée (docs/refonte-clairiere/lot0/README.md) |
+| Copie à l'octet de clairiere.css avec témoin | src/lib/clairiere/clairiere.test.ts, rouge sous CLAIRIERE_SABOTAGE=copie (15/10) |
+| Jour fictif des écrans de la home | 15/01/2027, calculé (Jarvis 15/10) : seule date de janvier des générateurs = le 20 ; src/lib/clairiere/dates.ts, rouge sous CLAIRIERE_SABOTAGE=jour |
+| Écran 1.6 : rendez-vous au CIO alors que seule la version équipe va en prod | variante équipe posée dans la sauvegarde et validée par Matteo (12678, 15/10) |

@@ -58,7 +58,6 @@ export const MANQUES = {
   "S-rdv-reel": "à trancher avant la mise en ligne : vrai outil d'agenda et page Confidentialité (README l.47)",
   "S-dates-2027": "à trancher avant la mise en ligne : « dates 2027 à venir » tant que le calendrier officiel n'est pas publié (README l.45-46)",
   "S-tts": "site : TTSButton existe (S src/components/chat/Message.tsx:181), à reprendre dans la rangée copier / écouter / drapeau",
-  "S-rdv-1.6": "atelier : 1.6 montre un rendez-vous au CIO, or seule la version équipe (visio avec Ella ou Matteo) va en prod (Matteo 12674) ; aucun écran de l'atelier ne montre 1.6 avec un échange équipe : à redessiner ou à confirmer, question posée à Jarvis le 15/10",
 };
 
 // ---------------------------------------------------------------------------
@@ -151,8 +150,8 @@ export const ECRANS = {
   "Home-2-retour-ordi.dc.html": { composants: ["Historique groupé (Aujourd'hui, Cette semaine, Plus ancien) et compteur : nouveaux (remplace « Récents » S Sidebar.tsx:194-227)"] },
   "Home-2-retour-tel.dc.html": {},
   "Home-2-menu-tel-retour.dc.html": { lot: "0 (feuille) puis 1 (historique en cartes glissantes)", composants: ["Historique en cartes glissantes : nouveau"] },
-  "Home-3-rdv-ordi.dc.html": { donnees: ["rdv"], manques: ["S-rdv-stockage", "S-rdv-1.6"], composants: ["Le rendez-vous devient la date proche de « Vos dates »"] },
-  "Home-3-rdv-tel.dc.html": { donnees: ["rdv"], manques: ["S-rdv-stockage", "S-rdv-1.6"], composants: ["Carte « Votre rendez-vous »"] },
+  "Home-3-rdv-ordi.dc.html": { donnees: ["rdv"], manques: ["S-rdv-stockage"], composants: ["Le rendez-vous devient la date proche de « Vos dates »", "Variante équipe (visio avec Ella, 18 h 00) validée par Matteo (12678, 15/10) : la SAUVEGARDE fait foi, pas l'atelier en ligne ; fichier à recopier dans atelier/ et empreinte à refaire au début du lot 1 (consigne de Jarvis du 15/10)"] },
+  "Home-3-rdv-tel.dc.html": { donnees: ["rdv"], manques: ["S-rdv-stockage"], composants: ["Carte « Votre rendez-vous »", "Variante équipe validée (Matteo 12678), même consigne que l'écran ordinateur"] },
   "Home-4-recherche-ordi.dc.html": { composants: ["Champ de recherche dans « Vos questions » : nouveau"], manques: ["S-recherche-historique"] },
   "Home-4-recherche-tel.dc.html": { route: "/questions (nouvelle, téléphone, ouverte par « Tout voir »)", composants: ["Page « Vos questions » : nouvelle"], manques: ["S-recherche-historique"] },
 
