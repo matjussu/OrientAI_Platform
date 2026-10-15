@@ -5,6 +5,7 @@ import { Fragment, useEffect, useRef } from "react"
 
 import { Coquille } from "@/components/clairiere/Coquille"
 import { ReponseClaire, type Variante } from "@/components/clairiere/conversation/Reponse"
+import { SymboleVoyageur } from "@/components/clairiere/conversation/SymboleVoyageur"
 import { ChampConversation, Etapes, VueConversationOrdi, VueConversationTel } from "@/components/clairiere/conversation/VueConversation"
 import { prendreEnAttente, useTour } from "@/components/clairiere/conversation/use-tour"
 import { useConversations } from "@/contexts/conversations-context"
@@ -75,12 +76,14 @@ export function PageConversation() {
     </>
   )
 
+  const tours = conversation?.messages.filter((m) => m.role === "user").length ?? 0
+  const symbole = <SymboleVoyageur key={tours} enCours={tour.enCours} arrivee={tour.arrivee} />
   const champ = (variante: Variante) => <ChampConversation variante={variante} enCours={tour.enCours} onEnvoyer={(q) => void tour.lancer(q)} onArreter={tour.arreter} />
 
   return (
     <Coquille
-      ordi={<VueConversationOrdi titre={titre} fil={fil("ordi")} champ={champ("ordi")} />}
-      tel={<VueConversationTel titre={titre} fil={fil("tel")} champ={champ("tel")} />}
+      ordi={<VueConversationOrdi titre={titre} fil={fil("ordi")} champ={champ("ordi")} symbole={symbole} />}
+      tel={<VueConversationTel titre={titre} fil={fil("tel")} champ={champ("tel")} symbole={symbole} />}
       styleTel={{ background: "#F4F1E8", padding: "8px", display: "flex", flexDirection: "column", gap: "8px" }}
     />
   )

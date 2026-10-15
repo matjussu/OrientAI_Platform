@@ -116,12 +116,18 @@ const trameEtapes = (etapes) =>
     ...(e.cours ? [] : [{ type: "etape_fin", n: i + 1, trouve: null, erreur: null, texte: e.fin ?? "" }]),
   ])
 
-async function poserQuestion(page, mise, question) {
+async function poserQuestion(page, mise, { question, etapes }) {
   const champ = page.locator(mise).getByLabel("Votre question")
   await champ.fill(question)
   await page.locator(mise).getByRole("button", { name: "Envoyer" }).click()
   await page.waitForURL(/\/conversation\//)
-  await page.locator(`${mise} .etape.cours`).waitFor()
+  // Toutes les étapes de l'artboard, dans leur état final : attendre la seule première « en cours » laissait le reste
+  // du flux arriver pendant la mesure du gardien (rouge intermittent du 15/10 : étape 1 passée de « en cours » à
+  // « faite » entre ses deux relevés, 2 rouges sur 8 passages complets).
+  await page.waitForFunction(
+    ([m, attendu]) => [...document.querySelectorAll(`${m} .etape`)].map((li) => li.classList.contains("cours")).join() === attendu,
+    [mise, etapes.map((e) => e.cours).join()],
+  )
   await page.evaluate(() => document.activeElement?.blur())
   // Éclosion et reflet tournent en boucle : en pause, pour que le gardien du défilement mesure deux fois les mêmes
   // boîtes (le soleil pulse en échelle). La capture coupe ensuite toutes les animations (exact.mjs).
@@ -319,7 +325,7 @@ export const ETATS = {
       // La barre de l'artboard moins la conversation en cours, que la question crée.
       return stockageBarre(page, "Conv-1-attente-ordi.dc.html", JOUR_ACCUEIL, {}, (titre) => titre !== "Licence, BUT ou INSA à Toulouse ?")
     },
-    geste: async (page) => poserQuestion(page, ".cq-ordi", (await attente(page, "Conv-1-attente-ordi.dc.html")).question),
+    geste: async (page) => poserQuestion(page, ".cq-ordi", await attente(page, "Conv-1-attente-ordi.dc.html")),
   },
   "Conv-1-attente-tel.dc.html": {
     route: "/",
@@ -330,7 +336,7 @@ export const ETATS = {
       await fluxOuvert(page, trameEtapes(a.etapes))
       return stockageBarre(page, "Conv-1-attente-ordi.dc.html", JOUR_ACCUEIL, {}, (titre) => titre !== "Licence, BUT ou INSA à Toulouse ?")
     },
-    geste: async (page) => poserQuestion(page, ".cq-tel", (await attente(page, "Conv-1-attente-tel.dc.html")).question),
+    geste: async (page) => poserQuestion(page, ".cq-tel", await attente(page, "Conv-1-attente-tel.dc.html")),
   },
   "Conv-2C-reponse-ordi.dc.html": etatConversation("Conv-2C-reponse-ordi.dc.html", "Conv-2C-reponse-ordi.dc.html", ".cq-ordi"),
   "Conv-2C-reponse-tel.dc.html": etatConversation("Conv-2C-reponse-ordi.dc.html", "Conv-2C-reponse-tel.dc.html", ".cq-tel"),

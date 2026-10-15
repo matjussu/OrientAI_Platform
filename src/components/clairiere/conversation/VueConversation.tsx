@@ -7,7 +7,6 @@ import { majuscule } from "@/lib/clairiere/reponse"
 import { useCoquille } from "../Coquille"
 import { useDictee } from "../use-dictee"
 import { IcoMenu, IcoReplier } from "../icones"
-import { SYMBOLE_ANIME } from "../symbole-anime"
 import type { Variante } from "./Reponse"
 
 /**
@@ -45,9 +44,11 @@ export function Etapes({ etapes, enCours, plie = false }: { etapes: EtapeAffiche
         const cours = enCours && i === etapes.length - 1
         return cours ? (
           <li key={e.n} className="etape cours">
-            <span className="marque" style={{ background: "none", width: "26px", height: "26px", margin: "-2px -2px 0" }}>
-              {/* Symbole animé (éclosion, charte du prototype) à la place de l'image figée de l'atelier. */}
-              <span className="anim-eclosion" role="img" aria-label="Claire réfléchit" style={{ width: "26px", height: "26px", display: "block", flex: "none" }} dangerouslySetInnerHTML={{ __html: SYMBOLE_ANIME }} />
+            <span className="marque" aria-hidden="true" style={{ background: "none", width: "26px", height: "26px", margin: "-2px -2px 0" }}>
+              {/* Place du symbole, vide : le symbole voyage d'étape en étape au-dessus du fil (SymboleVoyageur) et se pose
+                  ici. Elle garde la mise en page de l'atelier, où l'image et le point ::after se partagent la marque
+                  (le symbole y est décalé de 4,5 px vers la gauche ; sans cette place, le point se recentre). */}
+              <span className="place-symbole" style={{ width: "26px", height: "26px", display: "block", flex: "none" }} />
             </span>
             <span className="reflet">{majuscule(e.texte)}</span>
           </li>
@@ -140,9 +141,11 @@ interface VueProps {
   /** Les tours de la conversation, déjà rendus (bulles et réponses), dans l'ordre. */
   fil: ReactNode
   champ: ReactNode
+  /** Symbole du tour en cours, posé dans le conteneur défilant (SymboleVoyageur). */
+  symbole?: ReactNode
 }
 
-export function VueConversationOrdi({ titre, fil, champ }: VueProps) {
+export function VueConversationOrdi({ titre, fil, champ, symbole }: VueProps) {
   const { repliee, basculerRepli } = useCoquille()
   return (
     <main id="main" tabIndex={-1} style={{ outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: "column", gap: "12px" }}>
@@ -159,6 +162,7 @@ export function VueConversationOrdi({ titre, fil, champ }: VueProps) {
         </div>
         <div className="fil" data-defilant="">
           <div className="fil-col">{fil}</div>
+          {symbole}
         </div>
         <div className="fondu-bas" aria-hidden="true" />
         <div aria-hidden="true" style={{ position: "absolute", width: "760px", height: "170px", left: "50%", marginLeft: "-380px", bottom: "-70px", borderRadius: "50%", background: "radial-gradient(closest-side, rgba(94,138,90,.38), rgba(232,176,75,.26) 45%, rgba(232,176,75,0))", filter: "blur(18px)" }} />
@@ -168,7 +172,7 @@ export function VueConversationOrdi({ titre, fil, champ }: VueProps) {
   )
 }
 
-export function VueConversationTel({ titre, fil, champ }: VueProps) {
+export function VueConversationTel({ titre, fil, champ, symbole }: VueProps) {
   const { ouvrirMenu } = useCoquille()
   return (
     <main id="main-tel" tabIndex={-1} className="lecture" aria-label="Conversation" style={{ outline: "none", borderRadius: "30px" }}>
@@ -184,6 +188,7 @@ export function VueConversationTel({ titre, fil, champ }: VueProps) {
           en haut) ; en vrai, le dernier contenu ne passe pas sous le champ flottant. */}
       <div className="fil" data-defilant="" style={{ padding: "22px 18px 116px", gap: "22px" }}>
         {fil}
+        {symbole}
       </div>
       <div className="fondu-bas" aria-hidden="true" style={{ height: "130px" }} />
       <div aria-hidden="true" style={{ position: "absolute", width: "440px", height: "150px", left: "50%", marginLeft: "-220px", bottom: "-60px", borderRadius: "50%", background: "radial-gradient(closest-side, rgba(94,138,90,.38), rgba(232,176,75,.26) 45%, rgba(232,176,75,0))", filter: "blur(16px)" }} />

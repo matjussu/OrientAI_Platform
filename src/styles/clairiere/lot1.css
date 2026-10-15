@@ -84,3 +84,9 @@
   .etapes .etape, .etapes .etape.faite .marque { animation: fondu 240ms ease backwards; animation-duration: 240ms !important; }
   .claire.montre > *, .claire.montre .carte-f { animation: fondu 240ms ease backwards; animation-duration: 240ms !important; animation-delay: 0s !important; }
 }
+
+/* Symbole qui voyage d'étape en étape puis se pose sur Vérifié (SymboleVoyageur.tsx ; prototype l. 264, .c-logo :
+   translation 240 ms, courbe « déplacement », jouée par FLIP dans le composant). Le conteneur défilant du fil est son
+   repère : il défile avec le contenu. Mouvement réduit : posé sans trajet. */
+.fil[data-defilant] { position: relative; }
+.symbole-voyageur { position: absolute; left: 0; top: 0; display: block; transform-origin: 0 0; pointer-events: none; transition: opacity 160ms ease; }

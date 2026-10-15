@@ -6,6 +6,9 @@
  * Tour : F-R16 du palier 0 (trames réelles rejouées, src/lib/api/__fixtures__/trames_palier0_v2f.jsonl), précédé de
  * deux étapes ajoutées pour voir la cascade des étapes. Le flux est piloté depuis le script (window.__pousser).
  *
+ * Symbole qui voyage (SymboleVoyageur.tsx, arbitrage Jarvis 15/10 22h14) : trajet d'étape en étape, repos exact sur la
+ * place de l'étape en cours, pose sur l'image du badge Vérifié, puis disparition ; éclosion jusqu'à la pose.
+ *
  * Témoin : CLAIRIERE_TEMOIN=sans_mouvement coupe les animations CSS et Element.animate ; chaque contrôle de mouvement
  * doit alors rougir.
  *   BASE=http://localhost:3141 node verify/clairiere/conversation-mouvement.verif.mjs
@@ -59,8 +62,19 @@ async function jouer(reducedMotion) {
         const cs = getComputedStyle(el)
         return { o: Number(cs.opacity), t: cs.transform }
       }
+      const boite = (el) => {
+        if (!el) return null
+        const b = el.getBoundingClientRect()
+        return { x: b.x, y: b.y, w: b.width }
+      }
+      const sym = document.querySelector(".cq-ordi .symbole-voyageur")
       window.__trace.push({
         t: performance.now(),
+        sym: sym && getComputedStyle(sym).opacity !== "0" ? boite(sym) : null,
+        nsym: document.querySelectorAll(".cq-ordi .symbole-voyageur").length,
+        eclot: sym ? sym.getAnimations({ subtree: true }).filter((a) => a.animationName === "eclot" && a.playState === "running").length : 0,
+        place: boite(document.querySelector(".cq-ordi .etape.cours .place-symbole")),
+        img: boite([...document.querySelectorAll(".cq-ordi .claire.montre .verifie img")].at(-1)),
         ol: ol ? ol.getBoundingClientRect().height : null,
         etapes: lis.map(lire),
         montre: montre ? [...montre.children].map(lire) : null,
@@ -130,6 +144,20 @@ const translateY = (t) => (t === "none" ? 0 : Number(t.match(/matrix\(([^)]+)\)/
   check(restes.length === 0, `cascade : tous les blocs à l'opacité 1, sans décalage, à la fin (restes : ${JSON.stringify(restes)})`)
   const cartes = apresDone.find((f) => f.cartes?.length >= 3 && f.cartes[0].o > 0 && f.cartes[2].o < f.cartes[0].o)
   check(Boolean(cartes), "cascade : la 3e carte en retard sur la 1re")
+
+  // Symbole : un seul ; il voyage de la place de l'étape 1 à celle de l'étape 2, en passant entre les deux.
+  check(trace.every((f) => f.nsym <= 1), "symbole : jamais plus d'un")
+  const p1 = trace.find((f) => f.t > t0[0] + 300 && f.t < t0[1] && f.place)?.place
+  const p2 = trace.find((f) => f.t > t0[1] + 350 && f.place)?.place
+  const entre = trace.filter((f) => f.t > t0[1] && f.t < t0[1] + 300 && f.sym && p1 && p2 && f.sym.y > p1.y + 1 && f.sym.y < p2.y - 1)
+  check(entre.length >= 3, `symbole : trajet de l'étape 1 à l'étape 2, ${entre.length} images entre les deux places (attendu au moins 3)`)
+  const repos = trace.find((f) => f.t > t0[1] + 350 && f.sym && f.place)
+  check(Boolean(repos) && Math.abs(repos.sym.x - repos.place.x) < 0.5 && Math.abs(repos.sym.y - repos.place.y) < 0.5 && Math.abs(repos.sym.w - 26) < 0.5, `symbole : au repos sur la place de l'étape en cours (écart ${repos ? [repos.sym.x - repos.place.x, repos.sym.y - repos.place.y].map((v) => v.toFixed(2)).join(", ") : "?"} px)`)
+  const attente = trace.filter((f) => f.t < tDone && f.sym)
+  check(attente.length > 0 && attente.every((f) => f.eclot > 0), "symbole : éclot pendant tout le tour")
+  const pose = apresDone.find((f) => f.sym && f.img && Math.abs(f.sym.x - f.img.x) < 0.5 && Math.abs(f.sym.y - f.img.y) < 0.5 && Math.abs(f.sym.w - f.img.w) < 0.5)
+  check(Boolean(pose) && pose.eclot === 0, `symbole : posé sur l'image du badge Vérifié (${pose ? `${pose.sym.w.toFixed(2)} px, éclosion ${pose.eclot}` : "jamais"})`)
+  check(mFin.nsym === 0, "symbole : laisse la place à l'image du badge")
 }
 
 // ── Mouvement réduit ──────────────────────────────────────────────────────────────────────────────
@@ -145,5 +173,10 @@ if (!TEMOIN) {
   check(Boolean(m[0]) && m[0].montre[0].o < 0.9 && m.at(-1).montre.every((b) => b.o === 1), `réduit : la réponse arrive en fondu (1re image ${m[0]?.montre[0].o.toFixed(2)}, attendu < 0,9 ; puis 1)`)
   const m0 = m[0]
   check(Boolean(m0) && m0.montre.length >= 4 && Math.abs(m0.montre[0].o - m0.montre[3].o) < 0.15, `réduit : pas de cascade (1er bloc ${m0?.montre[0].o.toFixed(2)}, 4e ${m0?.montre[3]?.o.toFixed(2)})`)
+  // Symbole posé sans trajet : à chaque image, sur une place d'étape (ou absent).
+  const places = trace.filter((f) => f.place).map((f) => f.place)
+  const hors = trace.filter((f) => f.t < tDone && f.sym && !places.some((p) => Math.abs(p.x - f.sym.x) < 0.5 && Math.abs(p.y - f.sym.y) < 0.5))
+  check(trace.some((f) => f.sym) && hors.length === 0, `réduit : symbole posé sans trajet (${hors.length} image(s) hors d'une place)`)
+  check(trace.every((f) => f.eclot === 0), "réduit : pas d'éclosion")
 }
 done()
