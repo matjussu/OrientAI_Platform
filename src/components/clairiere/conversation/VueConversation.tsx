@@ -6,6 +6,7 @@ import { majuscule } from "@/lib/clairiere/reponse"
 
 import { useCoquille } from "../Coquille"
 import { IcoMenu, IcoReplier } from "../icones"
+import { SYMBOLE_ANIME } from "../symbole-anime"
 import type { Variante } from "./Reponse"
 
 /**
@@ -27,8 +28,8 @@ export function Etapes({ etapes, enCours }: { etapes: EtapeAffichee[]; enCours: 
         return cours ? (
           <li key={e.n} className="etape cours">
             <span className="marque" style={{ background: "none", width: "26px", height: "26px", margin: "-2px -2px 0" }}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- symbole officiel, taille de l'atelier */}
-              <img className="eclosion" src="/clairiere/symbole-clair.svg" alt="Claire réfléchit" style={{ width: "26px", height: "26px", display: "block" }} />
+              {/* Symbole animé (éclosion, charte du prototype) à la place de l'image figée de l'atelier. */}
+              <span className="anim-eclosion" role="img" aria-label="Claire réfléchit" style={{ width: "26px", height: "26px", display: "block", flex: "none" }} dangerouslySetInnerHTML={{ __html: SYMBOLE_ANIME }} />
             </span>
             <span className="reflet">{majuscule(e.texte)}</span>
           </li>

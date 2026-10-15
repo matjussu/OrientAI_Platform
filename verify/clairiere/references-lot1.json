@@ -65,5 +65,75 @@
     "w": 390,
     "h": 844,
     "sha256": "e4c91da3c9d75286816596e3fdab3673c4c68bdf607a49bfe368a902e5730380"
+  },
+  "Conv-1-attente-ordi.png": {
+    "ecran": "Conv-1-attente-ordi.dc.html",
+    "titre": "2.1 Question envoyée, Claire réfléchit : ordinateur",
+    "w": 1280,
+    "h": 860,
+    "sha256": "e9b69c0ae14a2b490740cd412fc309fa5dc5e9cb23685977748c3f507afc76f9"
+  },
+  "Conv-1-attente-tel.png": {
+    "ecran": "Conv-1-attente-tel.dc.html",
+    "titre": "2.1 Question envoyée, Claire réfléchit : téléphone",
+    "w": 390,
+    "h": 844,
+    "sha256": "b9b3ac71f59311c7a0508f697bc94b0ff00259e9d2a7be1c94e7e29603f45dd7"
+  },
+  "Conv-2C-reponse-ordi.png": {
+    "ecran": "Conv-2C-reponse-ordi.dc.html",
+    "titre": "2.2 Réponse simple : ordinateur (champ flottant, validé)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "ae4520a854a26e1884d43b0397e3ef789877595bf34342c988664a25b4455c0f"
+  },
+  "Conv-2C-reponse-tel.png": {
+    "ecran": "Conv-2C-reponse-tel.dc.html",
+    "titre": "2.2 Réponse simple : téléphone",
+    "w": 390,
+    "h": 844,
+    "sha256": "ef411ec57cf0c5b7cbf28e6bc44ef955f45a12add3148a7d1a95773b21a021d9"
+  },
+  "Conv-3-formations-ordi.png": {
+    "ecran": "Conv-3-formations-ordi.dc.html",
+    "titre": "2.3 Réponse avec formations : ordinateur",
+    "w": 1280,
+    "h": 860,
+    "sha256": "0edb8d5da3d2b70b484d2cf9946aa1fc0714c03e7edca977983b6db73f08e364"
+  },
+  "Conv-3-formations-tel.png": {
+    "ecran": "Conv-3-formations-tel.dc.html",
+    "titre": "2.3 Réponse avec formations : téléphone",
+    "w": 390,
+    "h": 844,
+    "sha256": "68f20f3d0eb4727b5aeafdb2d0f884e4777aaafabec76e7a19ae4049763c622f"
+  },
+  "Ver-1-ouvert-ordi.png": {
+    "ecran": "Ver-1-ouvert-ordi.dc.html",
+    "titre": "6.1 Vérifié ouvert : ordinateur (chiffres retrouvés, fiches lues, pages officielles)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "9e3d9c572ec171069e492428c9ed3f231a1b4c24351c1c9b58e7883bb4c0e6d6"
+  },
+  "Ver-1-ouvert-tel.png": {
+    "ecran": "Ver-1-ouvert-tel.dc.html",
+    "titre": "6.1 Vérifié ouvert : téléphone",
+    "w": 390,
+    "h": 844,
+    "sha256": "2a09abd77766bc1150af4cd0d0f830fee1a05ade2946ac2004ca74ef44cabd89"
+  },
+  "Ver-2-absence-ordi.png": {
+    "ecran": "Ver-2-absence-ordi.dc.html",
+    "titre": "6.2 Absence : ordinateur (cherché sans résultat en tête)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "a1524157d51241ebf1307b23d38a0e258f0dbeca4ebd3a246492b6e2fd44c6ef"
+  },
+  "Ver-2-absence-tel.png": {
+    "ecran": "Ver-2-absence-tel.dc.html",
+    "titre": "6.2 Absence : téléphone",
+    "w": 390,
+    "h": 844,
+    "sha256": "cecf01d890e8668e58b32ee937733b07bcfb2c975a16a37e0536c2cd79aa2f91"
   }
 }

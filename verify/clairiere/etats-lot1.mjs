@@ -11,7 +11,7 @@ const JOUR_RDV = "2027-02-10T12:00:00+01:00"
 const JOUR_VIDE = "2027-06-15T12:00:00+02:00"
 
 /** Barre latérale d'un écran ordinateur : prénom, titres par groupe, nombre de formations sauvegardées. */
-async function stockageBarre(page, fichier, jour, messages = {}) {
+async function stockageBarre(page, fichier, jour, messages = {}, garder = () => true) {
   const lu = await lireArtboard(page, fichier, () => {
     const nav = document.querySelector("nav.side")
     const groupes = []
@@ -27,7 +27,7 @@ async function stockageBarre(page, fichier, jour, messages = {}) {
   let rang = 0
   const conversations = lu.groupes.flatMap((g) => {
     if (!(g.libelle in recul)) throw new Error(`groupe inconnu dans ${fichier} : ${g.libelle}`)
-    return g.titres.map((titre) => {
+    return g.titres.filter(garder).map((titre) => {
       const t = new Date(new Date(jour).getTime() - recul[g.libelle] * 86_400_000 - rang++ * 60_000).toISOString()
       const msgs = (messages[titre] ?? []).map((content, j) => ({ id: `m-${rang}-${j}`, role: j % 2 ? "assistant" : "user", content, createdAt: t }))
       return { id: `atelier-${rang}`, title: titre, messages: msgs, createdAt: t, updatedAt: t }
@@ -75,6 +75,55 @@ async function recherche(page) {
 // dans Chromium, sur l'atelier comme sur le site (témoin du 15/10 : atelier 1.7 avec focus = écarts sur tout le cadre,
 // après flou = identique au pixel ; même mesure sur le site). Le geste finit donc par un flou.
 const sansFocus = (page) => page.evaluate(() => document.activeElement?.blur())
+
+/**
+ * Flux du moteur qui reste ouvert (Claire réfléchit) : fetch du navigateur remplacé AVANT le chargement pour la route
+ * du relais, qui rend les trames données puis ne se ferme jamais. Les autres requêtes passent.
+ */
+export async function fluxOuvert(page, trames) {
+  await page.addInitScript((corps) => {
+    const vrai = window.fetch.bind(window)
+    window.fetch = (entree, init) => {
+      const url = entree instanceof Request ? entree.url : String(entree)
+      if (!url.includes("/api/v1/ask/stream")) return vrai(entree, init)
+      const flux = new ReadableStream({
+        start(c) {
+          c.enqueue(new TextEncoder().encode(corps))
+        },
+      })
+      return Promise.resolve(new Response(flux, { status: 200, headers: { "content-type": "text/event-stream" } }))
+    }
+  }, trames.map((t) => `data: ${JSON.stringify(t)}\n\n`).join(""))
+}
+
+/** 2.1 : question, conversations de la barre et étapes, lues dans l'artboard de l'attente. */
+async function attente(page, fichier) {
+  return lireArtboard(page, fichier, () => {
+    const question = document.querySelector(".bulle-moi").textContent
+    const etapes = [...document.querySelectorAll(".etapes .etape")].map((li) => {
+      const t = li.querySelector(":scope > span:last-child")
+      const fin = t.querySelector("small")?.textContent ?? null
+      const texte = [...t.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("").trim()
+      return { texte, fin, cours: li.classList.contains("cours") }
+    })
+    return { question, etapes }
+  })
+}
+
+const trameEtapes = (etapes) =>
+  etapes.flatMap((e, i) => [
+    { type: "etape", texte: e.texte.charAt(0).toLowerCase() + e.texte.slice(1), n: i + 1 },
+    ...(e.cours ? [] : [{ type: "etape_fin", n: i + 1, trouve: null, erreur: null, texte: e.fin ?? "" }]),
+  ])
+
+async function poserQuestion(page, mise, question) {
+  const champ = page.locator(mise).getByLabel("Votre question")
+  await champ.fill(question)
+  await page.locator(mise).getByRole("button", { name: "Envoyer" }).click()
+  await page.waitForURL(/\/conversation\//)
+  await page.locator(`${mise} .etape.cours`).waitFor()
+  await page.evaluate(() => document.activeElement?.blur())
+}
 
 export const ETATS = {
   "Home-1c-calendrier-vide-ordi.dc.html": { route: "/", jour: JOUR_VIDE },
@@ -124,5 +173,26 @@ export const ETATS = {
       await page.locator(".cq-tel").getByRole("searchbox").fill((await recherche(page)).terme)
       await sansFocus(page)
     },
+  },
+  "Conv-1-attente-ordi.dc.html": {
+    route: "/",
+    jour: JOUR_ACCUEIL,
+    stockage: async (page) => {
+      const a = await attente(page, "Conv-1-attente-ordi.dc.html")
+      await fluxOuvert(page, trameEtapes(a.etapes))
+      // La barre de l'artboard moins la conversation en cours, que la question crée.
+      return stockageBarre(page, "Conv-1-attente-ordi.dc.html", JOUR_ACCUEIL, {}, (titre) => titre !== "Licence, BUT ou INSA à Toulouse ?")
+    },
+    geste: async (page) => poserQuestion(page, ".cq-ordi", (await attente(page, "Conv-1-attente-ordi.dc.html")).question),
+  },
+  "Conv-1-attente-tel.dc.html": {
+    route: "/",
+    jour: JOUR_ACCUEIL,
+    stockage: async (page) => {
+      const a = await attente(page, "Conv-1-attente-tel.dc.html")
+      await fluxOuvert(page, trameEtapes(a.etapes))
+      return stockageBarre(page, "Conv-1-attente-ordi.dc.html", JOUR_ACCUEIL, {}, (titre) => titre !== "Licence, BUT ou INSA à Toulouse ?")
+    },
+    geste: async (page) => poserQuestion(page, ".cq-tel", (await attente(page, "Conv-1-attente-tel.dc.html")).question),
   },
 }

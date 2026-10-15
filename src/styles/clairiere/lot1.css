@@ -25,3 +25,26 @@
 .fil[data-defilant] {
   overflow-y: auto;
 }
+
+/* Claire réfléchit (écran 2.1) : éclosion du symbole et reflet de l'étape en cours. Règles recopiées du prototype
+   (docs/refonte-clairiere/prototype/prototype-clairiere.html, l. 447-449, 456-458, 486-488 ; durées propres à ces
+   animations, hors des jetons --d-*). Le reflet garde les couleurs de .reflet de l'atelier (#7FA176), la position de
+   repos de l'atelier quand l'animation est coupée. */
+.symbole { display: block; width: 100%; height: 100%; overflow: visible; }
+.symbole .ext { fill: #5E8A5A; }
+.symbole .int { fill: #1F3D2B; }
+.symbole .soleil { fill: #E8B04B; }
+.symbole circle { transform-box: fill-box; transform-origin: center; }
+.anim-eclosion circle:not(.soleil) {
+  animation: eclot 2s cubic-bezier(.23, 1, .32, 1) infinite;
+  animation-delay: calc((var(--d) * .9 - 2) * 1s);
+}
+.anim-eclosion .soleil { animation: soleil-pulse 2s cubic-bezier(.23, 1, .32, 1) infinite; }
+@keyframes eclot { 0% { opacity: .25 } 12% { opacity: 1 } 55% { opacity: .25 } 100% { opacity: .25 } }
+@keyframes soleil-pulse { 0% { transform: scale(1.15) } 30%, 100% { transform: scale(1) } }
+.etape.cours .reflet { animation: reflet 1.8s linear infinite; }
+@keyframes reflet { from { background-position: 100% 0 } to { background-position: -50% 0 } }
+@media (prefers-reduced-motion: reduce) {
+  .anim-eclosion circle, .anim-eclosion .soleil { animation: none; }
+  .etape.cours .reflet { animation: none; }
+}
