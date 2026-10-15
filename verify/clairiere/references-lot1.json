@@ -4,7 +4,7 @@
     "titre": "1.3 Calendrier vide : ordinateur (raccourcis vers les pages)",
     "w": 1280,
     "h": 860,
-    "sha256": "eaf788cfb34aaaffbb3b782a7887cbb8a486dc8cc2fa36cd2abb5ee76a9a87fc",
+    "sha256": "b4df03f456ef29497075ab48126efdf2b1683e114539d1f179d99f5a376dc343",
     "masque": {
       "zones": [
         {
@@ -14,7 +14,7 @@
           "height": 42.5
         }
       ],
-      "sha256": "0ca5a9835d65fbf9f0229b4c79a4d23c0c20173e4cca1b9a1268851ea9b46864"
+      "sha256": "e6829a216a9cb8dfbcdf16902dd42a1dbba854f0ea6b9699d464f0db4c81956a"
     }
   },
   "Home-1c-calendrier-vide-tel.png": {
@@ -22,42 +22,42 @@
     "titre": "1.3 Calendrier vide : téléphone (sans carte de date)",
     "w": 390,
     "h": 844,
-    "sha256": "cba84430327da41c09d107c679822c41024d5b0350a38f5ac10a2393b633700a"
+    "sha256": "587e8384c78cb9904a05bdff78b1075f313d178e045a7860dc9bda782b700134"
   },
   "Home-2-retour-ordi.png": {
     "ecran": "Home-2-retour-ordi.dc.html",
     "titre": "1.5 Retour : ordinateur (prénom, historique, compteurs)",
     "w": 1280,
     "h": 860,
-    "sha256": "a9b12b216b4b001ea5cdda76e20d8c7941d3e17e41aca6152fb40bed66c63f1c"
+    "sha256": "af0f9b6794149fc791f112622017002675fc6c7e3805bc5664fa05c151847a9e"
   },
   "Home-2-retour-tel.png": {
     "ecran": "Home-2-retour-tel.dc.html",
     "titre": "1.5 Retour : téléphone",
     "w": 390,
     "h": 844,
-    "sha256": "bd36b3636e1e2e9bcdcaf8461aa00dececc5f45a9447df198c751fab67ebe19f"
+    "sha256": "6bc2f798a6410e70140e5181dd8adee24e71732af8f93d00f6e3e0a6e037ddb3"
   },
   "Home-3-rdv-ordi.png": {
     "ecran": "Home-3-rdv-ordi.dc.html",
     "titre": "1.6 Retour avec un rendez-vous pris : ordinateur (visio avec l'équipe, il devient la date proche de « Vos dates »)",
     "w": 1280,
     "h": 860,
-    "sha256": "9cc646304c1baa111d452f01667c67ded88f0544172d9899b237c3f5a15f5765"
+    "sha256": "6ba1c31517d3350e1315e57273e404358528931c53438c4540ccedea6e2a7f40"
   },
   "Home-3-rdv-tel.png": {
     "ecran": "Home-3-rdv-tel.dc.html",
     "titre": "1.6 Retour avec un rendez-vous pris : téléphone (visio avec l'équipe, la carte de la prochaine date)",
     "w": 390,
     "h": 844,
-    "sha256": "ca25c19072c69ee2c4d1fc1ae9b39c50b10a9c79c3fd311f23093690b20c5a2f"
+    "sha256": "59d4525f1cc0ba4914346c5b640b3f08d8381a0404499de59a53d901448b48cb"
   },
   "Home-4-recherche-ordi.png": {
     "ecran": "Home-4-recherche-ordi.dc.html",
     "titre": "1.7 Recherche dans l'historique : ordinateur (la loupe de « Vos questions », titres et texte)",
     "w": 1280,
     "h": 860,
-    "sha256": "5c449f729bf76622797a72ae74f39c3573514864fee96a012b5122581aba231a"
+    "sha256": "e5f3003cefafd4e22fab59ae4612b5e63699663d67143a39f3dee06ff806c330"
   },
   "Home-4-recherche-tel.png": {
     "ecran": "Home-4-recherche-tel.dc.html",
