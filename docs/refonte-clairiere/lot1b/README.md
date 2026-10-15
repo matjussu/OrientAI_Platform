@@ -98,3 +98,24 @@ Oracle vision :
 - Pannes non affichées dans la conversation, question perdue au rechargement : 1c (BACKLOG).
 - Rouge intermittent `.hist a.actif` (1 sur 3 passages avant la correction du geste) : ouvert au BACKLOG tant qu'une
   série plus longue ne l'a pas fait taire.
+
+## Ajouté le 16/10, avant la validation (trouvé au sous-lot 1c)
+
+- **Défaut corrigé : toute question posée dans une conversation ouverte était annulée.** La page rappelait
+  `setActiveId` à chaque changement de l'objet conversation, et `setActiveId` annule le tour en cours
+  (conversations-context) : la 2e, la 3e question finissaient sans réponse (au 1b, la ligne de panne n'était lue par
+  aucun composant, donc rien ne se voyait). Seule la 1re question, lancée depuis l'accueil, allait au bout. L'effet
+  dépend maintenant de l'existence de la conversation et n'appelle `setActiveId` que si l'identifiant change.
+  Témoin `conversation-suite.verif.mjs` (2e et 3e questions, ordinateur et téléphone) : 4 rouges sur la version fautive
+  (0734b2d), vert après. Il n'est discriminant qu'avec un flux qui met du temps comme un vrai moteur (400 ms) : avec
+  un flux rendu d'un coup, il restait vert sur la version fautive (mesure du 16/10).
+- **Rangée des chiffres des cartes : autant de colonnes que de chiffres** (règle des écrans 4.1 et 3.4 de l'atelier,
+  accord Jarvis 15/10 23h36). La dérivée de 2.3 téléphone retire le 3e chiffre ET passe la grille à 2 colonnes
+  (opération `styler` de la dérivation ; témoin : sans elle, 181 962 pixels rouges). Reste une zone acceptée de 3 px
+  sous le champ (y 832 à 835, x 27 à 363, accord Jarvis 16/10 00h08) : avec 2 colonnes les cartes raccourcissent et
+  la 4e carte du site remonte sous le fondu, alors que l'atelier téléphone n'a que 3 cartes dans son DOM pour
+  « 4 formations ». Gardes : 4 cartes, la 3e finit avant y 809, la 4e commence après ; leviers collés à la zone
+  (au-dessus, à droite) rouges. Un trait SOUS le fondu (y 828 ou 836) ne change aucun pixel : le fil n'y transparaît
+  pas. Planche de 2.3 téléphone refaite.
+- Mesures : 34 sur 34 au compte strict (tous lots), témoins de dérivation verts (le témoin masque maintenant des deux
+  côtés un écran dérivé et à zone), harnais accueil, coquille, mouvement, accessibilité et suite verts ; 314 tests.
