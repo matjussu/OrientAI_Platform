@@ -16,7 +16,8 @@
  * Leviers du gardien du défilement (CIBLE=site, écrans qui déclarent des conteneurs défilants) :
  * VK_ECART=gardien_decalage | gardien_taille (defilement.mjs) ; le gardien doit rougir.
  * Leviers de la garde du décalage sous-pixel (decalage.mjs, écran déclaré seulement) : VK_ECART=sous_pixel_1px (le
- * site décalé d'1 px au lieu de 0,5) | sous_pixel_un_element (un seul élément décalé de 0,5 px de plus) ; et
+ * site décalé d'1 px au lieu de 0,5) | sous_pixel_un_element (un seul élément décalé de 0,5 px de plus) |
+ * sous_pixel_intrus (un élément ajouté dans la zone, sans paire dans l'atelier) ; et
  * VK_ECART=couleur_texte (couleur de .note-e décalée d'un niveau, écrans Échéances) ; VK_ECART=titres_lot1 (h1 à 99,6 %
  * d'opacité, écrans du lot 1).
  *
@@ -70,6 +71,7 @@ const ECARTS = {
   // Garde du décalage sous-pixel (decalage.mjs) : appliqués avant l'appariement.
   sous_pixel_1px: { decalage: "tout" },
   sous_pixel_un_element: { decalage: "un" },
+  sous_pixel_intrus: { decalage: "intrus" },
   couleur_texte: { css: ".note-e{color:#4D5C52 !important}", sonde: [".note-e", "color"] },
   // Lot 1 : les titres (h1 de chaque écran du lot : salutation de l'accueil, « Vos questions ») à 99,6 % d'opacité,
   // environ un niveau sur 255 sur leurs seuls pixels ; vise le texte, pas toute la page comme la luminosité.
@@ -137,7 +139,11 @@ for (const [ref, m] of Object.entries(manifeste)) {
     const decl = CIBLE === "site" && natures(m.ecran).includes(DECALAGE) ? ECARTS_ACCEPTES[m.ecran].decalage : null
     if (e?.decalage && !decl) throw new Error(`levier ${ecart} sur un écran sans décalage déclaré (${m.ecran})`)
     if (decl) {
-      if (e?.decalage) {
+      if (e?.decalage === "intrus") {
+        // En position absolue : ne déplace rien, n'ajoute qu'un élément visible sans paire dans l'atelier.
+        await page.$eval(decl.un_element, (el) => el.insertAdjacentHTML("beforeend", '<span data-intrus style="position:absolute">intrus</span>'))
+        expect(await page.locator("[data-intrus]").isVisible(), "levier sous_pixel_intrus sans effet").toBe(true)
+      } else if (e?.decalage) {
         const cible = e.decalage === "tout" ? decl.translation : decl.un_element
         const avantY = await page.$eval(cible, (el) => el.getBoundingClientRect().y)
         await page.addStyleTag({ content: `${cible}{position:relative !important;top:-${decl.dy}px !important}` })
@@ -154,6 +160,10 @@ for (const [ref, m] of Object.entries(manifeste)) {
       expect(r.translatees, `décalage : ${r.translatees} paires dans le contenu translaté, au moins ${decl.minimum} exigées`).toBeGreaterThanOrEqual(decl.minimum)
       expect(r.ambigus, "décalage : appariement ambigu").toEqual([])
       expect(r.fautifs, `décalage : paires hors du décalage déclaré (${decl.dx} ; ${decl.dy})`).toEqual([])
+      // Les éléments sans paire sont déclarés nommément (accord Jarvis 15/10 20h38) : un élément nouveau sans paire, ou
+      // un élément déclaré qui a disparu, fait rougir.
+      expect(decl.sans_paire, `décalage : liste des éléments sans paire non déclarée pour ${m.ecran}`).toBeTruthy()
+      expect({ atelier: r.seulsAtelier, site: r.seulsSite }, "décalage : éléments sans paire différents de la liste déclarée").toEqual({ atelier: [...decl.sans_paire.atelier].sort(), site: [...decl.sans_paire.site].sort() })
       if (process.env.VK_CAPTURES) await ecrireCaptureStable(page, join(process.env.VK_CAPTURES, ref.replace(/\.png$/, "-brut.png")), { x: 0, y: 0, width: m.w, height: m.h })
       // Par position relative, pas par transform : une translation par transform trame le texte autrement qu'une
       // position de mise en page en ,5 comme celle de l'atelier (86 517 pixels restants avec transform, 15/10).

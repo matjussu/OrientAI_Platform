@@ -33,7 +33,8 @@
     "accord": [
       "accord Jarvis 15/10 18h48",
       "accord Jarvis 15/10 19h14, écran 7.3 ordinateur seulement",
-      "accord Jarvis 15/10 19h40, coin haut gauche seul"
+      "accord Jarvis 15/10 19h40, coin haut gauche seul",
+      "accord Jarvis 15/10 20h38 (liste nommée des éléments sans paire)"
     ],
     "decalage": {
       "dx": 0,
@@ -44,7 +45,17 @@
         "site": ".cq-ordi .poss"
       },
       "translation": ".cq-ordi .ech-defile > *",
-      "un_element": ".cq-ordi .ech-defile .note-e"
+      "un_element": ".cq-ordi .ech-defile .note-e",
+      "sans_paire": {
+        "atelier": [
+          "div||JUINDÈS LE2 juinRépondre aux propositions des formationsRépondez dans le délai a"
+        ],
+        "site": [
+          "div|ech-defile.ech-page|ÉchéancesParcoursupBourse et logementRentréePROCHAINE ÉTAPE1er marsDemander une ",
+          "div||AVRILJUSQU'AU1er avrilCompléter votre dossier et confirmer vos vœuxUn vœu non co"
+        ]
+      },
+      "sans_paire_raison": "Conteneurs propres à chaque côté : dans l'atelier, le bloc aligné en bas (flex-end) qui porte les mois de juin à septembre ; sur le site, le conteneur défilant et le bloc des mois depuis avril (textes différents, donc clés différentes). Mesure du 15/10 : 134 éléments visibles côté atelier, 133 paires, 132 translatées."
     },
     "zones": {
       "coin_haut_gauche_de": ".ech-ligne.faite"
