@@ -253,6 +253,10 @@ const fiche = (l, id) => {
   const [formation, commune, session] = l.sous.split(" · ")
   return { id, etablissement: l.titre, formation, commune, session }
 }
+// Phrases composées par le moteur (libellé et note d'une recherche vide) : espace insécable entre un nombre et son unité
+// (règle de l'ordre 2026-10-15-1840 et README de l'atelier, « à l'implémentation »), là où l'artboard 6.2 a une espace
+// simple (« 30 km »). Même rendu à l'écran ; la chaîne du contrat porte l'insécable.
+const insecable = (t) => t.replace(/(\d) (km|m|minutes?|min|h|places?|%|€)(?=[\s,.;:)]|$)/g, "$1\u00a0$2")
 const page = (l, lien) => ({ provenance: l.titre, titre: l.sous, lien: l.lien ? lien : null })
 const f61 = lignes(v1, "FICHES LUES")
 const p61 = lignes(v1, "PAGES OFFICIELLES")
@@ -283,9 +287,9 @@ const C4 = {
         pages: p62.map((l, i) => page(l, `https://example.invalid/page-${i + 1}`)),
         recherches_vides: r62.map((l) => ({ outil: "chercher_formations",
           filtres: { types: ["but"], filieres: ["Informatique"], apprentissage: true, pres_de: { commune: "Roubaix", rayon_km: 30 } },
-          libelle: l.titre, note: l.sous })) } } },
+          libelle: insecable(l.titre), note: insecable(l.sous) })) } } },
       affichage: { resume: resume(v2), sections: ["CHERCHÉ SANS RÉSULTAT", "FICHE LUE", "PAGES OFFICIELLES"],
-        lignes: [...r62, ...f62, ...p62] },
+        lignes: [...r62.map((l) => ({ ...l, titre: insecable(l.titre), sous: insecable(l.sous) })), ...f62, ...p62] },
     },
     {
       id: "C4-R1",

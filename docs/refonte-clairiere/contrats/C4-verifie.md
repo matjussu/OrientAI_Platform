@@ -29,6 +29,9 @@ recherches_vides: { outil, filtres, libelle, note }[]
   - `note` : « Aucune formation dans nos données, qui ne recensent l'apprentissage qu'en partie. » quand le filtre
     apprentissage est posé (atelier 6.2) ; sans lui, « Aucune formation dans nos données. » (Matteo 12697, Q12).
 
+  Espace insécable entre un nombre et son unité dans ces deux phrases (« 30 km »), là où l'artboard 6.2 a une espace
+  simple : règle de l'ordre et README de l'atelier (« à l'implémentation »). Le générateur des vecteurs la pose.
+
   Une combinaison de filtres que la règle ne sait pas dire donne `libelle: null` ; le site montre alors la phrase de
   l'étape (`etapes[n].texte`) du même appel. Les combinaisons couvertes sont fixées par des vecteurs ajoutés avec le code.
 

@@ -166,7 +166,7 @@
                     "rayon_km": 30
                   }
                 },
-                "libelle": "BUT informatique en apprentissage, à moins de 30 km de Roubaix",
+                "libelle": "BUT informatique en apprentissage, à moins de 30 km de Roubaix",
                 "note": "Aucune formation dans nos données, qui ne recensent l'apprentissage qu'en partie."
               }
             ]
@@ -182,7 +182,7 @@
         ],
         "lignes": [
           {
-            "titre": "BUT informatique en apprentissage, à moins de 30 km de Roubaix",
+            "titre": "BUT informatique en apprentissage, à moins de 30 km de Roubaix",
             "sous": "Aucune formation dans nos données, qui ne recensent l'apprentissage qu'en partie.",
             "lien": false
           },
