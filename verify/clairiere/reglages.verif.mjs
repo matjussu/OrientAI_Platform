@@ -89,9 +89,20 @@ const lire = (page, cle) => page.evaluate((c) => localStorage.getItem(c), cle)
   check((await boite.count()) === 0, "ordi : Échap ferme la confirmation sans rien effacer")
   check((await lire(p, "orientai_history_v2")) !== null, "ordi : rien n'est effacé après Annuler ou Échap")
 
+  // « Effacer l'historique » : confirmation de 8 s avec Annuler (Matteo 12752).
+  const nbHist = async () => JSON.parse(await lire(p, "orientai_history_v2")).conversations.length
   await o.getByRole("button", { name: "Effacer l'historique des questions" }).click()
   await o.locator(".side-vide").waitFor()
-  check(JSON.parse(await lire(p, "orientai_history_v2")).conversations.length === 0 && (await lire(p, "orientai_possibilites_v1")) !== null, "ordi : « Effacer l'historique » vide les questions seulement")
+  check((await nbHist()) === 0 && (await lire(p, "orientai_possibilites_v1")) !== null, "ordi : « Effacer l'historique » vide les questions seulement")
+  check((await o.locator(".toast").textContent()).startsWith("Historique effacé."), "ordi : confirmation « Historique effacé. » avec Annuler")
+  await o.locator(".toast").getByRole("button", { name: "Annuler" }).click()
+  await o.locator('nav[aria-label="Navigation principale"] .hist a').first().waitFor()
+  check((await nbHist()) === 3 && (await o.locator('nav[aria-label="Navigation principale"] .hist a').count()) === 3, "ordi : Annuler remet les 3 questions (stockage et barre latérale)")
+  check((await o.locator(".toast").count()) === 0, "ordi : la confirmation se ferme après Annuler")
+  await o.getByRole("button", { name: "Effacer l'historique des questions" }).click()
+  await o.locator(".toast").waitFor()
+  await p.waitForTimeout(8500)
+  check((await o.locator(".toast").count()) === 0 && (await nbHist()) === 0, "ordi : sans Annuler, la confirmation disparaît après 8 s et l'historique reste effacé")
 
   // Instantané du stockage au moment où la page part (beforeunload), gardé en sessionStorage à travers le
   // rechargement : prouve que rien n'est réécrit depuis la mémoire entre l'effacement et le départ.

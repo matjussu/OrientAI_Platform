@@ -183,7 +183,8 @@ test("nav unmount cleanup : changer de page mid-stream → pas d'erreur React + 
 
   // Attend que la page rendez-vous soit chargée.
   await expect(page).toHaveURL(/\/rendez-vous/)
-  await expect(page.getByRole("heading", { level: 1, name: /Prendre rendez-vous/i })).toBeVisible({
+  // Refonte Clairière (sous-lot 3c) : la page Rendez-vous de l'atelier a pour titre « Rendez-vous ».
+  await expect(page.getByRole("heading", { level: 1, name: "Rendez-vous", exact: true })).toBeVisible({
     timeout: 5_000,
   })
 
