@@ -8,7 +8,10 @@ import { lireEcartsAcceptes } from "./lots.mjs"
 // ecarts-acceptes.json (lot 0) et ecarts-acceptes-lot<N>.json, fusionnés (lots.mjs).
 export const ECARTS_ACCEPTES = lireEcartsAcceptes()
 
-/** Rectangles (px CSS) : bande de 0 au haut de l'élément, et les deux coins arrondis de son haut. */
+/**
+ * Rectangles (px CSS) : bande de 0 au haut de l'élément (`au_dessus_de`), les deux coins arrondis de son haut
+ * (`coins_de`), ou la boîte d'un élément (`boite_de`, lot 1 : un texte changé sur décision, sa boîte seule).
+ */
 export async function mesurerZones(page, zones) {
   return page.evaluate((z) => {
     // Arrondi vers l'extérieur au pixel de l'écran : un bord de masque à mi-pixel laisserait une rangée mêlée
@@ -20,6 +23,10 @@ export async function mesurerZones(page, zones) {
     if (z.au_dessus_de) {
       const r = document.querySelector(z.au_dessus_de).getBoundingClientRect()
       out.push({ x: 0, y: 0, width: document.documentElement.clientWidth, height: haut(r.top) })
+    }
+    if (z.boite_de) {
+      const r = document.querySelector(z.boite_de).getBoundingClientRect()
+      out.push({ x: bas(r.left), y: bas(r.top), width: haut(r.right) - bas(r.left), height: haut(r.bottom) - bas(r.top) })
     }
     if (z.coins_de) {
       const el = document.querySelector(z.coins_de)

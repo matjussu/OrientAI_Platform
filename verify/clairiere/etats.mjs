@@ -12,10 +12,10 @@ import { tmpdir } from "node:os"
 import { construirePage } from "./references.mjs"
 
 // Jour fictif de l'accueil : src/lib/clairiere/dates.ts (JOUR_FICTIF_ACCUEIL), à midi pour rester dans le jour.
-const JOUR_ACCUEIL = "2027-01-15T12:00:00+01:00"
+export const JOUR_ACCUEIL = "2027-01-15T12:00:00+01:00"
 const tmp = mkdtempSync(join(tmpdir(), "clairiere-etat-"))
 
-async function lireArtboard(page, fichier, fn) {
+export async function lireArtboard(page, fichier, fn) {
   const p = await page.context().newPage()
   try {
     await p.goto(construirePage(fichier, tmp).url)
@@ -26,7 +26,7 @@ async function lireArtboard(page, fichier, fn) {
 }
 
 const JOURS = ["DIMANCHE", "LUNDI", "MARDI", "MERCREDI", "JEUDI", "VENDREDI", "SAMEDI"]
-function dateDuLibelle(libelle, jour) {
+export function dateDuLibelle(libelle, jour) {
   const d = new Date(jour)
   if (libelle === "AUJOURD'HUI") return d.toISOString()
   const cible = JOURS.indexOf(libelle)
@@ -39,7 +39,7 @@ function dateDuLibelle(libelle, jour) {
 }
 
 /** Écran 1.5 (menu ouvert) : prénom, cartes de l'historique et nombre de formations sauvegardées. */
-async function stockageRetour(page, fichier, jour) {
+export async function stockageRetour(page, fichier, jour) {
   const lu = await lireArtboard(page, fichier, () => {
     const nav = document.querySelector('nav[aria-label="Menu"]')
     return {
@@ -67,7 +67,14 @@ async function stockageRetour(page, fichier, jour) {
   }
 }
 
-const ouvrirMenu = async (page) => page.locator(".cq-tel").getByRole("button", { name: "Menu" }).click()
+// Le menu s'ouvre en 320 ms depuis le lot 1a (charte du mouvement, use-mouvement-menu.ts) : l'artboard montre l'état
+// ouvert stable, on attend la fin des animations avant toute lecture (l'assertion DOM de la zone acceptée lit la
+// transformation de la page ; mesurée en cours d'animation, elle rougissait 1.4 le 15/10).
+export const finAnimations = (page) => page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)))
+export const ouvrirMenu = async (page) => {
+  await page.locator(".cq-tel").getByRole("button", { name: "Menu" }).click()
+  await finAnimations(page)
+}
 
 export const ETATS = {
   "Dir-1-matiere.dc.html": { route: "/", jour: JOUR_ACCUEIL },

@@ -1,0 +1,14 @@
+{
+  "_lire": "Écarts acceptés du lot 1 (même règle qu'ecarts-acceptes.json : rectangle mesuré sur l'artboard, masqué des deux côtés, reste de l'écran à 0 pixel, assertions DOM qui gardent la zone).",
+  "Home-1c-calendrier-vide-ordi.dc.html": {
+    "zones": { "boite_de": ".raccourcis .raccourci:nth-child(3) .raccourci-texte" },
+    "raison": "Texte du raccourci Rendez-vous changé sur décision : « Échangez 20 minutes en visio avec l'équipe de Clairière. » au lieu de « Faites le point avec un conseiller d'orientation. » (la prod n'a que la version équipe de Rendez-vous). Masqué : la boîte de ce texte seulement. Les assertions exigent la même boîte et le même style des deux côtés, donc aucun déplacement du lien en dessous.",
+    "accord": "décision Matteo 12697 (15/10 18h49, relayée par Jarvis, Q14) : texte changé",
+    "assertions": [
+      { "atelier": ".raccourcis .raccourci:nth-child(3) .raccourci-texte", "site": ".raccourcis .raccourci:nth-child(3) .raccourci-texte", "propriete": "height" },
+      { "atelier": ".raccourcis .raccourci:nth-child(3) .raccourci-texte", "site": ".raccourcis .raccourci:nth-child(3) .raccourci-texte", "propriete": "width" },
+      { "atelier": ".raccourcis .raccourci:nth-child(3) .raccourci-texte", "site": ".raccourcis .raccourci:nth-child(3) .raccourci-texte", "propriete": "font-size" },
+      { "atelier": ".raccourcis .raccourci:nth-child(3) .raccourci-texte", "site": ".raccourcis .raccourci:nth-child(3) .raccourci-texte", "propriete": "color" }
+    ]
+  }
+}

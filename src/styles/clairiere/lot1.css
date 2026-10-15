@@ -1,0 +1,20 @@
+/* Ajouts du lot 1 de la refonte Clairière qui ne sont pas dans clairiere.css (copie à l'octet de l'atelier).
+
+   Champs de recherche de l'historique (écran 1.7) : l'atelier dessine sa propre croix (« Fermer la recherche »,
+   « Effacer la recherche »). Chromium y ajoute la sienne dès que le champ a le focus et une valeur : deux croix côte à
+   côte (capture du 15/10, planche 1.7 téléphone, 335 pixels d'écart sur la seule croix native). On retire la native. */
+.cherche-hist input::-webkit-search-cancel-button,
+.cherche-clair input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
+/* Mouvement réduit (charte du prototype, menu du téléphone) : « fondu de la feuille, page immobile ». La page ne
+   recule pas ; la feuille entre et sort en fondu (use-mouvement-menu.ts). */
+@media (prefers-reduced-motion: reduce) {
+  [data-page-recul] {
+    transform: none !important;
+    border-radius: 0 !important;
+  }
+}
