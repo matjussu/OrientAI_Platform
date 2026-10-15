@@ -5,10 +5,13 @@ import { Fragment, useId, useState, type CSSProperties, type ReactNode } from "r
 import { useTextToSpeech } from "@/hooks/use-text-to-speech"
 import type { Formations } from "@/lib/api/forme-schemas"
 
-import { blocs, segments, source, typographie, type Segment } from "@/lib/clairiere/corps"
-import { majuscule, type ModeleReponse, type Numero } from "@/lib/clairiere/reponse"
+import { blocs, segments, source, typographie, type Ouverture, type Segment } from "@/lib/clairiere/corps"
+import { majuscule, type ModeleReponse, type Numero, type Secours } from "@/lib/clairiere/reponse"
+
+import { noteChiffres, sourcesDesCartes } from "@/lib/clairiere/cartes"
 
 import { CartesFormations } from "./Cartes"
+import { IcoReessayer } from "./LignePanne"
 
 /**
  * Réponse de Claire (atelier : écrans 2.2 Conv-2C-reponse, 2.3, 6.1 Ver-1-ouvert, 6.2 Ver-2-absence ; encarts 3.1 à
@@ -43,11 +46,11 @@ function Texte({ texte }: { texte: string }) {
   )
 }
 
-export function Corps({ corps, variante, apresEssentiel }: { corps: string; variante: Variante; apresEssentiel?: ReactNode }) {
+export function Corps({ corps, variante, apresEssentiel, ouverture = "essentiel" }: { corps: string; variante: Variante; apresEssentiel?: ReactNode; ouverture?: Ouverture }) {
   const tel = variante === "tel"
   return (
     <>
-      {blocs(corps).map((b, i) => {
+      {blocs(corps, ouverture).map((b, i) => {
         if (b.type === "essentiel")
           return (
             <Fragment key={i}>
@@ -83,20 +86,17 @@ export function Corps({ corps, variante, apresEssentiel }: { corps: string; vari
   )
 }
 
-function Sources({ lignes }: { lignes: string[] }) {
-  if (!lignes.length) return null
+function Sources({ pastilles }: { pastilles: { nom: string; lien: string | null }[] }) {
+  if (!pastilles.length) return null
   return (
     <div className="sources-ligne">
       <span>Sources</span>
-      {lignes.map((l, i) => {
-        const s = source(l)
-        return (
-          <a key={i} className="pastille" href={s.lien ?? undefined} target={s.lien ? "_blank" : undefined} rel={s.lien ? "noopener noreferrer" : undefined}>
-            <b>{i + 1}</b>
-            {s.nom}
-          </a>
-        )
-      })}
+      {pastilles.map((s, i) => (
+        <a key={i} className="pastille" href={s.lien ?? undefined} target={s.lien ? "_blank" : undefined} rel={s.lien ? "noopener noreferrer" : undefined}>
+          <b>{i + 1}</b>
+          {s.nom}
+        </a>
+      ))}
     </div>
   )
 }
@@ -298,14 +298,36 @@ function Actions({ texte, drapeau, signale, onSignaler, tel }: ActionsProps & { 
   )
 }
 
-/** « Places et propositions : Parcoursup 2025. » : d'où viennent les chiffres des cartes (atelier 2.3, sans le coût, Q16). */
-function noteChiffres(formations: Formations): string | null {
-  const sessions = new Set<string>()
-  for (const b of formations.blocs)
-    for (const f of b.formations)
-      for (const c of f.chiffres)
-        if ((c.champ === "places" || c.champ === "taux_acces") && c.session) sessions.add(`${b.plateforme === "monmaster" ? "MonMaster" : "Parcoursup"} ${c.session}`)
-  return sessions.size ? typographie(`Places et propositions : ${[...sessions].sort().join(", ")}.`) : null
+/**
+ * Réponse de secours (écran 4.1, Pan-1-reponse-incomplete) : la phrase du moteur en gras, ce qui est vérifié en cartes
+ * (trame `formations`), l'invitation, « Reprendre la question ». La liste du texte n'est pas reprise (reponse.ts).
+ */
+function ReponseSecours({ secours, variante, formations, onReprendre }: { secours: Secours; variante: Variante; formations?: Formations; onReprendre?: () => void }) {
+  const tel = variante === "tel"
+  const note = formations ? noteChiffres(formations) : null
+  return (
+    <>
+      <p className="essentiel" style={tel ? { fontSize: "18px" } : undefined}>
+        {typographie(secours.tete)}
+      </p>
+      {secours.suite && (
+        <p className="texte" style={tel ? { fontSize: "16px" } : undefined}>
+          {typographie(secours.suite)}
+        </p>
+      )}
+      {formations && <CartesFormations formations={formations} variante={variante} />}
+      {note && <p className="note-chiffres">{note}</p>}
+      <p className="texte" style={tel ? { fontSize: "16px" } : undefined}>
+        {typographie(secours.fin)}
+      </p>
+      <div>
+        <button className="btn-reessayer" type="button" onClick={onReprendre}>
+          <IcoReessayer />
+          Reprendre la question
+        </button>
+      </div>
+    </>
+  )
 }
 
 export function ReponseClaire({
@@ -315,37 +337,64 @@ export function ReponseClaire({
   ouvrirVerifie,
   formations,
   montre = false,
+  onReprendre,
   ...actions
-}: { modele: ModeleReponse; texte: string; variante: Variante; ouvrirVerifie: boolean; formations?: Formations; montre?: boolean } & Omit<ActionsProps, "texte" | "drapeau">) {
+}: {
+  modele: ModeleReponse
+  texte: string
+  variante: Variante
+  ouvrirVerifie: boolean
+  formations?: Formations
+  montre?: boolean
+  /** « Reprendre la question » d'une réponse de secours (4.1) : la même question, en nouveau tour. */
+  onReprendre?: () => void
+} & Omit<ActionsProps, "texte" | "drapeau">) {
   const tel = variante === "tel"
   const m = modele
   return (
     // Écart entre blocs : celui de la classe (14 px), sur tous les écrans de réponse (2.2 téléphone corrigé dans
     // l'atelier par Jarvis le 15/10). `montre` : arrivée en cascade d'un tour joué en direct (lot1.css).
-    <div className={montre ? "claire montre" : "claire"}>
-      {m.badge && m.verifie && <Verifie libelle={m.badge} panneau={m.verifie} ouvertAuDepart={ouvrirVerifie} tel={tel} />}
+    <>
+      {/* Encart d'aide HORS de la réponse (README de l'atelier, Cas sensibles) : frère du bloc de Claire dans le fil, avant
+          lui pour un mal-être fort (3.2), après sa rangée d'actions pour un léger (3.3). */}
       {m.aide?.placement === "avant" && <EncartAide aide={m.aide} />}
-      {m.crise ? (
-        <Crise crise={m.crise} tel={tel} />
-      ) : (
-        <Corps
-          corps={m.corps}
-          variante={variante}
-          apresEssentiel={
-            formations ? (
-              <>
-                <CartesFormations formations={formations} variante={variante} />
-                {noteChiffres(formations) && <p className="note-chiffres">{noteChiffres(formations)}</p>}
-              </>
-            ) : undefined
-          }
-        />
-      )}
-      {m.aide?.doux && <p className="doux">{typographie(m.aide.doux)}</p>}
-      <Sources lignes={m.sources} />
+      <div className={montre ? "claire montre" : "claire"}>
+        {m.badge && m.verifie ? (
+          <Verifie libelle={m.badge} panneau={m.verifie} ouvertAuDepart={ouvrirVerifie} tel={tel} />
+        ) : (
+          // Sans badge (crise, hors sujet : 3.1, 3.5), l'atelier nomme Claire en tête de sa réponse.
+          <p className="claire-tete" style={{ margin: "0" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- symbole officiel servi tel quel, taille de l'atelier */}
+            <img src="/clairiere/symbole-clair.svg" alt="" />
+            Claire
+          </p>
+        )}
+        {m.crise ? (
+          <Crise crise={m.crise} tel={tel} />
+        ) : m.secours ? (
+          <ReponseSecours secours={m.secours} variante={variante} formations={formations} onReprendre={onReprendre} />
+        ) : (
+          <Corps
+            corps={m.corps}
+            variante={variante}
+            ouverture={m.ouverture}
+            apresEssentiel={
+              formations ? (
+                <>
+                  <CartesFormations formations={formations} variante={variante} />
+                  {noteChiffres(formations) && <p className="note-chiffres">{noteChiffres(formations)}</p>}
+                </>
+              ) : undefined
+            }
+          />
+        )}
+        {m.aide?.doux && <p className="doux">{typographie(m.aide.doux)}</p>}
+        {/* Secours : le texte n'a pas de « Sources : », les pastilles sont les sources des chiffres des cartes (4.1). */}
+        <Sources pastilles={m.secours && !m.sources.length && formations ? sourcesDesCartes(formations) : m.sources.map(source)} />
+        <Actions texte={texte} drapeau={m.drapeau} tel={tel} {...actions} />
+      </div>
       {m.aide?.placement === "apres_sources" && <EncartAide aide={m.aide} />}
-      <Actions texte={texte} drapeau={m.drapeau} tel={tel} {...actions} />
-    </div>
+    </>
   )
 }
 
