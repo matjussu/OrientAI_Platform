@@ -30,7 +30,8 @@ export function titreAJour(c: StoredConversation): string | null {
   return null
 }
 
-/** Titre rendu par le modèle, nettoyé : guillemets et point final retirés, 45 caractères au plus, ou null. */
+/** Titre rendu par le modèle, nettoyé : guillemets et point final retirés, 45 caractères au plus (coupe à une virgule
+ * ou à un mot entier), ou null. */
 export function nettoyerTitre(brut: string): string | null {
   const t = brut
     .trim()
@@ -39,5 +40,11 @@ export function nettoyerTitre(brut: string): string | null {
     .replace(/\.$/, "")
     .trim()
   if (t.length < 2) return null
-  return t.length > 45 ? `${t.slice(0, 44)}…` : t
+  if (t.length <= 45) return t
+  // Trop long (le modèle dépasse parfois la consigne ; mesure du 15/10 : 1 titre sur 5, « Prépa MPSI avec 14 de
+  // moyenne, j'ai mes chances ? ») : coupe à la dernière virgule avant 45 caractères, sinon au dernier mot entier.
+  const virgule = t.lastIndexOf(",", 45)
+  if (virgule >= 12) return t.slice(0, virgule)
+  const mot = t.lastIndexOf(" ", 44)
+  return `${t.slice(0, mot > 12 ? mot : 44)}…`
 }

@@ -64,6 +64,9 @@ describe("nettoyerTitre", () => {
     expect(nettoyerTitre('"Coût d\'une année de licence."')).toBe("Coût d'une année de licence")
     expect(nettoyerTitre("Devenir kiné : le parcours\nAutre ligne")).toBe("Devenir kiné : le parcours")
     expect(nettoyerTitre("x".repeat(80))).toHaveLength(45)
+    // Cas mesuré le 15/10 (5 appels réels) : coupe à la virgule, ce qui redonne le titre de l'atelier.
+    expect(nettoyerTitre("Prépa MPSI avec 14 de moyenne, j'ai mes chances ?")).toBe("Prépa MPSI avec 14 de moyenne")
+    expect(nettoyerTitre("Les formations en informatique près de Toulouse et Blagnac")).toBe("Les formations en informatique près de…")
     expect(nettoyerTitre("PASS ou LAS à Lille ?")).toBe("PASS ou LAS à Lille ?")
     expect(nettoyerTitre("  ")).toBeNull()
   })
