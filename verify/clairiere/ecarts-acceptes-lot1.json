@@ -192,15 +192,49 @@
   "Conv-3-formations-tel.dc.html": {
     "nature": [
       "tramage du conteneur défilant",
-      "référence dérivée"
+      "référence dérivée",
+      "zone"
     ],
     "derivation": {
       "retirer": [
         ".carte-f .faits .fait:nth-child(3)"
+      ],
+      "styler": [
+        {
+          "selecteur": ".carte-f .faits",
+          "proprietes": {
+            "grid-template-columns": "repeat(2, minmax(0, 1fr))"
+          }
+        }
       ]
     },
-    "raison": "Q16 : pas de coût annuel (3e fait des cartes ; 0 sur 419 formations réelles le portent). Les exposants et la phrase « Coût : … » de la note sont hors de la fenêtre sur cet écran : leur retrait ne change aucun pixel (témoin de dérivation.verif.mjs, 15/10), non déclarés.",
-    "mesure": "fil en défilement natif ; trame formations : 0 sur 419 avec coût, sélectivité ou prépa intégrée",
-    "accord": "Q16 : décision Matteo 12739 (15/10 21h03) ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+    "raison": "Q16 : pas de coût annuel (3e fait des cartes ; 0 sur 419 formations réelles le portent). Les exposants et la phrase « Coût : … » de la note sont hors de la fenêtre sur cet écran : leur retrait ne change aucun pixel (témoin de dérivation.verif.mjs, 15/10), non déclarés. Une fois le 3e chiffre retiré, la rangée garde autant de colonnes que de chiffres, comme l'atelier le dessine en 4.1 (repeat(2) pour 2 chiffres) : grille passée à 2 colonnes. Zone : l'atelier n'a que 3 cartes dans son DOM pour 4 formations (défaut de génération de la maquette, relevé au 1b) ; la 4e carte réelle remonte sous le fondu avec la grille à 2 colonnes (point 8).",
+    "mesure": "fil en défilement natif ; trame formations : 0 sur 419 avec coût, sélectivité ou prépa intégrée ; zone : 27 pixels, écart maximal 15/765, y 832,5 à 834,5 px CSS, x 27 à 363 (pixels physiques 54 à 725, arrondis vers l'extérieur ; « 362 » annoncé d'abord était arrondi vers l'intérieur) ; 4e carte du site à y 809,6, élément suivant de l'atelier à y 813,6 (16/10)",
+    "accord": "Q16 : décision Matteo 12739 (15/10 21h03) ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48 ; grille au nombre de chiffres : accord Jarvis 15/10 23h36 (point 8) ; zone : accord Jarvis 16/10 00h08",
+    "zones": {
+      "rectangles": [
+        {
+          "x": 27,
+          "y": 832,
+          "width": 336,
+          "height": 3
+        }
+      ]
+    },
+    "assertions": [],
+    "garde_site": [
+      {
+        "selecteur": ".cq-tel .carte-f",
+        "compte": 4
+      },
+      {
+        "selecteur": ".cq-tel .carte-f:nth-child(3)",
+        "bas_max": 809
+      },
+      {
+        "selecteur": ".cq-tel .carte-f:nth-child(4)",
+        "haut_min": 809
+      }
+    ]
   }
 }
