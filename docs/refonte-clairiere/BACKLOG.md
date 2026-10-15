@@ -27,6 +27,7 @@ ferme avec la mesure qui le ferme.
 | PDF du dossier du jury gardé dans public/ après la suppression de la page | avant bascule | public/dossier-orientai-ai-grand-challenge-2026.pdf, cité par aucune page après le 1a (grep) |
 | Recherche : compte « AUCUNE QUESTION » et liste sans terme de la page « Vos questions » | avant bascule | aucun artboard pour ces deux états ; choix du 1a, à valider |
 | Liens « Échéances » de l'accueil vers /echeances | 1a | /echeances arrive au lot 3a ; à basculer dès qu'il est dans refonte/clairiere (Raccourcis.tsx, Accueil.tsx), redirection de /calendrier entre-temps |
+| Vecteurs SSE existants divergés entre site et moteur (V12 à V17 : `v2f` côté site, `v2l` et `aide: null` côté moteur) | 1 (1b) | sha256 44778a05… (site src/lib/api/__fixtures__/vecteurs_sse_v2.json) contre 7ffef08d… (moteur docs/prod/vecteurs_sse_v2.json, 104ef0a1), 15/10 ; aucun test ne compare les deux copies |
 | Calendrier 2027 officiel non publié | 3 | TIMELINE_2026 : 24 événements, rien sur Parcoursup 2027 (S src/lib/calendar/timeline.ts:81, mesure vitest du 15/10 citée au README de l'atelier l.36) |
 | Réservation inerte, aucun rendez-vous enregistré | 3 | S booking-client.tsx:146-151, 377 |
 | Fonction d'effacement absente | 3 | README de l'atelier l.40 |

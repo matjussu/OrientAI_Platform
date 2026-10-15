@@ -6,6 +6,10 @@
  * « d'anticrénelage » sort du compte, quel que soit le seuil. Il a laissé passer à « 0 pixel » une page qui
  * différait de la référence de 175 pixels (lissage du texte d'un toast), comptés par deux autres instruments.
  * Ici, un pixel compte dès qu'un de ses 4 canaux diffère.
+ *
+ * Limite connue : les deux PNG sont décodés par le canvas du navigateur (gestion des couleurs comprise). Les deux
+ * passent par la même conversion, et le témoin à 175 pixels montre qu'elle ne masque pas un écart de lissage ; une
+ * différence que cette conversion effacerait des deux côtés resterait invisible ici (remarque Jarvis, 15/10).
  */
 import { writeFileSync } from "node:fs"
 
