@@ -124,10 +124,10 @@ export const PAGES = {
   },
   reglages: {
     route: "/reglages (nouvelle, remplace le panneau A11ySettings)",
-    composants: [COQUILLE, "Page Réglages : nouvelle (remplace S src/components/a11y/A11ySettings.tsx)"],
+    composants: [COQUILLE, "Page Réglages (sous-lot 3b) : src/components/clairiere/reglages/Reglages.tsx ; remplace S src/components/a11y/A11ySettings.tsx (retiré, avec la route POST /api/v1/falc-rewrite) ; préférences réduites à dyslexie et taille du texte (src/hooks/use-a11y-prefs.ts, même clé) ; effacement : src/lib/clairiere/effacement.ts sur CLES_STOCKAGE"],
     donnees: ["profil", "reglages", "historique", "possibilites", "completions"],
     manques: ["S-effacer"],
-    lot: "3",
+    lot: "3 (sous-lot 3b)",
   },
 };
 
@@ -231,7 +231,7 @@ export const ECRANS = {
 
   // 9. Réglages
   "Reg-1-page-ordi.dc.html": { composants: ["Vous (prénom, Retirer), Lecture (taille du texte, police dyslexie), Vos données (effacer), À propos (liens vers des pages reportées, voir la liste des pages sans écran)"] },
-  "Reg-1-page-tel.dc.html": {},
+  "Reg-1-page-tel.dc.html": { composants: ["Bloc « À propos » ajouté à l'atelier (gen_regl.py l.1717 l'omettait, l'écran bas l'a ; sauvegarde corrigée par Jarvis le 15/10, sha256 2571ce1f)"] },
   "Reg-1-page-tel-bas.dc.html": {},
   "Reg-2-effacer-ordi.dc.html": { composants: ["Confirmation « Tout effacer » (fenêtre), comptes réels"] },
   "Reg-2-effacer-tel.dc.html": { composants: ["Confirmation en feuille du bas"] },
