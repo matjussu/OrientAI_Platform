@@ -15,7 +15,7 @@ Compte : 80 écrans retenus sur 9 pages, 16 explorations archivées (non implém
 | 5. Mes possibilités | 6 | 2 |
 | 6. Vérifié | 4 | 1 |
 | 7. Échéances | 6 | 3 (sous-lot 3a) |
-| 8. Rendez-vous | 14 | hors refonte, plus tard (version CIO, Matteo 12674) ; 3 |
+| 8. Rendez-vous | 14 | hors refonte, plus tard (version CIO, Matteo 12674) ; 3 (sous-lot 3c) |
 | 9. Réglages | 7 | 3 (sous-lot 3b) ; 3, après le lot 1 (agit sur la conversation) |
 
 Écrans par lot (premier lot cité) : hors refonte, plus tard (version CIO, Matteo 12674) : 9, lot 0 : 5, lot 1 : 40, lot 2 : 8, lot 3 : 18.
@@ -481,95 +481,95 @@ Compte : 80 écrans retenus sur 9 pages, 16 explorations archivées (non implém
 | 8.2 | 8.2 C'est réservé : téléphone<br>`Rdv-2-confirme-tel.dc.html` | 390x844 (téléphone) | /rendez-vous | hors refonte, plus tard (version CIO, Matteo 12674) |
 | 8.3 | 8.3 En revenant : ordinateur (le rendez-vous à venir en tête, un seul à la fois)<br>`Rdv-3-retour-ordi.dc.html` | 1280x860 (ordinateur) | /rendez-vous | hors refonte, plus tard (version CIO, Matteo 12674) |
 | 8.3 | 8.3 En revenant : téléphone<br>`Rdv-3-retour-tel.dc.html` | 390x844 (téléphone) | /rendez-vous | hors refonte, plus tard (version CIO, Matteo 12674) |
-| 8.4 | 8.4 Avant les conseillers : ordinateur (la même page, avec l'équipe Clairière en visio)<br>`Rdv-4-equipe-ordi.dc.html` | 1280x860 (ordinateur) | /rendez-vous | 3 |
-| 8.4 | 8.4 Avant les conseillers : téléphone, haut de page<br>`Rdv-4-equipe-tel.dc.html` | 390x844 (téléphone) | /rendez-vous | 3 |
-| 8.4 | 8.4 Avant les conseillers : téléphone, bas de page<br>`Rdv-4-equipe-tel-bas.dc.html` | 390x844 (téléphone) | /rendez-vous | 3 |
-| 8.5 | 8.5 Échange réservé : ordinateur<br>`Rdv-5-equipe-confirme-ordi.dc.html` | 1280x860 (ordinateur) | /rendez-vous | 3 |
-| 8.5 | 8.5 Échange réservé : téléphone<br>`Rdv-5-equipe-confirme-tel.dc.html` | 390x844 (téléphone) | /rendez-vous | 3 |
+| 8.4 | 8.4 Avant les conseillers : ordinateur (la même page, avec l'équipe Clairière en visio)<br>`Rdv-4-equipe-ordi.dc.html` | 1280x860 (ordinateur) | /rendez-vous | 3 (sous-lot 3c) |
+| 8.4 | 8.4 Avant les conseillers : téléphone, haut de page<br>`Rdv-4-equipe-tel.dc.html` | 390x844 (téléphone) | /rendez-vous | 3 (sous-lot 3c) |
+| 8.4 | 8.4 Avant les conseillers : téléphone, bas de page<br>`Rdv-4-equipe-tel-bas.dc.html` | 390x844 (téléphone) | /rendez-vous | 3 (sous-lot 3c) |
+| 8.5 | 8.5 Échange réservé : ordinateur<br>`Rdv-5-equipe-confirme-ordi.dc.html` | 1280x860 (ordinateur) | /rendez-vous | 3 (sous-lot 3c) |
+| 8.5 | 8.5 Échange réservé : téléphone<br>`Rdv-5-equipe-confirme-tel.dc.html` | 390x844 (téléphone) | /rendez-vous | 3 (sous-lot 3c) |
 
 ### 8.1 Prendre rendez-vous : ordinateur (la ville tapée par l'élève, les 3 CIO les plus proches, quand, ce que Claire transmet ; CIO, conseillère et créneaux fictifs, résumé écrit selon prompts.ts)
 
-- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous : nouvelle (remplace S booking-client.tsx et ses 5 étapes, CounselorCard, BookingStepper) ; Résumé : repris de S ConversationContextPicker + use-summarize.ts:61 ; Ajouter à mon agenda : génération .ics reprise de S BookingConfirmation.tsx:67, 122 ; Ville ou code postal tapés, 3 CIO les plus proches + visio, semaine, créneaux, résumé modifiable, récapitulatif vert
+- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous, version équipe (sous-lot 3c) : src/components/clairiere/rendez-vous/RendezVous.tsx ; remplace S booking-client.tsx et ses 5 étapes, components/booking et les conseillers de seeds.ts (retirés) ; Créneaux : adaptateur ServiceCreneaux (src/lib/clairiere/creneaux.ts), implémentation fictive ; outil réel : Google Agenda avec un compte dédié (Matteo 12752) ; Résumé : use-summarize.ts et /api/v1/summarize (repris) ; un seul appel pour les deux mises en page ; Ajouter à mon agenda : src/lib/clairiere/ics.ts, repris de S BookingConfirmation.tsx:37-65, 122, sans le domaine .gouv.fr ; Vue du mois : grille de 8.1 bis reprise telle quelle (Jarvis 15/10 21h30) ; Ville ou code postal tapés, 3 CIO les plus proches + visio, semaine, créneaux, résumé modifiable, récapitulatif vert
 - Données : `rdv`, `resume`, `historique`
-- Manques : `S-rdv-stockage`, `S-rdv-reel`
+- Manques : `S-rdv-reel`
 
 ### 8.1 Prendre rendez-vous : téléphone, haut de page
 
-- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous : nouvelle (remplace S booking-client.tsx et ses 5 étapes, CounselorCard, BookingStepper) ; Résumé : repris de S ConversationContextPicker + use-summarize.ts:61 ; Ajouter à mon agenda : génération .ics reprise de S BookingConfirmation.tsx:67, 122
+- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous, version équipe (sous-lot 3c) : src/components/clairiere/rendez-vous/RendezVous.tsx ; remplace S booking-client.tsx et ses 5 étapes, components/booking et les conseillers de seeds.ts (retirés) ; Créneaux : adaptateur ServiceCreneaux (src/lib/clairiere/creneaux.ts), implémentation fictive ; outil réel : Google Agenda avec un compte dédié (Matteo 12752) ; Résumé : use-summarize.ts et /api/v1/summarize (repris) ; un seul appel pour les deux mises en page ; Ajouter à mon agenda : src/lib/clairiere/ics.ts, repris de S BookingConfirmation.tsx:37-65, 122, sans le domaine .gouv.fr ; Vue du mois : grille de 8.1 bis reprise telle quelle (Jarvis 15/10 21h30)
 - Données : `rdv`, `resume`, `historique`
-- Manques : `S-rdv-stockage`, `S-rdv-reel`
+- Manques : `S-rdv-reel`
 
 ### 8.1 Prendre rendez-vous : téléphone, bas de page (résumé lu en entier, e-mail)
 
-- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous : nouvelle (remplace S booking-client.tsx et ses 5 étapes, CounselorCard, BookingStepper) ; Résumé : repris de S ConversationContextPicker + use-summarize.ts:61 ; Ajouter à mon agenda : génération .ics reprise de S BookingConfirmation.tsx:67, 122 ; Résumé lu en entier, e-mail, barre Réserver
+- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous, version équipe (sous-lot 3c) : src/components/clairiere/rendez-vous/RendezVous.tsx ; remplace S booking-client.tsx et ses 5 étapes, components/booking et les conseillers de seeds.ts (retirés) ; Créneaux : adaptateur ServiceCreneaux (src/lib/clairiere/creneaux.ts), implémentation fictive ; outil réel : Google Agenda avec un compte dédié (Matteo 12752) ; Résumé : use-summarize.ts et /api/v1/summarize (repris) ; un seul appel pour les deux mises en page ; Ajouter à mon agenda : src/lib/clairiere/ics.ts, repris de S BookingConfirmation.tsx:37-65, 122, sans le domaine .gouv.fr ; Vue du mois : grille de 8.1 bis reprise telle quelle (Jarvis 15/10 21h30) ; Résumé lu en entier, e-mail, barre Réserver
 - Données : `rdv`, `resume`, `historique`
-- Manques : `S-rdv-stockage`, `S-rdv-reel`
+- Manques : `S-rdv-reel`
 
 ### 8.1 bis Voir le mois : ordinateur (le mois entier à la place de la semaine)
 
-- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous : nouvelle (remplace S booking-client.tsx et ses 5 étapes, CounselorCard, BookingStepper) ; Résumé : repris de S ConversationContextPicker + use-summarize.ts:61 ; Ajouter à mon agenda : génération .ics reprise de S BookingConfirmation.tsx:67, 122 ; « Voir le mois » déplie le mois
+- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous, version équipe (sous-lot 3c) : src/components/clairiere/rendez-vous/RendezVous.tsx ; remplace S booking-client.tsx et ses 5 étapes, components/booking et les conseillers de seeds.ts (retirés) ; Créneaux : adaptateur ServiceCreneaux (src/lib/clairiere/creneaux.ts), implémentation fictive ; outil réel : Google Agenda avec un compte dédié (Matteo 12752) ; Résumé : use-summarize.ts et /api/v1/summarize (repris) ; un seul appel pour les deux mises en page ; Ajouter à mon agenda : src/lib/clairiere/ics.ts, repris de S BookingConfirmation.tsx:37-65, 122, sans le domaine .gouv.fr ; Vue du mois : grille de 8.1 bis reprise telle quelle (Jarvis 15/10 21h30) ; « Voir le mois » déplie le mois
 - Données : `rdv`, `resume`, `historique`
-- Manques : `S-rdv-stockage`, `S-rdv-reel`
+- Manques : `S-rdv-reel`
 
 ### 8.1 bis Voir le mois : téléphone
 
-- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous : nouvelle (remplace S booking-client.tsx et ses 5 étapes, CounselorCard, BookingStepper) ; Résumé : repris de S ConversationContextPicker + use-summarize.ts:61 ; Ajouter à mon agenda : génération .ics reprise de S BookingConfirmation.tsx:67, 122
+- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous, version équipe (sous-lot 3c) : src/components/clairiere/rendez-vous/RendezVous.tsx ; remplace S booking-client.tsx et ses 5 étapes, components/booking et les conseillers de seeds.ts (retirés) ; Créneaux : adaptateur ServiceCreneaux (src/lib/clairiere/creneaux.ts), implémentation fictive ; outil réel : Google Agenda avec un compte dédié (Matteo 12752) ; Résumé : use-summarize.ts et /api/v1/summarize (repris) ; un seul appel pour les deux mises en page ; Ajouter à mon agenda : src/lib/clairiere/ics.ts, repris de S BookingConfirmation.tsx:37-65, 122, sans le domaine .gouv.fr ; Vue du mois : grille de 8.1 bis reprise telle quelle (Jarvis 15/10 21h30)
 - Données : `rdv`, `resume`, `historique`
-- Manques : `S-rdv-stockage`, `S-rdv-reel`
+- Manques : `S-rdv-reel`
 
 ### 8.2 C'est réservé : ordinateur (la date en grand, agenda, déplacer ou annuler, ce qui a été transmis)
 
-- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous : nouvelle (remplace S booking-client.tsx et ses 5 étapes, CounselorCard, BookingStepper) ; Résumé : repris de S ConversationContextPicker + use-summarize.ts:61 ; Ajouter à mon agenda : génération .ics reprise de S BookingConfirmation.tsx:67, 122 ; Confirmation façon Échéances : agenda, déplacer ou annuler, retirer le résumé
+- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous, version équipe (sous-lot 3c) : src/components/clairiere/rendez-vous/RendezVous.tsx ; remplace S booking-client.tsx et ses 5 étapes, components/booking et les conseillers de seeds.ts (retirés) ; Créneaux : adaptateur ServiceCreneaux (src/lib/clairiere/creneaux.ts), implémentation fictive ; outil réel : Google Agenda avec un compte dédié (Matteo 12752) ; Résumé : use-summarize.ts et /api/v1/summarize (repris) ; un seul appel pour les deux mises en page ; Ajouter à mon agenda : src/lib/clairiere/ics.ts, repris de S BookingConfirmation.tsx:37-65, 122, sans le domaine .gouv.fr ; Vue du mois : grille de 8.1 bis reprise telle quelle (Jarvis 15/10 21h30) ; Confirmation façon Échéances : agenda, déplacer ou annuler, retirer le résumé
 - Données : `rdv`, `resume`, `historique`
-- Manques : `S-rdv-stockage`, `S-rdv-reel`
+- Manques : `S-rdv-reel`
 
 ### 8.2 C'est réservé : téléphone
 
-- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous : nouvelle (remplace S booking-client.tsx et ses 5 étapes, CounselorCard, BookingStepper) ; Résumé : repris de S ConversationContextPicker + use-summarize.ts:61 ; Ajouter à mon agenda : génération .ics reprise de S BookingConfirmation.tsx:67, 122
+- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous, version équipe (sous-lot 3c) : src/components/clairiere/rendez-vous/RendezVous.tsx ; remplace S booking-client.tsx et ses 5 étapes, components/booking et les conseillers de seeds.ts (retirés) ; Créneaux : adaptateur ServiceCreneaux (src/lib/clairiere/creneaux.ts), implémentation fictive ; outil réel : Google Agenda avec un compte dédié (Matteo 12752) ; Résumé : use-summarize.ts et /api/v1/summarize (repris) ; un seul appel pour les deux mises en page ; Ajouter à mon agenda : src/lib/clairiere/ics.ts, repris de S BookingConfirmation.tsx:37-65, 122, sans le domaine .gouv.fr ; Vue du mois : grille de 8.1 bis reprise telle quelle (Jarvis 15/10 21h30)
 - Données : `rdv`, `resume`, `historique`
-- Manques : `S-rdv-stockage`, `S-rdv-reel`
+- Manques : `S-rdv-reel`
 
 ### 8.3 En revenant : ordinateur (le rendez-vous à venir en tête, un seul à la fois)
 
-- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous : nouvelle (remplace S booking-client.tsx et ses 5 étapes, CounselorCard, BookingStepper) ; Résumé : repris de S ConversationContextPicker + use-summarize.ts:61 ; Ajouter à mon agenda : génération .ics reprise de S BookingConfirmation.tsx:67, 122 ; Le prochain rendez-vous en tête, un seul à venir à la fois
+- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous, version équipe (sous-lot 3c) : src/components/clairiere/rendez-vous/RendezVous.tsx ; remplace S booking-client.tsx et ses 5 étapes, components/booking et les conseillers de seeds.ts (retirés) ; Créneaux : adaptateur ServiceCreneaux (src/lib/clairiere/creneaux.ts), implémentation fictive ; outil réel : Google Agenda avec un compte dédié (Matteo 12752) ; Résumé : use-summarize.ts et /api/v1/summarize (repris) ; un seul appel pour les deux mises en page ; Ajouter à mon agenda : src/lib/clairiere/ics.ts, repris de S BookingConfirmation.tsx:37-65, 122, sans le domaine .gouv.fr ; Vue du mois : grille de 8.1 bis reprise telle quelle (Jarvis 15/10 21h30) ; Le prochain rendez-vous en tête, un seul à venir à la fois
 - Données : `rdv`, `resume`, `historique`
-- Manques : `S-rdv-stockage`, `S-rdv-reel`
+- Manques : `S-rdv-reel`
 
 ### 8.3 En revenant : téléphone
 
-- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous : nouvelle (remplace S booking-client.tsx et ses 5 étapes, CounselorCard, BookingStepper) ; Résumé : repris de S ConversationContextPicker + use-summarize.ts:61 ; Ajouter à mon agenda : génération .ics reprise de S BookingConfirmation.tsx:67, 122
+- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous, version équipe (sous-lot 3c) : src/components/clairiere/rendez-vous/RendezVous.tsx ; remplace S booking-client.tsx et ses 5 étapes, components/booking et les conseillers de seeds.ts (retirés) ; Créneaux : adaptateur ServiceCreneaux (src/lib/clairiere/creneaux.ts), implémentation fictive ; outil réel : Google Agenda avec un compte dédié (Matteo 12752) ; Résumé : use-summarize.ts et /api/v1/summarize (repris) ; un seul appel pour les deux mises en page ; Ajouter à mon agenda : src/lib/clairiere/ics.ts, repris de S BookingConfirmation.tsx:37-65, 122, sans le domaine .gouv.fr ; Vue du mois : grille de 8.1 bis reprise telle quelle (Jarvis 15/10 21h30)
 - Données : `rdv`, `resume`, `historique`
-- Manques : `S-rdv-stockage`, `S-rdv-reel`
+- Manques : `S-rdv-reel`
 
 ### 8.4 Avant les conseillers : ordinateur (la même page, avec l'équipe Clairière en visio)
 
-- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous : nouvelle (remplace S booking-client.tsx et ses 5 étapes, CounselorCard, BookingStepper) ; Résumé : repris de S ConversationContextPicker + use-summarize.ts:61 ; Ajouter à mon agenda : génération .ics reprise de S BookingConfirmation.tsx:67, 122 ; Version équipe, celle qui va en prod (Matteo 12674) : 20 minutes en visio avec Ella ou Matteo
+- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous, version équipe (sous-lot 3c) : src/components/clairiere/rendez-vous/RendezVous.tsx ; remplace S booking-client.tsx et ses 5 étapes, components/booking et les conseillers de seeds.ts (retirés) ; Créneaux : adaptateur ServiceCreneaux (src/lib/clairiere/creneaux.ts), implémentation fictive ; outil réel : Google Agenda avec un compte dédié (Matteo 12752) ; Résumé : use-summarize.ts et /api/v1/summarize (repris) ; un seul appel pour les deux mises en page ; Ajouter à mon agenda : src/lib/clairiere/ics.ts, repris de S BookingConfirmation.tsx:37-65, 122, sans le domaine .gouv.fr ; Vue du mois : grille de 8.1 bis reprise telle quelle (Jarvis 15/10 21h30) ; Version équipe, celle qui va en prod (Matteo 12674) : 20 minutes en visio avec Ella ou Matteo
 - Données : `rdv`, `resume`, `historique`
-- Manques : `S-rdv-stockage`, `S-rdv-reel`
+- Manques : `S-rdv-reel`
 
 ### 8.4 Avant les conseillers : téléphone, haut de page
 
-- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous : nouvelle (remplace S booking-client.tsx et ses 5 étapes, CounselorCard, BookingStepper) ; Résumé : repris de S ConversationContextPicker + use-summarize.ts:61 ; Ajouter à mon agenda : génération .ics reprise de S BookingConfirmation.tsx:67, 122
+- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous, version équipe (sous-lot 3c) : src/components/clairiere/rendez-vous/RendezVous.tsx ; remplace S booking-client.tsx et ses 5 étapes, components/booking et les conseillers de seeds.ts (retirés) ; Créneaux : adaptateur ServiceCreneaux (src/lib/clairiere/creneaux.ts), implémentation fictive ; outil réel : Google Agenda avec un compte dédié (Matteo 12752) ; Résumé : use-summarize.ts et /api/v1/summarize (repris) ; un seul appel pour les deux mises en page ; Ajouter à mon agenda : src/lib/clairiere/ics.ts, repris de S BookingConfirmation.tsx:37-65, 122, sans le domaine .gouv.fr ; Vue du mois : grille de 8.1 bis reprise telle quelle (Jarvis 15/10 21h30)
 - Données : `rdv`, `resume`, `historique`
-- Manques : `S-rdv-stockage`, `S-rdv-reel`
+- Manques : `S-rdv-reel`
 
 ### 8.4 Avant les conseillers : téléphone, bas de page
 
-- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous : nouvelle (remplace S booking-client.tsx et ses 5 étapes, CounselorCard, BookingStepper) ; Résumé : repris de S ConversationContextPicker + use-summarize.ts:61 ; Ajouter à mon agenda : génération .ics reprise de S BookingConfirmation.tsx:67, 122
+- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous, version équipe (sous-lot 3c) : src/components/clairiere/rendez-vous/RendezVous.tsx ; remplace S booking-client.tsx et ses 5 étapes, components/booking et les conseillers de seeds.ts (retirés) ; Créneaux : adaptateur ServiceCreneaux (src/lib/clairiere/creneaux.ts), implémentation fictive ; outil réel : Google Agenda avec un compte dédié (Matteo 12752) ; Résumé : use-summarize.ts et /api/v1/summarize (repris) ; un seul appel pour les deux mises en page ; Ajouter à mon agenda : src/lib/clairiere/ics.ts, repris de S BookingConfirmation.tsx:37-65, 122, sans le domaine .gouv.fr ; Vue du mois : grille de 8.1 bis reprise telle quelle (Jarvis 15/10 21h30)
 - Données : `rdv`, `resume`, `historique`
-- Manques : `S-rdv-stockage`, `S-rdv-reel`
+- Manques : `S-rdv-reel`
 
 ### 8.5 Échange réservé : ordinateur
 
-- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous : nouvelle (remplace S booking-client.tsx et ses 5 étapes, CounselorCard, BookingStepper) ; Résumé : repris de S ConversationContextPicker + use-summarize.ts:61 ; Ajouter à mon agenda : génération .ics reprise de S BookingConfirmation.tsx:67, 122
+- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous, version équipe (sous-lot 3c) : src/components/clairiere/rendez-vous/RendezVous.tsx ; remplace S booking-client.tsx et ses 5 étapes, components/booking et les conseillers de seeds.ts (retirés) ; Créneaux : adaptateur ServiceCreneaux (src/lib/clairiere/creneaux.ts), implémentation fictive ; outil réel : Google Agenda avec un compte dédié (Matteo 12752) ; Résumé : use-summarize.ts et /api/v1/summarize (repris) ; un seul appel pour les deux mises en page ; Ajouter à mon agenda : src/lib/clairiere/ics.ts, repris de S BookingConfirmation.tsx:37-65, 122, sans le domaine .gouv.fr ; Vue du mois : grille de 8.1 bis reprise telle quelle (Jarvis 15/10 21h30)
 - Données : `rdv`, `resume`, `historique`
-- Manques : `S-rdv-stockage`, `S-rdv-reel`
+- Manques : `S-rdv-reel`
 
 ### 8.5 Échange réservé : téléphone
 
-- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous : nouvelle (remplace S booking-client.tsx et ses 5 étapes, CounselorCard, BookingStepper) ; Résumé : repris de S ConversationContextPicker + use-summarize.ts:61 ; Ajouter à mon agenda : génération .ics reprise de S BookingConfirmation.tsx:67, 122
+- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Rendez-vous, version équipe (sous-lot 3c) : src/components/clairiere/rendez-vous/RendezVous.tsx ; remplace S booking-client.tsx et ses 5 étapes, components/booking et les conseillers de seeds.ts (retirés) ; Créneaux : adaptateur ServiceCreneaux (src/lib/clairiere/creneaux.ts), implémentation fictive ; outil réel : Google Agenda avec un compte dédié (Matteo 12752) ; Résumé : use-summarize.ts et /api/v1/summarize (repris) ; un seul appel pour les deux mises en page ; Ajouter à mon agenda : src/lib/clairiere/ics.ts, repris de S BookingConfirmation.tsx:37-65, 122, sans le domaine .gouv.fr ; Vue du mois : grille de 8.1 bis reprise telle quelle (Jarvis 15/10 21h30)
 - Données : `rdv`, `resume`, `historique`
-- Manques : `S-rdv-stockage`, `S-rdv-reel`
+- Manques : `S-rdv-reel`
 
 ## 9. Réglages
 
@@ -666,7 +666,7 @@ Préfixe M = côté moteur (OrientIA), S = côté site ou atelier.
 - `S-route-conversation` (8 écrans) : site : aucune page de conversation, « Récents » renvoie vers / (S src/components/app-shell/Sidebar.tsx:209-211)
 - `S-recherche-historique` (2 écrans) : site : aucune recherche dans l'historique (README l.42)
 - `S-effacer` (7 écrans) : site : aucune fonction d'effacement (README l.40)
-- `S-rdv-stockage` (16 écrans) : site : aucun rendez-vous enregistré, la réservation est inerte (S booking-client.tsx:146-151 ; BookingConfirmation jamais atteinte)
+- `S-rdv-stockage` (2 écrans) : site : aucun rendez-vous enregistré, la réservation est inerte (S booking-client.tsx:146-151 ; BookingConfirmation jamais atteinte)
 - `S-rdv-reel` (14 écrans) : à trancher avant la mise en ligne : vrai outil d'agenda et page Confidentialité (README l.47)
 - `S-dates-2027` (19 écrans) : à trancher avant la mise en ligne : « dates 2027 à venir » tant que le calendrier officiel n'est pas publié (README l.45-46)
 - `S-tts` (2 écrans) : site : TTSButton existe (S src/components/chat/Message.tsx:181), à reprendre dans la rangée copier / écouter / drapeau
