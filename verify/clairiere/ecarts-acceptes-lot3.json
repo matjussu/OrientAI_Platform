@@ -1,0 +1,86 @@
+{
+  "_lire": "Écarts acceptés des écrans du lot 3 (convention par lot, verify/clairiere/lots.mjs). « tramage du conteneur défilant » : la page défile nativement en prod ; la comparaison la fige en overflow hidden à la même position et le gardien exige des boîtes identiques entre les deux modes (verify/clairiere/defilement.mjs). Tout l'écran reste comparé à 0 pixel : ce n'est pas une zone masquée.",
+  "Ech-1-annee-ordi.dc.html": {
+    "nature": "tramage du conteneur défilant",
+    "mesure": "atelier 7.1 ordinateur contre lui-même, conteneur passé de hidden à auto : 166 277 pixels d'écart, 0 élément déplacé sur 292 (15/10)",
+    "accord": "accord Jarvis 15/10 18h48"
+  },
+  "Ech-1-annee-tel.dc.html": {
+    "nature": "tramage du conteneur défilant",
+    "mesure": "atelier 7.1 ordinateur contre lui-même, conteneur passé de hidden à auto : 166 277 pixels d'écart, 0 élément déplacé sur 292 (15/10)",
+    "accord": "accord Jarvis 15/10 18h48"
+  },
+  "Ech-2-coche-ordi.dc.html": {
+    "nature": "tramage du conteneur défilant",
+    "mesure": "atelier 7.1 ordinateur contre lui-même, conteneur passé de hidden à auto : 166 277 pixels d'écart, 0 élément déplacé sur 292 (15/10)",
+    "accord": "accord Jarvis 15/10 18h48"
+  },
+  "Ech-2-coche-tel.dc.html": {
+    "nature": "tramage du conteneur défilant",
+    "mesure": "atelier 7.1 ordinateur contre lui-même, conteneur passé de hidden à auto : 166 277 pixels d'écart, 0 élément déplacé sur 292 (15/10)",
+    "accord": "accord Jarvis 15/10 18h48"
+  },
+  "Ech-3-bas-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "décalage sous-pixel du bas de page"
+    ],
+    "mesure": [
+      "atelier 7.1 ordinateur contre lui-même, conteneur passé de hidden à auto : 166 277 pixels d'écart, 0 élément déplacé sur 292 (15/10)",
+      "80 appariements à dy = 0,500 et dx = 0 ; l'atelier aligne le contenu en bas (flex-end) sur une hauteur de 1426,5 px ; scrollTop 617,5 demandé, 617 relu ; 141 408 pixels avant translation (15/10)",
+      "10 pixels, écart maximal 9/255 par canal, tous dans le coin haut gauche (x 308,5 à 317,5, y 719,5 à 730 px CSS), avec translation par position relative ET par marge de mise en page (15/10)"
+    ],
+    "accord": [
+      "accord Jarvis 15/10 18h48",
+      "accord Jarvis 15/10 19h14, écran 7.3 ordinateur seulement",
+      "accord Jarvis 15/10 19h40, coin haut gauche seul"
+    ],
+    "decalage": {
+      "dx": 0,
+      "dy": 0.5,
+      "minimum": 80,
+      "portee": {
+        "atelier": ".poss",
+        "site": ".cq-ordi .poss"
+      },
+      "translation": ".cq-ordi .ech-defile > *",
+      "un_element": ".cq-ordi .ech-defile .note-e"
+    },
+    "zones": {
+      "coin_haut_gauche_de": ".ech-ligne.faite"
+    },
+    "raison": "10 px au compte strict, écart maximal 9/255, coin haut gauche de la ligne « Déjà fait » : arc pointillé à une position en ,5 sous la translation du décalage sous-pixel ; cause supposée (Skia), non prouvée. Le masque ne vaut que sous cette translation : si elle disparaît, il disparaît avec elle.",
+    "assertions": [
+      {
+        "atelier": ".ech-ligne.faite",
+        "site": ".cq-ordi .ech-ligne.faite",
+        "propriete": "border-top-style"
+      },
+      {
+        "atelier": ".ech-ligne.faite",
+        "site": ".cq-ordi .ech-ligne.faite",
+        "propriete": "border-top-left-radius"
+      },
+      {
+        "atelier": ".ech-ligne.faite",
+        "site": ".cq-ordi .ech-ligne.faite",
+        "propriete": "border-top-color"
+      },
+      {
+        "atelier": ".ech-ligne.faite",
+        "site": ".cq-ordi .ech-ligne.faite",
+        "propriete": "border-left-color"
+      },
+      {
+        "atelier": ".ech-ligne.faite",
+        "site": ".cq-ordi .ech-ligne.faite",
+        "propriete": "background-color"
+      }
+    ]
+  },
+  "Ech-3-bas-tel.dc.html": {
+    "nature": "tramage du conteneur défilant",
+    "mesure": "atelier 7.1 ordinateur contre lui-même, conteneur passé de hidden à auto : 166 277 pixels d'écart, 0 élément déplacé sur 292 (15/10)",
+    "accord": "accord Jarvis 15/10 18h48"
+  }
+}
