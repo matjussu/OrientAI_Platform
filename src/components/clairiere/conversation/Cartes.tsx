@@ -60,7 +60,11 @@ function Carte({ f, bloc, plateforme, tel }: { f: FormationBloc; bloc: Formation
       }}
       style={{ display: "block", color: "inherit", textDecoration: "none", minWidth: "0" }}
     >
-      <h4 style={tel ? { fontSize: "15.5px" } : undefined}>{f.nom}</h4>
+      {/* h4 de l'atelier (clairiere.css le stylise, copie à l'octet) ; niveau 3 pour les lecteurs d'écran, sous le h2 du
+          titre de la conversation (axe heading-order, conversation-a11y.verif.mjs). */}
+      <h4 aria-level={3} style={tel ? { fontSize: "15.5px" } : undefined}>
+        {f.nom}
+      </h4>
       <p className="lieu" style={tel ? { fontSize: "13px" } : undefined}>
         {lieu}
       </p>

@@ -56,9 +56,10 @@
   .etape.cours .reflet { animation: none; }
 }
 
-/* Dictée en cours (use-dictee.ts) : aucun écran de l'atelier ne la montre ; le micro passe en sauge tant que le
-   navigateur écoute, sans changer de forme. Choix, pas mesure. */
-.micro[aria-pressed="true"] { color: #5E8A5A; }
+/* Dictée en cours (use-dictee.ts) et lecture à voix haute (Écouter, Reponse.tsx) : aucun écran de l'atelier ne les
+   montre ; le bouton passe en sauge tant que le navigateur écoute ou lit, sans changer de forme. Choix, pas mesure.
+   Le signalement (.signale, 1c) garde sa couleur. */
+.micro[aria-pressed="true"], .actions-rep .ico[aria-pressed="true"]:not(.signale) { color: #5E8A5A; }
 
 /* Mouvement de la conversation (charte du prototype, l. 170, 252-275 ; tableau l. 994-996). Chaque étape apparaît
    (fondu et 6 px, 240 ms, sortie) et sa case quand elle est cochée. À l'arrivée, après le repli des étapes
