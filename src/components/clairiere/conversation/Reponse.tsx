@@ -1,9 +1,13 @@
 "use client"
 
-import { Fragment, useId, useState, type CSSProperties } from "react"
+import { Fragment, useId, useState, type CSSProperties, type ReactNode } from "react"
+
+import type { Formations } from "@/lib/api/forme-schemas"
 
 import { blocs, segments, source, typographie, type Segment } from "@/lib/clairiere/corps"
 import { majuscule, type ModeleReponse, type Numero } from "@/lib/clairiere/reponse"
+
+import { CartesFormations } from "./Cartes"
 
 /**
  * Réponse de Claire (atelier : écrans 2.2 Conv-2C-reponse, 2.3, 6.1 Ver-1-ouvert, 6.2 Ver-2-absence ; encarts 3.1 à
@@ -38,16 +42,19 @@ function Texte({ texte }: { texte: string }) {
   )
 }
 
-export function Corps({ corps, variante }: { corps: string; variante: Variante }) {
+export function Corps({ corps, variante, apresEssentiel }: { corps: string; variante: Variante; apresEssentiel?: ReactNode }) {
   const tel = variante === "tel"
   return (
     <>
       {blocs(corps).map((b, i) => {
         if (b.type === "essentiel")
           return (
-            <p key={i} className="essentiel" style={tel ? { fontSize: "18px" } : undefined}>
-              <Texte texte={b.texte} />
-            </p>
+            <Fragment key={i}>
+              <p className="essentiel" style={tel ? { fontSize: "18px" } : undefined}>
+                <Texte texte={b.texte} />
+              </p>
+              {apresEssentiel}
+            </Fragment>
           )
         if (b.type === "inter")
           return (
@@ -93,7 +100,11 @@ function Sources({ lignes }: { lignes: string[] }) {
   )
 }
 
-function Verifie({ libelle, panneau, ouvertAuDepart }: { libelle: string; panneau: NonNullable<ModeleReponse["verifie"]>; ouvertAuDepart: boolean }) {
+/**
+ * Taille du badge : celle de la classe (14 px) partout. L'atelier met 13,5 px en ligne au téléphone sur 2.2 seulement
+ * (14 px sur 2.3, 6.1 et 6.2 téléphone, relevé du 15/10 par vers-jsx) : un même composant suit la majorité.
+ */
+function Verifie({ libelle, panneau, ouvertAuDepart }: { libelle: string; panneau: NonNullable<ModeleReponse["verifie"]>; ouvertAuDepart: boolean; tel: boolean }) {
   const [ouvert, setOuvert] = useState(ouvertAuDepart)
   const id = useId()
   return (
@@ -268,20 +279,48 @@ function Actions({ texte, drapeau, signale, onSignaler, onEcouter, tel }: Action
   )
 }
 
+/** « Places et propositions : Parcoursup 2025. » : d'où viennent les chiffres des cartes (atelier 2.3, sans le coût, Q16). */
+function noteChiffres(formations: Formations): string | null {
+  const sessions = new Set<string>()
+  for (const b of formations.blocs)
+    for (const f of b.formations)
+      for (const c of f.chiffres)
+        if ((c.champ === "places" || c.champ === "taux_acces") && c.session) sessions.add(`${b.plateforme === "monmaster" ? "MonMaster" : "Parcoursup"} ${c.session}`)
+  return sessions.size ? typographie(`Places et propositions : ${[...sessions].sort().join(", ")}.`) : null
+}
+
 export function ReponseClaire({
   modele,
   texte,
   variante,
   ouvrirVerifie,
+  formations,
   ...actions
-}: { modele: ModeleReponse; texte: string; variante: Variante; ouvrirVerifie: boolean } & Omit<ActionsProps, "texte" | "drapeau">) {
+}: { modele: ModeleReponse; texte: string; variante: Variante; ouvrirVerifie: boolean; formations?: Formations } & Omit<ActionsProps, "texte" | "drapeau">) {
   const tel = variante === "tel"
   const m = modele
   return (
-    <div className="claire" style={tel ? { gap: "12px" } : undefined}>
-      {m.badge && m.verifie && <Verifie libelle={m.badge} panneau={m.verifie} ouvertAuDepart={ouvrirVerifie} />}
+    // Écart entre blocs : celui de la classe (14 px). 2.2 téléphone seul met 12 px en ligne (2.3, 6.1, 6.2 téléphone :
+    // 14 px, relevé du 15/10) : un même composant suit la majorité.
+    <div className="claire">
+      {m.badge && m.verifie && <Verifie libelle={m.badge} panneau={m.verifie} ouvertAuDepart={ouvrirVerifie} tel={tel} />}
       {m.aide?.placement === "avant" && <EncartAide aide={m.aide} />}
-      {m.crise ? <Crise crise={m.crise} tel={tel} /> : <Corps corps={m.corps} variante={variante} />}
+      {m.crise ? (
+        <Crise crise={m.crise} tel={tel} />
+      ) : (
+        <Corps
+          corps={m.corps}
+          variante={variante}
+          apresEssentiel={
+            formations ? (
+              <>
+                <CartesFormations formations={formations} variante={variante} />
+                {noteChiffres(formations) && <p className="note-chiffres">{noteChiffres(formations)}</p>}
+              </>
+            ) : undefined
+          }
+        />
+      )}
       {m.aide?.doux && <p className="doux">{typographie(m.aide.doux)}</p>}
       <Sources lignes={m.sources} />
       {m.aide?.placement === "apres_sources" && <EncartAide aide={m.aide} />}

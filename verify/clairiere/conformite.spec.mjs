@@ -36,7 +36,7 @@ import { fileURLToPath } from "node:url"
 import { tmpdir } from "node:os"
 
 import { test, expect } from "/home/matteo_linux/projets/.claude/verify-kit/test.mjs"
-import { construirePage, empreinte, nomMasque } from "./references.mjs"
+import { construirePage, empreinte, nomDerivee, nomMasque } from "./references.mjs"
 import { apparier, relever } from "./decalage.mjs"
 import { figerDefilement } from "./defilement.mjs"
 import { captureStable, compterEcarts, ecrireCaptureStable } from "./exact.mjs"
@@ -175,7 +175,12 @@ for (const [ref, m] of Object.entries(manifeste)) {
 
     // Zone acceptée (ecarts-acceptes.json) : assertions DOM lues sur l'artboard et sur le site, puis masques posés
     // aux rectangles mesurés sur l'artboard (manifeste), comparés à la référence masquée.
-    let nomRef = ref
+    // Référence dérivée (references.mjs, deriver) : l'écran est comparé à l'artboard moins les retraits décidés.
+    let nomRef = CIBLE === "site" && ECARTS_ACCEPTES[m.ecran]?.derivation ? nomDerivee(ref) : ref
+    if (nomRef !== ref) {
+      expect(m.derivee, `référence dérivée absente du manifeste pour ${m.ecran} (relancer references.mjs)`).toBeTruthy()
+      expect(empreinte(join(ici, "__baselines__", nomRef)), `référence dérivée ${nomRef} modifiée`).toBe(m.derivee.sha256)
+    }
     const accepte = CIBLE === "site" && ECARTS_ACCEPTES[m.ecran]?.zones ? ECARTS_ACCEPTES[m.ecran] : null
     if (accepte) {
       expect(m.masque, `référence masquée absente du manifeste pour ${m.ecran} (relancer references.mjs)`).toBeTruthy()

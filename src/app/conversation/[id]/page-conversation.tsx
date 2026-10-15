@@ -61,7 +61,7 @@ export function PageConversation() {
           </p>
         ) : (
           <Fragment key={m.id}>
-            <ReponseClaire modele={modeleReponse(m.content, donneesDone(m))} texte={m.content} variante={variante} ouvrirVerifie={Boolean(m.verification?.ouvrir)} />
+            <ReponseClaire modele={modeleReponse(m.content, donneesDone(m))} texte={m.content} variante={variante} ouvrirVerifie={Boolean(m.verification?.ouvrir)} formations={m.formations} />
           </Fragment>
         ),
       )}

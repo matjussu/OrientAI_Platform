@@ -125,28 +125,56 @@
     "titre": "2.2 Réponse simple : ordinateur (champ flottant, validé)",
     "w": 1280,
     "h": 860,
-    "sha256": "26a673ede1e44f89f6742de1b418d9a52e5bd41743dd34e1debd8c2e91a339de"
+    "sha256": "26a673ede1e44f89f6742de1b418d9a52e5bd41743dd34e1debd8c2e91a339de",
+    "derivee": {
+      "retires": {
+        "sup.src": 3
+      },
+      "sha256": "d062c38715935c381b07b0b92e093d84256042b296cf78a4abcbbe7915c659e0"
+    }
   },
   "Conv-2C-reponse-tel.png": {
     "ecran": "Conv-2C-reponse-tel.dc.html",
     "titre": "2.2 Réponse simple : téléphone",
     "w": 390,
     "h": 844,
-    "sha256": "d9cbef4861ef2d94857eee965f86cf0c32a2d566c2166b6e83835d2a0410291f"
+    "sha256": "d9cbef4861ef2d94857eee965f86cf0c32a2d566c2166b6e83835d2a0410291f",
+    "derivee": {
+      "retires": {
+        "sup.src": 3
+      },
+      "sha256": "325bdfa1e5e5c6132778462e292daa13c6d2e91a14885c2fdcb82dc12ff176dc"
+    }
   },
   "Conv-3-formations-ordi.png": {
     "ecran": "Conv-3-formations-ordi.dc.html",
     "titre": "2.3 Réponse avec formations : ordinateur",
     "w": 1280,
     "h": 860,
-    "sha256": "942aa70c8be4959009115dabbdbca0bea41836a4b2c18db722cec93bb205fb18"
+    "sha256": "942aa70c8be4959009115dabbdbca0bea41836a4b2c18db722cec93bb205fb18",
+    "derivee": {
+      "retires": {
+        "sup.src": 2,
+        ".carte-f .faits .fait:nth-child(3)": 3,
+        ".etiq = « Non sélective »": 1,
+        ".etiq = « Prépa intégrée »": 1,
+        ".note-chiffres « . Coût : droits d'inscription annuels »": 1
+      },
+      "sha256": "11413adc940ff1ace0b90e11b87b63415068de3d738de4c55cd0fc4da027a12c"
+    }
   },
   "Conv-3-formations-tel.png": {
     "ecran": "Conv-3-formations-tel.dc.html",
     "titre": "2.3 Réponse avec formations : téléphone",
     "w": 390,
     "h": 844,
-    "sha256": "403f7c5d910355ec5a064c3c90411ed0a2678a66439b3b1c241887705ca4a2d0"
+    "sha256": "403f7c5d910355ec5a064c3c90411ed0a2678a66439b3b1c241887705ca4a2d0",
+    "derivee": {
+      "retires": {
+        ".carte-f .faits .fait:nth-child(3)": 3
+      },
+      "sha256": "80359b193f74572503c9b87dad1dfe48885915936cd43e559ad976388fdcc98c"
+    }
   },
   "Ver-1-ouvert-ordi.png": {
     "ecran": "Ver-1-ouvert-ordi.dc.html",

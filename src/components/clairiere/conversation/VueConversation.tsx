@@ -161,7 +161,9 @@ export function VueConversationTel({ titre, fil, champ }: VueProps) {
         <h2 style={{ margin: "0", flex: "1", minWidth: "0", textAlign: "center", fontSize: "15px", fontWeight: "700", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{titre}</h2>
         <span aria-hidden="true" style={{ width: "44px", height: "44px", flex: "none" }} />
       </div>
-      <div className="fil" data-defilant="" style={{ padding: "22px 18px", gap: "22px" }}>
+      {/* Marge basse de 116 px : celle des écrans 6.1 et 6.2 téléphone (2.x n'en met pas ; invisible tant que le fil est
+          en haut) ; en vrai, le dernier contenu ne passe pas sous le champ flottant. */}
+      <div className="fil" data-defilant="" style={{ padding: "22px 18px 116px", gap: "22px" }}>
         {fil}
       </div>
       <div className="fondu-bas" aria-hidden="true" style={{ height: "130px" }} />
