@@ -13,6 +13,11 @@
  *
  * Levier de falsification VK_ECART (aucun | luminosite | couleur_fine | couleur | espacement | un_px) :
  * injecte un écart volontaire dans la cible ; la comparaison doit rougir.
+ * Leviers du gardien du défilement (CIBLE=site, écrans qui déclarent des conteneurs défilants) :
+ * VK_ECART=gardien_decalage | gardien_taille (defilement.mjs) ; le gardien doit rougir.
+ *
+ * Fichiers par lot (lots.mjs) : manifestes references*.json, états etats*.mjs, écarts ecarts-acceptes*.json.
+ * VK_ECRANS=<motif> : ne joue que les écrans dont le fichier contient le motif (un lot à la fois).
  *
  * Lancer depuis la racine du projet :
  *   VK_TEST_DIR=$PWD/verify/clairiere ~/projets/.claude/verify-kit/node_modules/.bin/playwright test \
@@ -20,19 +25,22 @@
  * JAMAIS --update-snapshots ici : il écraserait l'atelier par le site. La spec le détecte au
  * run suivant par l'empreinte du manifeste references.json.
  */
-import { readFileSync, existsSync, mkdtempSync } from "node:fs"
+import { existsSync, mkdtempSync } from "node:fs"
 import { join, dirname } from "node:path"
 import { fileURLToPath } from "node:url"
 import { tmpdir } from "node:os"
 
 import { test, expect } from "/home/matteo_linux/projets/.claude/verify-kit/test.mjs"
-import { construirePage, empreinte } from "./references.mjs"
-import { ETATS } from "./etats.mjs"
+import { construirePage, empreinte, nomMasque } from "./references.mjs"
+import { figerDefilement } from "./defilement.mjs"
+import { lireEtats, lireManifestes } from "./lots.mjs"
 import { servirPoliceLocale } from "./police.mjs"
 import { ECARTS_ACCEPTES, lireProprietes, poserMasques } from "./zones.mjs"
 
 const ici = dirname(fileURLToPath(import.meta.url))
-const manifeste = JSON.parse(readFileSync(join(ici, "references.json"), "utf8"))
+const manifeste = lireManifestes()
+const ETATS = await lireEtats()
+const TRAMAGE = "tramage du conteneur défilant"
 const CIBLE = process.env.CIBLE || "atelier"
 
 // Chaque écart porte sa sonde : [sélecteur, propriété] dont la valeur calculée doit changer,
@@ -47,13 +55,18 @@ const ECARTS = {
   couleur: { css: ":root{--ocre:#E2AA45}", sonde: ["html", "--ocre"] },
   espacement: { css: "body{padding-top:2px !important}", sonde: ["body", "padding-top"] },
   un_px: { css: "body{padding-top:1px !important}", sonde: ["body", "padding-top"] },
+  // CIBLE=site seulement, écrans défilants : leviers du gardien (defilement.mjs), appliqués au passage en hidden.
+  gardien_decalage: { gardien: "decalage" },
+  gardien_taille: { gardien: "taille" },
 }
 const ecart = process.env.VK_ECART || "aucun"
 if (!(ecart in ECARTS)) throw new Error(`VK_ECART inconnu : ${ecart}`)
 
 const tmp = mkdtempSync(join(tmpdir(), "clairiere-cible-"))
 
+const motif = process.env.VK_ECRANS
 for (const [ref, m] of Object.entries(manifeste)) {
+  if (motif && !m.ecran.includes(motif)) continue
   test(`${m.titre} (${m.ecran})`, async ({ page }) => {
     const chemin = join(ici, "__baselines__", ref)
     expect(existsSync(chemin), `référence absente : ${ref}`).toBe(true)
@@ -76,12 +89,23 @@ for (const [ref, m] of Object.entries(manifeste)) {
       await page.waitForLoadState("networkidle")
       await page.evaluate(() => document.fonts.ready)
       if (etat.geste) await etat.geste(page)
+      // Défilement natif en prod, figé en hidden pour la comparaison (accord Jarvis 15/10 18h48) : seulement si
+      // l'écart est déclaré pour cet écran, et le gardien exige des boîtes identiques entre les deux modes.
+      const accord = ECARTS_ACCEPTES[m.ecran]?.nature === TRAMAGE
+      expect(Boolean(etat.defilants), `défilement : l'état et ecarts-acceptes doivent tous deux le déclarer (${m.ecran})`).toBe(accord)
+      if (etat.defilants) {
+        await page.evaluate(() => document.fonts.ready)
+        const g = await figerDefilement(page, etat.defilants, ECARTS[ecart]?.gardien ?? null)
+        expect(g.total, "gardien : trop peu d'éléments mesurés pour prouver quoi que ce soit").toBeGreaterThan(20)
+        expect(g.differences, "gardien : la page figée n'a pas la mise en page de la page qui défile").toEqual([])
+      }
     }
     await page.waitForLoadState("networkidle")
     await page.evaluate(() => document.fonts.ready)
     expect(await page.evaluate(() => document.fonts.check('16px "Atkinson Hyperlegible Next"')), "police non chargée").toBe(true)
     const e = ECARTS[ecart]
-    if (e) {
+    if (e?.gardien && (CIBLE !== "site" || !ETATS[m.ecran]?.defilants)) throw new Error(`levier ${ecart} sur un écran sans défilement (${m.ecran})`)
+    if (e?.css) {
       const lire = () => page.$eval(e.sonde[0], (el, p) => getComputedStyle(el).getPropertyValue(p).trim(), e.sonde[1])
       const avant = await lire()
       await page.addStyleTag({ content: e.css })
@@ -94,7 +118,7 @@ for (const [ref, m] of Object.entries(manifeste)) {
     // Zone acceptée (ecarts-acceptes.json) : assertions DOM lues sur l'artboard et sur le site, puis masques posés
     // aux rectangles mesurés sur l'artboard (manifeste), comparés à la référence masquée.
     let nomRef = ref
-    const accepte = CIBLE === "site" ? ECARTS_ACCEPTES[m.ecran] : null
+    const accepte = CIBLE === "site" && ECARTS_ACCEPTES[m.ecran]?.zones ? ECARTS_ACCEPTES[m.ecran] : null
     if (accepte) {
       expect(m.masque, `référence masquée absente du manifeste pour ${m.ecran} (relancer references.mjs)`).toBeTruthy()
       const p = await page.context().newPage()
@@ -105,10 +129,13 @@ for (const [ref, m] of Object.entries(manifeste)) {
       const lu = await lireProprietes(page, accepte.assertions, "site")
       expect(lu, `zone acceptée : le site ne reproduit pas ${accepte.assertions.map((a) => a.propriete).join(", ")} de l'atelier`).toEqual(attendu)
       await poserMasques(page, m.masque.zones)
-      nomRef = ref.replace(".png", ".masque.png")
+      nomRef = nomMasque(ref)
       expect(empreinte(join(ici, "__baselines__", nomRef)), `référence masquée ${nomRef} modifiée`).toBe(m.masque.sha256)
     }
 
+    // Le fichier que toHaveScreenshot lira doit être celui dont l'empreinte vient d'être vérifiée : sinon Playwright
+    // écrit la capture du site à sa place au premier passage et la compare à elle-même ensuite (references.mjs, nomMasque).
+    expect(test.info().snapshotPath(nomRef, { kind: "screenshot" }), "toHaveScreenshot lirait un autre fichier que la référence vérifiée").toBe(join(ici, "__baselines__", nomRef))
     await expect(page).toHaveScreenshot(nomRef, {
       clip: { x: 0, y: 0, width: m.w, height: m.h },
       scale: "device",
