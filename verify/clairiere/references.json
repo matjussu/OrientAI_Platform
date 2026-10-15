@@ -4,14 +4,14 @@
     "titre": "1.1 Première visite : ordinateur (validé)",
     "w": 1280,
     "h": 860,
-    "sha256": "f9e8d14efd0787b2ac66ee604507db3fde2ae9c90a29410e1f9c1aacdcb08a1c"
+    "sha256": "e7813c51bfc6f912a5dda2c283d33f09359b4dce54faa8cdb0d80a11eb934fda"
   },
   "Home-1-tel-d1.png": {
     "ecran": "Home-1-tel-d1.dc.html",
     "titre": "1.1 Première visite : téléphone",
     "w": 390,
     "h": 844,
-    "sha256": "5f995d8035731705cb45de5936c8f81a752426a46dd9b644a9c0fba0b53fd988"
+    "sha256": "ec9583a322a43870f1184b504d1d3297c43e22e56c6338c043fb4143f888cab4"
   },
   "Home-1d-menu-tel-feuille-verte.png": {
     "ecran": "Home-1d-menu-tel-feuille-verte.dc.html",
@@ -48,7 +48,7 @@
     "titre": "1.2 Barre latérale masquée : ordinateur (sur téléphone le menu est toujours masqué)",
     "w": 1280,
     "h": 860,
-    "sha256": "7275c5a7abec71b348beb68d6730bc214a7c3798cffa5ce7e0561ed24bde63ae"
+    "sha256": "ec74fedb5189a99b6a712ebc1ecc2288b0598a984b52f85e9b43139a14d13461"
   },
   "Home-2-menu-tel-retour.png": {
     "ecran": "Home-2-menu-tel-retour.dc.html",
