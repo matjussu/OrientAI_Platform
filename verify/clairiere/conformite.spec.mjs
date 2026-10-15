@@ -18,7 +18,7 @@
  * Leviers de la garde du décalage sous-pixel (decalage.mjs, écran déclaré seulement) : VK_ECART=sous_pixel_1px (le
  * site décalé d'1 px au lieu de 0,5) | sous_pixel_un_element (un seul élément décalé de 0,5 px de plus) |
  * sous_pixel_intrus (un élément ajouté dans la zone, sans paire dans l'atelier) ; et
- * VK_ECART=couleur_texte (couleur de .note-e ou de .donnees-r décalée d'un niveau, écrans Échéances et Réglages) ; VK_ECART=titres_lot1 (h1 à 99,6 %
+ * VK_ECART=couleur_texte (couleur de .note-e, .donnees-r ou .resume-r décalée d'un niveau, écrans Échéances, Réglages et Rendez-vous) ; VK_ECART=titres_lot1 (h1 à 99,6 %
  * d'opacité, écrans du lot 1).
  *
  * Fichiers par lot (lots.mjs) : manifestes references*.json, états etats*.mjs, écarts ecarts-acceptes*.json.
@@ -72,9 +72,9 @@ const ECARTS = {
   sous_pixel_1px: { decalage: "tout" },
   sous_pixel_un_element: { decalage: "un" },
   sous_pixel_intrus: { decalage: "intrus" },
-  // Témoin couleur des écrans du lot 3 : la note du bas d'Échéances, ou le texte « Vos données » de Réglages (la sonde
-  // lit le premier des deux présent), chacun décalé d'un niveau.
-  couleur_texte: { css: ".note-e{color:#4D5C52 !important}.donnees-r{color:#1F3D2C !important}", sonde: [".note-e, .donnees-r", "color"] },
+  // Témoin couleur des écrans du lot 3 : la note du bas d'Échéances, le texte « Vos données » de Réglages ou le résumé de
+  // Rendez-vous (la sonde lit le premier présent), chacun décalé d'un niveau.
+  couleur_texte: { css: ".note-e{color:#4D5C52 !important}.donnees-r,.resume-r{color:#1F3D2C !important}", sonde: [".note-e, .donnees-r, .resume-r", "color"] },
   // Lot 1 : les titres (h1 de chaque écran du lot : salutation de l'accueil, « Vos questions ») à 99,6 % d'opacité,
   // environ un niveau sur 255 sur leurs seuls pixels ; vise le texte, pas toute la page comme la luminosité.
   titres_lot1: { css: "h1{opacity:.996 !important}", sonde: ["h1", "opacity"] },

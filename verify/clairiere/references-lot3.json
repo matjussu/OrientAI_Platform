@@ -86,5 +86,40 @@
     "w": 390,
     "h": 844,
     "sha256": "e083cba3408f1fbbd48356b036c41532a634bf30bdca43ef85f61c2768a7bd88"
+  },
+  "Rdv-4-equipe-ordi.png": {
+    "ecran": "Rdv-4-equipe-ordi.dc.html",
+    "titre": "8.4 Avant les conseillers : ordinateur (la même page, avec l'équipe Clairière en visio)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "404c00b593e9f4e2d4b2b8419cfc6263c699ef686cd7e49d8a712f58e541b549"
+  },
+  "Rdv-4-equipe-tel.png": {
+    "ecran": "Rdv-4-equipe-tel.dc.html",
+    "titre": "8.4 Avant les conseillers : téléphone, haut de page",
+    "w": 390,
+    "h": 844,
+    "sha256": "a2509e0ad2f2177d353d2f2e450adf77a8cf6f57b9a2b2ec5b93cd5169dc2505"
+  },
+  "Rdv-4-equipe-tel-bas.png": {
+    "ecran": "Rdv-4-equipe-tel-bas.dc.html",
+    "titre": "8.4 Avant les conseillers : téléphone, bas de page",
+    "w": 390,
+    "h": 844,
+    "sha256": "22c5eb7d7f9b2d9a42b0450c0d35da6ccdb6188af7cc43dd4e13ea6ca8b3c2c5"
+  },
+  "Rdv-5-equipe-confirme-ordi.png": {
+    "ecran": "Rdv-5-equipe-confirme-ordi.dc.html",
+    "titre": "8.5 Échange réservé : ordinateur",
+    "w": 1280,
+    "h": 860,
+    "sha256": "bd879f2ca4c26f0b316c344cef025af0baa52db51279df1412cdce843e43d583"
+  },
+  "Rdv-5-equipe-confirme-tel.png": {
+    "ecran": "Rdv-5-equipe-confirme-tel.dc.html",
+    "titre": "8.5 Échange réservé : téléphone",
+    "w": 390,
+    "h": 844,
+    "sha256": "bb22949dc2e3a3210dccb84247858a7b2640421fefa809125d5f9c88e7103301"
   }
 }
