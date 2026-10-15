@@ -25,6 +25,9 @@ import { IcoMenu, IcoReplier } from "../icones"
  * Décision avant la bascule (liste de Jarvis).
  */
 
+const DUREE_TOAST_MS = 8000
+const CLE_HISTORIQUE = "orientai_history_v2"
+
 const TAILLES: { valeur: TailleTexte; libelle: string; taille: string }[] = [
   { valeur: "normal", libelle: "Normal", taille: "14px" },
   { valeur: "grand", libelle: "Grand", taille: "15.5px" },
@@ -65,6 +68,14 @@ function usePage() {
   // Valeur tapée : gardée telle quelle (espaces compris) ; le profil reçoit la valeur nettoyée.
   const [saisie, setSaisie] = useState<string | null>(null)
   const [confirmer, setConfirmer] = useState(false)
+  // « Effacer l'historique » : confirmation de 8 s avec Annuler (Matteo 12752, même composant et même durée que
+  // Échéances). L'historique d'avant est gardé le temps de la confirmation, puis abandonné.
+  const [avantEffacement, setAvantEffacement] = useState<string | null>(null)
+  useEffect(() => {
+    if (avantEffacement === null) return
+    const t = setTimeout(() => setAvantEffacement(null), DUREE_TOAST_MS)
+    return () => clearTimeout(t)
+  }, [avantEffacement])
 
   const changerPrenom = (v: string) => {
     setSaisie(v)
@@ -82,7 +93,29 @@ function usePage() {
     prefs,
     basculerDyslexie,
     choisirTaille,
-    effacerHistorique: clearAll,
+    effacerHistorique: () => {
+      let brut: string | null = null
+      try {
+        brut = localStorage.getItem(CLE_HISTORIQUE)
+      } catch {
+        // stockage bloqué : l'historique vivait en mémoire, Annuler n'aura rien à remettre
+      }
+      clearAll()
+      setAvantEffacement(brut ?? "")
+    },
+    historiqueEfface: avantEffacement !== null,
+    annulerEffacement: () => {
+      if (avantEffacement) {
+        try {
+          localStorage.setItem(CLE_HISTORIQUE, avantEffacement)
+          // Le contexte des conversations relit le stockage sur cet événement (conversations-context.tsx).
+          window.dispatchEvent(new StorageEvent("storage", { key: CLE_HISTORIQUE }))
+        } catch {
+          // stockage plein ou bloqué : l'historique ne peut pas être remis, la confirmation se ferme quand même
+        }
+      }
+      setAvantEffacement(null)
+    },
     phrase: phraseEffacement(conversations.length, possibilites?.pret ? possibilites.donnees.items.length : 0),
     confirmer,
     ouvrirConfirmation: () => setConfirmer(true),
@@ -311,6 +344,25 @@ function Confirmation({ page, tel }: { page: Page; tel: boolean }) {
   )
 }
 
+/** Confirmation « Historique effacé. » avec Annuler, en position absolue comme le toast d'Échéances. */
+function Toast({ page, style }: { page: Page; style: React.CSSProperties }) {
+  return (
+    <div role="status" style={style}>
+      {page.historiqueEfface && (
+        <p className="toast" style={{ margin: "0" }}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M5 12l5 5 9-10" />
+          </svg>
+          Historique effacé.
+          <button className="annuler-t" type="button" onClick={page.annulerEffacement}>
+            Annuler
+          </button>
+        </p>
+      )}
+    </div>
+  )
+}
+
 // ---------- Ordinateur ----------
 
 function PageOrdi({ page }: { page: Page }) {
@@ -319,7 +371,7 @@ function PageOrdi({ page }: { page: Page }) {
   const fondus = useFondus(ref)
   return (
     <>
-      <main id="main" tabIndex={-1} inert={page.confirmer} style={{ outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: "column" }}>
+      <main id="main" tabIndex={-1} inert={page.confirmer} style={{ position: "relative", outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: "column" }}>
         <section className="poss" aria-labelledby="regl-titre" style={{ gap: "24px" }}>
           <div ref={ref} className="ech-page regl-defile" style={{ position: "absolute", inset: "0", overflowY: "auto", scrollbarWidth: "none", padding: "30px 30px 24px", display: "flex", flexDirection: "column", gap: "24px" }}>
             <div className="poss-tete">
@@ -348,6 +400,7 @@ function PageOrdi({ page }: { page: Page }) {
           {fondus.haut && <div aria-hidden="true" data-fondu="haut" style={FONDU_HAUT} />}
           {fondus.bas && <div aria-hidden="true" data-fondu="bas" style={FONDU_BAS} />}
         </section>
+        <Toast page={page} style={{ position: "absolute", left: "0", right: "0", bottom: "24px", display: "flex", justifyContent: "center", zIndex: "5", pointerEvents: page.historiqueEfface ? "auto" : "none" }} />
       </main>
       {page.confirmer && <Confirmation page={page} tel={false} />}
     </>
@@ -383,6 +436,7 @@ function PageTel({ page }: { page: Page }) {
           {fondus.bas && <div aria-hidden="true" data-fondu="bas" style={FONDU_BAS} />}
         </div>
       </main>
+      <Toast page={page} style={{ position: "absolute", left: "8px", right: "8px", bottom: "30px", display: "flex", justifyContent: "center", zIndex: "5", pointerEvents: page.historiqueEfface ? "auto" : "none" }} />
       {page.confirmer && <Confirmation page={page} tel />}
     </>
   )
