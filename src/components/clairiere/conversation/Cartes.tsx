@@ -41,7 +41,7 @@ const Signet = () => (
   </svg>
 )
 
-function Carte({ f, plateforme, tel }: { f: FormationBloc; plateforme: keyof typeof PLATEFORME; tel: boolean }) {
+function Carte({ f, bloc, plateforme, tel }: { f: FormationBloc; bloc: FormationBloc[]; plateforme: keyof typeof PLATEFORME; tel: boolean }) {
   const possibilites = usePossibilites()
   const garde = possibilites?.estEnregistree(f.id) ?? false
   const lieu = [f.etablissement, f.commune].filter(Boolean).join(", ")
@@ -49,7 +49,17 @@ function Carte({ f, plateforme, tel }: { f: FormationBloc; plateforme: keyof typ
   const placement = placer(f)
   const etiqs = [etiquetteType(f), placement ? texteDuree(placement) : null].filter((e): e is string => Boolean(e))
   const lien = (
-    <a href={`?fiche=${encodeURIComponent(f.id)}`} style={{ display: "block", color: "inherit", textDecoration: "none", minWidth: "0" }}>
+    // Le nom ouvre le panneau de fiche (PossibilitesProvider), parcourable sur toute la liste, comme le bloc de fb1ca08.
+    // Balise <a> de l'atelier gardée ; sans fournisseur (tests isolés), le lien ne mène nulle part et ne fait rien.
+    <a
+      href={`#fiche-${f.id}`}
+      aria-haspopup="dialog"
+      onClick={(e) => {
+        e.preventDefault()
+        possibilites?.ouvrir(f.id, bloc.map((x) => ({ id: x.id, instantane: instantaneDuBloc(x) })), e.currentTarget)
+      }}
+      style={{ display: "block", color: "inherit", textDecoration: "none", minWidth: "0" }}
+    >
       <h4 style={tel ? { fontSize: "15.5px" } : undefined}>{f.nom}</h4>
       <p className="lieu" style={tel ? { fontSize: "13px" } : undefined}>
         {lieu}
@@ -88,7 +98,9 @@ function Carte({ f, plateforme, tel }: { f: FormationBloc; plateforme: keyof typ
       className="garder"
       type="button"
       aria-pressed={garde}
-      aria-label={garde ? "Retirer de Mes possibilités" : "Sauvegarder dans Mes possibilités"}
+      // Nom de la formation dans l'étiquette (l'atelier dit « Sauvegarder dans Mes possibilités » pour toutes les cartes :
+      // quatre boutons homonymes pour un lecteur d'écran).
+      aria-label={garde ? `Retirer ${f.nom} de Mes possibilités` : `Sauvegarder ${f.nom} dans Mes possibilités`}
       onClick={() => possibilites?.basculer(f.id, instantaneDuBloc(f))}
     >
       <Signet />
@@ -114,6 +126,7 @@ function Carte({ f, plateforme, tel }: { f: FormationBloc; plateforme: keyof typ
 
 export function CartesFormations({ formations, variante }: { formations: Formations; variante: Variante }) {
   const liste = formations.blocs.flatMap((b) => b.formations.map((f) => ({ f, plateforme: b.plateforme })))
+  const toutes = liste.map((x) => x.f)
   if (!liste.length) return null
   const tel = variante === "tel"
   return (
@@ -125,7 +138,7 @@ export function CartesFormations({ formations, variante }: { formations: Formati
       </div>
       <ul className="cartes-f">
         {liste.map(({ f, plateforme }) => (
-          <Carte key={f.id} f={f} plateforme={plateforme} tel={tel} />
+          <Carte key={f.id} f={f} bloc={toutes} plateforme={plateforme} tel={tel} />
         ))}
       </ul>
     </>

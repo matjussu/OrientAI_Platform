@@ -2,6 +2,7 @@
 
 import { Fragment, useId, useState, type CSSProperties, type ReactNode } from "react"
 
+import { useTextToSpeech } from "@/hooks/use-text-to-speech"
 import type { Formations } from "@/lib/api/forme-schemas"
 
 import { blocs, segments, source, typographie, type Segment } from "@/lib/clairiere/corps"
@@ -249,11 +250,20 @@ export interface ActionsProps {
   drapeau: boolean
   signale?: boolean
   onSignaler?: () => void
-  onEcouter?: () => void
 }
 
-function Actions({ texte, drapeau, signale, onSignaler, onEcouter, tel }: ActionsProps & { tel: boolean }) {
+/** Texte lu à voix haute : la réponse sans les marques du markdown (titres, gras, tableaux, citations). */
+export const texteALire = (texte: string) =>
+  texte
+    .replace(/[*_`]+/g, "")
+    .replace(/:?-{3,}:?|[#>|]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+
+function Actions({ texte, drapeau, signale, onSignaler, tel }: ActionsProps & { tel: boolean }) {
   const style = tel ? ACTION_TEL : undefined
+  // Lecture à voix haute (synthèse du navigateur), reprise du TTSButton de fb1ca08 ; bouton absent si non prise en charge.
+  const voix = useTextToSpeech()
   return (
     <div className="actions-rep">
       <button className="ico" type="button" style={style} aria-label="Copier la réponse" onClick={() => void navigator.clipboard?.writeText(texte)}>
@@ -262,12 +272,21 @@ function Actions({ texte, drapeau, signale, onSignaler, onEcouter, tel }: Action
           <path d="M5 15V5a2 2 0 0 1 2-2h8" />
         </svg>
       </button>
-      <button className="ico" type="button" style={style} aria-label="Écouter la réponse" onClick={onEcouter}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M11 5L6 9H3v6h3l5 4z" />
-          <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
-        </svg>
-      </button>
+      {voix.supported && (
+        <button
+          className="ico"
+          type="button"
+          style={style}
+          aria-label={voix.isSpeaking ? "Arrêter la lecture" : "Écouter la réponse"}
+          aria-pressed={voix.isSpeaking}
+          onClick={() => (voix.isSpeaking ? voix.stop() : voix.speak(texteALire(texte)))}
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M11 5L6 9H3v6h3l5 4z" />
+            <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
+          </svg>
+        </button>
+      )}
       {drapeau && (
         <button className={signale ? "ico signale" : "ico"} type="button" style={style} aria-label="Signaler une erreur" aria-pressed={signale || undefined} onClick={onSignaler}>
           <svg viewBox="0 0 24 24" fill={signale ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
