@@ -27,8 +27,7 @@ recherches_vides: { outil, filtres, libelle, note }[]
   - `libelle`, groupe nominal des filtres : type, filière en minuscules, « en apprentissage », « à moins de N km de
     Commune » (vecteur C4-02 : « BUT informatique en apprentissage, à moins de 30 km de Roubaix ») ;
   - `note` : « Aucune formation dans nos données, qui ne recensent l'apprentissage qu'en partie. » quand le filtre
-    apprentissage est posé (atelier 6.2). Sans lui, aucun artboard : proposé « Aucune formation dans nos données. »
-    (question Q12).
+    apprentissage est posé (atelier 6.2) ; sans lui, « Aucune formation dans nos données. » (Matteo 12697, Q12).
 
   Une combinaison de filtres que la règle ne sait pas dire donne `libelle: null` ; le site montre alors la phrase de
   l'étape (`etapes[n].texte`) du même appel. Les combinaisons couvertes sont fixées par des vecteurs ajoutés avec le code.
