@@ -1,7 +1,8 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 
+import { COURBES, DUREES, FACTEUR_SORTIE, mouvementReduit } from "@/lib/clairiere/mouvement"
 import { DETAIL_MAX, MOTIFS, type Motif } from "@/lib/clairiere/signalement"
 
 import { PhrasePanne } from "./LignePanne"
@@ -16,8 +17,13 @@ import type { Variante } from "./Reponse"
  * Le motif de l'atelier est coché à l'ouverture (premier motif, écran 4.5). L'identifiant du tour part avec le
  * signalement sans être affiché (contrat C3). Échec d'envoi : la fenêtre reste ouverte, ligne `.panne` au-dessus des
  * boutons (Q11, décision Matteo 12697).
+ *
+ * Mouvement (charte du prototype ; pas de ligne propre à Signaler, celles des feuilles et apparitions) : au téléphone
+ * la feuille monte de toute sa hauteur en 320 ms, courbe « tiroir », comme le menu ; à l'ordinateur la fenêtre apparaît
+ * en 240 ms (fondu et 8 px), courbe « sortie » ; le voile s'assombrit. Sortie plus rapide (x 0,75), puis démontage.
+ * Mouvement réduit : fondus seuls. Animations sans état persistant à l'entrée : l'écran figé reste celui de l'atelier.
  */
-export type EtatEnvoi = "saisie" | "envoi" | "echec"
+export type EtatEnvoi = "saisie" | "envoi" | "echec" | "envoye"
 
 const IcoFermer = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -27,20 +33,65 @@ const IcoFermer = () => (
 
 interface Props {
   variante: Variante
+  /** `envoye` : signalement parti, la fenêtre sort puis appelle `onFini`. */
   etat: EtatEnvoi
-  onFermer: () => void
+  /** Appelé une fois la sortie jouée (fermeture, ou envoi réussi). */
+  onFini: () => void
   onEnvoyer: (motif: Motif, detail: string) => void
 }
 
-export function FenetreSignaler({ variante, etat, onFermer, onEnvoyer }: Props) {
+const FEUILLE_BAS = { transform: "translateY(calc(100% + 16px))" }
+const FEUILLE_HAUT = { transform: "translateY(0px)" }
+const FENETRE_BAS = { opacity: 0, transform: "translate(-50%, calc(-50% + 8px))" }
+const FENETRE_HAUT = { opacity: 1, transform: "translate(-50%, -50%)" }
+
+export function FenetreSignaler({ variante, etat, onFini, onEnvoyer }: Props) {
   const tel = variante === "tel"
   const [motif, setMotif] = useState<Motif>(MOTIFS[0].valeur)
   const [detail, setDetail] = useState("")
-  const boite = useRef<HTMLElement>(null)
-  // onFermer change à chaque rendu de la page : lu par une référence, l'effet ne tourne qu'à l'ouverture.
-  const fermer = useRef(onFermer)
+  const boite = useRef<HTMLDivElement>(null)
+  const voile = useRef<HTMLDivElement>(null)
+  const fini = useRef(onFini)
   useEffect(() => {
-    fermer.current = onFermer
+    fini.current = onFini
+  })
+
+  // Entrée, avant la première peinture.
+  useLayoutEffect(() => {
+    const b = boite.current
+    const v = voile.current
+    if (!b || !v) return
+    const reduit = mouvementReduit()
+    v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: reduit ? DUREES.moyen : tel ? DUREES.ample : DUREES.moyen, easing: COURBES.doux })
+    if (reduit) b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: DUREES.moyen, easing: COURBES.doux })
+    else if (tel) b.animate([FEUILLE_BAS, FEUILLE_HAUT], { duration: DUREES.ample, easing: COURBES.tiroir })
+    else b.animate([FENETRE_BAS, FENETRE_HAUT], { duration: DUREES.moyen, easing: COURBES.sortie })
+  }, [tel])
+
+  // Sortie, puis démontage par la page. Une seule à la fois.
+  const sortant = useRef(false)
+  const sortir = useCallback(() => {
+    const b = boite.current
+    const v = voile.current
+    if (sortant.current) return
+    sortant.current = true
+    if (!b || !v) return fini.current()
+    const reduit = mouvementReduit()
+    const duree = reduit ? DUREES.moyen : (tel ? DUREES.ample : DUREES.moyen) * FACTEUR_SORTIE
+    const options: KeyframeAnimationOptions = { duration: duree, easing: reduit ? COURBES.doux : tel ? COURBES.tiroir : COURBES.sortie, fill: "forwards" }
+    v.animate([{ opacity: 1 }, { opacity: 0 }], { ...options, easing: COURBES.doux })
+    const a = reduit ? b.animate([{ opacity: 1 }, { opacity: 0 }], options) : b.animate(tel ? [FEUILLE_HAUT, FEUILLE_BAS] : [FENETRE_HAUT, FENETRE_BAS], options)
+    a.finished.then(
+      () => fini.current(),
+      () => fini.current(),
+    )
+  }, [tel])
+  useEffect(() => {
+    if (etat === "envoye") sortir()
+  }, [etat, sortir])
+  const fermer = useRef(sortir)
+  useEffect(() => {
+    fermer.current = sortir
   })
   useEffect(() => {
     const avant = document.activeElement as HTMLElement | null
@@ -70,11 +121,12 @@ export function FenetreSignaler({ variante, etat, onFermer, onEnvoyer }: Props) 
 
   const titre = tel ? "sig-titre-tel" : "sig-titre"
   const champ = tel ? "sig-detail-tel" : "sig-detail"
-  const envoi = etat === "envoi"
+  const envoi = etat === "envoi" || etat === "envoye"
   return (
     <>
-      <div className="voile" aria-hidden="true" style={{ zIndex: "5" }} onClick={onFermer} />
-      <aside
+      <div ref={voile} className="voile" aria-hidden="true" style={{ zIndex: "5" }} onClick={sortir} />
+      {/* div et non l'aside de l'atelier : role="dialog" n'est pas permis sur un aside (axe aria-allowed-role, 16/10). */}
+      <div
         ref={boite}
         className="signal"
         role="dialog"
@@ -89,7 +141,7 @@ export function FenetreSignaler({ variante, etat, onFermer, onEnvoyer }: Props) 
         {tel && <div aria-hidden="true" style={{ alignSelf: "center", width: "38px", height: "5px", borderRadius: "9px", background: "#DAD5C6", margin: "-6px 0 -4px" }} />}
         <div className="signal-tete">
           <h3 id={titre}>Signaler un problème</h3>
-          <button className="ico" type="button" aria-label="Fermer" style={{ width: "44px", height: "44px", color: "#1F3D2B", marginRight: "-8px" }} onClick={onFermer}>
+          <button className="ico" type="button" aria-label="Fermer" style={{ width: "44px", height: "44px", color: "#1F3D2B", marginRight: "-8px" }} onClick={sortir}>
             <IcoFermer />
           </button>
         </div>
@@ -123,14 +175,14 @@ export function FenetreSignaler({ variante, etat, onFermer, onEnvoyer }: Props) 
         </p>
         {etat === "echec" && <PhrasePanne>Le signalement n&apos;est pas parti. Réessayez dans un instant.</PhrasePanne>}
         <div className="signal-pied">
-          <button className="btn-sig annuler" type="button" onClick={onFermer}>
+          <button className="btn-sig annuler" type="button" onClick={sortir}>
             Annuler
           </button>
           <button className="btn-sig envoyer-sig" type="submit" disabled={envoi} aria-busy={envoi || undefined} onClick={() => onEnvoyer(motif, detail.trim())}>
             Envoyer
           </button>
         </div>
-      </aside>
+      </div>
     </>
   )
 }

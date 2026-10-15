@@ -296,7 +296,8 @@
   "Cas-3-aide-leger-ordi.dc.html": {
     "nature": [
       "tramage du conteneur défilant",
-      "référence dérivée"
+      "référence dérivée",
+      "décalage sous-pixel du bas de page"
     ],
     "derivation": {
       "retirer": [
@@ -304,13 +305,41 @@
       ]
     },
     "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
-    "mesure": "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
-    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+    "mesure": [
+      "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+      "décalage vertical uniforme de -0.234375 px de tout le fil (atelier : fil en flex-end sur une hauteur fractionnaire ; site : défilement arrêté sur un entier). Garde (16/10, appariement contre l'artboard dérivé) : 60 paires, 45 translatées, 0 ambiguë, 0 fautive hors du fil"
+    ],
+    "accord": [
+      "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48",
+      "décalage sous-pixel : accord Jarvis 15/10 23h59 (extension de l'accord de 19h14, dy mesuré, minimum = paires translatées, listes nommées)"
+    ],
+    "decalage": {
+      "dx": 0,
+      "dy": -0.234375,
+      "minimum": 45,
+      "portee": {
+        "atelier": ".lecture",
+        "site": ".cq-ordi .lecture"
+      },
+      "translation": ".cq-ordi .fil > .fil-col",
+      "un_element": ".cq-ordi .fil .sources-ligne",
+      "sans_paire": {
+        "atelier": [
+          "aside|aide|Besoin d'en parler ?Des personnes formées écoutent, gratuitement.SOS Amitié09 72",
+          "div|claire|Vérifié dans 1 source officielle Le rythme d'un BUT info est l'un des plus soute"
+        ],
+        "site": [
+          "div|claire.montre|Vérifié dans 1 source officielleLe rythme d'un BUT info est l'un des plus souten",
+          "section|aide.apres.montre|Besoin d'en parler ?Des personnes formées écoutent, gratuitement.SOS Amitié09 72"
+        ]
+      }
+    }
   },
   "Cas-3-aide-leger-tel.dc.html": {
     "nature": [
       "tramage du conteneur défilant",
-      "référence dérivée"
+      "référence dérivée",
+      "décalage sous-pixel du bas de page"
     ],
     "derivation": {
       "retirer": [
@@ -318,8 +347,35 @@
       ]
     },
     "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
-    "mesure": "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
-    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+    "mesure": [
+      "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+      "décalage vertical uniforme de 0.125 px de tout le fil (atelier : fil en flex-end sur une hauteur fractionnaire ; site : défilement arrêté sur un entier). Garde (16/10, appariement contre l'artboard dérivé) : 60 paires, 41 translatées, 0 ambiguë, 0 fautive hors du fil"
+    ],
+    "accord": [
+      "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48",
+      "décalage sous-pixel : accord Jarvis 15/10 23h59 (extension de l'accord de 19h14, dy mesuré, minimum = paires translatées, listes nommées)"
+    ],
+    "decalage": {
+      "dx": 0,
+      "dy": 0.125,
+      "minimum": 41,
+      "portee": {
+        "atelier": ".lecture",
+        "site": ".cq-tel .lecture"
+      },
+      "translation": ".cq-tel .fil > *",
+      "un_element": ".cq-tel .fil .sources-ligne",
+      "sans_paire": {
+        "atelier": [
+          "aside|aide|Besoin d'en parler ?Des personnes formées écoutent, gratuitement.SOS Amitié09 72",
+          "div|claire|Vérifié dans 1 source officielle Le rythme d'un BUT info est l'un des plus soute"
+        ],
+        "site": [
+          "div|claire.montre|Vérifié dans 1 source officielleLe rythme d'un BUT info est l'un des plus souten",
+          "section|aide.apres.montre|Besoin d'en parler ?Des personnes formées écoutent, gratuitement.SOS Amitié09 72"
+        ]
+      }
+    }
   },
   "Pan-1-reponse-incomplete-ordi.dc.html": {
     "nature": [
@@ -366,7 +422,8 @@
   "Pan-2-connexion-perdue-tel.dc.html": {
     "nature": [
       "tramage du conteneur défilant",
-      "référence dérivée"
+      "référence dérivée",
+      "décalage sous-pixel du bas de page"
     ],
     "derivation": {
       "retirer": [
@@ -374,8 +431,35 @@
       ]
     },
     "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
-    "mesure": "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
-    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+    "mesure": [
+      "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+      "décalage vertical uniforme de 0.21875 px de tout le fil (atelier : fil en flex-end sur une hauteur fractionnaire ; site : défilement arrêté sur un entier). Garde (16/10, appariement contre l'artboard dérivé) : 58 paires, 40 translatées, 0 ambiguë, 0 fautive hors du fil"
+    ],
+    "accord": [
+      "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48",
+      "décalage sous-pixel : accord Jarvis 15/10 23h59 (extension de l'accord de 19h14, dy mesuré, minimum = paires translatées, listes nommées)"
+    ],
+    "decalage": {
+      "dx": 0,
+      "dy": 0.21875,
+      "minimum": 40,
+      "portee": {
+        "atelier": ".lecture",
+        "site": ".cq-tel .lecture"
+      },
+      "translation": ".cq-tel .fil > *",
+      "un_element": ".cq-tel .fil .sources-ligne",
+      "sans_paire": {
+        "atelier": [
+          "div|claire|Vérifié dans 3 sources officielles Dans une université publique, une année de li",
+          "div|fil|Ça coûte combien une année de licence à la fac ? Vérifié dans 3 sources officiel"
+        ],
+        "site": [
+          "div|claire|Vérifié dans 3 sources officiellesDans une université publique, une année de lic",
+          "div|fil|Ça coûte combien une année de licence à la fac ?Vérifié dans 3 sources officiell"
+        ]
+      }
+    }
   },
   "Pan-3-claire-indisponible-ordi.dc.html": {
     "nature": [
@@ -394,7 +478,8 @@
   "Pan-3-claire-indisponible-tel.dc.html": {
     "nature": [
       "tramage du conteneur défilant",
-      "référence dérivée"
+      "référence dérivée",
+      "décalage sous-pixel du bas de page"
     ],
     "derivation": {
       "retirer": [
@@ -402,8 +487,35 @@
       ]
     },
     "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
-    "mesure": "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
-    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+    "mesure": [
+      "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+      "décalage vertical uniforme de 0.234375 px de tout le fil (atelier : fil en flex-end sur une hauteur fractionnaire ; site : défilement arrêté sur un entier). Garde (16/10, appariement contre l'artboard dérivé) : 57 paires, 39 translatées, 0 ambiguë, 0 fautive hors du fil"
+    ],
+    "accord": [
+      "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48",
+      "décalage sous-pixel : accord Jarvis 15/10 23h59 (extension de l'accord de 19h14, dy mesuré, minimum = paires translatées, listes nommées)"
+    ],
+    "decalage": {
+      "dx": 0,
+      "dy": 0.234375,
+      "minimum": 39,
+      "portee": {
+        "atelier": ".lecture",
+        "site": ".cq-tel .lecture"
+      },
+      "translation": ".cq-tel .fil > *",
+      "un_element": ".cq-tel .fil .sources-ligne",
+      "sans_paire": {
+        "atelier": [
+          "div|claire|Vérifié dans 3 sources officielles Dans une université publique, une année de li",
+          "div|fil|Ça coûte combien une année de licence à la fac ? Vérifié dans 3 sources officiel"
+        ],
+        "site": [
+          "div|claire|Vérifié dans 3 sources officiellesDans une université publique, une année de lic",
+          "div|fil|Ça coûte combien une année de licence à la fac ?Vérifié dans 3 sources officiell"
+        ]
+      }
+    }
   },
   "Pan-4-reponse-arretee-ordi.dc.html": {
     "nature": [
@@ -422,7 +534,8 @@
   "Pan-4-reponse-arretee-tel.dc.html": {
     "nature": [
       "tramage du conteneur défilant",
-      "référence dérivée"
+      "référence dérivée",
+      "décalage sous-pixel du bas de page"
     ],
     "derivation": {
       "retirer": [
@@ -430,8 +543,35 @@
       ]
     },
     "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
-    "mesure": "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
-    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+    "mesure": [
+      "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+      "décalage vertical uniforme de 0.25 px de tout le fil (atelier : fil en flex-end sur une hauteur fractionnaire ; site : défilement arrêté sur un entier). Garde (16/10, appariement contre l'artboard dérivé) : 56 paires, 38 translatées, 0 ambiguë, 0 fautive hors du fil"
+    ],
+    "accord": [
+      "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48",
+      "décalage sous-pixel : accord Jarvis 15/10 23h59 (extension de l'accord de 19h14, dy mesuré, minimum = paires translatées, listes nommées)"
+    ],
+    "decalage": {
+      "dx": 0,
+      "dy": 0.25,
+      "minimum": 38,
+      "portee": {
+        "atelier": ".lecture",
+        "site": ".cq-tel .lecture"
+      },
+      "translation": ".cq-tel .fil > *",
+      "un_element": ".cq-tel .fil .sources-ligne",
+      "sans_paire": {
+        "atelier": [
+          "div|claire|Vérifié dans 3 sources officielles Dans une université publique, une année de li",
+          "div|fil|Ça coûte combien une année de licence à la fac ? Vérifié dans 3 sources officiel"
+        ],
+        "site": [
+          "div|claire|Vérifié dans 3 sources officiellesDans une université publique, une année de lic",
+          "div|fil|Ça coûte combien une année de licence à la fac ?Vérifié dans 3 sources officiell"
+        ]
+      }
+    }
   },
   "Pan-5-signaler-ordi.dc.html": {
     "nature": [
@@ -478,7 +618,8 @@
   "Pan-6-signale-tel.dc.html": {
     "nature": [
       "tramage du conteneur défilant",
-      "référence dérivée"
+      "référence dérivée",
+      "décalage sous-pixel du bas de page"
     ],
     "derivation": {
       "retirer": [
@@ -486,13 +627,41 @@
       ]
     },
     "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
-    "mesure": "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
-    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+    "mesure": [
+      "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+      "décalage vertical uniforme de -0.234375 px de tout le fil (atelier : fil en flex-end sur une hauteur fractionnaire ; site : défilement arrêté sur un entier). Garde (16/10, appariement contre l'artboard dérivé) : 47 paires, 29 translatées, 0 ambiguë, 0 fautive hors du fil"
+    ],
+    "accord": [
+      "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48",
+      "décalage sous-pixel : accord Jarvis 15/10 23h59 (extension de l'accord de 19h14, dy mesuré, minimum = paires translatées, listes nommées)"
+    ],
+    "decalage": {
+      "dx": 0,
+      "dy": -0.234375,
+      "minimum": 29,
+      "portee": {
+        "atelier": ".lecture",
+        "site": ".cq-tel .lecture"
+      },
+      "translation": ".cq-tel .fil > *",
+      "un_element": ".cq-tel .fil .sources-ligne",
+      "sans_paire": {
+        "atelier": [
+          "div|claire|Vérifié dans 3 sources officielles Dans une université publique, une année de li",
+          "div|fil|Ça coûte combien une année de licence à la fac ? Vérifié dans 3 sources officiel"
+        ],
+        "site": [
+          "div|claire|Vérifié dans 3 sources officiellesDans une université publique, une année de lic",
+          "div|fil|Ça coûte combien une année de licence à la fac ?Vérifié dans 3 sources officiell"
+        ]
+      }
+    }
   },
   "Cas-4-phrase-douce-ordi.dc.html": {
     "nature": [
       "tramage du conteneur défilant",
-      "référence dérivée"
+      "référence dérivée",
+      "décalage sous-pixel du bas de page"
     ],
     "derivation": {
       "retirer": [
@@ -510,13 +679,39 @@
       ]
     },
     "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10). Cartes et note remontées sous l'essentiel : le moteur ne donne pas la place des cartes dans le texte (OrientIA src/api/forme.py n'envoie aucune position, designation.retirer enlève les marqueurs), le site les pose après l'essentiel comme 2.3 et 4.1. Écart visible avec l'écran validé : montré à Matteo avec l'original.",
-    "mesure": "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
-    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; déplacement : décision Jarvis 15/10 23h33, à confirmer par Matteo ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+    "mesure": [
+      "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+      "décalage vertical uniforme de 0.03125 px de tout le fil (atelier : fil en flex-end sur une hauteur fractionnaire ; site : défilement arrêté sur un entier). Garde (16/10, appariement contre l'artboard dérivé) : 47 paires, 32 translatées, 0 ambiguë, 0 fautive hors du fil"
+    ],
+    "accord": [
+      "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; déplacement : décision Jarvis 15/10 23h33, à confirmer par Matteo ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48",
+      "décalage sous-pixel : accord Jarvis 15/10 23h59 (extension de l'accord de 19h14, dy mesuré, minimum = paires translatées, listes nommées)"
+    ],
+    "decalage": {
+      "dx": 0,
+      "dy": 0.03125,
+      "minimum": 32,
+      "portee": {
+        "atelier": ".lecture",
+        "site": ".cq-ordi .lecture"
+      },
+      "translation": ".cq-ordi .fil > .fil-col",
+      "un_element": ".cq-ordi .fil .sources-ligne",
+      "sans_paire": {
+        "atelier": [
+          "div|claire|Vérifié sur 4 fiches Oui, tu peux tout à fait candidater en IFSI pour la rentrée"
+        ],
+        "site": [
+          "div|claire.montre|Vérifié sur 4 fichesOui, tu peux tout à fait candidater en IFSI pour la rentrée "
+        ]
+      }
+    }
   },
   "Cas-4-phrase-douce-tel.dc.html": {
     "nature": [
       "tramage du conteneur défilant",
-      "référence dérivée"
+      "référence dérivée",
+      "décalage sous-pixel du bas de page"
     ],
     "derivation": {
       "retirer": [
@@ -534,7 +729,32 @@
       ]
     },
     "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10). Cartes et note remontées sous l'essentiel : le moteur ne donne pas la place des cartes dans le texte (OrientIA src/api/forme.py n'envoie aucune position, designation.retirer enlève les marqueurs), le site les pose après l'essentiel comme 2.3 et 4.1. Écart visible avec l'écran validé : montré à Matteo avec l'original.",
-    "mesure": "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
-    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; déplacement : décision Jarvis 15/10 23h33, à confirmer par Matteo ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+    "mesure": [
+      "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+      "décalage vertical uniforme de -0.328125 px de tout le fil (atelier : fil en flex-end sur une hauteur fractionnaire ; site : défilement arrêté sur un entier). Garde (16/10, appariement contre l'artboard dérivé) : 45 paires, 26 translatées, 0 ambiguë, 0 fautive hors du fil"
+    ],
+    "accord": [
+      "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; déplacement : décision Jarvis 15/10 23h33, à confirmer par Matteo ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48",
+      "décalage sous-pixel : accord Jarvis 15/10 23h59 (extension de l'accord de 19h14, dy mesuré, minimum = paires translatées, listes nommées)"
+    ],
+    "decalage": {
+      "dx": 0,
+      "dy": -0.328125,
+      "minimum": 26,
+      "portee": {
+        "atelier": ".lecture",
+        "site": ".cq-tel .lecture"
+      },
+      "translation": ".cq-tel .fil > *",
+      "un_element": ".cq-tel .fil .sources-ligne",
+      "sans_paire": {
+        "atelier": [
+          "div|claire|Vérifié sur 4 fiches Oui, tu peux tout à fait candidater en IFSI pour la rentrée"
+        ],
+        "site": [
+          "div|claire.montre|Vérifié sur 4 fichesOui, tu peux tout à fait candidater en IFSI pour la rentrée "
+        ]
+      }
+    }
   }
 }

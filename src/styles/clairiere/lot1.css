@@ -79,11 +79,15 @@
 .claire.montre .carte-f:nth-child(2) { animation-delay: 160ms; }
 .claire.montre .carte-f:nth-child(3) { animation-delay: 200ms; }
 .claire.montre .carte-f:nth-child(4) { animation-delay: 240ms; }
+/* Encart d'aide, hors du bloc de Claire (1c, 3.2 et 3.3) : il entre avec la réponse, en tête pour un mal-être fort,
+   après la cascade pour un léger. */
+.aide.montre { animation: apparait 240ms cubic-bezier(.23, 1, .32, 1) backwards; }
+.aide.montre.apres { animation-delay: 400ms; }
 /* globals.css (fb1ca08, l. 653) ramène toute animation à 0,001 ms en mouvement réduit ; la charte y prévoit un fondu
    pour ces mouvements (tableau l. 994-996) : durée rendue ici, plus spécifique, `!important` contre `!important`. */
 @media (prefers-reduced-motion: reduce) {
   .etapes .etape, .etapes .etape.faite .marque { animation: fondu 240ms ease backwards; animation-duration: 240ms !important; }
-  .claire.montre > *, .claire.montre .carte-f { animation: fondu 240ms ease backwards; animation-duration: 240ms !important; animation-delay: 0s !important; }
+  .claire.montre > *, .claire.montre .carte-f, .aide.montre { animation: fondu 240ms ease backwards; animation-duration: 240ms !important; animation-delay: 0s !important; }
 }
 
 /* Symbole qui voyage d'étape en étape puis se pose sur Vérifié (SymboleVoyageur.tsx ; prototype l. 264, .c-logo :

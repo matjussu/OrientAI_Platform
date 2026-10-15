@@ -13,11 +13,21 @@
  * 2e question doit rougir (lot1c/README.md).
  */
 import { readFileSync } from "node:fs"
+import { createRequire } from "node:module"
 
 import { launchPage, makeCheck } from "/home/matteo_linux/projets/.claude/verify-kit/harness.mjs"
 
 const BASE = process.env.BASE || "http://localhost:3141"
 const { check, done } = makeCheck()
+// axe, comme conversation-a11y.verif.mjs : après la fin des animations finies (il lit les couleurs rendues).
+const AXE = createRequire(createRequire(import.meta.url).resolve("vitest-axe")).resolve("axe-core/axe.min.js")
+const TAGS = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"]
+async function axe(page, etat, nom) {
+  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished)))
+  await page.addScriptTag({ path: AXE })
+  const v = await page.evaluate(async (t) => (await window.axe.run(document, { runOnly: { type: "tag", values: t } })).violations.map((x) => `${x.id} (${x.nodes.length})`), TAGS)
+  check(v.length === 0, `${nom}, ${etat} : axe ${v.length ? v.join(", ") : "0 violation"}`)
+}
 const lire = (chemin) => readFileSync(new URL(chemin, import.meta.url), "utf8")
 
 const fr16 = lire("../../src/lib/api/__fixtures__/trames_palier0_v2f.jsonl")
@@ -53,11 +63,18 @@ async function ouvrir(device) {
       if (sc.rejet) return Promise.reject(new TypeError("Failed to fetch"))
       if (sc.statut) return Promise.resolve(new Response(JSON.stringify(sc.corps ?? {}), { status: sc.statut, headers: { "content-type": "application/json" } }))
       const corps = sc.sse.map((x) => `data: ${JSON.stringify(x)}\n\n`).join("")
+      // Trames rendues 300 ms après la requête, comme un moteur réel qui met des secondes : un flux rendu d'un coup se
+      // termine avant qu'une annulation ne l'atteigne (témoin vert sur une version fautive, conversation-suite, 16/10).
       const flux = new ReadableStream({
         start(c) {
-          c.enqueue(new TextEncoder().encode(corps))
-          if (!sc.ouvert) c.close()
-          init?.signal?.addEventListener("abort", () => c.error(new DOMException("Aborted", "AbortError")))
+          const t = setTimeout(() => {
+            c.enqueue(new TextEncoder().encode(corps))
+            if (!sc.ouvert) c.close()
+          }, 300)
+          init?.signal?.addEventListener("abort", () => {
+            clearTimeout(t)
+            c.error(new DOMException("Aborted", "AbortError"))
+          })
         },
       })
       return Promise.resolve(new Response(flux, { status: 200, headers: { "content-type": "text/event-stream" } }))
@@ -108,6 +125,7 @@ for (const [nom, device, mise] of [
   await p.locator(`${mise} .panne`).waitFor()
   const t42 = await texteDe(p, `${mise} .panne`)
   check(t42.startsWith("Connexion perdue. Vérifiez votre connexion") && t42.includes("Réessayer"), `${nom}, 4.2 : ligne « Connexion perdue » et Réessayer (${JSON.stringify(t42)})`)
+  await axe(p, "ligne de panne", nom)
   const stockees = await p.evaluate(() => JSON.parse(localStorage.getItem("orientai_history_v2")).conversations[0].messages.map((m) => m.content))
   check(stockees.at(-1) === "Et à Lyon ?", `${nom}, 4.2 : la question est sauvegardée (dernier message enregistré)`)
   const bulles = await nb(p, `${mise} .bulle-moi`)
@@ -194,6 +212,7 @@ for (const [nom, device, mise] of [
     check((await nb(t.page, `${mise} .appel`)) === 6 && (await t.page.locator(`${mise} .appel`).first().getAttribute("href")) === "tel:15", `${nom}, crise : 6 numéros, le 15 en premier`)
     check((await nb(t.page, `${mise} .verifie`)) === 0 && (await nb(t.page, `${mise} .claire-tete`)) === 1, `${nom}, crise : pas de badge, « Claire » en tête`)
     check((await t.page.locator(mise).getByRole("button", { name: "Signaler une erreur" }).count()) === 1, `${nom}, crise : drapeau sous la réponse`)
+    await axe(t.page, "crise", nom)
     await t.close()
     const h = await ouvrir(device)
     await premierTour(h.page, mise, "une série pour ce soir ?", fluxDe(C2.trame.token, C2.trame.done), "Une série pour ce soir")
@@ -213,6 +232,7 @@ for (const [nom, device, mise] of [
     const fenetre = pg.getByRole("dialog", { name: "Signaler un problème" })
     await fenetre.waitFor()
     check((await fenetre.getByRole("radio").count()) === 3 && (await fenetre.getByRole("radio", { name: "Une information est fausse" }).isChecked()), `${nom}, 4.5 : 3 motifs, le premier coché`)
+    await axe(pg, "fenêtre Signaler", nom)
     check(await pg.evaluate(() => document.activeElement?.getAttribute("type") === "radio"), `${nom}, 4.5 : le focus entre dans la fenêtre`)
     for (let i = 0; i < 6; i++) await pg.keyboard.press("Tab")
     check(await fenetre.evaluate((f) => f.contains(document.activeElement)), `${nom}, 4.5 : Tab reste dans la fenêtre`)
@@ -234,6 +254,7 @@ for (const [nom, device, mise] of [
     await fenetre.getByRole("button", { name: "Envoyer" }).click()
     await pg.locator(`${mise} .toast`).waitFor()
     check((await texteDe(pg, `${mise} .toast`)) === "Merci, c'est transmis.", `${nom}, 4.6 : « Merci, c'est transmis. »`)
+    await axe(pg, "signalement envoyé", nom)
     check((await drapeau.getAttribute("aria-pressed")) === "true", `${nom}, 4.6 : drapeau plein`)
     const envoi = (await appels(pg, "/api/v1/signalements")).at(-1).corps
     const stocke = await pg.evaluate(() => JSON.parse(localStorage.getItem("orientai_history_v2")).conversations[0])

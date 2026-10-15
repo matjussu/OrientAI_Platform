@@ -89,7 +89,16 @@ export function PageConversation() {
   useEffect(() => () => {
     if (minuterie.current) clearTimeout(minuterie.current)
   }, [])
-  const fermerSignal = useCallback(() => setSignal(null), [])
+  // Fin de la sortie de la fenêtre : après un envoi réussi, la confirmation (4.6) ; sinon rien.
+  // Les deux mises en page sont montées : chaque fenêtre appelle sa fin, la seconde ne change plus rien.
+  const finSignal = useCallback(() => {
+    const envoye = signal?.etat === "envoye"
+    setSignal(null)
+    if (!envoye) return
+    setConfirme(true)
+    if (minuterie.current) clearTimeout(minuterie.current)
+    minuterie.current = setTimeout(() => setConfirme(false), CONFIRMATION_MS)
+  }, [signal])
   const envoyer = useCallback(
     async (motif: Motif, detail: string) => {
       if (!signal || !conversation) return
@@ -112,10 +121,7 @@ export function PageConversation() {
         return
       }
       marquerSignale(conversation.id, m.id)
-      setSignal(null)
-      setConfirme(true)
-      if (minuterie.current) clearTimeout(minuterie.current)
-      minuterie.current = setTimeout(() => setConfirme(false), CONFIRMATION_MS)
+      setSignal({ messageId: m.id, etat: "envoye" })
     },
     [signal, conversation, marquerSignale],
   )
@@ -171,7 +177,7 @@ export function PageConversation() {
     <ChampConversation variante={variante} enCours={tour.enCours} apresCrise={apresCrise} onEnvoyer={(q) => void tour.lancer(q)} onArreter={tour.arreter} />
   )
   const calque = (variante: Variante) =>
-    signal ? <FenetreSignaler key={signal.messageId} variante={variante} etat={signal.etat} onFermer={fermerSignal} onEnvoyer={(motif, detail) => void envoyer(motif, detail)} /> : undefined
+    signal ? <FenetreSignaler key={signal.messageId} variante={variante} etat={signal.etat} onFini={finSignal} onEnvoyer={(motif, detail) => void envoyer(motif, detail)} /> : undefined
   const confirmation = (variante: Variante) => <ConfirmationSignalement visible={confirme} variante={variante} />
 
   return (

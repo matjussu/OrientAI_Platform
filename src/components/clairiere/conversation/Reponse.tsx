@@ -206,22 +206,29 @@ function Appels({ numeros, deux }: { numeros: Numero[]; deux?: boolean }) {
   )
 }
 
-/** Encart d'aide (écrans 3.2, 3.3) : structuré (C2), ou le texte du moteur dans l'encart (repli C2-R1). */
-export function EncartAide({ aide }: { aide: NonNullable<ModeleReponse["aide"]> }) {
+/**
+ * Encart d'aide (écrans 3.2, 3.3) : structuré (C2), ou le texte du moteur dans l'encart (repli C2-R1). `section` nommée
+ * au lieu de l'`aside` de l'atelier (même rendu, aucune règle ne vise la balise) : un `aside` est un repère
+ * complémentaire qui doit être de premier niveau, et l'encart vit dans la conversation (axe
+ * landmark-complementary-is-top-level sur la crise à l'ordinateur, 16/10).
+ */
+export function EncartAide({ aide, montre = false }: { aide: NonNullable<ModeleReponse["aide"]>; montre?: boolean }) {
   const s = aide.structure
+  // Arrivée d'un tour joué en direct (lot1.css) : l'encart entre avec la réponse.
+  const classe = montre ? `aide montre${aide.placement === "apres_sources" ? " apres" : ""}` : "aide"
   if (!s)
     return (
-      <aside className="aide" aria-label="Besoin d'en parler ?">
+      <section className={classe} aria-label="Besoin d'en parler ?">
         <Corps corps={aide.texteMoteur} variante="ordi" />
-      </aside>
+      </section>
     )
   return (
-    <aside className="aide" aria-label={s.titre}>
+    <section className={classe} aria-label={s.titre}>
       <p className="aide-titre">{s.titre}</p>
       <p className="aide-sous">{s.intro}</p>
       <Appels numeros={s.numeros} />
       <p className="aide-autour">{s.autour}</p>
-    </aside>
+    </section>
   )
 }
 
@@ -231,10 +238,10 @@ function Crise({ crise, tel }: { crise: NonNullable<ModeleReponse["crise"]>; tel
       <p className="texte" style={tel ? { fontSize: "16px" } : undefined}>
         <Texte texte={crise.intro} />
       </p>
-      <aside className="aide" aria-label={crise.titre}>
+      <section className="aide" aria-label={crise.titre}>
         <p className="aide-titre">{crise.titre}</p>
         <Appels numeros={crise.numeros} deux={!tel} />
-      </aside>
+      </section>
       <p className="texte" style={tel ? { fontSize: "16px" } : undefined}>
         {crise.fin}
       </p>
@@ -357,7 +364,7 @@ export function ReponseClaire({
     <>
       {/* Encart d'aide HORS de la réponse (README de l'atelier, Cas sensibles) : frère du bloc de Claire dans le fil, avant
           lui pour un mal-être fort (3.2), après sa rangée d'actions pour un léger (3.3). */}
-      {m.aide?.placement === "avant" && <EncartAide aide={m.aide} />}
+      {m.aide?.placement === "avant" && <EncartAide aide={m.aide} montre={montre} />}
       <div className={montre ? "claire montre" : "claire"}>
         {m.badge && m.verifie ? (
           <Verifie libelle={m.badge} panneau={m.verifie} ouvertAuDepart={ouvrirVerifie} tel={tel} />
@@ -393,7 +400,7 @@ export function ReponseClaire({
         <Sources pastilles={m.secours && !m.sources.length && formations ? sourcesDesCartes(formations) : m.sources.map(source)} />
         <Actions texte={texte} drapeau={m.drapeau} tel={tel} {...actions} />
       </div>
-      {m.aide?.placement === "apres_sources" && <EncartAide aide={m.aide} />}
+      {m.aide?.placement === "apres_sources" && <EncartAide aide={m.aide} montre={montre} />}
     </>
   )
 }
