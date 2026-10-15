@@ -37,18 +37,18 @@ export function relever(page, portee, translation = null) {
 /**
  * Apparie atelier et site et vérifie le décalage. Les éléments d'une seule des deux pages (conteneurs propres au site,
  * comme le conteneur défilant, ou au gabarit de l'atelier) restent sans paire et sont comptés, pas ignorés en silence.
- * @returns {{ paires: number, translatees: number, ambigus: string[], fautifs: string[], seulsAtelier: number, seulsSite: number }}
+ * @returns {{ paires: number, translatees: number, ambigus: string[], fautifs: string[], seulsAtelier: string[], seulsSite: string[] }}
  */
 export function apparier(atelier, site, { dx, dy }) {
   const groupe = (l) => l.reduce((m, e) => m.set(e.cle, [...(m.get(e.cle) ?? []), e]), new Map())
   const A = groupe(atelier)
   const S = groupe(site)
-  const r = { paires: 0, translatees: 0, ambigus: [], fautifs: [], seulsAtelier: 0, seulsSite: 0 }
+  const r = { paires: 0, translatees: 0, ambigus: [], fautifs: [], seulsAtelier: [], seulsSite: [] }
   const egal = (a, b) => Math.abs(a - b) < 1e-6
   for (const [cle, as] of A) {
     const ss = S.get(cle)
     if (!ss) {
-      r.seulsAtelier += as.length
+      r.seulsAtelier.push(...as.map((a) => a.cle))
       continue
     }
     if (ss.length !== as.length) {
@@ -65,6 +65,8 @@ export function apparier(atelier, site, { dx, dy }) {
       }
     })
   }
-  for (const [cle, ss] of S) if (!A.has(cle)) r.seulsSite += ss.length
+  for (const [cle, ss] of S) if (!A.has(cle)) r.seulsSite.push(...ss.map((s) => s.cle))
+  r.seulsAtelier.sort()
+  r.seulsSite.sort()
   return r
 }
