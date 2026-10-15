@@ -15,7 +15,10 @@
 // Les PNG ne sont pas commités (environ 1,5 Mo chacun à facteur 2) : seul le manifeste l'est.
 // Un rendu dont l'empreinte diffère du manifeste échoue, sauf --accepter-nouvelle-empreinte.
 //
-// Usage : node verify/clairiere/references.mjs [--accepter-nouvelle-empreinte] <fichier.dc.html...>
+// Manifeste par lot (lots.mjs) : --manifeste references-lot<N>.json écrit dans le manifeste du lot ;
+// sans l'option, references.json (lot 0). Un écran déjà présent dans le manifeste d'un autre lot est refusé.
+//
+// Usage : node verify/clairiere/references.mjs [--manifeste <fichier>] [--accepter-nouvelle-empreinte] <fichier.dc.html...>
 import { chromium } from "/home/matteo_linux/projets/.claude/verify-kit/node_modules/@playwright/test/index.mjs"
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from "node:fs"
 import { createHash } from "node:crypto"
@@ -25,11 +28,15 @@ import { tmpdir } from "node:os"
 import { mkdtempSync } from "node:fs"
 import { servirPoliceLocale } from "./police.mjs"
 import { ECARTS_ACCEPTES, mesurerZones, poserMasques } from "./zones.mjs"
+import { fichiersParLot } from "./lots.mjs"
 
 const ici = dirname(fileURLToPath(import.meta.url))
 const atelier = join(ici, "../../docs/refonte-clairiere/atelier")
 const sortie = join(ici, "__baselines__")
-const manifeste = join(ici, "references.json")
+const optManifeste = process.argv.includes("--manifeste") ? process.argv[process.argv.indexOf("--manifeste") + 1] : null
+const nomManifeste = optManifeste ?? "references.json"
+if (!/^references(-lot\d+)?\.json$/.test(nomManifeste)) throw new Error(`--manifeste : references.json ou references-lot<N>.json attendu, reçu ${nomManifeste}`)
+const manifeste = join(ici, nomManifeste)
 
 // Images de l'atelier, chemin relatif à atelier/ (2 premières : rendu.py, 15/10 ; la 3e : pièce
 // de l'atelier en ligne déposée par Jarvis le 15/10 pour l'écran 1.2). Toute autre /_blob/ est une erreur.
@@ -54,10 +61,16 @@ export function construirePage(nom, dossierTmp) {
 }
 
 export const nomReference = (nom) => nom.replace(".dc.html", ".png")
+// Référence masquée : « -masque » et pas « .masque », parce que toHaveScreenshot réécrit le nom qu'on lui donne
+// (« X.masque.png » y devient « X-masque.png »). Mesure du 15/10 : avec le point, la spec lisait l'empreinte de
+// X.masque.png mais comparait à X-masque.png, absent au premier passage, que Playwright écrivait alors avec la
+// capture du site ; les passages suivants comparaient le site à lui-même. Les deux fichiers étaient identiques à
+// l'octet dans les deux worktrees (le site du lot 0 rendait bien l'atelier), mais le contrôle était aveugle.
+export const nomMasque = (ref) => ref.replace(/\.png$/, "-masque.png")
 export const empreinte = (chemin) => createHash("sha256").update(readFileSync(chemin)).digest("hex")
 
 async function main() {
-  const noms = process.argv.slice(2).filter((a) => !a.startsWith("--"))
+  const noms = process.argv.slice(2).filter((a, i, t) => !a.startsWith("--") && t[i - 1] !== "--manifeste")
   if (!noms.length) {
     console.error("references.mjs : aucun écran demandé")
     process.exit(1)
@@ -66,10 +79,20 @@ async function main() {
   mkdirSync(sortie, { recursive: true })
   const tmp = mkdtempSync(join(tmpdir(), "clairiere-ref-"))
   const man = existsSync(manifeste) ? JSON.parse(readFileSync(manifeste, "utf8")) : {}
+  // Écrans déjà tenus par le manifeste d'un autre lot : un même écran dans deux manifestes ferait échouer la fusion.
+  const ailleurs = {}
+  for (const f of fichiersParLot("references", "json").filter((f) => f !== nomManifeste)) {
+    for (const cle of Object.keys(JSON.parse(readFileSync(join(ici, f), "utf8")))) ailleurs[cle] = f
+  }
   const b = await chromium.launch()
   let echecs = 0
   for (const nom of noms) {
     const bd = canvas.boards[nom]
+    if (ailleurs[nomReference(nom)]) {
+      console.error(`ÉCHEC ${nom} : déjà dans ${ailleurs[nomReference(nom)]}, pas dans ${nomManifeste}`)
+      echecs++
+      continue
+    }
     if (!bd) {
       console.error(`ÉCHEC ${nom} : absent de canvas.json`)
       echecs++
@@ -103,10 +126,10 @@ async function main() {
     await p.screenshot({ path: png, clip: { x: 0, y: 0, width: bd.w, height: bd.h } })
     // Zone acceptée : rectangles mesurés ici, sur l'artboard, puis masqués ; la référence masquée sert à la spec.
     let masque = null
-    if (ECARTS_ACCEPTES[nom]) {
+    if (ECARTS_ACCEPTES[nom]?.zones) {
       const zones = await mesurerZones(p, ECARTS_ACCEPTES[nom].zones)
       await poserMasques(p, zones)
-      const pm = join(sortie, nomReference(nom).replace(".png", ".masque.png"))
+      const pm = join(sortie, nomMasque(nomReference(nom)))
       await p.screenshot({ path: pm, clip: { x: 0, y: 0, width: bd.w, height: bd.h } })
       masque = { zones, sha256: empreinte(pm) }
     }
