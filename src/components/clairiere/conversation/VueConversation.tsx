@@ -126,6 +126,8 @@ export function VueConversationOrdi({ titre, fil, champ }: VueProps) {
   const { repliee, basculerRepli } = useCoquille()
   return (
     <main id="main" tabIndex={-1} style={{ outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: "column", gap: "12px" }}>
+      {/* Titre de page pour les lecteurs d'écran (axe page-has-heading-one) ; l'atelier n'en a pas : masqué (.vh). */}
+      <h1 className="vh">Conversation avec Claire</h1>
       <section className="lecture" aria-label="Conversation">
         <div className="lecture-tete">
           {repliee && (
@@ -150,6 +152,7 @@ export function VueConversationTel({ titre, fil, champ }: VueProps) {
   const { ouvrirMenu } = useCoquille()
   return (
     <main id="main-tel" tabIndex={-1} className="lecture" aria-label="Conversation" style={{ outline: "none", borderRadius: "30px" }}>
+      <h1 className="vh">Conversation avec Claire</h1>
       <div style={{ flex: "none", height: "60px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "6px", padding: "0 6px", borderBottom: "1px solid #EDE8DC" }}>
         <button className="ico" type="button" aria-label="Menu" style={{ width: "44px", height: "44px", color: "#1F3D2B" }} onClick={ouvrirMenu}>
           <IcoMenu />

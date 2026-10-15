@@ -171,7 +171,7 @@ export function AccueilOrdi({ onSubmit }: Props) {
       <section className="frise" aria-labelledby={`fr-${id}`} style={{ height: "196px", flex: "none" }}>
         <div className="frise-tete">
           <h2 id={`fr-${id}`}>Vos dates</h2>
-          <Link href="/calendrier">
+          <Link href="/echeances">
             {"Calendrier complet "}
             <span aria-hidden="true">→</span>
           </Link>
@@ -222,7 +222,7 @@ export function AccueilTel({ onSubmit }: Props) {
       <div style={{ position: "relative", flex: "1", display: "flex", flexDirection: "column", gap: "22px", padding: "30px 18px 0" }}>
         <Salut taille="40px" centre={false} />
         {prochaine && (
-          <Link href={estRdv ? "/rendez-vous" : "/calendrier"} style={{ display: "flex", alignItems: "center", gap: "14px", padding: "12px 14px", borderRadius: "16px", background: "#FBF9F3", color: "#1F3D2B", textDecoration: "none", boxShadow: "0 10px 24px -14px rgba(0,0,0,.6)", paddingRight: "17px", paddingLeft: "17px", marginRight: "0px", marginLeft: "0px", marginTop: "11px", marginBottom: "11px" }}>
+          <Link href={estRdv ? "/rendez-vous" : "/echeances"} style={{ display: "flex", alignItems: "center", gap: "14px", padding: "12px 14px", borderRadius: "16px", background: "#FBF9F3", color: "#1F3D2B", textDecoration: "none", boxShadow: "0 10px 24px -14px rgba(0,0,0,.6)", paddingRight: "17px", paddingLeft: "17px", marginRight: "0px", marginLeft: "0px", marginTop: "11px", marginBottom: "11px" }}>
             <span style={{ width: "12px", height: "12px", flex: "none", borderRadius: "99px", background: "#E8B04B", boxShadow: "0 0 0 4px rgba(232,176,75,.25)" }} />
             <span style={{ flex: "1", display: "flex", flexDirection: "column", gap: "1px" }}>
               <span style={{ fontSize: "12px", fontWeight: "700", letterSpacing: "0.05em", color: "rgb(122, 84, 16)" }}>{estRdv ? "VOTRE RENDEZ-VOUS" : "PROCHAINE DATE PARCOURSUP"}</span>
