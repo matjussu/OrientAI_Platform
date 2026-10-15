@@ -4,7 +4,7 @@ import { RendezVous } from "@/components/clairiere/rendez-vous/RendezVous"
 
 export const metadata: Metadata = {
   title: "Rendez-vous - Clairière",
-  description: "Vingt minutes en visio avec l'équipe qui fabrique Clairière.",
+  description: "Vingt minutes en visio avec l'équipe de Clairière.",
 }
 
 export default function RendezVousPage() {
