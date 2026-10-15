@@ -1,19 +1,12 @@
 import type { Metadata } from "next"
 
-import { CoquilleAncienne } from "@/components/clairiere/Coquille"
-
-import { BookingClient } from "./booking-client"
+import { RendezVous } from "@/components/clairiere/rendez-vous/RendezVous"
 
 export const metadata: Metadata = {
-  title: "Prendre rendez-vous - Clairière",
-  description:
-    "Réservez un rendez-vous gratuit et confidentiel avec un conseiller d'orientation, en visio ou sur place.",
+  title: "Rendez-vous - Clairière",
+  description: "Vingt minutes en visio avec l'équipe qui fabrique Clairière.",
 }
 
-export default function BookingPage() {
-  return (
-    <CoquilleAncienne titre="Rendez-vous">
-      <BookingClient />
-    </CoquilleAncienne>
-  )
+export default function RendezVousPage() {
+  return <RendezVous />
 }
