@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest"
 
 import atelier from "./rendez-vous-atelier.json"
-import { PERSONNES, creneauxFictifs, joursOuvres } from "./creneaux"
+import { PERSONNES, creneauxFictifs, heuresPossibles, joursDeLaGrille } from "./creneaux"
 import { construireIcs } from "./ics"
 import {
   barreDate,
@@ -56,7 +56,7 @@ describe("textes de l'atelier (8.4 et 8.5)", () => {
   })
 
   it("au jour fictif (10/02/2027), les créneaux fictifs donnent la semaine de l'atelier, ven. 12 complet", async () => {
-    const semaine = (await creneauxFictifs.disponibilites("ella", JOUR_FICTIF_ECHEANCES)).slice(0, 7)
+    const semaine = (await creneauxFictifs.disponibilites("ella", new Date(`${JOUR_FICTIF_ECHEANCES}T12:00:00`))).slice(0, 7)
     expect(semaine.map((j) => [jourAbrege(j.date), numeroJour(j.date), libelleJour(j.date, j.heures.length === 0), j.heures.length === 0])).toEqual(
       atelier.jours.map((j) => [j.abrege, j.numero, j.libelle, j.complet]),
     )
@@ -64,9 +64,13 @@ describe("textes de l'atelier (8.4 et 8.5)", () => {
   })
 })
 
-describe("créneaux", () => {
-  it("7 jours ouvrés après le jour donné, week-end sauté", () => {
-    expect(joursOuvres("2027-02-12")).toEqual(["2027-02-15", "2027-02-16", "2027-02-17", "2027-02-18", "2027-02-19", "2027-02-22", "2027-02-23"])
+describe("grille de l'équipe (Matteo 12755)", () => {
+  it("lundi à vendredi sur deux semaines à partir du lendemain", () => {
+    expect(joursDeLaGrille(new Date("2027-02-12T12:00:00"))).toEqual(["2027-02-15", "2027-02-16", "2027-02-17", "2027-02-18", "2027-02-19", "2027-02-22", "2027-02-23", "2027-02-24", "2027-02-25", "2027-02-26"])
+  })
+  it("au moins 24 h à l'avance : le 10/02 à 18 h, le 11 à 17 h 30 n'est plus proposé, 18 h 00 l'est", () => {
+    expect(heuresPossibles("2027-02-11", new Date("2027-02-10T18:00:00"))).toEqual(["18:00", "18:30"])
+    expect(heuresPossibles("2027-02-11", new Date("2027-02-10T12:00:00"))).toEqual(["17:30", "18:00", "18:30"])
   })
 })
 

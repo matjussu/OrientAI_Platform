@@ -118,6 +118,8 @@ function usePage() {
   const { conversations } = useConversations()
   const resumeur = useSummarize()
   const jour = jourIso(aujourdhui)
+  // L'instant, pour le délai minimum de la grille (24 h, Matteo 12755).
+  const instant = aujourdhui.getTime()
   const [pret, setPret] = useState(false)
   const [rdv, setRdv] = useState<Rdv | null>(null)
   const [mode, setMode] = useState<"reserver" | "confirme">("reserver")
@@ -149,7 +151,7 @@ function usePage() {
 
   useEffect(() => {
     let vivant = true
-    serviceCreneaux.disponibilites(qui, jour).then((d) => {
+    serviceCreneaux.disponibilites(qui, new Date(instant)).then((d) => {
       if (!vivant) return
       setDispo(d)
       setChoix((c) => {
@@ -162,7 +164,7 @@ function usePage() {
     return () => {
       vivant = false
     }
-  }, [qui, jour])
+  }, [qui, instant])
 
   const generer = resumeur.generate
   // Un résumé par conversation choisie (route /api/v1/summarize) : l'appel pose son état « en cours » dans l'effet,
@@ -225,7 +227,9 @@ function usePage() {
     setQui(id)
     if (rdv.debut) setChoix({ jour: rdv.debut.slice(0, 10), heure: rdv.debut.slice(11, 16) })
     setMode("reserver")
-  }, [rdv])
+    // Setters déclarés : sans eux, le compilateur React (lint preserve-manual-memoization) refuse ce mémo depuis que
+    // l'effet des créneaux lit l'instant (mesure du 15/10 : 2 erreurs avec, 0 sans l'instant).
+  }, [rdv, setQui, setChoix])
 
   const changerResumeTransmis = useCallback(
     (texte: string | null) => {

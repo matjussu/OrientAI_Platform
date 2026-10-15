@@ -68,8 +68,9 @@ async function demarrer(device, { echec = false } = {}) {
 
   await o.getByRole("button", { name: "Voir le mois" }).click()
   check((await o.locator(".mois-nav-r b").textContent()) === "Février 2027" && (await o.locator(".jm.complet").count()) === 1, "ordi : « Voir le mois » montre la grille du mois (8.1 bis), le jour complet en pointillés")
-  await o.getByRole("button", { name: "25 février" }).click()
-  check((await o.locator(".recap-date b").textContent()) === "25 février", "ordi : un jour choisi dans le mois")
+  check(await o.getByRole("button", { name: "25 février, indisponible" }).isDisabled(), "ordi : le 25 février, au-delà des deux semaines de la grille (Matteo 12755), n'est pas proposé")
+  await o.getByRole("button", { name: "24 février" }).click()
+  check((await o.locator(".recap-date b").textContent()) === "24 février", "ordi : un jour choisi dans le mois")
   await o.getByRole("button", { name: "Voir la semaine" }).click()
   await o.locator('.jour[aria-label="jeu. 18 février"]').click()
   await o.locator(".heure", { hasText: "18 h 00" }).click()
