@@ -23,6 +23,8 @@ import { basename, dirname, join } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import { tmpdir } from "node:os"
 import { mkdtempSync } from "node:fs"
+import { servirPoliceLocale } from "./police.mjs"
+import { ECARTS_ACCEPTES, mesurerZones, poserMasques } from "./zones.mjs"
 
 const ici = dirname(fileURLToPath(import.meta.url))
 const atelier = join(ici, "../../docs/refonte-clairiere/atelier")
@@ -80,10 +82,17 @@ async function main() {
       continue
     }
     const p = await b.newPage({ viewport: { width: bd.w, height: bd.h }, deviceScaleFactor: 2 })
+    const manquantes = await servirPoliceLocale(p)
     await p.goto(url)
     await p.waitForLoadState("networkidle")
     await p.evaluate(() => document.fonts.ready)
     const police = await p.evaluate(() => document.fonts.check('16px "Atkinson Hyperlegible Next"'))
+    if (manquantes.length) {
+      console.error(`ÉCHEC ${nom} : fichier de police non servi en local : ${manquantes.join(", ")}`)
+      echecs++
+      await p.close()
+      continue
+    }
     if (!police) {
       console.error(`ÉCHEC ${nom} : police Atkinson Hyperlegible Next non chargée`)
       echecs++
@@ -92,6 +101,15 @@ async function main() {
     }
     const png = join(sortie, nomReference(nom))
     await p.screenshot({ path: png, clip: { x: 0, y: 0, width: bd.w, height: bd.h } })
+    // Zone acceptée : rectangles mesurés ici, sur l'artboard, puis masqués ; la référence masquée sert à la spec.
+    let masque = null
+    if (ECARTS_ACCEPTES[nom]) {
+      const zones = await mesurerZones(p, ECARTS_ACCEPTES[nom].zones)
+      await poserMasques(p, zones)
+      const pm = join(sortie, nomReference(nom).replace(".png", ".masque.png"))
+      await p.screenshot({ path: pm, clip: { x: 0, y: 0, width: bd.w, height: bd.h } })
+      masque = { zones, sha256: empreinte(pm) }
+    }
     await p.close()
     const sha = empreinte(png)
     const avant = man[nomReference(nom)]
@@ -102,7 +120,12 @@ async function main() {
       echecs++
       continue
     }
-    man[nomReference(nom)] = { ecran: nom, titre: bd.title, w: bd.w, h: bd.h, sha256: sha }
+    if (avant?.masque && masque && avant.masque.sha256 !== masque.sha256 && !process.argv.includes("--accepter-nouvelle-empreinte")) {
+      console.error(`ÉCHEC ${nom} : empreinte de la référence masquée différente du manifeste`)
+      echecs++
+      continue
+    }
+    man[nomReference(nom)] = { ecran: nom, titre: bd.title, w: bd.w, h: bd.h, sha256: sha, ...(masque ? { masque } : {}) }
     console.log(`${nomReference(nom)} ${bd.w}x${bd.h} : ${bd.title}`)
   }
   await b.close()

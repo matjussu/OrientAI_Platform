@@ -9,7 +9,7 @@
  *
  * CIBLE=atelier (défaut tant que le lot 0 n'est pas codé) : la cible est l'atelier lui-même,
  * c'est le contrôle d'identité (doit passer à 0 pixel).
- * CIBLE=site : la cible est la route du site mise dans l'état de l'artboard (lot 0 et suivants).
+ * CIBLE=site : la cible est la route du site (VK_BASE_URL) mise dans l'état de l'artboard (etats.mjs).
  *
  * Levier de falsification VK_ECART (aucun | luminosite | couleur_fine | couleur | espacement | un_px) :
  * injecte un écart volontaire dans la cible ; la comparaison doit rougir.
@@ -27,6 +27,9 @@ import { tmpdir } from "node:os"
 
 import { test, expect } from "/home/matteo_linux/projets/.claude/verify-kit/test.mjs"
 import { construirePage, empreinte } from "./references.mjs"
+import { ETATS } from "./etats.mjs"
+import { servirPoliceLocale } from "./police.mjs"
+import { ECARTS_ACCEPTES, lireProprietes, poserMasques } from "./zones.mjs"
 
 const ici = dirname(fileURLToPath(import.meta.url))
 const manifeste = JSON.parse(readFileSync(join(ici, "references.json"), "utf8"))
@@ -38,6 +41,8 @@ const ECARTS = {
   aucun: null,
   // global : luminosité +0,4 % sur toute la page, environ un niveau sur 255.
   luminosite: { css: "body{filter:brightness(1.004)}", sonde: ["body", "filter"] },
+  // CIBLE=site seulement : le recul de la page sous le menu (zone acceptée de 1.4 et 1.5), garde de la zone masquée.
+  recul: { css: ".cq-tel > div:first-child{transform:translateY(22px) scale(.95) !important}", sonde: [".cq-tel > div:first-child", "transform"] },
   couleur_fine: { css: ":root{--creme:#F3F0E7}", sonde: ["html", "--creme"] },
   couleur: { css: ":root{--ocre:#E2AA45}", sonde: ["html", "--ocre"] },
   espacement: { css: "body{padding-top:2px !important}", sonde: ["body", "padding-top"] },
@@ -56,12 +61,25 @@ for (const [ref, m] of Object.entries(manifeste)) {
 
     await page.setViewportSize({ width: m.w, height: m.h })
     if (CIBLE === "atelier") {
+      await servirPoliceLocale(page)
       await page.goto(construirePage(m.ecran, tmp).url)
     } else {
-      throw new Error("CIBLE=site : la mise en état des écrans arrive avec le lot 0")
+      const etat = ETATS[m.ecran]
+      expect(etat, `écran sans état dans etats.mjs : ${m.ecran}`).toBeTruthy()
+      if (etat.jour) await page.clock.setFixedTime(new Date(etat.jour))
+      const stockage = etat.stockage ? await etat.stockage(page) : {}
+      await page.addInitScript((s) => {
+        for (const [k, v] of Object.entries(s)) localStorage.setItem(k, JSON.stringify(v))
+      }, stockage)
+      await page.goto(etat.route)
+      await page.waitForSelector('html[data-coquille="prete"]')
+      await page.waitForLoadState("networkidle")
+      await page.evaluate(() => document.fonts.ready)
+      if (etat.geste) await etat.geste(page)
     }
     await page.waitForLoadState("networkidle")
     await page.evaluate(() => document.fonts.ready)
+    expect(await page.evaluate(() => document.fonts.check('16px "Atkinson Hyperlegible Next"')), "police non chargée").toBe(true)
     const e = ECARTS[ecart]
     if (e) {
       const lire = () => page.$eval(e.sonde[0], (el, p) => getComputedStyle(el).getPropertyValue(p).trim(), e.sonde[1])
@@ -70,7 +88,28 @@ for (const [ref, m] of Object.entries(manifeste)) {
       expect(await lire(), `levier ${ecart} sans effet sur ${e.sonde.join(" ")}`).not.toBe(avant)
     }
 
-    await expect(page).toHaveScreenshot(ref, {
+    // VK_CAPTURES=<dossier> : enregistre la capture du site AVANT les masques (planches et oracle vision).
+    if (process.env.VK_CAPTURES) await page.screenshot({ path: join(process.env.VK_CAPTURES, ref), clip: { x: 0, y: 0, width: m.w, height: m.h } })
+
+    // Zone acceptée (ecarts-acceptes.json) : assertions DOM lues sur l'artboard et sur le site, puis masques posés
+    // aux rectangles mesurés sur l'artboard (manifeste), comparés à la référence masquée.
+    let nomRef = ref
+    const accepte = CIBLE === "site" ? ECARTS_ACCEPTES[m.ecran] : null
+    if (accepte) {
+      expect(m.masque, `référence masquée absente du manifeste pour ${m.ecran} (relancer references.mjs)`).toBeTruthy()
+      const p = await page.context().newPage()
+      await p.setViewportSize({ width: m.w, height: m.h })
+      await p.goto(construirePage(m.ecran, tmp).url)
+      const attendu = await lireProprietes(p, accepte.assertions, "atelier")
+      await p.close()
+      const lu = await lireProprietes(page, accepte.assertions, "site")
+      expect(lu, `zone acceptée : le site ne reproduit pas ${accepte.assertions.map((a) => a.propriete).join(", ")} de l'atelier`).toEqual(attendu)
+      await poserMasques(page, m.masque.zones)
+      nomRef = ref.replace(".png", ".masque.png")
+      expect(empreinte(join(ici, "__baselines__", nomRef)), `référence masquée ${nomRef} modifiée`).toBe(m.masque.sha256)
+    }
+
+    await expect(page).toHaveScreenshot(nomRef, {
       clip: { x: 0, y: 0, width: m.w, height: m.h },
       scale: "device",
       threshold: 0,

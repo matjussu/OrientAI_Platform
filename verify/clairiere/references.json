@@ -18,7 +18,30 @@
     "titre": "1.4 Menu ouvert sur téléphone : feuille du bas verte (validée)",
     "w": 390,
     "h": 844,
-    "sha256": "c3a9c44709c712b0de333527fa99a020b51ece9f63bc08b2dea20653884d9876"
+    "sha256": "c3a9c44709c712b0de333527fa99a020b51ece9f63bc08b2dea20653884d9876",
+    "masque": {
+      "zones": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 471
+        },
+        {
+          "x": 8,
+          "y": 471,
+          "width": 30,
+          "height": 30
+        },
+        {
+          "x": 352,
+          "y": 471,
+          "width": 30,
+          "height": 30
+        }
+      ],
+      "sha256": "1a72e685c5f76fe24f07870560ad0fd1642e1c064f56136321909844489412dc"
+    }
   },
   "Home-1b-sans-menu-ordi.png": {
     "ecran": "Home-1b-sans-menu-ordi.dc.html",
@@ -32,6 +55,29 @@
     "titre": "1.5 Retour : menu ouvert, historique en cartes glissantes",
     "w": 390,
     "h": 844,
-    "sha256": "e6d95ff577b34e548752c2052dedfe957eab29c93af21f52d4cea95b0fb51fcd"
+    "sha256": "e6d95ff577b34e548752c2052dedfe957eab29c93af21f52d4cea95b0fb51fcd",
+    "masque": {
+      "zones": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 368
+        },
+        {
+          "x": 8,
+          "y": 367.5,
+          "width": 30,
+          "height": 30.5
+        },
+        {
+          "x": 352,
+          "y": 367.5,
+          "width": 30,
+          "height": 30.5
+        }
+      ],
+      "sha256": "a4d716cf83752d594104452205aeeca66ae71eb40877f4a759472d9eac2e6417"
+    }
   }
 }
