@@ -10,7 +10,8 @@ export const ECARTS_ACCEPTES = lireEcartsAcceptes()
 
 /**
  * Rectangles (px CSS) : bande de 0 au haut de l'élément (`au_dessus_de`), les deux coins arrondis de son haut
- * (`coins_de`), ou la boîte d'un élément (`boite_de`, lot 1 : un texte changé sur décision, sa boîte seule).
+ * (`coins_de`), ou la boîte d'un élément (`boite_de`, lot 1 : un texte changé sur décision, sa boîte seule), ou de
+ * plusieurs (`boites_de`, liste de sélecteurs).
  */
 export async function mesurerZones(page, zones) {
   return page.evaluate((z) => {
@@ -24,8 +25,11 @@ export async function mesurerZones(page, zones) {
       const r = document.querySelector(z.au_dessus_de).getBoundingClientRect()
       out.push({ x: 0, y: 0, width: document.documentElement.clientWidth, height: haut(r.top) })
     }
-    if (z.boite_de) {
-      const r = document.querySelector(z.boite_de).getBoundingClientRect()
+    // `boites_de` : plusieurs boîtes sur un même écran (lot 1b, 2.1 : titre, entrée de la barre, symbole).
+    for (const sel of [z.boite_de, ...(z.boites_de ?? [])].filter(Boolean)) {
+      const el = document.querySelector(sel)
+      if (!el) throw new Error(`zone introuvable sur l'artboard : ${sel}`)
+      const r = el.getBoundingClientRect()
       out.push({ x: bas(r.left), y: bas(r.top), width: haut(r.right) - bas(r.left), height: haut(r.bottom) - bas(r.top) })
     }
     if (z.coins_de) {

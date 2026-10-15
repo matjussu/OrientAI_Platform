@@ -71,14 +71,54 @@
     "titre": "2.1 Question envoyée, Claire réfléchit : ordinateur",
     "w": 1280,
     "h": 860,
-    "sha256": "e9b69c0ae14a2b490740cd412fc309fa5dc5e9cb23685977748c3f507afc76f9"
+    "sha256": "e9b69c0ae14a2b490740cd412fc309fa5dc5e9cb23685977748c3f507afc76f9",
+    "masque": {
+      "zones": [
+        {
+          "x": 301,
+          "y": 27,
+          "width": 247.5,
+          "height": 20
+        },
+        {
+          "x": 24,
+          "y": 377,
+          "width": 228,
+          "height": 34
+        },
+        {
+          "x": 405.5,
+          "y": 280,
+          "width": 26,
+          "height": 26.5
+        },
+        {
+          "x": 410,
+          "y": 280,
+          "width": 26,
+          "height": 26.5
+        }
+      ],
+      "sha256": "172fcabacf88a769a618b000d59c7c331753620223ec66b60154c2fd3f89d12e"
+    }
   },
   "Conv-1-attente-tel.png": {
     "ecran": "Conv-1-attente-tel.dc.html",
     "titre": "2.1 Question envoyée, Claire réfléchit : téléphone",
     "w": 390,
     "h": 844,
-    "sha256": "b9b3ac71f59311c7a0508f697bc94b0ff00259e9d2a7be1c94e7e29603f45dd7"
+    "sha256": "b9b3ac71f59311c7a0508f697bc94b0ff00259e9d2a7be1c94e7e29603f45dd7",
+    "masque": {
+      "zones": [
+        {
+          "x": 65,
+          "y": 28.5,
+          "width": 260,
+          "height": 20
+        }
+      ],
+      "sha256": "e2caa417d16e33fa5fd237a72b3184087a7da153b0d405e8cf419cda30dbe62f"
+    }
   },
   "Conv-2C-reponse-ordi.png": {
     "ecran": "Conv-2C-reponse-ordi.dc.html",

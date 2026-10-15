@@ -30,7 +30,10 @@
    (docs/refonte-clairiere/prototype/prototype-clairiere.html, l. 447-449, 456-458, 486-488 ; durées propres à ces
    animations, hors des jetons --d-*). Le reflet garde les couleurs de .reflet de l'atelier (#7FA176), la position de
    repos de l'atelier quand l'animation est coupée. */
-.symbole { display: block; width: 100%; height: 100%; overflow: visible; }
+/* overflow : hidden ici, visible dans le prototype. Mesure du 15/10 (2.1 ordinateur) : en visible, l'anticrénelage des
+   cercles du bord déborde d'un demi-pixel à gauche de la boîte, là où l'image figée de l'atelier est rognée (2 pixels
+   hors zone au compte strict) ; le soleil, seul cercle mis à l'échelle, est au centre et ne touche pas le bord. */
+.symbole { display: block; width: 100%; height: 100%; overflow: hidden; }
 .symbole .ext { fill: #5E8A5A; }
 .symbole .int { fill: #1F3D2B; }
 .symbole .soleil { fill: #E8B04B; }

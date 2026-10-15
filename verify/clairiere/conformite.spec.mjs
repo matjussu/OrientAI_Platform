@@ -74,6 +74,9 @@ const ECARTS = {
   // Lot 1 : les titres (h1 de chaque écran du lot : salutation de l'accueil, « Vos questions ») à 99,6 % d'opacité,
   // environ un niveau sur 255 sur leurs seuls pixels ; vise le texte, pas toute la page comme la luminosité.
   titres_lot1: { css: "h1{opacity:.996 !important}", sonde: ["h1", "opacity"] },
+  // Lot 1b : la bulle de la question à 99,6 % d'opacité (présente sur tous les écrans de conversation ; le h1 de ces
+  // pages est masqué aux yeux, donc titres_lot1 n'y touche aucun pixel comparé, mesuré le 15/10 sur 2.1).
+  bulle_lot1: { css: ".bulle-moi{opacity:.996 !important}", sonde: [".bulle-moi", "opacity"] },
 }
 const ecart = process.env.VK_ECART || "aucun"
 if (!(ecart in ECARTS)) throw new Error(`VK_ECART inconnu : ${ecart}`)
@@ -175,6 +178,8 @@ for (const [ref, m] of Object.entries(manifeste)) {
       expect(lu, `zone acceptée : le site ne reproduit pas ${accepte.assertions.map((a) => a.propriete).join(", ")} de l'atelier`).toEqual(attendu)
       await poserMasques(page, m.masque.zones)
       nomRef = nomMasque(ref)
+      // VK_CAPTURES : aussi la capture masquée, celle que lit le compte strict (diagnostic d'un écart hors zones).
+      if (process.env.VK_CAPTURES) await ecrireCaptureStable(page, join(process.env.VK_CAPTURES, nomRef), { x: 0, y: 0, width: m.w, height: m.h })
       expect(empreinte(join(ici, "__baselines__", nomRef)), `référence masquée ${nomRef} modifiée`).toBe(m.masque.sha256)
     }
 

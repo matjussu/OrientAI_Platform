@@ -1,14 +1,105 @@
 {
   "_lire": "Écarts acceptés du lot 1 (même règle qu'ecarts-acceptes.json : rectangle mesuré sur l'artboard, masqué des deux côtés, reste de l'écran à 0 pixel, assertions DOM qui gardent la zone).",
   "Home-1c-calendrier-vide-ordi.dc.html": {
-    "zones": { "boite_de": ".raccourcis .raccourci:nth-child(3) .raccourci-texte" },
+    "zones": {
+      "boite_de": ".raccourcis .raccourci:nth-child(3) .raccourci-texte"
+    },
     "raison": "Texte du raccourci Rendez-vous changé sur décision : « Échangez 20 minutes en visio avec l'équipe de Clairière. » au lieu de « Faites le point avec un conseiller d'orientation. » (la prod n'a que la version équipe de Rendez-vous). Masqué : la boîte de ce texte seulement. Les assertions exigent la même boîte et le même style des deux côtés, donc aucun déplacement du lien en dessous.",
     "accord": "décision Matteo 12697 (15/10 18h49, relayée par Jarvis, Q14) : texte changé",
     "assertions": [
-      { "atelier": ".raccourcis .raccourci:nth-child(3) .raccourci-texte", "site": ".raccourcis .raccourci:nth-child(3) .raccourci-texte", "propriete": "height" },
-      { "atelier": ".raccourcis .raccourci:nth-child(3) .raccourci-texte", "site": ".raccourcis .raccourci:nth-child(3) .raccourci-texte", "propriete": "width" },
-      { "atelier": ".raccourcis .raccourci:nth-child(3) .raccourci-texte", "site": ".raccourcis .raccourci:nth-child(3) .raccourci-texte", "propriete": "font-size" },
-      { "atelier": ".raccourcis .raccourci:nth-child(3) .raccourci-texte", "site": ".raccourcis .raccourci:nth-child(3) .raccourci-texte", "propriete": "color" }
+      {
+        "atelier": ".raccourcis .raccourci:nth-child(3) .raccourci-texte",
+        "site": ".raccourcis .raccourci:nth-child(3) .raccourci-texte",
+        "propriete": "height"
+      },
+      {
+        "atelier": ".raccourcis .raccourci:nth-child(3) .raccourci-texte",
+        "site": ".raccourcis .raccourci:nth-child(3) .raccourci-texte",
+        "propriete": "width"
+      },
+      {
+        "atelier": ".raccourcis .raccourci:nth-child(3) .raccourci-texte",
+        "site": ".raccourcis .raccourci:nth-child(3) .raccourci-texte",
+        "propriete": "font-size"
+      },
+      {
+        "atelier": ".raccourcis .raccourci:nth-child(3) .raccourci-texte",
+        "site": ".raccourcis .raccourci:nth-child(3) .raccourci-texte",
+        "propriete": "color"
+      }
     ]
+  },
+  "Conv-1-attente-ordi.dc.html": {
+    "zones": {
+      "boites_de": [
+        ".lecture-tete h2",
+        ".hist a.actif",
+        ".etape.cours .marque > :first-child",
+        ".etape.cours .marque"
+      ]
+    },
+    "raison": "Trois boîtes. 1) et 2) Titre de la conversation pendant l'attente : « Conversation » (neutre jusqu'à la fin du tour) au lieu du titre reformulé de l'artboard, dans l'en-tête et dans l'entrée active de la barre ; Q17 : un titre de question n'apparaît qu'à la fin du tour, jamais pour une crise (mesure du 15/10 : 9 724 pixels dans ces deux boîtes, 0 ailleurs). 3) Symbole de l'étape en cours dessiné en ligne pour l'éclosion (charte du mouvement) au lieu de l'image figée de l'atelier : 27 pixels de trame ; zone = la boîte du symbole et celle de sa marque (le symbole, posé à une demi-unité, déborde de sa boîte d'un pixel écran à droite et de sa marque à gauche, sur l'atelier comme sur le site).",
+    "accord": "titre : décision Matteo 12739 (15/10 21h03, relayée par Jarvis) ; symbole animé à la place de l'image figée, charte du mouvement : accord Jarvis 15/10 21h12 (ordinateur seulement, le téléphone est à 0) ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48",
+    "assertions": [
+      {
+        "atelier": ".lecture-tete h2",
+        "site": ".cq-ordi .lecture-tete h2",
+        "propriete": "font-size"
+      },
+      {
+        "atelier": ".lecture-tete h2",
+        "site": ".cq-ordi .lecture-tete h2",
+        "propriete": "color"
+      },
+      {
+        "atelier": ".hist a.actif",
+        "site": ".cq-ordi .hist a.actif",
+        "propriete": "height"
+      },
+      {
+        "atelier": ".hist a.actif",
+        "site": ".cq-ordi .hist a.actif",
+        "propriete": "background-color"
+      },
+      {
+        "atelier": ".etape.cours .marque > :first-child",
+        "site": ".cq-ordi .etape.cours .marque > :first-child",
+        "propriete": "width"
+      },
+      {
+        "atelier": ".etape.cours .marque > :first-child",
+        "site": ".cq-ordi .etape.cours .marque > :first-child",
+        "propriete": "height"
+      }
+    ],
+    "nature": [
+      "tramage du conteneur défilant"
+    ],
+    "mesure": "2.1 ordinateur, fil en défilement natif : 2 valeurs différentes au compte strict hors zones, 0 dans une capture d'instrument indépendant (15/10)"
+  },
+  "Conv-1-attente-tel.dc.html": {
+    "zones": {
+      "boites_de": [
+        ".lecture h2"
+      ]
+    },
+    "raison": "Titre de la conversation pendant l'attente, en-tête : « Conversation » au lieu du titre reformulé (Q17 ; mesure du 15/10 : 6 280 pixels dans cette boîte, 0 ailleurs). Le symbole animé est à 0 pixel au téléphone : pas de zone.",
+    "accord": "décision Matteo 12739 (15/10 21h03, relayée par Jarvis) ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48",
+    "assertions": [
+      {
+        "atelier": ".lecture h2",
+        "site": ".cq-tel .lecture h2",
+        "propriete": "font-size"
+      },
+      {
+        "atelier": ".lecture h2",
+        "site": ".cq-tel .lecture h2",
+        "propriete": "color"
+      }
+    ],
+    "nature": [
+      "tramage du conteneur défilant"
+    ],
+    "mesure": "même fil que 2.1 ordinateur, déclaré pour la même raison (15/10)"
   }
 }

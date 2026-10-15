@@ -123,6 +123,9 @@ async function poserQuestion(page, mise, question) {
   await page.waitForURL(/\/conversation\//)
   await page.locator(`${mise} .etape.cours`).waitFor()
   await page.evaluate(() => document.activeElement?.blur())
+  // Éclosion et reflet tournent en boucle : en pause, pour que le gardien du défilement mesure deux fois les mêmes
+  // boîtes (le soleil pulse en échelle). La capture coupe ensuite toutes les animations (exact.mjs).
+  await page.evaluate(() => document.getAnimations().forEach((a) => a.pause()))
 }
 
 export const ETATS = {
@@ -176,6 +179,7 @@ export const ETATS = {
   },
   "Conv-1-attente-ordi.dc.html": {
     route: "/",
+    defilants: [{ selecteur: ".cq-ordi .fil", position: "haut" }],
     jour: JOUR_ACCUEIL,
     stockage: async (page) => {
       const a = await attente(page, "Conv-1-attente-ordi.dc.html")
@@ -187,6 +191,7 @@ export const ETATS = {
   },
   "Conv-1-attente-tel.dc.html": {
     route: "/",
+    defilants: [{ selecteur: ".cq-tel .fil", position: "haut" }],
     jour: JOUR_ACCUEIL,
     stockage: async (page) => {
       const a = await attente(page, "Conv-1-attente-tel.dc.html")
