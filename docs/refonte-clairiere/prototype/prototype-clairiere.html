@@ -1,0 +1,1569 @@
+<title>Prototype Clairière</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Mise en page : une barre d'outils, puis la scène (l'appareil) ou la charte, en onglets. */
+:root{
+  --pt-bg:#ECE8DD; --pt-surface:#FBF9F3; --pt-fg:#1F3D2B; --pt-fg2:#4D5C51; --pt-line:#DAD5C6; --pt-soft:#E4DFD1; --pt-accent:#E8B04B; --pt-accent-fg:#7A5410; --pt-scene:#E3DED1;
+  --pt-ui:'Atkinson Hyperlegible Next','Atkinson Hyperlegible',system-ui,sans-serif;
+  --pt-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+
+  /* La charte du mouvement, en jetons (repris tels quels dans l'app) */
+  --lent:1;
+  --d-instant:calc(100ms * var(--lent));
+  --d-court:calc(160ms * var(--lent));
+  --d-moyen:calc(240ms * var(--lent));
+  --d-ample:calc(320ms * var(--lent));
+  --d-scene:calc(420ms * var(--lent));
+  --c-sortie:cubic-bezier(0.23,1,0.32,1);
+  --c-tiroir:cubic-bezier(0.32,0.72,0,1);
+  --c-deplacement:cubic-bezier(0.77,0,0.175,1);
+  --c-doux:ease;
+  --cascade:calc(40ms * var(--lent));
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--pt-bg:#0E1A13;--pt-surface:#16261C;--pt-fg:#E9EFE4;--pt-fg2:#B7C6B1;--pt-line:#2A4033;--pt-soft:#1F3328;--pt-accent:#E8B04B;--pt-accent-fg:#E8B04B;--pt-scene:#0A140E;color-scheme:dark}}
+:root[data-theme="dark"]{--pt-bg:#0E1A13;--pt-surface:#16261C;--pt-fg:#E9EFE4;--pt-fg2:#B7C6B1;--pt-line:#2A4033;--pt-soft:#1F3328;--pt-accent:#E8B04B;--pt-accent-fg:#E8B04B;--pt-scene:#0A140E;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:auto}
+body{background:var(--pt-bg);color:var(--pt-fg);font-family:var(--pt-ui);font-size:15px;line-height:1.5;padding-inline:16px;padding-block:0 40px}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--pt-accent);outline-offset:2px}
+
+/* barre du haut */
+.pt-tete{max-width:1400px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding-block:18px 14px}
+.pt-nom{display:flex;align-items:baseline;gap:12px;margin:0;font-size:22px;font-weight:700;letter-spacing:-.025em}
+.pt-nom small{font-size:13px;font-weight:500;letter-spacing:0;color:var(--pt-fg2)}
+.pt-onglets{display:inline-flex;padding:4px;border-radius:14px;background:var(--pt-soft);gap:2px}
+.pt-onglets button{border:0;background:transparent;min-height:40px;padding:0 16px;border-radius:10px;font-weight:600;font-size:14.5px;color:var(--pt-fg2);cursor:pointer;transition:background-color var(--d-court) var(--c-doux),color var(--d-court) var(--c-doux)}
+.pt-onglets button[aria-selected="true"]{background:var(--pt-surface);color:var(--pt-fg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+
+/* commandes du prototype */
+.pt-commandes{max-width:1400px;margin:0 auto 14px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.pt-groupe{display:flex;align-items:center;gap:8px}
+.pt-groupe > span{font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--pt-fg2)}
+.pt-seg{display:inline-flex;padding:3px;border-radius:12px;background:var(--pt-soft);gap:2px}
+.pt-seg button{border:0;background:transparent;min-height:36px;padding:0 12px;border-radius:9px;font-size:13.5px;font-weight:600;color:var(--pt-fg2);cursor:pointer;transition:background-color var(--d-court) var(--c-doux),color var(--d-court) var(--c-doux)}
+.pt-seg button[aria-pressed="true"]{background:var(--pt-surface);color:var(--pt-fg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.pt-bascule{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--pt-line);background:transparent;font-size:13.5px;font-weight:600;color:var(--pt-fg2);cursor:pointer}
+.pt-bascule[aria-pressed="true"]{border-color:var(--pt-accent);color:var(--pt-fg);background:color-mix(in srgb,var(--pt-accent) 14%,transparent)}
+.pt-bascule i{width:8px;height:8px;border-radius:9px;background:var(--pt-line)}
+.pt-bascule[aria-pressed="true"] i{background:var(--pt-accent)}
+.pt-aide{max-width:1400px;margin:0 auto 12px;font-size:13.5px;color:var(--pt-fg2)}
+
+/* scène */
+.pt-scene{max-width:1400px;margin:0 auto;background:var(--pt-scene);border-radius:24px;padding:28px 16px;display:flex;justify-content:center;overflow:hidden}
+.pt-cadre{position:relative;flex:none}
+.pt-cadre-ordi{border-radius:18px;box-shadow:0 30px 70px -30px rgba(10,20,14,.45),0 0 0 1px rgba(0,0,0,.06)}
+.pt-cadre-tel{border-radius:56px;padding:12px;background:#0B0F0C;box-shadow:0 30px 70px -25px rgba(10,20,14,.55),inset 0 0 0 2px #2A302B}
+.pt-echelle{transform-origin:top left}
+
+/* toast */
+.pt-toast{position:fixed;left:50%;bottom:24px;z-index:50;transform:translate(-50%,0);background:#1F3D2B;color:#F4F1E8;padding:12px 18px;border-radius:14px;font-size:14px;font-weight:600;box-shadow:0 14px 40px -12px rgba(0,0,0,.5);transition:transform var(--d-moyen) var(--c-sortie),opacity var(--d-moyen) var(--c-sortie);max-width:calc(100vw - 32px)}
+.pt-toast[data-cache]{transform:translate(-50%,16px);opacity:0;pointer-events:none;transition-duration:var(--d-court)}
+
+/* ============ L'APPLICATION (look de marque fixe) ============ */
+.app{font-family:var(--pt-ui);color:#1F3D2B;-webkit-font-smoothing:antialiased}
+.app a{color:inherit}
+.app button,.app a{-webkit-tap-highlight-color:transparent}
+.app .pressable{transition:transform var(--d-instant) var(--c-sortie),background-color var(--d-court) var(--c-doux),box-shadow var(--d-court) var(--c-doux),opacity var(--d-court) var(--c-doux)}
+.app .pressable:active{transform:scale(.97)}
+.grain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:overlay}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.matiere{background:linear-gradient(165deg,#2A4C37 0%,#1F3D2B 42%,#182F21 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 1px 2px rgba(31,61,43,.18),0 18px 40px -18px rgba(31,61,43,.45)}
+
+/* ordinateur */
+.ordi{width:1280px;height:860px;background:#F4F1E8;padding:12px;display:grid;grid-template-columns:252px minmax(0,1fr);column-gap:12px;border-radius:18px;overflow:hidden;transition:grid-template-columns var(--d-ample) var(--c-tiroir),column-gap var(--d-ample) var(--c-tiroir)}
+.ordi[data-menu="masque"]{grid-template-columns:0px minmax(0,1fr);column-gap:0}
+.side-boite{overflow:hidden;min-width:0;border-radius:22px}
+.side{position:relative;width:252px;height:100%;border-radius:22px;padding:18px 12px 12px;display:flex;flex-direction:column;gap:6px;color:#F4F1E8;overflow:hidden;transition:transform var(--d-ample) var(--c-tiroir),opacity var(--d-moyen) var(--c-sortie)}
+.ordi[data-menu="masque"] .side{transform:translateX(-24px);opacity:0}
+.side-haut{position:relative;display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 8px;margin-bottom:8px}
+.ico{width:40px;height:40px;border:0;background:transparent;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:inherit;cursor:pointer;flex:none}
+.ico svg{width:20px;height:20px}
+@media (hover:hover) and (pointer:fine){.side .ico:hover,.mini .ico:hover{background:rgba(244,241,232,.08)}}
+.btn-nouvelle{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:13px;background:#F4F1E8;color:#1F3D2B;font-weight:600;font-size:15px;text-decoration:none;border:0;margin-bottom:6px;box-shadow:inset 0 -1px 0 rgba(31,61,43,.12),0 6px 16px -8px rgba(0,0,0,.5);cursor:pointer}
+.btn-nouvelle svg{width:17px;height:17px}
+.nav{position:relative;display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 10px;border-radius:12px;color:#F4F1E8;text-decoration:none;font-size:15px;font-weight:500}
+@media (hover:hover) and (pointer:fine){.nav a:hover{background:rgba(244,241,232,.07)}}
+.nav i{width:28px;height:28px;border-radius:8px;background:rgba(244,241,232,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.nav i svg{width:16px;height:16px}
+.nav .compte{margin-left:auto;font-size:12.5px;color:#CFDCC6;font-variant-numeric:tabular-nums}
+.nav .badge-j{margin-left:auto;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(232,176,75,.18);color:#E8B04B}
+.side-sep{position:relative;height:1px;background:rgba(244,241,232,.1);margin:8px 4px}
+.side-lib{font-size:12px;font-weight:600;color:#CFDCC6;margin:0}
+.side-vide{position:relative;font-size:13.5px;line-height:1.45;color:#CFDCC6;padding:4px 10px;margin:0}
+.hist-tete{position:relative;display:flex;align-items:center;justify-content:space-between;padding:0 0 0 10px;min-height:36px}
+.hist-tete .ico{width:36px;height:36px}
+.hist-tete .ico svg{width:17px;height:17px}
+.hist{position:relative;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px}
+.hist-groupe{font-size:11.5px;font-weight:700;letter-spacing:.05em;color:#9DB497;padding:10px 10px 4px}
+.hist a{display:block;padding:8px 10px;border-radius:10px;font-size:14px;color:#E9EFE4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none}
+@media (hover:hover) and (pointer:fine){.hist a:hover{background:rgba(244,241,232,.07);color:#F4F1E8}}
+.carte-compte{position:relative;margin-top:auto;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 10px;border-radius:14px;background:rgba(244,241,232,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);color:#F4F1E8}
+.carte-compte > a{flex:1;min-width:0;display:flex;align-items:center;gap:9px;text-decoration:none}
+.avatar{width:32px;height:32px;border-radius:9px;background:#5E8A5A;display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:#F4F1E8;flex:none;font-size:15px}
+.avatar svg{width:18px;height:18px}
+.carte-compte b{display:block;font-size:14px;font-weight:600;white-space:nowrap}
+.carte-compte small{display:block;font-size:12px;color:#CFDCC6;white-space:nowrap;margin-top:1px}
+.carte-compte .ico{width:36px;height:36px}
+
+.principal{min-width:0;display:flex;flex-direction:column;gap:12px}
+.heros{position:relative;overflow:hidden;border-radius:22px;color:#F4F1E8}
+.lueur-verte{position:absolute;width:520px;height:520px;left:-160px;top:-220px;border-radius:50%;background:rgba(127,161,118,.22);filter:blur(90px);pointer-events:none}
+.lueur-ocre{position:absolute;width:620px;height:300px;left:50%;margin-left:-310px;top:400px;border-radius:50%;background:radial-gradient(closest-side,rgba(246,205,120,.55),rgba(232,176,75,.22) 55%,rgba(232,176,75,0));mix-blend-mode:screen;filter:blur(30px);pointer-events:none}
+.heros-corps{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:40px}
+.salut{margin:0;font-weight:700;letter-spacing:-.035em;line-height:1.04;color:#F4F1E8}
+.salut span{display:block;color:#CFDCC6}
+.salut .prenom{display:inline;color:#F4F1E8}
+.champ{position:relative;width:680px;max-width:100%;background:#FBF9F3;border-radius:20px;padding:16px 16px 12px 20px;display:flex;flex-direction:column;gap:14px;color:#1F3D2B;box-shadow:0 0 0 1px rgba(255,255,255,.5) inset,0 0 0 7px rgba(244,241,232,.10),0 30px 60px -20px rgba(8,20,13,.55);transition:box-shadow var(--d-moyen) var(--c-sortie)}
+.champ:focus-within,.champ.rempli{box-shadow:0 0 0 1px rgba(255,255,255,.5) inset,0 0 0 7px rgba(232,176,75,.28),0 30px 60px -20px rgba(8,20,13,.55)}
+.champ textarea{border:0;background:transparent;resize:none;font:inherit;font-size:17px;line-height:1.45;color:#1F3D2B;outline:none;padding:0;height:52px}
+.champ textarea::placeholder{color:#6B776E}
+.champ-pied{display:flex;align-items:center;gap:10px}
+.badge-sources{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:#4D5C51;margin-right:auto}
+.badge-sources svg{width:16px;height:16px;color:#5E8A5A}
+.micro{width:44px;height:44px;border-radius:999px;border:1px solid #DAD5C6;background:#FBF9F3;display:inline-flex;align-items:center;justify-content:center;color:#1F3D2B;cursor:pointer}
+.micro svg{width:18px;height:18px}
+.envoyer{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#E8B04B;color:#1F3D2B;font-weight:700;font-size:15.5px;cursor:pointer}
+.envoyer svg{width:17px;height:17px}
+.puces{position:relative;display:flex;gap:10px}
+.puce{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;border:0;background:rgba(244,241,232,.10);color:#F4F1E8;font-size:14.5px;font-weight:500;white-space:nowrap;cursor:pointer;backdrop-filter:blur(6px)}
+@media (hover:hover) and (pointer:fine){.puce:hover{background:rgba(244,241,232,.16)}}
+
+/* mini barre quand le menu est masqué */
+.mini{position:absolute;left:16px;top:17px;z-index:2;display:flex;align-items:center;gap:6px;padding:4px;border-radius:14px;background:rgba(244,241,232,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);color:#F4F1E8;opacity:0;transform:translateX(-8px) scale(.96);pointer-events:none;transition:opacity var(--d-court) var(--c-sortie),transform var(--d-court) var(--c-sortie)}
+.ordi[data-menu="masque"] .mini{opacity:1;transform:none;pointer-events:auto;transition-duration:var(--d-moyen);transition-delay:calc(var(--d-ample) * .45)}
+.mini img{width:26px;height:26px;display:block;margin:0 6px}
+
+/* frise et raccourcis */
+.bas{position:relative;height:196px;flex:none}
+.bas > *{position:absolute;inset:0;transition:opacity var(--d-moyen) var(--c-sortie),transform var(--d-moyen) var(--c-sortie),filter var(--d-moyen) var(--c-sortie)}
+.bas > [aria-hidden="true"]{opacity:0;transform:translateY(8px);filter:blur(3px);pointer-events:none}
+.frise{background:#FBF9F3;border:1px solid #DAD5C6;border-radius:22px;padding:20px 26px 22px}
+.frise-tete{display:flex;justify-content:space-between;align-items:baseline}
+.frise h2{margin:0;font-size:17px;font-weight:700;letter-spacing:-.01em}
+.frise-tete a{font-size:14px;font-weight:600;text-decoration:none;color:#1F3D2B}
+.jalons{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative}
+.jalons::before{content:"";position:absolute;left:8px;right:0;top:7px;height:2px;background:#DAD5C6}
+.jalon{position:relative;display:flex;flex-direction:column;gap:3px;padding-right:18px}
+.jalon .pt{width:16px;height:16px;border-radius:99px;background:#FBF9F3;border:2px solid #5E8A5A;margin-bottom:14px;position:relative}
+.jalon.proche .pt{background:#E8B04B;border-color:#E8B04B;box-shadow:0 0 0 5px rgba(232,176,75,.22)}
+.jalon .date{font-size:22px;font-weight:700;letter-spacing:-.025em;line-height:1.1}
+.jalon .quoi{font-size:15px;font-weight:600;line-height:1.3}
+.raccourcis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.raccourci{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:5px;padding:20px 22px 18px;border-radius:22px;border:1px solid #DAD5C6;text-decoration:none;color:#1F3D2B;cursor:pointer;text-align:left}
+.raccourci-ico{width:44px;height:44px;border-radius:13px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:8px}
+.raccourci-ico svg{width:21px;height:21px}
+.raccourci-titre{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.raccourci-texte{font-size:14.5px;line-height:1.45;color:#4D5C51}
+.raccourci-lien{margin-top:auto;font-size:14.5px;font-weight:700}
+
+/* contenus qui changent selon l'état (première visite / retour) */
+.si-retour,.si-premiere{animation:apparait var(--d-moyen) var(--c-sortie) both}
+[data-etat="premiere"] .si-retour,[data-etat="retour"] .si-premiere{display:none !important}
+.cascade > *{animation:apparait var(--d-moyen) var(--c-sortie) both}
+.cascade > *:nth-child(2){animation-delay:calc(var(--cascade) * 1)}
+.cascade > *:nth-child(3){animation-delay:calc(var(--cascade) * 2)}
+.cascade > *:nth-child(4){animation-delay:calc(var(--cascade) * 3)}
+.cascade > *:nth-child(n+5){animation-delay:calc(var(--cascade) * 4)}
+@keyframes apparait{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.change-texte{animation:fondu-flou var(--d-moyen) var(--c-doux)}
+@keyframes fondu-flou{0%{opacity:1;filter:blur(0)}45%{opacity:.15;filter:blur(4px)}55%{opacity:.15;filter:blur(4px)}100%{opacity:1;filter:blur(0)}}
+
+/* téléphone */
+.tel{position:relative;width:390px;height:844px;border-radius:44px;overflow:hidden;background:#0F1F16}
+.tel-page{position:absolute;inset:0;padding:8px;display:flex;background:#F4F1E8;border-radius:44px;transform-origin:top center;transition:transform var(--d-ample) var(--c-tiroir),border-radius var(--d-ample) var(--c-tiroir)}
+.tel[data-feuille="ouverte"] .tel-page{transform:translateY(22px) scale(.93);border-radius:34px}
+.tel .heros{flex:1;display:flex;flex-direction:column;border-radius:36px}
+.tel-barre{position:relative;height:60px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 6px;margin-top:4px}
+.tel-barre .ico{width:44px;height:44px;color:#F4F1E8}
+.tel-milieu{position:relative;flex:1;display:flex;flex-direction:column;gap:22px;padding:30px 18px 0}
+.carte-date{display:flex;align-items:center;gap:14px;padding:12px 17px;margin:11px 0;border-radius:16px;background:#FBF9F3;color:#1F3D2B;text-decoration:none;box-shadow:0 10px 24px -14px rgba(0,0,0,.6);cursor:pointer;border:0;text-align:left;width:100%}
+.tel-bas{position:relative;flex:none;padding:0 10px 28px;display:flex;flex-direction:column;gap:12px}
+.defile{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;cursor:grab;touch-action:pan-x}
+.defile.saisi{scroll-snap-type:none;cursor:grabbing;user-select:none}
+.defile::-webkit-scrollbar{display:none}
+.defile > *{scroll-snap-align:start;flex:none}
+.tel .puces{margin-right:-10px;padding-right:10px}
+.tel .champ{width:auto;padding:14px 12px 10px 16px;gap:10px;box-shadow:0 0 0 1px rgba(255,255,255,.5) inset,0 0 0 6px rgba(244,241,232,.10),0 24px 50px -20px rgba(8,20,13,.6)}
+.tel .champ textarea{font-size:16px;height:46px}
+.tel .champ:focus-within,.tel .champ.rempli{box-shadow:0 0 0 1px rgba(255,255,255,.5) inset,0 0 0 6px rgba(232,176,75,.30),0 24px 50px -20px rgba(8,20,13,.6)}
+.tel .badge-sources{font-size:13px}
+.tel .envoyer{width:44px;padding:0}
+
+.voile{position:absolute;inset:0;border:0;padding:0;background:rgba(15,31,22,.42);opacity:0;pointer-events:none;cursor:pointer;transition:opacity var(--d-ample) var(--c-doux)}
+.tel[data-feuille="ouverte"] .voile{opacity:1;pointer-events:auto}
+.feuille{position:absolute;left:8px;right:8px;bottom:8px;border-radius:30px;overflow:hidden;padding:10px 16px 26px;display:flex;flex-direction:column;gap:14px;background:linear-gradient(165deg,#2F5440 0%,#224331 45%,#1A3424 100%);color:#F4F1E8;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 -16px 50px rgba(5,14,9,.45);transform:translateY(calc(100% + 16px));visibility:hidden;transition:transform calc(var(--d-ample) * .75) var(--c-tiroir),visibility 0s linear calc(var(--d-ample) * .75)}
+.tel[data-feuille="ouverte"] .feuille{transform:translateY(0);visibility:visible;transition:transform var(--d-ample) var(--c-tiroir),visibility 0s}
+.tel[data-feuille="ouverte"] .feuille .cascade > *{animation:apparait var(--d-moyen) var(--c-sortie) both}
+.poignee-zone{position:relative;margin:-10px -16px 0;padding:10px 16px 2px;touch-action:none;cursor:grab}
+.poignee{display:block;margin:0 auto;width:38px;height:5px;border-radius:9px;background:rgba(244,241,232,.28)}
+.f-compte{position:relative;display:flex;align-items:center;gap:12px;margin-top:10px}
+.f-compte > a{flex:1;min-width:0;display:flex;align-items:center;gap:12px;color:#F4F1E8;text-decoration:none;min-height:48px}
+.f-avatar{width:42px;height:42px;flex:none;border-radius:13px;background:#5E8A5A;color:#F4F1E8;display:inline-flex;align-items:center;justify-content:center;font-size:17px;font-weight:700}
+.f-avatar svg{width:20px;height:20px}
+.f-reglages{width:44px;height:44px;flex:none;border-radius:99px;background:rgba(244,241,232,.08);border:1px solid rgba(244,241,232,.14);color:#F4F1E8;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.f-reglages svg{width:20px;height:20px}
+.f-nouvelle{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:16px;background:#F4F1E8;color:#1F3D2B;font-size:15.5px;font-weight:700;border:0;box-shadow:0 8px 20px -10px rgba(0,0,0,.5);cursor:pointer}
+.f-tuiles{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.f-tuile{display:flex;flex-direction:column;align-items:center;gap:9px;padding:16px 6px 13px;border-radius:18px;background:rgba(244,241,232,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);color:#F4F1E8;border:0;font-size:13.5px;font-weight:700;text-align:center;cursor:pointer}
+.f-tuile .rond{width:40px;height:40px;border-radius:99px;color:#1F3D2B;display:inline-flex;align-items:center;justify-content:center}
+.f-tuile .rond svg{width:18px;height:18px}
+.f-tuile small{display:block;font-size:12px;font-weight:600;color:#CFDCC6;margin-top:2px}
+.f-hist{position:relative;display:flex;flex-direction:column;gap:10px}
+.f-hist-tete{display:flex;align-items:center;justify-content:space-between;padding:0 4px;min-height:32px}
+.f-hist-tete p{margin:0;font-size:12.5px;font-weight:700;letter-spacing:.04em;color:#CFDCC6}
+.f-hist-tete button{border:0;background:transparent;color:#F4F1E8;font-size:13.5px;font-weight:700;cursor:pointer;min-height:32px}
+.f-vide{margin:0;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;border:1.5px dashed rgba(244,241,232,.18);font-size:14px;color:#CFDCC6}
+.f-cartes{margin-right:-16px;padding-right:16px;scroll-padding-inline:0}
+.f-carte{width:214px;min-height:108px;display:flex;flex-direction:column;gap:6px;padding:14px 14px 12px;border-radius:18px;background:rgba(244,241,232,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);color:#F4F1E8;border:0;text-align:left;cursor:pointer}
+.f-carte .quand{font-size:12px;font-weight:700;letter-spacing:.03em;color:#9DB497}
+.f-carte .titre{font-size:15.5px;font-weight:700;line-height:1.3}
+.f-carte .reprendre{margin-top:auto;display:inline-flex;align-items:center;gap:5px;font-size:13px;color:#CFDCC6}
+
+
+/* ============ CONVERSATION (prototype, 15/10) ============ */
+.app .principal{position:relative}
+.app .vue-home{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px}
+.ordi .vue-conv{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) 0px;column-gap:0;transition:grid-template-columns var(--d-ample) var(--c-tiroir),column-gap var(--d-ample) var(--c-tiroir)}
+.ordi .vue-conv[data-fiche-ouverte]{grid-template-columns:minmax(0,1fr) 440px;column-gap:12px}
+.app .conv-lecture{min-width:0;min-height:0;display:flex}
+.ordi .conv-fiche{min-width:0;min-height:0;display:flex;overflow:hidden}
+.tel .vue-conv{position:absolute;inset:8px;display:flex;border-radius:36px;overflow:hidden}
+.ordi .seul-tel,.tel .seul-ordi{display:none !important}
+.app .lecture{position:relative;flex:1;min-width:0;min-height:0;background:#FBF9F3;border:1px solid #E4DFD1;border-radius:22px;display:flex;flex-direction:column;overflow:hidden}
+.tel .lecture{border-radius:36px}
+.app .lecture-tete{flex:none;display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 18px 8px 22px;border-bottom:1px solid #EDE8DC}
+.tel .lecture-tete{padding:6px 6px;gap:4px}
+.app .lecture-tete h2{margin:0;flex:1;min-width:0;font-size:15px;font-weight:700;color:#1F3D2B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tel .lecture-tete h2{text-align:center}
+.tel .lecture-tete .ico{width:44px;height:44px;color:#1F3D2B}
+.app .mini-conv{display:flex;align-items:center;gap:2px;padding:3px;border-radius:12px;background:#F4F1E8;border:1px solid #EDE8DC;color:#1F3D2B}
+.app .mini-conv img{width:24px;height:24px;margin:0 6px;filter:none}
+.app .mini-conv .ico{width:36px;height:36px}
+.ordi:not([data-menu="masque"]) .mini-conv{display:none}
+.app .fil{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;padding:28px 24px 150px}
+.tel .fil{padding:22px 18px 130px}
+.app .fil-col{width:100%;max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+.app .bulle-moi{margin:0;align-self:flex-end;max-width:78%;background:#E7ECDF;color:#1F3D2B;padding:13px 18px;border-radius:20px 20px 6px 20px;font-size:16px;line-height:1.5}
+.tel .bulle-moi{max-width:88%;font-size:15.5px}
+.app .claire{position:relative;display:flex;flex-direction:column;gap:14px}
+.app .c-etapes{display:grid;grid-template-rows:1fr;transition:grid-template-rows var(--d-moyen) var(--c-sortie),opacity var(--d-court) var(--c-sortie)}
+.app .c-etapes.plie{grid-template-rows:0fr;opacity:0}
+.app .c-liste{list-style:none;margin:0;padding:0;overflow:hidden;min-height:0;display:flex;flex-direction:column;gap:12px}
+.app .c-etape{display:flex;align-items:flex-start;gap:12px;font-size:15.5px;line-height:1.4;color:#1F3D2B;opacity:0;transform:translateY(6px);transition:opacity var(--d-moyen) var(--c-sortie),transform var(--d-moyen) var(--c-sortie),color var(--d-court) var(--c-doux)}
+.app .c-etape.vue{opacity:1;transform:none}
+.app .c-etape .case{width:26px;height:26px;flex:none;border-radius:99px;display:inline-flex;align-items:center;justify-content:center}
+.app .c-etape.faite{color:#4D5C51}
+.app .c-etape.faite .case{background:#CFDCC6;animation:apparait var(--d-moyen) var(--c-sortie)}
+.app .c-etape.faite .case svg{width:12px;height:12px}
+.app .c-etape.cours{font-weight:700}
+.app .c-etape small{display:block;font-weight:400;font-size:13.5px;color:#4D5C51;margin-top:2px}
+.app .c-logo{position:absolute;left:0;top:0;width:26px;height:26px;z-index:1;transition:transform var(--d-moyen) var(--c-deplacement),opacity var(--d-court) var(--c-doux)}
+.app .verifie{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;min-height:36px;padding:0 10px 0 0;border:0;background:transparent;font:inherit;font-size:14px;font-weight:600;color:#4D5C51;cursor:pointer}
+.app .verifie svg{width:16px;height:16px}
+.app .v-place{width:26px;height:26px;flex:none;display:inline-block}
+.app .c-reponse{display:flex;flex-direction:column;gap:14px}
+.app .c-reponse.montre > *{animation:apparait var(--d-moyen) var(--c-sortie) both}
+.app .c-reponse.montre > *:nth-child(2){animation-delay:calc(var(--cascade) * 2)}
+.app .c-reponse.montre > *:nth-child(3){animation-delay:calc(var(--cascade) * 3)}
+.app .c-reponse.montre > *:nth-child(n+4){animation-delay:calc(var(--cascade) * 8)}
+.app .c-reponse.montre .carte-f{animation:apparait var(--d-moyen) var(--c-sortie) both}
+.app .c-reponse.montre .carte-f:nth-child(2){animation-delay:calc(var(--cascade) * 4)}
+.app .c-reponse.montre .carte-f:nth-child(3){animation-delay:calc(var(--cascade) * 5)}
+.app .c-reponse.montre .carte-f:nth-child(4){animation-delay:calc(var(--cascade) * 6)}
+.app .essentiel{margin:0;font-size:19px;line-height:1.5;font-weight:700;color:#1F3D2B}
+.tel .essentiel{font-size:18px}
+.app .texte{margin:0;font-size:17px;line-height:1.65;color:#1F3D2B}
+.tel .texte{font-size:16px}
+.app sup.src{font-size:11px;font-weight:700;color:#1F3D2B;background:#E7ECDF;border-radius:6px;padding:1px 5px;margin-left:3px;vertical-align:4px;line-height:1}
+.app .sources-ligne{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.app .sources-ligne > span{font-size:13px;color:#4D5C51}
+.app .pastille{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:0 12px 0 6px;border-radius:999px;background:#F4F1E8;border:1px solid #E4DFD1;font-size:13.5px;font-weight:600;color:#1F3D2B;text-decoration:none}
+.app .pastille b{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:99px;background:#E7ECDF;font-size:11px}
+.app .actions-rep{display:flex;gap:2px;margin-left:-8px}
+.app .actions-rep .ico{width:38px;height:38px;color:#6B776E}
+.app .actions-rep .ico svg{width:18px;height:18px}
+.app .form-tete{margin:2px 0 -4px;font-size:14px}
+.app .note-chiffres{margin:-2px 0 0;font-size:12.5px;color:#6B776E}
+.app .cartes-f{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.app .carte-f{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:16px;padding:12px 8px 12px 18px;border-radius:18px;background:#FFFFFF;border:1px solid #E4DFD1;color:#1F3D2B;cursor:pointer;transition:border-color var(--d-court) var(--c-doux),box-shadow var(--d-court) var(--c-doux),transform var(--d-instant) var(--c-sortie)}
+@media (hover:hover) and (pointer:fine){.app .carte-f:hover{border-color:#B9C9AF}}
+.app .carte-f.ouverte{border-color:#1F3D2B;box-shadow:0 0 0 1px #1F3D2B}
+.app .carte-f .ouvrir{all:unset;display:block;min-width:0;cursor:pointer}
+.app .carte-f h4{margin:0;font-size:16px;font-weight:700;line-height:1.25}
+.app .carte-f .lieu{margin:2px 0 0;font-size:13.5px;color:#4D5C51}
+.app .etiqs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.app .etiq{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:99px;background:#EDF1E8;color:#1F3D2B;font-size:12px;font-weight:600;white-space:nowrap}
+.app .etiq svg{width:12px;height:12px}
+.app .faits{display:grid;grid-template-columns:repeat(3,84px);gap:6px}
+.app .fait{display:flex;flex-direction:column;gap:1px;padding:8px 10px;border-radius:12px;background:#F7F4EC}
+.app .fait strong{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.app .fait span{font-size:11.5px;line-height:1.25;color:#4D5C51}
+.app .fait.vide strong{color:#6B776E;font-weight:600}
+.ordi .vue-conv[data-fiche-ouverte] .carte-f .etiqs{display:none}
+.tel .carte-f{grid-template-columns:minmax(0,1fr) auto;gap:10px 8px;padding:14px 8px 12px 14px}
+.tel .carte-f .etiqs{display:none}
+.tel .carte-f .faits{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));margin-right:6px}
+.tel .carte-f .garder{grid-row:1;grid-column:2}
+.app .garder{width:40px;height:40px;border:0;border-radius:12px;background:transparent;color:#4D5C51;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.app .garder svg{width:19px;height:19px;transition:fill var(--d-court) var(--c-doux)}
+.app .garder[aria-pressed="true"]{color:#1F3D2B}
+.app .garder[aria-pressed="true"] svg{fill:#E8B04B}
+.app .fondu-bas{position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(180deg,rgba(251,249,243,0),#FBF9F3 62%);pointer-events:none}
+.app .lueur-champ{position:absolute;width:760px;height:170px;left:50%;margin-left:-380px;bottom:-70px;border-radius:50%;background:radial-gradient(closest-side,rgba(94,138,90,.38),rgba(232,176,75,.26) 45%,rgba(232,176,75,0));filter:blur(18px);pointer-events:none}
+.tel .lueur-champ{width:440px;margin-left:-220px;height:150px;bottom:-60px}
+.app .champ-flottant{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:center;padding:0 24px}
+.tel .champ-flottant{bottom:28px;padding:0 10px}
+.app .champ-ligne{width:720px;max-width:100%;padding:10px 10px 10px 20px;flex-direction:row;align-items:center;gap:10px;border:1px solid #DAD5C6;box-shadow:0 0 0 6px rgba(94,138,90,.10),0 18px 40px -16px rgba(31,61,43,.35)}
+.tel .champ-ligne{padding:8px 8px 8px 16px;gap:8px}
+.app .champ-ligne textarea{flex:1;height:26px;font-size:16.5px}
+.app .arreter{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #DAD5C6;background:#F4F1E8;color:#1F3D2B;font-weight:700;font-size:15px;cursor:pointer}
+.tel .arreter{padding:0}
+.app .arreter svg{width:14px;height:14px}
+.app .arreter[hidden],.app [data-si-pret][hidden]{display:none}
+
+/* fiche */
+.app .fiche{position:relative;flex:1;min-width:0;background:#FFFFFF;border:1px solid #E4DFD1;border-radius:22px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px -30px rgba(31,61,43,.35)}
+.ordi .fiche{width:440px;flex:none;opacity:0;transform:translateX(16px);transition:opacity var(--d-moyen) var(--c-sortie),transform var(--d-ample) var(--c-tiroir)}
+.ordi .vue-conv[data-fiche-ouverte] .fiche{opacity:1;transform:none}
+.app .fiche-tete{display:flex;align-items:center;justify-content:space-between;padding:10px 10px 0 22px;color:#1F3D2B}
+.app .fiche-tete .sur{font-size:12px;font-weight:700;letter-spacing:.06em;color:#4D5C51}
+.app .fiche-corps2{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;padding:2px 22px 18px;display:flex;flex-direction:column;gap:18px}
+.tel .fiche-corps2{padding:0 20px 16px;gap:16px}
+.app .fiche h3{margin:0;font-size:24px;line-height:1.15;letter-spacing:-.02em}
+.tel .fiche h3{font-size:22px}
+.app .lieu-f{margin:4px 0 0;font-size:14.5px;color:#4D5C51}
+.app .f-entete{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:14px;align-items:start}
+.app .f-carte{all:unset;position:relative;width:112px;height:108px;border-radius:16px;background:#EEF2E8;overflow:hidden;display:block;cursor:pointer;transition:transform var(--d-instant) var(--c-sortie)}
+.app .f-carte:active{transform:scale(.97)}
+.app .f-carte:focus-visible{outline:2px solid #E8B04B;outline-offset:2px}
+.app .f-carte svg{position:absolute;inset:6px;width:100px;height:96px}
+.app .f-carte .cartouche{position:absolute;left:6px;bottom:5px;font-size:11px;font-weight:700;color:#1F3D2B;background:rgba(255,255,255,.88);padding:2px 6px;border-radius:99px}
+.app .f-carte .loupe{position:absolute;right:6px;top:6px;width:22px;height:22px;border-radius:99px;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;color:#1F3D2B}
+.app .f-carte .loupe svg{position:static;width:13px;height:13px}
+.app .f-section{display:flex;flex-direction:column;gap:10px}
+.app .f-section h4{margin:0;font-size:12px;font-weight:700;letter-spacing:.06em;color:#4D5C51}
+.app .f-acces{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:14px;border-radius:16px;background:#F7F4EC}
+@property --p{syntax:'<percentage>';inherits:false;initial-value:0%}
+.app .anneau{--p:0%;position:relative;width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:conic-gradient(#E8B04B 0 var(--p),#E4DFD1 var(--p) 100%);transition:--p calc(var(--d-scene) * 1.6) var(--c-sortie)}
+.app .anneau::after{content:"";position:absolute;inset:9px;border-radius:50%;background:#F7F4EC}
+.app .anneau b{position:relative;z-index:1;font-size:20px}
+.app .f-acces p{margin:0;font-size:14px;line-height:1.4}
+.app .f-acces small{display:block;font-size:12.5px;color:#4D5C51;margin-top:4px}
+.app .tendance{display:flex;align-items:flex-end;gap:6px;height:30px;margin-top:2px}
+.app .tendance i{display:block;width:30px;border-radius:5px 5px 2px 2px;background:#CFDCC6;transform-origin:bottom;transform:scaleY(0);transition:transform var(--d-scene) var(--c-sortie)}
+.app .tendance i.der{background:#E8B04B}
+.app .tendance i:nth-child(2){transition-delay:calc(var(--cascade) * 1.5)}
+.app .tendance i:nth-child(3){transition-delay:calc(var(--cascade) * 3)}
+.app .tendance-lib{display:flex;gap:6px;font-size:10.5px;color:#4D5C51}
+.app .tendance-lib span{width:30px;text-align:center}
+.app .tendance-lib.val{margin-top:8px;font-weight:700;color:#1F3D2B}
+.app .barre-empilee{display:flex;height:14px;border-radius:99px;overflow:hidden;gap:2px}
+.app .barre-empilee i{display:block;height:100%;transform-origin:left;transform:scaleX(0);transition:transform var(--d-moyen) var(--c-sortie)}
+.app .barre-empilee i:nth-child(2){transition-delay:calc(var(--cascade) * 1.5)}
+.app .barre-empilee i:nth-child(3){transition-delay:calc(var(--cascade) * 3)}
+.app .barre-empilee i:nth-child(4){transition-delay:calc(var(--cascade) * 4.5)}
+.app .fiche.anime .tendance i,.app .fiche.anime .barre-empilee i{transform:none}
+.app .legende{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:#1F3D2B}
+.app .legende span{display:inline-flex;align-items:center;gap:6px}
+.app .legende i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.app .f-promo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.app .f-promo .fait strong{font-size:18px}
+.app .f-vide{margin:0;display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:14px;border:1.5px dashed #E4DFD1;font-size:13.5px;line-height:1.45;color:#4D5C51}
+.app .f-vide svg{width:18px;height:18px;flex:none;margin-top:1px}
+.app .fiche-pied{flex:none;display:flex;gap:8px;padding:12px 16px 16px;border-top:1px solid #EDE8DC;background:#FFFFFF}
+.tel .fiche-pied{padding-bottom:26px}
+.app .btn-f{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:14px;font-size:14.5px;font-weight:700;text-decoration:none;border:0;cursor:pointer}
+.app .btn-f svg{width:17px;height:17px}
+.app .btn-f.plein{background:#1F3D2B;color:#F4F1E8}
+.app .btn-f.plein[aria-pressed="true"] svg{fill:#E8B04B}
+.app .btn-f.ligne{background:transparent;color:#1F3D2B;border:1.5px solid #DAD5C6}
+.app .poignee-fiche{display:block;margin:10px auto 0;width:38px;height:5px;border-radius:9px;background:#DAD5C6}
+
+/* fiche sur téléphone : feuille haute */
+.tel .feuille-fiche{position:absolute;left:8px;right:8px;bottom:8px;top:64px;display:flex;border-radius:30px;overflow:hidden;box-shadow:0 -16px 50px rgba(5,14,9,.35);transform:translateY(calc(100% + 16px));visibility:hidden;transition:transform calc(var(--d-ample) * .75) var(--c-tiroir),visibility 0s linear calc(var(--d-ample) * .75)}
+.tel[data-fiche="ouverte"] .feuille-fiche{transform:none;visibility:visible;transition:transform var(--d-ample) var(--c-tiroir),visibility 0s}
+.tel .feuille-fiche .fiche{border:0;border-radius:30px;box-shadow:none}
+.tel[data-fiche="ouverte"] .tel-page{transform:translateY(22px) scale(.93);border-radius:34px}
+.tel .voile-fiche{position:absolute;inset:0;border:0;padding:0;background:rgba(15,31,22,.42);opacity:0;pointer-events:none;cursor:pointer;transition:opacity var(--d-ample) var(--c-doux)}
+.tel[data-fiche="ouverte"] .voile-fiche{opacity:1;pointer-events:auto}
+
+/* carte agrandie */
+.app .carte-grande{position:absolute;inset:0;z-index:3;background:#FFFFFF;display:flex;flex-direction:column;transform-origin:var(--ox,90%) var(--oy,12%);animation:carte-entre var(--d-moyen) var(--c-sortie)}
+.app .carte-grande[hidden]{display:none}
+@keyframes carte-entre{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.app .cg-tete{display:flex;align-items:center;gap:6px;padding:10px 10px 8px;color:#1F3D2B}
+.app .cg-tete b{flex:1;font-size:16px}
+.app .cg-zoom{display:flex;gap:4px}
+.app .cg-zoom .ico{border:1px solid #E4DFD1}
+.app .cg-scene{position:relative;flex:1;min-height:0;margin:0 12px;border-radius:18px;background:#E9EEE3;overflow:hidden}
+.app .cg-svg{position:absolute;inset:0;width:100%;height:100%}
+.app [data-cg-g]{transition:transform var(--d-scene) var(--c-deplacement)}
+.app .cg-pins{position:absolute;inset:0;pointer-events:none}
+.app .cg-pin{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px;transform:translate(-50%,-100%);transition:left var(--d-scene) var(--c-deplacement),top var(--d-scene) var(--c-deplacement);pointer-events:auto}
+.app .cg-pin .etiquette{background:#FFFFFF;color:#1F3D2B;font-size:12.5px;font-weight:700;line-height:1.25;padding:6px 10px;border-radius:12px;box-shadow:0 6px 16px -8px rgba(31,61,43,.5);white-space:nowrap;text-align:center;transition:opacity var(--d-court) var(--c-doux)}
+.app .cg-pin .etiquette small{display:block;font-weight:500;color:#4D5C51}
+.app .cg-pin .point{width:16px;height:16px;border-radius:99px;background:#1F3D2B;border:3px solid #FFFFFF;box-shadow:0 0 0 6px rgba(31,61,43,.15)}
+.app .cg-pin.ici .point{background:#E8B04B;box-shadow:0 0 0 7px rgba(232,176,75,.30)}
+.app .cg-scene[data-niveau="0"] .cg-pin .etiquette{opacity:0}
+.app .cg-echelle{position:absolute;left:12px;bottom:10px;display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:700;color:#1F3D2B;transition:opacity var(--d-court) var(--c-doux)}
+.app .cg-echelle i{display:block;height:4px;border:2px solid #1F3D2B;border-top:0;transition:width var(--d-scene) var(--c-deplacement)}
+.app .cg-scene[data-niveau="0"] .cg-echelle{opacity:0}
+.app .cg-plans{flex:none;margin:12px}
+[data-mouvement="reduit"] .app .anneau{transition:none}
+[data-mouvement="reduit"] .app .tendance i,[data-mouvement="reduit"] .app .barre-empilee i{transform:none;transition:none}
+[data-mouvement="reduit"] .ordi .fiche{transform:none}
+[data-mouvement="reduit"] .tel[data-fiche="ouverte"] .tel-page{transform:none;border-radius:44px}
+[data-mouvement="reduit"] .tel .feuille-fiche{transform:none;opacity:0;transition:opacity var(--d-moyen) var(--c-doux),visibility 0s linear var(--d-moyen)}
+[data-mouvement="reduit"] .tel[data-fiche="ouverte"] .feuille-fiche{opacity:1;transition:opacity var(--d-moyen) var(--c-doux),visibility 0s}
+
+/* mouvement réduit : plus de déplacement, des fondus */
+[data-mouvement="reduit"] .app *,[data-mouvement="reduit"] .app{animation-name:fondu !important}
+[data-mouvement="reduit"] .app .pressable:active{transform:none}
+[data-mouvement="reduit"] .tel[data-feuille="ouverte"] .tel-page{transform:none;border-radius:44px}
+[data-mouvement="reduit"] .feuille{transform:none;opacity:0;transition:opacity var(--d-moyen) var(--c-doux),visibility 0s linear var(--d-moyen)}
+[data-mouvement="reduit"] .tel[data-feuille="ouverte"] .feuille{opacity:1;transition:opacity var(--d-moyen) var(--c-doux),visibility 0s}
+[data-mouvement="reduit"] .ordi,[data-mouvement="reduit"] .side,[data-mouvement="reduit"] .mini{transition-property:opacity}
+[data-mouvement="reduit"] .ordi[data-menu="masque"] .side{transform:none}
+[data-mouvement="reduit"] .bas > [aria-hidden="true"]{transform:none;filter:none}
+@keyframes fondu{from{opacity:0}to{opacity:1}}
+
+
+/* ============ CLAIRE RÉFLÉCHIT : le symbole qui s'anime ============ */
+.lg{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:40px;padding-block:8px 0}
+.lg-ouverture{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px 40px}
+.lg-ouverture h1{margin:0;font-size:40px;line-height:1.05;letter-spacing:-.035em}
+.lg-ouverture p{margin:0;max-width:56ch;color:var(--pt-fg2);font-size:16px}
+.variantes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.variante{background:var(--pt-surface);border:1px solid var(--pt-line);border-radius:22px;padding:22px 20px 18px;display:flex;flex-direction:column;gap:14px;text-align:left;color:inherit;cursor:pointer;transition:border-color var(--d-court) var(--c-doux),box-shadow var(--d-court) var(--c-doux)}
+.variante[aria-pressed="true"]{border-color:var(--pt-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--pt-accent) 30%,transparent)}
+.variante .grand{width:132px;height:132px;align-self:center;margin:6px 0 4px}
+.variante h3{margin:0;font-size:17px}
+.variante p{margin:0;font-size:14px;color:var(--pt-fg2);line-height:1.45}
+.ligne-reelle{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:#FBF9F3;color:#1F3D2B;font-size:15px;font-weight:700;border:1px solid #EDE8DC}
+.ligne-reelle .petit{width:26px;height:26px;flex:none}
+.symbole{display:block;width:100%;height:100%;overflow:visible}
+.symbole .ext{fill:#5E8A5A}.symbole .int{fill:#1F3D2B}.symbole .soleil{fill:#E8B04B}
+.symbole circle{transform-box:fill-box;transform-origin:center}
+.anim-respiration .soleil{animation:respire calc(2.4s * var(--lent)) cubic-bezier(.45,0,.55,1) infinite}
+.anim-respiration .int{animation:respire-int calc(2.4s * var(--lent)) cubic-bezier(.45,0,.55,1) infinite}
+@keyframes respire{0%,100%{transform:scale(.82)}50%{transform:scale(1.1)}}
+@keyframes respire-int{0%,100%{opacity:.7}50%{opacity:1}}
+.anim-balayage circle:not(.soleil){animation:balaye calc(1.6s * var(--lent)) linear infinite;animation-delay:calc((var(--a) - 1) * 1.6s * var(--lent))}
+@keyframes balaye{0%{opacity:1}35%{opacity:.28}100%{opacity:.28}}
+.anim-eclosion circle:not(.soleil){animation:eclot calc(2s * var(--lent)) cubic-bezier(.23,1,.32,1) infinite;animation-delay:calc((var(--d) * .9 - 2) * 1s * var(--lent))}
+.anim-eclosion .soleil{animation:soleil-pulse calc(2s * var(--lent)) cubic-bezier(.23,1,.32,1) infinite}
+@keyframes eclot{0%{opacity:.25}12%{opacity:1}55%{opacity:.25}100%{opacity:.25}}
+@keyframes soleil-pulse{0%{transform:scale(1.15)}30%,100%{transform:scale(1)}}
+.anim-rotation .symbole{animation:tourne calc(9s * var(--lent)) linear infinite}
+@keyframes tourne{to{transform:rotate(360deg)}}
+[data-mouvement="reduit"] .symbole,[data-mouvement="reduit"] .symbole *{animation:none !important}
+
+.demo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+.demo-ecran{background:#FBF9F3;border:1px solid #E4DFD1;border-radius:22px;padding:26px 28px;min-height:360px;color:#1F3D2B;font-family:var(--pt-ui)}
+.demo-bulle{margin:0 0 24px auto;max-width:80%;background:#E7ECDF;padding:12px 16px;border-radius:18px 18px 6px 18px;font-size:15.5px;line-height:1.45}
+.demo-claire{position:relative}
+.d-etapes > div,.d-etape{position:static}
+.d-etapes{list-style:none;margin:0;padding:0;display:grid;grid-template-rows:1fr;transition:grid-template-rows var(--d-moyen) var(--c-sortie),opacity var(--d-court) var(--c-sortie)}
+.d-etapes > div{overflow:hidden;display:flex;flex-direction:column;gap:12px}
+.d-etapes.plie{grid-template-rows:0fr;opacity:0}
+.d-etape{display:flex;align-items:flex-start;gap:12px;font-size:15.5px;line-height:1.4;opacity:0;transform:translateY(6px);transition:opacity var(--d-moyen) var(--c-sortie),transform var(--d-moyen) var(--c-sortie),color var(--d-court) var(--c-doux)}
+.d-etape.vue{opacity:1;transform:none}
+.d-etape .case{width:26px;height:26px;flex:none;border-radius:99px;display:inline-flex;align-items:center;justify-content:center}
+.d-etape.faite{color:#4D5C51}
+.d-etape.faite .case{background:#CFDCC6;animation:apparait var(--d-moyen) var(--c-sortie)}
+.d-etape.faite .case svg{width:12px;height:12px}
+.d-etape.cours{font-weight:700}
+.d-etape small{display:block;font-weight:400;font-size:13.5px;color:#4D5C51;margin-top:2px}
+.d-logo{position:absolute;left:0;top:0;width:26px;height:26px;transition:transform var(--d-moyen) var(--c-deplacement)}
+.d-resume{display:flex;align-items:center;gap:12px;font-size:14.5px;font-weight:600;color:#4D5C51;height:26px;opacity:0;transition:opacity var(--d-moyen) var(--c-sortie)}
+.d-resume.vue{opacity:1}
+.d-resume span{margin-left:38px}
+.d-reponse{margin:16px 0 0;font-size:17px;line-height:1.55;font-weight:600;opacity:0;transform:translateY(8px);transition:opacity var(--d-moyen) var(--c-sortie),transform var(--d-moyen) var(--c-sortie)}
+.d-reponse.vue{opacity:1;transform:none}
+.reflet-anim{background:linear-gradient(90deg,#1F3D2B 0%,#1F3D2B 40%,#9DB497 50%,#1F3D2B 60%,#1F3D2B 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:reflet calc(1.8s * var(--lent)) linear infinite}
+@keyframes reflet{from{background-position:100% 0}to{background-position:-50% 0}}
+[data-mouvement="reduit"] .reflet-anim{animation:none;color:#1F3D2B;background:none}
+.demo-cote{display:flex;flex-direction:column;gap:14px}
+.demo-cote p{margin:0;color:var(--pt-fg2);font-size:15px}
+@media (max-width:900px){.variantes{grid-template-columns:repeat(2,minmax(0,1fr))}.demo{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){.variantes{grid-template-columns:minmax(0,1fr)}}
+
+/* ============ LA CHARTE ============ */
+.ch{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:56px;padding-block:12px 0}
+.ch h2{margin:0 0 6px;font-size:26px;font-weight:700;letter-spacing:-.03em;text-wrap:balance}
+.ch h3{margin:0;font-size:17px;font-weight:700;letter-spacing:-.01em}
+.ch p{margin:0;max-width:68ch}
+.ch .sous{color:var(--pt-fg2);font-size:15.5px}
+.ch-ouverture{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;align-items:end}
+.ch-ouverture h1{margin:0;font-size:52px;line-height:1.02;font-weight:700;letter-spacing:-.04em;text-wrap:balance}
+.ch-ouverture .these{font-size:19px;line-height:1.5}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--pt-accent-fg);margin:0 0 12px}
+.grille-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.principe{background:var(--pt-surface);border:1px solid var(--pt-line);border-radius:20px;padding:22px 24px;display:flex;flex-direction:column;gap:8px}
+.principe .num{font-family:var(--pt-mono);font-size:12px;color:var(--pt-fg2)}
+.principe p{color:var(--pt-fg2);font-size:15px}
+.jetons{display:flex;flex-direction:column;border:1px solid var(--pt-line);border-radius:20px;overflow:hidden;background:var(--pt-surface)}
+.jeton{display:grid;grid-template-columns:150px 90px minmax(0,1fr) minmax(0,1.2fr);gap:18px;align-items:center;padding:16px 22px;border-top:1px solid var(--pt-line)}
+.jeton:first-child{border-top:0}
+.jeton code{font-family:var(--pt-mono);font-size:13px}
+.jeton .ms{font-family:var(--pt-mono);font-size:13px;color:var(--pt-fg2);font-variant-numeric:tabular-nums}
+.jeton .usage{font-size:14px;color:var(--pt-fg2)}
+.piste{position:relative;height:10px;border-radius:99px;background:var(--pt-soft);overflow:hidden}
+.piste i{position:absolute;inset:0;border-radius:99px;background:var(--pt-accent);transform:scaleX(0);transform-origin:left center}
+.jouer .piste i{transform:scaleX(1)}
+.btn-ch{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--pt-line);background:var(--pt-surface);font-size:14px;font-weight:600;cursor:pointer;transition:transform var(--d-instant) var(--c-sortie)}
+.btn-ch:active{transform:scale(.97)}
+.courbes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.courbe{background:var(--pt-surface);border:1px solid var(--pt-line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px;cursor:pointer;text-align:left;color:inherit}
+.courbe svg{width:100%;height:auto;display:block}
+.courbe .rail{position:relative;height:28px;border-radius:99px;background:var(--pt-soft)}
+.courbe .rail i{position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:99px;background:var(--pt-accent)}
+.courbe.jouer .rail i{transform:translateX(calc(var(--rail) - 28px))}
+.courbe code{font-family:var(--pt-mono);font-size:12px;color:var(--pt-fg2);word-break:break-all}
+.courbe p{font-size:14px;color:var(--pt-fg2)}
+.regles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.regle{border-top:2px solid var(--pt-fg);padding-top:14px;display:flex;flex-direction:column;gap:6px}
+.regle b{font-size:28px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.regle span{font-size:14.5px;color:var(--pt-fg2)}
+.jamais{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px}
+.jamais li{display:flex;gap:12px;font-size:15px;padding:12px 0;border-bottom:1px solid var(--pt-line)}
+.jamais li::before{content:"";flex:none;width:14px;height:2px;margin-top:11px;background:var(--pt-accent-fg)}
+.tab-boite{overflow-x:auto;border:1px solid var(--pt-line);border-radius:20px;background:var(--pt-surface)}
+.tab{border-collapse:collapse;width:100%;min-width:860px;font-size:14px}
+.tab th,.tab td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--pt-line);vertical-align:top}
+.tab thead th{font-size:12px;letter-spacing:.05em;color:var(--pt-fg2);font-weight:700}
+.tab tbody tr:last-child td{border-bottom:0}
+.tab td:nth-child(3),.tab td:nth-child(4){font-family:var(--pt-mono);font-size:12.5px;white-space:nowrap}
+.statut{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.statut.ok{background:color-mix(in srgb,#5E8A5A 22%,transparent)}
+.statut.venir{background:var(--pt-soft);color:var(--pt-fg2)}
+.code{position:relative;background:#13251A;color:#E9EFE4;border-radius:20px;padding:20px 22px;overflow-x:auto}
+.code pre{margin:0;font-family:var(--pt-mono);font-size:13px;line-height:1.65}
+.code .copier{position:absolute;right:12px;top:12px;border:1px solid rgba(244,241,232,.2);background:rgba(244,241,232,.06);color:#E9EFE4;border-radius:10px;min-height:36px;padding:0 12px;font-size:13px;font-weight:600;cursor:pointer}
+.c-com{color:#8FA88A}
+.deux-codes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+
+@media (max-width:900px){
+  .ch-ouverture,.grille-2,.deux-codes{grid-template-columns:minmax(0,1fr)}
+  .courbes,.regles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .jamais{grid-template-columns:minmax(0,1fr)}
+  .jeton{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}
+  .jeton .piste{grid-column:1/-1}
+  .jeton .usage{grid-column:1/-1}
+  .ch-ouverture h1{font-size:38px}
+}
+@media (max-width:520px){.courbes,.regles{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion: reduce){
+  .courbe.jouer .rail i{transition:none !important}
+}
+</style>
+
+<header class="pt-tete">
+  <p class="pt-nom">Prototype Clairière <small>home et conversation, ordinateur et téléphone</small></p>
+  <div class="pt-onglets" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" id="t-proto" aria-controls="v-proto" aria-selected="true">Prototype</button>
+    <button type="button" role="tab" id="t-logo" aria-controls="v-logo" aria-selected="false">Claire réfléchit</button>
+    <button type="button" role="tab" id="t-charte" aria-controls="v-charte" aria-selected="false">Charte du mouvement</button>
+  </div>
+</header>
+
+<section id="v-proto" role="tabpanel" aria-labelledby="t-proto">
+  <div class="pt-commandes">
+    <div class="pt-groupe"><span>APPAREIL</span>
+      <div class="pt-seg" data-groupe="appareil"><button type="button" data-val="ordi" aria-pressed="true">Ordinateur</button><button type="button" data-val="tel" aria-pressed="false">Téléphone</button></div>
+    </div>
+    <div class="pt-groupe"><span>ÉTAT</span>
+      <div class="pt-seg" data-groupe="etat"><button type="button" data-val="premiere" aria-pressed="true">Première visite</button><button type="button" data-val="retour" aria-pressed="false">Retour</button></div>
+    </div>
+    <div class="pt-groupe"><span>DATES</span>
+      <div class="pt-seg" data-groupe="dates"><button type="button" data-val="pleines" aria-pressed="true">Vos dates</button><button type="button" data-val="vides" aria-pressed="false">Calendrier vide</button></div>
+    </div>
+    <div class="pt-groupe">
+      <button type="button" class="pt-bascule" id="b-demo" style="border-color:var(--pt-accent);color:var(--pt-fg)">Poser la question de démo</button>
+      <button type="button" class="pt-bascule" id="b-lent" aria-pressed="false"><i></i>Ralenti x4</button>
+      <button type="button" class="pt-bascule" id="b-reduit" aria-pressed="false"><i></i>Animations réduites</button>
+    </div>
+  </div>
+  <p class="pt-aide" id="aide">Essayez : « Poser la question de démo » (ou Envoyer), puis toucher une carte de formation et la petite carte de France de la fiche.</p>
+
+  <div class="pt-scene" id="scene">
+    <!-- ORDINATEUR -->
+    <div class="pt-cadre pt-cadre-ordi" id="cadre-ordi">
+      <div class="pt-echelle" id="echelle-ordi">
+        <div class="app ordi" id="ordi" data-menu="visible" data-etat="premiere">
+          <div class="side-boite">
+            <nav class="side matiere" aria-label="Navigation principale">
+              <svg class="grain" aria-hidden="true" style="opacity:.14"><filter id="gs"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#gs)"/></svg>
+              <div class="side-haut">
+                <a href="#" data-a-venir="Accueil" aria-label="Clairière, accueil" style="display:flex"><img src="logo/lockup-sombre.svg" alt="" style="height:27px;width:117px"></a>
+                <button class="ico pressable" type="button" id="replier" aria-label="Replier le menu" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
+              </div>
+              <button class="btn-nouvelle pressable" type="button" data-action="nouvelle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nouvelle question</button>
+              <div class="nav">
+                <a href="#" data-a-venir="Mes possibilités"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg></i>Mes possibilités<span class="compte si-retour">4</span></a>
+                <a href="#" data-a-venir="Échéances"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></i>Échéances<span class="badge-j si-retour">J-98</span></a>
+                <a href="#" data-a-venir="Rendez-vous"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></i>Rendez-vous</a>
+              </div>
+              <div class="side-sep" aria-hidden="true"></div>
+              <div class="si-premiere">
+                <p class="side-lib" style="padding:4px 10px">Vos questions</p>
+                <p class="side-vide">Elles s'afficheront ici, gardées sur cet appareil.</p>
+              </div>
+              <div class="si-retour">
+                <div class="hist-tete">
+                  <p class="side-lib">Vos questions</p>
+                  <button class="ico pressable" type="button" data-a-venir="Recherche dans vos questions" aria-label="Rechercher dans vos questions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+                </div>
+                <ul class="hist cascade">
+                  <li class="hist-groupe" aria-hidden="true">AUJOURD'HUI</li>
+                  <li><a href="#" data-a-venir="Conversation">Licence ou BUT info à Toulouse ?</a></li>
+                  <li><a href="#" data-a-venir="Conversation">Combien coûte une année à l'INSA ?</a></li>
+                  <li class="hist-groupe" aria-hidden="true" style="padding-top:25px">CETTE SEMAINE</li>
+                  <li><a href="#" data-a-venir="Conversation">Devenir kiné : le parcours</a></li>
+                  <li><a href="#" data-a-venir="Conversation">PASS ou LAS à Lille ?</a></li>
+                  <li><a href="#" data-a-venir="Conversation">Prépa MPSI avec 14 de moyenne</a></li>
+                  <li class="hist-groupe" aria-hidden="true" style="padding-top:25px">PLUS ANCIEN</li>
+                  <li><a href="#" data-a-venir="Conversation">Bourse Crous : qui y a droit ?</a></li>
+                  <li><a href="#" data-a-venir="Conversation">BUT informatique en alternance</a></li>
+                </ul>
+              </div>
+              <div class="carte-compte">
+                <a href="#" data-a-venir="Ajout du prénom">
+                  <span class="avatar si-premiere"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+                  <span class="avatar si-retour">M</span>
+                  <span class="si-premiere"><b>Ajouter votre prénom</b><small>Gardé sur cet appareil</small></span>
+                  <span class="si-retour"><b>Matteo</b><small>Votre profil</small></span>
+                </a>
+                <button class="ico pressable" type="button" data-a-venir="Réglages" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+              </div>
+            </nav>
+          </div>
+
+          <main class="principal">
+           <div class="vue-home" data-vue-home>
+            <section class="heros matiere" style="flex:1">
+              <div class="lueur-verte" aria-hidden="true"></div>
+              <div class="lueur-ocre" aria-hidden="true"></div>
+              <svg class="grain" aria-hidden="true" style="opacity:.16"><filter id="gh"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#gh)"/></svg>
+              <div class="mini" aria-hidden="true">
+                <img src="logo/symbole-sombre.svg" alt="">
+                <button class="ico pressable" type="button" id="deplier" aria-label="Afficher le menu" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
+              </div>
+              <div class="heros-corps">
+                <h1 class="salut" style="font-size:58px;text-align:center" data-salut><span style="display:inline;color:#F4F1E8">Bonjour<span class="prenom"></span>.</span><span>Quelle est votre question ?</span></h1>
+                <form class="champ" data-champ action="#">
+                  <label class="vh" for="q-ordi">Votre question</label>
+                  <textarea id="q-ordi" placeholder="Ex. : quelles licences d'informatique près de Lyon ?"></textarea>
+                  <div class="champ-pied">
+                    <span class="badge-sources"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Sources officielles</span>
+                    <button class="micro pressable" type="button" data-a-venir="Dictée" aria-label="Dicter la question"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+                    <button class="envoyer pressable" type="submit">Envoyer<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+                  </div>
+                </form>
+                <div class="puces">
+                  <button class="puce pressable" type="button">Licence ou BUT en informatique ?</button>
+                  <button class="puce pressable" type="button">Devenir kiné : le parcours</button>
+                  <button class="puce pressable" type="button">Prépa MPSI : mes chances ?</button>
+                </div>
+              </div>
+            </section>
+
+            <div class="bas" data-bas>
+              <section class="frise" data-vue="pleines" aria-labelledby="fr-o">
+                <div class="frise-tete"><h2 id="fr-o">Vos dates</h2><a href="#" data-a-venir="Échéances">Calendrier complet <span aria-hidden="true">→</span></a></div>
+                <ol class="jalons">
+                  <li class="jalon proche"><span class="pt"></span><span class="date">20 janv.</span><span class="quoi">Ouverture des vœux</span></li>
+                  <li class="jalon"><span class="pt"></span><span class="date">11 mars</span><span class="quoi">Dernier jour pour les vœux</span></li>
+                  <li class="jalon"><span class="pt"></span><span class="date">1er avril</span><span class="quoi">Confirmation des vœux</span></li>
+                  <li class="jalon"><span class="pt"></span><span class="date">2 juin</span><span class="quoi">Premières réponses</span></li>
+                </ol>
+              </section>
+              <nav class="raccourcis" data-vue="vides" aria-label="Pour commencer" aria-hidden="true">
+                <button type="button" class="raccourci pressable" data-a-venir="Mes possibilités" style="background:linear-gradient(155deg,#FBF9F3 55%,rgba(207,220,198,.55))" tabindex="-1"><span class="raccourci-ico" style="background:#CFDCC6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg></span><span class="raccourci-titre">Mes possibilités</span><span class="raccourci-texte">Gardez vos formations préférées pour les comparer le moment venu.</span><span class="raccourci-lien">Ajouter mes formations →</span></button>
+                <button type="button" class="raccourci pressable" data-a-venir="Échéances" style="background:linear-gradient(155deg,#FBF9F3 55%,rgba(246,227,184,.65))" tabindex="-1"><span class="raccourci-ico" style="background:#E8B04B"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="raccourci-titre">Échéances</span><span class="raccourci-texte">Aucune date à venir pour l'instant. Les dates clés de votre année s'afficheront ici.</span><span class="raccourci-lien">Voir mes échéances →</span></button>
+                <button type="button" class="raccourci pressable" data-a-venir="Rendez-vous" style="background:linear-gradient(155deg,#FBF9F3 55%,rgba(127,161,118,.30))" tabindex="-1"><span class="raccourci-ico" style="background:#1F3D2B;color:#F4F1E8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="raccourci-titre">Rendez-vous</span><span class="raccourci-texte">Faites le point avec un conseiller d'orientation.</span><span class="raccourci-lien">Prendre rendez-vous →</span></button>
+              </nav>
+            </div>
+           </div>
+           <div class="vue-conv" data-vue-conv hidden>
+             <div class="conv-lecture" data-conv-lecture></div>
+             <div class="conv-fiche" data-conv-fiche></div>
+           </div>
+          </main>
+        </div>
+      </div>
+    </div>
+
+    <!-- TÉLÉPHONE -->
+    <div class="pt-cadre pt-cadre-tel" id="cadre-tel" hidden>
+      <div class="pt-echelle" id="echelle-tel">
+        <div class="app tel" id="tel" data-feuille="fermee" data-etat="premiere">
+          <div class="tel-page" id="tel-page">
+            <div class="heros matiere">
+              <div class="lueur-verte" aria-hidden="true" style="width:360px;height:360px;left:-140px;top:-160px;filter:blur(70px)"></div>
+              <div class="lueur-ocre" aria-hidden="true" style="width:440px;height:260px;margin-left:-220px;top:auto;bottom:-20px;filter:blur(24px)"></div>
+              <svg class="grain" aria-hidden="true" style="opacity:.16"><filter id="gt"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#gt)"/></svg>
+              <div class="tel-barre">
+                <button class="ico pressable" type="button" id="ouvrir-menu" aria-label="Menu" aria-expanded="false" aria-controls="feuille"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+                <a href="#" data-a-venir="Accueil" aria-label="Clairière, accueil" style="display:flex"><img src="logo/lockup-sombre.svg" alt="" style="height:25px;width:109px"></a>
+                <span aria-hidden="true" style="width:44px;height:44px"></span>
+              </div>
+              <div class="tel-milieu">
+                <h1 class="salut" style="font-size:40px" data-salut><span style="display:inline;color:#F4F1E8">Bonjour<span class="prenom"></span>.</span><span>Quelle est votre question ?</span></h1>
+                <div data-bas-tel style="position:relative">
+                  <button type="button" class="carte-date pressable" data-a-venir="Échéances" data-vue="pleines">
+                    <span style="width:12px;height:12px;flex:none;border-radius:99px;background:#E8B04B;box-shadow:0 0 0 4px rgba(232,176,75,.25)"></span>
+                    <span style="flex:1;display:flex;flex-direction:column;gap:1px"><span style="font-size:12px;font-weight:700;letter-spacing:.05em;color:#7A5410">PROCHAINE DATE PARCOURSUP</span><span style="font-size:16px;font-weight:700">20 janv. : ouverture des vœux</span></span>
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="tel-bas">
+                <div class="puces defile">
+                  <button class="puce pressable" type="button">Licence ou BUT en informatique ?</button>
+                  <button class="puce pressable" type="button">Devenir kiné : le parcours</button>
+                  <button class="puce pressable" type="button">Prépa MPSI : mes chances ?</button>
+                </div>
+                <form class="champ" data-champ action="#">
+                  <label class="vh" for="q-tel">Votre question</label>
+                  <textarea id="q-tel" placeholder="Ex. : quelles licences d'informatique près de Lyon ?"></textarea>
+                  <div class="champ-pied">
+                    <span class="badge-sources"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Sources officielles</span>
+                    <button class="micro pressable" type="button" data-a-venir="Dictée" aria-label="Dicter la question"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+                    <button class="envoyer pressable" type="submit" aria-label="Envoyer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+                  </div>
+                </form>
+              </div>
+            </div>
+            <div class="vue-conv" data-vue-conv hidden><div class="conv-lecture" data-conv-lecture></div></div>
+          </div>
+
+          <button type="button" class="voile" id="voile" aria-label="Fermer le menu" tabindex="-1"></button>
+          <button type="button" class="voile-fiche" id="voile-fiche" aria-label="Fermer la fiche" tabindex="-1"></button>
+          <div class="feuille-fiche" data-conv-fiche></div>
+
+          <nav class="feuille" id="feuille" aria-label="Menu">
+            <svg class="grain" aria-hidden="true" style="opacity:.14"><filter id="gf"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#gf)"/></svg>
+            <div class="poignee-zone" id="poignee"><span class="poignee" aria-hidden="true"></span>
+              <div class="f-compte">
+                <a href="#" data-a-venir="Ajout du prénom">
+                  <span class="f-avatar si-premiere"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+                  <span class="f-avatar si-retour">M</span>
+                  <span class="si-premiere" style="display:flex;flex-direction:column;gap:1px"><b style="font-size:16px">Ajouter votre prénom</b><small style="font-size:13px;color:#CFDCC6">Gardé sur cet appareil</small></span>
+                  <span class="si-retour" style="display:flex;flex-direction:column;gap:1px"><b style="font-size:16px">Matteo</b><small style="font-size:13px;color:#CFDCC6">Votre profil</small></span>
+                </a>
+                <button type="button" class="f-reglages pressable" data-a-venir="Réglages" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+              </div>
+            </div>
+            <div class="cascade" style="display:flex;flex-direction:column;gap:14px">
+              <button type="button" class="f-nouvelle pressable" data-action="nouvelle"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nouvelle question</button>
+              <div class="f-tuiles">
+                <button type="button" class="f-tuile pressable" data-a-venir="Mes possibilités"><span class="rond" style="background:#CFDCC6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg></span><span>Mes possibilités<small class="si-retour">4 gardées</small></span></button>
+                <button type="button" class="f-tuile pressable" data-a-venir="Échéances"><span class="rond" style="background:#E8B04B"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span>Échéances<small class="si-retour" style="color:#E8B04B;font-weight:700">J-98</small></span></button>
+                <button type="button" class="f-tuile pressable" data-a-venir="Rendez-vous"><span class="rond" style="background:#F4F1E8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span>Rendez-vous<small class="si-retour">Conseiller</small></span></button>
+              </div>
+              <div class="f-hist">
+                <div class="f-hist-tete"><p>VOS QUESTIONS</p><button type="button" class="si-retour" data-a-venir="Historique complet">Tout voir</button></div>
+                <p class="f-vide si-premiere"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Elles s'afficheront ici, gardées sur cet appareil.</p>
+                <div class="defile f-cartes si-retour" role="list" aria-label="Vos questions récentes">
+                  <button type="button" role="listitem" class="f-carte pressable" data-a-venir="Conversation"><span class="quand">AUJOURD'HUI</span><span class="titre">Licence ou BUT info à Toulouse ?</span><span class="reprendre">Reprendre <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+                  <button type="button" role="listitem" class="f-carte pressable" data-a-venir="Conversation"><span class="quand">AUJOURD'HUI</span><span class="titre">Combien coûte une année à l'INSA ?</span><span class="reprendre">Reprendre <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+                  <button type="button" role="listitem" class="f-carte pressable" data-a-venir="Conversation"><span class="quand">MARDI</span><span class="titre">Devenir kiné : le parcours</span><span class="reprendre">Reprendre <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+                  <button type="button" role="listitem" class="f-carte pressable" data-a-venir="Conversation"><span class="quand">LUNDI</span><span class="titre">PASS ou LAS à Lille ?</span><span class="reprendre">Reprendre <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+                </div>
+              </div>
+            </div>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section id="v-logo" role="tabpanel" aria-labelledby="t-logo" hidden>
+  <div class="lg">
+    <div class="lg-ouverture">
+      <h1>Claire réfléchit</h1>
+      <p>Le symbole prend la place du point de l'étape en cours. Il reste intact : seules la lumière et le rythme changent. Chaque piste est montrée en grand et à sa vraie taille. Touchez celle que vous voulez voir dans la démonstration plus bas.</p>
+    </div>
+    <div class="variantes" id="variantes">
+      <button type="button" class="variante" data-variante="anim-respiration" aria-pressed="false">
+          <div class="grand anim-respiration" data-symbole></div>
+          <h3>Respiration</h3><p>Le soleil gonfle et se pose, les points sombres suivent. Le plus calme.</p>
+          <div class="ligne-reelle anim-respiration"><span class="petit" data-symbole></span><span class="reflet-anim">Je lis 4 fiches</span></div>
+        </button>
+      <button type="button" class="variante" data-variante="anim-balayage" aria-pressed="false">
+          <div class="grand anim-balayage" data-symbole></div>
+          <h3>Balayage</h3><p>Une lumière fait le tour de la clairière, comme un regard qui cherche.</p>
+          <div class="ligne-reelle anim-balayage"><span class="petit" data-symbole></span><span class="reflet-anim">Je lis 4 fiches</span></div>
+        </button>
+      <button type="button" class="variante" data-variante="anim-eclosion" aria-pressed="true">
+          <div class="grand anim-eclosion" data-symbole></div>
+          <h3>Éclosion <span style="font-size:12px;font-weight:700;color:var(--pt-accent-fg);letter-spacing:.04em">RETENUE</span></h3><p>La lumière part du soleil et gagne les anneaux, vague après vague.</p>
+          <div class="ligne-reelle anim-eclosion"><span class="petit" data-symbole></span><span class="reflet-anim">Je lis 4 fiches</span></div>
+        </button>
+      <button type="button" class="variante" data-variante="anim-rotation" aria-pressed="false">
+          <div class="grand anim-rotation" data-symbole></div>
+          <h3>Rotation</h3><p>Le symbole tourne lentement sur lui-même. Le plus simple à coder.</p>
+          <div class="ligne-reelle anim-rotation"><span class="petit" data-symbole></span><span class="reflet-anim">Je lis 4 fiches</span></div>
+        </button>
+    </div>
+    <div class="demo">
+      <div class="demo-ecran" aria-live="polite">
+        <p class="demo-bulle">Licence info, BUT info ou INSA à Toulouse, qu'est-ce que vous me conseillez ?</p>
+        <div class="demo-claire" id="demo-claire">
+          <div class="d-logo anim-eclosion" id="d-logo" data-symbole></div>
+          <div class="d-etapes" id="d-etapes"><div>
+            <div class="d-etape" data-i="0"><span class="case"></span><span class="txt">Je cherche la commune Toulouse</span></div>
+            <div class="d-etape" data-i="1"><span class="case"></span><span class="txt">Je cherche les formations licence, BUT en informatique près de Toulouse (30 km)<small>14 formations trouvées</small></span></div>
+            <div class="d-etape" data-i="2"><span class="case"></span><span class="txt">Je lis 4 fiches</span></div>
+          </div></div>
+          <div class="d-resume" id="d-resume"><span>Vérifié sur 4 fiches</span></div>
+          <p class="d-reponse" id="d-reponse">Avec 16 en maths, vous pouvez viser les trois : le choix se joue sur votre rapport aux études, pas sur votre niveau.</p>
+        </div>
+      </div>
+      <div class="demo-cote">
+        <h2 style="margin:0;font-size:22px;letter-spacing:-.02em">Dans la conversation</h2>
+        <p>Le symbole descend d'étape en étape à mesure que Claire avance. Quand la réponse arrive, les étapes se replient en une ligne « Vérifié sur 4 fiches », le symbole s'y pose et s'arrête : il devient la signature de la réponse.</p>
+        <p>Démonstration accélérée : en vrai, l'attente dure environ 30 secondes.</p>
+        <button type="button" class="btn-ch" id="rejouer-demo" style="align-self:flex-start">Rejouer</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<template id="tpl-conv">
+  <section class="lecture" aria-label="Conversation">
+    <div class="lecture-tete">
+      <button class="ico pressable seul-tel" type="button" data-ouvrir-menu aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+      <span class="mini-conv seul-ordi"><img src="logo/symbole-clair.svg" alt=""><button class="ico pressable" type="button" data-deplier aria-label="Afficher le menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button></span>
+      <h2 data-conv-titre>Informatique après le bac à Toulouse</h2>
+      <span class="seul-tel" aria-hidden="true" style="width:44px;flex:none"></span>
+    </div>
+    <div class="fil" data-fil>
+      <div class="fil-col">
+        <p class="bulle-moi" data-bulle></p>
+        <div class="claire" aria-live="polite">
+          <div class="c-logo anim-eclosion" data-c-logo data-symbole></div>
+          <div class="c-etapes" data-etapes>
+            <ol class="c-liste" data-liste></ol>
+          </div>
+          <button class="verifie" type="button" data-verifie hidden><span class="v-place"></span>Vérifié sur 4 fiches<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="c-reponse" data-reponse hidden>
+            <p class="essentiel">Autour de Toulouse, tu as trois voies publiques pour l'informatique&nbsp;: la licence à l'université, le BUT à l'IUT et l'école d'ingénieurs.</p>
+            <p class="form-tete"><b>4 formations</b></p>
+            <ul class="cartes-f" data-cartes></ul>
+            <p class="note-chiffres">Places et propositions&nbsp;: Parcoursup 2025<sup class="src">1</sup>. Coût&nbsp;: droits d'inscription annuels<sup class="src">2</sup>.</p>
+            <p class="texte">La licence et l'INSA conviennent aux profils théoriques qui visent un parcours long&nbsp;; le BUT à ceux qui veulent de la pratique et des projets dès la première année.</p>
+            <div class="sources-ligne"><span>Sources</span><a class="pastille" href="#" data-a-venir="Sources"><b>1</b>Parcoursup 2025</a><a class="pastille" href="#" data-a-venir="Sources"><b>2</b>Service-public.fr</a></div>
+            <div class="actions-rep">
+              <button class="ico pressable" type="button" data-a-venir="Copier" aria-label="Copier la réponse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button>
+              <button class="ico pressable" type="button" data-a-venir="Lecture à voix haute" aria-label="Écouter la réponse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+              <button class="ico pressable" type="button" data-a-venir="Signaler une erreur" aria-label="Signaler une erreur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h11l-1.5 4L16 12H5"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="fondu-bas" aria-hidden="true"></div>
+    <div class="lueur-champ" aria-hidden="true"></div>
+    <div class="champ-flottant" data-champ-conv>
+      <form class="champ champ-ligne" action="#">
+        <textarea aria-label="Votre question" placeholder="Posez une autre question à Claire" data-ta-conv></textarea>
+        <button class="micro pressable" type="button" data-a-venir="Dictée" aria-label="Dicter la question" data-si-pret><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        <button class="envoyer pressable" type="submit" aria-label="Envoyer" data-si-pret style="width:44px;padding:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+        <button class="arreter pressable" type="button" data-arreter aria-label="Arrêter la réponse" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/></svg><span class="seul-ordi">Arrêter</span></button>
+      </form>
+    </div>
+  </section>
+</template>
+<template id="tpl-fiche">
+  <aside class="fiche" aria-labelledby="fiche-titre" data-fiche-boite>
+    <span class="poignee-fiche seul-tel" aria-hidden="true"></span>
+    <div class="fiche-tete"><span class="sur">FICHE FORMATION</span><button class="ico pressable" type="button" data-fermer-fiche aria-label="Fermer la fiche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="fiche-corps2" data-fiche-corps></div>
+    <div class="fiche-pied">
+      <button class="btn-f plein pressable" type="button" data-garder-fiche><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg><span>Garder</span></button>
+      <a class="btn-f ligne pressable" href="#" data-a-venir="Fiche Parcoursup" style="flex:none;padding:0 16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Parcoursup</a>
+    </div>
+    <div class="carte-grande" data-carte-grande hidden>
+      <div class="cg-tete"><button class="ico pressable" type="button" data-fermer-carte aria-label="Revenir à la fiche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><b data-cg-titre>Toulouse</b><span class="cg-zoom"><button class="ico pressable" type="button" data-zoom="-1" aria-label="Dézoomer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button class="ico pressable" type="button" data-zoom="1" aria-label="Zoomer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></span></div>
+      <div class="cg-scene" data-cg-scene>
+        <svg class="cg-svg" data-cg-svg aria-hidden="true"><g data-cg-g><path d="M74.0 3.5 L82.1 7.8 L91.9 18.5 L98.2 19.2 L108.5 25.6 L117.3 30.5 L131.0 33.4 L125.1 52.5 L118.3 55.4 L110.5 69.6 L117.3 76.7 L118.8 88.0 L118.3 98.0 L124.1 106.5 L121.7 107.9 L115.3 115.7 L108.5 116.4 L103.1 113.6 L95.8 112.2 L88.9 110.8 L81.1 123.5 L81.6 126.0 L67.4 125.0 L65.0 123.5 L56.7 122.1 L45.0 120.7 L33.4 112.6 L35.7 111.0 L38.6 95.1 L39.6 80.9 L39.6 73.1 L30.3 63.9 L29.3 57.5 L21.5 54.0 L17.6 51.1 L7.8 49.7 L4.4 46.9 L4.9 41.2 L11.7 36.9 L31.3 37.6 L36.2 37.6 L32.7 22.7 L35.2 23.4 L39.1 27.7 L47.9 28.4 L51.8 25.6 L54.7 22.0 L61.6 19.2 L66.5 12.8 L68.9 5.0 Z" fill="#FBF9F3" stroke="#B9C9AF" stroke-width="1.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><path d="M142.7 117.9 L144.2 123.5 L143.2 132.1 L140.8 140.6 L136.8 137.7 L134.9 132.1 L135.9 123.5 L141.7 121.4 Z" fill="#FBF9F3" stroke="#B9C9AF" stroke-width="1.2" vector-effect="non-scaling-stroke"/></g></svg>
+        <div class="cg-pins" data-cg-pins></div>
+        <div class="cg-echelle" data-cg-echelle><i></i><span>10 km</span></div>
+      </div>
+      <a class="btn-f ligne pressable cg-plans" href="#" data-a-venir="Ouverture dans l'application Plans"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l-6 3V6l6-3 6 3 6-3v15l-6 3z"/><path d="M9 3v15M15 6v15"/></svg>Ouvrir dans Plans</a>
+    </div>
+  </aside>
+</template>
+<template id="tpl-symbole"><svg class="symbole" viewBox="10 10 196 196" aria-hidden="true"><circle class="ext" cx="90" cy="18" r="8.00" style="--d:0.998;--a:0.969"/><circle class="ext" cx="108" cy="18" r="8.00" style="--d:0.978;--a:0.000"/><circle class="ext" cx="126" cy="18" r="8.00" style="--d:0.998;--a:0.031"/><circle class="ext" cx="54" cy="36" r="8.00" style="--d:0.978;--a:0.898"/><circle class="ext" cx="72" cy="36" r="8.00" style="--d:0.875;--a:0.926"/><circle class="ext" cx="90" cy="36" r="7.17" style="--d:0.807;--a:0.961"/><circle class="ext" cx="108" cy="36" r="6.86" style="--d:0.783;--a:0.000"/><circle class="ext" cx="126" cy="36" r="7.17" style="--d:0.807;--a:0.039"/><circle class="ext" cx="144" cy="36" r="8.00" style="--d:0.875;--a:0.074"/><circle class="ext" cx="162" cy="36" r="8.00" style="--d:0.978;--a:0.102"/><circle class="ext" cx="36" cy="54" r="8.00" style="--d:0.978;--a:0.852"/><circle class="ext" cx="54" cy="54" r="7.48" style="--d:0.830;--a:0.875"/><circle class="ext" cx="72" cy="54" r="5.84" style="--d:0.705;--a:0.906"/><circle class="int" cx="90" cy="54" r="4.70" style="--d:0.619;--a:0.949"/><circle class="int" cx="108" cy="54" r="4.29" style="--d:0.587;--a:0.000"/><circle class="int" cx="126" cy="54" r="4.70" style="--d:0.619;--a:0.051"/><circle class="ext" cx="144" cy="54" r="5.84" style="--d:0.705;--a:0.094"/><circle class="ext" cx="162" cy="54" r="7.48" style="--d:0.830;--a:0.125"/><circle class="ext" cx="180" cy="54" r="8.00" style="--d:0.978;--a:0.148"/><circle class="ext" cx="36" cy="72" r="8.00" style="--d:0.875;--a:0.824"/><circle class="ext" cx="54" cy="72" r="5.84" style="--d:0.705;--a:0.844"/><circle class="int" cx="72" cy="72" r="3.84" style="--d:0.553;--a:0.875"/><circle class="int" cx="90" cy="72" r="2.32" style="--d:0.437;--a:0.926"/><circle class="int" cx="108" cy="72" r="1.71" style="--d:0.391;--a:0.000"/><circle class="int" cx="126" cy="72" r="2.32" style="--d:0.437;--a:0.074"/><circle class="int" cx="144" cy="72" r="3.84" style="--d:0.553;--a:0.125"/><circle class="ext" cx="162" cy="72" r="5.84" style="--d:0.705;--a:0.156"/><circle class="ext" cx="180" cy="72" r="8.00" style="--d:0.875;--a:0.176"/><circle class="ext" cx="18" cy="90" r="8.00" style="--d:0.998;--a:0.781"/><circle class="ext" cx="36" cy="90" r="7.17" style="--d:0.807;--a:0.789"/><circle class="int" cx="54" cy="90" r="4.70" style="--d:0.619;--a:0.801"/><circle class="int" cx="72" cy="90" r="2.32" style="--d:0.437;--a:0.824"/><circle class="int" cx="144" cy="90" r="2.32" style="--d:0.437;--a:0.176"/><circle class="int" cx="162" cy="90" r="4.70" style="--d:0.619;--a:0.199"/><circle class="ext" cx="180" cy="90" r="7.17" style="--d:0.807;--a:0.211"/><circle class="ext" cx="198" cy="90" r="8.00" style="--d:0.998;--a:0.219"/><circle class="ext" cx="18" cy="108" r="8.00" style="--d:0.978;--a:0.750"/><circle class="ext" cx="36" cy="108" r="6.86" style="--d:0.783;--a:0.750"/><circle class="int" cx="54" cy="108" r="4.29" style="--d:0.587;--a:0.750"/><circle class="int" cx="72" cy="108" r="1.71" style="--d:0.391;--a:0.750"/><circle class="int" cx="144" cy="108" r="1.71" style="--d:0.391;--a:0.250"/><circle class="int" cx="162" cy="108" r="4.29" style="--d:0.587;--a:0.250"/><circle class="ext" cx="180" cy="108" r="6.86" style="--d:0.783;--a:0.250"/><circle class="ext" cx="198" cy="108" r="8.00" style="--d:0.978;--a:0.250"/><circle class="ext" cx="18" cy="126" r="8.00" style="--d:0.998;--a:0.719"/><circle class="ext" cx="36" cy="126" r="7.17" style="--d:0.807;--a:0.711"/><circle class="int" cx="54" cy="126" r="4.70" style="--d:0.619;--a:0.699"/><circle class="int" cx="72" cy="126" r="2.32" style="--d:0.437;--a:0.676"/><circle class="int" cx="144" cy="126" r="2.32" style="--d:0.437;--a:0.324"/><circle class="int" cx="162" cy="126" r="4.70" style="--d:0.619;--a:0.301"/><circle class="ext" cx="180" cy="126" r="7.17" style="--d:0.807;--a:0.289"/><circle class="ext" cx="198" cy="126" r="8.00" style="--d:0.998;--a:0.281"/><circle class="ext" cx="36" cy="144" r="8.00" style="--d:0.875;--a:0.676"/><circle class="ext" cx="54" cy="144" r="5.84" style="--d:0.705;--a:0.656"/><circle class="int" cx="72" cy="144" r="3.84" style="--d:0.553;--a:0.625"/><circle class="int" cx="90" cy="144" r="2.32" style="--d:0.437;--a:0.574"/><circle class="int" cx="108" cy="144" r="1.71" style="--d:0.391;--a:0.500"/><circle class="int" cx="126" cy="144" r="2.32" style="--d:0.437;--a:0.426"/><circle class="int" cx="144" cy="144" r="3.84" style="--d:0.553;--a:0.375"/><circle class="ext" cx="162" cy="144" r="5.84" style="--d:0.705;--a:0.344"/><circle class="ext" cx="180" cy="144" r="8.00" style="--d:0.875;--a:0.324"/><circle class="ext" cx="36" cy="162" r="8.00" style="--d:0.978;--a:0.648"/><circle class="ext" cx="54" cy="162" r="7.48" style="--d:0.830;--a:0.625"/><circle class="ext" cx="72" cy="162" r="5.84" style="--d:0.705;--a:0.594"/><circle class="int" cx="90" cy="162" r="4.70" style="--d:0.619;--a:0.551"/><circle class="int" cx="108" cy="162" r="4.29" style="--d:0.587;--a:0.500"/><circle class="int" cx="126" cy="162" r="4.70" style="--d:0.619;--a:0.449"/><circle class="ext" cx="144" cy="162" r="5.84" style="--d:0.705;--a:0.406"/><circle class="ext" cx="162" cy="162" r="7.48" style="--d:0.830;--a:0.375"/><circle class="ext" cx="180" cy="162" r="8.00" style="--d:0.978;--a:0.352"/><circle class="ext" cx="54" cy="180" r="8.00" style="--d:0.978;--a:0.602"/><circle class="ext" cx="72" cy="180" r="8.00" style="--d:0.875;--a:0.574"/><circle class="ext" cx="90" cy="180" r="7.17" style="--d:0.807;--a:0.539"/><circle class="ext" cx="108" cy="180" r="6.86" style="--d:0.783;--a:0.500"/><circle class="ext" cx="126" cy="180" r="7.17" style="--d:0.807;--a:0.461"/><circle class="ext" cx="144" cy="180" r="8.00" style="--d:0.875;--a:0.426"/><circle class="ext" cx="162" cy="180" r="8.00" style="--d:0.978;--a:0.398"/><circle class="ext" cx="90" cy="198" r="8.00" style="--d:0.998;--a:0.531"/><circle class="ext" cx="108" cy="198" r="8.00" style="--d:0.978;--a:0.500"/><circle class="ext" cx="126" cy="198" r="8.00" style="--d:0.998;--a:0.469"/><circle class="soleil" cx="108" cy="108" r="18" style="--d:0.000;--a:0.250"/></svg></template>
+
+<section id="v-charte" role="tabpanel" aria-labelledby="t-charte" hidden>
+  <div class="ch">
+    <div class="ch-ouverture">
+      <div>
+        <p class="eyebrow">CHARTE DU MOUVEMENT, V1 DU 14/10/2026</p>
+        <h1>Le mouvement de Clairière</h1>
+      </div>
+      <p class="these">Calme et précis. Chaque mouvement dit d'où vient un élément ou confirme ce que l'élève vient de faire. Rien ne bouge pour décorer.</p>
+    </div>
+
+    <section aria-labelledby="h-principes">
+      <h2 id="h-principes">Quatre principes</h2>
+      <p class="sous">Ils tranchent tous les cas que la charte n'a pas prévus.</p>
+      <div class="grille-2" style="margin-top:18px">
+        <div class="principe"><h3>Une raison à chaque mouvement</h3><p>Orienter (d'où vient l'élément, où il va), confirmer (l'app a entendu le geste) ou faire patienter (l'attente se voit). Un geste répété cent fois par jour ne s'anime pas.</p></div>
+        <div class="principe"><h3>Rapide quand on agit, ample quand on change de lieu</h3><p>Un appui répond en 100 ms. Un menu ou une feuille en 240 à 320 ms. Seul un changement d'écran va jusqu'à 420 ms. Ce qui sort repart plus vite qu'il n'est entré.</p></div>
+        <div class="principe"><h3>Tout part de son déclencheur</h3><p>La feuille monte du bas, la barre latérale glisse vers son bord, une carte s'agrandit depuis l'endroit touché. Ce qui entre ressort par le même chemin : l'élève garde son repère.</p></div>
+        <div class="principe"><h3>Personne n'est obligé de le subir</h3><p>Le réglage « réduire les animations » du téléphone est respecté : plus aucun déplacement, seulement des fondus. Le texte de Claire ne bouge jamais pendant qu'on le lit.</p></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-durees">
+      <div style="display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap">
+        <div><h2 id="h-durees">Cinq durées</h2><p class="sous">Toutes multipliées par un seul réglage, <code style="font-family:var(--pt-mono);font-size:13px">--lent</code>, pour tout ralentir d'un coup pendant les revues.</p></div>
+        <button type="button" class="btn-ch" id="jouer-durees">Comparer les durées</button>
+      </div>
+      <div class="jetons" id="durees" style="margin-top:18px">
+        <div class="jeton"><code>--d-instant</code><span class="ms">100 ms</span><div class="piste"><i style="transition:transform var(--d-instant) var(--c-sortie)"></i></div><span class="usage">Appui sur un bouton, survol</span></div>
+        <div class="jeton"><code>--d-court</code><span class="ms">160 ms</span><div class="piste"><i style="transition:transform var(--d-court) var(--c-sortie)"></i></div><span class="usage">Couleurs, petits éléments, sortie d'un menu</span></div>
+        <div class="jeton"><code>--d-moyen</code><span class="ms">240 ms</span><div class="piste"><i style="transition:transform var(--d-moyen) var(--c-sortie)"></i></div><span class="usage">Apparitions, cartes, changement d'état, sortie d'une feuille</span></div>
+        <div class="jeton"><code>--d-ample</code><span class="ms">320 ms</span><div class="piste"><i style="transition:transform var(--d-ample) var(--c-sortie)"></i></div><span class="usage">Feuille du bas, barre latérale</span></div>
+        <div class="jeton"><code>--d-scene</code><span class="ms">420 ms</span><div class="piste"><i style="transition:transform var(--d-scene) var(--c-sortie)"></i></div><span class="usage">Changement d'écran (home vers conversation)</span></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-courbes">
+      <h2 id="h-courbes">Quatre courbes</h2>
+      <p class="sous">Touchez une courbe pour la voir à l'œuvre. Jamais de départ lent : l'élève doit voir l'interface réagir dès le premier instant.</p>
+      <div class="courbes" style="margin-top:18px">
+        <button type="button" class="courbe" data-courbe="0.23,1,0.32,1" data-duree="var(--d-moyen)"><svg viewBox="-6 -6 112 112" aria-hidden="true"><path d="M0 100 L100 0" stroke="currentColor" stroke-opacity=".15" fill="none"/><path d="M0 100 C23 0 32 0 100 0" stroke="#E8B04B" stroke-width="4" fill="none" stroke-linecap="round"/></svg><h3>Sortie</h3><p>Tout ce qui entre ou réagit. La courbe par défaut.</p><div class="rail"><i></i></div><code>cubic-bezier(0.23, 1, 0.32, 1)</code></button>
+        <button type="button" class="courbe" data-courbe="0.32,0.72,0,1" data-duree="var(--d-ample)"><svg viewBox="-6 -6 112 112" aria-hidden="true"><path d="M0 100 L100 0" stroke="currentColor" stroke-opacity=".15" fill="none"/><path d="M0 100 C32 28 0 0 100 0" stroke="#E8B04B" stroke-width="4" fill="none" stroke-linecap="round"/></svg><h3>Tiroir</h3><p>Feuilles et panneaux : la courbe des tiroirs d'iOS.</p><div class="rail"><i></i></div><code>cubic-bezier(0.32, 0.72, 0, 1)</code></button>
+        <button type="button" class="courbe" data-courbe="0.77,0,0.175,1" data-duree="var(--d-scene)"><svg viewBox="-6 -6 112 112" aria-hidden="true"><path d="M0 100 L100 0" stroke="currentColor" stroke-opacity=".15" fill="none"/><path d="M0 100 C77 100 17.5 0 100 0" stroke="#E8B04B" stroke-width="4" fill="none" stroke-linecap="round"/></svg><h3>Déplacement</h3><p>Un élément déjà visible qui change de place, comme la question qui monte.</p><div class="rail"><i></i></div><code>cubic-bezier(0.77, 0, 0.175, 1)</code></button>
+        <button type="button" class="courbe" data-courbe="0.25,0.1,0.25,1" data-duree="var(--d-court)"><svg viewBox="-6 -6 112 112" aria-hidden="true"><path d="M0 100 L100 0" stroke="currentColor" stroke-opacity=".15" fill="none"/><path d="M0 100 C25 90 25 0 100 0" stroke="#E8B04B" stroke-width="4" fill="none" stroke-linecap="round"/></svg><h3>Doux</h3><p>Couleurs, fonds, survols : rien ne se déplace.</p><div class="rail"><i></i></div><code>ease</code></button>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-mesures">
+      <h2 id="h-mesures">Distances et dosages</h2>
+      <div class="regles" style="margin-top:18px">
+        <div class="regle"><b>8 px</b><span>Distance d'entrée d'un petit élément (une ligne, une puce). 16 px pour une carte, toute sa hauteur pour une feuille.</span></div>
+        <div class="regle"><b>0,96</b><span>Échelle de départ minimale. Rien n'apparaît depuis zéro : rien dans la nature ne surgit de nulle part.</span></div>
+        <div class="regle"><b>0,97</b><span>Échelle à l'appui de tout ce qui se touche. L'élève sent que l'app l'a entendu.</span></div>
+        <div class="regle"><b>40 ms</b><span>Écart entre deux éléments qui arrivent en cascade, cinq au plus. Au-delà, tout arrive ensemble.</span></div>
+        <div class="regle"><b>4 px</b><span>Flou maximal pour fondre deux états l'un dans l'autre (le prénom qui apparaît, une vue qui change).</span></div>
+        <div class="regle"><b>× 0,75</b><span>Durée de sortie par rapport à l'entrée. On attend ce qui arrive, pas ce qui s'en va.</span></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-jamais">
+      <h2 id="h-jamais">Ce qu'on n'anime jamais</h2>
+      <ul class="jamais" style="margin-top:14px">
+        <li>Les raccourcis clavier et la frappe dans le champ</li>
+        <li>Le texte de Claire pendant qu'on le lit</li>
+        <li>Une courbe à départ lent (ease-in) sur l'interface</li>
+        <li>Un mouvement linéaire, sauf une barre de progression</li>
+        <li>La largeur, la hauteur ou les marges, sauf la barre latérale (ouverte sur demande, rarement)</li>
+        <li>Un élément qui surgit de l'échelle zéro</li>
+        <li>La forme du logo : seul le symbole s'anime, pendant que Claire réfléchit, et seule sa lumière change</li>
+        <li>Un survol sur écran tactile (réservé à la souris)</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="h-moments">
+      <h2 id="h-moments">Les moments, un par un</h2>
+      <p class="sous">La table que Claudette suivra à l'implémentation. Elle s'allonge à chaque page dessinée.</p>
+      <div class="tab-boite" style="margin-top:18px">
+        <table class="tab">
+          <thead><tr><th scope="col">MOMENT</th><th scope="col">CE QUI BOUGE</th><th scope="col">DURÉE</th><th scope="col">COURBE</th><th scope="col">ANIMATIONS RÉDUITES</th><th scope="col">STATUT</th></tr></thead>
+          <tbody>
+            <tr><td>Appui sur un bouton, une puce, une carte</td><td>Échelle 0,97 puis retour</td><td>100 ms</td><td>sortie</td><td>Aucune échelle</td><td><span class="statut ok">Prototype</span></td></tr>
+            <tr><td>Exemple touché</td><td>Le texte entre dans le champ, l'anneau du champ passe à l'ocre</td><td>240 ms</td><td>sortie</td><td>Anneau seul</td><td><span class="statut ok">Prototype</span></td></tr>
+            <tr><td>Barre latérale repliée (ordinateur)</td><td>La barre glisse de 24 px vers son bord et s'efface, la colonne se referme ; la mini-barre apparaît à mi-course</td><td>320 ms<br>mini-barre 240 ms</td><td>tiroir</td><td>Fondu</td><td><span class="statut ok">Prototype</span></td></tr>
+            <tr><td>Menu ouvert (téléphone)</td><td>La feuille monte de toute sa hauteur, la page recule (échelle 0,93, 22 px), le fond s'assombrit, le contenu arrive en cascade</td><td>320 ms<br>sortie 240 ms</td><td>tiroir</td><td>Fondu de la feuille, page immobile</td><td><span class="statut ok">Prototype</span></td></tr>
+            <tr><td>Feuille glissée vers le bas</td><td>Suit le doigt ; se ferme au-delà de 30 % de sa hauteur ou d'un geste vif (plus de 0,11 px/ms), sinon revient</td><td>doigt, puis 240 ms</td><td>tiroir</td><td>Fermeture par fondu</td><td><span class="statut ok">Prototype</span></td></tr>
+            <tr><td>Historique en cartes (téléphone)</td><td>Défilement natif, chaque carte s'aimante au bord</td><td>natif</td><td>natif</td><td>Inchangé</td><td><span class="statut ok">Prototype</span></td></tr>
+            <tr><td>Prénom ajouté, retour sur la home</td><td>Le salut se fond avec un léger flou, l'historique arrive en cascade, les compteurs apparaissent</td><td>240 ms</td><td>doux, sortie</td><td>Fondu sans flou</td><td><span class="statut ok">Prototype</span></td></tr>
+            <tr><td>Calendrier vide</td><td>La frise s'efface en descendant de 8 px, les trois cartes prennent sa place</td><td>240 ms</td><td>sortie</td><td>Fondu</td><td><span class="statut ok">Prototype</span></td></tr>
+            <tr><td>Question envoyée : home vers conversation</td><td>Le champ glisse de la home à sa place en bas, la question part du champ et monte en tête, la home s'efface avec un léger flou pendant que la surface de lecture apparaît</td><td>420 ms<br>home 240 ms</td><td>déplacement<br>sortie</td><td>Fondu enchaîné</td><td><span class="statut ok">Prototype</span></td></tr>
+            <tr><td>Claire réfléchit</td><td>Le symbole remplace le point de l'étape en cours. Éclosion : la lumière part du soleil et gagne les anneaux ; le symbole descend d'étape en étape puis se pose sur « Vérifié sur N fiches »</td><td>2 s par vague<br>descente 240 ms</td><td>sortie<br>déplacement</td><td>Symbole immobile</td><td><span class="statut ok">Prototype</span></td></tr>
+            <tr><td>Étapes de recherche</td><td>Chaque étape arrive de 6 px ; la précédente reçoit sa coche</td><td>240 ms par étape</td><td>sortie</td><td>Étapes sans glissement</td><td><span class="statut ok">Prototype</span></td></tr>
+            <tr><td>Arrivée de la réponse</td><td>Les étapes se replient, le symbole se pose sur « Vérifié sur 4 fiches », puis l'essentiel, les cartes et le reste arrivent en cascade ; ensuite plus rien ne bouge</td><td>240 ms</td><td>sortie</td><td>Fondu</td><td><span class="statut ok">Prototype</span></td></tr>
+            <tr><td>Formation gardée dans Mes possibilités</td><td>Le marque-page se remplit avec un petit rebond, le compteur de la barre latérale passe au chiffre suivant</td><td>240 ms</td><td>sortie</td><td>Changement sans mouvement</td><td><span class="statut ok">Prototype</span></td></tr>
+            <tr><td>Fiche formation ouverte</td><td>Ordinateur : la barre latérale se replie et la fiche entre depuis la droite. Téléphone : la fiche monte du bas, la page recule comme pour le menu</td><td>320 ms<br>sortie 240 ms</td><td>tiroir</td><td>Fondu</td><td><span class="statut ok">Prototype</span></td></tr>
+            <tr><td>Graphiques de la fiche</td><td>L'anneau se remplit jusqu'au taux, les barres des trois années montent, la barre des mentions se remplit de gauche à droite, en cascade</td><td>670 ms anneau<br>420 ms barres</td><td>sortie</td><td>Graphiques déjà remplis</td><td><span class="statut ok">Prototype</span></td></tr>
+            <tr><td>Carte agrandie</td><td>La carte s'ouvre depuis la vignette touchée, montre la France puis zoome sur les lieux de la réponse ; repères et échelle suivent le zoom</td><td>240 ms ouverture<br>420 ms zoom</td><td>sortie<br>déplacement</td><td>Carte directement zoomée</td><td><span class="statut ok">Prototype</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-code">
+      <h2 id="h-code">Pour l'implémentation</h2>
+      <p class="sous">Les mêmes valeurs que ce prototype, prêtes à recopier. Avec Motion, animer la propriété <code style="font-family:var(--pt-mono);font-size:13px">transform</code> en entier plutôt que les raccourcis x et y : elle reste fluide même quand la page charge.</p>
+      <div class="deux-codes" style="margin-top:18px">
+        <div class="code"><button type="button" class="copier" data-copier="code-css">Copier</button><pre id="code-css"><span class="c-com">/* Charte du mouvement Clairière, v1 */</span>
+:root {
+  --lent: 1;
+  --d-instant: calc(100ms * var(--lent));
+  --d-court:   calc(160ms * var(--lent));
+  --d-moyen:   calc(240ms * var(--lent));
+  --d-ample:   calc(320ms * var(--lent));
+  --d-scene:   calc(420ms * var(--lent));
+  --c-sortie:      cubic-bezier(0.23, 1, 0.32, 1);
+  --c-tiroir:      cubic-bezier(0.32, 0.72, 0, 1);
+  --c-deplacement: cubic-bezier(0.77, 0, 0.175, 1);
+  --c-doux:        ease;
+  --cascade: calc(40ms * var(--lent));
+}
+@media (prefers-reduced-motion: reduce) {
+  <span class="c-com">/* déplacements retirés, fondus gardés */</span>
+}</pre></div>
+        <div class="code"><button type="button" class="copier" data-copier="code-motion">Copier</button><pre id="code-motion"><span class="c-com">// motion/react : préréglages partagés</span>
+export const mouvement = {
+  instant: { duration: 0.1,  ease: [0.23, 1, 0.32, 1] },
+  court:   { duration: 0.16, ease: [0.23, 1, 0.32, 1] },
+  moyen:   { duration: 0.24, ease: [0.23, 1, 0.32, 1] },
+  feuille: { duration: 0.32, ease: [0.32, 0.72, 0, 1] },
+  scene:   { duration: 0.42, ease: [0.77, 0, 0.175, 1] },
+  cascade: 0.04,
+  sortie:  0.75, <span class="c-com">// durée de sortie = entrée × 0,75</span>
+};
+<span class="c-com">// feuille glissée : fermer si distance &gt; 30 %
+// ou vitesse &gt; 0,11 px/ms</span></pre></div>
+      </div>
+    </section>
+  </div>
+</section>
+
+<div class="pt-toast" id="toast" role="status" aria-live="polite" data-cache></div>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  var ordi=document.getElementById('ordi'), tel=document.getElementById('tel');
+  var cadreOrdi=document.getElementById('cadre-ordi'), cadreTel=document.getElementById('cadre-tel');
+  var echOrdi=document.getElementById('echelle-ordi'), echTel=document.getElementById('echelle-tel');
+  var scene=document.getElementById('scene'), aide=document.getElementById('aide');
+  var etat={appareil:'ordi',etat:'premiere',dates:'pleines'};
+  function lent(){return parseFloat(getComputedStyle(root).getPropertyValue('--lent'))||1}
+
+  /* onglets */
+  var tabs=[document.getElementById('t-proto'),document.getElementById('t-logo'),document.getElementById('t-charte')];
+  tabs.forEach(function(t){t.addEventListener('click',function(){
+    tabs.forEach(function(x){var on=x===t;x.setAttribute('aria-selected',on);document.getElementById(x.getAttribute('aria-controls')).hidden=!on});
+    if(t.id==='t-proto')ajuster();
+  })});
+
+  /* mise à l'échelle des appareils */
+  function ajuster(){
+    var dispo=scene.clientWidth-32;
+    if(etat.appareil==='ordi'){
+      var s=Math.min(1,dispo/1280,Math.max(560,window.innerHeight-220)/860);
+      echOrdi.style.transform='scale('+s+')';
+      cadreOrdi.style.width=(1280*s)+'px';cadreOrdi.style.height=(860*s)+'px';
+    }else{
+      var h=Math.max(520,window.innerHeight-230);
+      var s2=Math.min(1,dispo/414,h/868);
+      echTel.style.transform='scale('+s2+')';
+      cadreTel.style.width=(390*s2+24)+'px';cadreTel.style.height=(844*s2+24)+'px';
+    }
+  }
+  window.addEventListener('resize',ajuster);
+
+  /* toast pour les écrans pas encore dessinés */
+  var toast=document.getElementById('toast'),tTimer;
+  function annoncer(txt){
+    toast.textContent=txt;toast.removeAttribute('data-cache');
+    clearTimeout(tTimer);tTimer=setTimeout(function(){toast.setAttribute('data-cache','')},2200*Math.max(1,lent()/2));
+  }
+  document.addEventListener('click',function(e){
+    var el=e.target.closest('[data-a-venir]');
+    if(el&&el.closest('.app')){e.preventDefault();annoncer('Écran à dessiner : '+el.getAttribute('data-a-venir'))}
+  });
+
+  /* segments de commande */
+  document.querySelectorAll('.pt-seg').forEach(function(seg){
+    seg.addEventListener('click',function(e){
+      var b=e.target.closest('button');if(!b)return;
+      seg.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});
+      var g=seg.getAttribute('data-groupe'),v=b.getAttribute('data-val');
+      if(g==='appareil')changerAppareil(v);
+      if(g==='etat')changerEtat(v);
+      if(g==='dates')changerDates(v);
+    });
+  });
+
+  function changerAppareil(v){
+    etat.appareil=v;
+    cadreOrdi.hidden=v!=='ordi';cadreTel.hidden=v!=='tel';
+    aide.textContent=v==='ordi'?'Essayez : « Poser la question de démo » (ou Envoyer), puis toucher une carte de formation et la petite carte de France de la fiche.':'Essayez : « Poser la question de démo », puis toucher une carte de formation ; la fiche monte du bas, sa petite carte de France s\'agrandit.';
+    fermerFeuille(true);ajuster();
+  }
+
+  /* état première visite / retour */
+  function changerEtat(v){
+    if(v===etat.etat)return;etat.etat=v;
+    [ordi,tel].forEach(function(app){
+      app.setAttribute('data-etat',v);
+      app.querySelectorAll('[data-salut]').forEach(function(h){
+        h.classList.remove('change-texte');void h.offsetWidth;h.classList.add('change-texte');
+        var p=h.querySelector('.prenom');
+        setTimeout(function(){p.textContent=v==='retour'?' Matteo':''},getDuree('--d-moyen')*0.5);
+      });
+    });
+  }
+  function getDuree(nom){
+    var t=document.createElement('div');t.style.transitionDuration='var('+nom+')';document.body.appendChild(t);
+    var d=parseFloat(getComputedStyle(t).transitionDuration)*1000;t.remove();return d||240;
+  }
+
+  /* calendrier plein / vide */
+  function changerDates(v){
+    etat.dates=v;
+    ordi.querySelectorAll('[data-bas] > [data-vue]').forEach(function(el){
+      var on=el.getAttribute('data-vue')===v;el.setAttribute('aria-hidden',!on);
+      el.querySelectorAll('a,button').forEach(function(x){x.tabIndex=on?0:-1});
+    });
+    var carte=tel.querySelector('.carte-date');
+    carte.style.transition='opacity var(--d-moyen) var(--c-sortie), transform var(--d-moyen) var(--c-sortie)';
+    if(v==='vides'){carte.style.opacity='0';carte.style.transform='translateY(8px)';setTimeout(function(){carte.hidden=true},getDuree('--d-moyen'))}
+    else{carte.hidden=false;requestAnimationFrame(function(){requestAnimationFrame(function(){carte.style.opacity='1';carte.style.transform='none'})})}
+  }
+
+  /* barre latérale */
+  var replier=document.getElementById('replier'),deplier=document.getElementById('deplier'),mini=ordi.querySelector('.mini');
+  replier.addEventListener('click',function(){
+    ordi.setAttribute('data-menu','masque');replier.setAttribute('aria-expanded','false');
+    mini.setAttribute('aria-hidden','false');deplier.tabIndex=0;
+    setTimeout(function(){deplier.focus({preventScroll:true})},getDuree('--d-ample'));
+  });
+  deplier.addEventListener('click',function(){
+    ordi.setAttribute('data-menu','visible');replier.setAttribute('aria-expanded','true');
+    mini.setAttribute('aria-hidden','true');deplier.tabIndex=-1;replier.focus({preventScroll:true});
+  });
+
+  /* exemples et champ */
+  document.querySelectorAll('.app').forEach(function(app){
+    var champ=app.querySelector('[data-champ]'),ta=champ.querySelector('textarea');
+    app.querySelectorAll('.puce').forEach(function(p){p.addEventListener('click',function(){
+      ta.value=p.textContent.trim();champ.classList.add('rempli');
+      ta.animate([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:getDuree('--d-moyen'),easing:'cubic-bezier(0.23,1,0.32,1)'});
+    })});
+    ta.addEventListener('input',function(){champ.classList.toggle('rempli',!!ta.value.trim())});
+    champ.addEventListener('submit',function(e){
+      e.preventDefault();
+      if(!ta.value.trim()){ta.focus();return}
+      annoncer('Écran à dessiner : la conversation (prochaine étape)');
+    });
+  });
+  document.querySelectorAll('[data-action="nouvelle"]').forEach(function(b){b.addEventListener('click',function(){
+    fermerFeuille();var app=b.closest('.app');var ta=app.querySelector('textarea');ta.value='';app.querySelector('[data-champ]').classList.remove('rempli');
+    setTimeout(function(){ta.focus({preventScroll:true})},getDuree('--d-court'));
+  })});
+
+  /* feuille du bas (téléphone) */
+  var feuille=document.getElementById('feuille'),voile=document.getElementById('voile'),ouvrir=document.getElementById('ouvrir-menu'),page=document.getElementById('tel-page'),poignee=document.getElementById('poignee');
+  function ouvrirFeuille(){
+    tel.setAttribute('data-feuille','ouverte');ouvrir.setAttribute('aria-expanded','true');voile.tabIndex=0;
+    var c=feuille.querySelector('.cascade');c.classList.remove('cascade');void c.offsetWidth;c.classList.add('cascade');
+  }
+  function fermerFeuille(sansAnim){
+    if(tel.getAttribute('data-feuille')!=='ouverte')return;
+    feuille.style.transform='';page.style.transform='';voile.style.opacity='';feuille.style.transition='';page.style.transition='';voile.style.transition='';
+    tel.setAttribute('data-feuille','fermee');ouvrir.setAttribute('aria-expanded','false');voile.tabIndex=-1;
+  }
+  ouvrir.addEventListener('click',ouvrirFeuille);
+  voile.addEventListener('click',function(){fermerFeuille()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')fermerFeuille()});
+
+  var drag=null;
+  poignee.addEventListener('pointerdown',function(e){
+    if(e.target.closest('a,button'))return;
+    if(drag)return;
+    drag={y:e.clientY,t:performance.now(),h:feuille.offsetHeight,id:e.pointerId,dy:0};
+    poignee.setPointerCapture(e.pointerId);
+    feuille.style.transition='none';page.style.transition='none';voile.style.transition='none';
+  });
+  poignee.addEventListener('pointermove',function(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    var ech=echTel.getBoundingClientRect().height/844||1;
+    var dy=(e.clientY-drag.y)/ech;
+    if(dy<0)dy=dy*0.2;
+    drag.dy=dy;
+    var prog=Math.max(0,Math.min(1,1-dy/drag.h));
+    feuille.style.transform='translateY('+dy+'px)';
+    if(root.getAttribute('data-mouvement')!=='reduit')page.style.transform='translateY('+(22*prog)+'px) scale('+(1-0.07*prog)+')';
+    voile.style.opacity=prog;
+  });
+  function finDrag(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    var duree=performance.now()-drag.t,vitesse=drag.dy/Math.max(1,duree)/lent();
+    var fermer=drag.dy>drag.h*0.3||vitesse>0.11;
+    feuille.style.transition='';page.style.transition='';voile.style.transition='';
+    feuille.style.transform='';page.style.transform='';voile.style.opacity='';
+    drag=null;
+    if(fermer)fermerFeuille();
+  }
+  poignee.addEventListener('pointerup',finDrag);
+  poignee.addEventListener('pointercancel',finDrag);
+
+  /* défilement des cartes et des exemples à la souris (le doigt défile déjà nativement) */
+  document.querySelectorAll('.defile').forEach(function(d){
+    var g=null,bloquerClic=false;
+    d.addEventListener('pointerdown',function(e){
+      if(e.pointerType!=='mouse'||e.button!==0)return;
+      g={x:e.clientX,sl:d.scrollLeft,t:performance.now(),dx:0,id:e.pointerId};bloquerClic=false;
+    });
+    d.addEventListener('pointermove',function(e){
+      if(!g||e.pointerId!==g.id)return;
+      var ech=d.getBoundingClientRect().width/d.offsetWidth||1;
+      g.dx=(e.clientX-g.x)/ech;
+      if(Math.abs(g.dx)>4&&!d.classList.contains('saisi')){d.classList.add('saisi');d.setPointerCapture(g.id)}
+      if(d.classList.contains('saisi'))d.scrollLeft=g.sl-g.dx;
+    });
+    function lacher(e){
+      if(!g||e.pointerId!==g.id)return;
+      if(d.classList.contains('saisi')){
+        bloquerClic=true;
+        var v=g.dx/Math.max(1,performance.now()-g.t);
+        var enfants=[].slice.call(d.children),pas=enfants.length>1?enfants[1].offsetLeft-enfants[0].offsetLeft:d.clientWidth;
+        var cible=Math.round((d.scrollLeft-(v<-0.3?-pas/2:v>0.3?pas/2:0))/pas)*pas;
+        d.classList.remove('saisi');
+        d.scrollTo({left:Math.max(0,cible),behavior:root.getAttribute('data-mouvement')==='reduit'?'auto':'smooth'});
+      }
+      g=null;
+    }
+    d.addEventListener('pointerup',lacher);d.addEventListener('pointercancel',lacher);
+    d.addEventListener('click',function(e){if(bloquerClic){e.stopPropagation();e.preventDefault();bloquerClic=false}},true);
+  });
+
+
+  /* Claire réfléchit : symboles, variantes, démonstration */
+  var tpl=document.getElementById('tpl-symbole');
+  document.querySelectorAll('[data-symbole]').forEach(function(el){el.appendChild(tpl.content.cloneNode(true))});
+  var dLogo=document.getElementById('d-logo'),dEtapes=document.getElementById('d-etapes'),dResume=document.getElementById('d-resume'),dRep=document.getElementById('d-reponse');
+  var variante='anim-eclosion',timers=[];
+  document.getElementById('variantes').addEventListener('click',function(e){
+    var b=e.target.closest('.variante');if(!b)return;
+    document.querySelectorAll('.variante').forEach(function(x){x.setAttribute('aria-pressed',x===b)});
+    dLogo.classList.remove(variante);variante=b.getAttribute('data-variante');dLogo.classList.add(variante);
+    jouerDemo();
+  });
+  function placerLogo(el){
+    var base=document.getElementById('demo-claire'),x=0,y=0,n=el;
+    while(n&&n!==base){x+=n.offsetLeft;y+=n.offsetTop;n=n.offsetParent}
+    dLogo.style.transform='translate('+x+'px,'+y+'px)';
+  }
+  function jouerDemo(){
+    timers.forEach(clearTimeout);timers=[];
+    var L=lent(),pas=1700*L,etapes=[].slice.call(dEtapes.querySelectorAll('.d-etape'));
+    dEtapes.classList.remove('plie');dResume.classList.remove('vue');dRep.classList.remove('vue');
+    dLogo.classList.add(variante);
+    etapes.forEach(function(e){e.className='d-etape';e.querySelector('.case').innerHTML='';e.querySelector('.txt').classList.remove('reflet-anim')});
+    dLogo.style.transition='none';placerLogo(etapes[0].querySelector('.case'));void dLogo.offsetWidth;dLogo.style.transition='';
+    etapes.forEach(function(e,i){
+      timers.push(setTimeout(function(){
+        if(i>0){var prev=etapes[i-1];prev.classList.remove('cours');prev.classList.add('faite');prev.querySelector('.case').innerHTML=CHECK;prev.querySelector('.txt').classList.remove('reflet-anim')}
+        e.classList.add('vue','cours');e.querySelector('.txt').classList.add('reflet-anim');
+        requestAnimationFrame(function(){placerLogo(e.querySelector('.case'))});
+      },200*L+i*pas));
+    });
+    timers.push(setTimeout(function(){
+      var last=etapes[etapes.length-1];last.classList.remove('cours');last.classList.add('faite');last.querySelector('.txt').classList.remove('reflet-anim');
+      dEtapes.classList.add('plie');dResume.classList.add('vue');
+      timers.push(setTimeout(function(){placerLogo(dResume);dLogo.classList.remove(variante)},getDuree('--d-moyen')+20));
+      timers.push(setTimeout(function(){dRep.classList.add('vue')},getDuree('--d-moyen')+120*L));
+    },200*L+etapes.length*pas));
+  }
+  var CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+  document.getElementById('rejouer-demo').addEventListener('click',jouerDemo);
+  document.getElementById('t-logo').addEventListener('click',function(){setTimeout(jouerDemo,50)});
+
+  /* ============ CONVERSATION ============ */
+  var QUESTION='Quelles formations en informatique après le bac à Toulouse ?';
+  var EASE_SORTIE='cubic-bezier(0.23,1,0.32,1)',EASE_DEPL='cubic-bezier(0.77,0,0.175,1)';
+  var reduit=function(){return root.getAttribute('data-mouvement')==='reduit'};
+  var ICONE=function(d){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'};
+  var COCHE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+  var MARQUE=ICONE('<path d="M6 4h12v16l-6-4-6 4z"/>');
+  var ETAPES=[['Je cherche la commune Toulouse',''],['Je cherche les formations licence, BUT en informatique près de Toulouse (30 km)','14 formations trouvées'],['Je lis 4 fiches','']];
+  var LIEUX={rangueil:{lon:1.466,lat:43.565,nom:'Campus de Rangueil',detail:'Toulouse III, IUT, INSA'},blagnac:{lon:1.375,lat:43.649,nom:'IUT de Blagnac',detail:'Blagnac'}};
+  var CARTES=[
+    {id:'ut3',nom:'Licence Informatique',lieu:'Université Toulouse III, Toulouse',etiqs:['Licence','3 ans','Non sélective'],faits:[['294','places'],['45 %','ont reçu une proposition'],['178 €','par an']]},
+    {id:'iut',nom:'BUT Informatique',lieu:'IUT de Toulouse, Toulouse',etiqs:['BUT','3 ans'],faits:[['148','places'],['32 %','ont reçu une proposition'],['178 €','par an']],garde:true},
+    {id:'blagnac',nom:'BUT Informatique',lieu:'IUT de Blagnac, Blagnac',etiqs:['BUT','3 ans'],faits:[['102','places'],['40 %','ont reçu une proposition'],['178 €','par an']]},
+    {id:'insa',nom:"Diplôme d'ingénieur",lieu:'INSA Toulouse, Toulouse',etiqs:["École d'ingénieurs",'5 ans','Prépa intégrée'],faits:null}
+  ];
+  var FICHES={
+    ut3:{titre:'Licence Informatique',etab:'Université Toulouse III Paul Sabatier',etiqs:['3 ans','Public','Non sélective'],ville:'Toulouse (31)',pin:'rangueil',taux:45,places:294,candidats:'3&nbsp;054',tend:[53,57,45],mentions:[49,34,15,2],promo:[['97 %','bac général'],['21 %','boursiers'],['68 %',"de l'académie"]],apres:null,apresTitre:'APRÈS LA LICENCE'},
+    iut:{titre:'BUT Informatique',etab:'IUT de Toulouse',etiqs:['3 ans','Public'],ville:'Toulouse (31)',pin:'rangueil',taux:32,places:148,candidats:'3&nbsp;637',tend:[33,33,32],mentions:[24,35,35,6],promo:[['50 %','bac techno'],['43 %','boursiers'],['62 %',"de l'académie"]],apres:null,apresTitre:'APRÈS LE BUT'},
+    blagnac:{titre:'BUT Informatique',etab:'IUT de Blagnac',etiqs:['3 ans','Public'],ville:'Blagnac (31)',pin:'blagnac',taux:40,places:102,candidats:'2&nbsp;792',tend:[40,44,40],mentions:[30,54,13,3],promo:[['48 %','bac techno'],['23 %','boursiers'],['75 %',"de l'académie"]],apres:[['1 sur 3','en emploi 12 mois après'],['41','ont poursuivi leurs études'],['21','entrés dans la vie active']],apresTitre:'APRÈS LE BUT'},
+    insa:{titre:"Diplôme d'ingénieur",etab:'INSA Toulouse',etiqs:['5 ans','Prépa intégrée'],ville:'Toulouse (31)',pin:'rangueil',vide:true}
+  };
+  var _cg=document.getElementById('tpl-fiche').content.querySelectorAll('[data-cg-g] path');var CART={fr:_cg[0].getAttribute('d'),co:_cg[1].getAttribute('d')};
+  function proj(lon,lat){var k=Math.cos(46.5*Math.PI/180);return [(lon+5.2)*k*14.2,(51.3-lat)*14.2]}
+  function cloneSym(el){el.querySelectorAll('[data-symbole]').forEach(function(x){if(!x.firstChild)x.appendChild(tpl.content.cloneNode(true))})}
+  function echelleDe(app){return app.getBoundingClientRect().width/app.offsetWidth||1}
+  function D(nom){return getDuree(nom)}
+
+  function preparer(app){
+    if(app._c)return app._c;
+    var hote=app.querySelector('[data-conv-lecture]');hote.appendChild(document.getElementById('tpl-conv').content.cloneNode(true));
+    var hf=app.querySelector('[data-conv-fiche]');hf.appendChild(document.getElementById('tpl-fiche').content.cloneNode(true));
+    cloneSym(hote);
+    var c={vue:app.querySelector('[data-vue-conv]'),fil:hote.querySelector('[data-fil]'),bulle:hote.querySelector('[data-bulle]'),etapes:hote.querySelector('[data-etapes]'),liste:hote.querySelector('[data-liste]'),logo:hote.querySelector('[data-c-logo]'),verifie:hote.querySelector('[data-verifie]'),reponse:hote.querySelector('[data-reponse]'),cartes:hote.querySelector('[data-cartes]'),form:hote.querySelector('[data-champ-conv] form'),ta:hote.querySelector('[data-ta-conv]'),arreter:hote.querySelector('[data-arreter]'),pret:hote.querySelectorAll('[data-si-pret]'),claire:hote.querySelector('.claire'),fiche:hf.querySelector('[data-fiche-boite]'),corps:hf.querySelector('[data-fiche-corps]'),garder:hf.querySelector('[data-garder-fiche]'),carte:hf.querySelector('[data-carte-grande]'),timers:[],ficheId:null,gardes:{iut:true}};
+    CARTES.forEach(function(k){
+      var li=document.createElement('li');li.className='carte-f pressable';li.dataset.id=k.id;
+      var faits=k.faits?k.faits.map(function(f){return '<span class="fait"><strong>'+f[0]+'</strong><span>'+f[1]+'</span></span>'}).join(''):'<span class="fait vide" style="grid-column:1/-1"><strong>Pas de chiffres ici</strong><span>Voir sa fiche Parcoursup</span></span>';
+      li.innerHTML='<button type="button" class="ouvrir"><h4>'+k.nom+'</h4><p class="lieu">'+k.lieu+'</p><span class="etiqs">'+k.etiqs.map(function(e){return '<span class="etiq">'+e+'</span>'}).join('')+'</span></button><span class="faits">'+faits+'</span><button class="garder" type="button" aria-pressed="'+(c.gardes[k.id]?'true':'false')+'" aria-label="Garder dans Mes possibilités">'+MARQUE+'</button>';
+      li.addEventListener('click',function(e){
+        var g=e.target.closest('.garder');
+        if(g){e.stopPropagation();basculerGarde(app,k.id);return}
+        ouvrirFiche(app,k.id);
+      });
+      c.cartes.appendChild(li);
+    });
+    c.form.addEventListener('submit',function(e){e.preventDefault();var t=c.ta.value.trim();if(!t){c.ta.focus();return}annoncer('Écran à dessiner : la suite de la conversation')});
+    c.arreter.addEventListener('click',function(){annoncer('Écran à dessiner : réponse arrêtée')});
+    app.querySelectorAll('[data-fermer-fiche]').forEach(function(b){b.addEventListener('click',function(){fermerFiche(app)})});
+    c.garder.addEventListener('click',function(){if(c.ficheId)basculerGarde(app,c.ficheId)});
+    var dep=hote.querySelector('[data-deplier]');if(dep)dep.addEventListener('click',function(){deplierMenu()});
+    var om=hote.querySelector('[data-ouvrir-menu]');if(om)om.addEventListener('click',ouvrirFeuille);
+    c.carte.querySelector('[data-fermer-carte]').addEventListener('click',function(){fermerCarte(app)});
+    c.carte.querySelectorAll('[data-zoom]').forEach(function(b){b.addEventListener('click',function(){zoomer(app,(c.niveau||0)+Number(b.dataset.zoom))})});
+    app._c=c;return c;
+  }
+
+  function basculerGarde(app,id){
+    var c=app._c;c.gardes[id]=!c.gardes[id];
+    var li=c.cartes.querySelector('[data-id="'+id+'"] .garder');
+    if(li){li.setAttribute('aria-pressed',c.gardes[id]);if(!reduit())li.animate([{transform:'scale(.85)'},{transform:'scale(1.08)'},{transform:'none'}],{duration:D('--d-moyen'),easing:EASE_SORTIE})}
+    if(c.ficheId===id)majGarder(c);
+    var compte=ordi.querySelector('.nav .compte');if(compte&&app===ordi){compte.textContent=String(Number(compte.textContent)+(c.gardes[id]?1:-1));if(!reduit())compte.animate([{transform:'translateY(-6px)',opacity:0},{transform:'none',opacity:1}],{duration:D('--d-moyen'),easing:EASE_SORTIE})}
+  }
+  function majGarder(c){var on=!!c.gardes[c.ficheId];c.garder.setAttribute('aria-pressed',on);c.garder.querySelector('span').textContent=on?'Gardée':'Garder'}
+
+  /* envoyer une question depuis la home */
+  function envoyer(app,texte){
+    var c=preparer(app);if(app._conv)return;app._conv=true;
+    c.timers.forEach(clearTimeout);c.timers=[];
+    var home=app===ordi?app.querySelector('[data-vue-home]'):app.querySelector('.tel-page > .heros');
+    var champHome=home.querySelector('[data-champ]');
+    var r0=champHome.getBoundingClientRect(),ech=echelleDe(app);
+    c.bulle.textContent=texte;
+    c.liste.innerHTML='';c.etapes.classList.remove('plie');c.verifie.hidden=true;c.reponse.hidden=true;c.reponse.classList.remove('montre');
+    c.logo.classList.add('anim-eclosion');c.logo.style.opacity='0';
+    attente(c,true);
+    c.vue.hidden=false;c.fil.scrollTop=0;
+    var r1=c.form.getBoundingClientRect(),rb=c.bulle.getBoundingClientRect();
+    if(!reduit()){
+      c.form.animate([{transform:'translate('+((r0.left-r1.left)/ech)+'px,'+((r0.top-r1.top)/ech)+'px)'},{transform:'none'}],{duration:D('--d-scene'),easing:EASE_DEPL});
+      c.bulle.animate([{transform:'translate('+((r0.left+24-rb.left)/ech)+'px,'+((r0.top+14-rb.top)/ech)+'px) scale(.96)',opacity:.2},{transform:'none',opacity:1}],{duration:D('--d-scene'),easing:EASE_DEPL});
+      c.vue.animate([{opacity:0},{opacity:1}],{duration:D('--d-moyen'),easing:EASE_SORTIE});
+    }
+    var sortie=home.animate([{opacity:1,filter:'blur(0px)',transform:'none'},{opacity:0,filter:reduit()?'none':'blur(4px)',transform:reduit()?'none':'scale(.985)'}],{duration:D('--d-moyen'),easing:EASE_SORTIE,fill:'forwards'});
+    sortie.onfinish=function(){home.hidden=true;sortie.cancel()};
+    ajouterHistorique(app,'Informatique après le bac à Toulouse');
+    c.timers.push(setTimeout(function(){reflechir(app)},D('--d-scene')));
+  }
+  function attente(c,on){
+    c.ta.value='';c.ta.disabled=on;c.ta.placeholder=on?'Claire prépare sa réponse…':'Posez une autre question à Claire';
+    c.arreter.hidden=!on;c.pret.forEach(function(b){b.hidden=on});
+  }
+  function ajouterHistorique(app,titre){
+    if(app!==ordi)return;
+    var liste=ordi.querySelector('.hist');
+    ordi.querySelectorAll('.hist a.actif').forEach(function(a){a.classList.remove('actif');a.removeAttribute('aria-current')});
+    var li=document.createElement('li');li.innerHTML='<a href="#" class="actif" aria-current="page" data-a-venir="Conversation">'+titre+'</a>';
+    var premier=liste.querySelector('.hist-groupe');premier.after(li);
+    var vide=ordi.querySelector('.si-premiere .side-vide');if(vide&&!vide.dataset.orig){vide.dataset.orig=vide.innerHTML;vide.innerHTML='<a href="#" class="actif" data-a-venir="Conversation" style="display:block;padding:8px 10px;margin:0 -10px;border-radius:10px;background:rgba(244,241,232,.12);color:#F4F1E8;font-weight:600;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+titre+'</a>'}
+  }
+  function placerSymbole(c,el,sans){
+    var x=0,y=0,n=el;
+    while(n&&n!==c.claire){x+=n.offsetLeft;y+=n.offsetTop;n=n.offsetParent}
+    if(sans){c.logo.style.transition='none'}
+    c.logo.style.transform='translate('+x+'px,'+y+'px)';
+    if(sans){void c.logo.offsetWidth;c.logo.style.transition=''}
+  }
+  function reflechir(app){
+    var c=app._c,L=lent(),pas=1500*L;
+    var lis=ETAPES.map(function(e){var li=document.createElement('li');li.className='c-etape';li.innerHTML='<span class="case"></span><span class="txt">'+e[0]+(e[1]?'<small>'+e[1]+'</small>':'')+'</span>';c.liste.appendChild(li);return li});
+    placerSymbole(c,lis[0].querySelector('.case'),true);
+    lis.forEach(function(li,i){
+      c.timers.push(setTimeout(function(){
+        if(i>0){var p=lis[i-1];p.classList.remove('cours');p.classList.add('faite');p.querySelector('.case').innerHTML=COCHE;p.querySelector('.txt').classList.remove('reflet-anim')}
+        li.classList.add('vue','cours');li.querySelector('.txt').classList.add('reflet-anim');c.logo.style.opacity='1';
+        requestAnimationFrame(function(){placerSymbole(c,li.querySelector('.case'))});
+      },i*pas));
+    });
+    c.timers.push(setTimeout(function(){
+      var der=lis[lis.length-1];der.classList.remove('cours');der.classList.add('faite');der.querySelector('.txt').classList.remove('reflet-anim');
+      c.etapes.classList.add('plie');c.verifie.hidden=false;
+      c.timers.push(setTimeout(function(){placerSymbole(c,c.verifie.querySelector('.v-place'));c.logo.classList.remove('anim-eclosion')},D('--d-moyen')+20));
+      c.timers.push(setTimeout(function(){c.reponse.hidden=false;c.reponse.classList.add('montre');attente(c,false);placerSymbole(c,c.verifie.querySelector('.v-place'))},D('--d-moyen')+80*L));
+    },lis.length*pas));
+  }
+
+  /* retour à la home */
+  function retourHome(app){
+    if(!app._conv)return;var c=app._c;
+    fermerFiche(app,true);c.timers.forEach(clearTimeout);c.timers=[];
+    var home=app===ordi?app.querySelector('[data-vue-home]'):app.querySelector('.tel-page > .heros');
+    home.hidden=false;
+    if(!reduit())home.animate([{opacity:0,transform:'scale(.985)'},{opacity:1,transform:'none'}],{duration:D('--d-moyen'),easing:EASE_SORTIE});
+    var s=c.vue.animate([{opacity:1},{opacity:0}],{duration:D('--d-court'),easing:EASE_SORTIE});
+    s.onfinish=function(){c.vue.hidden=true};
+    app._conv=false;
+    var ta=home.querySelector('textarea');ta.value='';home.querySelector('[data-champ]').classList.remove('rempli');
+  }
+
+  /* fiche */
+  function htmlFiche(f){
+    var pt=proj(LIEUX[f.pin].lon,LIEUX[f.pin].lat);
+    var mini='<button class="f-carte" type="button" data-ouvrir-carte aria-label="Voir sur la carte : '+f.ville+'"><svg viewBox="0 0 150 145" aria-hidden="true"><path d="'+CART.fr+'" fill="#FBF9F3" stroke="#CFDCC6" stroke-width="1.5" stroke-linejoin="round"/><path d="'+CART.co+'" fill="#FBF9F3" stroke="#CFDCC6" stroke-width="1.5"/><circle cx="'+pt[0].toFixed(1)+'" cy="'+pt[1].toFixed(1)+'" r="11" fill="rgba(232,176,75,.30)"/><circle cx="'+pt[0].toFixed(1)+'" cy="'+pt[1].toFixed(1)+'" r="5.5" fill="#1F3D2B" stroke="#FBF9F3" stroke-width="2"/></svg><span class="loupe">'+ICONE('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>')+'</span><span class="cartouche">'+f.ville+'</span></button>';
+    var h='<div class="f-entete"><div><h3 id="fiche-titre">'+f.titre+'</h3><p class="lieu-f">'+f.etab+'</p><span class="etiqs">'+f.etiqs.map(function(e){return e==='Non sélective'?'<span class="etiq">'+e+ICONE('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>')+'</span>':'<span class="etiq">'+e+'</span>'}).join('')+'</span></div>'+mini+'</div>';
+    if(f.vide){
+      return h+'<div class="f-section"><p class="f-vide">'+ICONE('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>')+"Pas de chiffres Parcoursup pour cette école dans nos données. Sa fiche officielle reste accessible.</p></div>";
+    }
+    var max=60,th=function(v){return Math.round(v/max*28)};
+    h+='<div class="f-section"><h4>ADMISSION 2025</h4><div class="f-acces"><div class="anneau" data-p="'+f.taux+'%" role="img" aria-label="'+f.taux+' % des candidats ont reçu une proposition"><b>'+f.taux+' %</b></div><div><p>des candidats ont reçu une proposition</p><small>'+f.places+' places pour '+f.candidats+' candidats</small><div class="tendance-lib val">'+f.tend.map(function(v){return '<span>'+v+' %</span>'}).join('')+'</div><div class="tendance" role="img" aria-label="Évolution : '+f.tend.join(' %, ')+' % de 2023 à 2025">'+f.tend.map(function(v,i){return '<i'+(i===2?' class="der"':'')+' style="height:'+th(v)+'px"></i>'}).join('')+'</div><div class="tendance-lib"><span>2023</span><span>2024</span><span>2025</span></div></div></div></div>';
+    var m=f.mentions,col=['#CFDCC6','#7FA176','#5E8A5A','#1F3D2B'],lib=['Sans mention','AB','B','TB'];
+    h+='<div class="f-section"><h4>QUI EST ADMIS</h4><div class="barre-empilee" role="img" aria-label="Mention au bac des admis : '+lib.map(function(l,i){return l+' '+m[i]+' %'}).join(', ')+'">'+m.map(function(v,i){return '<i style="width:'+v+'%;background:'+col[i]+'"></i>'}).join('')+'</div><div class="legende" aria-hidden="true">'+m.map(function(v,i){return '<span><i style="background:'+col[i]+'"></i>'+lib[i]+' <b>'+v+' %</b></span>'}).join('')+'</div><div class="f-promo">'+f.promo.map(function(p){return '<span class="fait"><strong>'+p[0]+'</strong><span>'+p[1]+'</span></span>'}).join('')+'</div></div>';
+    h+='<div class="f-section"><h4>COÛT</h4><p style="margin:0;font-size:15px"><b>178 €</b> par an, plus <b>105 €</b> de CVEC</p></div>';
+    h+='<div class="f-section"><h4>'+f.apresTitre+'</h4>'+(f.apres?'<div class="f-promo">'+f.apres.map(function(p){return '<span class="fait"><strong>'+p[0]+'</strong><span>'+p[1]+'</span></span>'}).join('')+'</div><p class="note-chiffres">Promotion 2024</p>':'<p class="f-vide">'+ICONE('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')+"Pas encore de chiffres d'insertion pour cette formation.</p>")+'</div>';
+    h+='<p class="note-chiffres">Parcoursup 2025, InserSup, Service-public.fr</p>';
+    return h;
+  }
+  function ouvrirFiche(app,id){
+    var c=app._c;fermerCarte(app,true);
+    c.ficheId=id;c.corps.innerHTML=htmlFiche(FICHES[id]);c.corps.scrollTop=0;majGarder(c);
+    c.cartes.querySelectorAll('.carte-f').forEach(function(li){li.classList.toggle('ouverte',li.dataset.id===id)});
+    c.corps.querySelector('[data-ouvrir-carte]').addEventListener('click',function(e){ouvrirCarte(app,e.currentTarget)});
+    c.fiche.classList.remove('anime');
+    if(app===ordi){
+      if(ordi.getAttribute('data-menu')!=='masque'){app._replieAuto=true;replierMenu()}
+      c.vue.setAttribute('data-fiche-ouverte','');
+    }else{
+      tel.setAttribute('data-fiche','ouverte');document.getElementById('voile-fiche').tabIndex=0;
+    }
+    requestAnimationFrame(function(){requestAnimationFrame(function(){
+      c.fiche.classList.add('anime');
+      var a=c.corps.querySelector('.anneau');if(a)a.style.setProperty('--p',a.dataset.p);
+    })});
+  }
+  function fermerFiche(app,vite){
+    var c=app._c;if(!c||!c.ficheId)return;
+    fermerCarte(app,true);
+    c.cartes.querySelectorAll('.carte-f').forEach(function(li){li.classList.remove('ouverte')});
+    if(app===ordi){c.vue.removeAttribute('data-fiche-ouverte');if(app._replieAuto){app._replieAuto=false;deplierMenu()}}
+    else{tel.setAttribute('data-fiche','fermee');document.getElementById('voile-fiche').tabIndex=-1}
+    c.ficheId=null;
+  }
+  document.getElementById('voile-fiche').addEventListener('click',function(){fermerFiche(tel)});
+
+  /* carte agrandie */
+  function ouvrirCarte(app,depuis){
+    var c=app._c,f=FICHES[c.ficheId],r=depuis.getBoundingClientRect(),rf=c.fiche.getBoundingClientRect();
+    c.carte.style.setProperty('--ox',((r.left+r.width/2-rf.left)/rf.width*100)+'%');c.carte.style.setProperty('--oy',((r.top+r.height/2-rf.top)/rf.height*100)+'%');
+    c.carte.hidden=false;c.carte.querySelector('[data-cg-titre]').textContent=f.ville;
+    var pins=c.carte.querySelector('[data-cg-pins]');pins.innerHTML='';
+    Object.keys(LIEUX).forEach(function(k){
+      var l=LIEUX[k],d=document.createElement('button');d.type='button';d.className='cg-pin'+(k===f.pin?' ici':'');d.dataset.lieu=k;
+      d.setAttribute('aria-label',l.nom);
+      d.innerHTML='<span class="etiquette">'+l.nom+'<small>'+l.detail+'</small></span><span class="point"></span>';
+      d.style.background='none';d.style.border='0';d.style.padding='0';d.style.cursor='pointer';
+      d.addEventListener('click',function(){annoncer('Écran à dessiner : formations de ce lieu')});
+      pins.appendChild(d);
+    });
+    c.pinCentre=f.pin;
+    zoomer(app,0,true);
+    c.timers.push(setTimeout(function(){zoomer(app,2)},reduit()?0:D('--d-moyen')));
+  }
+  function fermerCarte(app,vite){var c=app._c;if(c&&c.carte)c.carte.hidden=true}
+  var NIVEAUX=[1,6,34];
+  function zoomer(app,n,sans){
+    var c=app._c;n=Math.max(0,Math.min(NIVEAUX.length-1,n));c.niveau=n;
+    var scene=c.carte.querySelector('[data-cg-scene]'),svg=c.carte.querySelector('[data-cg-svg]'),g=c.carte.querySelector('[data-cg-g]');
+    var W=scene.clientWidth,H=scene.clientHeight;svg.setAttribute('viewBox','0 0 '+W+' '+H);
+    var s0=Math.min(W/150,H/145)*.92,sc=s0*NIVEAUX[n];
+    var centre=n===0?[75,72]:(function(){var a=proj(LIEUX.rangueil.lon,LIEUX.rangueil.lat),b=proj(LIEUX.blagnac.lon,LIEUX.blagnac.lat);return [(a[0]+b[0])/2,(a[1]+b[1])/2+ (n===2?0.25:0)]})();
+    var tx=W/2-centre[0]*sc,ty=H/2-centre[1]*sc;
+    var tr=sans||reduit()?'none':'';
+    g.style.transition=tr;g.style.transformOrigin='0 0';g.style.transform='translate('+tx+'px,'+ty+'px) scale('+sc+')';
+    scene.setAttribute('data-niveau',n);
+    c.carte.querySelectorAll('.cg-pin').forEach(function(p){
+      var l=LIEUX[p.dataset.lieu],q=proj(l.lon,l.lat);p.style.transition=tr;p.style.left=(q[0]*sc+tx)+'px';p.style.top=(q[1]*sc+ty)+'px';
+    });
+    var e=c.carte.querySelector('[data-cg-echelle] i');e.style.transition=tr;e.style.width=Math.max(8,1.28*sc)+'px';
+    if(sans){void g.getBoundingClientRect();g.style.transition='';c.carte.querySelectorAll('.cg-pin').forEach(function(p){p.style.transition=''});e.style.transition=''}
+  }
+
+  /* menu ordi : replier et déplier (réutilisés par la fiche) */
+  function replierMenu(){ordi.setAttribute('data-menu','masque');replier.setAttribute('aria-expanded','false');mini.setAttribute('aria-hidden','false');deplier.tabIndex=0}
+  function deplierMenu(){ordi.setAttribute('data-menu','visible');replier.setAttribute('aria-expanded','true');mini.setAttribute('aria-hidden','true');deplier.tabIndex=-1}
+
+  /* brancher la home */
+  [ordi,tel].forEach(function(app){
+    var champ=app.querySelector('[data-champ]');
+    champ.addEventListener('submit',function(e){
+      e.preventDefault();e.stopImmediatePropagation();
+      var ta=champ.querySelector('textarea');var t=ta.value.trim()||QUESTION;
+      if(!ta.value.trim()){ta.value=QUESTION}
+      envoyer(app,t);
+    },true);
+  });
+  document.querySelectorAll('[data-action="nouvelle"]').forEach(function(b){b.addEventListener('click',function(){var app=b.closest('.app');if(app._conv)retourHome(app)})});
+  document.getElementById('b-demo').addEventListener('click',function(){
+    var app=etat.appareil==='ordi'?ordi:tel;
+    if(app._conv){retourHome(app);setTimeout(function(){lancer()},D('--d-moyen')+60)}else lancer();
+    function lancer(){var ta=app.querySelector('[data-champ] textarea');ta.value=QUESTION;app.querySelector('[data-champ]').classList.add('rempli');setTimeout(function(){app.querySelector('[data-champ] .envoyer').click()},D('--d-court'))}
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Escape')return;
+    [ordi,tel].forEach(function(app){var c=app._c;if(!c)return;if(!c.carte.hidden){fermerCarte(app)}else if(c.ficheId){fermerFiche(app)}});
+  });
+
+  /* commandes de revue */
+  var bLent=document.getElementById('b-lent'),bReduit=document.getElementById('b-reduit');
+  bLent.addEventListener('click',function(){
+    var on=bLent.getAttribute('aria-pressed')!=='true';bLent.setAttribute('aria-pressed',on);
+    root.style.setProperty('--lent',on?'4':'1');
+  });
+  function appliquerReduit(on){bReduit.setAttribute('aria-pressed',on);if(on)root.setAttribute('data-mouvement','reduit');else root.removeAttribute('data-mouvement')}
+  bReduit.addEventListener('click',function(){appliquerReduit(bReduit.getAttribute('aria-pressed')!=='true')});
+  try{if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)appliquerReduit(true)}catch(err){}
+
+  /* charte : démos */
+  var jDurees=document.getElementById('jouer-durees'),durees=document.getElementById('durees');
+  jDurees.addEventListener('click',function(){
+    var barres=durees.querySelectorAll('.piste i');
+    durees.classList.remove('jouer');
+    barres.forEach(function(i){i.dataset.tr=i.dataset.tr||i.style.transition;i.style.transition='none'});
+    void durees.offsetWidth;
+    barres.forEach(function(i){i.style.transition=i.dataset.tr});
+    requestAnimationFrame(function(){requestAnimationFrame(function(){durees.classList.add('jouer')})});
+  });
+  document.querySelectorAll('.courbe').forEach(function(c){
+    var i=c.querySelector('.rail i');
+    i.style.transition='transform '+c.getAttribute('data-duree').replace('var(','var(')+' cubic-bezier('+c.getAttribute('data-courbe')+')';
+    c.addEventListener('click',function(){
+      var rail=c.querySelector('.rail');c.style.setProperty('--rail',rail.clientWidth+'px');
+      if(c.classList.contains('jouer')){c.classList.remove('jouer')}else{c.classList.add('jouer')}
+    });
+  });
+  document.querySelectorAll('[data-copier]').forEach(function(b){b.addEventListener('click',function(){
+    var txt=document.getElementById(b.getAttribute('data-copier')).innerText;
+    var fini=function(){b.textContent='Copié';setTimeout(function(){b.textContent='Copier'},1600)};
+    try{navigator.clipboard.writeText(txt).then(fini,function(){selection(b)})}catch(err){selection(b)}
+  })});
+  function selection(b){var r=document.createRange();r.selectNodeContents(document.getElementById(b.getAttribute('data-copier')));var s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Texte sélectionné'}
+
+  ajuster();
+})();
+</script>

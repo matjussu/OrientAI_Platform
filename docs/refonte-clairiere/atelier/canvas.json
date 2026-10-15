@@ -744,7 +744,7 @@
       "w": 1280,
       "h": 860,
       "page": "home",
-      "title": "1.6 Retour avec un rendez-vous pris : ordinateur (il devient la date proche de « Vos dates »)"
+      "title": "1.6 Retour avec un rendez-vous pris : ordinateur (visio avec l'équipe, il devient la date proche de « Vos dates »)"
     },
     "Home-3-rdv-tel.dc.html": {
       "x": 1360,
@@ -752,7 +752,7 @@
       "w": 390,
       "h": 844,
       "page": "home",
-      "title": "1.6 Retour avec un rendez-vous pris : téléphone (la carte de la prochaine date)"
+      "title": "1.6 Retour avec un rendez-vous pris : téléphone (visio avec l'équipe, la carte de la prochaine date)"
     },
     "Home-4-recherche-ordi.dc.html": {
       "x": 0,

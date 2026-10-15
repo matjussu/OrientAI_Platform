@@ -1,20 +1,22 @@
 "use client"
 
 import Link from "next/link"
-import { useId, useState, type FormEvent, type KeyboardEvent } from "react"
+import { useId, useMemo, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent } from "react"
 
 import { useProfile } from "@/contexts/profile-context"
 import donnees from "@/lib/clairiere/donnees-atelier.json"
 import { phraseDate, prochainesDates } from "@/lib/clairiere/dates"
-import { lireRendezVous } from "@/lib/clairiere/rendez-vous"
+import { CLE_RENDEZ_VOUS, lireRendezVous, type RendezVous } from "@/lib/clairiere/rendez-vous"
 
 import { useCoquille } from "./Coquille"
 import { Grain } from "./Grain"
 import { IcoChevron, IcoEnvoyer, IcoMenu, IcoMicro, IcoReplier, IcoVerifie } from "./icones"
+import { Raccourcis } from "./Raccourcis"
+import { useApresHydratation } from "./use-apres-hydratation"
 
 /**
  * Accueil sans conversation (atelier : 1.1 Dir-1-matiere et Home-1-tel-d1, 1.2 Home-1b-sans-menu-ordi,
- * 1.5 Home-2-retour-ordi et Home-2-retour-tel). Styles en ligne repris par
+ * 1.3 Home-1c-calendrier-vide, 1.5 Home-2-retour-ordi et Home-2-retour-tel, 1.6 Home-3-rdv). Styles en ligne repris par
  * scripts/refonte-clairiere/vers-jsx.mjs ; jalons et suggestions extraits de l'écran 1.1
  * (src/lib/clairiere/donnees-atelier.json).
  *
@@ -46,6 +48,51 @@ function useChamp(onSubmit: (q: string) => void) {
   return { valeur, setValeur, envoyer, touche }
 }
 
+const MOIS_LONG = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+const NBSP = "\u00a0"
+
+/**
+ * Heure du rendez-vous au format de l'atelier (« 18 h 00 », espaces insécables). Le type RendezVous (lot 0) ne fixe
+ * pas le format d'écriture ; « 18:00 », « 18h00 » et « 18 h 00 » sont lus, toute autre forme est rendue telle quelle.
+ */
+function heureAffichee(heure: string): string {
+  const m = heure.trim().match(/^(\d{1,2})\s*[h:]\s*(\d{2})$/)
+  return m ? `${Number(m[1])}${NBSP}h${NBSP}${m[2]}` : heure
+}
+
+/**
+ * Carte du téléphone, écran 1.6 : « 18 février, 18 h 00 : visio avec Ella ». La ligne du rendez-vous, initiale en
+ * minuscule, garde son dernier mot (le prénom) attaché par une espace insécable, comme dans l'atelier.
+ */
+export function phraseRendezVous(rdv: RendezVous): string {
+  const [, mois, jour] = rdv.date.split("-").map(Number)
+  const quoi = `${rdv.quoi.charAt(0).toLowerCase()}${rdv.quoi.slice(1)}`.replace(/ (\S+)$/, `${NBSP}$1`)
+  return `${jour} ${MOIS_LONG[mois - 1]}, ${heureAffichee(rdv.heure)} : ${quoi}`
+}
+
+/**
+ * Rendez-vous de l'appareil, lu après l'hydratation : le serveur ne voit pas le stockage local, et le lire pendant le
+ * rendu donnait un HTML différent au client (erreur React 418, harnais accueil.verif.mjs du 15/10). Suit aussi les
+ * changements faits dans un autre onglet (événement storage).
+ */
+function useRendezVous(): RendezVous | null {
+  const brut = useSyncExternalStore(
+    (rappel) => {
+      window.addEventListener("storage", rappel)
+      return () => window.removeEventListener("storage", rappel)
+    },
+    () => {
+      try {
+        return localStorage.getItem(CLE_RENDEZ_VOUS)
+      } catch {
+        return null
+      }
+    },
+    () => null,
+  )
+  return useMemo(() => (brut ? lireRendezVous() : null), [brut])
+}
+
 function Salut({ taille, centre }: { taille: string; centre: boolean }) {
   const { profile } = useProfile()
   return (
@@ -60,7 +107,10 @@ export function AccueilOrdi({ onSubmit }: Props) {
   const { repliee, basculerRepli, aujourdhui } = useCoquille()
   const champ = useChamp(onSubmit)
   const id = useId()
-  const dates = prochainesDates(aujourdhui, 4, lireRendezVous())
+  const rdv = useRendezVous()
+  // Avant l'hydratation, aucun contenu daté : ni frise ni raccourcis (voir use-apres-hydratation).
+  const hydrate = useApresHydratation()
+  const dates = hydrate ? prochainesDates(aujourdhui, 4, rdv) : null
 
   return (
     <main id="main" tabIndex={-1} style={{ outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: "column", gap: "12px" }}>
@@ -113,6 +163,11 @@ export function AccueilOrdi({ onSubmit }: Props) {
         </div>
       </section>
 
+      {dates === null ? (
+        <div aria-hidden="true" style={{ height: "196px", flex: "none" }} />
+      ) : dates.length === 0 ? (
+        <Raccourcis />
+      ) : (
       <section className="frise" aria-labelledby={`fr-${id}`} style={{ height: "196px", flex: "none" }}>
         <div className="frise-tete">
           <h2 id={`fr-${id}`}>Vos dates</h2>
@@ -127,10 +182,12 @@ export function AccueilOrdi({ onSubmit }: Props) {
               <span className="pt" />
               <span className="date">{d.libelle}</span>
               <span className="quoi">{d.quoi}</span>
+              {d.demarche === "rendez-vous" && rdv?.heure && <span className="dans">{heureAffichee(rdv.heure)}</span>}
             </li>
           ))}
         </ol>
       </section>
+      )}
     </main>
   )
 }
@@ -139,7 +196,10 @@ export function AccueilTel({ onSubmit }: Props) {
   const { ouvrirMenu, aujourdhui } = useCoquille()
   const champ = useChamp(onSubmit)
   const id = useId()
-  const prochaine = prochainesDates(aujourdhui, 1, lireRendezVous())[0]
+  const rdv = useRendezVous()
+  const hydrate = useApresHydratation()
+  const prochaine = hydrate ? prochainesDates(aujourdhui, 1, rdv)[0] : undefined
+  const estRdv = prochaine?.demarche === "rendez-vous" && rdv
 
   return (
     // <main> à la place du <div class="heros"> de l'atelier : tout l'écran est dans un repère (axe region), même rendu.
@@ -162,11 +222,11 @@ export function AccueilTel({ onSubmit }: Props) {
       <div style={{ position: "relative", flex: "1", display: "flex", flexDirection: "column", gap: "22px", padding: "30px 18px 0" }}>
         <Salut taille="40px" centre={false} />
         {prochaine && (
-          <Link href="/calendrier" style={{ display: "flex", alignItems: "center", gap: "14px", padding: "12px 14px", borderRadius: "16px", background: "#FBF9F3", color: "#1F3D2B", textDecoration: "none", boxShadow: "0 10px 24px -14px rgba(0,0,0,.6)", paddingRight: "17px", paddingLeft: "17px", marginRight: "0px", marginLeft: "0px", marginTop: "11px", marginBottom: "11px" }}>
+          <Link href={estRdv ? "/rendez-vous" : "/calendrier"} style={{ display: "flex", alignItems: "center", gap: "14px", padding: "12px 14px", borderRadius: "16px", background: "#FBF9F3", color: "#1F3D2B", textDecoration: "none", boxShadow: "0 10px 24px -14px rgba(0,0,0,.6)", paddingRight: "17px", paddingLeft: "17px", marginRight: "0px", marginLeft: "0px", marginTop: "11px", marginBottom: "11px" }}>
             <span style={{ width: "12px", height: "12px", flex: "none", borderRadius: "99px", background: "#E8B04B", boxShadow: "0 0 0 4px rgba(232,176,75,.25)" }} />
             <span style={{ flex: "1", display: "flex", flexDirection: "column", gap: "1px" }}>
-              <span style={{ fontSize: "12px", fontWeight: "700", letterSpacing: "0.05em", color: "rgb(122, 84, 16)" }}>PROCHAINE DATE PARCOURSUP</span>
-              <span style={{ fontSize: "16px", fontWeight: "700" }}>{phraseDate(prochaine)}</span>
+              <span style={{ fontSize: "12px", fontWeight: "700", letterSpacing: "0.05em", color: "rgb(122, 84, 16)" }}>{estRdv ? "VOTRE RENDEZ-VOUS" : "PROCHAINE DATE PARCOURSUP"}</span>
+              <span style={{ fontSize: "16px", fontWeight: "700" }}>{estRdv ? phraseRendezVous(rdv) : phraseDate(prochaine)}</span>
             </span>
             <IcoChevron taille={18} />
           </Link>

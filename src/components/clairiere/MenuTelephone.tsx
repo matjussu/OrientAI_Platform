@@ -10,6 +10,7 @@ import { libelleJour } from "@/lib/clairiere/historique"
 
 import { useCoquille } from "./Coquille"
 import { useGlisser } from "./use-glisser"
+import { useMouvementMenu } from "./use-mouvement-menu"
 import { Grain } from "./Grain"
 import { IcoCalendrier, IcoFlecheDroite, IcoHorloge, IcoPersonne, IcoPlus, IcoReglages, IcoSignet } from "./icones"
 
@@ -27,8 +28,10 @@ export function MenuTelephone() {
   const { profile } = useProfile()
   const { conversations, setActiveId, startNewConversation } = useConversations()
   const possibilites = usePossibilites()
-  const { fermerMenu, ouvrirReglages, aujourdhui } = useCoquille()
+  const { fermerMenu, menuSortie, finSortieMenu, ouvrirReglages, aujourdhui } = useCoquille()
   const nav = useRef<HTMLElement>(null)
+  const voile = useRef<HTMLButtonElement>(null)
+  useMouvementMenu(nav, voile, menuSortie, finSortieMenu)
   const rangee = useRef<HTMLDivElement>(null)
   useGlisser(rangee)
 
@@ -37,7 +40,9 @@ export function MenuTelephone() {
   const retour = conversations.length > 0 || profile !== null
 
   useEffect(() => {
-    nav.current?.querySelector<HTMLElement>("a, button")?.focus()
+    // Sans défilement : la feuille entre par le bas (use-mouvement-menu), et focus() ferait défiler le conteneur pour la
+    // montrer tout de suite, annulant la montée (mesure du 15/10 : .cq-tel défilé de 373 px, feuille immobile).
+    nav.current?.querySelector<HTMLElement>("a, button")?.focus({ preventScroll: true })
     const echap = (e: KeyboardEvent) => e.key === "Escape" && fermerMenu()
     window.addEventListener("keydown", echap)
     return () => window.removeEventListener("keydown", echap)
@@ -63,7 +68,7 @@ export function MenuTelephone() {
 
   return (
     <>
-      <button type="button" aria-label="Fermer le menu" onClick={fermerMenu} style={{ position: "absolute", inset: "0", border: "0", padding: "0", background: "rgba(15,31,22,.42)", cursor: "pointer" }} />
+      <button ref={voile} type="button" aria-label="Fermer le menu" onClick={fermerMenu} style={{ position: "absolute", inset: "0", border: "0", padding: "0", background: "rgba(15,31,22,.42)", cursor: "pointer" }} />
       <nav ref={nav} aria-label="Menu" style={{ position: "absolute", left: "8px", right: "8px", bottom: "8px", borderRadius: "30px", overflow: "hidden", padding: "10px 16px 16px", display: "flex", flexDirection: "column", gap: "14px", background: "linear-gradient(165deg, #2F5440 0%, #224331 45%, #1A3424 100%)", color: "#F4F1E8", boxShadow: "inset 0 1px 0 rgba(255,255,255,.14), 0 -16px 50px rgba(5,14,9,.45)" }}>
         <Grain style={{ opacity: ".14" }} />
         <div aria-hidden="true" style={{ alignSelf: "center", width: "38px", height: "5px", borderRadius: "9px", background: "rgba(244,241,232,.28)", position: "relative" }} />
@@ -134,8 +139,8 @@ export function MenuTelephone() {
           <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: "10px" }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 4px" }}>
               <p style={{ margin: "0", fontSize: "12.5px", fontWeight: "700", letterSpacing: ".04em", color: "#CFDCC6" }}>VOS QUESTIONS</p>
-              {/* Page « Vos questions » : écran 1.7, lot 1 ; d'ici là, retour à l'accueil. */}
-              <Link href="/" onClick={fermerMenu} style={{ fontSize: "13.5px", fontWeight: "700", color: "#F4F1E8", textDecoration: "none", minHeight: "32px", display: "inline-flex", alignItems: "center" }}>
+              {/* Page « Vos questions » (écran 1.7). */}
+              <Link href="/questions" onClick={fermerMenu} style={{ fontSize: "13.5px", fontWeight: "700", color: "#F4F1E8", textDecoration: "none", minHeight: "32px", display: "inline-flex", alignItems: "center" }}>
                 Tout voir
               </Link>
             </div>

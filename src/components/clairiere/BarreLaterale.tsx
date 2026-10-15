@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
+import { useState } from "react"
 
 import { useConversations } from "@/contexts/conversations-context"
 import { usePossibilites } from "@/contexts/possibilites-context"
@@ -11,10 +12,11 @@ import { grouperHistorique } from "@/lib/clairiere/historique"
 import { useCoquille } from "./Coquille"
 import { Grain } from "./Grain"
 import { IcoCalendrier, IcoLoupe, IcoPersonne, IcoPlus, IcoReglages, IcoReplier, IcoSignet } from "./icones"
+import { RechercheBarre } from "./RechercheHistorique"
 
 /**
  * Barre latérale de l'ordinateur (atelier : écrans 1.1 Dir-1-matiere pour la première visite,
- * 1.5 Home-2-retour-ordi pour le retour ; actif : 5.1 et 2.2). Classes et styles en ligne repris
+ * 1.5 Home-2-retour-ordi pour le retour, 1.7 Home-4-recherche-ordi pour la recherche ; actif : 5.1 et 2.2). Classes et styles en ligne repris
  * par scripts/refonte-clairiere/vers-jsx.mjs.
  */
 const STYLE_ICONE_NAV = { background: "rgba(244,241,232,.08)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.08)" }
@@ -26,6 +28,7 @@ export function BarreLaterale({ classe }: { classe?: string } = {}) {
   const { basculerRepli, ouvrirReglages, aujourdhui } = useCoquille()
   const pathname = usePathname()
   const router = useRouter()
+  const [recherche, setRecherche] = useState(false)
 
   const nbPossibilites = possibilites?.pret ? possibilites.donnees.items.length : 0
   const groupes = grouperHistorique(
@@ -82,7 +85,9 @@ export function BarreLaterale({ classe }: { classe?: string } = {}) {
         </Link>
       </div>
       <div className="side-sep" aria-hidden="true" style={{ position: "relative", background: "rgba(244,241,232,.1)" }} />
-      {groupes.length === 0 ? (
+      {recherche ? (
+        <RechercheBarre fermer={() => setRecherche(false)} />
+      ) : groupes.length === 0 ? (
         <>
           <p className="side-lib" style={{ position: "relative", color: "#CFDCC6" }}>
             Vos questions
@@ -97,8 +102,7 @@ export function BarreLaterale({ classe }: { classe?: string } = {}) {
             <p className="side-lib" style={{ padding: "0", color: "#CFDCC6" }}>
               Vos questions
             </p>
-            {/* Recherche dans l'historique : écran 1.7, lot 1. */}
-            <button className="ico" type="button" aria-label="Rechercher dans vos questions">
+            <button className="ico" type="button" aria-label="Rechercher dans vos questions" onClick={() => setRecherche(true)}>
               <IcoLoupe />
             </button>
           </div>

@@ -79,5 +79,61 @@
       ],
       "sha256": "a4d716cf83752d594104452205aeeca66ae71eb40877f4a759472d9eac2e6417"
     }
+  },
+  "Home-1c-calendrier-vide-ordi.png": {
+    "ecran": "Home-1c-calendrier-vide-ordi.dc.html",
+    "titre": "1.3 Calendrier vide : ordinateur (raccourcis vers les pages)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "eaf788cfb34aaaffbb3b782a7887cbb8a486dc8cc2fa36cd2abb5ee76a9a87fc"
+  },
+  "Home-1c-calendrier-vide-tel.png": {
+    "ecran": "Home-1c-calendrier-vide-tel.dc.html",
+    "titre": "1.3 Calendrier vide : téléphone (sans carte de date)",
+    "w": 390,
+    "h": 844,
+    "sha256": "cba84430327da41c09d107c679822c41024d5b0350a38f5ac10a2393b633700a"
+  },
+  "Home-2-retour-ordi.png": {
+    "ecran": "Home-2-retour-ordi.dc.html",
+    "titre": "1.5 Retour : ordinateur (prénom, historique, compteurs)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "a9b12b216b4b001ea5cdda76e20d8c7941d3e17e41aca6152fb40bed66c63f1c"
+  },
+  "Home-2-retour-tel.png": {
+    "ecran": "Home-2-retour-tel.dc.html",
+    "titre": "1.5 Retour : téléphone",
+    "w": 390,
+    "h": 844,
+    "sha256": "bd36b3636e1e2e9bcdcaf8461aa00dececc5f45a9447df198c751fab67ebe19f"
+  },
+  "Home-3-rdv-ordi.png": {
+    "ecran": "Home-3-rdv-ordi.dc.html",
+    "titre": "1.6 Retour avec un rendez-vous pris : ordinateur (visio avec l'équipe, il devient la date proche de « Vos dates »)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "9cc646304c1baa111d452f01667c67ded88f0544172d9899b237c3f5a15f5765"
+  },
+  "Home-3-rdv-tel.png": {
+    "ecran": "Home-3-rdv-tel.dc.html",
+    "titre": "1.6 Retour avec un rendez-vous pris : téléphone (visio avec l'équipe, la carte de la prochaine date)",
+    "w": 390,
+    "h": 844,
+    "sha256": "ca25c19072c69ee2c4d1fc1ae9b39c50b10a9c79c3fd311f23093690b20c5a2f"
+  },
+  "Home-4-recherche-ordi.png": {
+    "ecran": "Home-4-recherche-ordi.dc.html",
+    "titre": "1.7 Recherche dans l'historique : ordinateur (la loupe de « Vos questions », titres et texte)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "5c449f729bf76622797a72ae74f39c3573514864fee96a012b5122581aba231a"
+  },
+  "Home-4-recherche-tel.png": {
+    "ecran": "Home-4-recherche-tel.dc.html",
+    "titre": "1.7 Recherche dans l'historique : téléphone (page « Vos questions », ouverte par « Tout voir »)",
+    "w": 390,
+    "h": 844,
+    "sha256": "e4c91da3c9d75286816596e3fdab3673c4c68bdf607a49bfe368a902e5730380"
   }
 }

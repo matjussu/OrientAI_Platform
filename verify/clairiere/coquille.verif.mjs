@@ -14,7 +14,10 @@ const AXE = createRequire(createRequire(import.meta.url).resolve("vitest-axe")).
 const TAGS = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"]
 const { check, done } = makeCheck()
 
+// axe lit les couleurs rendues : pendant une animation d'entrée, il mesure un mélange (15/10 : bulle de question lue
+// #6074c5 en fondu, #1F3FB5 au repos). On attend la fin des animations finies avant de le lancer.
 const axe = async (page) => {
+  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished)))
   await page.addScriptTag({ path: AXE })
   return page.evaluate(async (t) => (await window.axe.run(document, { runOnly: { type: "tag", values: t } })).violations.map((v) => `${v.id} (${v.nodes.length})`), TAGS)
 }
@@ -67,7 +70,7 @@ const pret = (page) => page.waitForSelector('html[data-coquille="prete"]')
   await p.locator(".cq-ordi h1.salut").waitFor()
   check(await p.locator(".cq-ordi h1.salut").isVisible(), "ordi : « Nouvelle question » ramène l'accueil")
 
-  for (const [route, titre] of [["/mes-possibilites", "Mes possibilités"], ["/calendrier", "Échéances"], ["/rendez-vous", "Rendez-vous"], ["/accessibilite", "Déclaration d'accessibilité"], ["/ai-grand-challenge-2026", "AI Grand Challenge 2026"]]) {
+  for (const [route, titre] of [["/mes-possibilites", "Mes possibilités"], ["/calendrier", "Échéances"], ["/rendez-vous", "Rendez-vous"], ["/accessibilite", "Déclaration d'accessibilité"]]) {
     const r = await p.goto(BASE + route)
     await pret(p)
     await settle(p)
@@ -112,11 +115,12 @@ const pret = (page) => page.waitForSelector('html[data-coquille="prete"]')
   check(apres > avant, `tél : la rangée « Vos questions » glisse (scrollLeft ${avant} -> ${apres})`)
   check(p.url() === BASE + "/", "tél : un glissement n'ouvre pas la carte sous le doigt")
 
+  // Sortie animée en 240 ms (charte du mouvement) : on attend le démontage, borné à 2 s.
   await p.keyboard.press("Escape")
-  check(!(await menu.isVisible()), "tél : Échap ferme le menu")
+  check(await menu.waitFor({ state: "detached", timeout: 2000 }).then(() => true, () => false), "tél : Échap ferme le menu")
   await tel.getByRole("button", { name: "Menu" }).click()
   await p.getByRole("button", { name: "Fermer le menu" }).click({ position: { x: 20, y: 20 } })
-  check(!(await tel.locator('nav[aria-label="Menu"]').isVisible()), "tél : toucher la page derrière ferme le menu")
+  check(await tel.locator('nav[aria-label="Menu"]').waitFor({ state: "detached", timeout: 2000 }).then(() => true, () => false), "tél : toucher la page derrière ferme le menu")
 
   await tel.getByRole("button", { name: "Menu" }).click()
   await tel.locator('nav[aria-label="Menu"]').getByRole("link", { name: /Mes possibilités/ }).click()
