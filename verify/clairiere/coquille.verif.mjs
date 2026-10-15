@@ -70,7 +70,7 @@ const pret = (page) => page.waitForSelector('html[data-coquille="prete"]')
   await p.locator(".cq-ordi h1.salut").waitFor()
   check(await p.locator(".cq-ordi h1.salut").isVisible(), "ordi : « Nouvelle question » ramène l'accueil")
 
-  for (const [route, titre] of [["/mes-possibilites", "Mes possibilités"], ["/rendez-vous", "Rendez-vous"], ["/accessibilite", "Déclaration d'accessibilité"]]) {
+  for (const [route, titre] of [["/mes-possibilites", "Mes possibilités"], ["/accessibilite", "Déclaration d'accessibilité"]]) {
     const r = await p.goto(BASE + route)
     await pret(p)
     await settle(p)

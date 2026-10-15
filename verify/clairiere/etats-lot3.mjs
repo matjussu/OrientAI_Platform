@@ -38,7 +38,7 @@ async function lireBarre(page, fichier) {
 // Âge des conversations par groupe (historique.ts : aujourd'hui, les 6 jours précédents, plus ancien).
 const AGE_JOURS = { "AUJOURD'HUI": 0, "CETTE SEMAINE": 2, "PLUS ANCIEN": 10 }
 
-async function stockage(page, fichierBarre, faites = {}) {
+async function stockage(page, fichierBarre, faites = {}, plus = {}) {
   const b = await lireBarre(page, fichierBarre)
   if (!b.groupes.length || !b.sauvegardees) throw new Error(`lecture de ${fichierBarre} incomplète`)
   const jour = new Date(JOUR).getTime()
@@ -48,7 +48,9 @@ async function stockage(page, fichierBarre, faites = {}) {
     // Une minute de moins par conversation : l'ordre de l'artboard est celui du plus récent au plus ancien.
     return g.titres.map((titre) => {
       const t = new Date(jour - AGE_JOURS[g.libelle] * 86_400_000 - n * 60_000).toISOString()
-      return { id: `atelier-${n++}`, title: titre, messages: [], createdAt: t, updatedAt: t }
+      // La conversation la plus récente porte un échange : Rendez-vous ne résume qu'une conversation qui a des messages.
+      const messages = n === 0 ? [{ id: "m0", role: "user", content: titre, createdAt: t }, { id: "m1", role: "assistant", content: "Réponse.", createdAt: t }] : []
+      return { id: `atelier-${n++}`, title: titre, messages, createdAt: t, updatedAt: t }
     })
   })
   const items = Array.from({ length: b.sauvegardees }, (_, i) => ({
@@ -62,6 +64,7 @@ async function stockage(page, fichierBarre, faites = {}) {
     orientai_history_v2: { version: 2, conversations },
     orientai_possibilites_v1: { version: 1, items },
     orientai_calendar_completions_v1: { version: 1, completions: faites },
+    ...plus,
   }
 }
 
@@ -78,17 +81,25 @@ async function poser(page, defile, position) {
   }, position === "bas")
   const cadre = `${defile} + [data-fondu], ${defile} ~ [data-fondu]`
   if (!depasse) return page.locator(cadre).first().waitFor({ state: "detached" })
-  await page.locator(`${defile} ~ [data-fondu="${position === "bas" ? "haut" : "bas"}"]`).waitFor()
-  await page.locator(`${defile} ~ [data-fondu="${position === "bas" ? "bas" : "haut"}"]`).waitFor({ state: "detached" })
+  // En bas : le fondu du haut est là, celui du bas parti. En haut : le fondu du haut est parti ; celui du bas n'existe
+  // pas sur toutes les pages (Rendez-vous au téléphone : la barre « Réserver » tient le bas, comme dans l'atelier), la
+  // comparaison au pixel dit s'il manque.
+  if (position === "bas") {
+    await page.locator(`${defile} ~ [data-fondu="haut"]`).waitFor()
+    await page.locator(`${defile} ~ [data-fondu="bas"]`).waitFor({ state: "detached" })
+  } else {
+    await page.locator(`${defile} ~ [data-fondu="haut"]`).waitFor({ state: "detached" })
+  }
 }
 
 /** État d'une page du lot 3 : route, barre latérale lue dans l'artboard, conteneur défilant et sa position. */
-function etat({ route, barre, defile, pret, ordi, position = "haut", faites, geste }) {
+function etat({ route, barre, defile, pret, ordi, position = "haut", faites, geste, plus, avant }) {
   const d = `${vue(ordi)} ${defile}`
   return {
     route,
     jour: JOUR,
-    stockage: (page) => stockage(page, barre, faites),
+    // avant(page) prépare la page (routes interceptées) et rend les clés de stockage propres à l'écran.
+    stockage: async (page) => stockage(page, barre, faites, { ...plus, ...(avant ? await avant(page) : {}) }),
     geste: async (page) => {
       await page.locator(`${d} ${pret}`).first().waitFor()
       // La position d'abord : un geste au bas de la page (téléphone, 9.2) le fait sur la page déjà descendue.
@@ -102,6 +113,50 @@ function etat({ route, barre, defile, pret, ordi, position = "haut", faites, ges
 
 const echeance = (fichier, o) => etat({ route: "/echeances", barre: "Ech-1-annee-ordi.dc.html", defile: ".ech-defile", pret: ".note-e", ...o })
 const reglages = (fichier, o) => etat({ route: "/reglages", barre: "Reg-1-page-ordi.dc.html", defile: ".regl-defile", pret: ".donnees-r", ...o })
+
+// Rendez-vous (8.4, 8.5) : le résumé de /api/v1/summarize est rendu avec le texte de l'artboard (lu dans l'atelier, comme la
+// barre latérale) ; aucun appel à Mistral.
+async function resumeAtelier(page) {
+  const p = await page.context().newPage()
+  let texte
+  try {
+    await p.goto(construirePage("Rdv-4-equipe-ordi.dc.html", tmp).url)
+    texte = await p.locator(".resume-r").textContent()
+  } finally {
+    await p.close()
+  }
+  await page.route("**/api/v1/summarize", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ summary: texte, model: "atelier", latency_ms: 1 }) }))
+  return texte
+}
+const choisirCreneau = (ordi) => async (page) => {
+  await page.locator(`${vue(ordi)} .jour[aria-label="jeu. 18 février"]`).click()
+  await page.locator(`${vue(ordi)} .heure`, { hasText: "18 h 00" }).click()
+}
+const reserver = (fichier, o) =>
+  etat({
+    route: "/rendez-vous",
+    barre: "Rdv-4-equipe-ordi.dc.html",
+    defile: ".rdv-defile",
+    pret: ".resume-r:not(:empty)",
+    avant: async (page) => {
+      await resumeAtelier(page)
+      return {}
+    },
+    geste: choisirCreneau(o.ordi),
+    ...o,
+  })
+// 8.5 : le rendez-vous écrit par la page elle-même (rendezVousEnregistre) pour Ella, le 18 février à 18 h 00.
+const confirme = (fichier, o) =>
+  etat({
+    route: "/rendez-vous",
+    barre: "Rdv-5-equipe-confirme-ordi.dc.html",
+    defile: ".rdv-defile",
+    pret: ".prochaine",
+    avant: async (page) => ({
+      clairiere_rendez_vous_v1: { date: "2027-02-18", libelle: "18 févr.", quoi: "Visio avec Ella", heure: "18 h 00", avec: "Ella", debut: "2027-02-18T18:00", duree: 20, resume: await resumeAtelier(page), conversation: "Informatique après le bac à Toulouse", reservation: "fictif-atelier" },
+    }),
+    ...o,
+  })
 
 // 9.2 : « Tout effacer sur cet appareil », la confirmation ouverte.
 const toutEffacer = (ordi) => async (page) => {
@@ -128,4 +183,9 @@ export const ETATS = {
   "Reg-1-page-tel-bas.dc.html": reglages("Reg-1-page-tel-bas.dc.html", { ordi: false, position: "bas" }),
   "Reg-2-effacer-ordi.dc.html": reglages("Reg-2-effacer-ordi.dc.html", { ordi: true, geste: toutEffacer(true) }),
   "Reg-2-effacer-tel.dc.html": reglages("Reg-2-effacer-tel.dc.html", { ordi: false, position: "bas", geste: toutEffacer(false) }),
+  "Rdv-4-equipe-ordi.dc.html": reserver("Rdv-4-equipe-ordi.dc.html", { ordi: true }),
+  "Rdv-4-equipe-tel.dc.html": reserver("Rdv-4-equipe-tel.dc.html", { ordi: false }),
+  "Rdv-4-equipe-tel-bas.dc.html": reserver("Rdv-4-equipe-tel-bas.dc.html", { ordi: false, position: "bas" }),
+  "Rdv-5-equipe-confirme-ordi.dc.html": confirme("Rdv-5-equipe-confirme-ordi.dc.html", { ordi: true }),
+  "Rdv-5-equipe-confirme-tel.dc.html": confirme("Rdv-5-equipe-confirme-tel.dc.html", { ordi: false }),
 }
