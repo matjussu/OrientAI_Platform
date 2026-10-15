@@ -1,0 +1,170 @@
+"use client"
+
+import Link from "next/link"
+import { usePathname, useRouter } from "next/navigation"
+
+import { useConversations } from "@/contexts/conversations-context"
+import { usePossibilites } from "@/contexts/possibilites-context"
+import { useProfile } from "@/contexts/profile-context"
+import { grouperHistorique } from "@/lib/clairiere/historique"
+
+import { useCoquille } from "./Coquille"
+import { Grain } from "./Grain"
+import { IcoCalendrier, IcoLoupe, IcoPersonne, IcoPlus, IcoReglages, IcoReplier, IcoSignet } from "./icones"
+
+/**
+ * Barre latérale de l'ordinateur (atelier : écrans 1.1 Dir-1-matiere pour la première visite,
+ * 1.5 Home-2-retour-ordi pour le retour ; actif : 5.1 et 2.2). Classes et styles en ligne repris
+ * par scripts/refonte-clairiere/vers-jsx.mjs.
+ */
+const STYLE_ICONE_NAV = { background: "rgba(244,241,232,.08)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.08)" }
+
+export function BarreLaterale({ classe }: { classe?: string } = {}) {
+  const { profile } = useProfile()
+  const { conversations, activeId, setActiveId, startNewConversation } = useConversations()
+  const possibilites = usePossibilites()
+  const { basculerRepli, ouvrirReglages, aujourdhui } = useCoquille()
+  const pathname = usePathname()
+  const router = useRouter()
+
+  const nbPossibilites = possibilites?.pret ? possibilites.donnees.items.length : 0
+  const groupes = grouperHistorique(
+    conversations.map((c) => ({ id: c.id, titre: c.title, quand: c.updatedAt })),
+    aujourdhui,
+  )
+  const actif = (href: string) => (pathname === href ? { className: "actif", "aria-current": "page" as const } : {})
+
+  const nouvelle = () => {
+    startNewConversation()
+    router.push("/")
+  }
+
+
+  return (
+    <nav className={classe ? `side ${classe}` : "side"} aria-label="Navigation principale" style={{ position: "relative", overflow: "hidden", background: "linear-gradient(165deg, #2A4C37 0%, #1F3D2B 42%, #182F21 100%)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.09), 0 1px 2px rgba(31,61,43,.18), 0 18px 40px -18px rgba(31,61,43,.45)" }}>
+      <Grain style={{ opacity: ".14" }} />
+      <div className="side-haut" style={{ position: "relative" }}>
+        <Link href="/" aria-label="Clairière, accueil" style={{ display: "flex" }} onClick={nouvelle}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- logo officiel servi tel quel, tailles de l'atelier */}
+          <img src="/clairiere/lockup-sombre.svg" alt="" style={{ height: "27px", width: "117px" }} />
+        </Link>
+        <button className="ico" type="button" aria-label="Replier le menu" onClick={basculerRepli}>
+          <IcoReplier />
+        </button>
+      </div>
+      <Link className="btn-nouvelle" href="/" onClick={nouvelle} style={{ position: "relative", boxShadow: "inset 0 -1px 0 rgba(31,61,43,.12), 0 6px 16px -8px rgba(0,0,0,.5)" }}>
+        <IcoPlus />
+        Nouvelle question
+      </Link>
+      <div className="nav" style={{ position: "relative" }}>
+        <Link href="/mes-possibilites" {...actif("/mes-possibilites")}>
+          <i style={STYLE_ICONE_NAV}>
+            <IcoSignet />
+          </i>
+          Mes possibilités
+          {nbPossibilites > 0 && (
+            <span className="compte" style={{ color: "#CFDCC6" }}>
+              {nbPossibilites}
+            </span>
+          )}
+        </Link>
+        <Link href="/calendrier" {...actif("/calendrier")}>
+          <i style={STYLE_ICONE_NAV}>
+            <IcoCalendrier />
+          </i>
+          Échéances
+        </Link>
+        <Link href="/rendez-vous" {...actif("/rendez-vous")}>
+          <i style={STYLE_ICONE_NAV}>
+            <IcoPersonne />
+          </i>
+          Rendez-vous
+        </Link>
+      </div>
+      <div className="side-sep" aria-hidden="true" style={{ position: "relative", background: "rgba(244,241,232,.1)" }} />
+      {groupes.length === 0 ? (
+        <>
+          <p className="side-lib" style={{ position: "relative", color: "#CFDCC6" }}>
+            Vos questions
+          </p>
+          <p className="side-vide" style={{ position: "relative", color: "#CFDCC6" }}>
+            Elles s&apos;afficheront ici.
+          </p>
+        </>
+      ) : (
+        <>
+          <div className="hist-tete" style={{ position: "relative" }}>
+            <p className="side-lib" style={{ padding: "0", color: "#CFDCC6" }}>
+              Vos questions
+            </p>
+            {/* Recherche dans l'historique : écran 1.7, lot 1. */}
+            <button className="ico" type="button" aria-label="Rechercher dans vos questions">
+              <IcoLoupe />
+            </button>
+          </div>
+          <ul className="hist" style={{ position: "relative" }}>
+            {groupes.map((g, i) => [
+              <li key={g.libelle} className="hist-groupe" aria-hidden="true" style={i > 0 ? { paddingTop: "25px" } : undefined}>
+                {g.libelle}
+              </li>,
+              ...g.entrees.map((e) => (
+                <li key={e.id}>
+                  <Link
+                    href="/"
+                    {...(pathname === "/" && e.id === activeId ? { className: "actif", "aria-current": "page" as const } : {})}
+                    onClick={() => setActiveId(e.id)}
+                  >
+                    {e.titre}
+                  </Link>
+                </li>
+              )),
+            ])}
+          </ul>
+        </>
+      )}
+      <div className="carte-compte" style={{ position: "relative", padding: "6px 6px 6px 10px", background: "rgba(244,241,232,.07)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.07)" }}>
+        <a
+          href="/reglages"
+          onClick={(ev) => {
+            ev.preventDefault()
+            ouvrirReglages()
+          }}
+          style={{ flex: "1", minWidth: "0", display: "flex", alignItems: "center", gap: "9px", color: "inherit", textDecoration: "none" }}
+        >
+          {profile ? (
+            <>
+              <span className="avatar" style={{ background: "#5E8A5A", fontSize: "15px" }}>
+                {profile.firstName.charAt(0).toUpperCase()}
+              </span>
+              <span>
+                <b>{profile.firstName}</b>
+                <small style={{ color: "#CFDCC6" }}>Votre profil</small>
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="avatar" style={{ background: "#5E8A5A" }}>
+                <IcoPersonne />
+              </span>
+              <span>
+                <b>Ajouter votre prénom</b>
+              </span>
+            </>
+          )}
+        </a>
+        <a
+          className="ico"
+          href="/reglages"
+          aria-label="Réglages"
+          onClick={(ev) => {
+            ev.preventDefault()
+            ouvrirReglages()
+          }}
+          style={{ color: "#F4F1E8" }}
+        >
+          <IcoReglages />
+        </a>
+      </div>
+    </nav>
+  )
+}
