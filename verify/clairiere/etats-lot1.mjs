@@ -202,7 +202,9 @@ async function reponseArtboard(page, fichier) {
       // Chiffres reconnus à leur légende (2.3 et 4.1 : places, proposition ; 3.4 : places, candidats, proposition).
       const src = { id: "parcoursup_2025", libelle: "Parcoursup 2025 (MESR)", url: null }
       const CHAMPS = { places: ["places", "Places", "places"], candidats: ["candidats_ont_postule", "Candidats ayant postulé", ""], "ont reçu une proposition": ["taux_acces", "Taux d'accès", "pct"] }
-      const chiffres = [...c.querySelectorAll(".fait:not(.vide)")].map((f) => {
+      // « par an » : le coût de 2.3, que la trame ne porte pas (Q16) ; écarté nommément, toute autre légende inconnue échoue.
+      const HORS_TRAME = ["par an"]
+      const chiffres = [...c.querySelectorAll(".fait:not(.vide)")].filter((f) => !HORS_TRAME.includes(f.querySelector("span").textContent)).map((f) => {
         const legende = f.querySelector("span").textContent
         if (!(legende in CHAMPS)) throw new Error(`légende de chiffre inconnue : ${legende}`)
         const [champ, libelle, unite] = CHAMPS[legende]

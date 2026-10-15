@@ -78,10 +78,14 @@ export const nomMasque = (ref) => ref.replace(/\.png$/, "-masque.png")
  *                  styler: [{ selecteur, proprietes: { propriété CSS: valeur } }...] (style posé sur les éléments, quand
  *                  le retrait décidé change une mise en page que le site calcule : 2.3 téléphone, grille des chiffres à
  *                  2 colonnes une fois le 3e retiré, accord Jarvis 15/10 23h36),
+ *                  remplacer_texte: [{ selecteur, texte, par }...] (fragment de texte remplacé dans un nœud : 3.4,
+ *                  « 17 places » en insécable, règle « espace insécable entre un nombre et son unité » du README de
+ *                  l'atelier, que l'atelier n'applique pas partout ; accord Jarvis 16/10 00h22),
  *                  deplacer: [{ selecteur, apres }...] (éléments posés juste après le premier `apres`, dans leur ordre ;
  *                  accord Jarvis 15/10 23h33 pour 3.4 : cartes et note sous l'essentiel, le moteur ne donnant pas leur
  *                  place dans le texte) }
- * Ordre : retraits, styles, puis déplacements.
+ * Ordre : retraits, remplacements, styles, puis déplacements. `temoin_trop` (sélecteur) ne dérive rien : c'est l'élément
+ * que derivation.verif.mjs retire en trop pour son témoin, quand l'essentiel n'est pas dans la fenêtre.
  */
 export const nomDerivee = (ref) => ref.replace(/\.png$/, "-derivee.png")
 
@@ -115,6 +119,22 @@ export async function deriver(page, derivation) {
       }
       if (!n) throw new Error(`dérivation : texte introuvable dans ${selecteur} : « ${texte} »`)
       compte[`${selecteur} « ${texte} »`] = n
+    }
+    for (const { selecteur, texte, par } of d.remplacer_texte ?? []) {
+      let n = 0
+      for (const el of document.querySelectorAll(selecteur)) {
+        const marcheur = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+        const noeuds = []
+        while (marcheur.nextNode()) noeuds.push(marcheur.currentNode)
+        for (const t of noeuds) {
+          if (t.textContent.includes(texte)) {
+            t.textContent = t.textContent.replace(texte, par)
+            n++
+          }
+        }
+      }
+      if (!n) throw new Error(`dérivation : texte à remplacer introuvable dans ${selecteur} : « ${texte} »`)
+      compte[`${selecteur} « ${texte} » -> « ${par} »`] = n
     }
     for (const { selecteur, proprietes } of d.styler ?? []) {
       const els = [...document.querySelectorAll(selecteur)]

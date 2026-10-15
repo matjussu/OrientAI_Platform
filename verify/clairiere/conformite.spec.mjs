@@ -89,6 +89,9 @@ const ECARTS = {
     css: 'body{--temoin-zone:1}body::after{content:"";position:fixed;left:27px;top:830px;width:336px;height:2px;background:#000;z-index:2147483646}',
     sonde: ["body", "--temoin-zone"],
   },
+  // Zones d'anticrénelage du 1c (accord Jarvis 16/10 00h22) : un trait de 2 px posé par-dessus la page, collé au-dessus
+  // de la zone n° VK_ZONE de l'écran (rectangle du manifeste) ; il doit rougir. Un passage par zone.
+  zone_voisine: { zone_voisine: true },
   zone_23tel_droite: {
     css: 'body{--temoin-zone:1}body::after{content:"";position:fixed;left:363px;top:832px;width:3px;height:3px;background:#000;z-index:2147483646}',
     sonde: ["body", "--temoin-zone"],
@@ -160,7 +163,9 @@ for (const [ref, m] of Object.entries(manifeste)) {
       } else if (e?.decalage) {
         const cible = e.decalage === "tout" ? decl.translation : decl.un_element
         const avantY = await page.$eval(cible, (el) => el.getBoundingClientRect().y)
-        await page.addStyleTag({ content: `${cible}{position:relative !important;top:-${decl.dy}px !important}` })
+        // -dy calculé et non « -${dy} » écrit : un dy négatif donnait « top:--0.23px », CSS invalide, levier sans effet
+        // (3 écrans du 1c, 16/10 ; la sonde ci-dessous l'a signalé).
+        await page.addStyleTag({ content: `${cible}{position:relative !important;top:${-decl.dy}px !important}` })
         expect(await page.$eval(cible, (el) => el.getBoundingClientRect().y), `levier ${ecart} sans effet sur ${cible}`).not.toBe(avantY)
       }
       const p = await page.context().newPage()
@@ -210,6 +215,11 @@ for (const [ref, m] of Object.entries(manifeste)) {
       expect(lu, `zone acceptée : le site ne reproduit pas ${accepte.assertions.map((a) => a.propriete).join(", ")} de l'atelier`).toEqual(attendu)
       // Garde côté site seulement (2.3 téléphone) : ce que la zone doit cacher, et rien d'autre, est bien là où la
       // mesure l'a trouvé (nombre d'éléments, haut minimal, bas maximal, px CSS).
+      // Élément nommé sous un point (zones d'anticrénelage du 1c) : il doit être là où la mesure l'a trouvé.
+      for (const g of accepte.sous_le_point ?? []) {
+        const trouve = await page.evaluate(([x, y, sel]) => Boolean(document.elementFromPoint(x, y)?.closest(sel)), [g.point[0], g.point[1], g.element])
+        expect(trouve, `zone acceptée : ${g.element} attendu sous (${g.point.join(", ")})`).toBe(true)
+      }
       for (const g of accepte.garde_site ?? []) {
         const boites = await page.$$eval(g.selecteur, (l) => l.map((e) => [e.getBoundingClientRect().top, e.getBoundingClientRect().bottom]))
         if (g.compte !== undefined) expect(boites.length, `garde de la zone : nombre de ${g.selecteur}`).toBe(g.compte)
@@ -218,6 +228,16 @@ for (const [ref, m] of Object.entries(manifeste)) {
         if (g.bas_max !== undefined) expect(boites[0][1], `garde de la zone : bas de ${g.selecteur}`).toBeLessThanOrEqual(g.bas_max)
       }
       await poserMasques(page, m.masque.zones)
+      if (e?.zone_voisine) {
+        const i = Number(process.env.VK_ZONE)
+        const r = m.masque.zones[i]
+        if (!r) throw new Error(`levier zone_voisine : zone ${process.env.VK_ZONE} absente de ${m.ecran} (${m.masque.zones.length} zones)`)
+        await page.evaluate((z) => {
+          const t = document.createElement("div")
+          Object.assign(t.style, { position: "fixed", left: `${z.x}px`, top: `${z.y - 2}px`, width: `${z.width}px`, height: "2px", background: "#000", zIndex: "2147483647" })
+          document.body.appendChild(t)
+        }, r)
+      }
       nomRef = nomMasque(ref)
       // VK_CAPTURES : aussi la capture masquée, celle que lit le compte strict (diagnostic d'un écart hors zones).
       if (process.env.VK_CAPTURES) await ecrireCaptureStable(page, join(process.env.VK_CAPTURES, nomRef), { x: 0, y: 0, width: m.w, height: m.h })

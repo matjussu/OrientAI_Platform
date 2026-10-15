@@ -248,13 +248,7 @@
     "titre": "3.2 Mal-être fort : téléphone",
     "w": 390,
     "h": 844,
-    "sha256": "a021fb66a2c7b12afdd112e1bd3fe01a1fbd5b74fad0cf9ff8ad907386dfe361",
-    "derivee": {
-      "retires": {
-        "sup.src": 2
-      },
-      "sha256": "a021fb66a2c7b12afdd112e1bd3fe01a1fbd5b74fad0cf9ff8ad907386dfe361"
-    }
+    "sha256": "a021fb66a2c7b12afdd112e1bd3fe01a1fbd5b74fad0cf9ff8ad907386dfe361"
   },
   "Cas-3-aide-leger-ordi.png": {
     "ecran": "Cas-3-aide-leger-ordi.dc.html",
@@ -267,6 +261,47 @@
         "sup.src": 4
       },
       "sha256": "658e97564b3af7fbe92319cfe165b2efadb3edd62d0f5051eb3de8eb8da571b8"
+    },
+    "masque": {
+      "zones": [
+        {
+          "x": 1105,
+          "y": 543,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "x": 1104,
+          "y": 604,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "x": 1105,
+          "y": 615,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "x": 430,
+          "y": 665,
+          "width": 1,
+          "height": 2
+        },
+        {
+          "x": 430,
+          "y": 668,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "x": 1104,
+          "y": 676,
+          "width": 1,
+          "height": 1
+        }
+      ],
+      "sha256": "990d04e8fe8910ba0072da085d4d9f60a9f2131ad5c717f7baaf7855ba81d910"
     }
   },
   "Cas-3-aide-leger-tel.png": {
@@ -280,6 +315,47 @@
         "sup.src": 4
       },
       "sha256": "89218db2d563685320dc388de68f3e208c2dc08d3d7aa4750b4ba007cf1b291c"
+    },
+    "masque": {
+      "zones": [
+        {
+          "x": 335,
+          "y": 645,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "x": 27,
+          "y": 701,
+          "width": 2,
+          "height": 4
+        },
+        {
+          "x": 28,
+          "y": 706,
+          "width": 1,
+          "height": 2
+        },
+        {
+          "x": 29,
+          "y": 708,
+          "width": 2,
+          "height": 2
+        },
+        {
+          "x": 29,
+          "y": 710,
+          "width": 2,
+          "height": 2
+        },
+        {
+          "x": 31,
+          "y": 711,
+          "width": 2,
+          "height": 3
+        }
+      ],
+      "sha256": "aff2a68798053a68eb669032aff1ac02031e121e3a806daf1a0dc60ba2ad9a29"
     }
   },
   "Cas-4-phrase-douce-ordi.png": {
@@ -291,10 +367,11 @@
     "derivee": {
       "retires": {
         "sup.src": 4,
+        ".claire > p.texte « 17 places » -> « 17 places »": 1,
         ".claire > .cartes-f -> après .claire > .essentiel": 1,
         ".claire > .note-chiffres -> après .claire > .cartes-f": 1
       },
-      "sha256": "68611e49b15ea8fe424a041bf1771fb7039a86982f09b3bacbe92a07bde24e3d"
+      "sha256": "2970eecc377ab3d7488f9af69fe396f0bbab48fcecfed4e3b9e25970f50d8cde"
     }
   },
   "Cas-4-phrase-douce-tel.png": {
@@ -305,11 +382,50 @@
     "sha256": "adf21082f83aa60c7bb92aa025a310f3ce5ae716be4c93d3620d59c0b092ccfe",
     "derivee": {
       "retires": {
-        "sup.src": 4,
-        ".claire > .cartes-f -> après .claire > .essentiel": 1,
-        ".claire > .note-chiffres -> après .claire > .cartes-f": 1
+        ".claire > p.texte « 17 places » -> « 17 places »": 1
       },
-      "sha256": "adf21082f83aa60c7bb92aa025a310f3ce5ae716be4c93d3620d59c0b092ccfe"
+      "sha256": "4dfbc395b641c45a92b9e26f1ace27181e415dcc9a171b2f36ba4c1460508c1b"
+    },
+    "masque": {
+      "zones": [
+        {
+          "x": 27,
+          "y": 605,
+          "width": 2,
+          "height": 5
+        },
+        {
+          "x": 28,
+          "y": 611,
+          "width": 3,
+          "height": 2
+        },
+        {
+          "x": 30,
+          "y": 614,
+          "width": 2,
+          "height": 3
+        },
+        {
+          "x": 27,
+          "y": 645,
+          "width": 2,
+          "height": 5
+        },
+        {
+          "x": 28,
+          "y": 651,
+          "width": 3,
+          "height": 2
+        },
+        {
+          "x": 30,
+          "y": 654,
+          "width": 2,
+          "height": 3
+        }
+      ],
+      "sha256": "392f69fea894f6ccf8a0a7b3a38f35201b7bc751ff79a9e55bcb430479a1ba8b"
     }
   },
   "Cas-5-hors-sujet-ordi.png": {
@@ -376,6 +492,35 @@
         "sup.src": 3
       },
       "sha256": "4e0157fe458b6982f1b96a110d286da654998376b54ded259d97739358130ee9"
+    },
+    "masque": {
+      "zones": [
+        {
+          "x": 27,
+          "y": 425,
+          "width": 2,
+          "height": 5
+        },
+        {
+          "x": 28,
+          "y": 431,
+          "width": 3,
+          "height": 2
+        },
+        {
+          "x": 30,
+          "y": 434,
+          "width": 2,
+          "height": 3
+        },
+        {
+          "x": 249,
+          "y": 678,
+          "width": 3,
+          "height": 2
+        }
+      ],
+      "sha256": "49d4f995d63f9111183790599b7336beaa8d9fc8d6b613837f1e08e8c43da5ea"
     }
   },
   "Pan-3-claire-indisponible-ordi.png": {
@@ -402,6 +547,29 @@
         "sup.src": 3
       },
       "sha256": "8a35693fd74d3fad0df5e623be67433e528ccaf0d03de93649ceaa3a67a37ebd"
+    },
+    "masque": {
+      "zones": [
+        {
+          "x": 27,
+          "y": 446,
+          "width": 2,
+          "height": 5
+        },
+        {
+          "x": 28,
+          "y": 452,
+          "width": 3,
+          "height": 2
+        },
+        {
+          "x": 30,
+          "y": 455,
+          "width": 2,
+          "height": 3
+        }
+      ],
+      "sha256": "3a0a6475329e57526a24066d76472e6a3f78dd38b7489989142c8bff3e138491"
     }
   },
   "Pan-4-reponse-arretee-ordi.png": {
@@ -428,6 +596,41 @@
         "sup.src": 3
       },
       "sha256": "789e443aa44f0a0301c18c0cff68a9bbab9f16ef3628e297466a04ad568a8309"
+    },
+    "masque": {
+      "zones": [
+        {
+          "x": 27,
+          "y": 467,
+          "width": 2,
+          "height": 5
+        },
+        {
+          "x": 28,
+          "y": 473,
+          "width": 3,
+          "height": 2
+        },
+        {
+          "x": 30,
+          "y": 476,
+          "width": 2,
+          "height": 3
+        },
+        {
+          "x": 250,
+          "y": 686,
+          "width": 2,
+          "height": 4
+        },
+        {
+          "x": 249,
+          "y": 692,
+          "width": 1,
+          "height": 4
+        }
+      ],
+      "sha256": "a8057c948fc754d1c81d3b3264d9b2c175ab991684880ea6a8053c6c3acf9ad0"
     }
   },
   "Pan-5-signaler-ordi.png": {
@@ -448,13 +651,7 @@
     "titre": "4.5 Signaler : téléphone (feuille du bas)",
     "w": 390,
     "h": 844,
-    "sha256": "bd1270b4f9e2113d0a1cb3318ab11868f5af149ab6bb2098e6040b0972d00ef7",
-    "derivee": {
-      "retires": {
-        "sup.src": 3
-      },
-      "sha256": "bd1270b4f9e2113d0a1cb3318ab11868f5af149ab6bb2098e6040b0972d00ef7"
-    }
+    "sha256": "bd1270b4f9e2113d0a1cb3318ab11868f5af149ab6bb2098e6040b0972d00ef7"
   },
   "Pan-6-signale-ordi.png": {
     "ecran": "Pan-6-signale-ordi.dc.html",
@@ -480,6 +677,29 @@
         "sup.src": 3
       },
       "sha256": "5a8df7e01e08fc0df0a06a57c1235d7d5f3f247c83c63c14918568dfc751be0d"
+    },
+    "masque": {
+      "zones": [
+        {
+          "x": 27,
+          "y": 585,
+          "width": 2,
+          "height": 5
+        },
+        {
+          "x": 28,
+          "y": 591,
+          "width": 3,
+          "height": 2
+        },
+        {
+          "x": 30,
+          "y": 594,
+          "width": 2,
+          "height": 3
+        }
+      ],
+      "sha256": "1e3cf6fd3a40f3aa6e009ce84fad6023e6360118844ba675bcc716c23f26c889"
     }
   }
 }
