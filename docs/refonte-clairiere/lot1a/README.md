@@ -10,9 +10,14 @@ Ordre 2026-10-15-1840, sous-lot 1a. Branche `feat/clairiere-lot1a`, PR vers `ref
 - 1.6 : les trois fichiers de la sauvegarde recopiés (`Home-3-rdv-ordi.dc.html`, `Home-3-rdv-tel.dc.html`,
   `canvas.json`, `cmp` identiques le 15/10) ; seuls ces trois fichiers différaient entre la sauvegarde et la copie du
   dépôt (`diff -rq`). CARTE.md régénérée (titres des deux écrans). Références rendues pour les 8 écrans du sous-lot,
-  empreintes dans `verify/clairiere/references.json` (13 écrans au total).
+  dans le manifeste du lot (`verify/clairiere/references-lot1.json`), états dans `etats-lot1.mjs` (convention par lot,
+  PR #66) ; `references.json` et `etats.mjs` restent ceux du lot 0, sauf l'attente de la fin des animations dans le
+  geste qui ouvre le menu (exportée pour le lot 1).
 - Raccourcis (1.3, `Raccourcis.tsx`) recopiés par `vers-jsx.mjs`. Ils remplacent la frise quand aucune date n'est à
-  venir.
+  venir. Texte du raccourci Rendez-vous changé sur décision de Matteo (12697, Q14) : « Échangez 20 minutes en visio avec
+  l'équipe de Clairière. » ; écart déclaré dans `verify/clairiere/ecarts-acceptes-lot1.json`, limité à la boîte de ce
+  texte (nouvelle forme de zone `boite_de` dans `zones.mjs`), gardé par 4 assertions DOM (hauteur, largeur, taille et
+  couleur du texte égales des deux côtés).
 - Rendez-vous (1.6) : l'heure sous la date proche, la carte « Votre rendez-vous » du téléphone. Lu avec le type du lot 0,
   sans le modifier ; l'heure est lue en « 18:00 », « 18h00 » ou « 18 h 00 » (le type ne fixe pas son format).
 - Recherche (1.7) : `lib/clairiere/recherche-historique.ts` (titres et texte, sans casse ni accents, trouvailles par le
@@ -25,18 +30,26 @@ Ordre 2026-10-15-1840, sous-lot 1a. Branche `feat/clairiere-lot1a`, PR vers `ref
 - `/ai-grand-challenge-2026` supprimée (Matteo 12687). Le PDF du dossier (`public/dossier-orientai-ai-grand-challenge-2026.pdf`)
   est gardé : il n'est cité que par la page supprimée, mais il a pu être transmis au jury par son adresse.
 
+Liens « Échéances » : laissés sur /calendrier. /echeances arrive avec le lot 3a, pas encore dans refonte/clairiere
+(vérifié le 15/10 au merge de 4fbb2b3) ; ils passent à /echeances dès qu'il y est, la redirection du lot 3 couvre
+l'intervalle.
+
 Jour fictif de 1.3 : aucun dans l'atelier ; choisi le 15/06/2027 (après le dernier jalon de démo, 2 juin), seul cas où la
 frise est vide sans toucher dates.ts. Choix, pas mesure.
 
-## Mesures (15/10, build de production, port 3141)
+## Mesures (15/10, build de production, port 3141, harnais de refonte/clairiere 4fbb2b3 : compte strict)
+
+Depuis la PR #67, le compte strict des pixels (`exact.mjs`, 4 canaux, égalité exacte) décide ; `toHaveScreenshot` ne
+décide plus (il ignorait les pixels d'anticrénelage, mesure de la seconde Claudette). Toutes les lignes ci-dessous sont
+rejouées avec ce compte, après la fusion de refonte/clairiere.
 
 | Étape | Résultat |
 |---|---|
 | Gate statique (`verify-web.sh`) | typecheck, lint, 349 tests, build : 4 sur 4 |
-| Conformité au seuil 0, 13 écrans | 5 passages du site et 3 de l'atelier : 13 sur 13 à chaque passage (puis 3 passages après les derniers correctifs) |
-| Leviers | luminosité +0,4 % : 13 rouges ; décalage de 1 px : 13 rouges ; ocre : 10 rouges, 3 verts (1.4, 1.5 menu, 1.7 téléphone ne peignent aucun pixel en `--ocre`, même constat qu'au lot 0) ; recul : 1.4 et 1.5 menu rouges |
-| Second et troisième instruments (`planche.mjs --ref --site`, PIL) sur les 8 écrans du sous-lot | 0 pixel, 8 captures comptées |
-| Harnais `coquille.verif.mjs` (lot 0) | 31 contrôles verts, 3 passages |
+| Conformité, 13 écrans (lot 0 et lot 1) | 3 passages du site et 1 de l'atelier : 13 sur 13 ; 1.3 ordinateur hors de sa zone déclarée |
+| Leviers | luminosité +0,4 % : 13 rouges ; 1 px : 13 rouges ; `titres_lot1` (h1 à 99,6 %, levier propre au lot 1) : les 8 écrans du lot rouges, verts sur 1.4 et le menu de 1.5 (salutation dans la zone masquée derrière la feuille) ; ocre : 10 rouges, 3 verts (aucun pixel en `--ocre` sur 1.4, 1.5 menu, 1.7 téléphone) |
+| Second et troisième instruments (`planche.mjs --ref --site`, PIL) | 0 pixel sur 7 écrans du sous-lot ; 1.3 ordinateur : 7 606 pixels, tous dans la zone déclarée (boîte des écarts PIL x 1938-2391, y 1523-1595, zone x 1936-2490, y 1518-1603, en pixels écran) |
+| Harnais `coquille.verif.mjs` (lot 0) | 31 contrôles verts |
 | Harnais `accueil.verif.mjs` (nouveau) | 24 contrôles verts : recherche (focus, compte, ordre, surlignage, flèches, Échap, Entrée), raccourcis, /questions, carte du rendez-vous, mouvement normal et réduit ; axe 0 violation sur 4 états ; 0 erreur console |
 | Tests unitaires ajoutés | recherche (7), charte du mouvement (3, rouge sous `CLAIRIERE_SABOTAGE=mouvement`) |
 | Mouvement mesuré image par image | ouverture : feuille de 852 à 471 px en 320 ms, page de l'échelle 1 à 0,93 ; fermeture en 240 ms ; mouvement réduit : opacité 0 à 1 en 240 ms, page sans transformation |
@@ -52,7 +65,9 @@ Oracle vision :
   "reference": "docs/refonte-clairiere/atelier, écrans 1.3, 1.5, 1.6 (sauvegarde, variante équipe), 1.7",
   "score": 1.0,
   "verdict": "pass",
-  "differences": []
+  "differences": [
+    { "zone": "1.3 ordinateur, texte du raccourci Rendez-vous", "attendu": "« Faites le point avec un conseiller d'orientation. »", "constate": "« Échangez 20 minutes en visio avec l'équipe de Clairière. »", "gravite": "mineur, écart décidé par Matteo (12697), déclaré" }
+  ]
 }
 ```
 

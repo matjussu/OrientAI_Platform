@@ -74,7 +74,9 @@ export function Raccourcis() {
         </span>
         {" "}
         <span className="raccourci-texte">
-          {"Faites le point avec un conseiller d'orientation."}
+          {/* Décision Matteo 12697 (15/10) : texte de l'équipe, la prod n'a que la version équipe de Rendez-vous ; écart
+            déclaré dans verify/clairiere/ecarts-acceptes-lot1.json. */}
+        {"Échangez 20\u00a0minutes en visio avec l'équipe de Clairière."}
         </span>
         {" "}
         <span className="raccourci-lien">

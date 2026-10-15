@@ -17,7 +17,8 @@
  * VK_ECART=gardien_decalage | gardien_taille (defilement.mjs) ; le gardien doit rougir.
  * Leviers de la garde du décalage sous-pixel (decalage.mjs, écran déclaré seulement) : VK_ECART=sous_pixel_1px (le
  * site décalé d'1 px au lieu de 0,5) | sous_pixel_un_element (un seul élément décalé de 0,5 px de plus) ; et
- * VK_ECART=couleur_texte (couleur de .note-e décalée d'un niveau, écrans Échéances).
+ * VK_ECART=couleur_texte (couleur de .note-e décalée d'un niveau, écrans Échéances) ; VK_ECART=titres_lot1 (h1 à 99,6 %
+ * d'opacité, écrans du lot 1).
  *
  * Fichiers par lot (lots.mjs) : manifestes references*.json, états etats*.mjs, écarts ecarts-acceptes*.json.
  * VK_ECRANS=<motif> : ne joue que les écrans dont le fichier contient le motif (un lot à la fois).
@@ -70,6 +71,9 @@ const ECARTS = {
   sous_pixel_1px: { decalage: "tout" },
   sous_pixel_un_element: { decalage: "un" },
   couleur_texte: { css: ".note-e{color:#4D5C52 !important}", sonde: [".note-e", "color"] },
+  // Lot 1 : les titres (h1 de chaque écran du lot : salutation de l'accueil, « Vos questions ») à 99,6 % d'opacité,
+  // environ un niveau sur 255 sur leurs seuls pixels ; vise le texte, pas toute la page comme la luminosité.
+  titres_lot1: { css: "h1{opacity:.996 !important}", sonde: ["h1", "opacity"] },
 }
 const ecart = process.env.VK_ECART || "aucun"
 if (!(ecart in ECARTS)) throw new Error(`VK_ECART inconnu : ${ecart}`)
