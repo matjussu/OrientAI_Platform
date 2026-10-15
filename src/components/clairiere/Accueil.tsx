@@ -13,6 +13,7 @@ import { Grain } from "./Grain"
 import { IcoChevron, IcoEnvoyer, IcoMenu, IcoMicro, IcoReplier, IcoVerifie } from "./icones"
 import { Raccourcis } from "./Raccourcis"
 import { useApresHydratation } from "./use-apres-hydratation"
+import { useDictee } from "./use-dictee"
 
 /**
  * Accueil sans conversation (atelier : 1.1 Dir-1-matiere et Home-1-tel-d1, 1.2 Home-1b-sans-menu-ordi,
@@ -20,7 +21,7 @@ import { useApresHydratation } from "./use-apres-hydratation"
  * scripts/refonte-clairiere/vers-jsx.mjs ; jalons et suggestions extraits de l'écran 1.1
  * (src/lib/clairiere/donnees-atelier.json).
  *
- * Dictée (bouton micro) : présente comme dans l'atelier, branchée au lot 1 avec le champ de la conversation.
+ * Dictée (bouton micro) : use-dictee.ts, comme le champ de la conversation (lot 1b).
  */
 interface Props {
   onSubmit: (question: string) => void
@@ -106,6 +107,7 @@ function Salut({ taille, centre }: { taille: string; centre: boolean }) {
 export function AccueilOrdi({ onSubmit }: Props) {
   const { repliee, basculerRepli, aujourdhui } = useCoquille()
   const champ = useChamp(onSubmit)
+  const dictee = useDictee(champ.setValeur)
   const id = useId()
   const rdv = useRendezVous()
   // Avant l'hydratation, aucun contenu daté : ni frise ni raccourcis (voir use-apres-hydratation).
@@ -142,7 +144,7 @@ export function AccueilOrdi({ onSubmit }: Props) {
               <IcoVerifie />
               Sources officielles
             </span>
-            <button className="micro" type="button" aria-label="Dicter la question">
+            <button className="micro" type="button" {...dictee.bouton}>
               <IcoMicro />
             </button>
             <button className="envoyer" type="submit">
@@ -195,6 +197,7 @@ export function AccueilOrdi({ onSubmit }: Props) {
 export function AccueilTel({ onSubmit }: Props) {
   const { ouvrirMenu, aujourdhui } = useCoquille()
   const champ = useChamp(onSubmit)
+  const dictee = useDictee(champ.setValeur)
   const id = useId()
   const rdv = useRendezVous()
   const hydrate = useApresHydratation()
@@ -254,7 +257,7 @@ export function AccueilTel({ onSubmit }: Props) {
               <IcoVerifie />
               Sources officielles
             </span>
-            <button className="micro" type="button" aria-label="Dicter la question">
+            <button className="micro" type="button" {...dictee.bouton}>
               <IcoMicro />
             </button>
             <button className="envoyer" type="submit" aria-label="Envoyer" style={{ width: "44px", padding: "0", justifyContent: "center" }}>

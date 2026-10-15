@@ -5,6 +5,7 @@ import { useId, useState, type FormEvent, type KeyboardEvent, type ReactNode } f
 import { majuscule } from "@/lib/clairiere/reponse"
 
 import { useCoquille } from "../Coquille"
+import { useDictee } from "../use-dictee"
 import { IcoMenu, IcoReplier } from "../icones"
 import { SYMBOLE_ANIME } from "../symbole-anime"
 import type { Variante } from "./Reponse"
@@ -61,6 +62,7 @@ interface ChampProps {
 export function ChampConversation({ variante, enCours, onEnvoyer, onArreter }: ChampProps) {
   const [valeur, setValeur] = useState("")
   const id = useId()
+  const dictee = useDictee(setValeur)
   const tel = variante === "tel"
   const envoyer = (e?: FormEvent) => {
     e?.preventDefault()
@@ -99,7 +101,7 @@ export function ChampConversation({ variante, enCours, onEnvoyer, onArreter }: C
         </button>
       ) : (
         <>
-          <button className="micro" type="button" aria-label="Dicter la question">
+          <button className="micro" type="button" {...dictee.bouton}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <rect x="9" y="3" width="6" height="11" rx="3" />
               <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />

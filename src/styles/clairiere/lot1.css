@@ -55,3 +55,7 @@
   .anim-eclosion circle, .anim-eclosion .soleil { animation: none; }
   .etape.cours .reflet { animation: none; }
 }
+
+/* Dictée en cours (use-dictee.ts) : aucun écran de l'atelier ne la montre ; le micro passe en sauge tant que le
+   navigateur écoute, sans changer de forme. Choix, pas mesure. */
+.micro[aria-pressed="true"] { color: #5E8A5A; }
