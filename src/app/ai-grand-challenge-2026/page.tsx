@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 
-import { AppShell } from "@/components/app-shell/AppShell"
+import { CoquilleAncienne } from "@/components/clairiere/Coquille"
 
 /**
  * Page dossier de présentation INRIA AI Grand Challenge 2026.
@@ -669,8 +669,8 @@ export function DossierClient() {
 
 export default function AiGrandChallenge2026Page() {
   return (
-    <AppShell>
+    <CoquilleAncienne titre="AI Grand Challenge 2026">
       <DossierClient />
-    </AppShell>
+    </CoquilleAncienne>
   )
 }

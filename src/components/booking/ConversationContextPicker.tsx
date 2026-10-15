@@ -176,9 +176,9 @@ export function ConversationContextPicker({
               className="mt-0.5 size-4 shrink-0 text-muted-foreground"
             />
             <div className="text-[13px] leading-relaxed text-ink">
-              <p className="font-medium">Aucune conversation OrientAI pour l&apos;instant.</p>
+              <p className="font-medium">Aucune conversation avec Claire pour l&apos;instant.</p>
               <p className="mt-0.5 text-muted-foreground">
-                Discutez d&apos;abord avec OrientAI pour générer un résumé automatique,
+                Discutez d&apos;abord avec Claire pour générer un résumé automatique,
                 ou décrivez votre sujet à la main ci-dessous.
               </p>
             </div>
@@ -382,7 +382,7 @@ function SummaryConsentPrompt({ onAccept }: SummaryConsentPromptProps) {
         Résumé pour le conseiller
       </p>
       <p className="text-[13px] leading-relaxed text-ink">
-        Pour préparer le rendez-vous, OrientAI peut résumer cette conversation.
+        Pour préparer le rendez-vous, Claire peut résumer cette conversation.
         Les derniers messages seront envoyés à notre service d&apos;IA pour
         générer le résumé, que vous pourrez relire et modifier avant envoi au
         conseiller. Rien n&apos;est transmis sans votre accord.

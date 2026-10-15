@@ -51,7 +51,7 @@ test("UI shows validation error when /api/v1/ask returns 400 VALIDATION_ERROR (s
   )
 
   await page.goto("/")
-  const textarea = page.getByRole("textbox", { name: /question d'orientation/i })
+  const textarea = page.getByRole("textbox", { name: /^votre question/i })
   await textarea.fill("Question test pour scénario H1 propagation")
   await textarea.press("Enter")
 
@@ -59,7 +59,7 @@ test("UI shows validation error when /api/v1/ask returns 400 VALIDATION_ERROR (s
   // Scope dans le log container pour éviter la collision strict-mode avec
   // `#__next-route-announcer__` (role="alert" injecté par Next.js App Router).
   const alert = page
-    .getByRole("log", { name: /Conversation avec OrientAI/i })
+    .getByRole("log", { name: /Conversation avec Claire/i })
     .getByRole("alert")
   await expect(alert).toBeVisible()
   await expect(alert).toContainText("ta question ou l'historique est trop long")
@@ -91,14 +91,14 @@ test("UI shows timeout error when /api/v1/ask returns 504 ORIENTIA_TIMEOUT (scen
   )
 
   await page.goto("/")
-  const textarea = page.getByRole("textbox", { name: /question d'orientation/i })
+  const textarea = page.getByRole("textbox", { name: /^votre question/i })
   await textarea.fill("Question test pour scénario H2 timeout pipeline")
   await textarea.press("Enter")
 
   // Scope dans le log container pour éviter la collision strict-mode avec
   // `#__next-route-announcer__` (role="alert" injecté par Next.js App Router).
   const alert = page
-    .getByRole("log", { name: /Conversation avec OrientAI/i })
+    .getByRole("log", { name: /Conversation avec Claire/i })
     .getByRole("alert")
   await expect(alert).toBeVisible()
   await expect(alert).toContainText("OrientIA a mis trop de temps")

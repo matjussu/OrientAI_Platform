@@ -34,14 +34,14 @@ export interface SeedAnswer {
 
 const FALLBACK_ANSWER: SeedAnswer = {
   matchPatterns: [],
-  answer: `Pour le moment OrientAI fonctionne en mode démo local — le backend n'est pas exposé sur cet environnement. Voici une réponse type qui illustre le format attendu.
+  answer: `Pour le moment Clairière fonctionne en mode démo local : le backend n'est pas exposé sur cet environnement. Voici une réponse type qui illustre le format attendu.
 
-**TL;DR** : OrientAI te répondra avec des sources concrètes, des chiffres sourcés et un avertissement clair quand une information sort du périmètre des fiches officielles indexées.
+**TL;DR** : Claire te répondra avec des sources concrètes, des chiffres sourcés et un avertissement clair quand une information sort du périmètre des fiches officielles indexées.
 
 **3 pistes concrètes** :
 1. Vérifier ta voie d'accès auprès du CIO le plus proche
 2. Croiser avec une fiche Parcoursup ou ONISEP
-3. Demander à OrientAI une réponse plus précise quand tu auras formulé ta question
+3. Demander à Claire une réponse plus précise quand tu auras formulé ta question
 
 **Limites** : sans backend live, je ne peux pas faire le RAG sur les ~52 000 fiches indexées. La démo seedée affiche cependant des réponses calibrées sur des cas réels audités Sprint 11.`,
   sources: [

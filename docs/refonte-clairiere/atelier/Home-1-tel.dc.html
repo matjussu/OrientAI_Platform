@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Home, première visite, téléphone</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./clairiere.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}a{color:#1F3D2B}a:hover{color:#2A4C37}</style>
+</helmet>
+<div class="tel">
+  <div class="lueur" aria-hidden="true" style="width: 620px; height: 360px; left: 50%; bottom: -150px; margin-left: -310px"></div>
+
+  <div class="tel-barre">
+    <button class="ico" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <a class="marque" href="#" style="font-size: 18px"><svg viewBox="0 0 100 100" width="24" height="24" aria-hidden="true"><g fill="#CFDCC6"><circle cx="86" cy="50" r="6"/><circle cx="81.2" cy="68" r="6"/><circle cx="68" cy="81.2" r="6"/><circle cx="50" cy="86" r="6"/><circle cx="32" cy="81.2" r="6"/><circle cx="18.8" cy="68" r="6"/><circle cx="14" cy="50" r="6"/><circle cx="18.8" cy="32" r="6"/><circle cx="32" cy="18.8" r="6"/><circle cx="50" cy="14" r="6"/><circle cx="68" cy="18.8" r="6"/><circle cx="81.2" cy="32" r="6"/></g><g fill="#5E8A5A"><circle cx="68" cy="50" r="3.5"/><circle cx="59" cy="65.6" r="3.5"/><circle cx="41" cy="65.6" r="3.5"/><circle cx="32" cy="50" r="3.5"/><circle cx="41" cy="34.4" r="3.5"/><circle cx="59" cy="34.4" r="3.5"/></g><circle cx="50" cy="50" r="9" fill="#E8B04B"/></svg>Clairière</a>
+    <button class="ico" type="button" aria-label="Ajouter votre prénom"><span class="avatar" style="width: 32px; height: 32px; background: #33583F"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span></button>
+  </div>
+
+  <div style="flex: 1; display: flex; flex-direction: column; padding: 36px 24px 0; gap: 26px; position: relative">
+    <h1 class="salut" style="font-size: 40px">Bonjour.<span>Quelle est votre question ?</span></h1>
+
+    <a href="#" style="display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 16px; background: rgba(244,241,232,.07); border: 1px solid rgba(244,241,232,.16); color: #F4F1E8; text-decoration: none">
+      <span style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; letter-spacing: .05em; color: #E8B04B">PROCHAINE GRANDE DATE<span style="font-weight: 600; letter-spacing: 0; color: #C9D6C2; font-size: 13px">Toutes les dates <span aria-hidden="true">→</span></span></span>
+      <span style="font-size: 16.5px; font-weight: 700">Vœux Parcoursup : janvier à mars 2027</span>
+      <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #C9D6C2"><span style="width: 8px; height: 8px; border-radius: 9px; border: 1.5px dashed #E8B04B"></span>dates à confirmer</span>
+    </a>
+
+    <a href="#" style="font-size: 14px; color: #C9D6C2; text-underline-offset: 3px; align-self: flex-start">Comment Claire répond : ses sources, ses limites</a>
+  </div>
+
+  <div style="flex: none; padding: 0 14px 16px; display: flex; flex-direction: column; gap: 12px; position: relative">
+    <div class="puces" style="overflow: hidden; margin-right: -14px">
+      <a class="puce" href="#">Licence ou BUT en informatique ?</a>
+      <a class="puce" href="#">Devenir kiné : le parcours</a>
+      <a class="puce" href="#">Prépa MPSI : mes chances ?</a>
+    </div>
+    <form class="champ" action="#" style="padding: 14px 12px 10px 16px; gap: 10px">
+      <label class="vh" for="qt1">Votre question</label>
+      <textarea id="qt1" placeholder="Ex. : quelles licences d'informatique près de Lyon ?" style="font-size: 16px; height: 46px"></textarea>
+      <div class="champ-pied">
+        <span class="badge-sources" style="font-size: 13px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Sources officielles</span>
+        <button class="micro" type="button" aria-label="Dicter la question"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        <button class="envoyer" type="submit" aria-label="Envoyer" style="width: 44px; padding: 0; justify-content: center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+      </div>
+    </form>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "_lire": "Zones masquées dans la comparaison, écran par écran. Jamais un seuil relâché : la zone est un rectangle mesuré sur l'artboard (references.mjs), masqué des deux côtés, et tout le reste de l'écran est comparé à 0 pixel. Chaque zone porte sa raison, l'accord daté et des assertions DOM qui gardent la zone non aveugle (lues sur l'artboard et sur le site, comparées entre elles).",
+  "Home-1d-menu-tel-feuille-verte.dc.html": {
+    "zones": { "au_dessus_de": "nav[aria-label=\"Menu\"]", "coins_de": "nav[aria-label=\"Menu\"]" },
+    "raison": "La page qui recule derrière la feuille est simplifiée dans l'atelier (logo, salutation, rectangle crème de 66 px ; ni grain, ni lueurs, ni carte, ni bouton menu). Sur le site c'est la vraie page qui recule. Masqué : la bande de page visible au-dessus de la feuille, et les deux coins arrondis du haut de la feuille, où cette page transparaît et se mêle au bord antialiasé.",
+    "accord": "accord Jarvis 15/10 17h10, page réelle au lieu de la page simplifiée de la maquette",
+    "assertions": [
+      { "atelier": "body > div > div[aria-hidden=\"true\"]", "site": ".cq-tel > div:first-child", "propriete": "transform" },
+      { "atelier": "body > div", "site": ".cq-tel", "propriete": "background-color" },
+      { "atelier": "body > div > div[aria-hidden=\"true\"]", "site": ".cq-tel > div:first-child", "propriete": "border-radius" }
+    ]
+  },
+  "Home-2-menu-tel-retour.dc.html": {
+    "zones": { "au_dessus_de": "nav[aria-label=\"Menu\"]", "coins_de": "nav[aria-label=\"Menu\"]" },
+    "raison": "Même cas que l'écran 1.4 : page simplifiée dans l'atelier, vraie page sur le site.",
+    "accord": "accord Jarvis 15/10 17h10, page réelle au lieu de la page simplifiée de la maquette",
+    "assertions": [
+      { "atelier": "body > div > div[aria-hidden=\"true\"]", "site": ".cq-tel > div:first-child", "propriete": "transform" },
+      { "atelier": "body > div", "site": ".cq-tel", "propriete": "background-color" },
+      { "atelier": "body > div > div[aria-hidden=\"true\"]", "site": ".cq-tel > div:first-child", "propriete": "border-radius" }
+    ]
+  }
+}

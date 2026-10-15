@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 
-import { AppShell } from "@/components/app-shell/AppShell"
+import { CoquilleAncienne } from "@/components/clairiere/Coquille"
 import { Badge } from "@/components/ui/badge"
 
 interface DocLayoutProps {
@@ -14,7 +14,7 @@ interface DocLayoutProps {
 
 export function DocLayout({ number, category, title, intro, children }: DocLayoutProps) {
   return (
-    <AppShell>
+    <CoquilleAncienne titre={title}>
       <article className="relative mx-auto w-full max-w-4xl px-4 py-10 sm:py-16">
         <span
           aria-hidden="true"
@@ -49,7 +49,7 @@ export function DocLayout({ number, category, title, intro, children }: DocLayou
 
         <DocFooter />
       </article>
-    </AppShell>
+    </CoquilleAncienne>
   )
 }
 
@@ -62,7 +62,7 @@ export function DocLayout({ number, category, title, intro, children }: DocLayou
 function DocFooter() {
   return (
     <footer className="mt-16 flex flex-col items-start gap-2 border-t border-border pt-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:gap-6">
-      <span>OrientAI Platform · open source</span>
+      <span>Clairière · open source</span>
       <nav aria-label="Pages institutionnelles" className="flex flex-wrap gap-4">
         <Link
           href="/accessibilite"

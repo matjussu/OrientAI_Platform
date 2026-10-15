@@ -1,14 +1,13 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { motion } from "motion/react"
 import { ArrowDown } from "lucide-react"
 import { toast } from "sonner"
 
 import { allerALaFin, Conversation } from "@/components/chat/Conversation"
-import { EmptyStateHero, EmptyStatePrompts } from "@/components/chat/EmptyState"
+import { AccueilOrdi, AccueilTel } from "@/components/clairiere/Accueil"
+import { Coquille, CoquilleAncienne } from "@/components/clairiere/Coquille"
 import { MessageInput } from "@/components/chat/MessageInput"
-import { PrototypeNotice } from "@/components/chat/PrototypeNotice"
 import type { MessageData } from "@/components/chat/Message"
 import { useConversations } from "@/contexts/conversations-context"
 import { useProfile } from "@/contexts/profile-context"
@@ -17,16 +16,6 @@ import type { Formations } from "@/lib/api/forme-schemas"
 import type { ApiError, Source } from "@/lib/api/schemas"
 import { shouldFallbackToMarkdown, type NarrativeResponse } from "@/lib/api/narrative-schemas"
 import { askOrientiaStream } from "@/lib/orientia-stream-client"
-
-/**
- * Entry animation MessageInput — alignée Hero + PromptCard + booking-enter.
- * duration 0.6s · ease easeOutExpo · y 8 · blur 4px → 0 · delay 70ms (entre Hero et cards).
- */
-const MESSAGE_INPUT_REVEAL = {
-  initial: { opacity: 0, y: 8, filter: "blur(4px)" },
-  animate: { opacity: 1, y: 0, filter: "blur(0px)" },
-  transition: { duration: 0.6, delay: 0.07, ease: [0.16, 1, 0.3, 1] as const },
-}
 
 /**
  * ID stable du message en cours de streaming. Distinct des UUID générés par
@@ -228,12 +217,12 @@ export function HomeChat() {
             // schemas.ts HistoryMessageSchema). Le backend v2 ne doit pas l'envoyer (REPONSE_VIDE) : défense en profondeur.
             if (accContent.trim().length === 0) {
               const vide: ApiError = {
-                error: "OrientAI n'a pas produit de réponse. Réessaie dans un instant.",
+                error: "Claire n'a pas produit de réponse. Réessaie dans un instant.",
                 code: "REPONSE_VIDE",
               }
               setError(vide)
               setStatus("error")
-              toast.error("OrientAI n'a pas pu répondre", { description: vide.error })
+              toast.error("Claire n'a pas pu répondre", { description: vide.error })
               setStreamingMessage(null)
               setEtape(null)
               break
@@ -263,7 +252,7 @@ export function HomeChat() {
             }
             setError(apiErr)
             setStatus("error")
-            toast.error("OrientAI n'a pas pu répondre", { description: apiErr.error })
+            toast.error("Claire n'a pas pu répondre", { description: apiErr.error })
             setStreamingMessage(null)
             break
           }
@@ -326,35 +315,19 @@ export function HomeChat() {
     void askOrientAI(lastUser.content)
   }
 
+  // Refonte Clairière, lot 0 : accueil de l'atelier (écrans 1.1, 1.2, 1.5) ; la conversation reste celle de
+  // fb1ca08 dans la nouvelle coquille jusqu'au lot 1. Titre neutre « Conversation » : le sujet ne s'affiche
+  // jamais en titre (règle de l'écran 3.1), et le titre par question arrive avec le lot 1.
   if (isEmpty) {
-    return (
-      <div className="flex flex-1 flex-col px-6 py-10 sm:py-14">
-        <div className="mx-auto flex w-full max-w-[880px] flex-col gap-7">
-          <EmptyStateHero />
-          <PrototypeNotice />
-          <motion.div {...MESSAGE_INPUT_REVEAL}>
-            <MessageInput
-              value={draft}
-              onValueChange={setDraft}
-              onSubmit={askOrientAI}
-              isLoading={false}
-              sticky={false}
-              impact
-              placeholder="Posez votre question à OrientAI…"
-              className="max-w-[880px]"
-            />
-          </motion.div>
-          <EmptyStatePrompts onSelectSuggestion={setDraft} />
-        </div>
-      </div>
-    )
+    return <Coquille ordi={<AccueilOrdi onSubmit={askOrientAI} />} tel={<AccueilTel onSubmit={askOrientAI} />} />
   }
 
   return (
-    <div className="flex flex-1 flex-col">
+    <CoquilleAncienne titre="Conversation">
+    <div className="flex h-full flex-col">
       {/* Titre de page pour les lecteurs d'écran : la vue conversation n'en avait pas (axe page-has-heading-one,
           mesuré dans Chromium le 02/10). */}
-      <h1 className="sr-only">Conversation avec OrientAI</h1>
+      <h1 className="sr-only">Conversation avec Claire</h1>
       <div className="flex-1 overflow-y-auto">
         <Conversation
           messages={renderedMessages}
@@ -390,5 +363,6 @@ export function HomeChat() {
         }
       />
     </div>
+    </CoquilleAncienne>
   )
 }

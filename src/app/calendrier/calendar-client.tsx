@@ -29,10 +29,10 @@ export function CalendarClient() {
     return <CalendarSkeleton />
   }
 
-  // OnboardingGate redirige déjà — ce return ne sert que de filet de sécurité visuel
-  // pendant le tick entre le rendu hydraté et la redirection effective.
+  // Refonte Clairière, lot 0 : plus d'onboarding ni de choix de profil (README de l'atelier l.53-54). Sans
+  // profil, la vue lycéen sans prénom ; la page entière est remplacée par Échéances au lot 3.
   if (!profile) {
-    return <CalendarSkeleton />
+    return <LyceenCalendar today={today} firstName={null} />
   }
 
   const firstName = profile.firstName

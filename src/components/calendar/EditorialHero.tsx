@@ -242,7 +242,7 @@ function EmptyHero({ monthLabel, firstName, reduceMotion }: EmptyHeroProps) {
         className="max-w-[540px] text-[15px] leading-relaxed text-muted-foreground"
       >
         Rien d&apos;urgent en ce moment. C&apos;est le bon moment pour explorer une formation
-        ou poser une question à OrientAI.
+        ou poser une question à Claire.
       </motion.p>
     </motion.section>
   )

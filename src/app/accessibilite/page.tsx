@@ -3,9 +3,9 @@ import { ExternalLink, Mail } from "lucide-react"
 import { DocLayout, DocSection } from "@/components/docs/DocLayout"
 
 export const metadata = {
-  title: "Déclaration d'accessibilité — OrientAI",
+  title: "Déclaration d'accessibilité - Clairière",
   description:
-    "Engagement RGAA 4.1 d'OrientAI Platform : état de conformité, méthodologie d'audit, voies de recours. Format Etalab.",
+    "Engagement RGAA 4.1 de Clairière : état de conformité, méthodologie d'audit, voies de recours. Format Etalab.",
 }
 
 /**
@@ -22,11 +22,11 @@ export default function AccessibilitePage() {
       number="A11Y"
       category="Conformité"
       title="Déclaration d'accessibilité."
-      intro="OrientAI Platform s'engage à rendre son service accessible conformément à l'article 47 de la loi n° 2005-102 du 11 février 2005. Cette déclaration s'applique au site OrientAI Platform."
+      intro="Clairière s'engage à rendre son service accessible conformément à l'article 47 de la loi n° 2005-102 du 11 février 2005. Cette déclaration s'applique au site Clairière."
     >
       <DocSection index="A11Y.01" title="État de conformité">
         <p>
-          OrientAI Platform est en{" "}
+          Clairière est en{" "}
           <strong className="text-primary">conformité</strong> avec le
           Référentiel Général d&apos;Amélioration de l&apos;Accessibilité (
           <abbr title="Référentiel Général d'Amélioration de l'Accessibilité">
@@ -168,7 +168,7 @@ export default function AccessibilitePage() {
       <DocSection index="A11Y.07" title="Retour d'information et contact">
         <p>
           Si vous n&apos;arrivez pas à accéder à un contenu ou à un service,
-          vous pouvez contacter le responsable d&apos;OrientAI pour être orienté
+          vous pouvez contacter le responsable de Clairière pour être orienté
           vers une alternative accessible ou obtenir le contenu sous une autre
           forme.
         </p>
@@ -176,7 +176,7 @@ export default function AccessibilitePage() {
           <li className="flex items-center gap-2">
             <Mail aria-hidden="true" className="size-4 text-primary" />
             <a
-              href="mailto:matteolepietre@gmail.com?subject=Accessibilit%C3%A9%20OrientAI"
+              href="mailto:matteolepietre@gmail.com?subject=Accessibilit%C3%A9%20Clairi%C3%A8re"
               className="focus-ring-strong rounded-sm text-primary underline underline-offset-4"
             >
               matteolepietre@gmail.com

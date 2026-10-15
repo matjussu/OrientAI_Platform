@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Home, retour, téléphone</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./clairiere.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}a{color:#1F3D2B}a:hover{color:#2A4C37}</style>
+</helmet>
+<div style="width: 390px; height: 844px; background: #F4F1E8; padding: 8px; display: flex; font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif">
+  <div class="heros" style="flex: 1; display: flex; flex-direction: column; background: linear-gradient(165deg, #2A4C37 0%, #1F3D2B 40%, #182F21 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 18px 40px -18px rgba(31,61,43,.45)">
+    <div aria-hidden="true" style="position: absolute; width: 360px; height: 360px; left: -140px; top: -160px; border-radius: 50%; background: rgba(127,161,118,.22); filter: blur(70px)"></div>
+    <div aria-hidden="true" style="position: absolute; width: 440px; height: 260px; left: 50%; margin-left: -220px; bottom: -20px; border-radius: 50%; background: radial-gradient(closest-side, rgba(246,205,120,.50), rgba(232,176,75,.20) 55%, rgba(232,176,75,0)); mix-blend-mode: screen; filter: blur(24px)"></div>
+    <svg class="grain" aria-hidden="true" style="opacity: .16"><filter id="g2t"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"></feTurbulence><feColorMatrix type="saturate" values="0"></feColorMatrix></filter><rect width="100%" height="100%" filter="url(#g2t)"></rect></svg>
+
+    <div style="position: relative; height: 60px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 6px">
+      <button class="ico" type="button" aria-label="Menu" style="width: 44px; height: 44px; color: #F4F1E8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"></path></svg></button>
+      <a href="#" aria-label="Clairière, accueil" style="display: flex"><img src="/_blob/f1680cd359f21400d359e3ad28185be5" alt="" style="height: 25px; width: 109px"></a>
+      <span aria-hidden="true" style="width: 44px; height: 44px"></span>
+    </div>
+
+    <div style="position: relative; flex: 1; display: flex; flex-direction: column; gap: 22px; padding: 30px 18px 0">
+      <h1 class="salut" style="font-size: 40px">Bonjour Matteo.<span style="color: #CFDCC6">Quelle est votre question ?</span></h1>
+      <a href="#" style="display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 16px; background: #FBF9F3; color: #1F3D2B; text-decoration: none; box-shadow: 0 10px 24px -14px rgba(0,0,0,.6); padding-right: 17px; padding-left: 17px; margin-right: 0px; margin-left: 0px; margin-top: 11px; margin-bottom: 11px">
+        <span style="width: 12px; height: 12px; flex: none; border-radius: 99px; background: #E8B04B; box-shadow: 0 0 0 4px rgba(232,176,75,.25)"></span>
+        <span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.05em; color: rgb(122, 84, 16)">PROCHAINE DATE PARCOURSUP</span>
+          <span style="font-size: 16px; font-weight: 700">20 janv. : ouverture des vœux</span>
+        </span>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+      </a>
+      
+    </div>
+
+    <div style="position: relative; flex: none; padding: 0 10px 28px; display: flex; flex-direction: column; gap: 12px">
+      <div class="puces" style="overflow: hidden; margin-right: -10px">
+        <a class="puce" href="#" style="border-style: none">Licence ou BUT en informatique ?</a>
+        <a class="puce" href="#" style="border-style: none">Devenir kiné : le parcours</a>
+        <a class="puce" href="#">Prépa MPSI : mes chances ?</a>
+      </div>
+      <form class="champ" action="#" style="padding: 14px 12px 10px 16px; gap: 10px; box-shadow: 0 0 0 1px rgba(255,255,255,.5) inset, 0 0 0 6px rgba(244,241,232,.10), 0 24px 50px -20px rgba(8,20,13,.6)">
+        <label class="vh" for="q-2t">Votre question</label>
+        <textarea id="q-2t" placeholder="Ex. : quelles licences d'informatique près de Lyon ?" style="font-size: 16px; height: 46px"></textarea>
+        <div class="champ-pied">
+          <span class="badge-sources" style="font-size: 13px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12l3 3 5-6"></path></svg>Sources officielles</span>
+          <button class="micro" type="button" aria-label="Dicter la question"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button>
+          <button class="envoyer" type="submit" aria-label="Envoyer" style="width: 44px; padding: 0; justify-content: center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg></button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -326,7 +326,7 @@ export async function* realSSEStream(
     if (delaiExpire && err instanceof DOMException && err.name === "AbortError") {
       yield {
         type: "error",
-        error: `OrientAI n'a pas répondu en ${Math.round(timeoutMs / 1000)} secondes. Réessaie dans un instant.`,
+        error: `Claire n'a pas répondu en ${Math.round(timeoutMs / 1000)} secondes. Réessaie dans un instant.`,
         code: "ORIENTIA_TIMEOUT",
       }
       return

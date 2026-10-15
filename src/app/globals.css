@@ -1,4 +1,17 @@
-@import "tailwindcss";
+/* Refonte Clairière (lot 0) : preflight de Tailwind n'est plus global. L'atelier tourne sans lui, et
+   il déplace à lui seul de 35 530 à 673 160 pixels sur les 5 écrans de la coquille (mesure du 15/10,
+   docs/refonte-clairiere/PROPOSITION.md §3). Il ne s'applique plus qu'à l'ancien contenu (.ancien).
+   clairiere.css est dans la couche la plus basse : dans l'arbre Clairière, seuls ses règles, les styles
+   du navigateur et les styles en ligne agissent, comme dans l'atelier ; dans .ancien, preflight et les
+   utilitaires l'emportent sur ses règles d'éléments (a, button, body). */
+@layer clairiere, theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "../styles/clairiere/preflight-ancien.css" layer(base);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "../styles/clairiere/police.css";
+@import "../styles/clairiere/clairiere.css" layer(clairiere);
+@import "../styles/clairiere/atelier-tete.css" layer(clairiere);
+@import "../styles/clairiere/coquille.css" layer(clairiere);
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
@@ -38,9 +51,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-instrument-serif);
+  --font-sans: var(--police);
+  --font-mono: var(--police);
+  --font-heading: var(--police);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -226,18 +239,19 @@
 }
 
 @layer base {
-  * {
+  :where(.ancien),
+  :where(.ancien) * {
     @apply border-border outline-ring/50;
   }
   /* Body background — papier crème #F7F2E9 + texture noise SVG (turbulence 3.5% alpha)
      pour grain papier subtil. Le SVG est inline data-URI (pas de requête réseau).
      baseFrequency=.9 = grain fin, motif tile 180×180px non-perceptible. */
-  body {
+  :where(.ancien) {
     @apply text-foreground font-sans;
     background-color: #F7F2E9;
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .035 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
   }
-  html {
+  :where(.ancien) {
     @apply font-sans;
   }
 
@@ -307,30 +321,31 @@
   }
 
   /* Selection color — Corail accent texte sélectionné */
-  ::selection {
+  :where(.ancien) ::selection {
     background-color: rgb(229 90 60 / 0.3); /* accent #E55A3C @ 30% */
     color: #15151A;
   }
 
   /* Custom scrollbar — Bleu institutionnel subtle */
-  * {
+  :where(.ancien),
+  :where(.ancien) * {
     scrollbar-width: thin;
     scrollbar-color: rgb(31 63 181 / 0.2) transparent;
   }
-  *::-webkit-scrollbar {
+  :where(.ancien) *::-webkit-scrollbar {
     width: 10px;
     height: 10px;
   }
-  *::-webkit-scrollbar-track {
+  :where(.ancien) *::-webkit-scrollbar-track {
     background: transparent;
   }
-  *::-webkit-scrollbar-thumb {
+  :where(.ancien) *::-webkit-scrollbar-thumb {
     background-color: rgb(31 63 181 / 0.18);
     border-radius: 999px;
     border: 2px solid transparent;
     background-clip: padding-box;
   }
-  *::-webkit-scrollbar-thumb:hover {
+  :where(.ancien) *::-webkit-scrollbar-thumb:hover {
     background-color: rgb(31 63 181 / 0.35);
   }
 }

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Menu ouvert sur téléphone, tiroir latéral</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./clairiere.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}a{color:#1F3D2B}a:hover{color:#2A4C37}</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #E9E5DA; font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; color: #F4F1E8">
+
+  <div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; padding: 8px; display: flex; transform: translateX(286px) scale(.9); transform-origin: left center; border-radius: 30px; background: #F4F1E8; box-shadow: -20px 0 50px rgba(15,32,23,.35)">
+    <div class="heros" style="flex: 1; display: flex; flex-direction: column; background: linear-gradient(165deg, #2A4C37 0%, #1F3D2B 40%, #182F21 100%)">
+      <div style="height: 60px"></div>
+      <p class="salut" style="font-size: 40px; padding: 30px 18px 0">Bonjour.<span style="color: #CFDCC6">Quelle est votre question ?</span></p>
+      <div style="margin: 34px 18px 0; height: 62px; border-radius: 16px; background: #FBF9F3"></div>
+      <div style="margin: auto 10px 10px; height: 120px; border-radius: 20px; background: #FBF9F3"></div>
+    </div>
+    <div style="position: absolute; inset: 0; border-radius: 30px; background: rgba(15,32,23,.40)"></div>
+  </div>
+
+  <nav class="side" aria-label="Menu" style="position: absolute; left: 8px; top: 8px; bottom: 8px; width: 290px; overflow: hidden; background: linear-gradient(165deg, #2A4C37 0%, #1F3D2B 42%, #182F21 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 20px 50px -10px rgba(15,32,23,.6)">
+    <svg class="grain" aria-hidden="true" style="opacity: .14"><filter id="gm1"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#gm1)"/></svg>
+    <div class="side-haut" style="position: relative">
+      <a href="#" aria-label="Clairière, accueil" style="display: flex"><img src="/_blob/f1680cd359f21400d359e3ad28185be5" alt="" style="height: 27px; width: 117px"></a>
+      <button class="ico" type="button" aria-label="Fermer le menu" style="width: 44px; height: 44px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <a class="btn-nouvelle" href="#" style="position: relative; min-height: 48px; box-shadow: inset 0 -1px 0 rgba(31,61,43,.12), 0 6px 16px -8px rgba(0,0,0,.5)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nouvelle question</a>
+    <div class="nav" style="position: relative">
+      <a href="#" style="min-height: 48px"><i style="background: rgba(244,241,232,.08); box-shadow: inset 0 1px 0 rgba(255,255,255,.08)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg></i>Mes possibilités</a>
+      <a href="#" style="min-height: 48px"><i style="background: rgba(244,241,232,.08); box-shadow: inset 0 1px 0 rgba(255,255,255,.08)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></i>Échéances</a>
+      <a href="#" style="min-height: 48px"><i style="background: rgba(244,241,232,.08); box-shadow: inset 0 1px 0 rgba(255,255,255,.08)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></i>Rendez-vous</a>
+    </div>
+    <div class="side-sep" aria-hidden="true" style="position: relative; background: rgba(244,241,232,.1)"></div>
+    <p class="side-lib" style="position: relative; color: #CFDCC6">Vos questions</p>
+    <p class="side-vide" style="position: relative; color: #CFDCC6">Elles s'afficheront ici, gardées sur cet appareil.</p>
+    <div class="carte-compte" style="position: relative; padding: 6px 6px 6px 10px; background: rgba(244,241,232,.07); box-shadow: inset 0 1px 0 rgba(255,255,255,.07)">
+      <a href="#" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; color: inherit; text-decoration: none"><span class="avatar" style="background: #5E8A5A"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span><b>Ajouter votre prénom</b><small style="color: #CFDCC6">Gardé sur cet appareil</small></span></a>
+      <a class="ico" href="#" aria-label="Réglages" style="color: #F4F1E8; width: 44px; height: 44px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a>
+    </div>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

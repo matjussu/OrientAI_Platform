@@ -1,0 +1,34 @@
+{
+  "source": "docs/refonte-clairiere/atelier/Dir-1-matiere.dc.html (écran 1.1)",
+  "jalons": [
+    {
+      "date": "2027-01-20",
+      "libelle": "20 janv.",
+      "quoi": "Ouverture des vœux",
+      "demarche": "parcoursup"
+    },
+    {
+      "date": "2027-03-11",
+      "libelle": "11 mars",
+      "quoi": "Dernier jour pour les vœux",
+      "demarche": "parcoursup"
+    },
+    {
+      "date": "2027-04-01",
+      "libelle": "1er avril",
+      "quoi": "Confirmation des vœux",
+      "demarche": "parcoursup"
+    },
+    {
+      "date": "2027-06-02",
+      "libelle": "2 juin",
+      "quoi": "Premières réponses",
+      "demarche": "parcoursup"
+    }
+  ],
+  "suggestions": [
+    "Licence ou BUT en informatique ?",
+    "Devenir kiné : le parcours",
+    "Prépa MPSI : mes chances ?"
+  ]
+}

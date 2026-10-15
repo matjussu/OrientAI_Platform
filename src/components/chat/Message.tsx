@@ -126,7 +126,7 @@ export function Message({
 
   return (
     <motion.article
-      aria-label="Réponse OrientAI"
+      aria-label="Réponse de Claire"
       aria-atomic="true"
       // D3 "Premium & Distinctif" — blur 4→0 + y 10→0 + opacity 0→1, easeOutExpo
       // 600ms (cohérent .booking-enter keyframe existant + MESSAGE_INPUT_REVEAL).

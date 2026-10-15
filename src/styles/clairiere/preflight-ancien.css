@@ -1,0 +1,231 @@
+/* Produit par scripts/refonte-clairiere/styles.mjs depuis tailwindcss 4.2.4/preflight.css, limité à .ancien. */
+:where(.ancien),
+:where(.ancien) *,
+:where(.ancien)::after,
+:where(.ancien) ::after,
+:where(.ancien)::before,
+:where(.ancien) ::before,
+:where(.ancien)::backdrop,
+:where(.ancien) ::backdrop,
+:where(.ancien)::file-selector-button,
+:where(.ancien) ::file-selector-button {
+  box-sizing: border-box; 
+  margin: 0; 
+  padding: 0; 
+  border: 0 solid; 
+}
+:where(.ancien),
+:where(.ancien) {
+  line-height: 1.5; 
+  -webkit-text-size-adjust: 100%; 
+  tab-size: 4; 
+  font-family: --theme(
+    --default-font-family,
+    ui-sans-serif,
+    system-ui,
+    sans-serif,
+    'Apple Color Emoji',
+    'Segoe UI Emoji',
+    'Segoe UI Symbol',
+    'Noto Color Emoji'
+  ); 
+  font-feature-settings: --theme(--default-font-feature-settings, normal); 
+  font-variation-settings: --theme(--default-font-variation-settings, normal); 
+  -webkit-tap-highlight-color: transparent; 
+}
+:where(.ancien) hr {
+  height: 0; 
+  color: inherit; 
+  border-top-width: 1px; 
+}
+:where(.ancien) abbr:where([title]) {
+  -webkit-text-decoration: underline dotted;
+  text-decoration: underline dotted;
+}
+:where(.ancien) h1,
+:where(.ancien) h2,
+:where(.ancien) h3,
+:where(.ancien) h4,
+:where(.ancien) h5,
+:where(.ancien) h6 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+:where(.ancien) a {
+  color: inherit;
+  -webkit-text-decoration: inherit;
+  text-decoration: inherit;
+}
+:where(.ancien) b,
+:where(.ancien) strong {
+  font-weight: bolder;
+}
+:where(.ancien) code,
+:where(.ancien) kbd,
+:where(.ancien) samp,
+:where(.ancien) pre {
+  font-family: --theme(
+    --default-mono-font-family,
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Monaco,
+    Consolas,
+    'Liberation Mono',
+    'Courier New',
+    monospace
+  ); 
+  font-feature-settings: --theme(--default-mono-font-feature-settings, normal); 
+  font-variation-settings: --theme(--default-mono-font-variation-settings, normal); 
+  font-size: 1em; 
+}
+:where(.ancien) small {
+  font-size: 80%;
+}
+:where(.ancien) sub,
+:where(.ancien) sup {
+  font-size: 75%;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+:where(.ancien) sub {
+  bottom: -0.25em;
+}
+:where(.ancien) sup {
+  top: -0.5em;
+}
+:where(.ancien) table {
+  text-indent: 0; 
+  border-color: inherit; 
+  border-collapse: collapse; 
+}
+:where(.ancien) :-moz-focusring {
+  outline: auto;
+}
+:where(.ancien) progress {
+  vertical-align: baseline;
+}
+:where(.ancien) summary {
+  display: list-item;
+}
+:where(.ancien) ol,
+:where(.ancien) ul,
+:where(.ancien) menu {
+  list-style: none;
+}
+:where(.ancien) img,
+:where(.ancien) svg,
+:where(.ancien) video,
+:where(.ancien) canvas,
+:where(.ancien) audio,
+:where(.ancien) iframe,
+:where(.ancien) embed,
+:where(.ancien) object {
+  display: block; 
+  vertical-align: middle; 
+}
+:where(.ancien) img,
+:where(.ancien) video {
+  max-width: 100%;
+  height: auto;
+}
+:where(.ancien) button,
+:where(.ancien) input,
+:where(.ancien) select,
+:where(.ancien) optgroup,
+:where(.ancien) textarea,
+:where(.ancien)::file-selector-button,
+:where(.ancien) ::file-selector-button {
+  font: inherit; 
+  font-feature-settings: inherit; 
+  font-variation-settings: inherit; 
+  letter-spacing: inherit; 
+  color: inherit; 
+  border-radius: 0; 
+  background-color: transparent; 
+  opacity: 1; 
+}
+:where(.ancien) :where(select:is([multiple], [size])) optgroup {
+  font-weight: bolder;
+}
+:where(.ancien) :where(select:is([multiple], [size])) optgroup option {
+  padding-inline-start: 20px;
+}
+:where(.ancien)::file-selector-button,
+:where(.ancien) ::file-selector-button {
+  margin-inline-end: 4px;
+}
+:where(.ancien)::placeholder,
+:where(.ancien) ::placeholder {
+  opacity: 1;
+}
+@supports (not (-webkit-appearance: -apple-pay-button))  or
+  (contain-intrinsic-size: 1px) {
+:where(.ancien)::placeholder,
+:where(.ancien) ::placeholder {
+    color: color-mix(in oklab, currentcolor 50%, transparent);
+  }
+}
+:where(.ancien) textarea {
+  resize: vertical;
+}
+:where(.ancien)::-webkit-search-decoration,
+:where(.ancien) ::-webkit-search-decoration {
+  -webkit-appearance: none;
+}
+:where(.ancien)::-webkit-date-and-time-value,
+:where(.ancien) ::-webkit-date-and-time-value {
+  min-height: 1lh; 
+  text-align: inherit; 
+}
+:where(.ancien)::-webkit-datetime-edit,
+:where(.ancien) ::-webkit-datetime-edit {
+  display: inline-flex;
+}
+:where(.ancien)::-webkit-datetime-edit-fields-wrapper,
+:where(.ancien) ::-webkit-datetime-edit-fields-wrapper {
+  padding: 0;
+}
+:where(.ancien)::-webkit-datetime-edit,
+:where(.ancien) ::-webkit-datetime-edit,
+:where(.ancien)::-webkit-datetime-edit-year-field,
+:where(.ancien) ::-webkit-datetime-edit-year-field,
+:where(.ancien)::-webkit-datetime-edit-month-field,
+:where(.ancien) ::-webkit-datetime-edit-month-field,
+:where(.ancien)::-webkit-datetime-edit-day-field,
+:where(.ancien) ::-webkit-datetime-edit-day-field,
+:where(.ancien)::-webkit-datetime-edit-hour-field,
+:where(.ancien) ::-webkit-datetime-edit-hour-field,
+:where(.ancien)::-webkit-datetime-edit-minute-field,
+:where(.ancien) ::-webkit-datetime-edit-minute-field,
+:where(.ancien)::-webkit-datetime-edit-second-field,
+:where(.ancien) ::-webkit-datetime-edit-second-field,
+:where(.ancien)::-webkit-datetime-edit-millisecond-field,
+:where(.ancien) ::-webkit-datetime-edit-millisecond-field,
+:where(.ancien)::-webkit-datetime-edit-meridiem-field,
+:where(.ancien) ::-webkit-datetime-edit-meridiem-field {
+  padding-block: 0;
+}
+:where(.ancien)::-webkit-calendar-picker-indicator,
+:where(.ancien) ::-webkit-calendar-picker-indicator {
+  line-height: 1;
+}
+:where(.ancien) :-moz-ui-invalid {
+  box-shadow: none;
+}
+:where(.ancien) button,
+:where(.ancien) input:where([type='button'], [type='reset'], [type='submit']),
+:where(.ancien)::file-selector-button,
+:where(.ancien) ::file-selector-button {
+  appearance: button;
+}
+:where(.ancien)::-webkit-inner-spin-button,
+:where(.ancien) ::-webkit-inner-spin-button,
+:where(.ancien)::-webkit-outer-spin-button,
+:where(.ancien) ::-webkit-outer-spin-button {
+  height: auto;
+}
+:where(.ancien) [hidden]:where(:not([hidden='until-found'])) {
+  display: none !important;
+}

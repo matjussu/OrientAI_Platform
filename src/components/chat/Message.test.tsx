@@ -56,7 +56,7 @@ describe("Message", () => {
 
   it("renders assistant message without the Sources list (ordre 2026-10-02-1541) and no warning when faithful", () => {
     render(<Message message={assistantMsg} />)
-    expect(screen.getByLabelText(/Réponse OrientAI/i)).toBeDefined()
+    expect(screen.getByLabelText(/Réponse de Claire/i)).toBeDefined()
     // La liste à puces « Sources » est retirée ; ces sources du v1 (ni procédure, ni fiche identifiée) n'ont pas de
     // ligne de pied.
     expect(screen.queryByText((content, element) => element?.tagName === "P" && /^Sources$/i.test(content.trim()))).toBeNull()

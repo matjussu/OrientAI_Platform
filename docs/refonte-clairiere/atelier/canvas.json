@@ -1,0 +1,1308 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Conv-1-attente-ordi.dc.html": {
+      "h": 860,
+      "page": "conversation",
+      "title": "2.1 Question envoyée, Claire réfléchit : ordinateur",
+      "w": 1280,
+      "x": 0,
+      "y": 0
+    },
+    "Conv-1-attente-tel.dc.html": {
+      "h": 844,
+      "page": "conversation",
+      "title": "2.1 Question envoyée, Claire réfléchit : téléphone",
+      "w": 390,
+      "x": 1360,
+      "y": 0
+    },
+    "Conv-2A-reponse-ordi.dc.html": {
+      "h": 860,
+      "page": "explorations",
+      "title": "Conversation, bas A : socle actuel (non retenu)",
+      "w": 1280,
+      "x": 0,
+      "y": 5560
+    },
+    "Conv-2A-reponse-tel.dc.html": {
+      "h": 844,
+      "page": "explorations",
+      "title": "Bas A : téléphone",
+      "w": 390,
+      "x": 1360,
+      "y": 5560
+    },
+    "Conv-2B-reponse-ordi.dc.html": {
+      "h": 860,
+      "page": "explorations",
+      "title": "Conversation, bas B : socle fin (non retenu)",
+      "w": 1280,
+      "x": 1830,
+      "y": 5560
+    },
+    "Conv-2B-reponse-tel.dc.html": {
+      "h": 844,
+      "page": "explorations",
+      "title": "Bas B : téléphone",
+      "w": 390,
+      "x": 3190,
+      "y": 5560
+    },
+    "Conv-2C-reponse-ordi.dc.html": {
+      "h": 860,
+      "page": "conversation",
+      "title": "2.2 Réponse simple : ordinateur (champ flottant, validé)",
+      "w": 1280,
+      "x": 0,
+      "y": 1240
+    },
+    "Conv-2C-reponse-tel.dc.html": {
+      "h": 844,
+      "page": "conversation",
+      "title": "2.2 Réponse simple : téléphone",
+      "w": 390,
+      "x": 1360,
+      "y": 1240
+    },
+    "Conv-3-formations-ordi.dc.html": {
+      "h": 860,
+      "page": "conversation",
+      "title": "2.3 Réponse avec formations : ordinateur",
+      "w": 1280,
+      "x": 0,
+      "y": 2480
+    },
+    "Conv-3-formations-tel.dc.html": {
+      "h": 844,
+      "page": "conversation",
+      "title": "2.3 Réponse avec formations : téléphone",
+      "w": 390,
+      "x": 1360,
+      "y": 2480
+    },
+    "Dir-1-matiere.dc.html": {
+      "h": 860,
+      "page": "home",
+      "title": "1.1 Première visite : ordinateur (validé)",
+      "w": 1280,
+      "x": 0,
+      "y": 0
+    },
+    "Dir-2-lumiere.dc.html": {
+      "h": 860,
+      "page": "explorations",
+      "title": "Direction 2 : lumière de clairière (non retenue)",
+      "w": 1280,
+      "x": 0,
+      "y": 2480
+    },
+    "Dir-3-jour.dc.html": {
+      "h": 860,
+      "page": "explorations",
+      "title": "Direction 3 : plein jour (non retenue)",
+      "w": 1280,
+      "x": 1360,
+      "y": 2480
+    },
+    "Frise-A-jalons.dc.html": {
+      "h": 230,
+      "page": "explorations",
+      "title": "Frise A : quatre jalons (retenue avec la direction 1)",
+      "w": 992,
+      "x": 0,
+      "y": 3720
+    },
+    "Frise-B-prochaine.dc.html": {
+      "h": 230,
+      "page": "explorations",
+      "title": "Frise B : la prochaine étape d'abord",
+      "w": 992,
+      "x": 1072,
+      "y": 3720
+    },
+    "Frise-C-saison.dc.html": {
+      "h": 230,
+      "page": "explorations",
+      "title": "Frise C : la saison en quatre phases",
+      "w": 992,
+      "x": 2144,
+      "y": 3720
+    },
+    "Home-1-ordi.dc.html": {
+      "h": 860,
+      "page": "explorations",
+      "title": "Premier jet : ordinateur",
+      "w": 1280,
+      "x": 0,
+      "y": 1240
+    },
+    "Home-1-tel-d1.dc.html": {
+      "h": 844,
+      "page": "home",
+      "title": "1.1 Première visite : téléphone",
+      "w": 390,
+      "x": 1360,
+      "y": 0
+    },
+    "Home-1-tel.dc.html": {
+      "h": 844,
+      "page": "explorations",
+      "title": "Premier jet : téléphone",
+      "w": 390,
+      "x": 1360,
+      "y": 1240
+    },
+    "Home-1b-sans-menu-ordi.dc.html": {
+      "h": 860,
+      "page": "home",
+      "title": "1.2 Barre latérale masquée : ordinateur (sur téléphone le menu est toujours masqué)",
+      "w": 1280,
+      "x": 0,
+      "y": 1240
+    },
+    "Home-1c-calendrier-vide-ordi.dc.html": {
+      "h": 860,
+      "page": "home",
+      "title": "1.3 Calendrier vide : ordinateur (raccourcis vers les pages)",
+      "w": 1280,
+      "x": 0,
+      "y": 2480
+    },
+    "Home-1c-calendrier-vide-tel.dc.html": {
+      "h": 844,
+      "page": "home",
+      "title": "1.3 Calendrier vide : téléphone (sans carte de date)",
+      "w": 390,
+      "x": 1360,
+      "y": 2480
+    },
+    "Home-1d-menu-tel-feuille-verte.dc.html": {
+      "h": 844,
+      "page": "home",
+      "title": "1.4 Menu ouvert sur téléphone : feuille du bas verte (validée)",
+      "w": 390,
+      "x": 0,
+      "y": 3720
+    },
+    "Home-1d-menu-tel-feuille.dc.html": {
+      "h": 844,
+      "page": "explorations",
+      "title": "Menu téléphone : feuille claire (non retenue)",
+      "w": 390,
+      "x": 470,
+      "y": 4330
+    },
+    "Home-1d-menu-tel-tiroir.dc.html": {
+      "h": 844,
+      "page": "explorations",
+      "title": "Menu téléphone : tiroir latéral (non retenu)",
+      "w": 390,
+      "x": 0,
+      "y": 4330
+    },
+    "Home-2-menu-tel-retour.dc.html": {
+      "h": 844,
+      "page": "home",
+      "title": "1.5 Retour : menu ouvert, historique en cartes glissantes",
+      "w": 390,
+      "x": 1830,
+      "y": 4960
+    },
+    "Home-2-retour-ordi.dc.html": {
+      "h": 860,
+      "page": "home",
+      "title": "1.5 Retour : ordinateur (prénom, historique, compteurs)",
+      "w": 1280,
+      "x": 0,
+      "y": 4960
+    },
+    "Home-2-retour-tel.dc.html": {
+      "h": 844,
+      "page": "home",
+      "title": "1.5 Retour : téléphone",
+      "w": 390,
+      "x": 1360,
+      "y": 4960
+    },
+    "Ref-home-matteo.dc.html": {
+      "h": 860,
+      "page": "explorations",
+      "title": "Point de départ : la home de Matteo (14/10)",
+      "w": 1280,
+      "x": 0,
+      "y": 0
+    },
+    "Conv-4-tableau-ordi.dc.html": {
+      "x": 0,
+      "y": 6800,
+      "w": 1280,
+      "h": 860,
+      "page": "explorations",
+      "title": "Tableau comparatif dans la conversation (retiré le 15/10 : cartes partout)"
+    },
+    "Conv-4-tableau-tel.dc.html": {
+      "x": 1360,
+      "y": 6800,
+      "w": 390,
+      "h": 844,
+      "page": "explorations",
+      "title": "Tableau, téléphone (retiré)"
+    },
+    "Conv-5-fiche-ordi.dc.html": {
+      "x": 0,
+      "y": 3720,
+      "w": 1280,
+      "h": 860,
+      "page": "conversation",
+      "title": "2.4 Fiche formation : ordinateur (barre latérale repliée tant que la fiche est ouverte)"
+    },
+    "Conv-5-fiche-tel.dc.html": {
+      "x": 1360,
+      "y": 3720,
+      "w": 390,
+      "h": 844,
+      "page": "conversation",
+      "title": "2.4 Fiche formation : téléphone (feuille du bas)"
+    },
+    "Cas-1-crise-ordi.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 860,
+      "page": "cas",
+      "title": "3.1 Crise : ordinateur (titre neutre, pas de badge vérifié, numéros en deux colonnes)"
+    },
+    "Cas-1-crise-tel.dc.html": {
+      "x": 1360,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "cas",
+      "title": "3.1 Crise : téléphone (la liste défile, le 15 en premier)"
+    },
+    "Cas-2-aide-fort-ordi.dc.html": {
+      "x": 0,
+      "y": 1240,
+      "w": 1280,
+      "h": 860,
+      "page": "cas",
+      "title": "3.2 Mal-être fort : ordinateur (encart avant la réponse, hors de la réponse)"
+    },
+    "Cas-2-aide-fort-tel.dc.html": {
+      "x": 1360,
+      "y": 1240,
+      "w": 390,
+      "h": 844,
+      "page": "cas",
+      "title": "3.2 Mal-être fort : téléphone"
+    },
+    "Cas-3-aide-leger-ordi.dc.html": {
+      "x": 0,
+      "y": 2480,
+      "w": 1280,
+      "h": 860,
+      "page": "cas",
+      "title": "3.3 Mal-être léger : ordinateur (vu en bas de réponse, encart après les sources)"
+    },
+    "Cas-3-aide-leger-tel.dc.html": {
+      "x": 1360,
+      "y": 2480,
+      "w": 390,
+      "h": 844,
+      "page": "cas",
+      "title": "3.3 Mal-être léger : téléphone (bas de réponse)"
+    },
+    "Cas-4-phrase-douce-ordi.dc.html": {
+      "x": 0,
+      "y": 3720,
+      "w": 1280,
+      "h": 860,
+      "page": "cas",
+      "title": "3.4 Phrase douce : ordinateur (vu en bas de réponse, sans carte)"
+    },
+    "Cas-4-phrase-douce-tel.dc.html": {
+      "x": 1360,
+      "y": 3720,
+      "w": 390,
+      "h": 844,
+      "page": "cas",
+      "title": "3.4 Phrase douce : téléphone (bas de réponse)"
+    },
+    "Cas-5-hors-sujet-ordi.dc.html": {
+      "x": 0,
+      "y": 4960,
+      "w": 1280,
+      "h": 860,
+      "page": "cas",
+      "title": "3.5 Hors sujet : ordinateur (pas de badge vérifié ; question d'exemple)"
+    },
+    "Cas-5-hors-sujet-tel.dc.html": {
+      "x": 1360,
+      "y": 4960,
+      "w": 390,
+      "h": 844,
+      "page": "cas",
+      "title": "3.5 Hors sujet : téléphone"
+    },
+    "Pan-1-reponse-incomplete-ordi.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 860,
+      "page": "pannes",
+      "title": "4.1 Réponse incomplète : ordinateur (réponse de secours du moteur, ce qui est vérifié en cartes)"
+    },
+    "Pan-1-reponse-incomplete-tel.dc.html": {
+      "x": 1360,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "pannes",
+      "title": "4.1 Réponse incomplète : téléphone"
+    },
+    "Pan-2-connexion-perdue-ordi.dc.html": {
+      "x": 0,
+      "y": 1240,
+      "w": 1280,
+      "h": 860,
+      "page": "pannes",
+      "title": "4.2 Connexion perdue : ordinateur (ligne sous la question, la question est gardée)"
+    },
+    "Pan-2-connexion-perdue-tel.dc.html": {
+      "x": 1360,
+      "y": 1240,
+      "w": 390,
+      "h": 844,
+      "page": "pannes",
+      "title": "4.2 Connexion perdue : téléphone"
+    },
+    "Pan-3-claire-indisponible-ordi.dc.html": {
+      "x": 0,
+      "y": 2480,
+      "w": 1280,
+      "h": 860,
+      "page": "pannes",
+      "title": "4.3 Claire indisponible : ordinateur (panne serveur ou délai dépassé ; pas de lien, le drapeau vit sous les réponses)"
+    },
+    "Pan-3-claire-indisponible-tel.dc.html": {
+      "x": 1360,
+      "y": 2480,
+      "w": 390,
+      "h": 844,
+      "page": "pannes",
+      "title": "4.3 Claire indisponible : téléphone"
+    },
+    "Pan-4-reponse-arretee-ordi.dc.html": {
+      "x": 0,
+      "y": 3720,
+      "w": 1280,
+      "h": 860,
+      "page": "pannes",
+      "title": "4.4 Réponse arrêtée : ordinateur (bouton Arrêter pendant la réflexion)"
+    },
+    "Pan-4-reponse-arretee-tel.dc.html": {
+      "x": 1360,
+      "y": 3720,
+      "w": 390,
+      "h": 844,
+      "page": "pannes",
+      "title": "4.4 Réponse arrêtée : téléphone"
+    },
+    "Pan-5-signaler-ordi.dc.html": {
+      "x": 0,
+      "y": 4960,
+      "w": 1280,
+      "h": 860,
+      "page": "pannes",
+      "title": "4.5 Signaler : ordinateur (petite fenêtre ouverte depuis le drapeau)"
+    },
+    "Pan-5-signaler-tel.dc.html": {
+      "x": 1360,
+      "y": 4960,
+      "w": 390,
+      "h": 844,
+      "page": "pannes",
+      "title": "4.5 Signaler : téléphone (feuille du bas)"
+    },
+    "Pan-6-signale-ordi.dc.html": {
+      "x": 0,
+      "y": 6200,
+      "w": 1280,
+      "h": 860,
+      "page": "pannes",
+      "title": "4.6 Signalement envoyé : ordinateur (drapeau plein, confirmation)"
+    },
+    "Pan-6-signale-tel.dc.html": {
+      "x": 1360,
+      "y": 6200,
+      "w": 390,
+      "h": 844,
+      "page": "pannes",
+      "title": "4.6 Signalement envoyé : téléphone"
+    },
+    "Pos-1-parcours-ordi.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 860,
+      "page": "possibilites",
+      "title": "5.1 Mon parcours : ordinateur (frise par années, suites en pointillés)"
+    },
+    "Pos-1-parcours-tel.dc.html": {
+      "x": 1360,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "possibilites",
+      "title": "5.1 Mon parcours : téléphone (une formation par ligne, règle des années)"
+    },
+    "Pos-2-vide-ordi.dc.html": {
+      "x": 0,
+      "y": 1240,
+      "w": 1280,
+      "h": 860,
+      "page": "possibilites",
+      "title": "5.2 Page vide : ordinateur (comment sauvegarder, bouton vers Claire)"
+    },
+    "Pos-2-vide-tel.dc.html": {
+      "x": 1360,
+      "y": 1240,
+      "w": 390,
+      "h": 844,
+      "page": "possibilites",
+      "title": "5.2 Page vide : téléphone"
+    },
+    "Pos-3-une-ordi.dc.html": {
+      "x": 0,
+      "y": 2480,
+      "w": 1280,
+      "h": 860,
+      "page": "possibilites",
+      "title": "5.3 Une formation : ordinateur (suites en pointillés, invitation à demander à Claire)"
+    },
+    "Pos-3-une-tel.dc.html": {
+      "x": 1360,
+      "y": 2480,
+      "w": 390,
+      "h": 844,
+      "page": "possibilites",
+      "title": "5.3 Une formation : téléphone"
+    },
+    "Ver-1-ouvert-ordi.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 860,
+      "page": "verifie",
+      "title": "6.1 Vérifié ouvert : ordinateur (chiffres retrouvés, fiches lues, pages officielles)"
+    },
+    "Ver-1-ouvert-tel.dc.html": {
+      "x": 1360,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "verifie",
+      "title": "6.1 Vérifié ouvert : téléphone"
+    },
+    "Ver-2-absence-ordi.dc.html": {
+      "x": 0,
+      "y": 1240,
+      "w": 1280,
+      "h": 860,
+      "page": "verifie",
+      "title": "6.2 Absence : ordinateur (cherché sans résultat en tête)"
+    },
+    "Ver-2-absence-tel.dc.html": {
+      "x": 1360,
+      "y": 1240,
+      "w": 390,
+      "h": 844,
+      "page": "verifie",
+      "title": "6.2 Absence : téléphone"
+    },
+    "Ech-1-annee-ordi.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 860,
+      "page": "echeances",
+      "title": "7.1 En pleine année : ordinateur (prochaine étape, frise de l'année, mois par mois ; dates de démo)"
+    },
+    "Ech-1-annee-tel.dc.html": {
+      "x": 1360,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "echeances",
+      "title": "7.1 En pleine année : téléphone (filtres, prochaine étape, mois par mois)"
+    },
+    "Ech-2-coche-ordi.dc.html": {
+      "x": 0,
+      "y": 1240,
+      "w": 1280,
+      "h": 860,
+      "page": "echeances",
+      "title": "7.2 Une étape cochée : ordinateur (la suivante passe en tête, Annuler dans la confirmation)"
+    },
+    "Ech-2-coche-tel.dc.html": {
+      "x": 1360,
+      "y": 1240,
+      "w": 390,
+      "h": 844,
+      "page": "echeances",
+      "title": "7.2 Une étape cochée : téléphone"
+    },
+    "Ech-3-bas-ordi.dc.html": {
+      "x": 0,
+      "y": 2480,
+      "w": 1280,
+      "h": 860,
+      "page": "echeances",
+      "title": "7.3 Bas de page : ordinateur (Déjà fait, d'où viennent les dates)"
+    },
+    "Ech-3-bas-tel.dc.html": {
+      "x": 1360,
+      "y": 2480,
+      "w": 390,
+      "h": 844,
+      "page": "echeances",
+      "title": "7.3 Bas de page : téléphone"
+    },
+    "Rdv-1-reserver-ordi.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 860,
+      "page": "rendezvous",
+      "title": "8.1 Prendre rendez-vous : ordinateur (la ville tapée par l'élève, les 3 CIO les plus proches, quand, ce que Claire transmet ; CIO, conseillère et créneaux fictifs, résumé écrit selon prompts.ts)"
+    },
+    "Rdv-1-reserver-tel.dc.html": {
+      "x": 1360,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "rendezvous",
+      "title": "8.1 Prendre rendez-vous : téléphone, haut de page"
+    },
+    "Rdv-1-reserver-tel-bas.dc.html": {
+      "x": 1830,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "rendezvous",
+      "title": "8.1 Prendre rendez-vous : téléphone, bas de page (résumé lu en entier, e-mail)"
+    },
+    "Rdv-1b-mois-ordi.dc.html": {
+      "x": 0,
+      "y": 1240,
+      "w": 1280,
+      "h": 860,
+      "page": "rendezvous",
+      "title": "8.1 bis Voir le mois : ordinateur (le mois entier à la place de la semaine)"
+    },
+    "Rdv-1b-mois-tel.dc.html": {
+      "x": 1360,
+      "y": 1240,
+      "w": 390,
+      "h": 844,
+      "page": "rendezvous",
+      "title": "8.1 bis Voir le mois : téléphone"
+    },
+    "Rdv-2-confirme-ordi.dc.html": {
+      "x": 0,
+      "y": 2480,
+      "w": 1280,
+      "h": 860,
+      "page": "rendezvous",
+      "title": "8.2 C'est réservé : ordinateur (la date en grand, agenda, déplacer ou annuler, ce qui a été transmis)"
+    },
+    "Rdv-2-confirme-tel.dc.html": {
+      "x": 1360,
+      "y": 2480,
+      "w": 390,
+      "h": 844,
+      "page": "rendezvous",
+      "title": "8.2 C'est réservé : téléphone"
+    },
+    "Rdv-3-retour-ordi.dc.html": {
+      "x": 0,
+      "y": 3720,
+      "w": 1280,
+      "h": 860,
+      "page": "rendezvous",
+      "title": "8.3 En revenant : ordinateur (le rendez-vous à venir en tête, un seul à la fois)"
+    },
+    "Rdv-3-retour-tel.dc.html": {
+      "x": 1360,
+      "y": 3720,
+      "w": 390,
+      "h": 844,
+      "page": "rendezvous",
+      "title": "8.3 En revenant : téléphone"
+    },
+    "Rdv-4-equipe-ordi.dc.html": {
+      "x": 0,
+      "y": 4960,
+      "w": 1280,
+      "h": 860,
+      "page": "rendezvous",
+      "title": "8.4 Avant les conseillers : ordinateur (la même page, avec l'équipe Clairière en visio)"
+    },
+    "Rdv-4-equipe-tel.dc.html": {
+      "x": 1360,
+      "y": 4960,
+      "w": 390,
+      "h": 844,
+      "page": "rendezvous",
+      "title": "8.4 Avant les conseillers : téléphone, haut de page"
+    },
+    "Rdv-4-equipe-tel-bas.dc.html": {
+      "x": 1830,
+      "y": 4960,
+      "w": 390,
+      "h": 844,
+      "page": "rendezvous",
+      "title": "8.4 Avant les conseillers : téléphone, bas de page"
+    },
+    "Rdv-5-equipe-confirme-ordi.dc.html": {
+      "x": 0,
+      "y": 6200,
+      "w": 1280,
+      "h": 860,
+      "page": "rendezvous",
+      "title": "8.5 Échange réservé : ordinateur"
+    },
+    "Rdv-5-equipe-confirme-tel.dc.html": {
+      "x": 1360,
+      "y": 6200,
+      "w": 390,
+      "h": 844,
+      "page": "rendezvous",
+      "title": "8.5 Échange réservé : téléphone"
+    },
+    "Reg-1-page-ordi.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 860,
+      "page": "reglages",
+      "title": "9.1 Réglages : ordinateur (vous, lecture, vos données, à propos)"
+    },
+    "Reg-1-page-tel.dc.html": {
+      "x": 1360,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "reglages",
+      "title": "9.1 Réglages : téléphone, haut de page"
+    },
+    "Reg-1-page-tel-bas.dc.html": {
+      "x": 1830,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "reglages",
+      "title": "9.1 Réglages : téléphone, bas de page"
+    },
+    "Reg-2-effacer-ordi.dc.html": {
+      "x": 0,
+      "y": 1240,
+      "w": 1280,
+      "h": 860,
+      "page": "reglages",
+      "title": "9.2 Tout effacer : ordinateur (confirmation, rien ne se retrouve ensuite)"
+    },
+    "Reg-2-effacer-tel.dc.html": {
+      "x": 1360,
+      "y": 1240,
+      "w": 390,
+      "h": 844,
+      "page": "reglages",
+      "title": "9.2 Tout effacer : téléphone (feuille du bas)"
+    },
+    "Reg-3-tres-grand-ordi.dc.html": {
+      "x": 0,
+      "y": 2480,
+      "w": 1280,
+      "h": 860,
+      "page": "reglages",
+      "title": "9.3 Texte très grand : ordinateur (l'échange 2.2 avec le réglage appliqué)"
+    },
+    "Reg-3-tres-grand-tel.dc.html": {
+      "x": 1360,
+      "y": 2480,
+      "w": 390,
+      "h": 844,
+      "page": "reglages",
+      "title": "9.3 Texte très grand : téléphone"
+    },
+    "Home-3-rdv-ordi.dc.html": {
+      "x": 0,
+      "y": 6200,
+      "w": 1280,
+      "h": 860,
+      "page": "home",
+      "title": "1.6 Retour avec un rendez-vous pris : ordinateur (il devient la date proche de « Vos dates »)"
+    },
+    "Home-3-rdv-tel.dc.html": {
+      "x": 1360,
+      "y": 6200,
+      "w": 390,
+      "h": 844,
+      "page": "home",
+      "title": "1.6 Retour avec un rendez-vous pris : téléphone (la carte de la prochaine date)"
+    },
+    "Home-4-recherche-ordi.dc.html": {
+      "x": 0,
+      "y": 7440,
+      "w": 1280,
+      "h": 860,
+      "page": "home",
+      "title": "1.7 Recherche dans l'historique : ordinateur (la loupe de « Vos questions », titres et texte)"
+    },
+    "Home-4-recherche-tel.dc.html": {
+      "x": 1360,
+      "y": 7440,
+      "w": 390,
+      "h": 844,
+      "page": "home",
+      "title": "1.7 Recherche dans l'historique : téléphone (page « Vos questions », ouverte par « Tout voir »)"
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-10-14T16:45:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "page": "home",
+    "view": "canvas"
+  },
+  "notes": {
+    "t-bas": {
+      "kind": "title1",
+      "maxW": 3580,
+      "page": "explorations",
+      "text": "Bas d'écran de conversation non retenus",
+      "w": 240,
+      "x": 0,
+      "y": 5300
+    },
+    "t-c1": {
+      "kind": "title1",
+      "maxW": 1750,
+      "page": "conversation",
+      "text": "2.1 L'attente",
+      "w": 240,
+      "x": 0,
+      "y": -260
+    },
+    "t-c2c": {
+      "kind": "title1",
+      "maxW": 1750,
+      "page": "conversation",
+      "text": "2.2 Réponse simple",
+      "w": 240,
+      "x": 0,
+      "y": 980
+    },
+    "t-c3": {
+      "kind": "title1",
+      "maxW": 1750,
+      "page": "conversation",
+      "text": "2.3 Réponse avec formations",
+      "w": 240,
+      "x": 0,
+      "y": 2220
+    },
+    "t-dir": {
+      "kind": "title1",
+      "maxW": 2640,
+      "page": "explorations",
+      "text": "Directions non retenues",
+      "w": 240,
+      "x": 0,
+      "y": 2220
+    },
+    "t-frise": {
+      "kind": "title1",
+      "maxW": 3136,
+      "page": "explorations",
+      "text": "Frises",
+      "w": 240,
+      "x": 0,
+      "y": 3460
+    },
+    "t-h1": {
+      "kind": "title1",
+      "maxW": 1750,
+      "page": "home",
+      "text": "1.1 Première visite",
+      "w": 240,
+      "x": 0,
+      "y": -260
+    },
+    "t-h2": {
+      "kind": "title1",
+      "maxW": 1750,
+      "page": "home",
+      "text": "1.2 Barre latérale masquée",
+      "w": 240,
+      "x": 0,
+      "y": 980
+    },
+    "t-h3": {
+      "kind": "title1",
+      "maxW": 1750,
+      "page": "home",
+      "text": "1.3 Calendrier vide",
+      "w": 240,
+      "x": 0,
+      "y": 2220
+    },
+    "t-h4": {
+      "kind": "title1",
+      "maxW": 1750,
+      "page": "home",
+      "text": "1.4 Menu ouvert sur téléphone",
+      "w": 240,
+      "x": 0,
+      "y": 3460
+    },
+    "t-h5": {
+      "kind": "title1",
+      "maxW": 2220,
+      "page": "home",
+      "text": "1.5 Retour",
+      "w": 240,
+      "x": 0,
+      "y": 4700
+    },
+    "t-home-1": {
+      "kind": "title1",
+      "maxW": 1750,
+      "page": "explorations",
+      "text": "Premier jet",
+      "w": 240,
+      "x": 0,
+      "y": 980
+    },
+    "t-home-ref": {
+      "kind": "title1",
+      "maxW": 1280,
+      "page": "explorations",
+      "text": "Point de départ",
+      "w": 240,
+      "x": 0,
+      "y": -260
+    },
+    "t-menu-a": {
+      "kind": "title1",
+      "maxW": 1280,
+      "page": "explorations",
+      "text": "Menus téléphone non retenus",
+      "w": 240,
+      "x": 0,
+      "y": 4070
+    },
+    "t-c5": {
+      "kind": "title1",
+      "maxW": 1750,
+      "page": "conversation",
+      "text": "2.4 Fiche formation",
+      "x": 0,
+      "y": 3460
+    },
+    "t-tab": {
+      "kind": "title1",
+      "maxW": 1750,
+      "page": "explorations",
+      "text": "Tableau retiré de la conversation",
+      "x": 0,
+      "y": 6540
+    },
+    "t-cas1": {
+      "kind": "title1",
+      "maxW": 1750,
+      "page": "cas",
+      "text": "3.1 Crise",
+      "x": 0,
+      "y": -260
+    },
+    "t-cas2": {
+      "kind": "title1",
+      "maxW": 1750,
+      "page": "cas",
+      "text": "3.2 Mal-être fort : l'aide en tête",
+      "x": 0,
+      "y": 980
+    },
+    "t-cas3": {
+      "kind": "title1",
+      "maxW": 1750,
+      "page": "cas",
+      "text": "3.3 Mal-être léger : l'aide à la fin",
+      "x": 0,
+      "y": 2220
+    },
+    "t-cas4": {
+      "kind": "title1",
+      "maxW": 1750,
+      "page": "cas",
+      "text": "3.4 Fatigue vue par le modèle : la phrase douce",
+      "x": 0,
+      "y": 3460
+    },
+    "t-cas5": {
+      "kind": "title1",
+      "maxW": 1750,
+      "page": "cas",
+      "text": "3.5 Hors sujet",
+      "x": 0,
+      "y": 4700
+    },
+    "t-pan1": {
+      "kind": "title1",
+      "maxW": 1750,
+      "page": "pannes",
+      "text": "4.1 Réponse incomplète : Claire n'a pas fini à temps",
+      "x": 0,
+      "y": -260
+    },
+    "t-pan2": {
+      "kind": "title1",
+      "maxW": 1750,
+      "page": "pannes",
+      "text": "4.2 Connexion perdue",
+      "x": 0,
+      "y": 980
+    },
+    "t-pan3": {
+      "kind": "title1",
+      "maxW": 1750,
+      "page": "pannes",
+      "text": "4.3 Claire indisponible",
+      "x": 0,
+      "y": 2220
+    },
+    "t-pan4": {
+      "kind": "title1",
+      "maxW": 1750,
+      "page": "pannes",
+      "text": "4.4 Réponse arrêtée",
+      "x": 0,
+      "y": 3460
+    },
+    "t-pan5": {
+      "kind": "title1",
+      "maxW": 1750,
+      "page": "pannes",
+      "text": "4.5 Signaler un problème",
+      "x": 0,
+      "y": 4700
+    },
+    "t-pan6": {
+      "kind": "title1",
+      "maxW": 1750,
+      "page": "pannes",
+      "text": "4.6 Signalement envoyé",
+      "x": 0,
+      "y": 5940
+    },
+    "t-pos1": {
+      "kind": "title1",
+      "maxW": 1750,
+      "page": "possibilites",
+      "text": "5.1 Mon parcours : les formations sauvegardées, par année",
+      "x": 0,
+      "y": -260
+    },
+    "t-pos2": {
+      "kind": "title1",
+      "maxW": 1750,
+      "page": "possibilites",
+      "text": "5.2 Rien de sauvegardé",
+      "x": 0,
+      "y": 980
+    },
+    "t-pos3": {
+      "kind": "title1",
+      "maxW": 1750,
+      "page": "possibilites",
+      "text": "5.3 Une seule formation sauvegardée",
+      "x": 0,
+      "y": 2220
+    },
+    "t-ver1": {
+      "kind": "title1",
+      "maxW": 1750,
+      "page": "verifie",
+      "text": "6.1 « Vérifié » ouvert : ce qui a été vérifié",
+      "x": 0,
+      "y": -260
+    },
+    "t-ver2": {
+      "kind": "title1",
+      "maxW": 1750,
+      "page": "verifie",
+      "text": "6.2 Ouvert tout seul : Claire affirme une absence",
+      "x": 0,
+      "y": 980
+    },
+    "t-ech1": {
+      "kind": "title1",
+      "maxW": 1750,
+      "page": "echeances",
+      "text": "7.1 En pleine année : la prochaine étape, puis toute l'année",
+      "x": 0,
+      "y": -260
+    },
+    "t-ech2": {
+      "kind": "title1",
+      "maxW": 1750,
+      "page": "echeances",
+      "text": "7.2 Une étape cochée",
+      "x": 0,
+      "y": 980
+    },
+    "t-ech3": {
+      "kind": "title1",
+      "maxW": 1750,
+      "page": "echeances",
+      "text": "7.3 Bas de page : Déjà fait",
+      "x": 0,
+      "y": 2220
+    },
+    "t-rdv1": {
+      "kind": "title1",
+      "maxW": 2220,
+      "page": "rendezvous",
+      "text": "8.1 Prendre rendez-vous : un lieu, un créneau, et ce que Claire transmet",
+      "x": 0,
+      "y": -260
+    },
+    "t-rdv1b": {
+      "kind": "title1",
+      "maxW": 2220,
+      "page": "rendezvous",
+      "text": "8.1 bis Voir le mois",
+      "x": 0,
+      "y": 980
+    },
+    "t-rdv2": {
+      "kind": "title1",
+      "maxW": 2220,
+      "page": "rendezvous",
+      "text": "8.2 C'est réservé",
+      "x": 0,
+      "y": 2220
+    },
+    "t-rdv3": {
+      "kind": "title1",
+      "maxW": 2220,
+      "page": "rendezvous",
+      "text": "8.3 En revenant : le rendez-vous à venir",
+      "x": 0,
+      "y": 3460
+    },
+    "t-rdv4": {
+      "kind": "title1",
+      "maxW": 2220,
+      "page": "rendezvous",
+      "text": "8.4 Avant les conseillers : un échange avec l'équipe Clairière",
+      "x": 0,
+      "y": 4700
+    },
+    "t-rdv5": {
+      "kind": "title1",
+      "maxW": 2220,
+      "page": "rendezvous",
+      "text": "8.5 Échange réservé",
+      "x": 0,
+      "y": 5940
+    },
+    "t-reg1": {
+      "kind": "title1",
+      "maxW": 2220,
+      "page": "reglages",
+      "text": "9.1 Réglages : vous, lecture, vos données",
+      "x": 0,
+      "y": -260
+    },
+    "t-reg2": {
+      "kind": "title1",
+      "maxW": 2220,
+      "page": "reglages",
+      "text": "9.2 Tout effacer sur cet appareil",
+      "x": 0,
+      "y": 980
+    },
+    "t-reg3": {
+      "kind": "title1",
+      "maxW": 2220,
+      "page": "reglages",
+      "text": "9.3 Le texte en très grand",
+      "x": 0,
+      "y": 2220
+    },
+    "t-h6": {
+      "kind": "title1",
+      "maxW": 1750,
+      "page": "home",
+      "text": "1.6 Retour avec un rendez-vous pris",
+      "x": 0,
+      "y": 5940
+    },
+    "t-h7": {
+      "kind": "title1",
+      "maxW": 1750,
+      "page": "home",
+      "text": "1.7 Recherche dans l'historique",
+      "x": 0,
+      "y": 7180
+    }
+  },
+  "order": [
+    "Dir-1-matiere.dc.html",
+    "Home-1-tel-d1.dc.html",
+    "Home-1b-sans-menu-ordi.dc.html",
+    "Home-1c-calendrier-vide-ordi.dc.html",
+    "Home-1c-calendrier-vide-tel.dc.html",
+    "Home-1d-menu-tel-tiroir.dc.html",
+    "Home-1d-menu-tel-feuille.dc.html",
+    "Home-1d-menu-tel-feuille-verte.dc.html",
+    "Home-2-retour-ordi.dc.html",
+    "Home-2-retour-tel.dc.html",
+    "Home-2-menu-tel-retour.dc.html",
+    "Ref-home-matteo.dc.html",
+    "Home-1-ordi.dc.html",
+    "Home-1-tel.dc.html",
+    "Dir-2-lumiere.dc.html",
+    "Dir-3-jour.dc.html",
+    "Frise-A-jalons.dc.html",
+    "Frise-B-prochaine.dc.html",
+    "Frise-C-saison.dc.html",
+    "Conv-1-attente-ordi.dc.html",
+    "Conv-1-attente-tel.dc.html",
+    "Conv-2A-reponse-ordi.dc.html",
+    "Conv-2A-reponse-tel.dc.html",
+    "Conv-2B-reponse-ordi.dc.html",
+    "Conv-2B-reponse-tel.dc.html",
+    "Conv-2C-reponse-ordi.dc.html",
+    "Conv-2C-reponse-tel.dc.html",
+    "Conv-3-formations-ordi.dc.html",
+    "Conv-3-formations-tel.dc.html",
+    "Conv-4-tableau-ordi.dc.html",
+    "Conv-4-tableau-tel.dc.html",
+    "Conv-5-fiche-ordi.dc.html",
+    "Conv-5-fiche-tel.dc.html",
+    "Cas-1-crise-ordi.dc.html",
+    "Cas-1-crise-tel.dc.html",
+    "Cas-2-aide-fort-ordi.dc.html",
+    "Cas-2-aide-fort-tel.dc.html",
+    "Cas-3-aide-leger-ordi.dc.html",
+    "Cas-3-aide-leger-tel.dc.html",
+    "Cas-4-phrase-douce-ordi.dc.html",
+    "Cas-4-phrase-douce-tel.dc.html",
+    "Cas-5-hors-sujet-ordi.dc.html",
+    "Cas-5-hors-sujet-tel.dc.html",
+    "Pan-1-reponse-incomplete-ordi.dc.html",
+    "Pan-1-reponse-incomplete-tel.dc.html",
+    "Pan-2-connexion-perdue-ordi.dc.html",
+    "Pan-2-connexion-perdue-tel.dc.html",
+    "Pan-3-claire-indisponible-ordi.dc.html",
+    "Pan-3-claire-indisponible-tel.dc.html",
+    "Pan-4-reponse-arretee-ordi.dc.html",
+    "Pan-4-reponse-arretee-tel.dc.html",
+    "Pan-5-signaler-ordi.dc.html",
+    "Pan-5-signaler-tel.dc.html",
+    "Pan-6-signale-ordi.dc.html",
+    "Pan-6-signale-tel.dc.html",
+    "Pos-1-parcours-ordi.dc.html",
+    "Pos-1-parcours-tel.dc.html",
+    "Pos-2-vide-ordi.dc.html",
+    "Pos-2-vide-tel.dc.html",
+    "Pos-3-une-ordi.dc.html",
+    "Pos-3-une-tel.dc.html",
+    "Ver-1-ouvert-ordi.dc.html",
+    "Ver-1-ouvert-tel.dc.html",
+    "Ver-2-absence-ordi.dc.html",
+    "Ver-2-absence-tel.dc.html",
+    "Ech-1-annee-ordi.dc.html",
+    "Ech-1-annee-tel.dc.html",
+    "Ech-2-coche-ordi.dc.html",
+    "Ech-2-coche-tel.dc.html",
+    "Ech-3-bas-ordi.dc.html",
+    "Ech-3-bas-tel.dc.html",
+    "Rdv-1-reserver-ordi.dc.html",
+    "Rdv-1-reserver-tel.dc.html",
+    "Rdv-1-reserver-tel-bas.dc.html",
+    "Rdv-1b-mois-ordi.dc.html",
+    "Rdv-1b-mois-tel.dc.html",
+    "Rdv-2-confirme-ordi.dc.html",
+    "Rdv-2-confirme-tel.dc.html",
+    "Rdv-3-retour-ordi.dc.html",
+    "Rdv-3-retour-tel.dc.html",
+    "Rdv-4-equipe-ordi.dc.html",
+    "Rdv-4-equipe-tel.dc.html",
+    "Rdv-4-equipe-tel-bas.dc.html",
+    "Rdv-5-equipe-confirme-ordi.dc.html",
+    "Rdv-5-equipe-confirme-tel.dc.html",
+    "Reg-1-page-ordi.dc.html",
+    "Reg-1-page-tel.dc.html",
+    "Reg-1-page-tel-bas.dc.html",
+    "Reg-2-effacer-ordi.dc.html",
+    "Reg-2-effacer-tel.dc.html",
+    "Reg-3-tres-grand-ordi.dc.html",
+    "Reg-3-tres-grand-tel.dc.html",
+    "Home-3-rdv-ordi.dc.html",
+    "Home-3-rdv-tel.dc.html",
+    "Home-4-recherche-ordi.dc.html",
+    "Home-4-recherche-tel.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "home",
+      "name": "1. Home"
+    },
+    {
+      "id": "conversation",
+      "name": "2. Conversation"
+    },
+    {
+      "id": "cas",
+      "name": "3. Cas sensibles"
+    },
+    {
+      "id": "pannes",
+      "name": "4. Pannes"
+    },
+    {
+      "id": "possibilites",
+      "name": "5. Mes possibilités"
+    },
+    {
+      "id": "verifie",
+      "name": "6. Vérifié"
+    },
+    {
+      "id": "echeances",
+      "name": "7. Échéances"
+    },
+    {
+      "id": "rendezvous",
+      "name": "8. Rendez-vous"
+    },
+    {
+      "id": "reglages",
+      "name": "9. Réglages"
+    },
+    {
+      "id": "explorations",
+      "name": "Explorations (archivées)"
+    }
+  ],
+  "title": "Atelier maquettes Clairière"
+}
