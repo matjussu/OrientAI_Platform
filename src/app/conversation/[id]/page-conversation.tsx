@@ -44,10 +44,12 @@ export function PageConversation() {
 
   // Titre posé à la fin du tour (titre-conversation.ts) ; neutre avant, et pour toujours après une crise.
   useEffect(() => {
-    if (!conversation) return
+    // Pendant le tour ou la demande de titre, use-tour pose le titre lui-même ; ce garde-ci ne rattrape que les
+    // conversations restées neutres (titre perdu, rechargement) et neutralise les crises.
+    if (!conversation || tour.enCours || tour.titreEnAttente) return
     const nouveau = titreAJour(conversation)
     if (nouveau !== null) renameConversation(conversation.id, nouveau)
-  }, [conversation, renameConversation])
+  }, [conversation, renameConversation, tour.enCours, tour.titreEnAttente])
   const titre = !conversation || estNeutre(conversation) ? TITRE_NEUTRE : conversation.title
 
   const fil = (variante: Variante) => (

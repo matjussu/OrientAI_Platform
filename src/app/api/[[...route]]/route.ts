@@ -1,6 +1,7 @@
 import { Hono } from "hono"
 import { handle } from "hono/vercel"
 import { zValidator } from "@hono/zod-validator"
+import { z } from "zod"
 
 import { QuestionInputSchema } from "@/lib/api/schemas"
 import {
@@ -8,6 +9,7 @@ import {
   formatConversationForSummary,
 } from "@/lib/booking/prompts"
 import { SummarizeInputSchema } from "@/lib/booking/schemas"
+import { nettoyerTitre } from "@/lib/clairiere/titre-conversation"
 
 export const runtime = "nodejs"
 // Le cerveau v2 peut mettre jusqu'à 121 s (échéance 120 s, OrientIA docs/prod/CONTRAT-interface-v2.md, section 4) :
@@ -566,6 +568,39 @@ app.post(
     }
   },
 )
+
+/**
+ * POST /api/v1/titre — titre court d'une nouvelle conversation (refonte Clairière, lot 1b ; Q17, décision de Matteo
+ * 12739 du 15/10). Même appel direct que /api/v1/summarize : Mistral Small épinglé, point d'accès UE. Un appel par
+ * NOUVELLE conversation, pas par tour. Le site n'affiche ce titre qu'à la fin du premier tour, et jamais après une
+ * crise (src/lib/clairiere/titre-conversation.ts) ; s'il échoue, il garde la question coupée.
+ */
+const TITRE_SYSTEM_PROMPT = `Tu donnes un titre court à la question qu'un élève pose sur son orientation après le bac.
+Règles :
+- 2 à 6 mots, 40 caractères au plus, en français ;
+- le titre nomme le sujet de la question (formations, ville, démarche), comme un titre de liste ;
+- jamais de prénom ;
+- réponds par le titre seul, sans guillemets ni point final.
+Exemples : « Coût d'une année de licence », « Licence, BUT ou INSA à Toulouse ? », « Devenir kiné : le parcours ».`
+const TitreInputSchema = z.object({ question: z.string().trim().min(3).max(2000) })
+
+app.post("/v1/titre", zValidator("json", TitreInputSchema, (r, c) => (r.success ? undefined : c.json({ error: "Question invalide.", code: "VALIDATION_ERROR" }, 400))), async (c) => {
+  const { question } = c.req.valid("json")
+  const cle = process.env.MISTRAL_API_KEY
+  if (!cle) return c.json({ error: "Service de titre non configuré.", code: "INTERNAL" }, 500)
+  const debut = Date.now()
+  try {
+    const r = await resumerMistral(cle, TITRE_SYSTEM_PROMPT, question)
+    const titre = nettoyerTitre(r.text)
+    console.info(JSON.stringify({ level: "info", route: "/api/v1/titre", latency_ms: Date.now() - debut, model: SUMMARIZE_MODEL, tokens_used: r.totalTokens }))
+    if (!titre) return c.json({ error: "Titre vide.", code: "INTERNAL" }, 502)
+    return c.json({ titre, model: SUMMARIZE_MODEL, tokens_used: r.totalTokens })
+  } catch (e) {
+    const delai = e instanceof ResumeDelaiDepasse
+    console.error(JSON.stringify({ level: "error", route: "/api/v1/titre", latency_ms: Date.now() - debut, error_type: delai ? "timeout" : "mistral_error" }))
+    return c.json({ error: "Titre indisponible.", code: delai ? "GATEWAY_TIMEOUT" : "INTERNAL" }, delai ? 504 : 502)
+  }
+})
 
 export const GET = handle(app)
 export const POST = handle(app)

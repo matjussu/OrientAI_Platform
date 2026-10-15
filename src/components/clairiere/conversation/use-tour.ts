@@ -5,7 +5,8 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { useConversations } from "@/contexts/conversations-context"
 import type { Formations } from "@/lib/api/forme-schemas"
 import type { ApiError, Source } from "@/lib/api/schemas"
-import { DoneClairiereSchema } from "@/lib/clairiere/reponse"
+import { DoneClairiereSchema, modeleReponse } from "@/lib/clairiere/reponse"
+import { deriveTitle } from "@/lib/storage/conversations"
 import { askOrientiaStream } from "@/lib/orientia-stream-client"
 
 import type { EtapeAffichee } from "./VueConversation"
@@ -28,10 +29,30 @@ export const prendreEnAttente = (conversationId: string) => {
   return q
 }
 
+const TITRE_DELAI_MS = 8000
+
+/** Titre court par le relais (Q17, /api/v1/titre) ; null s'il échoue ou tarde : le site garde la question coupée. */
+async function demanderTitre(question: string): Promise<string | null> {
+  try {
+    const r = await fetch("/api/v1/titre", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ question }),
+      signal: AbortSignal.timeout(TITRE_DELAI_MS),
+    })
+    if (!r.ok) return null
+    const { titre } = (await r.json()) as { titre?: string }
+    return typeof titre === "string" && titre.trim() ? titre.trim() : null
+  } catch {
+    return null
+  }
+}
+
 export type Panne = { genre: "arretee" | "reseau" | "indisponible" | "vide"; erreur?: ApiError }
 
 export function useTour(conversationId: string) {
-  const { activeConversation, appendUserMessage, appendAssistantMessage, setStatus, registerInflightAbort } = useConversations()
+  const { activeConversation, appendUserMessage, appendAssistantMessage, renameConversation, setStatus, registerInflightAbort } = useConversations()
+  const [titreEnAttente, setTitreEnAttente] = useState(false)
   const [enCours, setEnCours] = useState(false)
   const [etapes, setEtapes] = useState<EtapeAffichee[]>([])
   const [panne, setPanne] = useState<Panne | null>(null)
@@ -44,6 +65,10 @@ export function useTour(conversationId: string) {
       const messages = activeConversation?.messages ?? []
       const avant = dejaAjoutee ? messages.slice(0, -1) : messages
       const history = avant.slice(-6).map((m) => ({ role: m.role, content: m.content }))
+      // Première question de la conversation : son titre est demandé en parallèle du tour (un appel par conversation).
+      const premiere = avant.every((m) => m.role !== "user")
+      const titre = premiere ? demanderTitre(question) : null
+      if (titre) setTitreEnAttente(true)
       if (!dejaAjoutee) appendUserMessage(question)
       setEnCours(true)
       setPanne(null)
@@ -79,6 +104,14 @@ export function useTour(conversationId: string) {
               verification: e.verification,
               ...(lu.success ? { clairiere: lu.data } : {}),
             })
+            // Titre posé à la fin du tour, jamais après une crise ni un court-circuit du moteur de prod (titre neutre).
+            setEnCours(false)
+            setStatus("idle")
+            if (titre) {
+              const neutre = modeleReponse(contenu, lu.success ? lu.data : {}).titreNeutre
+              const t = await titre
+              if (!neutre) renameConversation(conversationId, t ?? deriveTitle(question))
+            }
           } else if (e.type === "error") {
             setPanne({ genre: "indisponible", erreur: { error: e.error, code: (e.code as ApiError["code"]) ?? "INTERNAL", ...(e.request_id ? { request_id: e.request_id } : {}) } })
           }
@@ -87,15 +120,16 @@ export function useTour(conversationId: string) {
         if (err instanceof DOMException && err.name === "AbortError") setPanne({ genre: "arretee" })
         else setPanne({ genre: "reseau" })
       } finally {
+        setTitreEnAttente(false)
         abort.current = null
         registerInflightAbort(null)
         setEnCours(false)
         setStatus("idle")
       }
     },
-    [activeConversation, appendUserMessage, appendAssistantMessage, conversationId, registerInflightAbort, setStatus],
+    [activeConversation, appendUserMessage, appendAssistantMessage, renameConversation, conversationId, registerInflightAbort, setStatus],
   )
 
   const arreter = useCallback(() => abort.current?.abort(), [])
-  return { lancer, arreter, enCours, etapes, panne }
+  return { lancer, arreter, enCours, etapes, panne, titreEnAttente }
 }
