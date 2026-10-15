@@ -24,7 +24,7 @@ Ordre 2026-10-15-1845 (Jarvis), sous-lot 3a. Branche `feat/clairiere-lot3a`, PR 
 | e2e (`tests/e2e`, 13) | 13 verts |
 | Conformité au compte strict (exact.mjs), 11 écrans (lot 0 et Échéances) | 3 passages, 11 sur 11 ; identité de l'atelier 3 passages, 11 sur 11 |
 | Leviers sur les 6 écrans d'Échéances | luminosité, 1 px, gardien décalage, gardien taille : 6 rouges chacun ; couleur du texte de la note : rouge sur les 2 écrans où elle est visible (7.3), vert ailleurs (hors écran) ; décalage 1 px et un seul élément décalé (7.3 ordinateur) : rouges ; couleur de bordure de la zone : rouge (copie jetable) |
-| Comportement (`verify/clairiere/echeances.verif.mjs`) | 31 sur 32 ; le rouge : axe color-contrast, voir plus bas |
+| Comportement (`verify/clairiere/echeances.verif.mjs`) | 32 sur 32, deux passages ; axe 0 violation sur les deux vues après la décision contraste |
 | Coquille (`coquille.verif.mjs`) | tout vert |
 
 ## Écarts acceptés (`verify/clairiere/ecarts-acceptes-lot3.json`)
@@ -43,8 +43,14 @@ Ordre 2026-10-15-1845 (Jarvis), sous-lot 3a. Branche `feat/clairiere-lot3a`, PR 
 
 Planches : `planche-<écran>.png` (atelier, site, carte des écarts ; zone acceptée cerclée de bleu).
 
+## Contraste des mois passés (Matteo 12703)
+
+axe a trouvé les mois passés de la frise à 2,97:1 (`.fe-m.passe` #8A948C sur #FBF9F3). Matteo a validé #6B756D
+(4,54:1), posé dans la sauvegarde de l'atelier (sha256 07117b9b…24ac) et recopié à l'octet dans
+`docs/refonte-clairiere/atelier/clairiere.css` et `src/styles/clairiere/clairiere.css`. Seuls 7.1 et 7.2 ordinateur portent
+cette classe : leurs deux références ont été refaites (refusées sans `--accepter-nouvelle-empreinte`, puis acceptées) ;
+les 9 autres ont gardé leur empreinte.
+
 ## Ce qui reste ouvert
 
-- Contraste des mois passés de la frise (2,97:1, couleur de l'atelier) : porté à Matteo par Jarvis (reco #6B756D,
-  4,54:1). Le contrôle axe reste rouge d'ici là.
 - Voir BACKLOG.md : filtre Master sans étape, boutons de tête supposés, étape passée non cochée, durée du toast.

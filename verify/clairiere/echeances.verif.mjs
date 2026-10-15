@@ -71,6 +71,11 @@ const faites = (page) => page.evaluate(() => Object.keys(JSON.parse(localStorage
 
   const d = o.locator(".ech-defile")
   check(await d.evaluate((el) => el.scrollHeight > el.clientHeight && getComputedStyle(el).overflowY === "auto"), "ordi : la page défile nativement")
+  // Les clics plus haut (« Remettre à faire ») ont pu faire défiler la page : on remonte d'abord, à la molette.
+  await d.hover()
+  await p.mouse.wheel(0, -5000)
+  await p.waitForFunction(() => document.querySelector(".cq-ordi .ech-defile").scrollTop === 0)
+  await o.locator('[data-fondu="haut"]').waitFor({ state: "detached" })
   check((await o.locator('[data-fondu="bas"]').count()) === 1 && (await o.locator('[data-fondu="haut"]').count()) === 0, "ordi : en haut, fondu du bas seulement")
   await d.hover()
   await p.mouse.wheel(0, 5000)
