@@ -28,6 +28,8 @@ ferme avec la mesure qui le ferme.
 | Recherche : compte « AUCUNE QUESTION » et liste sans terme de la page « Vos questions » | avant bascule | aucun artboard pour ces deux états ; choix du 1a, à valider |
 | Liens « Échéances » de l'accueil vers /echeances | 1a | /echeances arrive au lot 3a ; à basculer dès qu'il est dans refonte/clairiere (Raccourcis.tsx, Accueil.tsx), redirection de /calendrier entre-temps |
 | Vecteurs SSE existants divergés entre site et moteur (V12 à V17 : `v2f` côté site, `v2l` et `aide: null` côté moteur) | 1 (1b) | sha256 44778a05… (site src/lib/api/__fixtures__/vecteurs_sse_v2.json) contre 7ffef08d… (moteur docs/prod/vecteurs_sse_v2.json, 104ef0a1), 15/10 ; aucun test ne compare les deux copies |
+| Appels de source numérotés (exposants et pastilles numérotées, écrans 2.2, 2.3, 3.x, 6.x) : le moteur écrit « (Organisme) » en clair | 1 (1b), Q15 | banc v2l du 13/10 : 0 réponse sur 79 avec un appel numéroté ; la trace garde la réponse avant rendu, `reponse_citee` avec marqueurs [[id]] : 73 sur 79. Manque non relevé par la carte de la phase A |
+| Cartes de formation : coût annuel, « Non sélective », « Prépa intégrée » absents de la trame `formations` (écran 2.3) | 1 (1b) ou 2, Q16 | 419 formations des trames réelles (trames_v2f_72.jsonl) : 0 coût, 0 sélectivité, 0 prépa intégrée. Manque non relevé par la carte de la phase A |
 | Calendrier 2027 officiel non publié | 3 | TIMELINE_2026 : 24 événements, rien sur Parcoursup 2027 (S src/lib/calendar/timeline.ts:81, mesure vitest du 15/10 citée au README de l'atelier l.36) |
 | Réservation inerte, aucun rendez-vous enregistré | 3 | S booking-client.tsx:146-151, 377 |
 | Fonction d'effacement absente | 3 | README de l'atelier l.40 |

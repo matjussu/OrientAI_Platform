@@ -32,10 +32,11 @@ crise: {
 | Cas | Titre de la conversation | Rendu |
 |---|---|---|
 | `crise` présent (C1-01) | « Conversation » (titre neutre, la question n'est pas résumée) | intro, encart `.aide .appels.deux` aux 6 numéros, fin, mention ; pas de badge ; le `token` n'est pas affiché |
-| court-circuit sans `crise` (C1-02, C1-03) | résumé habituel de la question | réponse simple, sans badge |
-| repli : moteur sans C1 (C1-R1) | « Conversation » pour **tout** court-circuit | `token` en Markdown, sans badge |
+| court-circuit sans `crise`, avec `tour_id` (moteur M1 ; C1-02, C1-03) | résumé habituel de la question | réponse simple, sans badge |
+| repli : ni `crise` ni `tour_id` (moteur de prod ; C1-R1) | « Conversation » pour **tout** court-circuit | `token` en Markdown, sans badge |
 
-Le repli met un titre neutre sur le hors sujet aussi, tant que C1 n'est pas en prod : sans le champ, une crise et un hors
+Le discriminant est `tour_id`, que le moteur M1 pose sur chaque `done` (C3) : avec lui, l'absence de `crise` veut
+dire « pas de crise ». Le repli met un titre neutre sur le hors sujet aussi, tant que C1 n'est pas en prod : sans le champ, une crise et un hors
 sujet ne se distinguent pas, et résumer une question de crise en titre est le défaut le plus grave des deux.
 
 ## Ce qui n'est pas couvert

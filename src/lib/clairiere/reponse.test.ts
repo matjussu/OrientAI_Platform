@@ -1,0 +1,120 @@
+/**
+ * Contrats C1 à C4, côté site : les vecteurs partagés (docs/refonte-clairiere/contrats/vecteurs/) rejoués
+ * `trame -> affichage` par modeleReponse. Le moteur rejoue `entree -> trame` sur les mêmes fichiers (OrientIA
+ * tests/api/test_clairiere.py) ; les empreintes sont épinglées des deux côtés.
+ */
+import { createHash } from "node:crypto"
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
+
+import { describe, expect, it } from "vitest"
+
+import { DoneClairiereSchema, modeleReponse } from "./reponse"
+
+const dossier = join(__dirname, "../../../docs/refonte-clairiere/contrats/vecteurs")
+const EMPREINTES: Record<string, string> = {
+  "C1-crise.json": "de0bc4ecd9a61404a59d341edbc79fb2da46bbbd19e242cf2d6a56dca7ba33c2",
+  "C2-aide.json": "fc0603ac3f9899a05d4ff3800cad0f22ba72b930cb15e5aadc083e16ca7b1ea1",
+  "C3-signalements.json": "fbb5bb32c960e8ce9c1b0945c89292f302664da84045724c564f9031f1c0ed4b",
+  "C4-verifie.json": "6f8a5004a0f3f551bde6649dd22ddc28433bef87256debae42e95e0f3b1dca30",
+}
+type V = { id: string; trame: { token?: string; done: Record<string, unknown> }; affichage: Record<string, unknown> }
+// Levier CLAIRIERE_SABOTAGE=affichage : chaque trame lue perd ou change une valeur (numéro, aide, tour, chiffre) ;
+// chaque bloc du test doit rougir.
+function saboter(v: V): V {
+  if (process.env.CLAIRIERE_SABOTAGE !== "affichage" || !v.trame) return v
+  const d = structuredClone(v.trame.done) as Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
+  if (d.crise) d.crise.numeros[0].numero = "17"
+  if (d.aide) d.aide.position = d.aide.position === "tete" ? "fin" : "tete"
+  if ("tour_id" in d) delete d.tour_id
+  else d.tour_id = "x"
+  if (d.verification) d.verification.chiffres_verifies += 1
+  return { ...v, trame: { ...v.trame, done: d } }
+}
+const vecteurs = (nom: string) =>
+  Object.fromEntries((JSON.parse(readFileSync(join(dossier, nom), "utf8")).vecteurs as V[]).map((v) => [v.id, saboter(v)]))
+const done = (v: V) => DoneClairiereSchema.parse(v.trame.done)
+
+describe("copies des vecteurs", () => {
+  it("ont les empreintes du contrat (même table que le moteur)", () => {
+    expect(JSON.parse(readFileSync(join(dossier, "empreintes.json"), "utf8"))).toEqual(EMPREINTES)
+    for (const [nom, sha] of Object.entries(EMPREINTES)) expect(createHash("sha256").update(readFileSync(join(dossier, nom))).digest("hex"), nom).toBe(sha)
+  })
+})
+
+describe("C1 crise", () => {
+  const C1 = vecteurs("C1-crise.json")
+  it("C1-01 : encart structuré, titre neutre, pas de badge, token non affiché", () => {
+    const v = C1["C1-01"]
+    const m = modeleReponse(v.trame.token!, done(v))
+    const a = v.affichage as { encart: { titre: string; numeros: string[]; tels: string[] }; texte_avant_encart: string; textes_apres_encart: string[] }
+    expect(m.titreNeutre).toBe(true)
+    expect(m.badge).toBeNull()
+    expect(m.crise?.titre).toBe(a.encart.titre)
+    expect(m.crise?.numeros.map((n) => n.numero)).toEqual(a.encart.numeros)
+    expect(m.crise?.numeros.map((n) => n.tel)).toEqual(a.encart.tels)
+    expect(m.crise?.intro).toBe(a.texte_avant_encart)
+    expect([m.crise?.fin, m.crise?.mention]).toEqual(a.textes_apres_encart)
+    expect(m.corps).toBe("")
+  })
+  for (const id of ["C1-02", "C1-03", "C1-R1"]) {
+    it(`${id} : réponse simple, sans badge ni encart ; titre ${C1[id].affichage.titre_conversation}`, () => {
+      const v = C1[id]
+      const m = modeleReponse(v.trame.token!, done(v))
+      expect(m.titreNeutre).toBe(v.affichage.titre_conversation === "Conversation")
+      expect(m.badge).toBeNull()
+      expect(m.crise).toBeNull()
+      expect(m.corps).toBe(v.trame.token)
+    })
+  }
+})
+
+describe("C2 aide", () => {
+  const C2 = vecteurs("C2-aide.json")
+  for (const id of Object.keys(C2)) {
+    it(id, () => {
+      const v = C2[id]
+      const a = v.affichage as { encart: string | null; numeros: string[]; corps: string; doux: string | null; encart_texte_moteur?: string }
+      const m = modeleReponse(v.trame.token!, done(v))
+      expect(m.corps).toBe(a.corps)
+      expect(m.aide?.placement ?? null).toBe(a.encart)
+      expect(m.aide?.structure?.numeros.map((n) => n.numero) ?? []).toEqual(a.numeros)
+      expect(m.aide?.doux ?? null).toBe(a.doux)
+      if (a.encart_texte_moteur) {
+        expect(m.aide?.structure).toBeNull()
+        expect(m.aide?.texteMoteur).toBe(a.encart_texte_moteur)
+      }
+    })
+  }
+
+  it("aide introuvable là où position le dit : texte rendu tel quel, sans encart séparé", () => {
+    const v = C2["C2-01"]
+    const m = modeleReponse(`Autre chose.\n\n${v.trame.token}`, done(v))
+    expect(m.aide).toBeNull()
+    expect(m.corps.startsWith("Autre chose.")).toBe(true)
+  })
+})
+
+describe("C3 drapeau", () => {
+  const C3 = vecteurs("C3-signalements.json")
+  for (const id of ["C3-01", "C3-R1"]) {
+    it(id, () => {
+      const v = C3[id]
+      expect(modeleReponse("Réponse.", done(v)).drapeau).toBe(v.affichage.drapeau)
+    })
+  }
+})
+
+describe("C4 Vérifié", () => {
+  const C4 = vecteurs("C4-verifie.json")
+  for (const id of Object.keys(C4)) {
+    it(id, () => {
+      const v = C4[id]
+      const a = v.affichage as { resume: string; sections: string[]; lignes: { titre: string; sous: string; lien: boolean }[] }
+      const p = modeleReponse("Réponse.", done(v)).verifie!
+      expect(p.resume).toBe(a.resume)
+      expect(p.sections.map((s) => s.titre)).toEqual(a.sections)
+      expect(p.sections.flatMap((s) => s.lignes.map(({ titre, sous, lien }) => ({ titre, sous, lien })))).toEqual(a.lignes)
+    })
+  }
+})
