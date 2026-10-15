@@ -71,7 +71,7 @@
     "titre": "2.1 Question envoyée, Claire réfléchit : ordinateur",
     "w": 1280,
     "h": 860,
-    "sha256": "e9b69c0ae14a2b490740cd412fc309fa5dc5e9cb23685977748c3f507afc76f9",
+    "sha256": "36653275320a8604d595a6730a45e7ae916d29456a90ae36492503a31828ea4c",
     "masque": {
       "zones": [
         {
@@ -99,7 +99,7 @@
           "height": 26.5
         }
       ],
-      "sha256": "172fcabacf88a769a618b000d59c7c331753620223ec66b60154c2fd3f89d12e"
+      "sha256": "22be1017ec43b7a36a46b712ef52b58b31bf4d0df6641f8642431f0c28d1caa3"
     }
   },
   "Conv-1-attente-tel.png": {
@@ -107,7 +107,7 @@
     "titre": "2.1 Question envoyée, Claire réfléchit : téléphone",
     "w": 390,
     "h": 844,
-    "sha256": "b9b3ac71f59311c7a0508f697bc94b0ff00259e9d2a7be1c94e7e29603f45dd7",
+    "sha256": "80f7ab50743c825ebddf131ec3cbb354125f4fbe24228d440c61e7fe70b4e768",
     "masque": {
       "zones": [
         {
@@ -117,7 +117,7 @@
           "height": 20
         }
       ],
-      "sha256": "e2caa417d16e33fa5fd237a72b3184087a7da153b0d405e8cf419cda30dbe62f"
+      "sha256": "3fb3180c945446cf0cda0e21fe256453c1d10635f97bc4a210a4e13e22448cd1"
     }
   },
   "Conv-2C-reponse-ordi.png": {
@@ -125,55 +125,55 @@
     "titre": "2.2 Réponse simple : ordinateur (champ flottant, validé)",
     "w": 1280,
     "h": 860,
-    "sha256": "ae4520a854a26e1884d43b0397e3ef789877595bf34342c988664a25b4455c0f"
+    "sha256": "26a673ede1e44f89f6742de1b418d9a52e5bd41743dd34e1debd8c2e91a339de"
   },
   "Conv-2C-reponse-tel.png": {
     "ecran": "Conv-2C-reponse-tel.dc.html",
     "titre": "2.2 Réponse simple : téléphone",
     "w": 390,
     "h": 844,
-    "sha256": "ef411ec57cf0c5b7cbf28e6bc44ef955f45a12add3148a7d1a95773b21a021d9"
+    "sha256": "d9cbef4861ef2d94857eee965f86cf0c32a2d566c2166b6e83835d2a0410291f"
   },
   "Conv-3-formations-ordi.png": {
     "ecran": "Conv-3-formations-ordi.dc.html",
     "titre": "2.3 Réponse avec formations : ordinateur",
     "w": 1280,
     "h": 860,
-    "sha256": "0edb8d5da3d2b70b484d2cf9946aa1fc0714c03e7edca977983b6db73f08e364"
+    "sha256": "942aa70c8be4959009115dabbdbca0bea41836a4b2c18db722cec93bb205fb18"
   },
   "Conv-3-formations-tel.png": {
     "ecran": "Conv-3-formations-tel.dc.html",
     "titre": "2.3 Réponse avec formations : téléphone",
     "w": 390,
     "h": 844,
-    "sha256": "68f20f3d0eb4727b5aeafdb2d0f884e4777aaafabec76e7a19ae4049763c622f"
+    "sha256": "403f7c5d910355ec5a064c3c90411ed0a2678a66439b3b1c241887705ca4a2d0"
   },
   "Ver-1-ouvert-ordi.png": {
     "ecran": "Ver-1-ouvert-ordi.dc.html",
     "titre": "6.1 Vérifié ouvert : ordinateur (chiffres retrouvés, fiches lues, pages officielles)",
     "w": 1280,
     "h": 860,
-    "sha256": "9e3d9c572ec171069e492428c9ed3f231a1b4c24351c1c9b58e7883bb4c0e6d6"
+    "sha256": "7bf9186a37772e4ce1628d712267c63890a7174c01068e9da3f2fff727039270"
   },
   "Ver-1-ouvert-tel.png": {
     "ecran": "Ver-1-ouvert-tel.dc.html",
     "titre": "6.1 Vérifié ouvert : téléphone",
     "w": 390,
     "h": 844,
-    "sha256": "2a09abd77766bc1150af4cd0d0f830fee1a05ade2946ac2004ca74ef44cabd89"
+    "sha256": "ee6a5c5157b784abe86c57746d15ea301ed5ea5e7a26ed0745a0a0cd6cb1a192"
   },
   "Ver-2-absence-ordi.png": {
     "ecran": "Ver-2-absence-ordi.dc.html",
     "titre": "6.2 Absence : ordinateur (cherché sans résultat en tête)",
     "w": 1280,
     "h": 860,
-    "sha256": "a1524157d51241ebf1307b23d38a0e258f0dbeca4ebd3a246492b6e2fd44c6ef"
+    "sha256": "905d41d66721719cf6faad89048207e0830be7a90a0363f4b97e6cf5a06e5454"
   },
   "Ver-2-absence-tel.png": {
     "ecran": "Ver-2-absence-tel.dc.html",
     "titre": "6.2 Absence : téléphone",
     "w": 390,
     "h": 844,
-    "sha256": "cecf01d890e8668e58b32ee937733b07bcfb2c975a16a37e0536c2cd79aa2f91"
+    "sha256": "bd7f5e349ffd39f124b298a8f124faa5c16b9ee42944e14671952dba1df5f1b3"
   }
 }

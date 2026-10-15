@@ -5,6 +5,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+import titresAtelier from "@/lib/clairiere/titres-atelier.json"
 import { nettoyerTitre } from "@/lib/clairiere/titre-conversation"
 
 import { POST } from "./route"
@@ -40,6 +41,8 @@ describe("relais du titre", () => {
     const corps = JSON.parse(String(appels[0].init.body))
     expect(corps.model).toBe("mistral-small-2603")
     expect(corps.messages[1].content).toBe("Je suis en terminale à Toulouse, licence info, BUT info ou INSA ?")
+    // Exemples de la consigne : les titres de l'atelier (extraits par script), tous présents.
+    for (const t of titresAtelier) expect(corps.messages[0].content).toContain(`- ${t}`)
   })
 
   it("refuse une question vide (400, aucun appel)", async () => {
@@ -57,10 +60,11 @@ describe("relais du titre", () => {
 })
 
 describe("nettoyerTitre", () => {
-  it("retire guillemets, point final, lignes en trop ; coupe à 60 caractères ; refuse le vide", () => {
+  it("retire guillemets, point final, lignes en trop ; coupe à 45 caractères ; garde le « ? » ; refuse le vide", () => {
     expect(nettoyerTitre('"Coût d\'une année de licence."')).toBe("Coût d'une année de licence")
     expect(nettoyerTitre("Devenir kiné : le parcours\nAutre ligne")).toBe("Devenir kiné : le parcours")
-    expect(nettoyerTitre("x".repeat(80))).toHaveLength(60)
+    expect(nettoyerTitre("x".repeat(80))).toHaveLength(45)
+    expect(nettoyerTitre("PASS ou LAS à Lille ?")).toBe("PASS ou LAS à Lille ?")
     expect(nettoyerTitre("  ")).toBeNull()
   })
 })

@@ -30,11 +30,14 @@ const flux = (texte) =>
     .map((e) => `data: ${JSON.stringify(e)}\n\n`)
     .join("")
 const pret = (page) => page.waitForSelector('html[data-coquille="prete"]')
+// Titre court des conversations (route /api/v1/titre, Q17) : simulé, jamais d'appel réel au modèle depuis un harnais.
+const titreSimule = (page) => page.route("**/api/v1/titre", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ titre: "Titre simulé" }) }))
 
 // ---- Ordinateur, 1280 x 860 -------------------------------------------------------------------------------
 {
   const s = await launchPage({ device: { width: 1280, height: 860 } })
   const p = s.page
+  await titreSimule(p)
   await p.route("**/api/v1/ask/stream", (r) => r.fulfill({ status: 200, contentType: "text/event-stream", body: flux("Réponse de test.") }))
   await p.goto(BASE + "/")
   await pret(p)
@@ -63,7 +66,8 @@ const pret = (page) => page.waitForSelector('html[data-coquille="prete"]')
   await p.waitForURL(/\/conversation\/[0-9a-f-]{36}$/, { timeout: 15000 })
   await p.locator(".cq-ordi .essentiel").getByText("Réponse de test.").waitFor({ timeout: 15000 })
   check(/\/conversation\//.test(p.url()), "ordi : la question ouvre la page de sa conversation")
-  check((await p.locator(".cq-ordi .lecture-tete h2").textContent()) === "Quelles licences d'informatique près de Lyon ?", "ordi : après la réponse, le titre est celui de la question")
+  await p.locator(".cq-ordi .lecture-tete h2").getByText("Titre simulé").waitFor({ timeout: 10000 }).catch(() => {})
+  check((await p.locator(".cq-ordi .lecture-tete h2").textContent()) === "Titre simulé", "ordi : après la réponse, le titre court rendu par le relais (simulé)")
   check(await p.locator(".cq-ordi .claire .essentiel").count() === 1, "ordi : la réponse est rendue une seule fois")
   check(await p.locator('nav[aria-label="Navigation principale"] .hist a').count() === 1, "ordi : la question apparaît dans « Vos questions »")
   const v2 = await axe(p)
@@ -91,6 +95,7 @@ const pret = (page) => page.waitForSelector('html[data-coquille="prete"]')
   const histoire = { version: 2, conversations: ["Licence ou BUT info à Toulouse ?", "Combien coûte une année à l'INSA ?", "Devenir kiné : le parcours"].map((t, i) => ({ id: `c${i}`, title: t, messages: [], createdAt: "2027-01-15T10:00:00.000Z", updatedAt: "2027-01-15T10:00:00.000Z" })) }
   const s = await launchPage({ device: { width: 390, height: 844 }, hasTouch: true, initStorage: { orientai_history_v2: JSON.stringify(histoire) } })
   const p = s.page
+  await titreSimule(p)
   await p.goto(BASE + "/")
   await pret(p)
   await settle(p)

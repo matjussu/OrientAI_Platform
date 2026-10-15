@@ -30,7 +30,7 @@ export function titreAJour(c: StoredConversation): string | null {
   return null
 }
 
-/** Titre rendu par le modèle, nettoyé : guillemets et point final retirés, 60 caractères au plus, ou null. */
+/** Titre rendu par le modèle, nettoyé : guillemets et point final retirés, 45 caractères au plus, ou null. */
 export function nettoyerTitre(brut: string): string | null {
   const t = brut
     .trim()
@@ -39,5 +39,5 @@ export function nettoyerTitre(brut: string): string | null {
     .replace(/\.$/, "")
     .trim()
   if (t.length < 2) return null
-  return t.length > 60 ? `${t.slice(0, 59)}…` : t
+  return t.length > 45 ? `${t.slice(0, 44)}…` : t
 }

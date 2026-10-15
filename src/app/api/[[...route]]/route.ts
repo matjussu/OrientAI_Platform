@@ -9,6 +9,7 @@ import {
   formatConversationForSummary,
 } from "@/lib/booking/prompts"
 import { SummarizeInputSchema } from "@/lib/booking/schemas"
+import TITRES_ATELIER from "@/lib/clairiere/titres-atelier.json"
 import { nettoyerTitre } from "@/lib/clairiere/titre-conversation"
 
 export const runtime = "nodejs"
@@ -575,13 +576,17 @@ app.post(
  * NOUVELLE conversation, pas par tour. Le site n'affiche ce titre qu'à la fin du premier tour, et jamais après une
  * crise (src/lib/clairiere/titre-conversation.ts) ; s'il échoue, il garde la question coupée.
  */
+// Consigne au style de l'atelier, qui fait foi (remarque de Jarvis du 15/10) : exemples = titres des barres latérales et
+// en-têtes de l'atelier, extraits par scripts/refonte-clairiere/titres-atelier.mjs, jamais retapés.
 const TITRE_SYSTEM_PROMPT = `Tu donnes un titre court à la question qu'un élève pose sur son orientation après le bac.
 Règles :
-- 2 à 6 mots, 40 caractères au plus, en français ;
-- le titre nomme le sujet de la question (formations, ville, démarche), comme un titre de liste ;
+- reprends les mots de l'élève (ses sigles, sa ville, ses formations), 45 caractères au plus, en français ;
+- si l'élève pose une question, le titre reste une question et garde son « ? » ;
+- forme « sujet : angle » quand elle aide (« Devenir kiné : le parcours ») ;
 - jamais de prénom ;
 - réponds par le titre seul, sans guillemets ni point final.
-Exemples : « Coût d'une année de licence », « Licence, BUT ou INSA à Toulouse ? », « Devenir kiné : le parcours ».`
+Exemples de titres :
+${TITRES_ATELIER.map((t) => `- ${t}`).join("\n")}`
 const TitreInputSchema = z.object({ question: z.string().trim().min(3).max(2000) })
 
 app.post("/v1/titre", zValidator("json", TitreInputSchema, (r, c) => (r.success ? undefined : c.json({ error: "Question invalide.", code: "VALIDATION_ERROR" }, 400))), async (c) => {
