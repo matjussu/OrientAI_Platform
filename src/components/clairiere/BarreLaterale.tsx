@@ -71,7 +71,7 @@ export function BarreLaterale({ classe }: { classe?: string } = {}) {
             </span>
           )}
         </Link>
-        <Link href="/calendrier" {...actif("/calendrier")}>
+        <Link href="/echeances" {...actif("/echeances")}>
           <i style={STYLE_ICONE_NAV}>
             <IcoCalendrier />
           </i>

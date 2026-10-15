@@ -1,0 +1,55 @@
+{
+  "Ech-1-annee-ordi.png": {
+    "ecran": "Ech-1-annee-ordi.dc.html",
+    "titre": "7.1 En pleine année : ordinateur (prochaine étape, frise de l'année, mois par mois ; dates de démo)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "04983da0f1d065be67c2529dacd02e3cf764299db7a4806ee307fa8e718811e5"
+  },
+  "Ech-1-annee-tel.png": {
+    "ecran": "Ech-1-annee-tel.dc.html",
+    "titre": "7.1 En pleine année : téléphone (filtres, prochaine étape, mois par mois)",
+    "w": 390,
+    "h": 844,
+    "sha256": "52f2d5b055f8ab4fbcc7106c8568c6e77db91e433e699175f92d6e2c776a7cde"
+  },
+  "Ech-2-coche-ordi.png": {
+    "ecran": "Ech-2-coche-ordi.dc.html",
+    "titre": "7.2 Une étape cochée : ordinateur (la suivante passe en tête, Annuler dans la confirmation)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "9d16babc9a9562d42db9e5fdf0bf2581782ed58dbe88eda9e5b7044cedc7ba75"
+  },
+  "Ech-2-coche-tel.png": {
+    "ecran": "Ech-2-coche-tel.dc.html",
+    "titre": "7.2 Une étape cochée : téléphone",
+    "w": 390,
+    "h": 844,
+    "sha256": "f28f71d2a0240b0478b5348f5279836f515bbe113855c53554a215ad1c8e93dd"
+  },
+  "Ech-3-bas-ordi.png": {
+    "ecran": "Ech-3-bas-ordi.dc.html",
+    "titre": "7.3 Bas de page : ordinateur (Déjà fait, d'où viennent les dates)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "2b1b5afa3336dc41f4a4c75079d6b3985c15581d839563c78442df6f3105a515",
+    "masque": {
+      "zones": [
+        {
+          "x": 307,
+          "y": 717.5,
+          "width": 16,
+          "height": 16
+        }
+      ],
+      "sha256": "e2e320b16108da8cbfb54875614dd579fcfe722bcfcf6eff1d23961e2076e32b"
+    }
+  },
+  "Ech-3-bas-tel.png": {
+    "ecran": "Ech-3-bas-tel.dc.html",
+    "titre": "7.3 Bas de page : téléphone",
+    "w": 390,
+    "h": 844,
+    "sha256": "05c38a4580e59b69843cefe3ca1b52f844cbbd09c9c2cd02ea9c71a94988aec2"
+  }
+}

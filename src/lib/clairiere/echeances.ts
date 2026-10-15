@@ -1,0 +1,237 @@
+/**
+ * Échéances de la refonte Clairière (écrans 7.1 à 7.3, lot 3).
+ *
+ * SOURCE PROVISOIRE : dates de démo 2027 présentées comme officielles (décision du 14/10, README de l'atelier
+ * l.147-148 ; Matteo, ordre 2026-10-15-1845), alignées sur la frise de l'accueil (dates.ts). À remplacer par le
+ * calendrier officiel 2027 dès sa publication. Les textes affichés viennent de l'atelier
+ * (echeances-atelier.json, produit par scripts/refonte-clairiere/donnees-echeances.mjs) ; ce module n'apporte
+ * que les dates complètes, les liens et les règles. Chaque date de ce fichier est confrontée par
+ * echeances.test.ts au texte de l'atelier qui l'affiche.
+ *
+ * Liens : repris de src/lib/calendar/timeline.ts au commit de prod fb1ca08 (detailUrl de l'événement cité).
+ */
+import atelier from "./echeances-atelier.json"
+import type { CompletionsMap } from "@/lib/calendar/completions"
+
+export type Demarche = "ps" | "bl" | "re"
+
+export const FILTRES = atelier.filtres as { cle: Demarche; nom: string; couleur: string; presse: boolean }[]
+export const NOM_DEMARCHE: Record<Demarche, string> = Object.fromEntries(FILTRES.map((f) => [f.cle, f.nom])) as Record<Demarche, string>
+
+const PARCOURSUP = "https://www.parcoursup.gouv.fr/" // timeline.ts : parcoursup-voeux et suivantes
+const DSE = "https://www.messervices.etudiant.gouv.fr/envole/" // timeline.ts : dse, aide-mobilite-parcoursup
+
+/**
+ * Étapes de la démo, dans l'ordre de l'atelier. Identifiants suffixés -2027 : une étape cochée sur le site de 2026
+ * (orientai_calendar_completions_v1, identifiants de timeline.ts) ne coche pas celle de 2027.
+ * ouverture et fin : dates de démo lues dans les textes de l'atelier (« Ouvre le 11 mars », « Jusqu'au 1er avril »,
+ * gen_ech_suite.py de la sauvegarde du 14/10 pour les vœux), vérifiées par le test.
+ */
+const DEMO: { id: string; titre: string; ouverture: string; fin: string; lien: string; tete?: number }[] = [
+  { id: "parcoursup-voeux-2027", titre: "Formuler vos vœux sur Parcoursup", ouverture: "2027-01-20", fin: "2027-03-11", lien: PARCOURSUP, tete: 0 },
+  { id: "parcoursup-confirmation-2027", titre: "Compléter votre dossier et confirmer vos vœux", ouverture: "2027-03-11", fin: "2027-04-01", lien: PARCOURSUP },
+  { id: "dse-2027", titre: "Demander une bourse et un logement Crous", ouverture: "2027-03-01", fin: "2027-05-31", lien: DSE, tete: 1 },
+  { id: "parcoursup-phase-principale-2027", titre: "Répondre aux propositions des formations", ouverture: "2027-06-02", fin: "2027-07-10", lien: PARCOURSUP },
+  { id: "parcoursup-classement-attente-2027", titre: "Classer vos vœux en attente", ouverture: "2027-06-05", fin: "2027-06-08", lien: PARCOURSUP },
+  { id: "parcoursup-apprentissage-2027", titre: "Ajouter des vœux en apprentissage", ouverture: "2027-04-02", fin: "2027-07-10", lien: PARCOURSUP },
+  { id: "crous-logement-2027", titre: "Répondre aux offres de logement Crous", ouverture: "2027-07-01", fin: "2027-08-31", lien: "https://trouverunlogement.lescrous.fr/" },
+  { id: "parcoursup-phase-complementaire-2027", titre: "Formuler des vœux sur les places restantes", ouverture: "2027-06-10", fin: "2027-09-10", lien: PARCOURSUP },
+  { id: "cvec-2027", titre: "Obtenir votre attestation CVEC", ouverture: "2027-07-01", fin: "2027-09-30", lien: "https://cvec.etudiant.gouv.fr/" },
+  { id: "inscription-admin-2027", titre: "Vous inscrire dans votre formation", ouverture: "2027-07-01", fin: "2027-09-30", lien: "https://www.etudiant.gouv.fr/fr/s-inscrire-en-licence-1-1063" },
+  { id: "aide-mobilite-parcoursup-2027", titre: "Demander l'aide à la mobilité (500 €)", ouverture: "2027-06-15", fin: "2027-09-30", lien: DSE },
+]
+
+/**
+ * Bouton de la tête pour une étape sans tête dans l'atelier (il n'en dessine que deux : vœux et bourse). Libellés
+ * de l'atelier pour Parcoursup et le Crous ; pour la Rentrée, « Ouvrir etudiant.gouv.fr », validé par Matteo (12731,
+ * 15/10) avec le retrait du filtre Master.
+ */
+const BOUTON_PAR_DEMARCHE: Record<Demarche, string> = {
+  ps: atelier.tetes[0].bouton,
+  bl: atelier.tetes[1].bouton,
+  re: "Ouvrir etudiant.gouv.fr",
+}
+
+export interface Etape {
+  id: string
+  demarche: Demarche
+  titre: string
+  /** Absent pour les vœux : l'atelier ne les montre qu'en tête ou dans « Déjà fait ». */
+  detail?: string
+  /** « JUSQU'AU » ou « DÈS LE » (liste de l'ordinateur ; le téléphone écrit « Jusqu'au 1er avril »). */
+  lib: string
+  /** Jour affiché en grand dans la liste, AAAA-MM-JJ : la fin pour « JUSQU'AU », l'ouverture pour « DÈS LE ». */
+  jour: string
+  ouverture: string
+  fin: string
+  lien: string
+  tete: { titre: string; texte: string; bouton: string }
+}
+
+export const ETAPES: readonly Etape[] = DEMO.map((d) => {
+  const a = atelier.etapes.find((e) => e.titre === d.titre)
+  const t = d.tete !== undefined ? atelier.tetes[d.tete] : null
+  const demarche = (a?.demarche ?? "ps") as Demarche
+  const lib = a?.lib ?? "JUSQU'AU"
+  return {
+    id: d.id,
+    demarche,
+    titre: d.titre,
+    detail: a?.detail,
+    lib,
+    jour: lib === "DÈS LE" ? d.ouverture : d.fin,
+    ouverture: d.ouverture,
+    fin: d.fin,
+    lien: d.lien,
+    tete: t ? { titre: t.titre, texte: t.texte, bouton: t.bouton } : { titre: d.titre, texte: a?.detail ?? "", bouton: BOUTON_PAR_DEMARCHE[demarche] },
+  }
+})
+
+const MOIS_COURT = ["janv.", "févr.", "mars", "avril", "mai", "juin", "juillet", "août", "sept.", "oct.", "nov.", "déc."]
+const MOIS_LONG = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+
+const partie = (iso: string) => iso.split("-").map(Number) as [number, number, number]
+const jourTexte = (j: number) => (j === 1 ? "1er" : String(j))
+
+/** « 1er avril », « 10 sept. », « 10 févr. » : forme de l'atelier (listes, tête, « Fait le » de l'ordinateur). */
+export function dateCourte(iso: string): string {
+  const [, m, j] = partie(iso)
+  return `${jourTexte(j)} ${MOIS_COURT[m - 1]}`
+}
+
+/** « 10 février » : « Fait le » du téléphone. */
+export function dateLongue(iso: string): string {
+  const [, m, j] = partie(iso)
+  return `${jourTexte(j)} ${MOIS_LONG[m - 1]}`
+}
+
+/** « AVRIL », « AOÛT » : titre de mois de la liste. */
+export const moisDe = (iso: string) => MOIS_LONG[partie(iso)[1] - 1].toUpperCase()
+
+/** « Jusqu'au 1er avril » : date de la liste du téléphone (« JUSQU'AU » mis en casse de phrase, comme l'atelier). */
+export const dateTelephone = (e: Etape) => `${e.lib.charAt(0)}${e.lib.slice(1).toLowerCase()} ${dateCourte(e.jour)}`
+
+export interface Tete {
+  etape: Etape
+  /** Date en grand : la fin si l'étape est ouverte, sinon son ouverture. */
+  date: string
+}
+
+/**
+ * Prochaine étape, parmi les étapes visibles non faites. Règle déduite des deux seuls écrans qui la montrent
+ * (7.1 et 7.2, 10/02/2027) : une étape ouverte passe avant une étape à venir (7.1 : les vœux, ouverts jusqu'au
+ * 11 mars, avant la bourse qui ouvre le 1er mars) ; entre étapes ouvertes, la fin la plus proche ; entre étapes à
+ * venir, l'ouverture la plus proche (7.2 : la bourse le 1er mars avant la confirmation le 11 mars). Une étape dont la
+ * fin est passée n'est plus proposée.
+ */
+export function prochaineEtape(etapes: readonly Etape[], jour: string): Tete | null {
+  const vivantes = etapes.filter((e) => e.fin >= jour)
+  const ouvertes = vivantes.filter((e) => e.ouverture <= jour).sort((a, b) => a.fin.localeCompare(b.fin))
+  if (ouvertes.length) return { etape: ouvertes[0], date: ouvertes[0].fin }
+  const avenir = [...vivantes].sort((a, b) => a.ouverture.localeCompare(b.ouverture))
+  return avenir.length ? { etape: avenir[0], date: avenir[0].ouverture } : null
+}
+
+export interface Mois {
+  titre: string
+  etapes: Etape[]
+}
+
+/** Liste mois par mois : chaque étape sous le mois du jour affiché en grand (Matteo 12587), ordre stable. */
+export function parMois(etapes: readonly Etape[]): Mois[] {
+  const tri = etapes.map((e, i) => [e, i] as const).sort(([a, i], [b, j]) => a.jour.localeCompare(b.jour) || i - j)
+  const mois: Mois[] = []
+  for (const [e] of tri) {
+    const t = moisDe(e.jour)
+    if (mois.at(-1)?.titre !== t) mois.push({ titre: t, etapes: [] })
+    mois.at(-1)!.etapes.push(e)
+  }
+  return mois
+}
+
+/** Étapes faites, la plus récente d'abord (« Déjà fait »). */
+export function faites(etapes: readonly Etape[], completions: CompletionsMap): { etape: Etape; le: string }[] {
+  return etapes
+    .filter((e) => completions[e.id])
+    .map((e) => ({ etape: e, le: completions[e.id].completedAt }))
+    .sort((a, b) => b.le.localeCompare(a.le))
+}
+
+// ---------- Frise de l'année (ordinateur) : décembre à septembre, une piste par démarche ----------
+
+/** Mois de la frise : décembre 2026 à septembre 2027 (année de la démo). */
+const MOIS_FRISE: [number, number][] = [[2026, 12], ...Array.from({ length: 9 }, (_, i) => [2027, i + 1] as [number, number])]
+const joursDuMois = (a: number, m: number) => new Date(a, m, 0).getDate()
+const arrondi = (x: number) => Math.round(x * 1000) / 1000
+
+function indiceMois(iso: string): number {
+  const [a, m] = partie(iso)
+  return MOIS_FRISE.findIndex(([x, y]) => x === a && y === m)
+}
+
+/** Position en % de la frise : début du jour (fin=false) ou fin du jour (fin=true). Formule de gen_ech_suite.py. */
+export function positionFrise(iso: string, fin = false): number {
+  const mi = indiceMois(iso)
+  if (mi < 0) throw new Error(`hors de la frise : ${iso}`)
+  const [a, m, j] = partie(iso)
+  return arrondi((mi + (fin ? j : j - 1) / joursDuMois(a, m)) * 10)
+}
+
+/**
+ * Trait d'aujourd'hui : début du jour + 0,18 % (le milieu de journée de l'atelier, gen_ech_suite.py AUJ), ou null
+ * hors de la frise.
+ */
+export function positionAujourdhui(jour: string): number | null {
+  return indiceMois(jour) < 0 ? null : positionFrise(jour) + 0.18
+}
+
+export interface Barre {
+  texte: string
+  demarche: Demarche
+  debut: string
+  fin: string
+  /** Étapes que la barre représente : cochée quand toutes sont faites. Vide pour « Découverte ». */
+  etapes: string[]
+}
+
+const DATES_BARRES: { debut: string; fin: string; etapes: string[] }[][] = [
+  [
+    { debut: "2026-12-03", fin: "2027-01-19", etapes: [] },
+    { debut: "2027-01-20", fin: "2027-03-11", etapes: ["parcoursup-voeux-2027"] },
+    { debut: "2027-03-12", fin: "2027-04-01", etapes: ["parcoursup-confirmation-2027"] },
+    { debut: "2027-06-02", fin: "2027-07-10", etapes: ["parcoursup-phase-principale-2027"] },
+  ],
+  [
+    { debut: "2027-03-01", fin: "2027-05-31", etapes: ["dse-2027"] },
+    { debut: "2027-07-01", fin: "2027-08-31", etapes: ["crous-logement-2027"] },
+  ],
+  [{ debut: "2027-07-01", fin: "2027-09-30", etapes: ["cvec-2027", "inscription-admin-2027"] }],
+]
+
+export const FRISE = {
+  libelle: atelier.frise.libelle,
+  mois: atelier.frise.mois,
+  pistes: atelier.frise.pistes.map((p, i) => ({
+    lib: p.lib,
+    demarche: p.barres[0].demarche as Demarche,
+    barres: p.barres.map((b, j): Barre => ({ texte: b.texte, demarche: b.demarche as Demarche, ...DATES_BARRES[i][j] })),
+  })),
+}
+
+/** Mois de la frise : passé, actuel ou à venir par rapport au jour. */
+export function etatMois(i: number, jour: string): "passe" | "actuel" | "" {
+  const [a, m] = partie(jour)
+  const [x, y] = MOIS_FRISE[i]
+  const k = x * 12 + y
+  const n = a * 12 + m
+  return k < n ? "passe" : k === n ? "actuel" : ""
+}
+
+export const TEXTES = {
+  toast: atelier.toast,
+  note: atelier.note,
+  faites: atelier.faites[0],
+  titreFaites: atelier.titreFaites,
+  prochaine: atelier.tetes[0].lib,
+  fait: atelier.tetes[0].fait,
+}
