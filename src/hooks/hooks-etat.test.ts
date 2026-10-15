@@ -15,32 +15,40 @@ afterEach(() => {
 })
 
 describe("useA11yPrefs", () => {
-  it("relit les préférences enregistrées", () => {
+  it("relit une valeur de l'ancienne forme : seuls la dyslexie et la taille sont gardées", () => {
     window.localStorage.setItem(
       "orientai_a11y_prefs_v1",
-      JSON.stringify({ version: 1, dyslexiaMode: true, voiceOutput: false, streamingDisabled: true, falcMode: false }),
+      JSON.stringify({ version: 1, dyslexiaMode: true, voiceOutput: true, streamingDisabled: true, falcMode: true }),
     )
     const { result } = renderHook(() => useA11yPrefs())
     expect(result.current.hydrated).toBe(true)
     expect(result.current.prefs.dyslexiaMode).toBe(true)
-    expect(result.current.prefs.streamingDisabled).toBe(true)
+    expect(result.current.prefs.tailleTexte).toBe("normal")
+    // Réglages retirés : une ancienne valeur true n'a plus d'effet.
+    expect(result.current.prefs.streamingDisabled).toBe(false)
+    expect(result.current.prefs.voiceOutput).toBe(false)
     expect(document.documentElement.classList.contains("a11y-dyslexia")).toBe(true)
   })
 
-  it("un réglage changé dans les paramètres est vu par la conversation (deux appels du hook)", () => {
+  it("un réglage changé dans la page Réglages est vu par la conversation (deux appels du hook)", () => {
     const reglages = renderHook(() => useA11yPrefs())
     const conversation = renderHook(() => useA11yPrefs())
-    act(() => reglages.result.current.togglePref("streamingDisabled"))
-    expect(conversation.result.current.prefs.streamingDisabled).toBe(true)
-    expect(JSON.parse(window.localStorage.getItem("orientai_a11y_prefs_v1") ?? "{}").streamingDisabled).toBe(true)
+    act(() => reglages.result.current.choisirTaille("tres-grand"))
+    expect(conversation.result.current.prefs.tailleTexte).toBe("tres-grand")
+    expect(document.documentElement.dataset.tailleTexte).toBe("tres-grand")
+    expect(JSON.parse(window.localStorage.getItem("orientai_a11y_prefs_v1") ?? "{}")).toEqual({ version: 2, dyslexiaMode: false, tailleTexte: "tres-grand" })
+    act(() => conversation.result.current.basculerDyslexie())
+    expect(reglages.result.current.prefs.dyslexiaMode).toBe(true)
     act(() => conversation.result.current.resetPrefs())
-    expect(reglages.result.current.prefs.streamingDisabled).toBe(false)
+    expect(reglages.result.current.prefs).toMatchObject({ dyslexiaMode: false, tailleTexte: "normal" })
+    expect(document.documentElement.dataset.tailleTexte).toBeUndefined()
   })
 
-  it("valeur illisible : préférences par défaut", () => {
+  it("valeur illisible ou taille inconnue : préférences par défaut", () => {
     window.localStorage.setItem("orientai_a11y_prefs_v1", "{pas du json")
-    const { result } = renderHook(() => useA11yPrefs())
-    expect(result.current.prefs.dyslexiaMode).toBe(false)
+    expect(renderHook(() => useA11yPrefs()).result.current.prefs.dyslexiaMode).toBe(false)
+    window.localStorage.setItem("orientai_a11y_prefs_v1", JSON.stringify({ dyslexiaMode: true, tailleTexte: "enorme" }))
+    expect(renderHook(() => useA11yPrefs()).result.current.prefs).toMatchObject({ dyslexiaMode: true, tailleTexte: "normal" })
   })
 })
 

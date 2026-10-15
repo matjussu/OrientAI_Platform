@@ -25,7 +25,7 @@ export function BarreLaterale({ classe }: { classe?: string } = {}) {
   const { profile } = useProfile()
   const { conversations, setActiveId, startNewConversation } = useConversations()
   const possibilites = usePossibilites()
-  const { basculerRepli, ouvrirReglages, aujourdhui } = useCoquille()
+  const { basculerRepli, aujourdhui } = useCoquille()
   const pathname = usePathname()
   const router = useRouter()
   const [recherche, setRecherche] = useState(false)
@@ -127,14 +127,7 @@ export function BarreLaterale({ classe }: { classe?: string } = {}) {
         </>
       )}
       <div className="carte-compte" style={{ position: "relative", padding: "6px 6px 6px 10px", background: "rgba(244,241,232,.07)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.07)" }}>
-        <a
-          href="/reglages"
-          onClick={(ev) => {
-            ev.preventDefault()
-            ouvrirReglages()
-          }}
-          style={{ flex: "1", minWidth: "0", display: "flex", alignItems: "center", gap: "9px", color: "inherit", textDecoration: "none" }}
-        >
+        <Link href="/reglages" style={{ flex: "1", minWidth: "0", display: "flex", alignItems: "center", gap: "9px", color: "inherit", textDecoration: "none" }}>
           {profile ? (
             <>
               <span className="avatar" style={{ background: "#5E8A5A", fontSize: "15px" }}>
@@ -155,19 +148,17 @@ export function BarreLaterale({ classe }: { classe?: string } = {}) {
               </span>
             </>
           )}
-        </a>
-        <a
+        </Link>
+        {/* Sur la page Réglages, la roue est active (atelier, écran 9.1 : Reg-1-page-ordi). */}
+        <Link
           className="ico"
           href="/reglages"
           aria-label="Réglages"
-          onClick={(ev) => {
-            ev.preventDefault()
-            ouvrirReglages()
-          }}
-          style={{ color: "#F4F1E8" }}
+          {...(pathname === "/reglages" ? { "aria-current": "page" as const } : {})}
+          style={pathname === "/reglages" ? { color: "#F4F1E8", background: "rgba(244,241,232,.16)" } : { color: "#F4F1E8" }}
         >
           <IcoReglages />
-        </a>
+        </Link>
       </div>
     </nav>
   )

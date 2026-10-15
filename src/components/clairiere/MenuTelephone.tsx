@@ -28,7 +28,7 @@ export function MenuTelephone() {
   const { profile } = useProfile()
   const { conversations, setActiveId, startNewConversation } = useConversations()
   const possibilites = usePossibilites()
-  const { fermerMenu, menuSortie, finSortieMenu, ouvrirReglages, aujourdhui } = useCoquille()
+  const { fermerMenu, menuSortie, finSortieMenu, aujourdhui } = useCoquille()
   const nav = useRef<HTMLElement>(null)
   const voile = useRef<HTMLButtonElement>(null)
   useMouvementMenu(nav, voile, menuSortie, finSortieMenu)
@@ -74,12 +74,9 @@ export function MenuTelephone() {
         <div aria-hidden="true" style={{ alignSelf: "center", width: "38px", height: "5px", borderRadius: "9px", background: "rgba(244,241,232,.28)", position: "relative" }} />
 
         <div style={{ position: "relative", display: "flex", alignItems: "center", gap: "12px" }}>
-          <a
+          <Link
             href="/reglages"
-            onClick={(e) => {
-              e.preventDefault()
-              ouvrirReglages()
-            }}
+            onClick={fermerMenu}
             style={{ flex: "1", minWidth: "0", display: "flex", alignItems: "center", gap: "12px", color: "#F4F1E8", textDecoration: "none", minHeight: "48px" }}
           >
             {profile ? (
@@ -95,18 +92,15 @@ export function MenuTelephone() {
               <b style={{ fontSize: "16px" }}>{profile ? profile.firstName : "Ajouter votre prénom"}</b>
               {profile && <small style={{ fontSize: "13px", color: "#CFDCC6" }}>Votre profil</small>}
             </span>
-          </a>
-          <a
+          </Link>
+          <Link
             href="/reglages"
             aria-label="Réglages"
-            onClick={(e) => {
-              e.preventDefault()
-              ouvrirReglages()
-            }}
+            onClick={fermerMenu}
             style={{ width: "44px", height: "44px", flex: "none", borderRadius: "99px", background: "rgba(244,241,232,.08)", border: "1px solid rgba(244,241,232,.14)", color: "#F4F1E8", display: "inline-flex", alignItems: "center", justifyContent: "center" }}
           >
             <IcoReglages taille={20} />
-          </a>
+          </Link>
         </div>
 
         <Link

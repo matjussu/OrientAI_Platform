@@ -10,7 +10,6 @@ ferme avec la mesure qui le ferme.
 |---|---|---|
 | Renommage : restes visibles (erreurs techniques du flux, prompt de résumé, faux contacts de la réservation) | 1c et 3 | /recit retirée au 1b avec l'ancienne conversation. Erreurs du flux (« OrientIA est temporairement indisponible », route.ts) : non affichées par la conversation Clairière tant que les pannes n'y sont pas (1c, écrans 4.x), à reprendre avec elles. Après le 1a : 36 occurrences ; après le lot 0 : 45 dans src hors tests, dont 15 visibles listées dans la PR du lot 0 (avant : 87 sur fb1ca08, `grep -rno "OrientAI" src --include=*.ts --include=*.tsx \| grep -v '\.test\.' \| wc -l`) |
 | Ancienne suite visuelle verify/visual.spec.mjs : 3 baselines rouges par construction | 2 et 3 | 11 rouges sur le lot 0 (police et palette) ; 8 retirées au 1b avec l'ancienne conversation (encart crise, avertissement de fidélité, formes du lot B) ; restent consentement-resume (Rendez-vous, lot 3) et domaines-frise ordi et tél (Mes possibilités, lot 2) |
-| Carte de compte « Ajouter votre prénom » et roue : ouvrent l'ancien panneau, sans champ prénom | 3 | lien /reglages (page du lot 3), clic intercepté vers A11ySettings |
 | Largeurs entre 768 et 1280 px non comparées | 1 à 3 | aucun artboard ; seuil repris de fb1ca08 (AppShell.tsx:34) |
 | Sous-titre de la tuile Mes possibilités au retour sans formation sauvegardée | 1 | aucun écran ; tuile sans sous-titre (MenuTelephone.tsx) plutôt qu'un texte inventé |
 | Déclaration d'accessibilité : liste des anciens composants audités (TopBar, EmptyState) | avant bascule | src/app/accessibilite/page.tsx:135, :145 ; question Q5 |
@@ -30,8 +29,13 @@ ferme avec la mesure qui le ferme.
 | Question en attente perdue si la navigation vers la page de la conversation retombe sur un rechargement complet : la question reste sans réponse et sans moyen de relancer | 1 (1c, écran 4.2) | sonde du 15/10 : un `fetch` en échec pendant la navigation interne (« Failed to fetch RSC payload… Falling back to browser navigation ») vide la mémoire du module, aucun tour ne part. À traiter avec la ligne de panne et Réessayer |
 | Calendrier 2027 officiel non publié | 3 | TIMELINE_2026 : 24 événements, rien sur Parcoursup 2027 (S src/lib/calendar/timeline.ts:81, mesure vitest du 15/10 citée au README de l'atelier l.36) |
 | Réservation inerte, aucun rendez-vous enregistré | 3 | S booking-client.tsx:146-151, 377 |
-| Fonction d'effacement absente | 3 | README de l'atelier l.40 |
 | Identité de l'atelier : 1 rouge sur 11 passages (faux rouge) | tous | sous-lot 3a, 15/10 : écran 1.2, premier passage de la session, artefact non conservé ; harnais d'origine 3 sur 3 dans la même session ; 10 passages suivants verts. Si ça se reproduit, garder l'artefact (consigne Jarvis) |
+| Taille du texte non appliquée à la conversation | 3 (3d) | sous-lot 3b : le réglage est gardé et posé sur html (data-taille-texte, use-a11y-prefs.ts) ; les classes tg-o/tg-t de l'atelier (écran 9.3) s'appliquent à la conversation du lot 1 |
+| CSS morte de la lecture facilitée | avant bascule | src/app/globals.css, règles html.a11y-falc (l.284-320 environ) : plus aucune classe a11y-falc posée depuis le sous-lot 3b |
+| /accessibilite cite encore A11ySettings et /api/v1/falc-rewrite | avant bascule | src/app/accessibilite/page.tsx:86, :154 ; question Q5 |
+| « À propos » : deux lignes sans lien | avant bascule | « Comment Claire répond ? » et « Confidentialité » : pages reportées, lignes rendues sans lien (aria-disabled) ; forme définitive avec Q5 |
+| « Effacer l'historique » sans confirmation | 3 ou avant bascule | l'atelier ne dessine de confirmation que pour « Tout effacer » (9.2) ; effacement immédiat |
+| Deux contextes réécrivent leur clé vide au montage | 1 ou 3 | après « Tout effacer », orientai_history_v2 et orientai_calendar_completions_v1 reviennent vides au rechargement (reglages.verif.mjs : aucune donnée ne revient, mesure du départ de page) ; aucune donnée, mais la clé existe |
 | Liens de l'accueil vers /calendrier | 1 | Accueil.tsx et Raccourcis.tsx (lot 1) ; servis par la redirection 308 vers /echeances (curl, 15/10) |
 | Contraste : placeholder sur le récapitulatif vert de Rendez-vous | 3 (3c) | audit axe des références (15/10) : rgba(244,241,232,.6) sur rgba(244,241,232,.08), de 3,64 à 4,75:1 selon le vert ; règle de Matteo (12731) : mesurer sur le fond réel, foncer au point le plus clair du dégradé |
 | Contraste : carrousel animé de Mes possibilités vide | 2 | audit axe des références (15/10) : cartes en fondu, 1,55 et 1,72:1 à l'instant mesuré ; règle de Matteo (12731) : carrousel décoratif, cartes conformes à pleine opacité |
@@ -47,6 +51,7 @@ ferme avec la mesure qui le ferme.
 
 | Item | Mesure qui le ferme |
 |---|---|
+| Conversation : prefs.streamingDisabled et prefs.voiceOutput encore lus (home-chat.tsx) | sous-lot 1b : home-chat.tsx n'est plus que l'accueil Clairière (27 lignes) ; plus aucun lecteur hors de use-a11y-prefs.ts (grep sur src hors tests, 15/10) |
 | Bouton micro (dictée) sans effet sur l'accueil | use-dictee.ts (lot 1b) sur l'accueil et la conversation : reconnaissance vocale de MessageInput (fb1ca08) ; use-dictee.test.tsx rejoué sur VueConversation.tsx d'avant : 2 sur 2 rouges (15/10) |
 | Mouvement de la conversation (éclosion du symbole pendant l'attente, cascade des étapes) | lot 1b : apparition des étapes, repli, cascade de la réponse, symbole unique qui se pose sur Vérifié, mesurés image par image (conversation-mouvement.verif.mjs, 20 contrôles, témoin sans_mouvement : 6 rouges) ; vidéos normale et réduite ; arbitrage Jarvis 15/10 22h14 |
 | Titre reformulé des conversations (Q17) | lot 1b : titre par le relais /api/v1/titre, neutre jusqu'au done, neutre pour toujours après une crise (Q17, décision Matteo 12739) ; 4 titres sur 5 identiques à l'atelier, le 5e corrigé hors ligne (lot1/1A.md) ; 2.1 dans sa zone déclarée |
@@ -63,6 +68,7 @@ ferme avec la mesure qui le ferme.
 | Copie à l'octet de clairiere.css avec témoin | src/lib/clairiere/clairiere.test.ts, rouge sous CLAIRIERE_SABOTAGE=copie (15/10) |
 | Jour fictif des écrans de la home | 15/01/2027, calculé (Jarvis 15/10) : seule date de janvier des générateurs = le 20 ; src/lib/clairiere/dates.ts, rouge sous CLAIRIERE_SABOTAGE=jour |
 | Mois passés de la frise d'Échéances : contraste 2,97:1 (axe, 15/10) | #6B756D (4,54:1) validé par Matteo (12703), dans l'atelier et le site ; axe 0 violation sur /echeances (sous-lot 3a) |
+| Carte de compte et roue ouvraient l'ancien panneau ; fonction d'effacement absente | sous-lot 3b : liens réels vers /reglages, roue active sur la page (écran 9.1) ; effacerTout sur CLES_STOCKAGE (effacement.test.ts, levier CLAIRIERE_SABOTAGE=effacement : 2 rouges) ; « Tout effacer » vérifié de bout en bout (reglages.verif.mjs) |
 | Échéances : filtre Master, bouton de tête de la Rentrée, étape passée non cochée, durée du toast | Matteo 12731 (15/10, 20h07) : filtre Master retiré (atelier retouché, 4 fichiers Ech recopiés de la sauvegarde) ; « Ouvrir etudiant.gouv.fr » ; l'étape passée non cochée disparaît ; toast de 8 s |
 | Commentaire faux « 27 événements » | S timeline.ts retiré au sous-lot 3a avec buckets.ts et l'ancien calendrier (aucun autre usage : grep sur src, 15/10) ; liens repris et cités dans src/lib/clairiere/echeances.ts |
 | Écran 1.6 : rendez-vous au CIO alors que seule la version équipe va en prod | variante équipe posée dans la sauvegarde et validée par Matteo (12678, 15/10) |

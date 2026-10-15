@@ -16,7 +16,7 @@ Compte : 80 écrans retenus sur 9 pages, 16 explorations archivées (non implém
 | 6. Vérifié | 4 | 1 |
 | 7. Échéances | 6 | 3 (sous-lot 3a) |
 | 8. Rendez-vous | 14 | hors refonte, plus tard (version CIO, Matteo 12674) ; 3 |
-| 9. Réglages | 7 | 3 ; 3, après le lot 1 (agit sur la conversation) |
+| 9. Réglages | 7 | 3 (sous-lot 3b) ; 3, après le lot 1 (agit sur la conversation) |
 
 Écrans par lot (premier lot cité) : hors refonte, plus tard (version CIO, Matteo 12674) : 9, lot 0 : 5, lot 1 : 40, lot 2 : 8, lot 3 : 18.
 
@@ -575,53 +575,53 @@ Compte : 80 écrans retenus sur 9 pages, 16 explorations archivées (non implém
 
 | N° | Écran (fichier) | Artboard | Route | Lot |
 |---|---|---|---|---|
-| 9.1 | 9.1 Réglages : ordinateur (vous, lecture, vos données, à propos)<br>`Reg-1-page-ordi.dc.html` | 1280x860 (ordinateur) | /reglages (nouvelle, remplace le panneau A11ySettings) | 3 |
-| 9.1 | 9.1 Réglages : téléphone, haut de page<br>`Reg-1-page-tel.dc.html` | 390x844 (téléphone) | /reglages (nouvelle, remplace le panneau A11ySettings) | 3 |
-| 9.1 | 9.1 Réglages : téléphone, bas de page<br>`Reg-1-page-tel-bas.dc.html` | 390x844 (téléphone) | /reglages (nouvelle, remplace le panneau A11ySettings) | 3 |
-| 9.2 | 9.2 Tout effacer : ordinateur (confirmation, rien ne se retrouve ensuite)<br>`Reg-2-effacer-ordi.dc.html` | 1280x860 (ordinateur) | /reglages (nouvelle, remplace le panneau A11ySettings) | 3 |
-| 9.2 | 9.2 Tout effacer : téléphone (feuille du bas)<br>`Reg-2-effacer-tel.dc.html` | 390x844 (téléphone) | /reglages (nouvelle, remplace le panneau A11ySettings) | 3 |
+| 9.1 | 9.1 Réglages : ordinateur (vous, lecture, vos données, à propos)<br>`Reg-1-page-ordi.dc.html` | 1280x860 (ordinateur) | /reglages (nouvelle, remplace le panneau A11ySettings) | 3 (sous-lot 3b) |
+| 9.1 | 9.1 Réglages : téléphone, haut de page<br>`Reg-1-page-tel.dc.html` | 390x844 (téléphone) | /reglages (nouvelle, remplace le panneau A11ySettings) | 3 (sous-lot 3b) |
+| 9.1 | 9.1 Réglages : téléphone, bas de page<br>`Reg-1-page-tel-bas.dc.html` | 390x844 (téléphone) | /reglages (nouvelle, remplace le panneau A11ySettings) | 3 (sous-lot 3b) |
+| 9.2 | 9.2 Tout effacer : ordinateur (confirmation, rien ne se retrouve ensuite)<br>`Reg-2-effacer-ordi.dc.html` | 1280x860 (ordinateur) | /reglages (nouvelle, remplace le panneau A11ySettings) | 3 (sous-lot 3b) |
+| 9.2 | 9.2 Tout effacer : téléphone (feuille du bas)<br>`Reg-2-effacer-tel.dc.html` | 390x844 (téléphone) | /reglages (nouvelle, remplace le panneau A11ySettings) | 3 (sous-lot 3b) |
 | 9.3 | 9.3 Texte très grand : ordinateur (l'échange 2.2 avec le réglage appliqué)<br>`Reg-3-tres-grand-ordi.dc.html` | 1280x860 (ordinateur) | /conversation/[id] | 3, après le lot 1 (agit sur la conversation) |
 | 9.3 | 9.3 Texte très grand : téléphone<br>`Reg-3-tres-grand-tel.dc.html` | 390x844 (téléphone) | /conversation/[id] | 3, après le lot 1 (agit sur la conversation) |
 
 ### 9.1 Réglages : ordinateur (vous, lecture, vos données, à propos)
 
-- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Réglages : nouvelle (remplace S src/components/a11y/A11ySettings.tsx) ; Vous (prénom, Retirer), Lecture (taille du texte, police dyslexie), Vos données (effacer), À propos (liens vers des pages reportées, voir la liste des pages sans écran)
+- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Réglages (sous-lot 3b) : src/components/clairiere/reglages/Reglages.tsx ; remplace S src/components/a11y/A11ySettings.tsx (retiré, avec la route POST /api/v1/falc-rewrite) ; préférences réduites à dyslexie et taille du texte (src/hooks/use-a11y-prefs.ts, même clé) ; effacement : src/lib/clairiere/effacement.ts sur CLES_STOCKAGE ; Vous (prénom, Retirer), Lecture (taille du texte, police dyslexie), Vos données (effacer), À propos (liens vers des pages reportées, voir la liste des pages sans écran)
 - Données : `profil`, `reglages`, `historique`, `possibilites`, `completions`
 - Manques : `S-effacer`
 
 ### 9.1 Réglages : téléphone, haut de page
 
-- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Réglages : nouvelle (remplace S src/components/a11y/A11ySettings.tsx)
+- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Réglages (sous-lot 3b) : src/components/clairiere/reglages/Reglages.tsx ; remplace S src/components/a11y/A11ySettings.tsx (retiré, avec la route POST /api/v1/falc-rewrite) ; préférences réduites à dyslexie et taille du texte (src/hooks/use-a11y-prefs.ts, même clé) ; effacement : src/lib/clairiere/effacement.ts sur CLES_STOCKAGE ; Bloc « À propos » ajouté à l'atelier (gen_regl.py l.1717 l'omettait, l'écran bas l'a ; sauvegarde corrigée par Jarvis le 15/10, sha256 2571ce1f)
 - Données : `profil`, `reglages`, `historique`, `possibilites`, `completions`
 - Manques : `S-effacer`
 
 ### 9.1 Réglages : téléphone, bas de page
 
-- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Réglages : nouvelle (remplace S src/components/a11y/A11ySettings.tsx)
+- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Réglages (sous-lot 3b) : src/components/clairiere/reglages/Reglages.tsx ; remplace S src/components/a11y/A11ySettings.tsx (retiré, avec la route POST /api/v1/falc-rewrite) ; préférences réduites à dyslexie et taille du texte (src/hooks/use-a11y-prefs.ts, même clé) ; effacement : src/lib/clairiere/effacement.ts sur CLES_STOCKAGE
 - Données : `profil`, `reglages`, `historique`, `possibilites`, `completions`
 - Manques : `S-effacer`
 
 ### 9.2 Tout effacer : ordinateur (confirmation, rien ne se retrouve ensuite)
 
-- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Réglages : nouvelle (remplace S src/components/a11y/A11ySettings.tsx) ; Confirmation « Tout effacer » (fenêtre), comptes réels
+- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Réglages (sous-lot 3b) : src/components/clairiere/reglages/Reglages.tsx ; remplace S src/components/a11y/A11ySettings.tsx (retiré, avec la route POST /api/v1/falc-rewrite) ; préférences réduites à dyslexie et taille du texte (src/hooks/use-a11y-prefs.ts, même clé) ; effacement : src/lib/clairiere/effacement.ts sur CLES_STOCKAGE ; Confirmation « Tout effacer » (fenêtre), comptes réels
 - Données : `profil`, `reglages`, `historique`, `possibilites`, `completions`
 - Manques : `S-effacer`
 
 ### 9.2 Tout effacer : téléphone (feuille du bas)
 
-- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Réglages : nouvelle (remplace S src/components/a11y/A11ySettings.tsx) ; Confirmation en feuille du bas
+- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Réglages (sous-lot 3b) : src/components/clairiere/reglages/Reglages.tsx ; remplace S src/components/a11y/A11ySettings.tsx (retiré, avec la route POST /api/v1/falc-rewrite) ; préférences réduites à dyslexie et taille du texte (src/hooks/use-a11y-prefs.ts, même clé) ; effacement : src/lib/clairiere/effacement.ts sur CLES_STOCKAGE ; Confirmation en feuille du bas
 - Données : `profil`, `reglages`, `historique`, `possibilites`, `completions`
 - Manques : `S-effacer`
 
 ### 9.3 Texte très grand : ordinateur (l'échange 2.2 avec le réglage appliqué)
 
-- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Réglages : nouvelle (remplace S src/components/a11y/A11ySettings.tsx) ; Classes tg-o / tg-t sur question et réponse seulement
+- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Réglages (sous-lot 3b) : src/components/clairiere/reglages/Reglages.tsx ; remplace S src/components/a11y/A11ySettings.tsx (retiré, avec la route POST /api/v1/falc-rewrite) ; préférences réduites à dyslexie et taille du texte (src/hooks/use-a11y-prefs.ts, même clé) ; effacement : src/lib/clairiere/effacement.ts sur CLES_STOCKAGE ; Classes tg-o / tg-t sur question et réponse seulement
 - Données : `profil`, `reglages`, `historique`, `possibilites`, `completions`, `flux`, `token`, `sources`
 - Manques : `S-effacer`
 
 ### 9.3 Texte très grand : téléphone
 
-- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Réglages : nouvelle (remplace S src/components/a11y/A11ySettings.tsx)
+- Composants : Coquille (lot 0) : AppShell remplacé (S src/components/app-shell/AppShell.tsx), barre latérale + carte de compte (remplace S Sidebar.tsx:256-279), menu téléphone feuille verte (remplace S SidebarMobile.tsx) ; Page Réglages (sous-lot 3b) : src/components/clairiere/reglages/Reglages.tsx ; remplace S src/components/a11y/A11ySettings.tsx (retiré, avec la route POST /api/v1/falc-rewrite) ; préférences réduites à dyslexie et taille du texte (src/hooks/use-a11y-prefs.ts, même clé) ; effacement : src/lib/clairiere/effacement.ts sur CLES_STOCKAGE
 - Données : `profil`, `reglages`, `historique`, `possibilites`, `completions`, `flux`, `token`, `sources`
 - Manques : `S-effacer`
 

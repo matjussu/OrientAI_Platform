@@ -2,7 +2,9 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react"
 
-import { A11ySettings } from "@/components/a11y/A11ySettings"
+import { useRouter } from "next/navigation"
+
+import "@/styles/clairiere/reglages.css"
 
 import { BarreLaterale } from "./BarreLaterale"
 import { MenuTelephone } from "./MenuTelephone"
@@ -16,7 +18,8 @@ import { IcoMenu, IcoReplier } from "./icones"
  * n'est pas dans l'atelier (il ne donne que 1280 et 390 px) : il est repris de fb1ca08
  * (src/components/app-shell/AppShell.tsx:34).
  *
- * Réglages : le panneau A11ySettings de fb1ca08 reste ouvert par la roue jusqu'au lot 3 (page Réglages).
+ * Réglages : la roue et la carte de compte mènent à la page /reglages (lot 3, sous-lot 3b) ; le panneau A11ySettings
+ * de fb1ca08 est retiré.
  */
 interface ContexteCoquille {
   menuOuvert: boolean
@@ -56,7 +59,6 @@ function Fournisseur({ children }: { children: ReactNode }) {
   const [menuOuvert, setMenuOuvert] = useState(false)
   const [menuSortie, setMenuSortie] = useState(false)
   const [repliee, setRepliee] = useState(false)
-  const [reglages, setReglages] = useState(false)
   // Lu une fois au montage : le rendu serveur et le client peuvent différer d'un jour autour de minuit, sans autre
   // effet qu'un avertissement d'hydratation (les jalons de démo sont tous en 2027).
   const [aujourdhui] = useState(() => new Date())
@@ -77,11 +79,12 @@ function Fournisseur({ children }: { children: ReactNode }) {
     setMenuOuvert(false)
   }, [])
   const basculerRepli = useCallback(() => setRepliee((r) => !r), [])
+  const router = useRouter()
   const ouvrirReglages = useCallback(() => {
     setMenuSortie(false)
     setMenuOuvert(false)
-    setReglages(true)
-  }, [])
+    router.push("/reglages")
+  }, [router])
 
   const valeur = useMemo(
     () => ({ menuOuvert, ouvrirMenu, fermerMenu, menuSortie, finSortieMenu, repliee, basculerRepli, ouvrirReglages, aujourdhui }),
@@ -91,7 +94,6 @@ function Fournisseur({ children }: { children: ReactNode }) {
   return (
     <Contexte.Provider value={valeur}>
       {children}
-      <A11ySettings open={reglages} onOpenChange={setReglages} />
     </Contexte.Provider>
   )
 }
