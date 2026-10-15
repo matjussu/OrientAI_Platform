@@ -1,0 +1,23 @@
+{
+  "Dir-1-matiere.png": {
+    "ecran": "Dir-1-matiere.dc.html",
+    "titre": "1.1 Première visite : ordinateur (validé)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "f9e8d14efd0787b2ac66ee604507db3fde2ae9c90a29410e1f9c1aacdcb08a1c"
+  },
+  "Home-1-tel-d1.png": {
+    "ecran": "Home-1-tel-d1.dc.html",
+    "titre": "1.1 Première visite : téléphone",
+    "w": 390,
+    "h": 844,
+    "sha256": "5f995d8035731705cb45de5936c8f81a752426a46dd9b644a9c0fba0b53fd988"
+  },
+  "Home-1d-menu-tel-feuille-verte.png": {
+    "ecran": "Home-1d-menu-tel-feuille-verte.dc.html",
+    "titre": "1.4 Menu ouvert sur téléphone : feuille du bas verte (validée)",
+    "w": 390,
+    "h": 844,
+    "sha256": "c3a9c44709c712b0de333527fa99a020b51ece9f63bc08b2dea20653884d9876"
+  }
+}

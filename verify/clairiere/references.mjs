@@ -1,0 +1,114 @@
+#!/usr/bin/env node
+// Rendu des artboards de l'atelier Clairière en PNG de référence (portage de rendu.py de la
+// sauvegarde du 15/10, sur le Playwright du verify-kit).
+//
+// Chaque écran est rendu à la taille exacte de son artboard (canvas.json), facteur 2, police
+// attendue, et écrit dans verify/clairiere/__baselines__/<nom>.png. Ces fichiers sont les
+// RÉFÉRENCES DE L'ATELIER, pas des captures du site : la spec de conformité compare le site à
+// eux. Un manifeste (references.json) garde l'empreinte de chacun ; la spec refuse de comparer
+// à une référence dont l'empreinte a changé (un --update-snapshots aurait écrasé l'atelier
+// par le site sans rien dire).
+//
+// Échoue (code 1) si un écran demandé n'existe pas, si la police n'est pas chargée, ou si une
+// image /_blob/ n'a pas de fichier connu (le rendu serait faux sans erreur visible).
+//
+// Les PNG ne sont pas commités (environ 1,5 Mo chacun à facteur 2) : seul le manifeste l'est.
+// Un rendu dont l'empreinte diffère du manifeste échoue, sauf --accepter-nouvelle-empreinte.
+//
+// Usage : node verify/clairiere/references.mjs [--accepter-nouvelle-empreinte] <fichier.dc.html...>
+import { chromium } from "/home/matteo_linux/projets/.claude/verify-kit/node_modules/@playwright/test/index.mjs"
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from "node:fs"
+import { createHash } from "node:crypto"
+import { dirname, join } from "node:path"
+import { fileURLToPath, pathToFileURL } from "node:url"
+import { tmpdir } from "node:os"
+import { mkdtempSync } from "node:fs"
+
+const ici = dirname(fileURLToPath(import.meta.url))
+const atelier = join(ici, "../../docs/refonte-clairiere/atelier")
+const sortie = join(ici, "__baselines__")
+const manifeste = join(ici, "references.json")
+
+// Images de l'atelier sauvegardées (rendu.py, 15/10). Toute autre /_blob/ est une erreur.
+const BLOBS = {
+  "2304b1eef6a00866159ab01a512cf036": "symbole-clair.svg",
+  f1680cd359f21400d359e3ad28185be5: "lockup-sombre.svg",
+}
+
+export function construirePage(nom, dossierTmp) {
+  const s = readFileSync(join(atelier, nom), "utf8")
+  const helmet = s.match(/<helmet>([\s\S]*?)<\/helmet>/)[1]
+  let corps = s.match(/<\/helmet>([\s\S]*?)<\/x-dc>/)[1]
+  const inconnus = [...new Set([...corps.matchAll(/\/_blob\/([0-9a-f]+)/g)].map((m) => m[1]))].filter((b) => !(b in BLOBS))
+  for (const [b, f] of Object.entries(BLOBS)) corps = corps.replaceAll(`/_blob/${b}`, f)
+  for (const f of Object.values(BLOBS)) copyFileSync(join(atelier, "logos", f), join(dossierTmp, f))
+  copyFileSync(join(atelier, "clairiere.css"), join(dossierTmp, "clairiere.css"))
+  const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><link rel="stylesheet" href="clairiere.css">${helmet}</head><body>${corps}</body></html>`
+  const cible = join(dossierTmp, nom.replace(".dc.html", ".html"))
+  writeFileSync(cible, html)
+  return { url: pathToFileURL(cible).href, inconnus }
+}
+
+export const nomReference = (nom) => nom.replace(".dc.html", ".png")
+export const empreinte = (chemin) => createHash("sha256").update(readFileSync(chemin)).digest("hex")
+
+async function main() {
+  const noms = process.argv.slice(2).filter((a) => !a.startsWith("--"))
+  if (!noms.length) {
+    console.error("references.mjs : aucun écran demandé")
+    process.exit(1)
+  }
+  const canvas = JSON.parse(readFileSync(join(atelier, "canvas.json"), "utf8"))
+  mkdirSync(sortie, { recursive: true })
+  const tmp = mkdtempSync(join(tmpdir(), "clairiere-ref-"))
+  const man = existsSync(manifeste) ? JSON.parse(readFileSync(manifeste, "utf8")) : {}
+  const b = await chromium.launch()
+  let echecs = 0
+  for (const nom of noms) {
+    const bd = canvas.boards[nom]
+    if (!bd) {
+      console.error(`ÉCHEC ${nom} : absent de canvas.json`)
+      echecs++
+      continue
+    }
+    const { url, inconnus } = construirePage(nom, tmp)
+    if (inconnus.length) {
+      console.error(`ÉCHEC ${nom} : image(s) /_blob/ sans fichier sauvegardé : ${inconnus.join(", ")}`)
+      echecs++
+      continue
+    }
+    const p = await b.newPage({ viewport: { width: bd.w, height: bd.h }, deviceScaleFactor: 2 })
+    await p.goto(url)
+    await p.waitForLoadState("networkidle")
+    await p.evaluate(() => document.fonts.ready)
+    const police = await p.evaluate(() => document.fonts.check('16px "Atkinson Hyperlegible Next"'))
+    if (!police) {
+      console.error(`ÉCHEC ${nom} : police Atkinson Hyperlegible Next non chargée`)
+      echecs++
+      await p.close()
+      continue
+    }
+    const png = join(sortie, nomReference(nom))
+    await p.screenshot({ path: png, clip: { x: 0, y: 0, width: bd.w, height: bd.h } })
+    await p.close()
+    const sha = empreinte(png)
+    const avant = man[nomReference(nom)]
+    if (avant && avant.sha256 !== sha && !process.argv.includes("--accepter-nouvelle-empreinte")) {
+      // Le rendu de l'atelier a changé (police servie autrement, Chromium mis à jour) : les
+      // comparaisons faites contre l'ancienne référence ne valent plus pour la nouvelle.
+      console.error(`ÉCHEC ${nom} : empreinte différente du manifeste (${avant.sha256.slice(0, 12)} -> ${sha.slice(0, 12)})`)
+      echecs++
+      continue
+    }
+    man[nomReference(nom)] = { ecran: nom, titre: bd.title, w: bd.w, h: bd.h, sha256: sha }
+    console.log(`${nomReference(nom)} ${bd.w}x${bd.h} : ${bd.title}`)
+  }
+  await b.close()
+  writeFileSync(manifeste, JSON.stringify(man, null, 2) + "\n")
+  if (echecs) {
+    console.error(`references.mjs : ${echecs} échec(s)`)
+    process.exit(1)
+  }
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) await main()

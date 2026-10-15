@@ -67,3 +67,6 @@ playwright-report/
 test-results/
 /blob-report/
 .playwright-mcp/
+
+# refonte Clairière : références de l atelier régénérées à la demande (manifeste commité)
+/verify/clairiere/__baselines__/
