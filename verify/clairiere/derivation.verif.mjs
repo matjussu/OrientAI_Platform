@@ -30,8 +30,11 @@ const b = await chromium.launch()
 
 // Écran dérivé ET à zone acceptée (2.3 téléphone) : masques posés des deux côtés, comme la spec (references.mjs pose les
 // masques sur la page dérivée) ; la capture comparée est alors la capture masquée.
+// Mouvement réduit déclaré (5.2, carrousel) : la page est rendue comme references.mjs l'a capturée, sinon le contrôle
+// compare un instant quelconque de l'animation (138 821 pixels sur Pos-2-vide-ordi, 16/10).
+const reduit = (ecran) => [ecarts[ecran]?.nature ?? []].flat().includes("mouvement réduit")
 async function rendre(ecran, m, derivation) {
-  const p = await b.newPage({ viewport: { width: m.w, height: m.h }, deviceScaleFactor: 2 })
+  const p = await b.newPage({ viewport: { width: m.w, height: m.h }, deviceScaleFactor: 2, reducedMotion: reduit(ecran) ? "reduce" : "no-preference" })
   await servirPoliceLocale(p)
   await p.goto(construirePage(ecran, tmp).url)
   await p.evaluate(() => document.fonts.ready)

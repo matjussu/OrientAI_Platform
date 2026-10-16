@@ -13,6 +13,7 @@
  */
 import { LIBELLE_DOMAINE, ORDRE_DOMAINES, rangement, type Domaine } from "@/lib/panneau/domaines"
 import { placer, SANS_DUREE, texteDuree, type Placement } from "@/lib/panneau/durees"
+import { lieuLisible, nomLisible } from "@/lib/panneau/noms"
 import { suitesGenerales } from "@/lib/panneau/suites"
 import type { Instantane, Item } from "@/lib/storage/possibilites"
 
@@ -89,12 +90,12 @@ export function suites(i: Instantane): string | null {
   return s.length ? s.map((x, k) => (k ? minuscule(x) : x)).join(", ou ") : null
 }
 
-/** Le nom tel que la carte de la conversation l'a montré (trame `formations`, nom du moteur), comme au lot 1 (Cartes.tsx). */
-export const nom = (i: Instantane) => i.nom
+/** Nom par la règle unique de tous les affichages (lib/panneau/noms.ts, voie b de Matteo 11169, étendue le 16/10). */
+export const nom = (i: Instantane) => nomLisible(i)
 
-export const lieu = (i: Instantane) => [i.etablissement, i.commune].filter(Boolean).join(", ")
+export const lieu = (i: Instantane) => lieuLisible(i.etablissement, i.commune)
 
-export const libelleRetirer = (i: Instantane) => `Retirer ${[nom(i), i.etablissement, i.commune].filter(Boolean).join(", ")}`
+export const libelleRetirer = (i: Instantane) => `Retirer ${[nom(i), lieu(i)].filter(Boolean).join(", ")}`
 
 /** Libellé de la piste du téléphone : « 3 ans, puis Master ». */
 export function libellePiste(p: Placement, i: Instantane): string {

@@ -1,52 +1,200 @@
 {
   "_lire": "Écarts acceptés des écrans du lot 2 (convention par lot, verify/clairiere/lots.mjs). « tramage du conteneur défilant » : la page défile nativement en prod ; la comparaison la fige en overflow hidden à la même position et le gardien exige des boîtes identiques entre les deux modes (verify/clairiere/defilement.mjs). Tout l'écran reste comparé à 0 pixel : ce n'est pas une zone masquée.",
   "Pos-1-parcours-ordi.dc.html": {
-    "nature": "tramage du conteneur défilant",
-    "mesure": "même conteneur que le lot 3 (Échéances, Réglages) ; boîtes du gardien relevées au passage du 16/10, docs/refonte-clairiere/lot2b/README.md",
-    "accord": "accord Jarvis 15/10 18h48"
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "mesure": "même conteneur que le lot 3 (Échéances, Réglages) ; boîtes du gardien relevées au passage du 16/10, docs/refonte-clairiere/lot2b/README.md ; lieux de l'atelier relevés par script et passés dans lieuLisible (src/lib/panneau/noms.ts) ; contrôle : noms-affichage.test.ts exige que chaque lieu changé soit déclaré ici, avec le texte de la règle (16/10)",
+    "accord": "accord Jarvis 15/10 18h48 ; décision Jarvis 16/10 10h43 (ville : A, une seule règle pour tout)",
+    "derivation": {
+      "remplacer_texte": [
+        {
+          "selecteur": ".barre > span",
+          "texte": "Université Toulouse III, Toulouse",
+          "par": "Université Toulouse III"
+        },
+        {
+          "selecteur": ".barre > span",
+          "texte": "IUT de Toulouse, Toulouse",
+          "par": "IUT de Toulouse"
+        },
+        {
+          "selecteur": ".barre > span",
+          "texte": "IUT de Blagnac, Blagnac",
+          "par": "IUT de Blagnac"
+        },
+        {
+          "selecteur": ".barre > span",
+          "texte": "INSA Toulouse, Toulouse",
+          "par": "INSA Toulouse"
+        }
+      ],
+      "temoin_trop": ".barre-x"
+    },
+    "raison": "Lieux : ville répétée retirée, décision Jarvis 16/10 sur la règle 11169 (4 sur cet écran)."
   },
   "Pos-1-parcours-tel.dc.html": {
-    "nature": "tramage du conteneur défilant",
-    "mesure": "même conteneur que le lot 3 (Échéances, Réglages) ; boîtes du gardien relevées au passage du 16/10, docs/refonte-clairiere/lot2b/README.md",
-    "accord": "accord Jarvis 15/10 18h48"
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "mesure": "même conteneur que le lot 3 (Échéances, Réglages) ; boîtes du gardien relevées au passage du 16/10, docs/refonte-clairiere/lot2b/README.md ; lieux de l'atelier relevés par script et passés dans lieuLisible (src/lib/panneau/noms.ts) ; contrôle : noms-affichage.test.ts exige que chaque lieu changé soit déclaré ici, avec le texte de la règle (16/10)",
+    "accord": "accord Jarvis 15/10 18h48 ; décision Jarvis 16/10 10h43 (ville : A, une seule règle pour tout)",
+    "derivation": {
+      "remplacer_texte": [
+        {
+          "selecteur": ".lieu-p",
+          "texte": "Université Toulouse III, Toulouse",
+          "par": "Université Toulouse III"
+        },
+        {
+          "selecteur": ".lieu-p",
+          "texte": "IUT de Toulouse, Toulouse",
+          "par": "IUT de Toulouse"
+        },
+        {
+          "selecteur": ".lieu-p",
+          "texte": "IUT de Blagnac, Blagnac",
+          "par": "IUT de Blagnac"
+        },
+        {
+          "selecteur": ".lieu-p",
+          "texte": "INSA Toulouse, Toulouse",
+          "par": "INSA Toulouse"
+        }
+      ],
+      "temoin_trop": ".barre-x"
+    },
+    "raison": "Lieux : ville répétée retirée, décision Jarvis 16/10 sur la règle 11169 (4 sur cet écran)."
   },
   "Pos-2-vide-ordi.dc.html": {
     "nature": [
       "tramage du conteneur défilant",
-      "mouvement réduit"
+      "mouvement réduit",
+      "référence dérivée"
     ],
     "mesure": [
       "même conteneur que le lot 3 (Échéances, Réglages) ; boîtes du gardien relevées au passage du 16/10, docs/refonte-clairiere/lot2b/README.md",
-      "carrousel animé en boucle (12 s) : sans mouvement réduit, la référence est prise à un instant quelconque et l'identité de l'atelier échoue (136 589 pixels, deux passages, 16/10) ; en mouvement réduit, l'atelier pose la première carte à pleine opacité (règle @media de clairiere.css). L'animation elle-même est contrôlée par possibilites.verif.mjs."
+      "carrousel animé en boucle (12 s) : sans mouvement réduit, la référence est prise à un instant quelconque et l'identité de l'atelier échoue (136 589 pixels, deux passages, 16/10) ; en mouvement réduit, l'atelier pose la première carte à pleine opacité (règle @media de clairiere.css). L'animation elle-même est contrôlée par possibilites.verif.mjs.",
+      "lieux de l'atelier relevés par script et passés dans lieuLisible (src/lib/panneau/noms.ts) ; contrôle : noms-affichage.test.ts exige que chaque lieu changé soit déclaré ici, avec le texte de la règle (16/10) ; carrousel en mouvement réduit : seule la 1re mini-carte est visible, remplacer les 3 autres lieux ne change aucun pixel (derivation.verif.mjs, 16/10 : 0 pixel chacun), donc non déclarés en dérivation et listés dans lieux_invisibles"
     ],
     "accord": [
       "accord Jarvis 15/10 18h48",
-      "accord Jarvis 16/10 08h36 (l'animation elle-même est contrôlée par possibilites.verif.mjs)"
+      "accord Jarvis 16/10 08h36 (l'animation elle-même est contrôlée par possibilites.verif.mjs)",
+      "décision Jarvis 16/10 10h43 (ville : A, une seule règle pour tout)"
+    ],
+    "derivation": {
+      "remplacer_texte": [
+        {
+          "selecteur": ".mini-carte span",
+          "texte": "IUT de Toulouse, Toulouse",
+          "par": "IUT de Toulouse"
+        }
+      ],
+      "temoin_trop": ".btn-claire"
+    },
+    "raison": "Lieux : ville répétée retirée, décision Jarvis 16/10 sur la règle 11169 (1 visible sur cet écran, 3 dans des mini-cartes invisibles en mouvement réduit).",
+    "lieux_invisibles": [
+      {
+        "selecteur": ".mini-carte span",
+        "texte": "Université d'Angers, Angers",
+        "par": "Université d'Angers"
+      },
+      {
+        "selecteur": ".mini-carte span",
+        "texte": "IFSI du CHU de Toulouse, Toulouse",
+        "par": "IFSI du CHU de Toulouse"
+      },
+      {
+        "selecteur": ".mini-carte span",
+        "texte": "Université Toulouse III, Toulouse",
+        "par": "Université Toulouse III"
+      }
     ]
   },
   "Pos-2-vide-tel.dc.html": {
     "nature": [
       "tramage du conteneur défilant",
-      "mouvement réduit"
+      "mouvement réduit",
+      "référence dérivée"
     ],
     "mesure": [
       "même conteneur que le lot 3 (Échéances, Réglages) ; boîtes du gardien relevées au passage du 16/10, docs/refonte-clairiere/lot2b/README.md",
-      "carrousel animé en boucle (12 s) : sans mouvement réduit, la référence est prise à un instant quelconque et l'identité de l'atelier échoue (136 589 pixels, deux passages, 16/10) ; en mouvement réduit, l'atelier pose la première carte à pleine opacité (règle @media de clairiere.css). L'animation elle-même est contrôlée par possibilites.verif.mjs."
+      "carrousel animé en boucle (12 s) : sans mouvement réduit, la référence est prise à un instant quelconque et l'identité de l'atelier échoue (136 589 pixels, deux passages, 16/10) ; en mouvement réduit, l'atelier pose la première carte à pleine opacité (règle @media de clairiere.css). L'animation elle-même est contrôlée par possibilites.verif.mjs.",
+      "lieux de l'atelier relevés par script et passés dans lieuLisible (src/lib/panneau/noms.ts) ; contrôle : noms-affichage.test.ts exige que chaque lieu changé soit déclaré ici, avec le texte de la règle (16/10) ; carrousel en mouvement réduit : seule la 1re mini-carte est visible, remplacer les 3 autres lieux ne change aucun pixel (derivation.verif.mjs, 16/10 : 0 pixel chacun), donc non déclarés en dérivation et listés dans lieux_invisibles"
     ],
     "accord": [
       "accord Jarvis 15/10 18h48",
-      "accord Jarvis 16/10 08h36 (l'animation elle-même est contrôlée par possibilites.verif.mjs)"
+      "accord Jarvis 16/10 08h36 (l'animation elle-même est contrôlée par possibilites.verif.mjs)",
+      "décision Jarvis 16/10 10h43 (ville : A, une seule règle pour tout)"
+    ],
+    "derivation": {
+      "remplacer_texte": [
+        {
+          "selecteur": ".mini-carte span",
+          "texte": "IUT de Toulouse, Toulouse",
+          "par": "IUT de Toulouse"
+        }
+      ],
+      "temoin_trop": ".btn-claire"
+    },
+    "raison": "Lieux : ville répétée retirée, décision Jarvis 16/10 sur la règle 11169 (1 visible sur cet écran, 3 dans des mini-cartes invisibles en mouvement réduit).",
+    "lieux_invisibles": [
+      {
+        "selecteur": ".mini-carte span",
+        "texte": "Université d'Angers, Angers",
+        "par": "Université d'Angers"
+      },
+      {
+        "selecteur": ".mini-carte span",
+        "texte": "IFSI du CHU de Toulouse, Toulouse",
+        "par": "IFSI du CHU de Toulouse"
+      },
+      {
+        "selecteur": ".mini-carte span",
+        "texte": "Université Toulouse III, Toulouse",
+        "par": "Université Toulouse III"
+      }
     ]
   },
   "Pos-3-une-ordi.dc.html": {
-    "nature": "tramage du conteneur défilant",
-    "mesure": "même conteneur que le lot 3 (Échéances, Réglages) ; boîtes du gardien relevées au passage du 16/10, docs/refonte-clairiere/lot2b/README.md",
-    "accord": "accord Jarvis 15/10 18h48"
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "mesure": "même conteneur que le lot 3 (Échéances, Réglages) ; boîtes du gardien relevées au passage du 16/10, docs/refonte-clairiere/lot2b/README.md ; lieux de l'atelier relevés par script et passés dans lieuLisible (src/lib/panneau/noms.ts) ; contrôle : noms-affichage.test.ts exige que chaque lieu changé soit déclaré ici, avec le texte de la règle (16/10)",
+    "accord": "accord Jarvis 15/10 18h48 ; décision Jarvis 16/10 10h43 (ville : A, une seule règle pour tout)",
+    "derivation": {
+      "remplacer_texte": [
+        {
+          "selecteur": ".barre > span",
+          "texte": "Université Toulouse III, Toulouse",
+          "par": "Université Toulouse III"
+        }
+      ],
+      "temoin_trop": ".barre-x"
+    },
+    "raison": "Lieux : ville répétée retirée, décision Jarvis 16/10 sur la règle 11169 (1 sur cet écran)."
   },
   "Pos-3-une-tel.dc.html": {
-    "nature": "tramage du conteneur défilant",
-    "mesure": "même conteneur que le lot 3 (Échéances, Réglages) ; boîtes du gardien relevées au passage du 16/10, docs/refonte-clairiere/lot2b/README.md",
-    "accord": "accord Jarvis 15/10 18h48"
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "mesure": "même conteneur que le lot 3 (Échéances, Réglages) ; boîtes du gardien relevées au passage du 16/10, docs/refonte-clairiere/lot2b/README.md ; lieux de l'atelier relevés par script et passés dans lieuLisible (src/lib/panneau/noms.ts) ; contrôle : noms-affichage.test.ts exige que chaque lieu changé soit déclaré ici, avec le texte de la règle (16/10)",
+    "accord": "accord Jarvis 15/10 18h48 ; décision Jarvis 16/10 10h43 (ville : A, une seule règle pour tout)",
+    "derivation": {
+      "remplacer_texte": [
+        {
+          "selecteur": ".lieu-p",
+          "texte": "Université Toulouse III, Toulouse",
+          "par": "Université Toulouse III"
+        }
+      ],
+      "temoin_trop": ".barre-x"
+    },
+    "raison": "Lieux : ville répétée retirée, décision Jarvis 16/10 sur la règle 11169 (1 sur cet écran)."
   },
   "Conv-5-fiche-ordi.dc.html": {
     "nature": [
@@ -79,11 +227,31 @@
           "selecteur": ".fiche .note-chiffres",
           "texte": "Parcoursup 2025, Service-public.fr",
           "par": "Parcoursup 2023 à 2025, Ministère de l'Enseignement supérieur, Service-public.fr"
+        },
+        {
+          "selecteur": ".carte-f .lieu",
+          "texte": "Université Toulouse III, Toulouse",
+          "par": "Université Toulouse III"
+        },
+        {
+          "selecteur": ".carte-f .lieu",
+          "texte": "IUT de Toulouse, Toulouse",
+          "par": "IUT de Toulouse"
+        },
+        {
+          "selecteur": ".carte-f .lieu",
+          "texte": "IUT de Blagnac, Blagnac",
+          "par": "IUT de Blagnac"
+        },
+        {
+          "selecteur": ".carte-f .lieu",
+          "texte": "INSA Toulouse, Toulouse",
+          "par": "INSA Toulouse"
         }
       ]
     },
-    "raison": "Conversation : les dérivations de 2.3 (Q16, Q15), restreintes aux cartes et à la lecture, les cartes ne portant pas encore les faits de C5. Fiche : la note des sources dit les vraies sources de la fiche (sessions 2023 à 2025 de la tendance, droits d'inscription du tableau ministériel, CVEC de Service-public), question 6.8 posée à Matteo.",
-    "mesure": "sources de la fiche de psup:4188 dans la base 8f1827b322de : parcoursup_2025, page_publique_parcoursup, tableau_droits_2026_2027, service_public_f36520 (vecteur C5-V1)",
-    "accord": "dérivations de 2.3 : comme Conv-3-formations-ordi (lot 1) ; note des sources : en attente de Matteo (6.8), écart signalé à Jarvis le 16/10"
+    "raison": "Conversation : les dérivations de 2.3 (Q16, Q15), restreintes aux cartes et à la lecture, les cartes ne portant pas encore les faits de C5. Fiche : la note des sources dit les vraies sources de la fiche (sessions 2023 à 2025 de la tendance, droits d'inscription du tableau ministériel, CVEC de Service-public), question 6.8 posée à Matteo. Lieux : ville répétée retirée, décision Jarvis 16/10 sur la règle 11169 (4 sur cet écran).",
+    "mesure": "sources de la fiche de psup:4188 dans la base 8f1827b322de : parcoursup_2025, page_publique_parcoursup, tableau_droits_2026_2027, service_public_f36520 (vecteur C5-V1) ; lieux de l'atelier relevés par script et passés dans lieuLisible (src/lib/panneau/noms.ts) ; contrôle : noms-affichage.test.ts exige que chaque lieu changé soit déclaré ici, avec le texte de la règle (16/10)",
+    "accord": "dérivations de 2.3 : comme Conv-3-formations-ordi (lot 1) ; note des sources : en attente de Matteo (6.8), écart signalé à Jarvis le 16/10 ; décision Jarvis 16/10 10h43 (ville : A, une seule règle pour tout)"
   }
 }

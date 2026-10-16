@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type CSSProperties } from "react"
 
 import type { EntreePanneau, EtatFiche } from "@/contexts/possibilites-context"
 import type { Fiche as FicheRoute } from "@/lib/api/fiches-schemas"
+import { etablissementLisible, nomLisible } from "@/lib/panneau/noms"
 import {
   CHOIX_DEFINITION_NON_SELECTIVE, admission, apres, ariaMentions, cout, etiquettes, libellePlateforme, mentions, noteSources, promo,
   vignette,
@@ -47,8 +48,10 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer }: Prop
   const fermerRef = useRef<HTMLButtonElement>(null)
   const [definition, setDefinition] = useState(false)
   const f: FicheRoute | null = etat.statut === "ok" ? etat.fiche : null
-  const nom = f?.nom ?? entree.instantane.nom
-  const etab = f?.etablissement ?? entree.instantane.etablissement ?? null
+  // Nom et établissement par la règle unique de tous les affichages (lib/panneau/noms.ts) ; la route reste brute.
+  const nom = nomLisible(f ?? entree.instantane)
+  const brut = f?.etablissement ?? entree.instantane.etablissement ?? null
+  const etab = brut ? etablissementLisible(brut) : null
 
   // Focus à la fiche à l'ouverture (accord Jarvis 16/10) ; Échap ferme. Le retour au déclencheur est fait par l'hôte.
   useEffect(() => {

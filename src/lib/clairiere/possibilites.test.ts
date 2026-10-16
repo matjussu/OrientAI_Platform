@@ -44,8 +44,9 @@ describe("Mes possibilités : textes de l'atelier", () => {
 
   it("nom, lieu, croix, piste", () => {
     expect(nom(LICENCE)).toBe("Licence Informatique")
-    expect(lieu(BUT_TLS)).toBe("IUT de Toulouse, Toulouse")
-    expect(libelleRetirer(INSA)).toBe("Retirer Diplôme d'ingénieur, INSA Toulouse, Toulouse")
+    // Ville répétée retirée, écart à l'atelier déclaré (décision Jarvis 16/10, ecarts-acceptes-lot2.json).
+    expect(lieu(BUT_TLS)).toBe("IUT de Toulouse")
+    expect(libelleRetirer(INSA)).toBe("Retirer Diplôme d'ingénieur, INSA Toulouse")
     expect(libellePiste(placer(LICENCE)!, LICENCE)).toBe("3 ans, puis Master")
     expect(libellePiste(placer(INSA)!, INSA)).toBe("5 ans, puis Emploi, ou doctorat")
   })

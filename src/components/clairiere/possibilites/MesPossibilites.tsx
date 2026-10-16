@@ -9,6 +9,7 @@ import {
   SANS_DUREE, TEINTE_LEGENDE, cases, chiffres, colonnes, couloirs, legende, libellePiste, libelleRetirer, lieu, nom,
   questionAstuce, suites, type Couloir, type Formation,
 } from "@/lib/clairiere/possibilites"
+import { lieuLisible } from "@/lib/panneau/noms"
 import type { Item } from "@/lib/storage/possibilites"
 
 import { Coquille, useCoquille } from "../Coquille"
@@ -29,12 +30,12 @@ import { IcoMenu, IcoReplier } from "../icones"
  * Défilement : conteneur posé à l'intérieur du cadre de l'atelier, comme Échéances et Réglages.
  */
 
-/** Formations fixes du carrousel de la page vide (5.2), textes de l'atelier. */
+/** Formations fixes du carrousel de la page vide (5.2), textes de l'atelier ; le lieu passe par la règle de tous les affichages. */
 const CARROUSEL = [
-  { nom: "BUT Informatique", lieu: "IUT de Toulouse, Toulouse" },
-  { nom: "Licence Mathématiques, PPPE", lieu: "Université d'Angers, Angers" },
-  { nom: "Formation en soins infirmiers", lieu: "IFSI du CHU de Toulouse, Toulouse" },
-  { nom: "Licence Informatique", lieu: "Université Toulouse III, Toulouse" },
+  { nom: "BUT Informatique", lieu: lieuLisible("IUT de Toulouse", "Toulouse") },
+  { nom: "Licence Mathématiques, PPPE", lieu: lieuLisible("Université d'Angers", "Angers") },
+  { nom: "Formation en soins infirmiers", lieu: lieuLisible("IFSI du CHU de Toulouse", "Toulouse") },
+  { nom: "Licence Informatique", lieu: lieuLisible("Université Toulouse III", "Toulouse") },
 ]
 
 const DUREE_TOAST_MS = 8000
