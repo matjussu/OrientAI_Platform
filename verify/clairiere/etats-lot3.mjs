@@ -9,6 +9,7 @@ import { mkdtempSync } from "node:fs"
 import { join } from "node:path"
 import { tmpdir } from "node:os"
 
+import { etatConversation } from "./etats-lot1.mjs"
 import { construirePage } from "./references.mjs"
 
 // Jour fictif d'Échéances et de Rendez-vous : src/lib/clairiere/dates.ts (JOUR_FICTIF_ECHEANCES), à midi.
@@ -171,6 +172,15 @@ const cocherTete = (ordi) => async (page) => {
 }
 const voeuxFaits = { [VOEUX]: { completedAt: "2027-02-10T11:00:00.000Z" } }
 
+// 9.3 : l'échange 2.2 avec « Très grand » choisi dans Réglages (classes tg-o et tg-t de l'atelier). État de 2.2 au lot 1,
+// lu dans l'artboard de 9.3, plus la préférence. Levier VK_TAILLE=<taille> (témoin) : la préférence posée à une autre
+// valeur, la comparaison doit rougir, sinon elle ne voit pas la taille du texte.
+const TAILLE_9_3 = process.env.VK_TAILLE || "tres-grand"
+const tresGrand = (fichier, mise) => {
+  const base = etatConversation("Reg-3-tres-grand-ordi.dc.html", fichier, mise)
+  return { ...base, stockage: async (page) => ({ ...(await base.stockage(page)), orientai_a11y_prefs_v1: { version: 2, dyslexiaMode: false, tailleTexte: TAILLE_9_3 } }) }
+}
+
 export const ETATS = {
   "Ech-1-annee-ordi.dc.html": echeance("Ech-1-annee-ordi.dc.html", { ordi: true }),
   "Ech-1-annee-tel.dc.html": echeance("Ech-1-annee-tel.dc.html", { ordi: false }),
@@ -188,4 +198,6 @@ export const ETATS = {
   "Rdv-4-equipe-tel-bas.dc.html": reserver("Rdv-4-equipe-tel-bas.dc.html", { ordi: false, position: "bas" }),
   "Rdv-5-equipe-confirme-ordi.dc.html": confirme("Rdv-5-equipe-confirme-ordi.dc.html", { ordi: true }),
   "Rdv-5-equipe-confirme-tel.dc.html": confirme("Rdv-5-equipe-confirme-tel.dc.html", { ordi: false }),
+  "Reg-3-tres-grand-ordi.dc.html": tresGrand("Reg-3-tres-grand-ordi.dc.html", ".cq-ordi"),
+  "Reg-3-tres-grand-tel.dc.html": tresGrand("Reg-3-tres-grand-tel.dc.html", ".cq-tel"),
 }
