@@ -244,6 +244,7 @@ export function VueConversationTel({ titre, fil, champ, symbole, confirmation, c
       </main>
       {confirmation}
       {calque}
+      <HoteFiche vue="tel" />
     </>
   )
 }

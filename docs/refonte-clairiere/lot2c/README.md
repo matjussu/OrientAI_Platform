@@ -32,6 +32,26 @@ pont sous 768 px.
 | Comportement | possibilites.verif 45 sur 45 (barre cachée puis revenue, focus, colonne de 440 px) ; conversation-a11y 20 (annonce selon la vue), conversation-suite, conversation-mouvement, pannes, coquille, accueil, réglages : verts |
 | Gate statique | tsc 0, eslint 0 erreur, vitest 318 sur 318 (panneau.test.tsx joué en largeur de téléphone, où l'ancien panneau sert encore de pont) |
 
+## Fiche au téléphone (GO Jarvis 16/10 10h44)
+
+- `Coquille.tsx`, lignes accordées seulement : le contexte expose `pageEnRecul` (menu ouvert ou fiche ouverte) et
+  `poserFicheTel` ; le fond, `inert`, `aria-hidden` et le recul de la page du téléphone suivent `pageEnRecul` au lieu du
+  seul menu. Mesure de l'atelier : Conv-5-fiche-tel recule la page à l'identique de Home-1d (translateY 22 px, .93,
+  coins de 34 px, fond #0F1F16). Le menu et l'ancienne coquille sont inchangés.
+- `HoteFiche.tsx` : au téléphone, voile de l'atelier puis feuille, posés par un portail dans `.cq-tel`, hors de la page
+  qui recule (sinon la feuille reculerait avec elle). Le signal à la Coquille est posé pendant le commit, avant que
+  `fermerFiche` rende le focus au déclencheur : la page n'est déjà plus inerte quand le nom de la carte le reprend.
+- `Fiche.tsx` : au téléphone, la racine est un `div` à rôle `dialog` (axe refuse `role="dialog"` sur `aside`,
+  aria-allowed-role, mesuré le 16/10) ; l'ordinateur garde l'`aside` non modal de l'atelier.
+- L'ancien panneau (`PanneauFiche.tsx`, `panneau.test.tsx`) et son pont sous 768 px sont retirés.
+- 2.4 téléphone est comparé (71 écrans) : 0 pixel contre l'artboard d'origine, sans dérivation, les cartes et la note des
+  sources étant sous la feuille. Leviers VK_FICHE=C5-R1, luminosite, un_px, gardien_decalage, gardien_taille : rouges.
+  Planche : `planche-Conv-5-fiche-tel.png`.
+- `verify/clairiere/fiche-tel.verif.mjs` (28) : dialogue modal, feuille hors de la page, page inerte et cachée, recul
+  mesuré, focus au bouton Fermer, Échap, voile et bouton qui ferment, focus rendu au nom de la carte puis à la ligne de
+  Mes possibilités, six tabulations restent dans la fiche, axe sans violation, aucune transition de page à l'ouverture ni
+  à la fermeture, avec son témoin dans le même passage (la navigation par le menu en lance une).
+
 ## Écarts avec l'atelier (référence dérivée déclarée, `ecarts-acceptes-lot2.json`)
 
 - Conversation : les dérivations de 2.3 au lot 1 (Q16), restreintes aux cartes (elles ne portent pas encore les faits

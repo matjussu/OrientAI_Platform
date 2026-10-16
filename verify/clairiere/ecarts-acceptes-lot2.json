@@ -246,5 +246,28 @@
     "raison": "Conversation : les dérivations de 2.3 (Q16), restreintes aux cartes, qui ne portent pas encore les faits de C5 ; les exposants et la phrase « Coût : … » de la note sont sous la fiche, leur retrait ne change aucun pixel (derivation.verif.mjs, 16/10 : 0 pixel chacun), non déclarés. Fiche : la note des sources dit les vraies sources de la fiche (sessions 2023 à 2025 de la tendance, droits d'inscription du tableau ministériel, CVEC de Service-public), reco 6.8 validée par Matteo (12865). Lieux : ville répétée retirée, décision Jarvis 16/10 sur la règle 11169 (4 sur cet écran).",
     "mesure": "sources de la fiche de psup:4188 dans la base 8f1827b322de : parcoursup_2025, page_publique_parcoursup, tableau_droits_2026_2027, service_public_f36520 (vecteur C5-V1) ; lieux de l'atelier relevés par script et passés dans lieuLisible (src/lib/panneau/noms.ts) ; contrôle : noms-affichage.test.ts exige que chaque lieu changé soit déclaré ici, avec le texte de la règle (16/10)",
     "accord": "dérivations de 2.3 : comme Conv-3-formations-ordi (lot 1) ; note des sources : reco 6.8 validée, décision Matteo 12865 (16/10) ; décision Jarvis 16/10 10h43 (ville : A, une seule règle pour tout)"
+  },
+  "Conv-5-fiche-tel.dc.html": {
+    "nature": "tramage du conteneur défilant",
+    "raison": "Fiche au téléphone : feuille du bas posée dans .cq-tel, page reculée derrière elle (pageEnRecul de la Coquille). Aucune référence dérivée : les cartes de 2.3 (3e fait, lieux, étiquettes) sont sous la feuille et la note des sources sous la ligne de flottaison ; le site, qui les écrit autrement que l'atelier, rend l'artboard d'origine à 0 pixel.",
+    "mesure": "comparaison brute à l'artboard d'origine : 0 pixel (16/10) ; leviers VK_FICHE=C5-R1, luminosite, un_px : rouges, gardien_decalage et gardien_taille : rouges ; lieux_invisibles : les 3 lieux de l'atelier que la règle change, cachés sous la feuille (preuve : 0 pixel sans les déclarer en dérivation)",
+    "accord": "fiche au téléphone : GO Jarvis 16/10 10h44 (lignes de Coquille.tsx annoncées) ; ville répétée retirée : décision Jarvis 16/10 10h43",
+    "lieux_invisibles": [
+      {
+        "selecteur": ".carte-f .lieu",
+        "texte": "Université Toulouse III, Toulouse",
+        "par": "Université Toulouse III"
+      },
+      {
+        "selecteur": ".carte-f .lieu",
+        "texte": "IUT de Toulouse, Toulouse",
+        "par": "IUT de Toulouse"
+      },
+      {
+        "selecteur": ".carte-f .lieu",
+        "texte": "IUT de Blagnac, Blagnac",
+        "par": "IUT de Blagnac"
+      }
+    ]
   }
 }

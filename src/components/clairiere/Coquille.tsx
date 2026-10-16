@@ -36,6 +36,10 @@ interface ContexteCoquille {
   ouvrirReglages: () => void
   /** Jour local, lu au montage (la vérification le fixe par l'horloge de Playwright). */
   aujourdhui: Date
+  /** La page du téléphone recule derrière une feuille : le menu, ou la fiche formation (atelier 1.4 et 2.4, même recul). */
+  pageEnRecul: boolean
+  /** La fiche formation du téléphone signale son ouverture et sa fermeture (HoteFiche). */
+  poserFicheTel: (ouverte: boolean) => void
 }
 
 const Contexte = createContext<ContexteCoquille | null>(null)
@@ -61,6 +65,8 @@ function Fournisseur({ children }: { children: ReactNode }) {
   const [menuOuvert, setMenuOuvert] = useState(false)
   const [menuSortie, setMenuSortie] = useState(false)
   const [repliee, setRepliee] = useState(false)
+  const [ficheTel, setFicheTel] = useState(false)
+  const pageEnRecul = menuOuvert || ficheTel
   // Lu une fois au montage : le rendu serveur et le client peuvent différer d'un jour autour de minuit, sans autre
   // effet qu'un avertissement d'hydratation (les jalons de démo sont tous en 2027).
   const [aujourdhui] = useState(() => new Date())
@@ -89,8 +95,8 @@ function Fournisseur({ children }: { children: ReactNode }) {
   }, [router])
 
   const valeur = useMemo(
-    () => ({ menuOuvert, ouvrirMenu, fermerMenu, menuSortie, finSortieMenu, repliee, basculerRepli, ouvrirReglages, aujourdhui }),
-    [menuOuvert, ouvrirMenu, fermerMenu, menuSortie, finSortieMenu, repliee, basculerRepli, ouvrirReglages, aujourdhui],
+    () => ({ menuOuvert, ouvrirMenu, fermerMenu, menuSortie, finSortieMenu, repliee, basculerRepli, ouvrirReglages, aujourdhui, pageEnRecul, poserFicheTel: setFicheTel }),
+    [menuOuvert, ouvrirMenu, fermerMenu, menuSortie, finSortieMenu, repliee, basculerRepli, ouvrirReglages, aujourdhui, pageEnRecul],
   )
 
   return (
@@ -109,7 +115,7 @@ export function Coquille(props: Props) {
 }
 
 function CoquilleAtelier({ ordi, tel, styleTel = { background: "#F4F1E8", padding: "8px", display: "flex" } }: Props) {
-  const { menuOuvert, repliee } = useCoquille()
+  const { menuOuvert, repliee, pageEnRecul } = useCoquille()
   return (
     <>
       <div className="cq-ordi" style={{ width: "100%", height: "100dvh", background: "#F4F1E8", padding: "12px", display: "flex", gap: "12px", fontFamily: POLICE, color: "#1F3D2B" }}>
@@ -122,18 +128,18 @@ function CoquilleAtelier({ ordi, tel, styleTel = { background: "#F4F1E8", paddin
       <div
         className="cq-tel"
         style={
-          menuOuvert
+          pageEnRecul
             ? { width: "100%", height: "100dvh", position: "relative", overflow: "hidden", background: "#0F1F16", fontFamily: POLICE, color: "#1F3D2B" }
             : { width: "100%", height: "100dvh", fontFamily: POLICE, color: "#1F3D2B" }
         }
       >
-        {/* Écran 1.4 : la page recule (réduite à .93, décalée de 22 px, coins de 34 px) derrière la feuille. */}
+        {/* Écrans 1.4 et 2.4 : la page recule (réduite à .93, décalée de 22 px, coins de 34 px) derrière la feuille. */}
         <div
           data-page-recul=""
-          aria-hidden={menuOuvert || undefined}
-          inert={menuOuvert}
+          aria-hidden={pageEnRecul || undefined}
+          inert={pageEnRecul}
           style={
-            menuOuvert
+            pageEnRecul
               ? { position: "absolute", left: "0", top: "0", width: "100%", height: "100%", ...styleTel, borderRadius: "34px", transform: "translateY(22px) scale(.93)", transformOrigin: "top center", overflow: "hidden" }
               : { width: "100%", height: "100%", ...styleTel }
           }

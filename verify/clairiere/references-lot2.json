@@ -102,5 +102,12 @@
       },
       "sha256": "b2b954ef917b71e02c1e2aff8ca8c2ff85618b8686c87016205f2f40359fa3b4"
     }
+  },
+  "Conv-5-fiche-tel.png": {
+    "ecran": "Conv-5-fiche-tel.dc.html",
+    "titre": "2.4 Fiche formation : téléphone (feuille du bas)",
+    "w": 390,
+    "h": 844,
+    "sha256": "eb2c72a1d4145a9bfbac14798bd0bd3e562089ad2f58b519849957a28be3e0ba"
   }
 }

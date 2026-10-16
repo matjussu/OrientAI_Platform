@@ -437,6 +437,7 @@ function PageTel({ page }: { page: Page }) {
         </div>
       </main>
       <Toast page={page} style={{ position: "absolute", left: "8px", right: "8px", bottom: "30px", display: "flex", justifyContent: "center", zIndex: "5" }} />
+      <HoteFiche vue="tel" />
     </>
   )
 }
