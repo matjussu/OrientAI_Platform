@@ -191,7 +191,10 @@ async function main() {
       echecs++
       continue
     }
-    const p = await b.newPage({ viewport: { width: bd.w, height: bd.h }, deviceScaleFactor: 2 })
+    // Mouvement réduit pour un écran qui le déclare, comme la spec : sans lui, le carrousel de 5.2 est photographié à
+    // un instant quelconque de son animation et l'identité de l'atelier échoue (136 589 pixels, deux passages, 16/10).
+    const reduit = [ECARTS_ACCEPTES[nom]?.nature ?? []].flat().includes("mouvement réduit")
+    const p = await b.newPage({ viewport: { width: bd.w, height: bd.h }, deviceScaleFactor: 2, reducedMotion: reduit ? "reduce" : "no-preference" })
     const manquantes = await servirPoliceLocale(p)
     await p.goto(url)
     await p.waitForLoadState("networkidle")

@@ -161,7 +161,7 @@ const confirme = (fichier, o) =>
 // 9.2 : « Tout effacer sur cet appareil », la confirmation ouverte.
 const toutEffacer = (ordi) => async (page) => {
   await page.locator(`${vue(ordi)} .btn-r.fort`).click()
-  await page.locator(`${vue(ordi)} [role="alertdialog"]`).waitFor()
+  await page.locator(`${vue(ordi)} [role="dialog"]`).waitFor()
 }
 
 // 7.2 : « C'est fait » de la prochaine étape (les vœux), confirmation affichée.

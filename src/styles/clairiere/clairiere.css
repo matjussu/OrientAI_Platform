@@ -328,6 +328,8 @@ sup.src{font-size:11px;font-weight:700;color:#1F3D2B;background:#E7ECDF;border-r
 .barre.licence{background:#E3EBDB}
 .barre.but{background:#F2E6C9}
 .barre.ecole{background:#E6E1D3}
+.barre.sante{background:#CCE3F2}
+.barre.autre{background:#FFFFFF;box-shadow:inset 0 0 0 1px #DAD5C6}
 .barre-x{position:absolute;top:6px;right:6px;width:32px;height:32px;border:0;border-radius:10px;background:transparent;color:#4D5C51;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 .barre-x svg{width:15px;height:15px}
 .suite-p{display:flex;align-items:center;min-height:78px;box-sizing:border-box;margin:0 4px;padding:8px 12px;border-radius:14px;border:1.5px dashed #B9C9AE;font-size:13px;line-height:1.35;color:#4D5C51}
@@ -351,6 +353,8 @@ sup.src{font-size:11px;font-weight:700;color:#1F3D2B;background:#E7ECDF;border-r
 .piste .plein.licence{background:#B9CDAC}
 .piste .plein.but{background:#E3C98B}
 .piste .plein.ecole{background:#CFC6AE}
+.piste .plein.sante{background:#A0C6DE}
+.piste .plein.autre{background:#DAD5C6}
 .piste .pointille{border:1.5px dashed #B9C9AE}
 .suite-tel{font-size:12.5px;line-height:1.35;color:#4D5C51}
 .vide-p p.appareil{font-size:13px;line-height:1.4;max-width:none}
