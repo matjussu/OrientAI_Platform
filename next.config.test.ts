@@ -3,7 +3,7 @@ import { join } from "node:path"
 
 import { describe, expect, it } from "vitest"
 
-import nextConfig, { SECURITY_HEADERS } from "./next.config"
+import nextConfig, { REDIRECTIONS, SECURITY_HEADERS } from "./next.config"
 
 /**
  * Tests snapshot + assertions ciblées sur la config Next 16 hardening
@@ -78,5 +78,16 @@ describe("next.config.ts hardening", () => {
     // après leur dernier import (16/10).
     const dependances = Object.keys(JSON.parse(readFileSync(join(__dirname, "package.json"), "utf8")).dependencies)
     for (const p of optims ?? []) expect(dependances, p).toContain(p)
+  })
+})
+
+describe("routes retirées de l'ancienne interface (décision Jarvis 16/10)", () => {
+  it("redirigées en 308 vers l'accueil, et rien d'autre", async () => {
+    expect(await nextConfig.redirects?.()).toEqual([
+      { source: "/ai-grand-challenge-2026", destination: "/", permanent: true },
+      { source: "/onboarding", destination: "/", permanent: true },
+      { source: "/recit", destination: "/", permanent: true },
+    ])
+    expect(REDIRECTIONS.every((r) => r.permanent)).toBe(true)
   })
 })

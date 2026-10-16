@@ -46,7 +46,21 @@ export const SECURITY_HEADERS = [
   { key: "X-Frame-Options", value: "DENY" },
 ] as const
 
+/**
+ * Routes de l'ancienne interface (fb1ca08), retirées par la refonte Clairière : redirigées en 308 vers l'accueil
+ * (décision de Jarvis du 16/10, rapport de bascule). L'ancienne barre latérale et l'avis « prototype » pointaient vers
+ * /ai-grand-challenge-2026 : des favoris peuvent exister. /calendrier, lui, mène à /echeances (src/app/calendrier).
+ */
+export const REDIRECTIONS = ["/ai-grand-challenge-2026", "/onboarding", "/recit"].map((source) => ({
+  source,
+  destination: "/",
+  permanent: true,
+}))
+
 const nextConfig: NextConfig = {
+  async redirects() {
+    return REDIRECTIONS
+  },
   async headers() {
     return [
       {
