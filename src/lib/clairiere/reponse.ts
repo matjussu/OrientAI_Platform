@@ -163,13 +163,18 @@ export interface LigneVerifie {
   href?: string
 }
 export interface PanneauVerifie {
-  resume: string
+  /**
+   * « N chiffres de cette réponse retrouvés… », coché ; null sans chiffre vérifié : « 0 chiffre… retrouvé », coché,
+   * s'affichait sur 8 réponses réelles sur les 67 qui ont un panneau (72 tours v2f et 10 réponses live, 16/10), et
+   * n'annonce rien (décision Jarvis du 16/10, vue sur la planche du badge « D'après les repères de Clairière »).
+   */
+  resume: string | null
   sections: { titre: string; lignes: LigneVerifie[] }[]
 }
 
 export function panneauVerifie(v: NonNullable<DoneClairiere["verification"]>): PanneauVerifie {
   const n = v.chiffres_verifies
-  const resume = `${n} chiffre${n > 1 ? "s" : ""} de cette réponse retrouvé${n > 1 ? "s" : ""} dans les données officielles.`
+  const resume = n > 0 ? `${n} chiffre${n > 1 ? "s" : ""} de cette réponse retrouvé${n > 1 ? "s" : ""} dans les données officielles.` : null
   const etape = (i: number) => v.etapes?.[i]?.texte ?? ""
   const sections: PanneauVerifie["sections"] = []
   const vides = v.recherches_vides ?? []

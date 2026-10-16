@@ -98,3 +98,19 @@ describe("défaut 10 : nos propres pages ne sont pas des sources officielles (Ma
     expect(badgeVerifie({ ...REEL, pages: undefined, pages_procedure: 3 })).toBe("Vérifié dans 3\u00a0sources officielles")
   })
 })
+
+describe("ligne « 0 chiffre retrouvé » du panneau Vérifié (décision Jarvis du 16/10)", () => {
+  const VERIFS = readFileSync(join(__dirname, "../api/__fixtures__/trames_v2f_72.jsonl"), "utf8")
+    .split("\n")
+    .filter(Boolean)
+    .map((l) => (JSON.parse(l).trames as { type: string; verification?: Parameters<typeof panneauVerifie>[0] }[]).find((t) => t.type === "done")?.verification)
+    .filter((v): v is Parameters<typeof panneauVerifie>[0] => Boolean(v))
+  it("sans chiffre vérifié, pas de ligne de résumé ; avec, la ligne de l'atelier", () => {
+    const sansChiffre = VERIFS.filter((v) => v.chiffres_verifies === 0 && badgeVerifie(v) !== null)
+    // Compte mesuré le 16/10 : 7 tours sur 72 ont un panneau sans chiffre vérifié (8 avec la réponse live).
+    expect(sansChiffre).toHaveLength(7)
+    for (const v of sansChiffre) expect(panneauVerifie(v).resume ?? null).toBeNull()
+    const avec = VERIFS.find((v) => v.chiffres_verifies > 1)!
+    expect(panneauVerifie(avec).resume).toBe(`${avec.chiffres_verifies} chiffres de cette réponse retrouvés dans les données officielles.`)
+  })
+})

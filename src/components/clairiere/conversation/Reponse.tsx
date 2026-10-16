@@ -118,13 +118,15 @@ function Verifie({ libelle, panneau, ouvertAuDepart }: { libelle: string; pannea
       </button>
       {ouvert && (
         <div className="verif-panneau" id={id}>
-          <p className="verif-resume">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M8 12l3 3 5-6" />
-            </svg>
-            <span>{panneau.resume}</span>
-          </p>
+          {panneau.resume && (
+            <p className="verif-resume">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M8 12l3 3 5-6" />
+              </svg>
+              <span>{panneau.resume}</span>
+            </p>
+          )}
           {panneau.sections.map((s) => (
             <Fragment key={s.titre}>
               <p className="verif-titre">{s.titre}</p>
