@@ -167,6 +167,8 @@ function etatFiche({ ordi, fichier }) {
   let nom
   return {
     ...base,
+    // Corps de la fiche : défile en prod (lot2.css), figé en haut pour la comparaison comme le fil.
+    defilants: [...base.defilants, { selecteur: `${mise} .fiche .fiche-corps2`, position: "haut" }],
     stockage: async (page) => {
       nom = await doublerRoute(page, fichier)
       return base.stockage(page)

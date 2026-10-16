@@ -52,6 +52,26 @@ pont sous 768 px.
   Mes possibilités, six tabulations restent dans la fiche, axe sans violation, aucune transition de page à l'ouverture ni
   à la fermeture, avec son témoin dans le même passage (la navigation par le menu en lance une).
 
+## Le corps de la fiche défile (défaut trouvé par Claudette, 16/10)
+
+L'atelier pose `.fiche-corps2` en overflow hidden, son artboard ayant une hauteur fixe ; sur données réelles, le contenu
+était coupé et la molette sans effet. `src/styles/clairiere/lot2.css` (feuille du site, `clairiere.css` reste la copie
+de l'atelier) le fait défiler ; en-tête et barre d'actions restent fixes. Le corps est focalisable et nommé (« Contenu de
+la fiche ») : une fiche sans bouton ni lien dans son corps ne se faisait pas défiler au clavier. Au téléphone, Tab tourne
+dans la feuille modale : il en sortait vers le lien d'évitement, et le contrôle de #87 ne le voyait pas (six
+tabulations, longueur exacte du cycle sortant).
+
+| Mesure (419 cartes des trames réelles, 313 fiches de la base du 13/10) | 1280 x 800 | 375 x 667 |
+|---|---|---|
+| Dernier élément du corps coupé après défilement, avant | 304 cartes (médiane 31 px, max 212) | 381 cartes (médiane 290 px, max 493) |
+| Après | 0 | 0 |
+| Après, levier qui remet overflow hidden | 304 | 381 |
+
+Sonde et fiches : `~/projets/_orientai-ref/clairiere-lot2/defile/` (`sonde.mjs`, fiches écrites par
+`vecteurs_c5.py --fiches-de`). Harnais versionné : `verify/clairiere/fiche-defile.verif.mjs` (molette, clavier, geste
+tactile, dernier élément atteint par la molette seule, en-tête et barre fixes ; levier `VK_FICHE_DEFILE=hidden` : 7
+rouges). 2.4 ordinateur et téléphone restent à 0 pixel (corps déclaré défilant, figé en haut pour la comparaison).
+
 ## Écarts avec l'atelier (référence dérivée déclarée, `ecarts-acceptes-lot2.json`)
 
 - Conversation : les dérivations de 2.3 au lot 1 (Q16), restreintes aux cartes (elles ne portent pas encore les faits
