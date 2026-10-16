@@ -1,5 +1,7 @@
 import type { NextConfig } from "next"
 
+import { FOND_DE_CARTE, MAPLIBRE_DOSSIER } from "./src/lib/clairiere/fond-de-carte"
+
 /**
  * En-têtes de sécurité appliqués à toutes les routes — durcissement modéré
  * pour MVP démo INRIA. Strictesse réévaluée post-démo (nonce-based CSP via
@@ -13,6 +15,8 @@ import type { NextConfig } from "next"
  *   (Web Speech API fr-FR). Caméra/géo/payment explicitement refusés.
  * - `connect-src 'self'` : tous les appels API client passent par notre
  *   route Hono `/api/v1/*` (pas d'appel client→OrientIA backend directement).
+ *   Seule exception, l'hôte EXACT du magasin Blob du fond de carte (F3) : la
+ *   vue agrandie de la fiche y lit le fichier PMTiles par plages.
  *
  * Source de vérité de la liste : si tu ajoutes/retires un header, mets aussi
  * à jour le test snapshot `next.config.test.ts`.
@@ -26,7 +30,7 @@ export const SECURITY_HEADERS = [
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob:",
       "font-src 'self' data:",
-      "connect-src 'self'",
+      `connect-src 'self' ${FOND_DE_CARTE.hote}`,
       "frame-ancestors 'none'",
       "form-action 'self'",
       "base-uri 'self'",
@@ -66,6 +70,14 @@ const nextConfig: NextConfig = {
       {
         source: "/(.*)",
         headers: [...SECURITY_HEADERS],
+      },
+      // MapLibre servi par nous (F3), dans un dossier qui porte sa version : contenu immuable. Mesuré le 16/10 (relais
+      // journalisé devant next start, deux ouvertures de la vue dans le même navigateur) : avec l'en-tête par défaut de
+      // public/ (max-age=0), mêmes octets mais chaque fichier est revalidé, 1 requête 304 à la première ouverture et 5 à
+      // la suivante ; avec celui-ci, 0.
+      {
+        source: `${MAPLIBRE_DOSSIER}/:fichier*`,
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
     ]
   },

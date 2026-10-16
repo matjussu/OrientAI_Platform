@@ -6,9 +6,11 @@ import type { EntreePanneau, EtatFiche } from "@/contexts/possibilites-context"
 import type { Fiche as FicheRoute } from "@/lib/api/fiches-schemas"
 import { etablissementLisible, nomLisible } from "@/lib/panneau/noms"
 import {
-  CHOIX_DEFINITION_NON_SELECTIVE, admission, apres, ariaMentions, cout, etiquettes, libellePlateforme, mentions, noteSources, promo,
-  vignette,
+  CHOIX_DEFINITION_NON_SELECTIVE, admission, apres, ariaMentions, cout, etiquettes, libellePlateforme, lieuCarte, mentions, noteSources,
+  promo, vignette,
 } from "@/lib/clairiere/fiche"
+
+import { CarteAgrandie } from "./CarteAgrandie"
 
 /**
  * Fiche formation de la refonte Clairière (atelier : 2.4 Conv-5-fiche, ordinateur et téléphone). Classes et styles en
@@ -16,8 +18,9 @@ import {
  *
  * Ordinateur : colonne de 440 px à droite de la page, non modale (accord Jarvis 16/10). Téléphone : feuille du bas,
  * modale. Écarts de balisage avec l'atelier, sans écart de pixel : l'étiquette « Non sélective » est un bouton qui
- * montre sa définition (6.5, à valider) ; la vignette n'est pas encore un lien, la carte agrandie attend le fond de
- * carte (F3, go de Matteo).
+ * montre sa définition (6.5, à valider) ; la vignette (un lien vide dans l'atelier) est un bouton qui ouvre la vue
+ * agrandie du prototype (CarteAgrandie, F3). Pendant que la carte est ouverte, le reste de la fiche est inerte, Échap
+ * ferme la carte avant la fiche, et le focus revient à la vignette.
  */
 
 const CONTOUR_FRANCE =
@@ -48,6 +51,21 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer }: Prop
   const fermerRef = useRef<HTMLButtonElement>(null)
   const racine = useRef<HTMLElement>(null)
   const [definition, setDefinition] = useState(false)
+  const [carte, setCarte] = useState<{ x: number; y: number } | null>(null)
+  const carteOuverte = useRef(false)
+  const vignetteRef = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    carteOuverte.current = Boolean(carte)
+  })
+  const fermerCarte = () => {
+    setCarte(null)
+    requestAnimationFrame(() => vignetteRef.current?.focus())
+  }
+  const ouvrirCarte = () => {
+    const r = vignetteRef.current?.getBoundingClientRect()
+    const rf = racine.current?.getBoundingClientRect()
+    setCarte(r && rf && rf.width && rf.height ? { x: ((r.left + r.width / 2 - rf.left) / rf.width) * 100, y: ((r.top + r.height / 2 - rf.top) / rf.height) * 100 } : { x: 90, y: 12 })
+  }
   const f: FicheRoute | null = etat.statut === "ok" ? etat.fiche : null
   // Nom et établissement par la règle unique de tous les affichages (lib/panneau/noms.ts) ; la route reste brute.
   const nom = nomLisible(f ?? entree.instantane)
@@ -60,9 +78,12 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer }: Prop
   useEffect(() => {
     fermerRef.current?.focus()
     const touche = (e: KeyboardEvent) => {
-      if (e.key === "Escape") fermer()
+      if (e.key === "Escape") {
+        if (carteOuverte.current) fermerCarte()
+        else fermer()
+      }
       if (!tel || e.key !== "Tab" || !racine.current) return
-      const f = [...racine.current.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], [tabindex="0"]')]
+      const f = [...racine.current.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], [tabindex="0"]')].filter((x) => !x.closest("[inert]"))
       const i = f.indexOf(document.activeElement as HTMLElement)
       if (e.shiftKey && i <= 0) {
         e.preventDefault()
@@ -77,6 +98,8 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer }: Prop
   }, [fermer, tel])
 
   const v = f ? vignette(f) : null
+  const lieu = f ? lieuCarte(f) : null
+  const inerte = carte ? true : undefined
   const adm = f ? admission(f) : null
   const men = f ? mentions(f) : null
   const pro = f ? promo(f) : []
@@ -101,8 +124,8 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer }: Prop
           : { width: "440px" }
       }
     >
-      {tel && <div aria-hidden="true" style={{ alignSelf: "center", width: "38px", height: "5px", borderRadius: "9px", background: "#DAD5C6", marginTop: "10px" }} />}
-      <div className="fiche-tete" style={tel ? { padding: "4px 8px 0 20px" } : undefined}>
+      {tel && <div aria-hidden="true" inert={inerte} style={{ alignSelf: "center", width: "38px", height: "5px", borderRadius: "9px", background: "#DAD5C6", marginTop: "10px" }} />}
+      <div className="fiche-tete" inert={inerte} style={tel ? { padding: "4px 8px 0 20px" } : undefined}>
         <span className="sur">FICHE FORMATION</span>
         <button ref={fermerRef} className="ico" type="button" aria-label="Fermer la fiche" style={tel ? { width: "44px", height: "44px", color: "#1F3D2B" } : { color: "#1F3D2B" }} onClick={fermer}>
           <Svg>
@@ -113,7 +136,7 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer }: Prop
       {/* Le corps défile (lot2.css) : focalisable et nommé, sinon une fiche sans bouton ni lien dans son corps ne se fait
           pas défiler au clavier (psup:10053 du contrat C5, mesuré le 16/10). */}
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- zone qui défile : focalisable pour le clavier (axe scrollable-region-focusable) */}
-      <div className="fiche-corps2" tabIndex={0} role="region" aria-label="Contenu de la fiche" style={tel ? { padding: "0 20px 16px", gap: "16px" } : undefined}>
+      <div className="fiche-corps2" inert={inerte} tabIndex={0} role="region" aria-label="Contenu de la fiche" style={tel ? { padding: "0 20px 16px", gap: "16px" } : undefined}>
         <div className="f-entete">
           <div>
             <h3 id={titre} style={tel ? { fontSize: "22px" } : undefined}>
@@ -146,7 +169,14 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer }: Prop
             )}
           </div>
           {v && (
-            <span className="f-carte" role="img" aria-label={v.aria.replace("Voir sur la carte : ", "")}>
+            <button
+              ref={vignetteRef}
+              className="f-carte"
+              type="button"
+              aria-label={v.aria}
+              style={{ font: "inherit", color: "inherit", border: "0", padding: "0", cursor: "pointer" }}
+              onClick={ouvrirCarte}
+            >
               <svg viewBox="0 0 150 145" aria-hidden="true">
                 <path d={CONTOUR_FRANCE} fill="#FBF9F3" stroke="#CFDCC6" strokeWidth="1.5" strokeLinejoin="round" />
                 <path d={CONTOUR_CORSE} fill="#FBF9F3" stroke="#CFDCC6" strokeWidth="1.5" />
@@ -154,7 +184,7 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer }: Prop
                 <circle cx={String(v.repere[0])} cy={String(v.repere[1])} r="5.5" fill="#1F3D2B" stroke="#FBF9F3" strokeWidth="2" />
               </svg>
               <span>{v.texte}</span>
-            </span>
+            </button>
           )}
         </div>
 
@@ -266,7 +296,7 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer }: Prop
 
         {note && <p className="note-chiffres">{note}</p>}
       </div>
-      <div className="fiche-pied" style={tel ? { paddingBottom: "26px" } : undefined}>
+      <div className="fiche-pied" inert={inerte} style={tel ? { paddingBottom: "26px" } : undefined}>
         <button className="btn-f plein" type="button" aria-pressed={sauvegardee} style={BOUTON_NEUTRE} onClick={basculer}>
           <svg viewBox="0 0 24 24" fill={sauvegardee ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M6 4h12v16l-6-4-6 4z" />
@@ -282,6 +312,13 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer }: Prop
           </a>
         )}
       </div>
+      {carte && lieu && v && (
+        <CarteAgrandie
+          lieu={{ lat: lieu.lat, lon: lieu.lon, titre: v.texte, nom: etab ?? nom, detail: lieu.commune }}
+          origine={carte}
+          fermer={fermerCarte}
+        />
+      )}
     </Racine>
   )
 }

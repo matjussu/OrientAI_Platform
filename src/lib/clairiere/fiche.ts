@@ -94,6 +94,13 @@ export function vignette(f: Fiche): Vignette | null {
   }
 }
 
+/** Lieu de la vue agrandie (F3) : mêmes conditions que la vignette, qui l'ouvre ; coordonnées de C5.lieu. */
+export function lieuCarte(f: Fiche): { lat: number; lon: number; commune: string } | null {
+  const l = c5(f).lieu
+  if (!vignette(f) || !l || !l.commune) return null
+  return { lat: l.lat, lon: l.lon, commune: l.commune }
+}
+
 // ---------------- Admission ----------------
 
 export interface Tendance {

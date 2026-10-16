@@ -25,6 +25,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // MapLibre servi tel quel (F3), copie à l'octet de node_modules : code tiers minifié.
+    "public/vendor/**",
   ]),
 ]);
 
