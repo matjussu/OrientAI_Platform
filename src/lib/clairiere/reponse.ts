@@ -7,6 +7,8 @@
  */
 import { z } from "zod"
 
+import type { Ouverture } from "./corps"
+
 const NumeroSchema = z.object({ libelle: z.string(), numero: z.string(), detail: z.string(), tel: z.string() })
 
 export const CriseSchema = z.object({
@@ -175,6 +177,44 @@ export function panneauVerifie(v: NonNullable<DoneClairiere["verification"]>): P
 
 export const majuscule = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
+// ───────────────────────────── secours (écran 4.1) ─────────────────────────────
+
+/**
+ * Réponse de secours du moteur à l'échéance (OrientIA src/v2/pipeline.py `_secours`, 094f628), sans appel au modèle :
+ * - `fiches` : SECOURS_TETE, la liste des fiches lues (« - **Nom** » puis « - chiffre »), SECOURS_FIN ;
+ * - `vide` : « SECOURS_RIEN SECOURS_FIN » en un paragraphe ;
+ * - `brouillon` : un brouillon nettoyé, affiché comme une réponse normale (README de l'atelier, Pannes).
+ *
+ * L'atelier (4.1) met la première phrase en gras, la suite en texte, remplace la liste par les cartes de la trame
+ * `formations` (le moteur désigne les fiches lues, `_designer`) et ajoute « Reprendre la question ». La liste n'est pas
+ * affichée : ses chiffres sont ceux des cartes, plus l'insertion nationale de la mention, que l'atelier exclut.
+ * Forme inattendue : null, la réponse est rendue telle quelle (aucune perte de texte).
+ */
+export interface Secours {
+  /** Première phrase, en gras (« Je n'ai pas pu terminer ma réponse à temps. »). */
+  tete: string
+  /** Suite de la première phrase (« Voici ce que j'ai déjà vérifié… ») ; null pour un secours vide. */
+  suite: string | null
+  /** Invitation du moteur (« Repose-moi la question… »). */
+  fin: string
+}
+
+const PHRASE = /^(.+?[.!?])\s+(\S[\s\S]*)$/
+
+export function lireSecours(texte: string, genre: string | undefined): Secours | null {
+  if (genre !== "fiches" && genre !== "vide") return null
+  const paragraphes = texte.trim().split(/\n{2,}/)
+  if (genre === "vide") {
+    const m = paragraphes.length === 1 ? paragraphes[0].match(PHRASE) : null
+    return m ? { tete: m[1], suite: null, fin: m[2].trim() } : null
+  }
+  if (paragraphes.length < 3) return null
+  const liste = paragraphes.slice(1, -1).join("\n").split("\n")
+  if (!liste.every((l) => /^\s*- /.test(l))) return null
+  const m = paragraphes[0].match(PHRASE)
+  return m ? { tete: m[1], suite: m[2].trim(), fin: paragraphes.at(-1)!.trim() } : null
+}
+
 // ───────────────────────────── réponse entière ─────────────────────────────
 
 export interface ModeleReponse {
@@ -189,12 +229,16 @@ export interface ModeleReponse {
   /** Drapeau « Signaler une erreur » : seulement si le tour a un identifiant (C3). */
   drapeau: boolean
   verifie: PanneauVerifie | null
+  /** Réponse de secours (4.1) lue dans le corps ; null pour une réponse normale. */
+  secours: Secours | null
+  /** Ouverture du corps (corps.ts) : phrase d'accueil (encart d'aide complet), aucun essentiel (court-circuit), ou commune. */
+  ouverture: Ouverture
 }
 
 export function modeleReponse(token: string, done: DoneClairiere): ModeleReponse {
   const v = done.verification
   if (done.crise) {
-    return { titreNeutre: true, badge: null, crise: done.crise, aide: null, corps: "", sources: [], drapeau: Boolean(done.tour_id), verifie: null }
+    return { titreNeutre: true, badge: null, crise: done.crise, aide: null, corps: "", sources: [], drapeau: Boolean(done.tour_id), verifie: null, secours: null, ouverture: "texte" }
   }
   const sansAide = retirerAide(token, done.aide)
   const { corps, sources } = separerSources(sansAide.texte)
@@ -211,5 +255,7 @@ export function modeleReponse(token: string, done: DoneClairiere): ModeleReponse
     sources,
     drapeau: Boolean(done.tour_id),
     verifie: !court && v ? panneauVerifie(v) : null,
+    secours: court ? null : lireSecours(corps, done.secours),
+    ouverture: court ? "texte" : done.aide?.type === "complet" ? "accueil" : "essentiel",
   }
 }

@@ -1,0 +1,15 @@
+{
+ "_lire": "Réponses de secours réelles du moteur (une par genre), extraites des bancs par script le 15/10/2026 ; jamais éditées.",
+ "secours": [
+  {
+   "provenance": "OrientIA results/multiversion/2026-09-26_v2c/v2c__lot0.jsonl (id L03, tour 0, version v2c)",
+   "secours": "fiches",
+   "texte": "Je n'ai pas pu terminer ma réponse à temps. Voici ce que j'ai déjà vérifié dans les données officielles :\n\n- **Licence - Portail Psychologie /Anthropologie / Sciences de l’éducation, Université de Bordeaux - Bordeaux Métropole - Site Victoire, Bordeaux**\n  - Candidats ayant postulé (2025) : 3305\n  - Passage en MMOPK en 1 ou 2 ans (national) : 25,7 %\n  - Passage en MMOPK, PASS et LAS ensemble (national) : 40,1 %\n  - Places (2025) : 20 places\n  - Répartition des admis, bac général (2025) : 100 %\n  - Répartition des admis, bac professionnel (2025) : 0 %\n  - Répartition des admis, bac technologique (2025) : 0 %\n  - Taux d'accès (2025) : 11 %\n\nRepose-moi la question, ou précise-la (une formation, une ville), et je reprends."
+  },
+  {
+   "provenance": "OrientIA results/multiversion/2026-09-26_v2c/v2c__lot0.jsonl (id L30, tour 0, version v2c)",
+   "secours": "vide",
+   "texte": "Je n'ai pas pu terminer ma réponse à temps. Repose-moi la question, ou précise-la (une formation, une ville), et je reprends."
+  }
+ ]
+}

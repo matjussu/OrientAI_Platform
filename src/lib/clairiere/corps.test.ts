@@ -73,3 +73,25 @@ describe("source", () => {
     )
   })
 })
+
+describe("phrase d'accueil (3.2, 3.3)", () => {
+  const t = "Ce que tu ressens là est dur.\n\nLa fac n'est pas un repli.\n\n**Deux chemins**\n- un\n- deux"
+  it("encart complet : le premier paragraphe en texte, l'essentiel au suivant", () => {
+    expect(blocs(t, "accueil").slice(0, 2)).toEqual([
+      { type: "texte", texte: "Ce que tu ressens là est dur." },
+      { type: "essentiel", texte: "La fac n'est pas un repli." },
+    ])
+  })
+  it("sans accueil : la règle commune", () => {
+    expect(blocs(t)[0]).toEqual({ type: "essentiel", texte: "Ce que tu ressens là est dur." })
+  })
+  it("pas de paragraphe de texte juste après : rien ne change", () => {
+    expect(blocs("Une seule phrase.\n\n**Intertitre**\n- a", "accueil")[0].type).toBe("essentiel")
+  })
+})
+
+describe("texte fixe d'un court-circuit (3.5)", () => {
+  it("aucun essentiel", () => {
+    expect(blocs("Je ne peux pas t'aider.\n\nTu as une question ?", "texte").map((b) => b.type)).toEqual(["texte", "texte"])
+  })
+})

@@ -10,6 +10,7 @@ import {
 } from "@/lib/booking/prompts"
 import { SummarizeInputSchema } from "@/lib/booking/schemas"
 import TITRES_ATELIER from "@/lib/clairiere/titres-atelier.json"
+import { SignalementSchema } from "@/lib/clairiere/signalement"
 import { nettoyerTitre } from "@/lib/clairiere/titre-conversation"
 
 export const runtime = "nodejs"
@@ -585,6 +586,48 @@ app.post("/v1/titre", zValidator("json", TitreInputSchema, (r, c) => (r.success 
     return c.json({ error: "Titre indisponible.", code: delai ? "GATEWAY_TIMEOUT" : "INTERNAL" }, delai ? 504 : 502)
   }
 })
+
+/**
+ * POST /api/v1/signalements — signalement d'une réponse (refonte Clairière, contrat C3, écrans 4.5 et 4.6), transmis au
+ * moteur `POST ${ORIENTIA_API_URL}/v2/signalements` (M2) avec la clé du serveur, comme le flux. Corps validé ici aux
+ * bornes du moteur (lib/clairiere/signalement.ts) ; statut et corps du moteur transmis tels quels (201 ou 200 {id},
+ * 422, 429). Moteur sans M2 : son 404 passe tel quel, et le site montre l'échec d'envoi (Q11). Moteur injoignable ou
+ * plus lent que l'échéance : 503 ORIENTIA_UNAVAILABLE. Rien n'est journalisé du contenu, seulement statut et durée.
+ */
+const SIGNALEMENT_ECHEANCE_MS = 8_000
+
+app.post(
+  "/v1/signalements",
+  zValidator("json", SignalementSchema, (r, c) => (r.success ? undefined : c.json({ error: "Signalement invalide.", code: "VALIDATION_ERROR" }, 400))),
+  async (c) => {
+    const requestId = crypto.randomUUID()
+    const apiUrl = process.env.ORIENTIA_API_URL
+    if (!apiUrl) return c.json({ error: "OrientIA backend not configured", code: "INTERNAL", request_id: requestId }, 500)
+    const debut = Date.now()
+    try {
+      const upstream = await fetch(`${apiUrl.replace(/\/$/, "")}/v2/signalements`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          accept: "application/json",
+          "x-request-id": requestId,
+          ...(process.env.ORIENTIA_API_KEY ? { authorization: `Bearer ${process.env.ORIENTIA_API_KEY}` } : {}),
+        },
+        body: JSON.stringify(c.req.valid("json")),
+        signal: AbortSignal.timeout(SIGNALEMENT_ECHEANCE_MS),
+      })
+      const corps = await upstream.text()
+      console.info(JSON.stringify({ level: "info", route: "/api/v1/signalements", request_id: requestId, status: upstream.status, latency_ms: Date.now() - debut }))
+      return new Response(corps, {
+        status: upstream.status,
+        headers: { "content-type": upstream.headers.get("content-type") ?? "application/json", "cache-control": "no-store" },
+      })
+    } catch (error) {
+      console.error(JSON.stringify({ level: "error", route: "/api/v1/signalements", request_id: requestId, latency_ms: Date.now() - debut, error: error instanceof Error ? error.name : "inconnue" }))
+      return c.json({ error: "Le signalement n'a pas pu être transmis.", code: "ORIENTIA_UNAVAILABLE", request_id: requestId }, 503)
+    }
+  },
+)
 
 export const GET = handle(app)
 export const POST = handle(app)
