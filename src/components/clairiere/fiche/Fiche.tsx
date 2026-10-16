@@ -70,8 +70,11 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer }: Prop
   const note = f ? noteSources(f) : null
   const etiqs = f ? etiquettes(f) : []
 
+  // Téléphone : feuille modale, donc un div (role dialog, qu'aside n'admet pas : axe aria-allowed-role, mesuré le 16/10) ;
+  // ordinateur : colonne non modale, l'aside de l'atelier.
+  const Racine = tel ? "div" : "aside"
   return (
-    <aside
+    <Racine
       id={`fiche-formation-${vue}`}
       className="fiche"
       aria-labelledby={titre}
@@ -260,6 +263,6 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer }: Prop
           </a>
         )}
       </div>
-    </aside>
+    </Racine>
   )
 }

@@ -12,8 +12,6 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useRouter } from "next/navigation"
 
 import { annoncer, AvisClairiere } from "@/components/clairiere/avis"
-import { useEstTelephone } from "@/components/clairiere/fiche/largeur"
-import { PanneauFiche } from "@/components/panneau/PanneauFiche"
 import { chargerFiches } from "@/lib/api/fiches"
 import type { Fiche } from "@/lib/api/fiches-schemas"
 import {
@@ -214,23 +212,11 @@ export function PossibilitesProvider({ children }: { children: ReactNode }) {
     [donnees, etat, pret, estEnregistree, basculer, retirer, remettreItem, ouvrir, fiche, rafraichirEnregistrees, ficheOuverte, fermerFiche],
   )
 
-  // Pont provisoire : au téléphone, l'ancien panneau reste en service jusqu'à la feuille de 2.4 (étape du téléphone,
-  // après le sous-lot mouvement de la Coquille, Jarvis 16/10) ; à l'ordinateur, la fiche Clairière (HoteFiche).
-  const telephone = useEstTelephone()
+  // La fiche est posée par la vue qui l'accueille (HoteFiche), à l'ordinateur comme au téléphone.
   return (
     <Contexte.Provider value={valeur}>
       {children}
       <AvisClairiere />
-      {telephone && (
-        <PanneauFiche
-          declencheur={panneau.declencheur}
-          ouvert={panneau.ouvert}
-          contexte={panneau.contexte}
-          position={panneau.position}
-          allerA={(p) => setPanneau((x) => ({ ...x, position: p }))}
-          fermer={() => setPanneau((x) => ({ ...x, ouvert: false }))}
-        />
-      )}
     </Contexte.Provider>
   )
 }

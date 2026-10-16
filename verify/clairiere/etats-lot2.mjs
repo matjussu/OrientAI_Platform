@@ -174,7 +174,7 @@ function etatFiche({ ordi, fichier }) {
     geste: async (page) => {
       await base.geste(page)
       await page.locator(`${mise} .cartes-f .carte-f a`, { hasText: nom }).first().click()
-      await page.locator(`${mise} aside.fiche .f-acces`).waitFor()
+      await page.locator(`${mise} .fiche .f-acces`).waitFor()
       await page.evaluate(() => document.activeElement?.blur())
     },
   }
@@ -182,3 +182,5 @@ function etatFiche({ ordi, fichier }) {
 
 ETATS["Conv-5-fiche-ordi.dc.html"] = etatFiche({ ordi: true, fichier: "Conv-5-fiche-ordi.dc.html" })
 
+// Téléphone : la feuille du bas est posée dans .cq-tel, hors de la page qui recule (HoteFiche) ; même geste.
+ETATS["Conv-5-fiche-tel.dc.html"] = etatFiche({ ordi: false, fichier: "Conv-5-fiche-tel.dc.html" })
