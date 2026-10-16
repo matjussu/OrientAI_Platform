@@ -22,7 +22,33 @@ export type Bloc =
 const GRAS_SEUL = /^\*\*(.+?)\*\*\s*:?\s*$/
 const PUCE = /^\s*[-*•] +/
 
-export function blocs(corps: string): Bloc[] {
+/**
+ * `accueil` : la réponse ouvre sur une phrase qui reconnaît le moment, consigne du moteur pour un mal-être fort ou léger
+ * à encart complet (OrientIA src/v2/routeur.py:179-183, NOTE_MODELE « Commence par une phrase qui reconnaît le
+ * moment », 094f628). L'atelier la rend en texte et met l'essentiel au paragraphe suivant (3.2 Cas-2-aide-fort, 3.3
+ * Cas-3-aide-leger) ; la phrase douce (3.4) ne l'impose pas (« si le message le montre ») et garde la règle commune.
+ * Sans paragraphe de texte juste après, rien ne change.
+ */
+export type Ouverture = "essentiel" | "accueil" | "texte"
+
+/**
+ * `texte` : aucun essentiel, tout paragraphe en texte. Texte fixe du moteur après un court-circuit (hors sujet,
+ * salutation) : l'atelier le rend sans gras (3.5 Cas-5-hors-sujet, deux paragraphes `.texte`) ; l'essentiel en gras est
+ * celui d'une réponse d'orientation.
+ */
+export function blocs(corps: string, ouverture: Ouverture = "essentiel"): Bloc[] {
+  const out = blocsSimples(corps)
+  if (ouverture === "texte") return out.map((b) => (b.type === "essentiel" ? { type: "texte", texte: b.texte } : b))
+  if (ouverture !== "accueil") return out
+  const i = out.findIndex((b) => b.type === "essentiel")
+  if (i >= 0 && out[i + 1]?.type === "texte") {
+    out[i] = { type: "texte", texte: (out[i] as { texte: string }).texte }
+    out[i + 1] = { type: "essentiel", texte: (out[i + 1] as { texte: string }).texte }
+  }
+  return out
+}
+
+function blocsSimples(corps: string): Bloc[] {
   const out: Bloc[] = []
   for (const paragraphe of corps.split(/\n{2,}/)) {
     let texte: string[] = []

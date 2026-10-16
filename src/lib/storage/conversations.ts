@@ -39,6 +39,8 @@ export const StoredMessageSchema = z.object({
   // Refonte Clairière (lot 1, contrats C1 à C4) : les clés de `done` que l'affichage relit (crise, aide, tour,
   // court-circuit). Facultatif, sans changer de version : un message d'avant se rend sans elles (repli des contrats).
   clairiere: DoneClairiereSchema.optional(),
+  // Refonte Clairière (sous-lot 1c, écran 4.6) : réponse signalée, drapeau plein y compris après un rechargement.
+  signale: z.boolean().optional(),
   createdAt: z.string(),
 })
 

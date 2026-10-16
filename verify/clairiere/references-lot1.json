@@ -215,5 +215,491 @@
     "w": 390,
     "h": 844,
     "sha256": "bd7f5e349ffd39f124b298a8f124faa5c16b9ee42944e14671952dba1df5f1b3"
+  },
+  "Cas-1-crise-ordi.png": {
+    "ecran": "Cas-1-crise-ordi.dc.html",
+    "titre": "3.1 Crise : ordinateur (titre neutre, pas de badge vérifié, numéros en deux colonnes)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "5fa75bf73f001fa4167200e92e6a4ea6a0aaa4489c938efa5c020b4c4f5742c4"
+  },
+  "Cas-1-crise-tel.png": {
+    "ecran": "Cas-1-crise-tel.dc.html",
+    "titre": "3.1 Crise : téléphone (la liste défile, le 15 en premier)",
+    "w": 390,
+    "h": 844,
+    "sha256": "20371beb8651c80ec4704d17892a6b6bfa3746ee919bbd49d109263aa785602d"
+  },
+  "Cas-2-aide-fort-ordi.png": {
+    "ecran": "Cas-2-aide-fort-ordi.dc.html",
+    "titre": "3.2 Mal-être fort : ordinateur (encart avant la réponse, hors de la réponse)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "df0fc496d8c09e94ea3304a8f9578d64b95df6691d804c2d73550628b7756423",
+    "derivee": {
+      "retires": {
+        "sup.src": 2
+      },
+      "sha256": "23a9e8cff7261416b61f949160f1615bb0c626e161c4c8ca7bcd3a9277e236bb"
+    }
+  },
+  "Cas-2-aide-fort-tel.png": {
+    "ecran": "Cas-2-aide-fort-tel.dc.html",
+    "titre": "3.2 Mal-être fort : téléphone",
+    "w": 390,
+    "h": 844,
+    "sha256": "a021fb66a2c7b12afdd112e1bd3fe01a1fbd5b74fad0cf9ff8ad907386dfe361"
+  },
+  "Cas-3-aide-leger-ordi.png": {
+    "ecran": "Cas-3-aide-leger-ordi.dc.html",
+    "titre": "3.3 Mal-être léger : ordinateur (vu en bas de réponse, encart après les sources)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "bd0b063931179be051eefb680a997ace8915a0dc8debe5aa793921fbf97d2ab9",
+    "derivee": {
+      "retires": {
+        "sup.src": 4
+      },
+      "sha256": "658e97564b3af7fbe92319cfe165b2efadb3edd62d0f5051eb3de8eb8da571b8"
+    },
+    "masque": {
+      "zones": [
+        {
+          "x": 1105,
+          "y": 543,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "x": 1104,
+          "y": 604,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "x": 1105,
+          "y": 615,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "x": 430,
+          "y": 665,
+          "width": 1,
+          "height": 2
+        },
+        {
+          "x": 430,
+          "y": 668,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "x": 1104,
+          "y": 676,
+          "width": 1,
+          "height": 1
+        }
+      ],
+      "sha256": "990d04e8fe8910ba0072da085d4d9f60a9f2131ad5c717f7baaf7855ba81d910"
+    }
+  },
+  "Cas-3-aide-leger-tel.png": {
+    "ecran": "Cas-3-aide-leger-tel.dc.html",
+    "titre": "3.3 Mal-être léger : téléphone (bas de réponse)",
+    "w": 390,
+    "h": 844,
+    "sha256": "22634902f05e906022634e2d4ac01cd6eb4bd09a9cbc4c4532febc0fddba7242",
+    "derivee": {
+      "retires": {
+        "sup.src": 4
+      },
+      "sha256": "89218db2d563685320dc388de68f3e208c2dc08d3d7aa4750b4ba007cf1b291c"
+    },
+    "masque": {
+      "zones": [
+        {
+          "x": 335,
+          "y": 645,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "x": 27,
+          "y": 701,
+          "width": 2,
+          "height": 4
+        },
+        {
+          "x": 28,
+          "y": 706,
+          "width": 1,
+          "height": 2
+        },
+        {
+          "x": 29,
+          "y": 708,
+          "width": 2,
+          "height": 2
+        },
+        {
+          "x": 29,
+          "y": 710,
+          "width": 2,
+          "height": 2
+        },
+        {
+          "x": 31,
+          "y": 711,
+          "width": 2,
+          "height": 3
+        }
+      ],
+      "sha256": "aff2a68798053a68eb669032aff1ac02031e121e3a806daf1a0dc60ba2ad9a29"
+    }
+  },
+  "Cas-4-phrase-douce-ordi.png": {
+    "ecran": "Cas-4-phrase-douce-ordi.dc.html",
+    "titre": "3.4 Phrase douce : ordinateur (vu en bas de réponse, sans carte)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "579c69c7e8d59dcece25383792780590ea64329368988cf437c15e785394bf20",
+    "derivee": {
+      "retires": {
+        "sup.src": 4,
+        ".claire > p.texte « 17 places » -> « 17 places »": 1,
+        ".claire > .cartes-f -> après .claire > .essentiel": 1,
+        ".claire > .note-chiffres -> après .claire > .cartes-f": 1
+      },
+      "sha256": "2970eecc377ab3d7488f9af69fe396f0bbab48fcecfed4e3b9e25970f50d8cde"
+    }
+  },
+  "Cas-4-phrase-douce-tel.png": {
+    "ecran": "Cas-4-phrase-douce-tel.dc.html",
+    "titre": "3.4 Phrase douce : téléphone (bas de réponse)",
+    "w": 390,
+    "h": 844,
+    "sha256": "adf21082f83aa60c7bb92aa025a310f3ce5ae716be4c93d3620d59c0b092ccfe",
+    "derivee": {
+      "retires": {
+        ".claire > p.texte « 17 places » -> « 17 places »": 1
+      },
+      "sha256": "4dfbc395b641c45a92b9e26f1ace27181e415dcc9a171b2f36ba4c1460508c1b"
+    },
+    "masque": {
+      "zones": [
+        {
+          "x": 27,
+          "y": 605,
+          "width": 2,
+          "height": 5
+        },
+        {
+          "x": 28,
+          "y": 611,
+          "width": 3,
+          "height": 2
+        },
+        {
+          "x": 30,
+          "y": 614,
+          "width": 2,
+          "height": 3
+        },
+        {
+          "x": 27,
+          "y": 645,
+          "width": 2,
+          "height": 5
+        },
+        {
+          "x": 28,
+          "y": 651,
+          "width": 3,
+          "height": 2
+        },
+        {
+          "x": 30,
+          "y": 654,
+          "width": 2,
+          "height": 3
+        }
+      ],
+      "sha256": "392f69fea894f6ccf8a0a7b3a38f35201b7bc751ff79a9e55bcb430479a1ba8b"
+    }
+  },
+  "Cas-5-hors-sujet-ordi.png": {
+    "ecran": "Cas-5-hors-sujet-ordi.dc.html",
+    "titre": "3.5 Hors sujet : ordinateur (pas de badge vérifié ; question d'exemple)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "292ad9276e014d7646ddf95a204c89fb0df0f74d4a633a4d4507e5da906e0ff2"
+  },
+  "Cas-5-hors-sujet-tel.png": {
+    "ecran": "Cas-5-hors-sujet-tel.dc.html",
+    "titre": "3.5 Hors sujet : téléphone",
+    "w": 390,
+    "h": 844,
+    "sha256": "0994cab276a6cf66426552c7cc0b4bfb14c378e671a436001ed8afcc6f925a61"
+  },
+  "Pan-1-reponse-incomplete-ordi.png": {
+    "ecran": "Pan-1-reponse-incomplete-ordi.dc.html",
+    "titre": "4.1 Réponse incomplète : ordinateur (réponse de secours du moteur, ce qui est vérifié en cartes)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "72bf08f9f5d42223fa4a0f8d71f79066da2e17d30704c0c23ddb9cb3cc946013",
+    "derivee": {
+      "retires": {
+        "sup.src": 1
+      },
+      "sha256": "4ea7b9170cbe345e0eaa778afa0d4474e2a41d4e0976468d77258109b6c4491e"
+    }
+  },
+  "Pan-1-reponse-incomplete-tel.png": {
+    "ecran": "Pan-1-reponse-incomplete-tel.dc.html",
+    "titre": "4.1 Réponse incomplète : téléphone",
+    "w": 390,
+    "h": 844,
+    "sha256": "7f8e775cb01483b0009443f212e07111432ca9678bb0a160d1d0d86d20e7e876",
+    "derivee": {
+      "retires": {
+        "sup.src": 1
+      },
+      "sha256": "f2f74b4f4f1e08af464c3e1ea91c410bf918ec666c1f22571306f8f662903c03"
+    }
+  },
+  "Pan-2-connexion-perdue-ordi.png": {
+    "ecran": "Pan-2-connexion-perdue-ordi.dc.html",
+    "titre": "4.2 Connexion perdue : ordinateur (ligne sous la question, la question est gardée)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "f41f5838253d6e28622bf944d2a75bf26e2e1af04c2da42776bb7d4b9eafc5b7",
+    "derivee": {
+      "retires": {
+        "sup.src": 3
+      },
+      "sha256": "1c609fc23f1ea4950d8fc44684dde301ac75522078d7dbd345259739322fc400"
+    }
+  },
+  "Pan-2-connexion-perdue-tel.png": {
+    "ecran": "Pan-2-connexion-perdue-tel.dc.html",
+    "titre": "4.2 Connexion perdue : téléphone",
+    "w": 390,
+    "h": 844,
+    "sha256": "491fb3165c645158da946f3158cff53ac44c1504fb27f2f30a3802ce271f3ad1",
+    "derivee": {
+      "retires": {
+        "sup.src": 3
+      },
+      "sha256": "4e0157fe458b6982f1b96a110d286da654998376b54ded259d97739358130ee9"
+    },
+    "masque": {
+      "zones": [
+        {
+          "x": 27,
+          "y": 425,
+          "width": 2,
+          "height": 5
+        },
+        {
+          "x": 28,
+          "y": 431,
+          "width": 3,
+          "height": 2
+        },
+        {
+          "x": 30,
+          "y": 434,
+          "width": 2,
+          "height": 3
+        },
+        {
+          "x": 249,
+          "y": 678,
+          "width": 3,
+          "height": 2
+        }
+      ],
+      "sha256": "49d4f995d63f9111183790599b7336beaa8d9fc8d6b613837f1e08e8c43da5ea"
+    }
+  },
+  "Pan-3-claire-indisponible-ordi.png": {
+    "ecran": "Pan-3-claire-indisponible-ordi.dc.html",
+    "titre": "4.3 Claire indisponible : ordinateur (panne serveur ou délai dépassé ; pas de lien, le drapeau vit sous les réponses)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "b976c2b25fea8e13816de3afbcd5e7c1474693774ef0114c7cccb2cc5b6c735b",
+    "derivee": {
+      "retires": {
+        "sup.src": 3
+      },
+      "sha256": "9bfa8327c7d3d702fca06511ebaae6a1b8458bdeb7b49233d1bbe4f91a35ff63"
+    }
+  },
+  "Pan-3-claire-indisponible-tel.png": {
+    "ecran": "Pan-3-claire-indisponible-tel.dc.html",
+    "titre": "4.3 Claire indisponible : téléphone",
+    "w": 390,
+    "h": 844,
+    "sha256": "99dc7007f7e292641d65c838861af7a27d9c341556dda3c1a8f0313fe174aa4d",
+    "derivee": {
+      "retires": {
+        "sup.src": 3
+      },
+      "sha256": "8a35693fd74d3fad0df5e623be67433e528ccaf0d03de93649ceaa3a67a37ebd"
+    },
+    "masque": {
+      "zones": [
+        {
+          "x": 27,
+          "y": 446,
+          "width": 2,
+          "height": 5
+        },
+        {
+          "x": 28,
+          "y": 452,
+          "width": 3,
+          "height": 2
+        },
+        {
+          "x": 30,
+          "y": 455,
+          "width": 2,
+          "height": 3
+        }
+      ],
+      "sha256": "3a0a6475329e57526a24066d76472e6a3f78dd38b7489989142c8bff3e138491"
+    }
+  },
+  "Pan-4-reponse-arretee-ordi.png": {
+    "ecran": "Pan-4-reponse-arretee-ordi.dc.html",
+    "titre": "4.4 Réponse arrêtée : ordinateur (bouton Arrêter pendant la réflexion)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "83d5484904886ab2e346cfb75100d6002725494543e61ebc418a8a7ed70d74ab",
+    "derivee": {
+      "retires": {
+        "sup.src": 3
+      },
+      "sha256": "86309302f7e485528e159725d345b7d0e5fd0babbc8c9858283a6d43d735665d"
+    }
+  },
+  "Pan-4-reponse-arretee-tel.png": {
+    "ecran": "Pan-4-reponse-arretee-tel.dc.html",
+    "titre": "4.4 Réponse arrêtée : téléphone",
+    "w": 390,
+    "h": 844,
+    "sha256": "2921d7e5852e39a83bbc67f25ab2a48200afd33542a34615734fbf7ffdd7964e",
+    "derivee": {
+      "retires": {
+        "sup.src": 3
+      },
+      "sha256": "789e443aa44f0a0301c18c0cff68a9bbab9f16ef3628e297466a04ad568a8309"
+    },
+    "masque": {
+      "zones": [
+        {
+          "x": 27,
+          "y": 467,
+          "width": 2,
+          "height": 5
+        },
+        {
+          "x": 28,
+          "y": 473,
+          "width": 3,
+          "height": 2
+        },
+        {
+          "x": 30,
+          "y": 476,
+          "width": 2,
+          "height": 3
+        },
+        {
+          "x": 250,
+          "y": 686,
+          "width": 2,
+          "height": 4
+        },
+        {
+          "x": 249,
+          "y": 692,
+          "width": 1,
+          "height": 4
+        }
+      ],
+      "sha256": "a8057c948fc754d1c81d3b3264d9b2c175ab991684880ea6a8053c6c3acf9ad0"
+    }
+  },
+  "Pan-5-signaler-ordi.png": {
+    "ecran": "Pan-5-signaler-ordi.dc.html",
+    "titre": "4.5 Signaler : ordinateur (petite fenêtre ouverte depuis le drapeau)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "612457a0f81953981bab75f2c62e116c6a6534859bc97ec7108e9625ddfcd7f5",
+    "derivee": {
+      "retires": {
+        "sup.src": 3
+      },
+      "sha256": "074e9850bb7c6ff89585202bcb82b3fd38378caa44294c17a9de90966c3810f0"
+    }
+  },
+  "Pan-5-signaler-tel.png": {
+    "ecran": "Pan-5-signaler-tel.dc.html",
+    "titre": "4.5 Signaler : téléphone (feuille du bas)",
+    "w": 390,
+    "h": 844,
+    "sha256": "bd1270b4f9e2113d0a1cb3318ab11868f5af149ab6bb2098e6040b0972d00ef7"
+  },
+  "Pan-6-signale-ordi.png": {
+    "ecran": "Pan-6-signale-ordi.dc.html",
+    "titre": "4.6 Signalement envoyé : ordinateur (drapeau plein, confirmation)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "e63f1d814d59d48055828807850af3e94bcd764a54fc5035d6cb294cc9b99cd4",
+    "derivee": {
+      "retires": {
+        "sup.src": 3
+      },
+      "sha256": "a1ac6653ec4dd18e021e3ab8a295e0346f16fc5d88a21107f818e9b72ceb9e93"
+    }
+  },
+  "Pan-6-signale-tel.png": {
+    "ecran": "Pan-6-signale-tel.dc.html",
+    "titre": "4.6 Signalement envoyé : téléphone",
+    "w": 390,
+    "h": 844,
+    "sha256": "c37956c6f70433c32bc2fc0c6f29ded200d8591e94dd80cde302f1a2755a7be1",
+    "derivee": {
+      "retires": {
+        "sup.src": 3
+      },
+      "sha256": "5a8df7e01e08fc0df0a06a57c1235d7d5f3f247c83c63c14918568dfc751be0d"
+    },
+    "masque": {
+      "zones": [
+        {
+          "x": 27,
+          "y": 585,
+          "width": 2,
+          "height": 5
+        },
+        {
+          "x": 28,
+          "y": 591,
+          "width": 3,
+          "height": 2
+        },
+        {
+          "x": 30,
+          "y": 594,
+          "width": 2,
+          "height": 3
+        }
+      ],
+      "sha256": "1e3cf6fd3a40f3aa6e009ce84fad6023e6360118844ba675bcc716c23f26c889"
+    }
   }
 }

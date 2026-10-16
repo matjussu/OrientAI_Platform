@@ -118,3 +118,32 @@ describe("C4 Vérifié", () => {
     })
   }
 })
+
+describe("secours (4.1)", () => {
+  // Réponses réelles du moteur (une par genre), mêmes phrases que SECOURS_TETE, SECOURS_RIEN et SECOURS_FIN à 094f628
+  // (comparées le 15/10).
+  const reels = (JSON.parse(readFileSync(join(__dirname, "__fixtures__/secours-reels.json"), "utf8")).secours as { secours: string; texte: string }[])
+  const texte = (g: string) => reels.find((r) => r.secours === g)!.texte
+  const FIN = "Repose-moi la question, ou précise-la (une formation, une ville), et je reprends."
+
+  it("fiches : phrase en gras, suite, invitation ; la liste n'est pas reprise", () => {
+    const m = modeleReponse(texte("fiches"), { secours: "fiches", tour_id: "t" })
+    expect(m.secours).toEqual({
+      tete: "Je n'ai pas pu terminer ma réponse à temps.",
+      suite: "Voici ce que j'ai déjà vérifié dans les données officielles :",
+      fin: FIN,
+    })
+  })
+  it("vide : phrase en gras et invitation, sans suite", () => {
+    const m = modeleReponse(texte("vide"), { secours: "vide", tour_id: "t" })
+    expect(m.secours).toEqual({ tete: "Je n'ai pas pu terminer ma réponse à temps.", suite: null, fin: FIN })
+  })
+  it("brouillon et aucun : réponse normale", () => {
+    expect(modeleReponse(texte("fiches"), { secours: "brouillon" }).secours).toBeNull()
+    expect(modeleReponse(texte("fiches"), { secours: "aucun" }).secours).toBeNull()
+  })
+  it("forme inattendue : null, le texte est rendu tel quel", () => {
+    expect(modeleReponse(texte("fiches").replace("\n\n- ", "\n\nAutre chose\n- "), { secours: "fiches" }).secours).toBeNull()
+    expect(modeleReponse("Une seule phrase", { secours: "vide" }).secours).toBeNull()
+  })
+})

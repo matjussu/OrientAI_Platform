@@ -4,7 +4,7 @@ import type { CSSProperties } from "react"
 
 import { usePossibilites } from "@/contexts/possibilites-context"
 import type { FormationBloc, Formations } from "@/lib/api/forme-schemas"
-import { typographie } from "@/lib/clairiere/corps"
+import { compacte, faits } from "@/lib/clairiere/cartes"
 import { placer, texteDuree } from "@/lib/panneau/durees"
 import { instantaneDuBloc } from "@/lib/storage/possibilites"
 
@@ -26,21 +26,13 @@ function etiquetteType(f: FormationBloc): string | null {
   return f.type_libelle ? f.type_libelle.split(" (")[0].trim() : null
 }
 
-function faits(f: FormationBloc): { valeur: string; legende: string }[] {
-  const out: { valeur: string; legende: string }[] = []
-  const places = f.chiffres.find((c) => c.champ === "places")
-  const taux = f.chiffres.find((c) => c.champ === "taux_acces")
-  if (places) out.push({ valeur: String(places.valeur), legende: "places" })
-  if (taux) out.push({ valeur: typographie(`${taux.valeur} %`), legende: "ont reçu une proposition" })
-  return out
-}
-
 const Signet = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M6 4h12v16l-6-4-6 4z" />
   </svg>
 )
 
+/** `tel` : carte compacte (téléphone, ou 2 cartes ou moins à l'ordinateur : lib/clairiere/cartes.ts, `compacte`). */
 function Carte({ f, bloc, plateforme, tel }: { f: FormationBloc; bloc: FormationBloc[]; plateforme: keyof typeof PLATEFORME; tel: boolean }) {
   const possibilites = usePossibilites()
   const garde = possibilites?.estEnregistree(f.id) ?? false
@@ -79,14 +71,13 @@ function Carte({ f, bloc, plateforme, tel }: { f: FormationBloc; bloc: Formation
       )}
     </a>
   )
-  // Autant de colonnes que de chiffres affichés (atelier 4.1 : 2 chiffres, repeat(2) ; 3.4 et 2.3 : 3, repeat(3)).
-  // Accord Jarvis 15/10 23h36 (point 8) : la dérivée de 2.3 téléphone, qui retire le 3e chiffre (Q16), passe sa grille à 2.
+  // Autant de colonnes que de chiffres (4.1 : 2, 3.4 : 3).
   const styleFaits: CSSProperties | undefined = tel ? { gridColumn: "1 / -1", gridTemplateColumns: `repeat(${Math.max(fs.length, 1)}, minmax(0, 1fr))`, marginRight: "6px" } : undefined
   const blocFaits = (
     <span className="faits" style={styleFaits}>
       {fs.length ? (
         fs.map((x) => (
-          <span key={x.legende} className="fait">
+          <span key={x.champ} className="fait">
             <strong>{x.valeur}</strong>
             <span>{x.legende}</span>
           </span>
@@ -134,14 +125,16 @@ export function CartesFormations({ formations, variante }: { formations: Formati
   const liste = formations.blocs.flatMap((b) => b.formations.map((f) => ({ f, plateforme: b.plateforme })))
   const toutes = liste.map((x) => x.f)
   if (!liste.length) return null
-  const tel = variante === "tel"
+  const tel = variante === "tel" || compacte(liste.length)
   return (
     <>
-      <div className="form-tete">
-        <b>
-          {liste.length} formation{liste.length > 1 ? "s" : ""}
-        </b>
-      </div>
+      {!compacte(liste.length) && (
+        <div className="form-tete">
+          <b>
+            {liste.length} formation{liste.length > 1 ? "s" : ""}
+          </b>
+        </div>
+      )}
       <ul className="cartes-f">
         {liste.map(({ f, plateforme }) => (
           <Carte key={f.id} f={f} bloc={toutes} plateforme={plateforme} tel={tel} />

@@ -9,6 +9,7 @@ import { DoneClairiereSchema, modeleReponse } from "@/lib/clairiere/reponse"
 import { deriveTitle } from "@/lib/storage/conversations"
 import { askOrientiaStream } from "@/lib/orientia-stream-client"
 
+import type { GenrePanne } from "./LignePanne"
 import type { EtapeAffichee } from "./VueConversation"
 
 /**
@@ -48,7 +49,8 @@ async function demanderTitre(question: string): Promise<string | null> {
   }
 }
 
-export type Panne = { genre: "arretee" | "reseau" | "indisponible" | "vide"; erreur?: ApiError }
+/** Panne d'un tour (écrans 4.2 à 4.4, LignePanne) ; `question` est celle du tour, gardée dans la conversation. */
+export type Panne = { genre: GenrePanne; question: string; erreur?: ApiError }
 
 /**
  * Arrivée de la réponse (charte du prototype, l. 1404-1410 et tableau l. 996) : les étapes se replient (« repli »,
@@ -98,6 +100,7 @@ export function useTour(conversationId: string) {
       registerInflightAbort(controller)
 
       let contenu = ""
+      let fini = false
       let sources: Source[] = []
       let formations: Formations | undefined
       try {
@@ -111,8 +114,9 @@ export function useTour(conversationId: string) {
           else if (e.type === "formations") formations = { blocs: e.blocs, tableaux_remplaces: e.tableaux_remplaces }
           else if (e.type === "token") contenu += e.content
           else if (e.type === "done") {
+            fini = true
             if (!contenu.trim()) {
-              setPanne({ genre: "vide" })
+              setPanne({ genre: "vide", question })
               break
             }
             const lu = DoneClairiereSchema.safeParse(e)
@@ -137,12 +141,20 @@ export function useTour(conversationId: string) {
               if (!neutre) renameConversation(conversationId, t ?? deriveTitle(question))
             }
           } else if (e.type === "error") {
-            setPanne({ genre: "indisponible", erreur: { error: e.error, code: (e.code as ApiError["code"]) ?? "INTERNAL", ...(e.request_id ? { request_id: e.request_id } : {}) } })
+            fini = true
+            // Erreur du moteur (ORIENTIA_TIMEOUT, MODELE_EN_PANNE, INTERNAL, REPONSE_VIDE), du relais (HTTP) ou délai du
+            // client : écran 4.3. Le message et l'identifiant ne sont pas montrés (README de l'atelier, Pannes) ; ils
+            // restent dans l'état pour le journal du navigateur.
+            setPanne({ genre: "indisponible", question, erreur: { error: e.error, code: (e.code as ApiError["code"]) ?? "INTERNAL", ...(e.request_id ? { request_id: e.request_id } : {}) } })
           }
         }
+        // Flux fermé sans `done` ni `error` (coupure côté serveur, par exemple la durée maximale d'une fonction Vercel) :
+        // sans cette ligne, la question restait sans réponse et sans rien dessous.
+        if (!fini) setPanne({ genre: "indisponible", question })
       } catch (err) {
-        if (err instanceof DOMException && err.name === "AbortError") setPanne({ genre: "arretee" })
-        else setPanne({ genre: "reseau" })
+        // Arrêt de l'élève (bouton Arrêter) : 4.4. Échec du réseau côté élève (fetch rejeté, lecture coupée) : 4.2.
+        if (err instanceof DOMException && err.name === "AbortError") setPanne({ genre: "arretee", question })
+        else setPanne({ genre: "reseau", question })
       } finally {
         setTitreEnAttente(false)
         abort.current = null
@@ -155,5 +167,7 @@ export function useTour(conversationId: string) {
   )
 
   const arreter = useCallback(() => abort.current?.abort(), [])
-  return { lancer, arreter, enCours, etapes, panne, titreEnAttente, arrivee }
+  /** Réessayer, Relancer (4.2 à 4.4) : la question en panne, déjà dans la conversation, sans nouvelle bulle. */
+  const reessayer = useCallback((question: string) => void lancer(question, true), [lancer])
+  return { lancer, arreter, reessayer, enCours, etapes, panne, titreEnAttente, arrivee }
 }

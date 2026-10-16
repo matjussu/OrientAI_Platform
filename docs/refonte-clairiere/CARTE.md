@@ -10,8 +10,8 @@ Compte : 80 écrans retenus sur 9 pages, 16 explorations archivées (non implém
 |---|---|---|
 | 1. Home | 13 | 0 (coquille) puis 1 (contenu) ; 0 ; 1 ; 0 (feuille) puis 1 (historique en cartes glissantes) |
 | 2. Conversation | 8 | 1 ; 2 |
-| 3. Cas sensibles | 10 | 1 |
-| 4. Pannes | 12 | 1 |
+| 3. Cas sensibles | 10 | 1 (sous-lot 1c) |
+| 4. Pannes | 12 | 1 (sous-lot 1c) |
 | 5. Mes possibilités | 6 | 2 |
 | 6. Vérifié | 4 | 1 |
 | 7. Échéances | 6 | 3 (sous-lot 3a) |
@@ -181,165 +181,165 @@ Compte : 80 écrans retenus sur 9 pages, 16 explorations archivées (non implém
 
 | N° | Écran (fichier) | Artboard | Route | Lot |
 |---|---|---|---|---|
-| 3.1 | 3.1 Crise : ordinateur (titre neutre, pas de badge vérifié, numéros en deux colonnes)<br>`Cas-1-crise-ordi.dc.html` | 1280x860 (ordinateur) | /conversation/[id] | 1 |
-| 3.1 | 3.1 Crise : téléphone (la liste défile, le 15 en premier)<br>`Cas-1-crise-tel.dc.html` | 390x844 (téléphone) | /conversation/[id] | 1 |
-| 3.2 | 3.2 Mal-être fort : ordinateur (encart avant la réponse, hors de la réponse)<br>`Cas-2-aide-fort-ordi.dc.html` | 1280x860 (ordinateur) | /conversation/[id] | 1 |
-| 3.2 | 3.2 Mal-être fort : téléphone<br>`Cas-2-aide-fort-tel.dc.html` | 390x844 (téléphone) | /conversation/[id] | 1 |
-| 3.3 | 3.3 Mal-être léger : ordinateur (vu en bas de réponse, encart après les sources)<br>`Cas-3-aide-leger-ordi.dc.html` | 1280x860 (ordinateur) | /conversation/[id] | 1 |
-| 3.3 | 3.3 Mal-être léger : téléphone (bas de réponse)<br>`Cas-3-aide-leger-tel.dc.html` | 390x844 (téléphone) | /conversation/[id] | 1 |
-| 3.4 | 3.4 Phrase douce : ordinateur (vu en bas de réponse, sans carte)<br>`Cas-4-phrase-douce-ordi.dc.html` | 1280x860 (ordinateur) | /conversation/[id] | 1 |
-| 3.4 | 3.4 Phrase douce : téléphone (bas de réponse)<br>`Cas-4-phrase-douce-tel.dc.html` | 390x844 (téléphone) | /conversation/[id] | 1 |
-| 3.5 | 3.5 Hors sujet : ordinateur (pas de badge vérifié ; question d'exemple)<br>`Cas-5-hors-sujet-ordi.dc.html` | 1280x860 (ordinateur) | /conversation/[id] | 1 |
-| 3.5 | 3.5 Hors sujet : téléphone<br>`Cas-5-hors-sujet-tel.dc.html` | 390x844 (téléphone) | /conversation/[id] | 1 |
+| 3.1 | 3.1 Crise : ordinateur (titre neutre, pas de badge vérifié, numéros en deux colonnes)<br>`Cas-1-crise-ordi.dc.html` | 1280x860 (ordinateur) | /conversation/[id] | 1 (sous-lot 1c) |
+| 3.1 | 3.1 Crise : téléphone (la liste défile, le 15 en premier)<br>`Cas-1-crise-tel.dc.html` | 390x844 (téléphone) | /conversation/[id] | 1 (sous-lot 1c) |
+| 3.2 | 3.2 Mal-être fort : ordinateur (encart avant la réponse, hors de la réponse)<br>`Cas-2-aide-fort-ordi.dc.html` | 1280x860 (ordinateur) | /conversation/[id] | 1 (sous-lot 1c) |
+| 3.2 | 3.2 Mal-être fort : téléphone<br>`Cas-2-aide-fort-tel.dc.html` | 390x844 (téléphone) | /conversation/[id] | 1 (sous-lot 1c) |
+| 3.3 | 3.3 Mal-être léger : ordinateur (vu en bas de réponse, encart après les sources)<br>`Cas-3-aide-leger-ordi.dc.html` | 1280x860 (ordinateur) | /conversation/[id] | 1 (sous-lot 1c) |
+| 3.3 | 3.3 Mal-être léger : téléphone (bas de réponse)<br>`Cas-3-aide-leger-tel.dc.html` | 390x844 (téléphone) | /conversation/[id] | 1 (sous-lot 1c) |
+| 3.4 | 3.4 Phrase douce : ordinateur (vu en bas de réponse, sans carte)<br>`Cas-4-phrase-douce-ordi.dc.html` | 1280x860 (ordinateur) | /conversation/[id] | 1 (sous-lot 1c) |
+| 3.4 | 3.4 Phrase douce : téléphone (bas de réponse)<br>`Cas-4-phrase-douce-tel.dc.html` | 390x844 (téléphone) | /conversation/[id] | 1 (sous-lot 1c) |
+| 3.5 | 3.5 Hors sujet : ordinateur (pas de badge vérifié ; question d'exemple)<br>`Cas-5-hors-sujet-ordi.dc.html` | 1280x860 (ordinateur) | /conversation/[id] | 1 (sous-lot 1c) |
+| 3.5 | 3.5 Hors sujet : téléphone<br>`Cas-5-hors-sujet-tel.dc.html` | 390x844 (téléphone) | /conversation/[id] | 1 (sous-lot 1c) |
 
 ### 3.1 Crise : ordinateur (titre neutre, pas de badge vérifié, numéros en deux colonnes)
 
-- Composants : Encart d'aide et numéros : nouveau, classes .aide .appels .appel .appel-btn (remplace S CrisisSupport, Message.tsx:147) ; 6 numéros, le 15 en premier, deux colonnes ; titre neutre « Conversation » ; pas de badge ; champ « Écrire à Claire »
+- Composants : Sous-lot 1c : encarts d'aide et de crise dans src/components/clairiere/conversation/Reponse.tsx (EncartAide, Crise ; classes .aide .appels .appel .appel-btn ; encart d'aide en section hors du bloc de la réponse), modèle src/lib/clairiere/reponse.ts (contrats C1, C2, M1 en prod) ; remplace S CrisisSupport, Message.tsx:147 ; 6 numéros, le 15 en premier, deux colonnes ; titre neutre « Conversation » ; pas de badge ; champ « Écrire à Claire »
 - Données : `flux`, `token`, `aide`, `court_circuit`
-- Manques : `S-aide`, `M-crise`
+- Manques : aucun relevé
 
 ### 3.1 Crise : téléphone (la liste défile, le 15 en premier)
 
-- Composants : Encart d'aide et numéros : nouveau, classes .aide .appels .appel .appel-btn (remplace S CrisisSupport, Message.tsx:147)
+- Composants : Sous-lot 1c : encarts d'aide et de crise dans src/components/clairiere/conversation/Reponse.tsx (EncartAide, Crise ; classes .aide .appels .appel .appel-btn ; encart d'aide en section hors du bloc de la réponse), modèle src/lib/clairiere/reponse.ts (contrats C1, C2, M1 en prod) ; remplace S CrisisSupport, Message.tsx:147
 - Données : `flux`, `token`, `aide`, `court_circuit`
-- Manques : `S-aide`, `M-crise`
+- Manques : aucun relevé
 
 ### 3.2 Mal-être fort : ordinateur (encart avant la réponse, hors de la réponse)
 
-- Composants : Encart d'aide et numéros : nouveau, classes .aide .appels .appel .appel-btn (remplace S CrisisSupport, Message.tsx:147) ; Encart au-dessus de la réponse (aide.position = tete)
+- Composants : Sous-lot 1c : encarts d'aide et de crise dans src/components/clairiere/conversation/Reponse.tsx (EncartAide, Crise ; classes .aide .appels .appel .appel-btn ; encart d'aide en section hors du bloc de la réponse), modèle src/lib/clairiere/reponse.ts (contrats C1, C2, M1 en prod) ; remplace S CrisisSupport, Message.tsx:147 ; Encart au-dessus de la réponse (aide.position = tete)
 - Données : `flux`, `token`, `aide`, `court_circuit`, `sources`, `verification`
-- Manques : `S-aide`, `M-aide-numeros`
+- Manques : aucun relevé
 
 ### 3.2 Mal-être fort : téléphone
 
-- Composants : Encart d'aide et numéros : nouveau, classes .aide .appels .appel .appel-btn (remplace S CrisisSupport, Message.tsx:147)
+- Composants : Sous-lot 1c : encarts d'aide et de crise dans src/components/clairiere/conversation/Reponse.tsx (EncartAide, Crise ; classes .aide .appels .appel .appel-btn ; encart d'aide en section hors du bloc de la réponse), modèle src/lib/clairiere/reponse.ts (contrats C1, C2, M1 en prod) ; remplace S CrisisSupport, Message.tsx:147
 - Données : `flux`, `token`, `aide`, `court_circuit`, `sources`, `verification`
-- Manques : `S-aide`, `M-aide-numeros`
+- Manques : aucun relevé
 
 ### 3.3 Mal-être léger : ordinateur (vu en bas de réponse, encart après les sources)
 
-- Composants : Encart d'aide et numéros : nouveau, classes .aide .appels .appel .appel-btn (remplace S CrisisSupport, Message.tsx:147) ; Encart après les sources (aide.position = fin)
+- Composants : Sous-lot 1c : encarts d'aide et de crise dans src/components/clairiere/conversation/Reponse.tsx (EncartAide, Crise ; classes .aide .appels .appel .appel-btn ; encart d'aide en section hors du bloc de la réponse), modèle src/lib/clairiere/reponse.ts (contrats C1, C2, M1 en prod) ; remplace S CrisisSupport, Message.tsx:147 ; Encart après les sources (aide.position = fin)
 - Données : `flux`, `token`, `aide`, `court_circuit`, `sources`
-- Manques : `S-aide`, `M-aide-numeros`
+- Manques : aucun relevé
 
 ### 3.3 Mal-être léger : téléphone (bas de réponse)
 
-- Composants : Encart d'aide et numéros : nouveau, classes .aide .appels .appel .appel-btn (remplace S CrisisSupport, Message.tsx:147)
+- Composants : Sous-lot 1c : encarts d'aide et de crise dans src/components/clairiere/conversation/Reponse.tsx (EncartAide, Crise ; classes .aide .appels .appel .appel-btn ; encart d'aide en section hors du bloc de la réponse), modèle src/lib/clairiere/reponse.ts (contrats C1, C2, M1 en prod) ; remplace S CrisisSupport, Message.tsx:147
 - Données : `flux`, `token`, `aide`, `court_circuit`, `sources`
-- Manques : `S-aide`, `M-aide-numeros`
+- Manques : aucun relevé
 
 ### 3.4 Phrase douce : ordinateur (vu en bas de réponse, sans carte)
 
-- Composants : Encart d'aide et numéros : nouveau, classes .aide .appels .appel .appel-btn (remplace S CrisisSupport, Message.tsx:147) ; Phrase douce .doux en fin de réponse, avant les sources (aide.type = doux)
+- Composants : Sous-lot 1c : encarts d'aide et de crise dans src/components/clairiere/conversation/Reponse.tsx (EncartAide, Crise ; classes .aide .appels .appel .appel-btn ; encart d'aide en section hors du bloc de la réponse), modèle src/lib/clairiere/reponse.ts (contrats C1, C2, M1 en prod) ; remplace S CrisisSupport, Message.tsx:147 ; Phrase douce .doux en fin de réponse, avant les sources (aide.type = doux) ; Cartes compactes (2 cartes ou moins, lib/clairiere/cartes.ts) ; comparé à une référence dérivée : cartes et note sous l'essentiel (place absente de la trame, décision Jarvis 15/10 23h33, à confirmer par Matteo), « 17 places » en insécable (accord 16/10 00h22)
 - Données : `flux`, `token`, `aide`, `court_circuit`, `sources`, `formations`
-- Manques : `S-aide`
+- Manques : aucun relevé
 
 ### 3.4 Phrase douce : téléphone (bas de réponse)
 
-- Composants : Encart d'aide et numéros : nouveau, classes .aide .appels .appel .appel-btn (remplace S CrisisSupport, Message.tsx:147)
+- Composants : Sous-lot 1c : encarts d'aide et de crise dans src/components/clairiere/conversation/Reponse.tsx (EncartAide, Crise ; classes .aide .appels .appel .appel-btn ; encart d'aide en section hors du bloc de la réponse), modèle src/lib/clairiere/reponse.ts (contrats C1, C2, M1 en prod) ; remplace S CrisisSupport, Message.tsx:147
 - Données : `flux`, `token`, `aide`, `court_circuit`, `sources`
-- Manques : `S-aide`
+- Manques : aucun relevé
 
 ### 3.5 Hors sujet : ordinateur (pas de badge vérifié ; question d'exemple)
 
-- Composants : Encart d'aide et numéros : nouveau, classes .aide .appels .appel .appel-btn (remplace S CrisisSupport, Message.tsx:147) ; Réponse simple sans badge
+- Composants : Sous-lot 1c : encarts d'aide et de crise dans src/components/clairiere/conversation/Reponse.tsx (EncartAide, Crise ; classes .aide .appels .appel .appel-btn ; encart d'aide en section hors du bloc de la réponse), modèle src/lib/clairiere/reponse.ts (contrats C1, C2, M1 en prod) ; remplace S CrisisSupport, Message.tsx:147 ; Réponse simple sans badge
 - Données : `flux`, `token`, `aide`, `court_circuit`
-- Manques : `S-aide`
+- Manques : aucun relevé
 
 ### 3.5 Hors sujet : téléphone
 
-- Composants : Encart d'aide et numéros : nouveau, classes .aide .appels .appel .appel-btn (remplace S CrisisSupport, Message.tsx:147)
+- Composants : Sous-lot 1c : encarts d'aide et de crise dans src/components/clairiere/conversation/Reponse.tsx (EncartAide, Crise ; classes .aide .appels .appel .appel-btn ; encart d'aide en section hors du bloc de la réponse), modèle src/lib/clairiere/reponse.ts (contrats C1, C2, M1 en prod) ; remplace S CrisisSupport, Message.tsx:147
 - Données : `flux`, `token`, `aide`, `court_circuit`
-- Manques : `S-aide`
+- Manques : aucun relevé
 
 ## 4. Pannes
 
 | N° | Écran (fichier) | Artboard | Route | Lot |
 |---|---|---|---|---|
-| 4.1 | 4.1 Réponse incomplète : ordinateur (réponse de secours du moteur, ce qui est vérifié en cartes)<br>`Pan-1-reponse-incomplete-ordi.dc.html` | 1280x860 (ordinateur) | /conversation/[id] | 1 |
-| 4.1 | 4.1 Réponse incomplète : téléphone<br>`Pan-1-reponse-incomplete-tel.dc.html` | 390x844 (téléphone) | /conversation/[id] | 1 |
-| 4.2 | 4.2 Connexion perdue : ordinateur (ligne sous la question, la question est gardée)<br>`Pan-2-connexion-perdue-ordi.dc.html` | 1280x860 (ordinateur) | /conversation/[id] | 1 |
-| 4.2 | 4.2 Connexion perdue : téléphone<br>`Pan-2-connexion-perdue-tel.dc.html` | 390x844 (téléphone) | /conversation/[id] | 1 |
-| 4.3 | 4.3 Claire indisponible : ordinateur (panne serveur ou délai dépassé ; pas de lien, le drapeau vit sous les réponses)<br>`Pan-3-claire-indisponible-ordi.dc.html` | 1280x860 (ordinateur) | /conversation/[id] | 1 |
-| 4.3 | 4.3 Claire indisponible : téléphone<br>`Pan-3-claire-indisponible-tel.dc.html` | 390x844 (téléphone) | /conversation/[id] | 1 |
-| 4.4 | 4.4 Réponse arrêtée : ordinateur (bouton Arrêter pendant la réflexion)<br>`Pan-4-reponse-arretee-ordi.dc.html` | 1280x860 (ordinateur) | /conversation/[id] | 1 |
-| 4.4 | 4.4 Réponse arrêtée : téléphone<br>`Pan-4-reponse-arretee-tel.dc.html` | 390x844 (téléphone) | /conversation/[id] | 1 |
-| 4.5 | 4.5 Signaler : ordinateur (petite fenêtre ouverte depuis le drapeau)<br>`Pan-5-signaler-ordi.dc.html` | 1280x860 (ordinateur) | /conversation/[id] | 1 |
-| 4.5 | 4.5 Signaler : téléphone (feuille du bas)<br>`Pan-5-signaler-tel.dc.html` | 390x844 (téléphone) | /conversation/[id] | 1 |
-| 4.6 | 4.6 Signalement envoyé : ordinateur (drapeau plein, confirmation)<br>`Pan-6-signale-ordi.dc.html` | 1280x860 (ordinateur) | /conversation/[id] | 1 |
-| 4.6 | 4.6 Signalement envoyé : téléphone<br>`Pan-6-signale-tel.dc.html` | 390x844 (téléphone) | /conversation/[id] | 1 |
+| 4.1 | 4.1 Réponse incomplète : ordinateur (réponse de secours du moteur, ce qui est vérifié en cartes)<br>`Pan-1-reponse-incomplete-ordi.dc.html` | 1280x860 (ordinateur) | /conversation/[id] | 1 (sous-lot 1c) |
+| 4.1 | 4.1 Réponse incomplète : téléphone<br>`Pan-1-reponse-incomplete-tel.dc.html` | 390x844 (téléphone) | /conversation/[id] | 1 (sous-lot 1c) |
+| 4.2 | 4.2 Connexion perdue : ordinateur (ligne sous la question, la question est gardée)<br>`Pan-2-connexion-perdue-ordi.dc.html` | 1280x860 (ordinateur) | /conversation/[id] | 1 (sous-lot 1c) |
+| 4.2 | 4.2 Connexion perdue : téléphone<br>`Pan-2-connexion-perdue-tel.dc.html` | 390x844 (téléphone) | /conversation/[id] | 1 (sous-lot 1c) |
+| 4.3 | 4.3 Claire indisponible : ordinateur (panne serveur ou délai dépassé ; pas de lien, le drapeau vit sous les réponses)<br>`Pan-3-claire-indisponible-ordi.dc.html` | 1280x860 (ordinateur) | /conversation/[id] | 1 (sous-lot 1c) |
+| 4.3 | 4.3 Claire indisponible : téléphone<br>`Pan-3-claire-indisponible-tel.dc.html` | 390x844 (téléphone) | /conversation/[id] | 1 (sous-lot 1c) |
+| 4.4 | 4.4 Réponse arrêtée : ordinateur (bouton Arrêter pendant la réflexion)<br>`Pan-4-reponse-arretee-ordi.dc.html` | 1280x860 (ordinateur) | /conversation/[id] | 1 (sous-lot 1c) |
+| 4.4 | 4.4 Réponse arrêtée : téléphone<br>`Pan-4-reponse-arretee-tel.dc.html` | 390x844 (téléphone) | /conversation/[id] | 1 (sous-lot 1c) |
+| 4.5 | 4.5 Signaler : ordinateur (petite fenêtre ouverte depuis le drapeau)<br>`Pan-5-signaler-ordi.dc.html` | 1280x860 (ordinateur) | /conversation/[id] | 1 (sous-lot 1c) |
+| 4.5 | 4.5 Signaler : téléphone (feuille du bas)<br>`Pan-5-signaler-tel.dc.html` | 390x844 (téléphone) | /conversation/[id] | 1 (sous-lot 1c) |
+| 4.6 | 4.6 Signalement envoyé : ordinateur (drapeau plein, confirmation)<br>`Pan-6-signale-ordi.dc.html` | 1280x860 (ordinateur) | /conversation/[id] | 1 (sous-lot 1c) |
+| 4.6 | 4.6 Signalement envoyé : téléphone<br>`Pan-6-signale-tel.dc.html` | 390x844 (téléphone) | /conversation/[id] | 1 (sous-lot 1c) |
 
 ### 4.1 Réponse incomplète : ordinateur (réponse de secours du moteur, ce qui est vérifié en cartes)
 
-- Composants : Ligne de panne .panne + .btn-reessayer : nouvelle (remplace l'encadré rouge de S home-chat.tsx / Conversation.tsx) ; Réponse de secours : phrase du moteur en gras, cartes de formation, « Reprendre la question »
+- Composants : Sous-lot 1c : ligne de panne src/components/clairiere/conversation/LignePanne.tsx (.panne + .btn-reessayer), pannes calculées par use-tour.ts ; remplace l'encadré rouge de S home-chat.tsx / Conversation.tsx ; Réponse de secours : phrase du moteur en gras, cartes de formation, « Reprendre la question » (ReponseSecours dans Reponse.tsx, lireSecours dans reponse.ts) ; pastilles tirées des sources des chiffres des cartes (cartes.ts : le secours n'écrit pas « Sources : »)
 - Données : `flux`, `erreurs`, `secours`, `formations`, `sources`, `verification`
-- Manques : `S-aide`
+- Manques : aucun relevé
 
 ### 4.1 Réponse incomplète : téléphone
 
-- Composants : Ligne de panne .panne + .btn-reessayer : nouvelle (remplace l'encadré rouge de S home-chat.tsx / Conversation.tsx)
+- Composants : Sous-lot 1c : ligne de panne src/components/clairiere/conversation/LignePanne.tsx (.panne + .btn-reessayer), pannes calculées par use-tour.ts ; remplace l'encadré rouge de S home-chat.tsx / Conversation.tsx
 - Données : `flux`, `erreurs`, `secours`, `formations`
-- Manques : `S-aide`
+- Manques : aucun relevé
 
 ### 4.2 Connexion perdue : ordinateur (ligne sous la question, la question est gardée)
 
-- Composants : Ligne de panne .panne + .btn-reessayer : nouvelle (remplace l'encadré rouge de S home-chat.tsx / Conversation.tsx) ; Échec réseau côté élève : la question est gardée
+- Composants : Sous-lot 1c : ligne de panne src/components/clairiere/conversation/LignePanne.tsx (.panne + .btn-reessayer), pannes calculées par use-tour.ts ; remplace l'encadré rouge de S home-chat.tsx / Conversation.tsx ; Échec réseau côté élève : la question est gardée
 - Données : `flux`, `erreurs`, `secours`
-- Manques : `S-aide`
+- Manques : aucun relevé
 
 ### 4.2 Connexion perdue : téléphone
 
-- Composants : Ligne de panne .panne + .btn-reessayer : nouvelle (remplace l'encadré rouge de S home-chat.tsx / Conversation.tsx)
+- Composants : Sous-lot 1c : ligne de panne src/components/clairiere/conversation/LignePanne.tsx (.panne + .btn-reessayer), pannes calculées par use-tour.ts ; remplace l'encadré rouge de S home-chat.tsx / Conversation.tsx
 - Données : `flux`, `erreurs`, `secours`
-- Manques : `S-aide`
+- Manques : aucun relevé
 
 ### 4.3 Claire indisponible : ordinateur (panne serveur ou délai dépassé ; pas de lien, le drapeau vit sous les réponses)
 
-- Composants : Ligne de panne .panne + .btn-reessayer : nouvelle (remplace l'encadré rouge de S home-chat.tsx / Conversation.tsx) ; Erreur moteur ou délai total
+- Composants : Sous-lot 1c : ligne de panne src/components/clairiere/conversation/LignePanne.tsx (.panne + .btn-reessayer), pannes calculées par use-tour.ts ; remplace l'encadré rouge de S home-chat.tsx / Conversation.tsx ; Erreur moteur ou délai total
 - Données : `flux`, `erreurs`, `secours`
-- Manques : `S-aide`
+- Manques : aucun relevé
 
 ### 4.3 Claire indisponible : téléphone
 
-- Composants : Ligne de panne .panne + .btn-reessayer : nouvelle (remplace l'encadré rouge de S home-chat.tsx / Conversation.tsx)
+- Composants : Sous-lot 1c : ligne de panne src/components/clairiere/conversation/LignePanne.tsx (.panne + .btn-reessayer), pannes calculées par use-tour.ts ; remplace l'encadré rouge de S home-chat.tsx / Conversation.tsx
 - Données : `flux`, `erreurs`, `secours`
-- Manques : `S-aide`
+- Manques : aucun relevé
 
 ### 4.4 Réponse arrêtée : ordinateur (bouton Arrêter pendant la réflexion)
 
-- Composants : Ligne de panne .panne + .btn-reessayer : nouvelle (remplace l'encadré rouge de S home-chat.tsx / Conversation.tsx) ; « Vous avez arrêté la réponse. » + Relancer
+- Composants : Sous-lot 1c : ligne de panne src/components/clairiere/conversation/LignePanne.tsx (.panne + .btn-reessayer), pannes calculées par use-tour.ts ; remplace l'encadré rouge de S home-chat.tsx / Conversation.tsx ; « Vous avez arrêté la réponse. » + Relancer
 - Données : `flux`, `erreurs`, `secours`
-- Manques : `S-aide`, `S-flux-arret`
+- Manques : aucun relevé
 
 ### 4.4 Réponse arrêtée : téléphone
 
-- Composants : Ligne de panne .panne + .btn-reessayer : nouvelle (remplace l'encadré rouge de S home-chat.tsx / Conversation.tsx)
+- Composants : Sous-lot 1c : ligne de panne src/components/clairiere/conversation/LignePanne.tsx (.panne + .btn-reessayer), pannes calculées par use-tour.ts ; remplace l'encadré rouge de S home-chat.tsx / Conversation.tsx
 - Données : `flux`, `erreurs`, `secours`
-- Manques : `S-aide`, `S-flux-arret`
+- Manques : aucun relevé
 
 ### 4.5 Signaler : ordinateur (petite fenêtre ouverte depuis le drapeau)
 
-- Composants : Ligne de panne .panne + .btn-reessayer : nouvelle (remplace l'encadré rouge de S home-chat.tsx / Conversation.tsx) ; Petite fenêtre Signaler : nouvelle (3 motifs, détail facultatif)
+- Composants : Sous-lot 1c : ligne de panne src/components/clairiere/conversation/LignePanne.tsx (.panne + .btn-reessayer), pannes calculées par use-tour.ts ; remplace l'encadré rouge de S home-chat.tsx / Conversation.tsx ; Petite fenêtre Signaler : src/components/clairiere/conversation/Signaler.tsx (3 motifs, détail facultatif, identifiant du tour joint sans être affiché) ; relais POST /api/v1/signalements (route.ts, lib/clairiere/signalement.ts) ; échec d'envoi : Q11
 - Données : `flux`, `erreurs`, `secours`
-- Manques : `S-aide`, `M-signalement`
+- Manques : `M-signalement`
 
 ### 4.5 Signaler : téléphone (feuille du bas)
 
-- Composants : Ligne de panne .panne + .btn-reessayer : nouvelle (remplace l'encadré rouge de S home-chat.tsx / Conversation.tsx) ; Feuille du bas Signaler
+- Composants : Sous-lot 1c : ligne de panne src/components/clairiere/conversation/LignePanne.tsx (.panne + .btn-reessayer), pannes calculées par use-tour.ts ; remplace l'encadré rouge de S home-chat.tsx / Conversation.tsx ; Feuille du bas Signaler
 - Données : `flux`, `erreurs`, `secours`
-- Manques : `S-aide`, `M-signalement`
+- Manques : `M-signalement`
 
 ### 4.6 Signalement envoyé : ordinateur (drapeau plein, confirmation)
 
-- Composants : Ligne de panne .panne + .btn-reessayer : nouvelle (remplace l'encadré rouge de S home-chat.tsx / Conversation.tsx) ; Drapeau plein + « Merci, c'est transmis. »
+- Composants : Sous-lot 1c : ligne de panne src/components/clairiere/conversation/LignePanne.tsx (.panne + .btn-reessayer), pannes calculées par use-tour.ts ; remplace l'encadré rouge de S home-chat.tsx / Conversation.tsx ; Drapeau plein + « Merci, c'est transmis. »
 - Données : `flux`, `erreurs`, `secours`
-- Manques : `S-aide`, `M-signalement`
+- Manques : `M-signalement`
 
 ### 4.6 Signalement envoyé : téléphone
 
-- Composants : Ligne de panne .panne + .btn-reessayer : nouvelle (remplace l'encadré rouge de S home-chat.tsx / Conversation.tsx)
+- Composants : Sous-lot 1c : ligne de panne src/components/clairiere/conversation/LignePanne.tsx (.panne + .btn-reessayer), pannes calculées par use-tour.ts ; remplace l'encadré rouge de S home-chat.tsx / Conversation.tsx
 - Données : `flux`, `erreurs`, `secours`
-- Manques : `S-aide`, `M-signalement`
+- Manques : `M-signalement`
 
 ## 5. Mes possibilités
 
@@ -652,17 +652,17 @@ Compte : 80 écrans retenus sur 9 pages, 16 explorations archivées (non implém
 
 Préfixe M = côté moteur (OrientIA), S = côté site ou atelier.
 
-- `M-crise` (2 écrans) : moteur : numéros de crise en texte seul (M src/rag/scope_classifier.py:216-232) ; champ structuré à créer, et un marqueur qui distingue la crise du hors sujet (les deux sont `court_circuit`, M routeur.py:291-332)
-- `M-aide-numeros` (4 écrans) : moteur : les numéros de l'encart d'aide (SOS Amitié, 3114) sont dans le texte Markdown AIDE (M routeur.py:166-169) ; l'atelier les affiche en lignes touchables, il faut les mêmes en champ structuré
-- `M-signalement` (4 écrans) : moteur : aucun endpoint ni stockage de signalement (grep vide, inventaire M §7) ; et `done` ne porte aucun identifiant de tour à joindre (M v2.py:515-520)
+- `M-crise` (0 écran) : moteur : numéros de crise en texte seul (M src/rag/scope_classifier.py:216-232) ; champ structuré à créer, et un marqueur qui distingue la crise du hors sujet (les deux sont `court_circuit`, M routeur.py:291-332)
+- `M-aide-numeros` (0 écran) : moteur : les numéros de l'encart d'aide (SOS Amitié, 3114) sont dans le texte Markdown AIDE (M routeur.py:166-169) ; l'atelier les affiche en lignes touchables, il faut les mêmes en champ structuré
+- `M-signalement` (4 écrans) : moteur : `done.tour_id` en prod avec M1 (094f628) ; POST /v2/signalements et son stockage (M2, OrientIA PR #276) prêts, PAS déployés (déploiement sur go de Matteo) : d'ici là le relais du site rend le 404 du moteur et la fenêtre montre l'échec d'envoi (Q11)
 - `M-verifie-listes` (4 écrans) : moteur : verification() ne rend que des comptes (M forme.py:161-172) ; le panneau liste les fiches lues et les pages officielles par nom (à reconstituer depuis la trame `sources` si elle suffit, à mesurer)
 - `M-verifie-filtres` (4 écrans) : moteur : les filtres d'une recherche ratée ne sont pas transmis (M forme.py:166 ne copie pas `arguments`) ; `apprentissage` n'est même pas dans la phrase d'étape (M pipeline.py:225-239)
 - `M-fiche-tendance` (2 écrans) : moteur : pas de série sur 3 sessions pour l'anneau et sa tendance (grep tendance vide dans M src/api)
 - `M-fiche-carte` (2 écrans) : moteur : lat/lon lus côté outils seulement (M src/v2/outils.py:651, 665), jamais exposés par l'API
 - `M-fiche-promo` (2 écrans) : moteur : boursiers et part de l'académie absents des rubriques de /v2/fiches (M fiches.py:32-45 : bac_admis seulement) ; à vérifier dans la base
 - `M-fiche-insertion` (2 écrans) : moteur : insertion exclue de /v2/fiches par conception (M fiches.py:8-9) ; la fiche de l'atelier l'affiche : décision à prendre, pas un oubli
-- `S-aide` (22 écrans) : site : done.aide, done.court_circuit, done.secours ne sont lus nulle part (grep vide dans S src, inventaire site §3)
-- `S-flux-arret` (2 écrans) : site : l'arrêt existe (S conversations-context registerInflightAbort) mais l'état « Vous avez arrêté la réponse » est à créer
+- `S-aide` (0 écran) : site : done.aide, done.court_circuit, done.secours ne sont lus nulle part (grep vide dans S src, inventaire site §3)
+- `S-flux-arret` (0 écran) : site : l'arrêt existe (S conversations-context registerInflightAbort) mais l'état « Vous avez arrêté la réponse » est à créer
 - `S-route-conversation` (8 écrans) : site : aucune page de conversation, « Récents » renvoie vers / (S src/components/app-shell/Sidebar.tsx:209-211)
 - `S-recherche-historique` (2 écrans) : site : aucune recherche dans l'historique (README l.42)
 - `S-effacer` (7 écrans) : site : aucune fonction d'effacement (README l.40)

@@ -39,6 +39,8 @@ interface ConversationsContextValue {
   ) => string | null
   deleteConversation: (id: string) => void
   renameConversation: (id: string, title: string) => void
+  /** Réponse signalée (refonte Clairière, écran 4.6) ; ne change ni l'ordre ni la date de la conversation. */
+  marquerSignale: (conversationId: string, messageId: string) => void
   clearAll: () => void
   setStatus: (status: ConversationStatus) => void
   /**
@@ -264,6 +266,15 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
     }))
   }, [])
 
+  const marquerSignale = useCallback((conversationId: string, messageId: string) => {
+    setHistory((prev) => ({
+      ...prev,
+      conversations: prev.conversations.map((c) =>
+        c.id === conversationId ? { ...c, messages: c.messages.map((m) => (m.id === messageId ? { ...m, signale: true } : m)) } : c,
+      ),
+    }))
+  }, [])
+
   const clearAll = useCallback(() => {
     setHistory({ version: 2, conversations: [] })
     setActiveIdState(null)
@@ -283,6 +294,7 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
       appendAssistantMessage,
       deleteConversation,
       renameConversation,
+      marquerSignale,
       clearAll,
       setStatus,
       registerInflightAbort,
@@ -299,6 +311,7 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
       appendAssistantMessage,
       deleteConversation,
       renameConversation,
+      marquerSignale,
       clearAll,
       registerInflightAbort,
     ],
