@@ -9,6 +9,7 @@ import { compteResultats, rechercher, type Morceaux, type Resultat } from "@/lib
 
 import { useCoquille } from "./Coquille"
 import { IcoMenu } from "./icones"
+import { useDebordement } from "./use-debordement"
 
 /**
  * Recherche dans l'historique (atelier : écran 1.7, Home-4-recherche-ordi et Home-4-recherche-tel). Balisage, classes et
@@ -51,6 +52,8 @@ export function RechercheBarre({ fermer }: { fermer: () => void }) {
   const { setActiveId } = useConversations()
   const champ = useRef<HTMLInputElement>(null)
   const liens = useRef<(HTMLAnchorElement | null)[]>([])
+  const refListe = useRef<HTMLUListElement>(null)
+  const defile = useDebordement(refListe, resultats.length)
 
   useEffect(() => champ.current?.focus(), [])
 
@@ -91,7 +94,7 @@ export function RechercheBarre({ fermer }: { fermer: () => void }) {
           <p className="res-lib" role="status" style={{ position: "relative", padding: "4px 10px 0" }}>
             {compteResultats(resultats.length)}
           </p>
-          <ul className="resultats-hist" aria-label="Résultats de la recherche">
+          <ul ref={refListe} className={defile ? "resultats-hist defile" : "resultats-hist"} aria-label="Résultats de la recherche">
             {resultats.map((r, i) => (
               <li key={r.id}>
                 <Link

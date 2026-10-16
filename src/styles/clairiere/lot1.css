@@ -160,24 +160,27 @@ html[data-repli] #main, html[data-repli] #main-tel { animation: vt-fondu-entree 
    clairiere.css:187 annonce « l'historique défile » mais pose overflow:hidden : 9 conversations sur 45 atteignables à
    la souris en 1280x800, la molette laissait scrollTop à 0 (planches réelles du 16/10, défaut 4). Les résultats de la
    recherche n'avaient pas de hauteur bornée : 39 résultats sortaient de la barre (nav.side 4 051 px pour 776).
-   Barre de défilement masquée : l'atelier n'en dessine pas, le fondu du bas (masque de clairiere.css) reste le
-   signe qu'il y a une suite ; la marge du bas laisse la dernière conversation remonter au-dessus du fondu. */
-.side .hist,
-.side .resultats-hist {
+   Classe `defile` posée seulement quand la liste déborde (use-debordement.ts) : sur une liste qui tient, overflow:auto
+   change déjà le tramage du halo de l'accueil (Home-2 rouge au compte strict, mesuré le 16/10). Barre de défilement
+   masquée (l'atelier n'en dessine pas), le fondu du bas reste le signe d'une suite ; la marge du bas laisse la dernière
+   conversation remonter au-dessus du fondu. */
+.side .hist.defile,
+.side .resultats-hist.defile {
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
 }
-.side .hist::-webkit-scrollbar,
-.side .resultats-hist::-webkit-scrollbar {
+.side .hist.defile::-webkit-scrollbar,
+.side .resultats-hist.defile::-webkit-scrollbar {
   display: none;
 }
-.side .hist {
+.side .hist.defile {
   padding-bottom: 36px;
 }
 .side .resultats-hist {
   flex: 1 1 auto;
   min-height: 0;
+  overflow: hidden;
 }
 
 /* Échéances, tête d'une étape pas encore ouverte (état sans maquette, décision Jarvis du 16/10) : « Ouvre le » au-dessus
