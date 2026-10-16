@@ -90,6 +90,8 @@ p.on("response", async (r) => {
 })
 p.on("requestfailed", (r) => { if (r.url().startsWith(HOTE)) magasin.push({ statut: "échec", erreur: r.failure()?.errorText, t: Date.now() }) })
 
+// Déploiement protégé (prévisualisation Vercel) : PARTAGE = lien de partage, ouvert d'abord pour poser le cookie.
+if (process.env.PARTAGE) await p.goto(process.env.PARTAGE)
 if (ENTREE === "possibilites") {
   const C5 = JSON.parse(readFileSync(new URL("../../docs/refonte-clairiere/contrats/vecteurs/C5-fiche.json", import.meta.url), "utf8"))
   const f = { ...C5.vecteurs.find((x) => x.id === "C5-V1").fiche, id: "psup:c5-v1" }

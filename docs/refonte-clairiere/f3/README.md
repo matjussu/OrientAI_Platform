@@ -84,6 +84,22 @@ Piège de mesure rencontré : `page.route` coupe le cache HTTP de Playwright. So
 téléchargé deux fois. Compté côté serveur, avec la fiche servie par le relais (cache actif), il ne l'est qu'une fois.
 Outils : `_orientai-ref/clairiere-f3/outils/` (poids-js.mjs, relais-journal.mjs).
 
+## Sur la prévisualisation Vercel (commit 5a79a73, 16/10)
+
+Lien de partage Vercel ; le harnais prend `PARTAGE=<lien>` et `BASE=<prévisualisation>`.
+- **En-têtes** (lus depuis la page ; la protection anti-bot renvoie 429 au curl) :
+  - CSP `connect-src 'self' https://ejzv3ahvid01ign1.public.blob.vercel-storage.com` ;
+  - fichiers de MapLibre en `public, max-age=31536000, immutable`, brotli, x-vercel-cache HIT.
+- **Octets transférés** (Resource Timing) : MapLibre 156 916, shared 149 200, worker 6 400, CSS 10 350, soit
+  322 866 sans pmtiles.
+- **Harnais** :
+  - Chromium ordinateur et téléphone, FOND=ok : fond affiché en 1,9 s et 0,5 s ; magasin 6 et 8 requêtes, toutes HIT ;
+  - FOND=absent : repli tenu, 1 message réseau vers le magasin.
+  - Seul rouge, sur la prévisualisation seulement : la barre d'outils `vercel.live` injectée par Vercel, bloquée par
+    notre `script-src`. En prod, le contrôle de la bascule a donné 0 erreur console.
+  - Deux passages (WebKit téléphone, Chromium en panne) ont d'abord expiré, puis le second rejoué est allé au bout.
+    Cause non établie : délai du réseau ou de la protection.
+
 ## Ce qui n'est pas mesuré ou pas posé (pour Matteo)
 
 - **Une seule épingle**, celle de la formation. Le prototype pose les lieux de la réponse ; il faudrait les fiches de
