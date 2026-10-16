@@ -5,7 +5,7 @@ import { Fragment, useId, useState, type CSSProperties, type ReactNode } from "r
 import { useTextToSpeech } from "@/hooks/use-text-to-speech"
 import type { Formations } from "@/lib/api/forme-schemas"
 
-import { blocs, segments, source, typographie, type Ouverture, type Segment } from "@/lib/clairiere/corps"
+import { blocs, sansIdentifiants, segments, source, typographie, type Ouverture, type Segment } from "@/lib/clairiere/corps"
 import { majuscule, type ModeleReponse, type Numero, type Secours } from "@/lib/clairiere/reponse"
 
 import { noteChiffres, sourcesDesCartes } from "@/lib/clairiere/cartes"
@@ -118,13 +118,15 @@ function Verifie({ libelle, panneau, ouvertAuDepart }: { libelle: string; pannea
       </button>
       {ouvert && (
         <div className="verif-panneau" id={id}>
-          <p className="verif-resume">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M8 12l3 3 5-6" />
-            </svg>
-            <span>{panneau.resume}</span>
-          </p>
+          {panneau.resume && (
+            <p className="verif-resume">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M8 12l3 3 5-6" />
+              </svg>
+              <span>{panneau.resume}</span>
+            </p>
+          )}
           {panneau.sections.map((s) => (
             <Fragment key={s.titre}>
               <p className="verif-titre">{s.titre}</p>
@@ -261,7 +263,7 @@ export interface ActionsProps {
 
 /** Texte lu à voix haute : la réponse sans les marques du markdown (titres, gras, tableaux, citations). */
 export const texteALire = (texte: string) =>
-  texte
+  sansIdentifiants(texte)
     .replace(/[*_`]+/g, "")
     .replace(/:?-{3,}:?|[#>|]+/g, " ")
     .replace(/\s+/g, " ")
@@ -273,7 +275,7 @@ function Actions({ texte, drapeau, signale, onSignaler, tel }: ActionsProps & { 
   const voix = useTextToSpeech()
   return (
     <div className="actions-rep">
-      <button className="ico" type="button" style={style} aria-label="Copier la réponse" onClick={() => void navigator.clipboard?.writeText(texte)}>
+      <button className="ico" type="button" style={style} aria-label="Copier la réponse" onClick={() => void navigator.clipboard?.writeText(sansIdentifiants(texte))}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <rect x="9" y="9" width="11" height="11" rx="2" />
           <path d="M5 15V5a2 2 0 0 1 2-2h8" />

@@ -90,6 +90,31 @@ describe("prochaine étape et liste (jour fictif du 10/02/2027)", () => {
     expect(prochaineEtape(etapes, "2027-10-01")).toBeNull()
   })
 
+  // Planches réelles du 16/10, défaut 8 : avant le 20/01/2027, la tête montrait « 20 janv. » avec le titre écrit pour
+  // les vœux ouverts (« Dernier jour pour formuler vos vœux »). Tous les états de la tête, jours simulés ; la tête de
+  // l'atelier n'est gardée que pour l'état qu'elle dessine (7.1 vœux ouverts, 7.2 bourse à venir).
+  it("tête selon le jour : ce que chaque transition affiche", () => {
+    const tete = (j: string, liste = etapes) => {
+      const t = prochaineEtape(liste, j)
+      return t ? [t.ouvre ? "Ouvre le" : "", dateCourte(t.date), t.titre, t.texte] : null
+    }
+    // Avant toute étape (jour réel du relevé) : les vœux à venir, tête générée.
+    expect(tete("2026-10-16")).toEqual(["Ouvre le", "20 janv.", "Formuler vos vœux sur Parcoursup", "Jusqu'à 10 vœux, et 10 de plus en apprentissage."])
+    expect(tete("2027-01-19")).toEqual(tete("2026-10-16"))
+    // Jour d'ouverture et 7.1 : les vœux ouverts, tête de l'atelier, date de fin.
+    expect(tete("2027-01-20")).toEqual(["", atelier.tetes[0].date, atelier.tetes[0].titre, atelier.tetes[0].texte])
+    expect(tete(jour)).toEqual(tete("2027-01-20"))
+    // 7.2 : vœux faits, bourse à venir, tête de l'atelier (dessinée pour cet état), sans « Ouvre le ».
+    expect(tete(jour, etapes.filter((e) => e.id !== voeux))).toEqual(["", atelier.tetes[1].date, atelier.tetes[1].titre, atelier.tetes[1].texte])
+    // Vœux fermés : la confirmation, ouverte, fin la plus proche ; pas de tête dans l'atelier, titre et détail de l'étape.
+    const confirmation = etapes.find((e) => e.id === "parcoursup-confirmation-2027")!
+    expect(tete("2027-03-12")).toEqual(["", dateCourte(confirmation.fin), confirmation.titre, confirmation.detail])
+    // Bourse ouverte, sa tête d'atelier gardée avec sa date de fin (comportement d'avant, inchangé).
+    expect(tete("2027-04-02")!.slice(1, 3)).toEqual(["31 mai", atelier.tetes[1].titre])
+    // Dernière étape passée : pas de tête.
+    expect(tete("2027-10-01")).toBeNull()
+  })
+
   it("« Déjà fait » : la plus récente d'abord", () => {
     const f = faites(etapes, { [voeux]: { completedAt: "2027-02-10T10:00:00" }, "dse-2027": { completedAt: "2027-02-11T10:00:00" } })
     expect(f.map((x) => x.etape.id)).toEqual(["dse-2027", voeux])

@@ -7,7 +7,7 @@
  */
 import { z } from "zod"
 
-import type { Ouverture } from "./corps"
+import { sansIdentifiants, type Ouverture } from "./corps"
 
 const NumeroSchema = z.object({ libelle: z.string(), numero: z.string(), detail: z.string(), tel: z.string() })
 
@@ -128,11 +128,32 @@ export function retirerAide(texte: string, aide: z.infer<typeof AideSchema> | nu
 
 const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? "s" : ""}`
 
-/** Libellé du badge (atelier : « Vérifié sur 4 fiches », « Vérifié dans 3 sources officielles »), ou null. */
+/**
+ * Nos propres pages (provenance « Clairière », page « Repères et renvois ») ne sont pas des sources officielles
+ * (Matteo 12886, 16/10, défaut 10 des planches réelles) : elles restent citées sous leur nom, hors du compte. Le compte
+ * se fait sur la liste `pages` du moteur (C4) ; 10 réponses live sur 10 la portent, sans écart avec `pages_procedure`
+ * (16/10). Sans liste (moteur d'avant C4), le nombre du moteur sert tel quel.
+ * `provenance` est le champ `organisme` de la page (OrientIA src/api/clairiere.py:192, origin/main fb5bf25d) ; dans
+ * data/procedures/sources.json (93 pages), nos pages sont exactement deux, clairiere-fonctionnement (l.1245-1246) et
+ * clairiere-reperes (l.1258-1259), toutes deux « Clairière », lu le 16/10. Une page ajoutée sous un autre organisme ne
+ * serait pas reconnue ici.
+ */
+export const PROVENANCE_CLAIRIERE = "Clairière"
+const pagesOfficielles = (v: NonNullable<DoneClairiere["verification"]>) =>
+  v.pages ? v.pages.filter((p) => p.provenance !== PROVENANCE_CLAIRIERE).length : v.pages_procedure
+const pagesClairiere = (v: NonNullable<DoneClairiere["verification"]>) => (v.pages ?? []).filter((p) => p.provenance === PROVENANCE_CLAIRIERE)
+
+/**
+ * Libellé du badge (atelier : « Vérifié sur 4 fiches », « Vérifié dans 3 sources officielles »), ou null. Seules nos
+ * pages citées : « D'après les informations de Clairière » (état sans maquette, décision Jarvis du 16/10 ; « informations »
+ * plutôt que « repères » : Matteo 12897).
+ */
 export function badgeVerifie(v: DoneClairiere["verification"]): string | null {
   if (!v) return null
   if (v.fiches >= 1) return `Vérifié sur ${pluriel(v.fiches, "fiche")}`
-  if (v.pages_procedure >= 1) return `Vérifié dans ${pluriel(v.pages_procedure, "source")} officielle${v.pages_procedure > 1 ? "s" : ""}`
+  const n = pagesOfficielles(v)
+  if (n >= 1) return `Vérifié dans ${pluriel(n, "source")} officielle${n > 1 ? "s" : ""}`
+  if (pagesClairiere(v).length) return "D'après les informations de Clairière"
   return null
 }
 
@@ -143,13 +164,18 @@ export interface LigneVerifie {
   href?: string
 }
 export interface PanneauVerifie {
-  resume: string
+  /**
+   * « N chiffres de cette réponse retrouvés… », coché ; null sans chiffre vérifié : « 0 chiffre… retrouvé », coché,
+   * s'affichait sur 8 réponses réelles sur les 67 qui ont un panneau (72 tours v2f et 10 réponses live, 16/10), et
+   * n'annonce rien (décision Jarvis du 16/10, vue sur la planche du badge « D'après les informations de Clairière »).
+   */
+  resume: string | null
   sections: { titre: string; lignes: LigneVerifie[] }[]
 }
 
 export function panneauVerifie(v: NonNullable<DoneClairiere["verification"]>): PanneauVerifie {
   const n = v.chiffres_verifies
-  const resume = `${n} chiffre${n > 1 ? "s" : ""} de cette réponse retrouvé${n > 1 ? "s" : ""} dans les données officielles.`
+  const resume = n > 0 ? `${n} chiffre${n > 1 ? "s" : ""} de cette réponse retrouvé${n > 1 ? "s" : ""} dans les données officielles.` : null
   const etape = (i: number) => v.etapes?.[i]?.texte ?? ""
   const sections: PanneauVerifie["sections"] = []
   const vides = v.recherches_vides ?? []
@@ -166,12 +192,11 @@ export function panneauVerifie(v: NonNullable<DoneClairiere["verification"]>): P
         href: `?fiche=${encodeURIComponent(f.id)}`,
       })),
     })
-  const pages = v.pages ?? []
-  if (pages.length)
-    sections.push({
-      titre: pages.length > 1 ? "PAGES OFFICIELLES" : "PAGE OFFICIELLE",
-      lignes: pages.map((p) => ({ titre: p.provenance, sous: p.titre ?? "", lien: p.lien !== null, ...(p.lien ? { href: p.lien } : {}) })),
-    })
+  const ligne = (p: { provenance: string; titre: string | null; lien: string | null }): LigneVerifie => ({ titre: p.provenance, sous: p.titre ?? "", lien: p.lien !== null, ...(p.lien ? { href: p.lien } : {}) })
+  const pages = (v.pages ?? []).filter((p) => p.provenance !== PROVENANCE_CLAIRIERE)
+  if (pages.length) sections.push({ titre: pages.length > 1 ? "PAGES OFFICIELLES" : "PAGE OFFICIELLE", lignes: pages.map(ligne) })
+  const reperes = pagesClairiere(v)
+  if (reperes.length) sections.push({ titre: "INFORMATIONS DE CLAIRIÈRE", lignes: reperes.map(ligne) })
   return { resume, sections }
 }
 
@@ -240,7 +265,8 @@ export function modeleReponse(token: string, done: DoneClairiere): ModeleReponse
   if (done.crise) {
     return { titreNeutre: true, badge: null, crise: done.crise, aide: null, corps: "", sources: [], drapeau: Boolean(done.tour_id), verifie: null, secours: null, ouverture: "texte" }
   }
-  const sansAide = retirerAide(token, done.aide)
+  // Identifiants internes de la base retirés avant tout découpage (défaut 3 des planches réelles, corps.ts).
+  const sansAide = retirerAide(sansIdentifiants(token), done.aide)
   const { corps, sources } = separerSources(sansAide.texte)
   const court = Boolean(done.court_circuit)
   return {

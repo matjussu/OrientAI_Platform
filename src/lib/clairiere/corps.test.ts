@@ -3,7 +3,7 @@ import { join } from "node:path"
 
 import { describe, expect, it } from "vitest"
 
-import { blocs, segments, source, typographie } from "./corps"
+import { blocs, sansIdentifiants, segments, source, texteLisible, typographie } from "./corps"
 
 describe("blocs", () => {
   it("premier paragraphe essentiel, gras seul en intertitre, puces en liste, le reste en texte", () => {
@@ -33,7 +33,8 @@ describe("blocs", () => {
         if (t.type !== "token" || !t.content) continue
         // Seule perte voulue : les deux-points qui suivent une ligne en gras seule (un intertitre de l'atelier n'en a
         // pas ; trouvé par ce test sur G5-01, « **Licence (3 ans, à l'université)** : »).
-        const corps = t.content.split("\n\nSources :\n")[0].replace(/^(\s*\*\*.+?\*\*)\s*:\s*$/gm, "$1")
+        // Et les marques « ## » d'un titre (défaut 2 des planches réelles), qui deviennent un intertitre.
+        const corps = t.content.split("\n\nSources :\n")[0].replace(/^(\s*\*\*.+?\*\*)\s*:\s*$/gm, "$1").replace(/^\s*#{1,6}\s+/gm, "")
         const mots = (s: string) => s.replace(/\*\*/g, "").replace(/^\s*[-*•] +/gm, "").split(/\s+/).filter(Boolean).map((m) => m.toLocaleLowerCase("fr-FR"))
         const rendu = blocs(corps).flatMap((b) => (b.type === "liste" ? b.items : [b.texte])).join(" ")
         const [r, c] = [mots(rendu), mots(corps)]
@@ -44,6 +45,33 @@ describe("blocs", () => {
     }
     // Une preuve sur zéro réponse ne prouve rien.
     expect(compte).toBeGreaterThan(20)
+  })
+})
+
+describe("titres « ## » du moteur (planches réelles du 16/10, défaut 2)", () => {
+  it("un titre devient un intertitre, et le paragraphe qui suit sur la ligne d'après reste à part", () => {
+    expect(blocs("Essentiel.\n\n## BTS CIEL : la voie la plus directe\nDans ma base, 265 formations.")).toEqual([
+      { type: "essentiel", texte: "Essentiel." },
+      { type: "inter", texte: "BTS CIEL : LA VOIE LA PLUS DIRECTE" },
+      { type: "texte", texte: "Dans ma base, 265 formations." },
+    ])
+    expect(blocs("Essentiel.\n\n### **Les 8 PASS** ##")[1]).toEqual({ type: "inter", texte: "LES 8 PASS" })
+  })
+})
+
+describe("identifiants internes (planches réelles du 16/10, défaut 3)", () => {
+  it("retire [psup:…], [psup_app:…], (mm:…) et un identifiant nu", () => {
+    expect(sansIdentifiants("BTS (psup_app:4512) à Lille, master [mm:0751234X-12] et psup:32043 seul")).toBe("BTS à Lille, master et  seul")
+  })
+  it("ne touche ni les heures, ni les millimètres, ni les liens", () => {
+    const t = "Rendez-vous à 10:30, 12 mm, [Parcoursup](https://www.parcoursup.gouv.fr/)"
+    expect(sansIdentifiants(t)).toBe(t)
+  })
+})
+
+describe("texte lisible (extraits de recherche, défaut 5)", () => {
+  it("retire gras, titres, puces et liens, garde le texte", () => {
+    expect(texteLisible("## Titre\n- **BUT** à [Lens](https://x.fr) [psup:1]")).toBe("Titre\nBUT à Lens")
   })
 })
 

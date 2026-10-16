@@ -165,6 +165,17 @@
         ".carte-f .lieu « INSA Toulouse, Toulouse » -> « INSA Toulouse »": 1
       },
       "sha256": "a76f88ee1443038d199719d2f85357f8bfd20fa30747d76054e4ca4357b8c38f"
+    },
+    "masque": {
+      "zones": [
+        {
+          "x": 24,
+          "y": 379,
+          "width": 228,
+          "height": 6
+        }
+      ],
+      "sha256": "840197da2db4d433c6f41e8f9e418464e18bad7477ac45bf384741f5a965f582"
     }
   },
   "Conv-3-formations-tel.png": {
@@ -214,14 +225,26 @@
     "titre": "6.2 Absence : ordinateur (cherché sans résultat en tête)",
     "w": 1280,
     "h": 860,
-    "sha256": "905d41d66721719cf6faad89048207e0830be7a90a0363f4b97e6cf5a06e5454"
+    "sha256": "905d41d66721719cf6faad89048207e0830be7a90a0363f4b97e6cf5a06e5454",
+    "derivee": {
+      "retires": {
+        "insérer après .verif-liste:last-of-type, avec .verif-liste:last-of-type > li:last-child": 1
+      },
+      "sha256": "104d3bac2d95dd77db1851c7ca24dc2e7aa6eaa32016ae79400894938f529e40"
+    }
   },
   "Ver-2-absence-tel.png": {
     "ecran": "Ver-2-absence-tel.dc.html",
     "titre": "6.2 Absence : téléphone",
     "w": 390,
     "h": 844,
-    "sha256": "bd7f5e349ffd39f124b298a8f124faa5c16b9ee42944e14671952dba1df5f1b3"
+    "sha256": "bd7f5e349ffd39f124b298a8f124faa5c16b9ee42944e14671952dba1df5f1b3",
+    "derivee": {
+      "retires": {
+        "insérer après .verif-liste:last-of-type, avec .verif-liste:last-of-type > li:last-child": 1
+      },
+      "sha256": "79cb626315570a704679dc2413a3fcf67cbfdf5d553bd6ebbff6eea9e3cafe47"
+    }
   },
   "Cas-1-crise-ordi.png": {
     "ecran": "Cas-1-crise-ordi.dc.html",
