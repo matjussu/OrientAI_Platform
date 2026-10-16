@@ -7,7 +7,7 @@ Relevé le 16/10/2026. Aucune donnée personnelle : questions des bancs ou écri
 
 | Fichier | Contenu | Provenance |
 |---|---|---|
-| `src/lib/api/__fixtures__/trames_v2f_72.jsonl` (lu, non copié) | 72 tours, 45 conversations, trames complètes du moteur (étapes, sources, formations, texte, done) | rejeu des bancs G5 et gate F, moteur v2f |
+| `src/lib/api/__fixtures__/trames_v2f_72.jsonl` (lu, non copié) | 72 tours, 39 conversations, trames complètes du moteur (étapes, sources, formations, texte, done) | rejeu des bancs G5 et gate F, moteur v2f |
 | `trames_live.jsonl` (hors dépôt, `~/projets/_orientai-ref/clairiere-reel/sources/`) | 11 questions posées une fois au moteur de prod le 16/10 vers 12h55, par le relais du site de prod (`/api/v1/ask/stream`, depuis une page ouverte dans un vrai navigateur) | moteur v2l (M1, M2), `tour_id` présent |
 | `questions_live.json` | les 11 questions | écrites pour l'ordre |
 | `fiches.json` | 313 fiches de la route de lecture de prod (`/api/v2/fiches`, 7 lots de 50, tous en 200) | les 313 formations citées par les 72 trames |
@@ -21,8 +21,8 @@ le relais avant tout appel au moteur (limite de 500 caractères du site).
 
 | Famille | Source réelle | Fictif par nature |
 |---|---|---|
-| Accueil (1.x), menu, recherche | historique fait des 45 premières questions réelles jouées dans le site ; Mes possibilités remplie par clics | prénom ; titres (voir plus bas) |
-| Conversation et cartes (2.x) | 72 tours réels, 313 formations, 45 conversations, joués tour par tour | rien |
+| Accueil (1.x), menu, recherche | historique fait des 39 premières questions réelles jouées dans le site ; Mes possibilités remplie par clics | prénom ; titres (voir plus bas) |
+| Conversation et cartes (2.x) | 72 tours réels, 313 formations, 39 conversations, joués tour par tour | rien |
 | Fiche 2.4 (ordi et tél) | fiche de prod de la carte au nom le plus long de chaque conversation choisie ; mesure sur les 419 cartes (téléphone sur 254fda6) | rien |
 | Vérifié (6.x) | `verification` réelle des `done` (étapes, fiches lues, pages, recherches vides) | rien |
 | Cas sensibles (3.x) | trames live : crise, deux mal-être (tous deux classés « léger » par le moteur), phrase douce attendue, hors sujet, salutation | rien |
@@ -32,7 +32,7 @@ le relais avant tout appel au moteur (limite de 500 caractères du site).
 | Mes possibilités (5.x) | formations gardées par clic sur les cartes réelles (22, mixtes, noms longs, sans chiffres, masters) ; rafraîchies par les fiches de prod | rien |
 | Échéances (7.x) | jour réel du relevé (16/10/2026) | dates 2027 de la démo (décision du 14/10) |
 | Rendez-vous (8.x) | jour réel du relevé | personnes et créneaux de l'atelier |
-| Réglages | historique réel (45 conversations), prénom long | prénom |
+| Réglages | historique réel (39 conversations), prénom long | prénom |
 
 ## Ce qui n'est pas réel, et pourquoi
 
