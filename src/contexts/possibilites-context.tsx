@@ -10,8 +10,8 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
-import { toast } from "sonner"
 
+import { annoncer, AvisClairiere } from "@/components/clairiere/avis"
 import { PanneauFiche } from "@/components/panneau/PanneauFiche"
 import { chargerFiches } from "@/lib/api/fiches"
 import type { Fiche } from "@/lib/api/fiches-schemas"
@@ -63,7 +63,6 @@ export function usePossibilites(): PossibilitesContexte | null {
   return useContext(Contexte)
 }
 
-const DUREE_TOAST_MS = 3800    // valeur de la maquette v1
 
 export function PossibilitesProvider({ children }: { children: ReactNode }) {
   const [donnees, setDonnees] = useState<Possibilites>({ version: 1, items: [] })
@@ -106,7 +105,7 @@ export function PossibilitesProvider({ children }: { children: ReactNode }) {
       setEtat("ok")
     } else if (!bloqueSignale.current) {
       bloqueSignale.current = true
-      toast.info("Enregistrement limité à cette visite : ton navigateur bloque le stockage.")
+      annoncer({ ton: "info", texte: "Sauvegarde limitée à cette visite : votre navigateur bloque le stockage." })
     }
   }, [])
 
@@ -118,21 +117,15 @@ export function PossibilitesProvider({ children }: { children: ReactNode }) {
       const rang = avant.items.findIndex((i) => i.id === id)
       const suivantes = basculerItem(avant, id, instantane, new Date().toISOString())
       if (!suivantes) {
-        toast.info(`Tu as déjà enregistré ${PLAFOND} formations : retire-en une pour en ajouter une autre.`)
+        annoncer({ ton: "info", texte: `Vous avez déjà sauvegardé ${PLAFOND} formations : retirez-en une pour en ajouter une autre.` })
         return
       }
       enregistrer(suivantes)
       if (rang >= 0) {
         const retire = avant.items[rang]
-        toast("Retirée de Mes possibilités", {
-          duration: DUREE_TOAST_MS,
-          action: { label: "Annuler", onClick: () => enregistrer(remettre(donneesRef.current, retire, rang)) },
-        })
+        annoncer({ texte: "Retirée de Mes possibilités.", action: { libelle: "Annuler", faire: () => enregistrer(remettre(donneesRef.current, retire, rang)) } })
       } else {
-        toast("Ajoutée à Mes possibilités", {
-          duration: DUREE_TOAST_MS,
-          action: { label: "Voir", onClick: () => router.push("/mes-possibilites") },
-        })
+        annoncer({ texte: "Ajoutée à Mes possibilités.", action: { libelle: "Voir", faire: () => router.push("/mes-possibilites") } })
       }
     },
     [enregistrer, router],
@@ -207,6 +200,7 @@ export function PossibilitesProvider({ children }: { children: ReactNode }) {
   return (
     <Contexte.Provider value={valeur}>
       {children}
+      <AvisClairiere />
       <PanneauFiche
         declencheur={panneau.declencheur}
         ouvert={panneau.ouvert}

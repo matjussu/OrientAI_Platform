@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { toast } from "sonner"
+import { annoncer } from "./avis"
 
 /**
  * Dictée de la question (bouton micro de l'atelier), reprise de MessageInput de fb1ca08 : reconnaissance vocale du
@@ -41,7 +41,7 @@ export function useDictee(onTexte: (texte: string) => void) {
   const demarrer = () => {
     const C = constructeur()
     if (!C) {
-      toast.info("Dictée non prise en charge", { description: "Essayez Chrome, Edge ou Safari pour dicter votre question." })
+      annoncer({ ton: "info", texte: "La dictée n'est pas disponible dans ce navigateur. Essayez Chrome, Edge ou Safari." })
       return
     }
     reco.current?.abort()
@@ -56,8 +56,9 @@ export function useDictee(onTexte: (texte: string) => void) {
     r.onerror = (e) => {
       if (e.error === "no-speech" || e.error === "aborted") return
       if (e.error === "not-allowed" || e.error === "service-not-allowed")
-        toast.error("Micro bloqué", { description: "Autorisez l'accès au micro dans les réglages du navigateur." })
-      else toast.error("La dictée n'a pas marché", { description: e.error })
+        annoncer({ ton: "info", texte: "Le micro est bloqué. Autorisez-le dans les réglages du navigateur." })
+      // Une phrase calme, sans le code brut du navigateur (règle des pannes ; BACKLOG « Dictée : message technique »).
+      else annoncer({ ton: "info", texte: "La dictée n'a pas marché. Vous pouvez écrire votre question." })
     }
     r.onend = () => {
       setEcoute(false)
