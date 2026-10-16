@@ -275,7 +275,7 @@ function APropos({ tel }: { tel: boolean }) {
 /** Confirmation de « Tout effacer » : fenêtre au centre (ordinateur) ou feuille du bas (téléphone), écran 9.2. */
 function Confirmation({ page, tel }: { page: Page; tel: boolean }) {
   const annuler = useRef<HTMLButtonElement>(null)
-  const boite = useRef<HTMLElement>(null)
+  const boite = useRef<HTMLDivElement>(null)
   // Fermer change à chaque rendu (objet page recréé) : lu par une référence, l'effet ne tourne qu'à l'ouverture.
   const fermer = useRef(page.fermerConfirmation)
   useEffect(() => {
@@ -308,10 +308,11 @@ function Confirmation({ page, tel }: { page: Page; tel: boolean }) {
   return (
     <>
       <div className="voile" aria-hidden="true" style={{ zIndex: "5" }} onClick={page.fermerConfirmation} />
-      <aside
+      {/* div et non aside comme dans l'atelier : axe refuse un rôle de dialogue sur aside (aria-allowed-role, mesuré le 16/10). */}
+      <div
         ref={boite}
         className="signal"
-        role="alertdialog"
+        role="dialog"
         aria-modal="true"
         aria-labelledby={titre}
         aria-describedby={texte}
@@ -339,7 +340,7 @@ function Confirmation({ page, tel }: { page: Page; tel: boolean }) {
             Tout effacer
           </button>
         </div>
-      </aside>
+      </div>
     </>
   )
 }

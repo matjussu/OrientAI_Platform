@@ -60,12 +60,12 @@ test("Tout effacer : la confirmation garde le focus et se ferme avec Échap", as
   const trigger = page.getByRole("button", { name: "Tout effacer sur cet appareil" }).first()
   await trigger.click()
 
-  const dialogue = page.getByRole("alertdialog")
+  const dialogue = page.getByRole("dialog")
   await expect(dialogue).toBeVisible()
   await expect(dialogue.getByRole("button", { name: "Annuler" })).toBeFocused()
   for (let i = 0; i < 4; i++) {
     await page.keyboard.press("Tab")
-    expect(await page.evaluate(() => document.activeElement?.closest('[role="alertdialog"]') !== null)).toBe(true)
+    expect(await page.evaluate(() => document.activeElement?.closest('[role="dialog"]') !== null)).toBe(true)
   }
 
   await page.keyboard.press("Escape")

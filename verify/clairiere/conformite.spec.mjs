@@ -30,7 +30,7 @@
  * JAMAIS --update-snapshots ici : il écraserait l'atelier par le site. La spec le détecte au
  * run suivant par l'empreinte du manifeste references.json.
  */
-import { existsSync, mkdtempSync, readFileSync } from "node:fs"
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { join, dirname } from "node:path"
 import { fileURLToPath } from "node:url"
 import { tmpdir } from "node:os"
@@ -49,6 +49,7 @@ const manifeste = lireManifestes()
 const ETATS = await lireEtats()
 const TRAMAGE = "tramage du conteneur défilant"
 const DECALAGE = "décalage sous-pixel du bas de page"
+const MOUVEMENT_REDUIT = "mouvement réduit"
 // Natures déclarées pour un écran (ecarts-acceptes*.json) : une chaîne ou une liste.
 const natures = (ecran) => [ECARTS_ACCEPTES[ecran]?.nature ?? []].flat()
 const CIBLE = process.env.CIBLE || "atelier"
@@ -112,6 +113,11 @@ for (const [ref, m] of Object.entries(manifeste)) {
     expect(empreinte(chemin), `référence ${ref} modifiée depuis references.mjs (--update-snapshots ?)`).toBe(m.sha256)
 
     await page.setViewportSize({ width: m.w, height: m.h })
+    // Mouvement réduit, seulement pour un écran qui le déclare (ecarts-acceptes*.json) ; la référence est prise de même
+    // (references.mjs). Le `reducedMotion: 'reduce'` de visual.config.mjs n'est pas une option de `use` dans Playwright
+    // Test et n'a jamais rien fait (16/10 : matchMedia rendait false dans ce runner) ; le poser pour tous les écrans
+    // casse 1.4 et 1.5 côté site, dont le recul animé de la page est retiré en mouvement réduit (mesuré le même jour).
+    if (natures(m.ecran).includes(MOUVEMENT_REDUIT)) await page.emulateMedia({ reducedMotion: "reduce" })
     if (CIBLE === "atelier") {
       await servirPoliceLocale(page)
       await page.goto(construirePage(m.ecran, tmp).url)
@@ -255,7 +261,11 @@ for (const [ref, m] of Object.entries(manifeste)) {
       animations: "disabled",
     })
     // Compte strict (exact.mjs) : toHaveScreenshot écarte les pixels qu'il juge d'anticrénelage, même au seuil 0.
-    const strict = await compterEcarts(page.context(), readFileSync(join(ici, "__baselines__", nomRef)), await captureStable(page, { x: 0, y: 0, width: m.w, height: m.h }))
+    const capture = await captureStable(page, { x: 0, y: 0, width: m.w, height: m.h })
+    // VK_CAPTURES : la capture que lit le compte strict, pour tout écran (diagnostic d'un écart que toHaveScreenshot
+    // laisse passer ; 16/10, 172 pixels sur les trois écrans du téléphone de Mes possibilités).
+    if (process.env.VK_CAPTURES) writeFileSync(join(process.env.VK_CAPTURES, nomRef.replace(/\.png$/, "-strict.png")), capture)
+    const strict = await compterEcarts(page.context(), readFileSync(join(ici, "__baselines__", nomRef)), capture)
     expect(strict, `compte strict contre ${nomRef}`).toEqual({ pixels: 0, total: m.w * m.h * 4 })
   })
 }
