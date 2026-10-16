@@ -4,6 +4,14 @@ Ordre 2026-10-16-1605 (Jarvis), phase 1 seule, sans code. Périmètre réduit pa
 nécessaire pour la mise en prod de test (Matteo seul sur la prod) ; elle passe **avant diffusion publique**. La phase 2
 attend un go.
 
+> **Correction du 16/10 (après fusion de #98) : l'option A n'est PAS disponible sur Hobby.** Mesure de Jarvis, 16/10
+> 16h25 : `vercel firewall rules add ... --action rate_limit --rate-limit-action log` rend « Rate limiting is not
+> available for this plan (401) », rien n'a été posé. La version fusionnée disait « oui » sur la foi de la doc seule,
+> sans essai. Phrase qui a induit l'erreur : l'en-tête de la page Vercel « WAF Rate Limiting » (mise à jour
+> 28/08/2026), « WAF Rate Limiting is available on all plans », avec la colonne Hobby du tableau des limites
+> (« 1 per project », « 1,000,000 Allowed requests ») et le lien du changelog « Rate limiting now available on Hobby ».
+> La doc décrit l'offre, pas ce que notre compte accepte : seul le geste le mesure. Sections 2 à 4 corrigées.
+
 ## 1. Ce que voit le moteur : mesuré
 
 Mesure du 16/10/2026, 13:48Z. Trois appels gratuits `GET /api/v2/fiches?ids=psup:4345` (aucun modèle appelé) lancés
@@ -49,8 +57,10 @@ Effet aujourd'hui : en diffusion publique, la 11e question de la minute, tous é
 
 Recherche de toute autre limite côté site : `git grep -iE "ratelimit|rate.?limit|upstash|429"` sur src hors tests :
 seulement des codes d'erreur (`RATE_LIMITED` dans les schémas), aucun limiteur. Pas de middleware, pas de vercel.json.
-Pare-feu Vercel du projet : aucune configuration personnalisée (`GET /v1/security/firewall/config/active` : 404) ;
-le point de contrôle anti-bot qui arrête curl est donc la protection par défaut de la plateforme.
+Pare-feu Vercel du projet : `GET /v1/security/firewall/config/active` rend 404 « Seawall Config not found » (mesuré
+deux fois le 16/10, par moi puis par Jarvis) ; ce que signifie ce 404 (pas de configuration, ou pas de pare-feu
+configurable sur Hobby) n'est pas établi. Le point de contrôle anti-bot qui arrête curl est la protection par défaut
+de la plateforme.
 
 Point qui contredit la prémisse « la limite actuelle protège la clé » : elle protège la clé du **moteur**. Les routes
 titre et résumé dépensent la clé Mistral **du site** sans aucune limite ; seul le point de contrôle anti-bot les
@@ -65,23 +75,27 @@ adresse publique. Une limite par IP calibrée pour un élève bloque la classe. 
 | | A. Règle WAF Vercel par IP | B. Empreinte HMAC de l'IP vers le moteur | C. Limiteur partagé (Upstash Redis) côté site |
 |---|---|---|---|
 | Principe | 1 règle de pare-feu : chemins /api/v1/* en POST, clé IP, fenêtre fixe, 429 | le relais calcule HMAC(secret, IP) et l'envoie dans un en-tête ; le moteur compte sur cet en-tête au lieu de `x-forwarded-for` | `@upstash/ratelimit` dans le relais, compteur par IP (ou empreinte) |
-| Disponible sur notre offre | oui : Hobby = 1 règle de limite par projet, clés IP ou JA4, fenêtre de 10 s à 10 min, 1 000 000 de requêtes autorisées incluses (doc Vercel « WAF Rate Limiting », mise à jour 28/08/2026) ; équipe mesurée en `hobby` | oui, rien à acheter | service tiers nouveau : accord requis ; offre gratuite à vérifier |
-| Coût | 0 EUR dans l'inclus ; au-delà, à vérifier pour Hobby | 0 EUR | 0 EUR si l'offre gratuite suffit (à vérifier) |
+| Disponible sur notre offre | **non, mesuré** : refus « Rate limiting is not available for this plan (401) » à la création d'une règle en mode Log (Jarvis, 16/10 16h25), équipe en `hobby`, malgré la doc qui l'annonce sur toutes les offres ; disponible au passage en Pro (prévu avant diffusion publique), à remesurer alors par le même geste | oui, rien à acheter | service tiers nouveau : accord requis ; offre gratuite à vérifier |
+| Coût | l'abonnement Pro (décision de passage déjà prévue avant diffusion publique) ; facturation de la limite à l'usage en Pro selon la doc, montant à vérifier | 0 EUR | 0 EUR si l'offre gratuite suffit (à vérifier) |
 | Code | aucun pour la limite ; message 429 côté site (corps du 429 du WAF non mesuré, supposé différent de notre JSON) | site : en-tête + secret (Vercel env) ; moteur : clé du compteur, ~20 lignes + tests ; déploiement Railway (go Matteo) | site : ~40 lignes + tests, secret Upstash |
 | Couvre titre et résumé | oui | **non** (ils ne passent pas par le moteur) | oui |
 | IP de l'élève | reste chez Vercel, jamais dans notre code ni nos journaux | jamais en clair au moteur ; secret tournant possible (clé du jour dérivée du secret, les compteurs ne vivent que 60 s) | en clair chez Upstash sauf si on envoie l'empreinte |
 | Limites | une seule règle, donc un seul compteur pour toutes les routes ciblées ; compteurs par région Vercel (élèves en France : une région) ; config hors dépôt (tableau de bord ou API) | un moteur à un seul worker garde ses compteurs en mémoire (vrai aujourd'hui, `--workers 1`, Dockerfile l.62) ; garde les quotas différenciés par route déjà en place | une dépendance et un aller-retour réseau par requête |
-| Effort estimé | 30 min (règle en mode Log d'abord, puis 429) + message 429 | une demi-journée, falsification comprise | une demi-journée, plus l'accord |
+| Effort estimé | après passage en Pro : 30 min (règle en mode Log d'abord, puis 429) + message 429 | une demi-journée, falsification comprise | une demi-journée, plus l'accord |
 
 Option écartée : clé par navigateur (identifiant anonyme en cookie). Elle résout le NAT de classe mais se contourne en
 effaçant le cookie ; utile seulement en complément d'une limite par IP large.
 
 ## 4. Recommandation
 
-**A + B, avant diffusion publique.**
-- A en premier, seul geste qui couvre titre et résumé (clé Mistral du site, aujourd'hui sans limite) et qui ne fait
-  entrer aucune IP dans notre code. Seuil large, compatible avec une classe (à fixer avec Matteo selon l'usage
-  visé), d'abord en action « Log » pour lire le trafic réel, puis 429.
+**A + B, avant diffusion publique ; A attend le passage en Pro.**
+- Filet en attendant (prod de test, Matteo seul) : un plafond de dépense sur la clé Mistral, posé par Matteo dans la
+  console Mistral. Il borne la perte sans distinguer les élèves ; c'est le seul garde des routes titre et résumé tant
+  que A n'est pas posé.
+- A dès le passage en Pro, seul geste qui couvre titre et résumé (clé Mistral du site, aujourd'hui sans limite) et
+  qui ne fait entrer aucune IP dans notre code. Seuil large, compatible avec une classe (à fixer avec Matteo selon
+  l'usage visé), d'abord en action « Log » pour lire le trafic réel, puis 429. Sa disponibilité se mesure par ce
+  geste en Log, pas par la doc.
 - B ensuite, pour rendre aux quotas existants du moteur (10 questions, 60 fiches, 10 signalements) leur sens « par
   élève » au lieu de « par instance Vercel ». Ne touche que la clé du compteur ; le moteur reste derrière son Bearer,
   donc l'en-tête ne peut venir que du relais.
@@ -95,4 +109,4 @@ La fonction du relais s'exécute en **iad1 (Washington)** : `x-vercel-id` = `cdg
 aucune région configurée dans le dépôt (pas de vercel.json, pas de `preferredRegion`). Les questions des élèves
 transitent donc par une fonction aux États-Unis avant le moteur (Railway europe-west4) et Mistral (UE). Le choix C6
 (28/09) avait retiré la passerelle IA de Vercel justement comme « intermédiaire américain » (commentaire de /v1/summarize, route.ts l.364-366). À arbitrer : une région
-UE (cdg1 ou fra1) pour les fonctions ; possibilité et forme sur l'offre Hobby à vérifier dans la doc.
+UE (cdg1 ou fra1) pour les fonctions ; possibilité sur l'offre Hobby à mesurer par le geste, la doc ne suffit pas (cf. correction en tête).
