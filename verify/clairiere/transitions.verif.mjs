@@ -10,7 +10,7 @@
  * B. Même geste en mouvement réduit : fondu enchaîné, ni flou ni trajet.
  * C. Navigateur sans l'API (levier : document.startViewTransition retiré avant les scripts de la page) : aucune
  *    transition, la conversation apparaît en fondu (html[data-repli], 240 ms), la navigation aboutit.
- * D. Entre pages (Matteo 12825) : Échéances, Réglages, Mes possibilités (ancienne coquille) ; contenu sortant 100 ms,
+ * D. Entre pages (Matteo 12825) : Échéances, Réglages, Mes possibilités ; contenu sortant 100 ms,
  *    entrant 150 ms en montant de 6 px ; racine et groupes immobiles ; mouvement réduit : aucune animation.
  * E. Délai perçu : du clic au nouveau contenu dans le document, et au début de la transition (ready). À comparer avec
  *    le même relevé sur un build sans drapeau (BASE=<build de base> : les contrôles de transition y rougissent, c'est
@@ -189,7 +189,7 @@ async function pages(nav, taille, reduit) {
   await p.goto(`${BASE}/echeances`)
   await p.waitForSelector('html[data-coquille="prete"]')
   const delais = []
-  for (const [href, attendu, contenu] of [["/reglages", "h1, h2", `contenu-${taille}`], ["/mes-possibilites", ".cq-u-main", "contenu-ordi"], ["/echeances", "h1, h2", `contenu-${taille}`]]) {
+  for (const [href, attendu, contenu] of [["/reglages", "h1, h2", `contenu-${taille}`], ["/mes-possibilites", "main", `contenu-${taille}`], ["/echeances", "h1, h2", `contenu-${taille}`]]) {
     const avant = await p.evaluate(() => window.__vt.length)
     const r = await naviguer(p, href, attendu)
     delais.push(r)
