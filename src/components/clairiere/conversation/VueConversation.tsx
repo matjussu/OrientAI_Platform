@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent,
 import { majuscule } from "@/lib/clairiere/reponse"
 
 import { useCoquille } from "../Coquille"
+import { HoteFiche, useFicheOuverte } from "../fiche/HoteFiche"
 import { useDictee } from "../use-dictee"
 import { IcoMenu, IcoReplier } from "../icones"
 import type { Variante } from "./Reponse"
@@ -162,20 +163,34 @@ interface VueProps {
 
 export function VueConversationOrdi({ titre, fil, champ, symbole, confirmation, calque, ancreBas = false }: VueProps) {
   const { repliee, basculerRepli } = useCoquille()
+  // Fiche ouverte (2.4) : la page passe en ligne, la fiche en colonne de 440 px à droite (atelier : main > lecture + fiche).
+  const fiche = useFicheOuverte()
   return (
     <>
-      <main id="main" tabIndex={-1} inert={Boolean(calque)} style={{ outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: "column", gap: "12px" }}>
+      <main id="main" tabIndex={-1} inert={Boolean(calque)} style={{ outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: fiche ? "row" : "column", gap: "12px" }}>
         {/* Titre de page pour les lecteurs d'écran (axe page-has-heading-one) ; l'atelier n'en a pas : masqué (.vh). */}
         <h1 className="vh">Conversation avec Claire</h1>
         <section className="lecture" aria-label="Conversation">
-          <div className="lecture-tete">
-            {repliee && (
-              <button className="ico" type="button" aria-label="Afficher le menu" onClick={basculerRepli}>
-                <IcoReplier />
-              </button>
-            )}
-            <h2>{titre}</h2>
-          </div>
+          {/* Barre repliée : l'en-tête de l'atelier 2.4 (seul écran qui dessine la conversation repliée), une pastille
+              avec le symbole et « Afficher le menu ». */}
+          {repliee ? (
+            <div className="lecture-tete" style={{ paddingLeft: "12px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "12px", minWidth: "0" }}>
+                <span style={{ display: "flex", alignItems: "center", gap: "2px", padding: "3px", borderRadius: "12px", background: "#F4F1E8", border: "1px solid #EDE8DC" }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- logo officiel servi tel quel, tailles de l'atelier */}
+                  <img src="/clairiere/symbole-clair.svg" alt="" style={{ width: "24px", height: "24px", margin: "0 6px" }} />
+                  <button className="ico" type="button" aria-label="Afficher le menu" style={{ width: "36px", height: "36px", color: "#1F3D2B" }} onClick={basculerRepli}>
+                    <IcoReplier />
+                  </button>
+                </span>
+                <h2>{titre}</h2>
+              </div>
+            </div>
+          ) : (
+            <div className="lecture-tete">
+              <h2>{titre}</h2>
+            </div>
+          )}
           {/* Marge basse de 118 px : celle des écrans 6.x, 3.x et 4.x ordinateur (2.x n'en met pas ; invisible tant que le
               fil est en haut) ; le dernier contenu ne passe pas sous le champ flottant quand le fil est défilé en bas. */}
           <div className="fil" data-defilant="" style={{ paddingBottom: "118px" }}>
@@ -189,6 +204,7 @@ export function VueConversationOrdi({ titre, fil, champ, symbole, confirmation, 
           <div style={{ position: "absolute", left: "0", right: "0", bottom: "22px", display: "flex", justifyContent: "center", padding: "0 24px" }}>{champ}</div>
           {confirmation}
         </section>
+        <HoteFiche vue="ordi" />
       </main>
       {calque}
     </>

@@ -1,0 +1,257 @@
+"use client"
+
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react"
+
+import type { EntreePanneau, EtatFiche } from "@/contexts/possibilites-context"
+import type { Fiche as FicheRoute } from "@/lib/api/fiches-schemas"
+import {
+  CHOIX_DEFINITION_NON_SELECTIVE, admission, apres, ariaMentions, cout, etiquettes, libellePlateforme, mentions, noteSources, promo,
+  vignette,
+} from "@/lib/clairiere/fiche"
+
+/**
+ * Fiche formation de la refonte Clairière (atelier : 2.4 Conv-5-fiche, ordinateur et téléphone). Classes et styles en
+ * ligne repris de la sortie de scripts/refonte-clairiere/vers-jsx.mjs ; blocs calculés par lib/clairiere/fiche.ts.
+ *
+ * Ordinateur : colonne de 440 px à droite de la page, non modale (accord Jarvis 16/10). Téléphone : feuille du bas,
+ * modale. Écarts de balisage avec l'atelier, sans écart de pixel : l'étiquette « Non sélective » est un bouton qui
+ * montre sa définition (6.5, à valider) ; la vignette n'est pas encore un lien, la carte agrandie attend le fond de
+ * carte (F3, go de Matteo).
+ */
+
+const CONTOUR_FRANCE =
+  "M74.0 3.5 L82.1 7.8 L91.9 18.5 L98.2 19.2 L108.5 25.6 L117.3 30.5 L131.0 33.4 L125.1 52.5 L118.3 55.4 L110.5 69.6 L117.3 76.7 L118.8 88.0 L118.3 98.0 L124.1 106.5 L121.7 107.9 L115.3 115.7 L108.5 116.4 L103.1 113.6 L95.8 112.2 L88.9 110.8 L81.1 123.5 L81.6 126.0 L67.4 125.0 L65.0 123.5 L56.7 122.1 L45.0 120.7 L33.4 112.6 L35.7 111.0 L38.6 95.1 L39.6 80.9 L39.6 73.1 L30.3 63.9 L29.3 57.5 L21.5 54.0 L17.6 51.1 L7.8 49.7 L4.4 46.9 L4.9 41.2 L11.7 36.9 L31.3 37.6 L36.2 37.6 L32.7 22.7 L35.2 23.4 L39.1 27.7 L47.9 28.4 L51.8 25.6 L54.7 22.0 L61.6 19.2 L66.5 12.8 L68.9 5.0 Z"
+const CONTOUR_CORSE = "M142.7 117.9 L144.2 123.5 L143.2 132.1 L140.8 140.6 L136.8 137.7 L134.9 132.1 L135.9 123.5 L141.7 121.4 Z"
+
+const Svg = ({ children }: { children: React.ReactNode }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {children}
+  </svg>
+)
+
+const BOUTON_NEUTRE: CSSProperties = { font: "inherit", cursor: "pointer" }
+
+export interface PropsFiche {
+  vue: "ordi" | "tel"
+  entree: EntreePanneau
+  etat: EtatFiche
+  sauvegardee: boolean
+  basculer: () => void
+  fermer: () => void
+}
+
+export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer }: PropsFiche) {
+  const tel = vue === "tel"
+  const titre = useId()
+  const fermerRef = useRef<HTMLButtonElement>(null)
+  const [definition, setDefinition] = useState(false)
+  const f: FicheRoute | null = etat.statut === "ok" ? etat.fiche : null
+  const nom = f?.nom ?? entree.instantane.nom
+  const etab = f?.etablissement ?? entree.instantane.etablissement ?? null
+
+  // Focus à la fiche à l'ouverture (accord Jarvis 16/10) ; Échap ferme. Le retour au déclencheur est fait par l'hôte.
+  useEffect(() => {
+    fermerRef.current?.focus()
+    const touche = (e: KeyboardEvent) => e.key === "Escape" && fermer()
+    document.addEventListener("keydown", touche)
+    return () => document.removeEventListener("keydown", touche)
+  }, [fermer])
+
+  const v = f ? vignette(f) : null
+  const adm = f ? admission(f) : null
+  const men = f ? mentions(f) : null
+  const pro = f ? promo(f) : []
+  const co = f ? cout(f) : null
+  const ap = f ? apres(f) : null
+  const note = f ? noteSources(f) : null
+  const etiqs = f ? etiquettes(f) : []
+
+  return (
+    <aside
+      className="fiche"
+      aria-labelledby={titre}
+      {...(tel ? { role: "dialog", "aria-modal": true } : {})}
+      style={
+        tel
+          ? { position: "absolute", left: "8px", right: "8px", bottom: "8px", top: "64px", width: "auto", borderRadius: "30px", border: "0", boxShadow: "0 -16px 50px rgba(5,14,9,.35)", zIndex: "6" }
+          : { width: "440px" }
+      }
+    >
+      {tel && <div aria-hidden="true" style={{ alignSelf: "center", width: "38px", height: "5px", borderRadius: "9px", background: "#DAD5C6", marginTop: "10px" }} />}
+      <div className="fiche-tete" style={tel ? { padding: "4px 8px 0 20px" } : undefined}>
+        <span className="sur">FICHE FORMATION</span>
+        <button ref={fermerRef} className="ico" type="button" aria-label="Fermer la fiche" style={tel ? { width: "44px", height: "44px", color: "#1F3D2B" } : { color: "#1F3D2B" }} onClick={fermer}>
+          <Svg>
+            <path d="M6 6l12 12M18 6L6 18" />
+          </Svg>
+        </button>
+      </div>
+      <div className="fiche-corps2" style={tel ? { padding: "0 20px 16px", gap: "16px" } : undefined}>
+        <div className="f-entete">
+          <div>
+            <h3 id={titre} style={tel ? { fontSize: "22px" } : undefined}>
+              {nom}
+            </h3>
+            {etab && <p className="lieu-f">{etab}</p>}
+            {etiqs.length > 0 && (
+              <span className="etiqs">
+                {etiqs.map((e) =>
+                  e.info ? (
+                    <button key={e.texte} className="etiq info" type="button" aria-expanded={definition} style={{ ...BOUTON_NEUTRE, border: "0" }} onClick={() => setDefinition((d) => !d)}>
+                      {e.texte}
+                      <Svg>
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 11v5M12 8h.01" />
+                      </Svg>
+                    </button>
+                  ) : (
+                    <span key={e.texte} className="etiq">
+                      {e.texte}
+                    </span>
+                  ),
+                )}
+              </span>
+            )}
+            {definition && (
+              <p className="lieu-f" style={{ marginTop: "8px" }}>
+                {CHOIX_DEFINITION_NON_SELECTIVE}
+              </p>
+            )}
+          </div>
+          {v && (
+            <span className="f-carte" role="img" aria-label={v.aria.replace("Voir sur la carte : ", "")}>
+              <svg viewBox="0 0 150 145" aria-hidden="true">
+                <path d={CONTOUR_FRANCE} fill="#FBF9F3" stroke="#CFDCC6" strokeWidth="1.5" strokeLinejoin="round" />
+                <path d={CONTOUR_CORSE} fill="#FBF9F3" stroke="#CFDCC6" strokeWidth="1.5" />
+                <circle cx={String(v.repere[0])} cy={String(v.repere[1])} r="11" fill="rgba(232,176,75,.30)" />
+                <circle cx={String(v.repere[0])} cy={String(v.repere[1])} r="5.5" fill="#1F3D2B" stroke="#FBF9F3" strokeWidth="2" />
+              </svg>
+              <span>{v.texte}</span>
+            </span>
+          )}
+        </div>
+
+        {adm && (
+          <div className="f-section">
+            <h4>{adm.titre}</h4>
+            <div className="f-acces">
+              {adm.taux !== null && (
+                <div className="anneau" style={{ background: `conic-gradient(#E8B04B 0 ${adm.taux}%, #E4DFD1 ${adm.taux}% 100%)` }} role="img" aria-label={`${adm.taux} % des candidats ont reçu une proposition`}>
+                  <b>{adm.taux} %</b>
+                </div>
+              )}
+              <div>
+                {adm.taux !== null && <p>des candidats ont reçu une proposition</p>}
+                {adm.detail && <small>{adm.detail}</small>}
+                {adm.tendance && (
+                  <>
+                    <div className="tendance-lib" style={{ marginTop: "8px", fontWeight: "700", color: "#1F3D2B" }}>
+                      {adm.tendance.valeurs.map((x, i) => (
+                        <span key={i}>{x}</span>
+                      ))}
+                    </div>
+                    <div className="tendance" style={{ marginTop: "2px" }} role="img" aria-label={adm.tendance.aria}>
+                      {adm.tendance.hauteurs.map((h, i) => (
+                        <i key={i} className={i === 2 ? "der" : undefined} style={{ height: `${h}px` }} />
+                      ))}
+                    </div>
+                    <div className="tendance-lib">
+                      {adm.tendance.annees.map((a) => (
+                        <span key={a}>{a}</span>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {(men || pro.length > 0) && (
+          <div className="f-section">
+            <h4>QUI EST ADMIS</h4>
+            {men && (
+              <>
+                <div className="barre-empilee" role="img" aria-label={ariaMentions(men)}>
+                  {men.map((s) => (
+                    <i key={s.legende} style={{ width: `${s.valeur}%`, background: s.couleur }} />
+                  ))}
+                </div>
+                <div className="legende" aria-hidden="true">
+                  {men.map((s) => (
+                    <span key={s.legende}>
+                      <i style={{ background: s.couleur }} />
+                      {`${s.legende} `}
+                      <b>{s.valeur} %</b>
+                    </span>
+                  ))}
+                </div>
+              </>
+            )}
+            {pro.length > 0 && (
+              <div className="f-promo">
+                {pro.map((p) => (
+                  <span key={p.libelle} className="fait">
+                    <strong>{p.valeur}</strong>
+                    <span>{p.libelle}</span>
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {co && (
+          <div className="f-section">
+            <h4>COÛT</h4>
+            <p style={{ margin: "0", fontSize: "15px" }}>
+              {co.morceaux.map((m, i) => (m.fort ? <b key={i}>{m.texte}</b> : <span key={i}>{m.texte}</span>))}
+            </p>
+          </div>
+        )}
+
+        {ap && f && (
+          <div className="f-section">
+            <h4>{ap.titre}</h4>
+            {ap.vide ? (
+              <p className="f-vide">
+                <Svg>
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7v5l3 2" />
+                </Svg>
+                {ap.vide}
+              </p>
+            ) : (
+              <div className="f-promo">
+                {ap.faits.map((x) => (
+                  <span key={x.libelle} className="fait">
+                    <strong>{x.valeur}</strong>
+                    <span>{x.libelle}</span>
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {note && <p className="note-chiffres">{note}</p>}
+      </div>
+      <div className="fiche-pied" style={tel ? { paddingBottom: "26px" } : undefined}>
+        <button className="btn-f plein" type="button" aria-pressed={sauvegardee} style={BOUTON_NEUTRE} onClick={basculer}>
+          <svg viewBox="0 0 24 24" fill={sauvegardee ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M6 4h12v16l-6-4-6 4z" />
+          </svg>
+          {sauvegardee ? (tel ? "Sauvegardée" : "Sauvegardée dans Mes possibilités") : tel ? "Sauvegarder" : "Sauvegarder dans Mes possibilités"}
+        </button>
+        {f?.lien && (
+          <a className="btn-f ligne" href={f.lien} target="_blank" rel="noopener noreferrer" style={{ flex: "none", padding: "0 16px" }}>
+            <Svg>
+              <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+            </Svg>
+            {libellePlateforme(f)}
+          </a>
+        )}
+      </div>
+    </aside>
+  )
+}

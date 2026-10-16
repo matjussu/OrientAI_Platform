@@ -11,6 +11,7 @@ import {
 import type { Item } from "@/lib/storage/possibilites"
 
 import { Coquille, useCoquille } from "../Coquille"
+import { HoteFiche, useFicheOuverte } from "../fiche/HoteFiche"
 import { IcoMenu, IcoReplier } from "../icones"
 
 /**
@@ -314,8 +315,10 @@ function PageOrdi({ page }: { page: Page }) {
   const ref = useRef<HTMLDivElement>(null)
   const fondus = useFondus(ref)
   const n = page.items.length
+  // Fiche ouverte : la même colonne qu'en 2.4, à droite de la frise (état sans maquette, accord Jarvis 16/10).
+  const fiche = useFicheOuverte()
   return (
-    <main id="main" tabIndex={-1} style={{ position: "relative", outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: "column" }}>
+    <main id="main" tabIndex={-1} style={{ position: "relative", outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: fiche ? "row" : "column", gap: fiche ? "12px" : undefined }}>
       <section className="poss" aria-labelledby="poss-titre">
         <div ref={ref} className="ech-page poss-defile" style={{ position: "absolute", inset: "0", overflowY: "auto", scrollbarWidth: "none", padding: "30px 30px 24px", display: "flex", flexDirection: "column", gap: "24px" }}>
           <div className="poss-tete">
@@ -343,6 +346,7 @@ function PageOrdi({ page }: { page: Page }) {
         {fondus.haut && <div aria-hidden="true" data-fondu="haut" style={FONDU_HAUT} />}
         {fondus.bas && <div aria-hidden="true" data-fondu="bas" style={FONDU_BAS} />}
       </section>
+      <HoteFiche vue="ordi" />
       <Toast page={page} style={{ position: "absolute", left: "0", right: "0", bottom: "24px", display: "flex", justifyContent: "center", zIndex: "5" }} />
     </main>
   )

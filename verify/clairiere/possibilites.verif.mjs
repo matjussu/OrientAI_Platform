@@ -93,15 +93,22 @@ const items = (p) => p.evaluate(() => JSON.parse(localStorage.getItem("orientai_
   check((await sous.count()) === 1 && (await sous.evaluate((e) => getComputedStyle(e).gridColumn)) === "2 / 8", "ordi, un an : lieu et chiffres sur une ligne, sur toute la largeur du couloir")
   check((await sous.evaluate((e) => e.getBoundingClientRect().height)) < 20, "ordi, un an : la ligne tient sur une ligne")
 
-  // Ouvrir la fiche : le panneau s'ouvre, Échap le ferme, le focus revient à la barre.
+  // Ouvrir la fiche (2.4, colonne à droite de la frise, état sans maquette) : la barre latérale se cache, le focus va à la
+  // fiche, Échap la ferme, le focus revient à la barre de la frise et la barre latérale revient.
   const barre = o.locator(".frise-p button.barre.sante")
+  const nav = o.locator('nav[aria-label="Navigation principale"]')
   await barre.click()
-  const panneau = p.getByRole("dialog")
-  await panneau.waitFor()
-  check((await panneau.textContent()).includes("PASS"), "ordi : toucher la barre ouvre la fiche de la formation")
+  const fiche = o.locator("aside.fiche")
+  await fiche.waitFor()
+  check((await fiche.textContent()).includes("PASS"), "ordi : toucher la barre ouvre la fiche de la formation")
+  check((await nav.count()) === 0, "ordi : la barre latérale se cache pendant que la fiche est ouverte")
+  check(await fiche.evaluate((e) => e.contains(document.activeElement)), "ordi : le focus va à la fiche")
+  check((await fiche.evaluate((e) => e.getBoundingClientRect().width)) === 440, "ordi : la fiche est une colonne de 440 px")
   await p.keyboard.press("Escape")
-  await panneau.waitFor({ state: "detached" })
+  await fiche.waitFor({ state: "detached" })
+  await p.waitForFunction(() => document.activeElement?.matches(".frise-p button.barre.sante"))
   check(await barre.evaluate((e) => e === document.activeElement), "ordi : Échap ferme la fiche, le focus revient à la barre")
+  check((await nav.count()) === 1, "ordi : la barre latérale revient à la fermeture")
 
   v = await axe(p)
   check(v.length === 0, `ordi, quatre familles : axe : ${v.length ? v.join(" | ") : "0 violation"}`)
