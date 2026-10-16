@@ -122,7 +122,10 @@ Oracle vision :
 }
 ```
 
-## À trancher
+## À trancher, décidé (Matteo 12865, 16/10)
+
+Les trois recos sont retenues : étapes différées (posé, point 1), délai accepté, fondu croisé gardé.
+
 
 1. **Étapes pendant la scène** : le prototype attend la fin des 420 ms avant de montrer la réflexion ; sans différé,
    Claire apparaît 162 à 372 ms après l'envoi (témoin du harnais, Chromium, flux doublé qui envoie l'étape tout de
