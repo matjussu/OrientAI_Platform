@@ -105,18 +105,42 @@ describe("C3 drapeau", () => {
   }
 })
 
+type AffichageC4 = { resume: string; sections: string[]; lignes: { titre: string; sous: string; lien: boolean }[] }
+
+/**
+ * Référence dérivée du contrat C4 (le fichier de vecteurs ne change pas : son empreinte est épinglée aussi côté moteur).
+ * Décision Matteo 12886 du 16/10 : nos pages (provenance « Clairière ») ne sont pas des pages officielles ; elles
+ * quittent « PAGE(S) OFFICIELLE(S) » pour une section « REPÈRES DE CLAIRIÈRE » à la fin. Seul C4-02 (écran 6.2) en
+ * cite une ; `derivees` compte les vecteurs dérivés, et le test exige qu'il y en ait un.
+ */
+let derivees = 0
+function deriverClairiere(a: AffichageC4, pages: { provenance: string }[] | undefined): AffichageC4 {
+  const nos = (pages ?? []).filter((p) => p.provenance === "Clairière").length
+  if (!nos) return a
+  derivees++
+  const officielles = (pages ?? []).length - nos
+  // Les lignes des pages sont les dernières du panneau, dans l'ordre des pages du vecteur.
+  const avant = a.lignes.slice(0, a.lignes.length - (pages ?? []).length)
+  const lignesPages = a.lignes.slice(a.lignes.length - (pages ?? []).length)
+  const sections = a.sections.filter((x) => !/^PAGES? OFFICIELLES?$/.test(x))
+  if (officielles) sections.push(officielles > 1 ? "PAGES OFFICIELLES" : "PAGE OFFICIELLE")
+  sections.push("REPÈRES DE CLAIRIÈRE")
+  return { ...a, sections, lignes: [...avant, ...lignesPages.filter((l) => l.titre !== "Clairière"), ...lignesPages.filter((l) => l.titre === "Clairière")] }
+}
+
 describe("C4 Vérifié", () => {
   const C4 = vecteurs("C4-verifie.json")
   for (const id of Object.keys(C4)) {
     it(id, () => {
       const v = C4[id]
-      const a = v.affichage as { resume: string; sections: string[]; lignes: { titre: string; sous: string; lien: boolean }[] }
+      const a = deriverClairiere(v.affichage as AffichageC4, (done(v).verification as { pages?: { provenance: string }[] } | undefined)?.pages)
       const p = modeleReponse("Réponse.", done(v)).verifie!
       expect(p.resume).toBe(a.resume)
       expect(p.sections.map((s) => s.titre)).toEqual(a.sections)
       expect(p.sections.flatMap((s) => s.lignes.map(({ titre, sous, lien }) => ({ titre, sous, lien })))).toEqual(a.lignes)
     })
   }
+  it("la dérivation Clairière a porté sur un vecteur (C4-02)", () => expect(derivees).toBe(1))
 })
 
 describe("secours (4.1)", () => {

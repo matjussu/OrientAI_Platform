@@ -155,3 +155,36 @@ html[data-repli] #main, html[data-repli] #main-tel { animation: vt-fondu-entree 
   html[data-passage="question"]::view-transition-old(.vt-champ) { animation: none; opacity: 0; }
   html[data-repli] #main, html[data-repli] #main-tel { animation-duration: 240ms !important; }
 }
+
+/* « Vos questions » et ses résultats de recherche défilent dans la barre latérale (molette, tactile, clavier).
+   clairiere.css:187 annonce « l'historique défile » mais pose overflow:hidden : 9 conversations sur 45 atteignables à
+   la souris en 1280x800, la molette laissait scrollTop à 0 (planches réelles du 16/10, défaut 4). Les résultats de la
+   recherche n'avaient pas de hauteur bornée : 39 résultats sortaient de la barre (nav.side 4 051 px pour 776).
+   Barre de défilement masquée : l'atelier n'en dessine pas, le fondu du bas (masque de clairiere.css) reste le
+   signe qu'il y a une suite ; la marge du bas laisse la dernière conversation remonter au-dessus du fondu. */
+.side .hist,
+.side .resultats-hist {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.side .hist::-webkit-scrollbar,
+.side .resultats-hist::-webkit-scrollbar {
+  display: none;
+}
+.side .hist {
+  padding-bottom: 36px;
+}
+.side .resultats-hist {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* Échéances, tête d'une étape pas encore ouverte (état sans maquette, décision Jarvis du 16/10) : « Ouvre le » au-dessus
+   de la date d'ouverture, dans la couleur du libellé « PROCHAINE ÉTAPE » (.pe-lib), en casse de phrase. */
+.pe-ouvre {
+  font-size: 13px;
+  font-weight: 600;
+  color: #CFDCC6;
+  margin-bottom: -4px;
+}

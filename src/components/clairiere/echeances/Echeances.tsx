@@ -324,11 +324,12 @@ function PageOrdi({ page }: { page: Page }) {
             <section className="prochaine" aria-labelledby="pe-titre">
               <div className="pe-quand">
                 <span className="pe-lib">{TEXTES.prochaine}</span>
+                {t.ouvre && <span className="pe-ouvre">Ouvre le</span>}
                 <span className="pe-date">{dateCourte(t.date)}</span>
               </div>
               <div className="pe-quoi">
-                <h2 id="pe-titre">{t.etape.tete.titre}</h2>
-                <p>{t.etape.tete.texte}</p>
+                <h2 id="pe-titre">{t.titre}</h2>
+                <p>{t.texte}</p>
               </div>
               <Actions page={page} tete={t} />
             </section>
@@ -423,13 +424,14 @@ function PageTel({ page }: { page: Page }) {
                 <span className="pe-lib">{TEXTES.prochaine}</span>
               </div>
               <div className="pe-quoi" style={{ gap: "4px" }}>
+                {t.ouvre && <span className="pe-ouvre">Ouvre le</span>}
                 <span className="pe-date" style={{ fontSize: "32px" }}>
                   {dateCourte(t.date)}
                 </span>
                 <h2 id="pe-titre-tel" style={{ fontSize: "18px" }}>
-                  {t.etape.tete.titre}
+                  {t.titre}
                 </h2>
-                <p style={{ fontSize: "14.5px" }}>{t.etape.tete.texte}</p>
+                <p style={{ fontSize: "14.5px" }}>{t.texte}</p>
               </div>
               <Actions page={page} tete={t} style={{ marginTop: "4px" }} />
             </section>
