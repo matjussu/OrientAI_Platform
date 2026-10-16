@@ -16,6 +16,7 @@
  * Lancer depuis la racine du projet, après `next build`, serveur sur BASE (par défaut http://localhost:4410) :
  *   NAV=chromium|firefox|webkit VUE=ordi|tel FOND=ok|absent|coupe|invalide|vendor [ENTREE=conversation|possibilites]
  *   [PLANCHES=dossier] node verify/clairiere/carte-agrandie.verif.mjs
+ * [FICHE_REELLE=<fiches.json>:<id>] : avec ENTREE=possibilites, la fiche vient du vrai /api/v2/fiches (contrôle de prod).
  * ENTREE=possibilites ouvre la même fiche (C5-V1) depuis Mes possibilités : sous Firefox, l'état de la conversation
  * (fetch remplacé dans la page, etats-lot1.mjs) n'affiche jamais Claire (mesuré le 16/10, attente de 30 s expirée),
  * défaut du décor et non de la fiche.
@@ -93,10 +94,15 @@ p.on("requestfailed", (r) => { if (r.url().startsWith(HOTE)) magasin.push({ stat
 // Déploiement protégé (prévisualisation Vercel) : PARTAGE = lien de partage, ouvert d'abord pour poser le cookie.
 if (process.env.PARTAGE) await p.goto(process.env.PARTAGE)
 if (ENTREE === "possibilites") {
+  // FICHE_REELLE=<fichier json>:<id> : fiche réelle, demandée au vrai /api/v2/fiches (contrôle de prod), sans doublure ;
+  // l'instantané de Mes possibilités est tiré de ce fichier (fiches relevées sur la prod).
+  const reelle = process.env.FICHE_REELLE?.match(/^(.*):((?:psup|psup_app|mm):.+)$/)
   const C5 = JSON.parse(readFileSync(new URL("../../docs/refonte-clairiere/contrats/vecteurs/C5-fiche.json", import.meta.url), "utf8"))
-  const f = { ...C5.vecteurs.find((x) => x.id === "C5-V1").fiche, id: "psup:c5-v1" }
+  const f = reelle
+    ? JSON.parse(readFileSync(reelle[1], "utf8")).fiches.find((x) => x.id === reelle[2])
+    : { ...C5.vecteurs.find((x) => x.id === "C5-V1").fiche, id: "psup:c5-v1" }
   const t = "2027-02-10T10:00:00.000Z"
-  await p.route("**/api/v2/fiches**", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ fiches: [f], inconnus: [] }) }))
+  if (!reelle) await p.route("**/api/v2/fiches**", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ fiches: [f], inconnus: [] }) }))
   await p.goto(BASE + "/accessibilite")
   await p.evaluate((it) => { localStorage.clear(); localStorage.setItem("orientai_possibilites_v1", JSON.stringify({ version: 1, items: it })) },
     [{ id: f.id, ajoute_le: t, maj_le: t, instantane: { nom: f.nom, etablissement: f.etablissement, commune: f.commune, espace: f.espace, type: f.type, type_libelle: f.type_libelle, domaine: f.domaine } }])
