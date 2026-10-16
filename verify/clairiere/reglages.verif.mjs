@@ -68,6 +68,20 @@ const lire = (page, cle) => page.evaluate((c) => localStorage.getItem(c), cle)
   check((await o.getByRole("button", { name: "Très grand" }).getAttribute("aria-pressed")) === "true", "ordi : « Très grand » est choisi")
   check((await p.evaluate(() => document.documentElement.dataset.tailleTexte)) === "tres-grand", "ordi : la taille est posée sur la page (lue par la conversation, 9.3)")
   check(JSON.parse(await lire(p, "orientai_a11y_prefs_v1")).tailleTexte === "tres-grand", "ordi : la taille est gardée sur l'appareil")
+  // 9.3 de bout en bout (sous-lot 3d) : la conversation lit le réglage choisi ici, et le rend quand on revient à Normal.
+  const lectureConv = async () => {
+    await p.goto(BASE + "/conversation/c0")
+    await p.locator(".cq-ordi section.lecture").waitFor()
+    return p.locator(".cq-ordi section.lecture").getAttribute("class")
+  }
+  check((await lectureConv()) === "lecture tg-o", "ordi : « Très grand » agrandit la conversation (classe tg-o de l'atelier)")
+  await p.goto(BASE + "/reglages")
+  await pret(p, ".cq-ordi")
+  await o.getByRole("button", { name: "Normal" }).click()
+  check((await lectureConv()) === "lecture", "ordi : revenu à « Normal », la conversation reprend sa taille")
+  await p.goto(BASE + "/reglages")
+  await pret(p, ".cq-ordi")
+  await settle(p)
 
   const police = (sel) => o.locator(sel).first().evaluate((el) => getComputedStyle(el).fontFamily)
   check((await police(".regl-ligne b")).startsWith("\"Atkinson"), "ordi : police de l'atelier par défaut")
