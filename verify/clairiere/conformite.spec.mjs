@@ -133,6 +133,34 @@ for (const [ref, m] of Object.entries(manifeste)) {
       await page.waitForSelector('html[data-coquille="prete"]')
       await page.waitForLoadState("networkidle")
       await page.evaluate(() => document.fonts.ready)
+      // Téléphone bord à bord (ecarts-communs.json, ordre 2026-10-16-2115) : mesuré d'abord sur la page servie (aucun
+      // cadre, surface sans coins ni bordure, de la largeur de l'écran), puis le cadre de l'atelier est rendu
+      // (html[data-cadre-atelier]) et mesuré, avant le geste de l'état : le reste de l'écran est comparé à l'atelier.
+      const cadre = ECARTS_ACCEPTES[m.ecran]?.cadre_atelier
+      if (cadre) {
+        const lireCadre = () =>
+          page.evaluate((g) => {
+            const visibles = (sel) => [...document.querySelectorAll(sel)].filter((e) => e.getClientRects().length)
+            return {
+              pages: visibles(g.page).map((e) => getComputedStyle(e).padding),
+              surfaces: visibles(g.surface).map((e) => {
+                const c = getComputedStyle(e)
+                const b = e.getBoundingClientRect()
+                return { rayon: c.borderTopLeftRadius, bord: c.borderTopWidth, x: b.x, largeur: b.width }
+              }),
+              ecran: document.documentElement.clientWidth,
+            }
+          }, cadre.garde)
+        const servie = await lireCadre()
+        expect(servie.pages, `bord à bord : la page servie est sans cadre (${cadre.cle})`).toEqual(["0px"])
+        expect(servie.surfaces, `bord à bord : la surface servie occupe l'écran, sans coins ni bordure (${cadre.cle})`).toEqual([{ rayon: "0px", bord: "0px", x: 0, largeur: servie.ecran }])
+        await page.evaluate(() => {
+          document.documentElement.dataset.cadreAtelier = ""
+        })
+        const rendu = await lireCadre()
+        expect(rendu.pages, "cadre de l'atelier rendu : 8 px autour de la page").toEqual(["8px"])
+        expect(rendu.surfaces.length === 1 && rendu.surfaces[0].rayon !== "0px" && rendu.surfaces[0].x === 8, `cadre de l'atelier rendu : surface arrondie, à 8 px (${JSON.stringify(rendu.surfaces)})`).toBe(true)
+      }
       if (etat.geste) await etat.geste(page)
       // Défilement natif en prod, figé en hidden pour la comparaison (accord Jarvis 15/10 18h48) : seulement si
       // l'écart est déclaré pour cet écran, et le gardien exige des boîtes identiques entre les deux modes.
@@ -215,6 +243,8 @@ for (const [ref, m] of Object.entries(manifeste)) {
       const p = await page.context().newPage()
       await p.setViewportSize({ width: m.w, height: m.h })
       await p.goto(construirePage(m.ecran, tmp).url)
+      // Propriétés lues sur l'artboard que compare la spec : dérivé s'il l'est (les masques le sont, references.mjs).
+      if (ECARTS_ACCEPTES[m.ecran]?.derivation) await deriver(p, ECARTS_ACCEPTES[m.ecran].derivation)
       const attendu = await lireProprietes(p, accepte.assertions, "atelier")
       await p.close()
       const lu = await lireProprietes(page, accepte.assertions, "site")

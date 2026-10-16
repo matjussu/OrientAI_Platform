@@ -108,6 +108,12 @@
     "titre": "2.4 Fiche formation : téléphone (feuille du bas)",
     "w": 390,
     "h": 844,
-    "sha256": "eb2c72a1d4145a9bfbac14798bd0bd3e562089ad2f58b519849957a28be3e0ba"
+    "sha256": "eb2c72a1d4145a9bfbac14798bd0bd3e562089ad2f58b519849957a28be3e0ba",
+    "derivee": {
+      "retires": {
+        "body > div > div[style*='translateY(22px)'] { transform: none; border-radius: 0px }": 1
+      },
+      "sha256": "03ae4d4c64d7bfe471704b9d64262837f129fe9204d5fde5c1e7409828ffc5c4"
+    }
   }
 }

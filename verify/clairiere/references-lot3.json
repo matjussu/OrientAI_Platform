@@ -64,14 +64,26 @@
     "titre": "9.1 Réglages : téléphone, haut de page",
     "w": 390,
     "h": 844,
-    "sha256": "d437e4782264acbdf7ad58c07448d731c4b52c5643bc0b2eede381593cf923f9"
+    "sha256": "d437e4782264acbdf7ad58c07448d731c4b52c5643bc0b2eede381593cf923f9",
+    "derivee": {
+      "retires": {
+        "input.prenom-r, textarea.signal-champ, .champ-r input, select { font-size: 16px }": 1
+      },
+      "sha256": "336b2650f6d75cb1dfd70d879694359a62d6254e9784b4e38e28eb8c9a02c6ff"
+    }
   },
   "Reg-1-page-tel-bas.png": {
     "ecran": "Reg-1-page-tel-bas.dc.html",
     "titre": "9.1 Réglages : téléphone, bas de page",
     "w": 390,
     "h": 844,
-    "sha256": "cf6f78022684804d4de33ac8b05ec3f70420b632276a1d15b4353bcaa5d6485b"
+    "sha256": "cf6f78022684804d4de33ac8b05ec3f70420b632276a1d15b4353bcaa5d6485b",
+    "derivee": {
+      "retires": {
+        "input.prenom-r, textarea.signal-champ, .champ-r input, select { font-size: 16px }": 1
+      },
+      "sha256": "32b97d0fd3acdf9ba5607d6d780679c96af503bc74784141b8fe15dddd03d140"
+    }
   },
   "Reg-2-effacer-ordi.png": {
     "ecran": "Reg-2-effacer-ordi.dc.html",
@@ -85,7 +97,13 @@
     "titre": "9.2 Tout effacer : téléphone (feuille du bas)",
     "w": 390,
     "h": 844,
-    "sha256": "e083cba3408f1fbbd48356b036c41532a634bf30bdca43ef85f61c2768a7bd88"
+    "sha256": "e083cba3408f1fbbd48356b036c41532a634bf30bdca43ef85f61c2768a7bd88",
+    "derivee": {
+      "retires": {
+        "input.prenom-r, textarea.signal-champ, .champ-r input, select { font-size: 16px }": 1
+      },
+      "sha256": "369610cc33e1c748396517c9976c1f039b568de4901359c1c2ae4ce367f35adf"
+    }
   },
   "Rdv-4-equipe-ordi.png": {
     "ecran": "Rdv-4-equipe-ordi.dc.html",
@@ -106,7 +124,18 @@
     "titre": "8.4 Avant les conseillers : téléphone, bas de page",
     "w": 390,
     "h": 844,
-    "sha256": "22c5eb7d7f9b2d9a42b0450c0d35da6ccdb6188af7cc43dd4e13ea6ca8b3c2c5"
+    "sha256": "22c5eb7d7f9b2d9a42b0450c0d35da6ccdb6188af7cc43dd4e13ea6ca8b3c2c5",
+    "masque": {
+      "zones": [
+        {
+          "x": 25,
+          "y": 689,
+          "width": 340,
+          "height": 46
+        }
+      ],
+      "sha256": "196b5685cd6c81e70f520dc0482cd5b9b6316d18ca50d9f55b2a8d1bef9043ba"
+    }
   },
   "Rdv-5-equipe-confirme-ordi.png": {
     "ecran": "Rdv-5-equipe-confirme-ordi.dc.html",

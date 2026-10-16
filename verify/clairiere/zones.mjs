@@ -43,6 +43,22 @@ export async function mesurerZones(page, zones) {
       out.push({ x: bas(r.left), y, width: haut(r.left + g) - bas(r.left), height: haut(r.top + g) - y })
       out.push({ x: bas(r.right - d), y, width: haut(r.right) - bas(r.right - d), height: haut(r.top + d) - y })
     }
+    // Côtés et bas d'une feuille, et ses coins du bas (ordre 2026-10-16-2115) : la page derrière la feuille ne recule plus,
+    // elle transparaît dans les bandes autour de la feuille et ses coins arrondis du bas, comme au-dessus d'elle.
+    if (z.cotes_et_coins_bas_de) {
+      const el = document.querySelector(z.cotes_et_coins_bas_de)
+      const r = el.getBoundingClientRect()
+      const W = document.documentElement.clientWidth
+      const H = document.documentElement.clientHeight
+      const y = bas(r.top)
+      out.push({ x: 0, y, width: haut(r.left), height: H - y })
+      out.push({ x: bas(r.right), y, width: W - bas(r.right), height: H - y })
+      out.push({ x: 0, y: bas(r.bottom), width: W, height: H - bas(r.bottom) })
+      const g = parseFloat(getComputedStyle(el).borderBottomLeftRadius)
+      const d = parseFloat(getComputedStyle(el).borderBottomRightRadius)
+      out.push({ x: bas(r.left), y: bas(r.bottom - g), width: haut(r.left + g) - bas(r.left), height: haut(r.bottom) - bas(r.bottom - g) })
+      out.push({ x: bas(r.right - d), y: bas(r.bottom - d), width: haut(r.right) - bas(r.right - d), height: haut(r.bottom) - bas(r.bottom - d) })
+    }
     // Un seul coin : le haut gauche, carré du rayon (accord Jarvis du 15/10 19h40 pour 7.3 ordinateur : on ne masque
     // pas par symétrie un coin qui n'a aucun écart).
     if (z.coin_haut_gauche_de) {
