@@ -78,6 +78,24 @@ describe("nom lisible, sur les 3 945 formations de la base", () => {
     expect(pertes).toEqual([])
   })
 
+  it("aucun mot écrit deux fois de suite, aucun morceau de l'intitulé redit (accents, casse et parenthèse mis à part)", () => {
+    // Mesure du 16/10 avant la règle : 4 mots doublés (« Portail Portail », « option option ») et 32 noms qui redisaient un
+    // morceau de leur intitulé (« Droit, Droit, Grenoble », MIASHS, STAPS). Le comptage porte sur toute la base.
+    const cle = (x: string) => x.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s*\([^()]*\)\s*$/, "").trim()
+    const doubles: string[] = []
+    const redits: string[] = []
+    for (const l of JEU.lignes) {
+      const n = nomLisible(l)
+      if (/(?<!\p{L})(\p{L}{2,})\s+\1(?!\p{L})/iu.test(n)) doubles.push(n)
+      // Morceaux de l'intitulé brut, préfixe de type retiré, retrouvés côte à côte dans le nom.
+      const morceaux = l.nom.replace(/^(Licence|BUT|BTS|CPGE)\s+-\s+(Portail\s+)?/, "").split(/\s+-\s+/).map(cle).filter(Boolean)
+      const dits = n.split(/,\s+/).map(cle)
+      if (morceaux.some((m, k) => morceaux.indexOf(m) !== k && dits.filter((d) => d === m || d.endsWith(` ${m}`)).length > 1)) redits.push(n)
+    }
+    expect(doubles).toEqual([])
+    expect(redits).toEqual([])
+  })
+
   it("exemples de la maquette v1", () => {
     const f = (type: string, nom: string, extra: Partial<SourceNom> = {}) => nomLisible({ type, nom, espace: "psup", ...extra })
     expect(f("but", "BUT - Informatique")).toBe("BUT Informatique")

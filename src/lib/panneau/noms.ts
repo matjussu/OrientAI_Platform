@@ -21,8 +21,32 @@ const APPRENTISSAGE = /\s*-\s*en apprentissage(?=\s*(-|$))/gi
 const PREFIXE_SPECIALITE = /^(option|majeure|spécialité|mention|voie)\s+/i
 
 const espaces = (s: string) => s.replace(/\s+/g, " ").trim()
-/** « A - B - C » devient « A, B, C » : le tiret de l'intitulé officiel sépare des précisions. */
-const virgules = (s: string) => s.replace(/\s+-\s+/g, ", ")
+const cle = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim()
+const PARENTHESE_FINALE = /\s*(\([^()]*\))\s*$/
+/** Clé d'un morceau d'intitulé : sans accents, casse ni parenthèse finale. */
+const cleMorceau = (m: string) => cle(m.replace(PARENTHESE_FINALE, ""))
+/**
+ * « A - B - C » devient « A, B, C » : le tiret de l'intitulé officiel sépare des précisions. Un morceau qui redit un
+ * morceau précédent (accents, casse et parenthèse finale mis à part) n'est écrit qu'une fois, avec sa parenthèse :
+ * « Droit - Droit - Grenoble » devient « Droit, Grenoble ». 48 formations sur 3 945 portent un morceau redit (mesure du
+ * 16/10, `noms_base.json`), dont MIASHS, dont la fiche Parcoursup redit aussi le libellé. Les virgules ne coupent pas :
+ * elles sont internes à des libellés (« Physique, chimie »).
+ */
+function virgules(s: string): string {
+  const out: string[] = []
+  for (const m of s.split(/\s+-\s+/)) {
+    // « Portail » n'est ignoré que sur le morceau déjà écrit (« Portail X - X (SIGLE) ») : un « Portail X » venu après
+    // dit autre chose que X (« Informatique - Parcours Licence - Portail Informatique », mesuré le 16/10).
+    const c = cleMorceau(m)
+    const k = c ? out.findIndex((o) => cleMorceau(o).replace(/^portail\s+/, "") === c) : -1
+    const parenthese = PARENTHESE_FINALE.exec(m)?.[1]
+    if (k < 0) out.push(m)
+    else if (parenthese && !PARENTHESE_FINALE.test(out[k])) out[k] = `${out[k]} ${parenthese}`
+  }
+  return out.join(", ")
+}
+/** « Portail Portail », « option option » : un mot que la base écrit deux fois de suite (4 formations sur 3 945, 16/10). */
+const motsDoubles = (s: string) => s.replace(/(?<!\p{L})(\p{L}{2,})\s+\1(?!\p{L})/giu, "$1")
 const majuscule = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s)
 /** « ELectronique » (coquille de la base) : deux capitales suivies de minuscules redeviennent un mot normal. */
 const coquilles = (s: string) => s.replace(/\b([A-ZÉ])([A-ZÉ])([a-zé]{2,})/g, (_, a, b, c) => a + b.toLowerCase() + c)
@@ -43,11 +67,14 @@ function apres(nom: string, prefixe: RegExp): string {
 
 function master(nom: string): string {
   const [mention, ...reste] = nom.split(/\s+-\s+/)
-  const parcours = reste.join(" - ")
+  // Morceau du parcours qui redit la mention, parenthèse finale mise à part : « Informatique - informatique (amiens) »,
+  // « INFORMATIQUE - M1 - Informatique ». Sa parenthèse passe au titre.
+  const redits = reste.filter((p) => cleMorceau(p) === cleMorceau(mention))
+  const parcours = reste.filter((p) => !redits.includes(p)).join(" - ")
+  const parenthese = redits.map((p) => PARENTHESE_FINALE.exec(p)?.[1]).find(Boolean)
   const sigle = /-\s*([A-Z]{3,})\s*$/.exec(mention)?.[1]
   const titre = sigle ?? (mention === mention.toUpperCase() ? majuscule(mention.toLowerCase()) : mention)
-  const pareil = parcours.localeCompare(mention, "fr", { sensitivity: "base" }) === 0
-  return `Master ${titre}${parcours && !pareil ? `, ${parcours}` : ""}`
+  return `Master ${titre}${parenthese ? ` ${parenthese}` : ""}${parcours ? `, ${parcours}` : ""}`
 }
 
 /**
@@ -150,7 +177,7 @@ export function nomLisible(i: SourceNom): string {
   const brut = espaces(i.nom ?? "")
   const nom = espaces(brut.replace(APPRENTISSAGE, ""))
   const enApprentissage = nom !== brut || !!i.apprentissage
-  const lisible = completer(espaces(coquilles(selonType(i, nom))), i)
+  const lisible = motsDoubles(completer(espaces(coquilles(selonType(i, nom))), i))
   const resultat = lisible || brut
   return enApprentissage && !/apprentissage/i.test(resultat) ? `${resultat}, en apprentissage` : resultat
 }
