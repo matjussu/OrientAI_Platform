@@ -8,10 +8,11 @@
  * Défilement : la page défile nativement ; l'état déclare son conteneur (defilement.mjs) et l'écran est déclaré
  * « tramage du conteneur défilant » dans ecarts-acceptes-lot2.json (accord Jarvis 15/10 18h48, comme le lot 3).
  */
-import { mkdtempSync } from "node:fs"
+import { mkdtempSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { tmpdir } from "node:os"
 
+import { etatConversation } from "./etats-lot1.mjs"
 import { construirePage } from "./references.mjs"
 
 const JOUR = "2027-02-10T12:00:00+01:00"
@@ -122,3 +123,62 @@ export const ETATS = {
   "Pos-3-une-ordi.dc.html": etat({ ordi: true, source: "Pos-3-une-ordi.dc.html", pret: ".astuce" }),
   "Pos-3-une-tel.dc.html": etat({ ordi: false, source: "Pos-3-une-ordi.dc.html", pret: ".astuce" }),
 }
+
+// ───────────────────────────── 2.4 Fiche formation (contrat C5) ─────────────────────────────
+
+// La fiche de la route est celle du contrat lui-même (vecteur C5-V1, psup:4188, base de prod), jamais retapée ; seuls le
+// nom et l'établissement viennent de l'atelier, comme les cartes au lot 1 (l'atelier abrège les noms de la base).
+const C5 = JSON.parse(readFileSync(new URL("../../docs/refonte-clairiere/contrats/vecteurs/C5-fiche.json", import.meta.url), "utf8"))
+// Levier VK_FICHE=<vecteur> (témoin) : une autre fiche du contrat, C5-R1 (moteur sans C5) par exemple ; la comparaison
+// de 2.4 doit rougir, sinon elle ne voit pas les blocs de C5.
+const ficheV1 = C5.vecteurs.find((v) => v.id === (process.env.VK_FICHE || "C5-V1")).fiche
+
+async function lireFicheAtelier(page, fichier) {
+  const p = await page.context().newPage()
+  try {
+    await p.goto(construirePage(fichier, tmp).url)
+    return await p.evaluate(() => ({
+      nom: document.querySelector(".fiche h3").textContent,
+      etablissement: document.querySelector(".fiche .lieu-f").textContent,
+      cartes: [...document.querySelectorAll(".cartes-f .carte-f h4")].map((h) => h.textContent),
+    }))
+  } finally {
+    await p.close()
+  }
+}
+
+/** Route des fiches doublée : la carte dont le nom est celui de la fiche reçoit la fiche de C5-V1 ; les autres sont inconnues. */
+async function doublerRoute(page, fichier) {
+  const a = await lireFicheAtelier(page, fichier)
+  const rang = a.cartes.indexOf(a.nom)
+  if (rang < 0) throw new Error(`${fichier} : aucune carte « ${a.nom} »`)
+  const id = `psup:carte-${rang}`
+  await page.route("**/api/v2/fiches**", (r) => {
+    const ids = new URL(r.request().url()).searchParams.get("ids").split(",")
+    const fiches = ids.includes(id) ? [{ ...ficheV1, id, nom: a.nom, etablissement: a.etablissement }] : []
+    return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ fiches, inconnus: ids.filter((x) => x !== id) }) })
+  })
+  return a.nom
+}
+
+function etatFiche({ ordi, fichier }) {
+  const mise = vue(ordi)
+  const base = etatConversation("Conv-3-formations-ordi.dc.html", fichier, mise)
+  let nom
+  return {
+    ...base,
+    stockage: async (page) => {
+      nom = await doublerRoute(page, fichier)
+      return base.stockage(page)
+    },
+    geste: async (page) => {
+      await base.geste(page)
+      await page.locator(`${mise} .cartes-f .carte-f a`, { hasText: nom }).first().click()
+      await page.locator(`${mise} aside.fiche .f-acces`).waitFor()
+      await page.evaluate(() => document.activeElement?.blur())
+    },
+  }
+}
+
+ETATS["Conv-5-fiche-ordi.dc.html"] = etatFiche({ ordi: true, fichier: "Conv-5-fiche-ordi.dc.html" })
+

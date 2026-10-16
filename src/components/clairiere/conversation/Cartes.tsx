@@ -36,6 +36,8 @@ const Signet = () => (
 function Carte({ f, bloc, plateforme, tel }: { f: FormationBloc; bloc: FormationBloc[]; plateforme: keyof typeof PLATEFORME; tel: boolean }) {
   const possibilites = usePossibilites()
   const garde = possibilites?.estEnregistree(f.id) ?? false
+  // Carte dont la fiche est ouverte : contour de l'atelier 2.4 (.carte-f.ouverte), et annonce juste de ce que fait le nom.
+  const ouverte = possibilites?.ficheOuverte?.entree.id === f.id
   const lieu = [f.etablissement, f.commune].filter(Boolean).join(", ")
   const fs = faits(f)
   const placement = placer(f)
@@ -45,7 +47,9 @@ function Carte({ f, bloc, plateforme, tel }: { f: FormationBloc; bloc: Formation
     // Balise <a> de l'atelier gardée ; sans fournisseur (tests isolés), le lien ne mène nulle part et ne fait rien.
     <a
       href={`#fiche-${f.id}`}
-      aria-haspopup="dialog"
+      // Téléphone : la fiche est une feuille modale (dialogue). Ordinateur : une colonne à côté de la page (accord Jarvis
+      // 16/10), donc aria-expanded et aria-controls vers elle (id posé par Fiche.tsx).
+      {...(tel ? { "aria-haspopup": "dialog" as const } : { "aria-expanded": ouverte, "aria-controls": ouverte ? "fiche-formation-ordi" : undefined })}
       onClick={(e) => {
         e.preventDefault()
         possibilites?.ouvrir(f.id, bloc.map((x) => ({ id: x.id, instantane: instantaneDuBloc(x) })), e.currentTarget)
@@ -104,7 +108,7 @@ function Carte({ f, bloc, plateforme, tel }: { f: FormationBloc; bloc: Formation
     </button>
   )
   return (
-    <li className="carte-f" style={tel ? { gridTemplateColumns: "minmax(0,1fr) auto", gap: "10px 8px", padding: "14px 8px 12px 14px" } : undefined}>
+    <li className={ouverte ? "carte-f ouverte" : "carte-f"} style={tel ? { gridTemplateColumns: "minmax(0,1fr) auto", gap: "10px 8px", padding: "14px 8px 12px 14px" } : undefined}>
       {lien}
       {tel ? (
         <>

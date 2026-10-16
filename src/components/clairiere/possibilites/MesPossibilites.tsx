@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react"
 
 import { usePossibilites } from "@/contexts/possibilites-context"
+import { typographie } from "@/lib/clairiere/corps"
 import {
   SANS_DUREE, TEINTE_LEGENDE, cases, chiffres, colonnes, couloirs, legende, libellePiste, libelleRetirer, lieu, nom,
   questionAstuce, suites, type Couloir, type Formation,
@@ -11,6 +12,7 @@ import {
 import type { Item } from "@/lib/storage/possibilites"
 
 import { Coquille, useCoquille } from "../Coquille"
+import { HoteFiche, useFicheOuverte } from "../fiche/HoteFiche"
 import { IcoMenu, IcoReplier } from "../icones"
 
 /**
@@ -178,7 +180,8 @@ function Astuce({ f, tel }: { f: Formation; tel: boolean }) {
   const q = questionAstuce(f.i)
   return (
     <div className="astuce" style={tel ? { flexDirection: "column", alignItems: "flex-start" } : undefined}>
-      <p>Pour voir d&apos;autres voies, demandez à Claire, par exemple : « {q} »</p>
+      {/* Espaces insécables de la typographie française (corps.ts), guillemets compris (Jarvis 16/10). */}
+      <p>{typographie(`Pour voir d'autres voies, demandez à Claire, par exemple : « ${q} »`)}</p>
       <Link className="btn-claire" href={lienQuestion(q)}>
         <IcoBulle />
         Demander à Claire
@@ -314,8 +317,10 @@ function PageOrdi({ page }: { page: Page }) {
   const ref = useRef<HTMLDivElement>(null)
   const fondus = useFondus(ref)
   const n = page.items.length
+  // Fiche ouverte : la même colonne qu'en 2.4, à droite de la frise (état sans maquette, accord Jarvis 16/10).
+  const fiche = useFicheOuverte()
   return (
-    <main id="main" tabIndex={-1} style={{ position: "relative", outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: "column" }}>
+    <main id="main" tabIndex={-1} style={{ position: "relative", outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: fiche ? "row" : "column", gap: fiche ? "12px" : undefined }}>
       <section className="poss" aria-labelledby="poss-titre">
         <div ref={ref} className="ech-page poss-defile" style={{ position: "absolute", inset: "0", overflowY: "auto", scrollbarWidth: "none", padding: "30px 30px 24px", display: "flex", flexDirection: "column", gap: "24px" }}>
           <div className="poss-tete">
@@ -343,6 +348,7 @@ function PageOrdi({ page }: { page: Page }) {
         {fondus.haut && <div aria-hidden="true" data-fondu="haut" style={FONDU_HAUT} />}
         {fondus.bas && <div aria-hidden="true" data-fondu="bas" style={FONDU_BAS} />}
       </section>
+      <HoteFiche vue="ordi" />
       <Toast page={page} style={{ position: "absolute", left: "0", right: "0", bottom: "24px", display: "flex", justifyContent: "center", zIndex: "5" }} />
     </main>
   )

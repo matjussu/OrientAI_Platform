@@ -52,7 +52,7 @@ export const quiRole = (p: Personne) => `${p.prenom}, ${p.role.charAt(0).toLower
 /** « En visio, 20 minutes » */
 export const enVisio = () => `En visio, ${DUREE_MINUTES}${NBSP}minutes`
 /** « Résumé de « Informatique après le bac à Toulouse » transmis » */
-export const resumeTransmis = (titre: string) => `Résumé de « ${titre}${NBSP}» transmis`
+export const resumeTransmis = (titre: string) => `Résumé de «${NBSP}${titre}${NBSP}» transmis`
 /** « Ella lit ce résumé avant l'échange. Rien d'autre de vos conversations. » */
 export const noteLecture = (p: Personne) => `${p.prenom} lit ce résumé avant l'échange. Rien d'autre de vos conversations.`
 /** « Jeudi à 18 h 00, en visio avec Ella » (écran 8.5) */

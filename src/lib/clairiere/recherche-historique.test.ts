@@ -29,7 +29,7 @@ describe("rechercher (écran 1.7)", () => {
 
   it("cite le message entre guillemets et surligne le terme", () => {
     const r = rechercher(HISTORIQUE, "INSA")[1]
-    expect(texte(r.extrait)).toBe("« Licence info, BUT info ou INSA, qu'est-ce que vous me conseillez ? »")
+    expect(texte(r.extrait)).toBe("«\u00a0Licence info, BUT info ou INSA, qu'est-ce que vous me conseillez ?\u00a0»")
     expect(vus(r.extrait)).toEqual(["INSA"])
     expect(vus(r.titre)).toEqual([])
   })
@@ -49,13 +49,13 @@ describe("rechercher (écran 1.7)", () => {
     const long = `${"mot ".repeat(30)}et ensuite la PASS à Lille`
     const r = rechercher([conv("p", "Santé", long)], "PASS")[0]
     const t = texte(r.extrait)!
-    expect(t.startsWith("« …")).toBe(true)
+    expect(t.startsWith("«\u00a0…")).toBe(true)
     expect(t.indexOf("PASS")).toBeLessThan(40)
   })
 
   it("lit les messages de l'élève avant ceux de Claire", () => {
     const c = conv("c", "Question", "je cherche une prépa", "Une prépa MPSI…")
-    expect(texte(rechercher([c], "prépa")[0].extrait)).toBe("« je cherche une prépa »")
+    expect(texte(rechercher([c], "prépa")[0].extrait)).toBe("«\u00a0je cherche une prépa\u00a0»")
   })
 })
 

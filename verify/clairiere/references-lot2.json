@@ -40,5 +40,21 @@
     "w": 390,
     "h": 844,
     "sha256": "6af8094ddc7fbf38247442183e58854b21ba849eda5ec54ec839964d208648c5"
+  },
+  "Conv-5-fiche-ordi.png": {
+    "ecran": "Conv-5-fiche-ordi.dc.html",
+    "titre": "2.4 Fiche formation : ordinateur (barre latérale repliée tant que la fiche est ouverte)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "bfa46b2014bb2e3051f137d6d3dacf9d28bc1582452b2fae8dac8bceabcc3ad9",
+    "derivee": {
+      "retires": {
+        ".carte-f .faits .fait:nth-child(3)": 3,
+        ".carte-f .etiq = « Non sélective »": 1,
+        ".carte-f .etiq = « Prépa intégrée »": 1,
+        ".fiche .note-chiffres « Parcoursup 2025, Service-public.fr » -> « Parcoursup 2023 à 2025, Ministère de l'Enseignement supérieur, Service-public.fr »": 1
+      },
+      "sha256": "3947c602ddf121408423f04fc8b4b66db0c40bbadb45c4d1ddbd837498e16f8e"
+    }
   }
 }

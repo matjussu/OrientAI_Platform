@@ -12,6 +12,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useRouter } from "next/navigation"
 
 import { annoncer, AvisClairiere } from "@/components/clairiere/avis"
+import { useEstTelephone } from "@/components/clairiere/fiche/largeur"
 import { PanneauFiche } from "@/components/panneau/PanneauFiche"
 import { chargerFiches } from "@/lib/api/fiches"
 import type { Fiche } from "@/lib/api/fiches-schemas"
@@ -50,6 +51,10 @@ interface PossibilitesContexte {
    * qu'il faut pour remettre la formation à sa place, ou `null` si elle n'était pas enregistrée. */
   retirer: (id: string) => { item: Item; rang: number } | null
   remettre: (item: Item, rang: number) => void
+  /** Fiche ouverte (écran 2.4), posée par la vue qui l'accueille (HoteFiche) ; `null` si aucune. */
+  ficheOuverte: { entree: EntreePanneau; etat: EtatFiche } | null
+  /** Ferme la fiche et rend le focus à l'élément qui l'a ouverte (accord Jarvis 16/10). */
+  fermerFiche: () => void
   ouvrir: (id: string, contexte: EntreePanneau[], declencheur?: HTMLElement | null) => void
   fiche: (id: string) => EtatFiche
   /** Rafraîchit par la route tous les enregistrements (contrat 5.5, à chaque ouverture de « Mes possibilités »). */
@@ -192,24 +197,40 @@ export function PossibilitesProvider({ children }: { children: ReactNode }) {
 
   const fiche = useCallback((id: string): EtatFiche => fiches.get(id) ?? { statut: "chargement" }, [fiches])
 
+  const entreeOuverte = panneau.ouvert ? panneau.contexte[panneau.position] : undefined
+  const ficheOuverte = useMemo(
+    () => (entreeOuverte ? { entree: entreeOuverte, etat: fiches.get(entreeOuverte.id) ?? ({ statut: "chargement" } as EtatFiche) } : null),
+    [entreeOuverte, fiches],
+  )
+  const fermerFiche = useCallback(() => {
+    const declencheur = panneau.declencheur
+    setPanneau((x) => ({ ...x, ouvert: false }))
+    // Après le démontage de la fiche : le déclencheur (nom de la carte, barre de la frise) reprend le focus.
+    requestAnimationFrame(() => declencheur?.isConnected && declencheur.focus())
+  }, [panneau.declencheur])
+
   const valeur = useMemo(
-    () => ({ donnees, etat, pret, estEnregistree, basculer, retirer, remettre: remettreItem, ouvrir, fiche, rafraichirEnregistrees }),
-    [donnees, etat, pret, estEnregistree, basculer, retirer, remettreItem, ouvrir, fiche, rafraichirEnregistrees],
+    () => ({ donnees, etat, pret, estEnregistree, basculer, retirer, remettre: remettreItem, ouvrir, fiche, rafraichirEnregistrees, ficheOuverte, fermerFiche }),
+    [donnees, etat, pret, estEnregistree, basculer, retirer, remettreItem, ouvrir, fiche, rafraichirEnregistrees, ficheOuverte, fermerFiche],
   )
 
+  // Pont provisoire : au téléphone, l'ancien panneau reste en service jusqu'à la feuille de 2.4 (étape du téléphone,
+  // après le sous-lot mouvement de la Coquille, Jarvis 16/10) ; à l'ordinateur, la fiche Clairière (HoteFiche).
+  const telephone = useEstTelephone()
   return (
     <Contexte.Provider value={valeur}>
       {children}
       <AvisClairiere />
-      <PanneauFiche
-        declencheur={panneau.declencheur}
-        ouvert={panneau.ouvert}
-        contexte={panneau.contexte}
-        position={panneau.position}
-        allerA={(p) => setPanneau((x) => ({ ...x, position: p }))}
-        // Le contexte est gardé pendant l'animation de sortie : seul le drapeau tombe.
-        fermer={() => setPanneau((x) => ({ ...x, ouvert: false }))}
-      />
+      {telephone && (
+        <PanneauFiche
+          declencheur={panneau.declencheur}
+          ouvert={panneau.ouvert}
+          contexte={panneau.contexte}
+          position={panneau.position}
+          allerA={(p) => setPanneau((x) => ({ ...x, position: p }))}
+          fermer={() => setPanneau((x) => ({ ...x, ouvert: false }))}
+        />
+      )}
     </Contexte.Provider>
   )
 }
