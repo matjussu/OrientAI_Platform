@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest"
 
 import { askOrientiaStream } from "./orientia-stream-client"
 import { StreamEventSchema, type StreamEvent } from "@/lib/api/schemas"
-import { NARRATIVE_MOCKS } from "@/lib/api/seed/narrative-mock"
+import { NARRATIVE_MOCKS } from "@/lib/api/__fixtures__/narrative-mock"
 
 async function collect(generator: AsyncGenerator<StreamEvent>): Promise<StreamEvent[]> {
   const events: StreamEvent[] = []
