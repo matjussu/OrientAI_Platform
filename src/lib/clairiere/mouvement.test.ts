@@ -69,7 +69,7 @@ describe("source unique du mouvement", () => {
     const jetons = (racine.match(/--[a-z-]+:[^;]+;/g) ?? []).filter((j) => /^--(lent|d-|c-|cascade)/.test(j))
     expect(jetons.length).toBe(11)
     for (const j of jetons) {
-      const [nom, valeur] = j.slice(0, -1).split(/:(.*)/s)
+      const [nom, valeur] = j.slice(0, -1).split(/:(.*)/)
       const ici = css.match(new RegExp(`${nom}:\\s*([^;]+);`))?.[1].trim()
       expect(ici?.replace(/\s+/g, " "), nom).toBe(valeur.trim().replace(/\s+/g, " "))
     }
