@@ -47,5 +47,43 @@
     "nature": "tramage du conteneur défilant",
     "mesure": "même conteneur que le lot 3 (Échéances, Réglages) ; boîtes du gardien relevées au passage du 16/10, docs/refonte-clairiere/lot2b/README.md",
     "accord": "accord Jarvis 15/10 18h48"
+  },
+  "Conv-5-fiche-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src",
+        ".carte-f .faits .fait:nth-child(3)"
+      ],
+      "retirer_texte": [
+        {
+          "selecteur": ".lecture .note-chiffres",
+          "texte": ". Coût : droits d'inscription annuels"
+        }
+      ],
+      "retirer_si_texte": [
+        {
+          "selecteur": ".carte-f .etiq",
+          "texte": "Non sélective"
+        },
+        {
+          "selecteur": ".carte-f .etiq",
+          "texte": "Prépa intégrée"
+        }
+      ],
+      "remplacer_texte": [
+        {
+          "selecteur": ".fiche .note-chiffres",
+          "texte": "Parcoursup 2025, Service-public.fr",
+          "par": "Parcoursup 2025, Ministère de l'Enseignement supérieur, Service-public.fr"
+        }
+      ]
+    },
+    "raison": "Conversation : les dérivations de 2.3 (Q16, Q15), restreintes aux cartes et à la lecture, les cartes ne portant pas encore les faits de C5. Fiche : la note des sources dit les vraies sources de la fiche (droits d'inscription du tableau ministériel, CVEC de Service-public), question 6.8 posée à Matteo.",
+    "mesure": "sources de la fiche de psup:4188 dans la base 8f1827b322de : parcoursup_2025, page_publique_parcoursup, tableau_droits_2026_2027, service_public_f36520 (vecteur C5-V1)",
+    "accord": "dérivations de 2.3 : comme Conv-3-formations-ordi (lot 1) ; note des sources : en attente de Matteo (6.8), écart signalé à Jarvis le 16/10"
   }
 }

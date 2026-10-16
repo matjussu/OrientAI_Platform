@@ -29,7 +29,8 @@ const Svg = ({ children }: { children: React.ReactNode }) => (
   </svg>
 )
 
-const BOUTON_NEUTRE: CSSProperties = { font: "inherit", cursor: "pointer" }
+/** Bouton à la place d'un élément de l'atelier : la police de la page, la taille et la graisse restent celles de la classe. */
+const BOUTON_NEUTRE: CSSProperties = { fontFamily: "inherit", cursor: "pointer" }
 
 export interface PropsFiche {
   vue: "ordi" | "tel"
