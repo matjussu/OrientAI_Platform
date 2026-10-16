@@ -394,12 +394,22 @@ def main() -> int:
             print("REFUS, rien n'est écrit :", *erreurs, sep="\n  ")
             return 1
 
+        def fiche_complete(id_: str, avec_c5: bool = True) -> dict:
+            """Ce que le site lira : la sortie exacte de la route existante, plus les ajouts de C5 (rubriques fusionnées)."""
+            f = route_existante(id_)
+            if not avec_c5:
+                return f
+            aj = ajouts(id_)
+            return f | {k: v for k, v in aj.items() if k != "rubriques"} | {
+                "rubriques": f.get("rubriques", {}) | aj.get("rubriques", {})}
+
         def vecteur(vid, but, id_, affichage, absents):
             aj = ajouts(id_)
             fo = {k: aj[k] for k in ("selectivite", "prepa_integree") if k in aj}
             return {"id": vid, "but": but, "entree": {"id": id_, "espace": formation[id_][1]},
                     "trame": {"fiche_ajouts": aj, "formation_ajouts": fo | {"cout": cout_trame(id_)},
                               "absents": absents},
+                    "fiche": fiche_complete(id_),
                     "affichage": affichage}
 
         def absents_de(id_):
@@ -458,6 +468,7 @@ def main() -> int:
                                                    "absents": ["selectivite", "prepa_integree", "lieu",
                                                                "rubriques.taux_acces_serie", "rubriques.boursiers",
                                                                "rubriques.academie", "cout (trame)", "insertion"]},
+                         "fiche": fiche_complete("psup:4188", avec_c5=False),
                          "affichage": {"etiquettes_c5": [], "vignette": None, "tendance": None, "promo_c5": {},
                                        "carte_cout": None}})
 
