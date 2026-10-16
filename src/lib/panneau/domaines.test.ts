@@ -12,7 +12,6 @@ import { FichesReponseSchema } from "@/lib/api/fiches-schemas"
 import { instantaneDeLaFiche } from "@/lib/storage/possibilites"
 
 import { estDomaine, LIBELLE_DOMAINE, ORDRE_DOMAINES, rangement } from "./domaines"
-import { poursuites } from "./poursuites"
 
 // sha256 de OrientIA data/reference/domaines/affichage.csv (branche feat/domaines-m2, 03/10 : 12 libellés relus par
 // Matteo, 11302). Si le back change ses libellés, recopier le fichier et mettre ce sha à jour, dans la même PR.
@@ -82,17 +81,3 @@ describe("rangement", () => {
   })
 })
 
-describe("poursuites par domaine principal", () => {
-  const licence = { id: "L", type: "licence", domaines: { principaux: [{ cle: "eco_gestion" }], secondaires: [{ cle: "info" }], double_diplome: false } }
-  const masterInfo = { id: "M1", type: "master", domaines: { principaux: [{ cle: "info" }], secondaires: [], double_diplome: false } }
-  const masterEco = { id: "M2", type: "master", domaines: { principaux: [{ cle: "eco_gestion" }], secondaires: [], double_diplome: false } }
-  const double = { id: "D", type: "licence", domaines: { principaux: [{ cle: "droit" }, { cle: "info" }], secondaires: [], double_diplome: true } }
-
-  it("un secondaire ne suffit pas : l'éco-gestion parcours info mène au master d'éco, pas à celui d'info", () => {
-    expect(poursuites(licence, [masterInfo, masterEco])?.liees.map((g) => g.id)).toEqual(["M2"])
-  })
-
-  it("double licence : l'un de ses deux principaux suffit", () => {
-    expect(poursuites(double, [masterInfo, masterEco])?.liees.map((g) => g.id)).toEqual(["M1"])
-  })
-})

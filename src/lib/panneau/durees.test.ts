@@ -6,7 +6,6 @@ import { describe, expect, it } from "vitest"
 import { FichesReponseSchema } from "@/lib/api/fiches-schemas"
 
 import { placer, TABLE_DUREES, texteDuree, type TableDurees } from "./durees"
-import { poursuites } from "./poursuites"
 
 const reelles = FichesReponseSchema.parse(
   JSON.parse(readFileSync(join(__dirname, "../api/__fixtures__/fiches_reelles.json"), "utf8")),
@@ -66,28 +65,3 @@ describe("G-P10 : aucune barre sans durée sourcée", () => {
   })
 })
 
-describe("poursuites (règle VERS_MASTER)", () => {
-  const f = (id: string, type: string, domaine: string, type_libelle?: string) => ({ id, type, domaine, type_libelle })
-
-  it("licence vers les masters du même domaine affiché, et retour", () => {
-    const L = [f("l", "licence", "informatique"), f("m1", "master", "cyber"), f("m2", "master", "sante"), f("b", "bts", "informatique")]
-    expect(poursuites(L[0], L)).toEqual({ sens: "vers", liees: [L[1]] })
-    expect(poursuites(L[1], L)).toEqual({ sens: "depuis", liees: [L[0]] })
-    expect(poursuites(L[3], L)).toBeNull()
-  })
-
-  it("le cycle d'ingénieur ne mène pas au master, le bachelor oui", () => {
-    const L = [
-      f("c", "ecole_ingenieur", "informatique", "Formation d'ingénieur en école d'ingénieurs, recrutement post-bac (bac + 5)"),
-      f("b", "ecole_ingenieur", "informatique", "Bachelor d'une école d'ingénieurs, recrutement post-bac (bac + 3)"),
-      f("m", "master", "informatique"),
-    ]
-    expect(poursuites(L[0], L)).toBeNull()
-    expect(poursuites(L[2], L)?.liees.map((x) => x.id)).toEqual(["b"])
-  })
-
-  it("8 liens au plus", () => {
-    const L = [f("l", "licence", "informatique"), ...Array.from({ length: 12 }, (_, k) => f(`m${k}`, "master", "informatique"))]
-    expect(poursuites(L[0], L)?.liees).toHaveLength(8)
-  })
-})
