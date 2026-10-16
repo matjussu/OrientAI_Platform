@@ -70,7 +70,25 @@ export async function stockageRetour(page, fichier, jour) {
 // Le menu s'ouvre en 320 ms depuis le lot 1a (charte du mouvement, use-mouvement-menu.ts) : l'artboard montre l'état
 // ouvert stable, on attend la fin des animations avant toute lecture (l'assertion DOM de la zone acceptée lit la
 // transformation de la page ; mesurée en cours d'animation, elle rougissait 1.4 le 15/10).
-export const finAnimations = (page) => page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)))
+/**
+ * Fin d'une transition de navigation (src/lib/clairiere/scene.ts) : animations des pseudo-éléments finies ET noms
+ * retirés (React retire les siens, scene.ts celui de la bulle, après la fin des animations). <html> garde « root »
+ * (feuille du navigateur) : seuls les noms posés dans la page comptent. Mesures du 16/10 (2.1 téléphone) : capture prise
+ * avec des noms encore posés = 3 142 pixels au compte strict, ou un cercle du symbole qui bouge de 0,0003 px entre les
+ * deux relevés du gardien du défilement.
+ */
+export const finTransition = (page) =>
+  page.waitForFunction(
+    () =>
+      !document.getAnimations().some((a) => a.effect?.pseudoElement?.startsWith("::view-transition")) &&
+      ![...document.body.querySelectorAll("*")].some((e) => getComputedStyle(e).viewTransitionName !== "none"),
+  )
+// Une animation de transition est annulée à la fin de celle-ci : sa promesse rejette (AbortError, 3.5 ordinateur le
+// 16/10) ; elle est finie quand même.
+export const finAnimations = async (page) => {
+  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => null))))
+  await finTransition(page)
+}
 export const ouvrirMenu = async (page) => {
   await page.locator(".cq-tel").getByRole("button", { name: "Menu" }).click()
   await finAnimations(page)

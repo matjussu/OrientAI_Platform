@@ -468,12 +468,14 @@ def main() -> int:
             trois = [c["session"] for c in serie][-3:]
             tendance = None
             if len(serie) >= 3 and [int(s) for s in trois] == list(range(int(trois[0]), int(trois[0]) + 3)):
-                tendance = {"valeurs": [f"{c['valeur']} %" for c in serie[-3:]], "annees": trois,
-                            "aria": "Taux de proposition : " + ", ".join(f"{c['valeur']} % en {c['session']}" for c in serie[-3:])}
+                # Affichage du site : espace insécable devant « % » (règle « nombre et unité » du README de l'atelier, que
+                # l'atelier n'applique pas : espace ordinaire, 22 sur 2.4 ; décision Matteo 12865 relayée par Jarvis, 16/10).
+                tendance = {"valeurs": [f"{c['valeur']}\u00a0%" for c in serie[-3:]], "annees": trois,
+                            "aria": "Taux de proposition : " + ", ".join(f"{c['valeur']}\u00a0% en {c['session']}" for c in serie[-3:])}
             return {"etiquettes_c5": (["Non sélective"] if aj.get("selectivite") == "non_selective" else [])
                     + (["Prépa intégrée"] if aj.get("prepa_integree") else []),
                     "vignette": vign, "tendance": tendance,
-                    "promo_c5": {k: f"{rub[k]['valeur']} %" for k in ("boursiers", "academie") if k in rub}, **extra}
+                    "promo_c5": {k: f"{rub[k]['valeur']}\u00a0%" for k in ("boursiers", "academie") if k in rub}, **extra}
 
         vecteurs = [
             vecteur("C5-V1", "Atelier 2.4 : Licence Informatique, Toulouse III (tous les ajouts)", "psup:4188",
