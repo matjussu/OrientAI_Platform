@@ -99,7 +99,9 @@ chiffre d'un vrai téléphone n'est pas mesuré.
 
 Vidéos dans `~/projets/_orientai-ref/clairiere-mouvement/` (`scripts/refonte-clairiere/videos-mouvement.mjs`) :
 question (normal, réduit, sans l'API, Firefox, ralenti x4) et pages (normal, réduit, Firefox, ralenti x4), ordi et tél.
-Planches image par image tirées des vidéos ralenties (horodatage en temps réel) : `question-ordi-images.png`,
+Planches image par image tirées des vidéos ralenties. Leur horodatage est en temps d'ANIMATION : CDP ralentit les
+animations par 4, pas les minuteries ni le flux du moteur doublé ; un événement de minuterie ou de flux y paraît 4 fois
+trop tôt (le différé des étapes, `etapes-differees/`, est donc montré sur la vidéo à vitesse normale, en temps réel) : `question-ordi-images.png`,
 `question-tel-images.png`, `pages-ordi-images.png`, `pages-tel-images.png` ; `avis-pendant-la-transition.png` (avant et
 au milieu de la transition, ordi puis tél).
 
@@ -112,7 +114,7 @@ Oracle vision :
   "score": 0.88,
   "verdict": "revise",
   "differences": [
-    { "zone": "question, étapes", "attendu": "les étapes viennent après la scène (prototype : reflechir() à 420 ms)", "constate": "la première étape est déjà là à 60 ms et la bulle la croise en montant (ordi 220 ms, tél 220 à 260 ms)", "gravite": "majeur au regard, à trancher" },
+    { "zone": "question, étapes", "attendu": "les étapes viennent après la scène (prototype : reflechir() à 420 ms)", "constate": "Claire apparaît 162 à 372 ms après l'envoi (harnais, temps réel, Chromium) et la bulle croise la première étape en montant", "gravite": "majeur au regard ; différé préparé, voir À trancher" },
     { "zone": "pages, fondu", "attendu": "fondu propre", "constate": "ancien et nouveau texte superposés une à deux images (vers 20 ms)", "gravite": "mineur ; un fondu enchaîné l'évite pour environ 60 ms de délai en plus" },
     { "zone": "question, champ", "attendu": "le champ de la conversation glisse depuis la place de celui de l'accueil", "constate": "conforme ; le champ change aussi de largeur pendant le trajet (680 à 720 px)", "gravite": "mineur" },
     { "zone": "téléphone, en-tête", "attendu": "l'en-tête ne bouge pas", "constate": "immobile, son titre change en fondu avec le contenu (il fait partie de la page au téléphone)", "gravite": "mineur" }
@@ -122,10 +124,14 @@ Oracle vision :
 
 ## À trancher
 
-1. **Étapes pendant la scène** : le prototype attend la fin des 420 ms avant de montrer la réflexion ; ici, une étape
-   arrivée tôt s'affiche pendant le vol de la bulle. Dans les vidéos, le flux doublé envoie l'étape tout de suite ; le
-   délai réel du moteur avant la première étape n'est pas mesuré. Reco : différer l'affichage (pas la requête) des
-   étapes jusqu'à la fin de la scène, comme le prototype.
+1. **Étapes pendant la scène** : le prototype attend la fin des 420 ms avant de montrer la réflexion ; sans différé,
+   Claire apparaît 162 à 372 ms après l'envoi (témoin du harnais, Chromium, flux doublé qui envoie l'étape tout de
+   suite ; le délai réel du moteur avant la première étape n'est pas mesuré) et la bulle croise la première étape.
+   Reco : différer l'affichage (pas la requête), comme le prototype. **Préparé dans cette branche** (Jarvis 09h04) :
+   page-conversation.tsx n'affiche rien de Claire avant 420 ms quand on arrive de l'accueil ; contrôle dans
+   transitions.verif.mjs (Claire à 519 à 700 ms après l'envoi, Chromium et Firefox ; témoin rouge sur le build d'avant,
+   162 à 372 ms) ; conversation-mouvement.verif.mjs attend la fin de la scène avant de pousser ses étapes (20 sur 20,
+   témoin sans_mouvement 6 rouges). Planches en temps réel : `etapes-differees/question-*-images.png`.
 2. **Délai** : +23 à +60 ms mesurés hors téléphone réel (tableau ci-dessus).
 3. **Fondu croisé ou enchaîné** entre pages (superposition d'une à deux images contre environ 60 ms de plus).
 

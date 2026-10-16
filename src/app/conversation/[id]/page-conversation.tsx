@@ -13,7 +13,7 @@ import { prendreEnAttente, useTour } from "@/components/clairiere/conversation/u
 import { useConversations } from "@/contexts/conversations-context"
 import { modeleReponse } from "@/lib/clairiere/reponse"
 import { envoyerSignalement, type Motif } from "@/lib/clairiere/signalement"
-import { arriveeEnCours } from "@/lib/clairiere/scene"
+import { arriveeEnCours, DUREE_SCENE } from "@/lib/clairiere/scene"
 import { donneesDone, estNeutre, TITRE_NEUTRE, titreAJour } from "@/lib/clairiere/titre-conversation"
 import type { StoredMessage } from "@/lib/storage/conversations"
 
@@ -46,6 +46,15 @@ export function PageConversation() {
   // voler depuis le champ. Lu au rendu, sans état ni minuterie ; scene.ts le retire de l'élément à la fin de la
   // transition, et les rendus d'après la fenêtre de l'arrivée ne le reposent pas.
   const bulleNommee = arriveeEnCours()?.repli === false
+  // Scène du passage depuis l'accueil (charte du prototype : reflechir() lancé à la fin de --d-scene, l. 1371) : la
+  // question part tout de suite, mais rien de Claire (étapes, symbole, panne, réponse) ne s'affiche avant la fin de la
+  // scène ; sinon la bulle qui monte croise la première étape (planches du 16/10, mouvement/README.md).
+  const [scene, setScene] = useState(() => arriveeEnCours() !== null)
+  useEffect(() => {
+    if (!scene) return
+    const t = setTimeout(() => setScene(false), DUREE_SCENE)
+    return () => clearTimeout(t)
+  }, [scene])
   // Navigateur sans l'API, après une question : la conversation apparaît en fondu (lot1.css, html[data-repli]).
   // Attribut posé avant la première image et retiré une fois le fondu joué : il ne change plus rien au repos.
   useLayoutEffect(() => {
@@ -149,7 +158,7 @@ export function PageConversation() {
   const fil = (variante: Variante) => (
     <>
       {messages.map((m, i) =>
-        m.id === derniere && tour.arrivee === "repli" ? null : m.role === "user" ? (
+        (m.id === derniere && tour.arrivee === "repli") || (scene && m.role !== "user") ? null : m.role === "user" ? (
           <p
             key={m.id}
             className="bulle-moi"
@@ -181,16 +190,16 @@ export function PageConversation() {
           </Fragment>
         ),
       )}
-      {(tour.enCours || tour.arrivee === "repli") && (
+      {!scene && (tour.enCours || tour.arrivee === "repli") && (
         <div className="claire" aria-live="polite">
           <Etapes etapes={tour.etapes} enCours={tour.enCours} plie={tour.arrivee === "repli"} />
         </div>
       )}
-      {panne && <LignePanne genre={panne.genre} onReessayer={() => tour.reessayer(panne.question)} />}
+      {!scene && panne && <LignePanne genre={panne.genre} onReessayer={() => tour.reessayer(panne.question)} />}
     </>
   )
 
-  const symbole = <SymboleVoyageur key={tours} enCours={tour.enCours} arrivee={tour.arrivee} />
+  const symbole = scene ? null : <SymboleVoyageur key={tours} enCours={tour.enCours} arrivee={tour.arrivee} />
   const derniereReponse = messages.findLast((m) => m.role === "assistant")
   const apresCrise = Boolean(derniereReponse && messages.at(-1) === derniereReponse && donneesDone(derniereReponse).crise)
   const champ = (variante: Variante) => (

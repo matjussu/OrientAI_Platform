@@ -6,7 +6,9 @@
  * A. Question posée à l'accueil (charte du prototype, tableau l. 993) : accueil qui s'efface avec un léger flou (240 ms,
  *    sortie), conversation qui apparaît (240 ms), champ qui glisse de sa place sur l'accueil à la sienne (420 ms,
  *    déplacement), bulle qui part du champ (24 et 14 px plus loin, échelle 0,96, opacité 0,2 ; 420 ms, déplacement).
- *    Racine immobile ; au repos, plus aucun nom ni attribut de passage.
+ *    Racine immobile ; au repos, plus aucun nom ni attribut de passage. Rien de Claire (étapes, symbole, panne,
+ *    réponse) avant la fin de la scène (prototype : reflechir() à 420 ms) ; le flux doublé envoie pourtant une étape
+ *    tout de suite.
  * B. Même geste en mouvement réduit : fondu enchaîné, ni flou ni trajet.
  * C. Navigateur sans l'API (levier : document.startViewTransition retiré avant les scripts de la page) : aucune
  *    transition, la conversation apparaît en fondu (html[data-repli], 240 ms), la navigation aboutit.
@@ -101,6 +103,16 @@ async function question(nav, taille, reduit) {
   const champ = p.locator(`${mise} form.champ`).first()
   await champ.locator("textarea").fill(QUESTION)
   const depart = await champ.evaluate((f) => { const r = f.getBoundingClientRect(); return { x: r.left, y: r.top } })
+  // Première apparition de Claire (étapes, symbole, panne, réponse) après l'envoi, relevée à chaque image.
+  await p.evaluate(() => {
+    window.__envoi = performance.now()
+    window.__claire = null
+    const lire = () => {
+      if (window.__claire === null && document.querySelector(".cq-ordi .claire, .cq-tel .claire, .cq-ordi .panne, .cq-tel .panne, .symbole-voyageur")) window.__claire = performance.now() - window.__envoi
+      if (window.__claire === null && performance.now() - window.__envoi < 3000) requestAnimationFrame(lire)
+    }
+    requestAnimationFrame(lire)
+  })
   await champ.locator("textarea").press("Enter")
   await p.waitForURL(/\/conversation\//)
   await p.waitForSelector(`${mise} .bulle-moi`)
@@ -109,6 +121,8 @@ async function question(nav, taille, reduit) {
   const vts = await p.evaluate(() => window.__vt)
   const vt = vts[0] ?? {}
   const v = taille
+  const claire = await p.evaluate(() => window.__claire)
+  check(claire !== null && claire >= 420 && claire < 1000, `${nom} : Claire n'apparaît qu'après la scène, 420 ms (${claire === null ? "jamais" : claire.toFixed(0) + " ms après l'envoi"})`)
   check(vts.length === 1, `${nom} : une transition pour la question (${vts.length})`)
   check(vt.passage === "question", `${nom} : passage « question » posé au départ (${vt.passage})`)
   const arrivee = await p.evaluate((m) => {
