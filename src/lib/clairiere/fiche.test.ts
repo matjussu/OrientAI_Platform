@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest"
 import { FicheSchema, type Fiche } from "@/lib/api/fiches-schemas"
 
 import {
-  METROPOLE, admission, apres, ariaMentions, cout, enMots, etiquettes, mentions, noteSources, projeter, promo, tendance, vignette,
+  METROPOLE, nomSource, admission, apres, ariaMentions, cout, enMots, etiquettes, mentions, noteSources, projeter, promo, tendance, vignette,
 } from "./fiche"
 
 // Le contrat lui-même (vecteurs produits par scripts/refonte-clairiere/vecteurs_c5.py), jamais une copie tapée.
@@ -50,6 +50,24 @@ describe("Fiche : la route plus C5, pour chaque vecteur du contrat", () => {
   })
 })
 
+describe("Note des sources", () => {
+  it("chaque source des vecteurs du contrat a un nom court (aucun nom ne disparaît en silence)", () => {
+    const ids = new Set<string>()
+    const relever = (x: unknown): void => {
+      if (Array.isArray(x)) return x.forEach(relever)
+      if (x && typeof x === "object") {
+        const o = x as Record<string, unknown>
+        if (o.source && typeof o.source === "object" && "id" in (o.source as object)) ids.add((o.source as { id: string }).id)
+        if (typeof o.source_id === "string") ids.add(o.source_id)
+        Object.values(o).forEach(relever)
+      }
+    }
+    VECTEURS.forEach((v) => relever(v.fiche))
+    expect(ids.size).toBeGreaterThan(3)
+    expect([...ids].filter((i) => !nomSource(i))).toEqual([])
+  })
+})
+
 describe("C5-V1 : les textes de l'atelier 2.4 (Licence Informatique, Toulouse III)", () => {
   const f = fiche("C5-V1")
   it("en-tête", () => {
@@ -71,7 +89,7 @@ describe("C5-V1 : les textes de l'atelier 2.4 (Licence Informatique, Toulouse II
     expect(apres(f)).toEqual({ titre: "APRÈS LA LICENCE", faits: [], vide: "Pas encore de chiffres d'insertion pour cette licence." })
   })
   it("note des sources : les vrais noms (le droit d'inscription vient du tableau ministériel, pas de Service-public)", () => {
-    expect(noteSources(f)).toBe("Parcoursup 2025, Ministère de l'Enseignement supérieur, Service-public.fr")
+    expect(noteSources(f)).toBe("Parcoursup 2023 à 2025, Ministère de l'Enseignement supérieur, Service-public.fr")
   })
 })
 

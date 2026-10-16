@@ -1,0 +1,73 @@
+# Lot 2 Clairière, sous-lot c : fiche formation 2.4 (ordinateur)
+
+Ordre 2026-10-15-2322 (Jarvis). Branche `feat/clairiere-lot2-fiche-site`, base `refonte/clairiere` (après #81 C5-bis,
+#80 3d et #82 avis). Le site lit C5 dès que le moteur le rend et retombe sur la route actuelle sinon (vecteur C5-R1) :
+la fiche se compare donc à l'atelier **avant** le déploiement du moteur. Moteur non touché. Le téléphone (feuille du bas)
+est une étape suivante, après le sous-lot mouvement de la Coquille (Jarvis 16/10) ; d'ici là, l'ancien panneau sert de
+pont sous 768 px.
+
+## Ce que le sous-lot pose
+
+- `src/lib/clairiere/fiche.ts` : les blocs de 2.4 tirés de la fiche de la route plus C5 (en-tête, vignette, admission et
+  tendance, mentions, promo, coût, après, note des sources). Chaque état que l'atelier ne dessine pas suit une
+  proposition isolée sous un nom `CHOIX_*`, pour basculer sans refonte. Testé sur le contrat lui-même
+  (`contrats/vecteurs/C5-fiche.json`, qui porte maintenant la fiche complète de chaque vecteur), 13 tests.
+- `src/components/clairiere/fiche/` : `Fiche.tsx` (classes et styles de l'atelier), `HoteFiche.tsx` (pose la fiche dans
+  la conversation et dans Mes possibilités), `largeur.ts` (seuil de 768 px de la coquille).
+- Placement (accords Jarvis 16/10) : colonne de 440 px à droite, non modale ; la barre latérale se cache pendant
+  l'ouverture par le repli existant de la Coquille (`basculerRepli`, aucune ligne de `Coquille.tsx`) ; focus à la fiche,
+  Échap ferme, focus rendu au déclencheur.
+- Fichiers du lot 1 touchés, sur accord : `VueConversation.tsx` (main en ligne quand la fiche est ouverte, en-tête replié
+  de 2.4), `Cartes.tsx` (classe `ouverte` de l'atelier ; le nom annonce un dialogue au téléphone, `aria-expanded` et
+  `aria-controls` à l'ordinateur), `etats-lot1.mjs` (export d'`etatConversation`, comme #80).
+- Le contexte des possibilités expose la fiche ouverte et cesse de rendre l'ancien panneau à l'ordinateur.
+
+## Mesures (16/10, serveur de prod local, arbre fusionné avec refonte/clairiere)
+
+| Étape | Résultat |
+|---|---|
+| 2.4 ordinateur, compte strict | 0 pixel, 3 passages ; planche `planche-Conv-5-fiche-ordi.png` |
+| Leviers | luminosité, un_px, gardien_decalage, gardien_taille : rouges, motif lu ; témoin `VK_FICHE=C5-R1` (moteur sans C5) : 344 307 pixels, tous dans la colonne de la fiche |
+| Tous les écrans | atelier 70 sur 70, site 70 sur 70 (fiche fermée : toute la conversation du lot 1 à 0 pixel) |
+| Comportement | possibilites.verif 45 sur 45 (barre cachée puis revenue, focus, colonne de 440 px) ; conversation-a11y 20 (annonce selon la vue), conversation-suite, conversation-mouvement, pannes, coquille, accueil, réglages : verts |
+| Gate statique | tsc 0, eslint 0 erreur, vitest 318 sur 318 (panneau.test.tsx joué en largeur de téléphone, où l'ancien panneau sert encore de pont) |
+
+## Écarts avec l'atelier (référence dérivée déclarée, `ecarts-acceptes-lot2.json`)
+
+- Conversation : les dérivations de 2.3 au lot 1 (Q16, Q15), restreintes aux cartes et à la lecture (les cartes ne
+  portent pas encore les faits de C5), recopiées par programme (une insécable invisible de « Coût : » l'exigeait).
+- Note des sources de la fiche : les vraies sources, « Parcoursup 2023 à 2025, Ministère de l'Enseignement supérieur,
+  Service-public.fr » au lieu de « Parcoursup 2025, Service-public.fr » (question 6.8).
+
+## À trancher par Matteo
+
+Planches dans `planches-6x/`, fiches réelles de la base 8f1827b322de choisies par règle (`vecteurs_c5.py --planches`),
+ouvertes dans le site lui-même. Reco en une ligne pour chacune ; le comportement par défaut suit la reco.
+
+| Cas | Planches (avec / sans la donnée) | Reco (comportement actuel) |
+|---|---|---|
+| 6.2 Coût hors « droits + CVEC » | `6.2-droits-et-CVEC-atelier` (avec) ; `6.2-droits-à-0` ; `6.2-scolarité-annuelle` ; `6.2-scolarité-du-cycle-seule`, `6.2-fourchette` (bloc absent) | « X € par an » pour les droits seuls ou la scolarité annuelle ; « Pas de droits d'inscription » à 0 € (398 formations) ; scolarité du cycle, fourchette, apprentissage : bloc absent tant qu'une phrase n'est pas validée |
+| 6.3 Apprentissage sans taux | `6.3-apprentissage-sans-taux` | « N places » seul, sans anneau |
+| 6.4 Outre-mer | `6.4-outre-mer` (sans vignette) ; `6.2-droits-et-CVEC-atelier` (avec) | pas de vignette hors de la métropole et de la Corse |
+| 6.5 « Non sélective » au toucher | `6.5-Non-sélective-définition` | « Dans la limite des places, aucun vœu n'est refusé : la réponse est « oui » ou « oui-si ». S'il y a plus de vœux que de places, les dossiers sont classés. » D'après parcoursup.gouv.fr, « Comment les formations examinent les candidatures ? » (citations relevées par recherche, la page refusant la lecture automatique : à relire) |
+| 6.6 Mentions | `6.6-mention-TBF-non-nulle` | 4 segments comme l'atelier, TB = très bien + très bien avec félicitations |
+| 6.7 Titre « Après la… » | `6.7-BUT-avec-insertion-InserSup`, `6.7-BTS-avec-insertion-InserJeunes`, `6.7-prépa`, `6.7-master` | « APRÈS LE BUT », « APRÈS LE BTS », « APRÈS LA PRÉPA », « APRÈS LE MASTER »… même règle que l'atelier par type ; ligne d'absence « Pas encore de chiffres d'insertion pour ce BTS. » accordée au type |
+| 6.8 Note des sources | toutes | noms courts par source, Parcoursup regroupé sur ses années (vraies sources, voir plus haut) |
+| Taux d'insertion en mots | `arrondi-mediane` ; tableau ci-dessous | voir ci-dessous |
+| Hauteur de la tendance | `6.2-droits-et-CVEC-atelier` | la plus haute barre fait 25 px, les autres au prorata (redonne 23, 25, 20 de l'atelier) |
+| Fiche depuis Mes possibilités (sans maquette) | `sans-maquette-fiche-depuis-mes-possibilites` | la même colonne qu'en 2.4, à droite de la frise |
+| Bouton une fois sauvegardée (sans maquette) | `sans-maquette-bouton-sauvegardee` | « Sauvegardée dans Mes possibilités », signet plein, `aria-pressed` |
+
+### Taux d'insertion en mots (prototype : « 1 sur 3 » pour 33,33 %)
+
+Neuf taux réels, quantiles 0 à 100 % de l'emploi salarié à 12 mois des 486 lignes InserSup de rang 1, passés dans la
+fiche de Blagnac et relus dans la page (`~/projets/_orientai-ref/clairiere-lot2/planches-6x/lus.json`). Règle actuelle :
+fraction simple (1/4, 1/3, 1/2, 2/3, 3/4) à 2 points près, sinon « N sur 10 ».
+
+| Taux réel | 15 | 47,62 | 56,06 | 61,9 | 63,45 | 66,67 | 72,22 | 80 | 100 |
+|---|---|---|---|---|---|---|---|---|---|
+| Écrit | 2 sur 10 | 5 sur 10 | 6 sur 10 | 6 sur 10 | 6 sur 10 | 2 sur 3 | 7 sur 10 | 8 sur 10 | 10 sur 10 |
+
+Lecture : la règle mélange deux échelles (« 2 sur 3 » à côté de « 7 sur 10 ») et arrondit fort (15 % écrit « 2 sur 10 »).
+Reco : **le pourcentage**, « 63 % en emploi 12 mois après », comme tous les autres chiffres de la fiche (45 %, 97 %) ; la
+forme « sur » seulement si Matteo tient au prototype, et alors toujours « sur 10 ».

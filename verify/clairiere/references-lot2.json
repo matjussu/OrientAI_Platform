@@ -54,9 +54,9 @@
         ".carte-f .etiq = « Non sélective »": 1,
         ".carte-f .etiq = « Prépa intégrée »": 1,
         ".lecture .note-chiffres « . Coût : droits d'inscription annuels »": 1,
-        ".fiche .note-chiffres « Parcoursup 2025, Service-public.fr » -> « Parcoursup 2025, Ministère de l'Enseignement supérieur, Service-public.fr »": 1
+        ".fiche .note-chiffres « Parcoursup 2025, Service-public.fr » -> « Parcoursup 2023 à 2025, Ministère de l'Enseignement supérieur, Service-public.fr »": 1
       },
-      "sha256": "0a4e925932a154a0c022c07f32bbef7b17df88022ab4825317dbcce8a4aeb6c3"
+      "sha256": "3947c602ddf121408423f04fc8b4b66db0c40bbadb45c4d1ddbd837498e16f8e"
     }
   }
 }

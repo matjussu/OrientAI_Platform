@@ -55,6 +55,10 @@ ferme avec la mesure qui le ferme.
 | e2e de l'ancienne conversation : 9 rouges depuis le 1b | avant bascule | 16/10 : mêmes 9 tests rouges sur 46557a0 (tête de 1b, copie jetable) et sur le lot 2 (orientia-stream, orientia-v2, orientia-error-propagation, screen-reader-cues) ; à réécrire sur la conversation Clairière ou à retirer |
 | Anciens harnais de Mes possibilités (verify/possibilites.verif.mjs, verify/domaines.verif.mjs) | avant bascule | ils visent l'ancienne page (filtres par domaine, « Voir les N autres »), retirée au lot 2 |
 | Hook des fondus copié dans Échéances, Réglages, Rendez-vous, Mes possibilités | avant bascule | quatre copies de useFondus (grep) ; à mettre en commun |
+| sonner encore chargé hors du parcours : Toaster du layout (src/app/layout.tsx, components/ui/sonner.tsx) et ConversationItem.tsx (code mort) | avant bascule, avec le retrait des anciens écrans | 16/10, après #82 : plus aucun import de sonner dans le parcours Clairière (grep) ; ces deux-là ne servent qu'aux pages anciennes (Jarvis, 12848) |
+| Fiche 2.4 au téléphone : feuille du bas et recul de la page | 2, après le sous-lot mouvement | pont provisoire : sous 768 px l'ancien panneau (PanneauFiche.tsx) reste en service ; pageEnRecul et 2 conditions de Coquille.tsx à poser sur la Coquille à jour (Jarvis 16/10) ; panneau.test.tsx part avec le pont |
+| Fiche 2.4 : vignette sans lien, carte agrandie non posée | 2 (F3) | magasin Blob clairiere-fond-de-carte (go Matteo 12838), extrait au zoom 11 ; repli exigé sans fond de carte (Jarvis 16/10) |
+| Cartes de la conversation : coût, « Non sélective », « Prépa intégrée » de C5 pas encore affichés | 2 (avec C5 déployé) | la trame les portera (C5, section 3) ; 2.3 et la conversation de 2.4 gardent les dérivations de Q16 d'ici là |
 
 ## Fermés
 

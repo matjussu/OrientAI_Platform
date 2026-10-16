@@ -285,17 +285,46 @@ export const CHOIX_NOMS_SOURCES: Readonly<Record<string, string>> = {
   tableau_droits_2026_2027: "Ministère de l'Enseignement supérieur",
   code_travail_l6211_1: "Code du travail",
   onisep_ideo_actions_es: "Onisep",
-  insersup: "InserSup",
-  inserjeunes: "InserJeunes",
 }
+/** Dispositifs d'insertion : nommés par préfixe d'identifiant (base 8f1827b322de : insersup, insersup_salaires_2022,
+ * inserjeunes_bts, inserjeunes_cfa_bts ; relevé du 16/10 sur insertion_lue). */
+const PREFIXES_SOURCES: readonly [string, string][] = [["insersup", "InserSup"], ["inserjeunes", "InserJeunes"]]
+export const nomSource = (id: string) =>
+  CHOIX_NOMS_SOURCES[id] ?? (/^parcoursup/.test(id) ? "Parcoursup" : PREFIXES_SOURCES.find(([p]) => id.startsWith(p))?.[1])
+
+/** Parcoursup se regroupe sur ses années (« Parcoursup 2023 à 2025 » quand la tendance en montre trois). */
+const ANNEE_PARCOURSUP = /^parcoursup(?:_apprentissage)?_(\d{4})$/
 
 export function noteSources(f: Fiche): string | null {
-  const ids: string[] = []
-  for (const r of Object.values(f.rubriques)) for (const c of Array.isArray(r) ? r : [r]) if (c && typeof c === "object" && "source" in c && c.source?.id) ids.push(c.source.id)
+  const vus: { id: string; session: string | null }[] = []
+  const relever = (x: unknown): void => {
+    if (Array.isArray(x)) return x.forEach(relever)
+    if (x && typeof x === "object") {
+      // Chiffres de la route : `source.id` ; chiffres ajoutés par C5 (série, promo) : `source_id` à plat (C5-fiche.md, 2).
+      const o = x as { source?: { id?: string }; source_id?: string; session?: string | null }
+      const id = o.source?.id ?? o.source_id
+      if (id) vus.push({ id, session: o.session ?? null })
+    }
+  }
+  Object.values(c5(f).rubriques).forEach(relever)
   const ins = c5(f).insertion as { source_id?: string } | undefined
-  if (ins?.source_id) ids.push(ins.source_id)
-  const noms = [...new Set(ids.map((i) => CHOIX_NOMS_SOURCES[i]).filter(Boolean))]
-  return noms.length ? noms.join(", ") : null
+  if (ins?.source_id) vus.push({ id: ins.source_id, session: null })
+  const annees = new Set<number>()
+  const noms: string[] = []
+  for (const { id, session } of vus) {
+    const a = ANNEE_PARCOURSUP.exec(id)?.[1] ?? (id === "page_publique_parcoursup" ? session : null)
+    if (a) {
+      if (!noms.includes("Parcoursup")) noms.push("Parcoursup")
+      annees.add(Number(a))
+      continue
+    }
+    const n = nomSource(id)
+    if (n && !noms.includes(n)) noms.push(n)
+  }
+  const tri = [...annees].sort()
+  const parcoursup = tri.length > 1 ? `Parcoursup ${tri[0]} à ${tri.at(-1)}` : tri.length ? `Parcoursup ${tri[0]}` : "Parcoursup"
+  const sortie = noms.map((n) => (n === "Parcoursup" ? parcoursup : n))
+  return sortie.length ? sortie.join(", ") : null
 }
 
 export const libellePlateforme = (f: Fiche) => (f.plateforme === "monmaster" ? "MonMaster" : "Parcoursup")
