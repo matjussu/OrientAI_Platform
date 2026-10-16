@@ -66,13 +66,13 @@ ferme avec la mesure qui le ferme.
 | Lieu de la carte sur deux lignes, souvent coupé au trait d'union | cosmétique | 127 lieux sur 419 au téléphone, 30 à l'ordinateur (lignes peintes comptées, témoin Saint-Martin-d'Hères) (planches-reelles/DEFAUTS.md, n° 12) |
 | Recherches toutes vides sans fiche : aucun badge, aucune trace des recherches | à arbitrer | 1 tour sur 72 (G5-01, tour 3), badgeVerifie sans fiche ni page (planches-reelles/DEFAUTS.md, n° 13) |
 | C4-02 à réaligner des deux côtés (vecteur + empreinte de tests/api/test_clairiere.py) avec la prochaine PR moteur (C5, Claudette 2) | moteur | décision Matteo 12886 : Clairière n'est plus une page officielle ; le vecteur C4-02 la range encore dans « PAGES OFFICIELLES » ; le site dérive l'attendu (reponse.test.ts, 1 vecteur dérivé exigé) |
-| Panneau Vérifié : « 0 chiffre de cette réponse retrouvé dans les données officielles », coché, sur une réponse sans chiffre | à arbitrer | vu le 16/10 sur la réponse live qui ne cite que les repères de Clairière (planche SANS-MAQUETTE-badge-reperes-clairiere) ; comportement antérieur pour toute réponse sans chiffre vérifié |
 | Échéances : la confirmation ouverte garde « Ouvre le 11 mars » dans son détail | cosmétique | tête au 12/03/2027 (jour simulé, planche SANS-MAQUETTE-echeances-2027-03-12) ; détail de l'atelier repris tel quel, antérieur à l'ordre 1345 |
 
 ## Fermés
 
 | Item | Mesure qui le ferme |
 |---|---|
+| Panneau Vérifié : « 0 chiffre de cette réponse retrouvé… », coché, sur une réponse sans chiffre | décision Jarvis du 16/10 : ligne retirée quand le nombre est 0 (reponse.ts, resume null) ; l'affichaient 8 réponses réelles sur les 67 qui ont un panneau (72 tours v2f et 10 live) ; test sur les 7 cas du dépôt, rouge rejoué sur 80290c5 ; compte strict 71/71 inchangé (Ver-1 : 14 chiffres, Ver-2 : 2) |
 | Fiche 2.4 coupée, rien ne défile (planches réelles n° 1) | #89 (Claudette 2, 2e0d215) ; confirmation indépendante du 16/10 (ordre 1345, mesure-fiches.mjs) : 419 fiches réelles ouvertes, 0 coupée à l'ordinateur et 0 au téléphone, 419 défilables ; celles qui dépassaient au départ (153 ordi, 295 tél) sont entières une fois défilées. Critère validé dans les deux sens sur 254fda6 (3/7 et 7/7 coupées) ; un scrollTop réglé par script en overflow hidden ne compte pas comme atteignable |
 | Intertitres Markdown `##` du moteur affichés bruts (planches réelles n° 2) | ordre 2026-10-16-1345 : corps.ts les lit comme intertitres ; 24 titres sur 72 tours deviennent 24 intertitres, aucun bloc ne garde « # » (donnees-reelles.test.ts, rouge rejoué sur 80290c5) |
 | Identifiants internes `[psup:…]` dans le texte affiché (n° 3) | ordre 1345 : sansIdentifiants (corps.ts) sur l'affichage, la copie et la lecture à voix haute ; préfixes psup, psup_app, mm (OrientIA src/eval/format_d.py:87-92 ; 313 fiches de prod) ; réponse live réelle à 2 identifiants : 0 affiché ; 72 tours v2f : 0 avant, 0 après (test rouge rejoué sur 80290c5) |
