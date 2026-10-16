@@ -8,7 +8,13 @@
  * SUPPOSÉ, l'atelier ne le montre pas : comparaison sans casse ni accents ; messages de l'élève lus avant ceux de
  * Claire ; un message dont le terme est loin du début est coupé avant lui (« … ») pour que le surlignage reste
  * visible malgré la coupure en fin de ligne (clairiere.css, .resultats-hist small).
+ *
+ * Les messages de Claire sont cherchés et cités dans leur texte lisible (corps.ts, texteLisible) : le texte stocké est
+ * le Markdown du moteur, et 72 réponses réelles sur 72 contiennent du gras « ** » qui sortait tel quel dans l'extrait
+ * (planches réelles du 16/10, défaut 5). Les messages de l'élève restent tels qu'il les a écrits.
  */
+import { texteLisible } from "./corps"
+
 export interface MessageCherche {
   role: "user" | "assistant"
   content: string
@@ -83,9 +89,12 @@ export function rechercher(conversations: ConversationCherchee[], brut: string):
       parTitre.push({ id: c.id, quand: c.updatedAt, titre: decouper(c.title, terme), extrait: null })
       continue
     }
-    const ordonnes = [...c.messages.filter((m) => m.role === "user"), ...c.messages.filter((m) => m.role === "assistant")]
-    const m = ordonnes.find((x) => trouver(x.content, terme) >= 0)
-    if (m) parTexte.push({ id: c.id, quand: c.updatedAt, titre: [{ texte: c.title, vu: false }], extrait: extrait(m.content, terme) })
+    const ordonnes = [
+      ...c.messages.filter((m) => m.role === "user").map((m) => m.content),
+      ...c.messages.filter((m) => m.role === "assistant").map((m) => texteLisible(m.content)),
+    ]
+    const m = ordonnes.find((x) => trouver(x, terme) >= 0)
+    if (m !== undefined) parTexte.push({ id: c.id, quand: c.updatedAt, titre: [{ texte: c.title, vu: false }], extrait: extrait(m, terme) })
   }
   return [...parTitre, ...parTexte]
 }

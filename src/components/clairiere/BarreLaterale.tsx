@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { useState } from "react"
+import { useRef, useState } from "react"
 
 import { useConversations } from "@/contexts/conversations-context"
 import { usePossibilites } from "@/contexts/possibilites-context"
@@ -13,6 +13,7 @@ import { useCoquille } from "./Coquille"
 import { Grain } from "./Grain"
 import { IcoCalendrier, IcoLoupe, IcoPersonne, IcoPlus, IcoReglages, IcoReplier, IcoSignet } from "./icones"
 import { RechercheBarre } from "./RechercheHistorique"
+import { useDebordement } from "./use-debordement"
 
 /**
  * Barre latérale de l'ordinateur (atelier : écrans 1.1 Dir-1-matiere pour la première visite,
@@ -29,12 +30,15 @@ export function BarreLaterale({ classe }: { classe?: string } = {}) {
   const pathname = usePathname()
   const router = useRouter()
   const [recherche, setRecherche] = useState(false)
+  const refHist = useRef<HTMLUListElement>(null)
 
   const nbPossibilites = possibilites?.pret ? possibilites.donnees.items.length : 0
   const groupes = grouperHistorique(
     conversations.map((c) => ({ id: c.id, titre: c.title, quand: c.updatedAt })),
     aujourdhui,
   )
+  // La liste n'existe pas pendant la recherche : la clé change aussi à sa réapparition.
+  const defile = useDebordement(refHist, `${conversations.length}-${recherche}`)
   const actif = (href: string) => (pathname === href ? { className: "actif", "aria-current": "page" as const } : {})
 
   const nouvelle = () => {
@@ -106,7 +110,7 @@ export function BarreLaterale({ classe }: { classe?: string } = {}) {
               <IcoLoupe />
             </button>
           </div>
-          <ul className="hist" style={{ position: "relative" }}>
+          <ul ref={refHist} className={defile ? "hist defile" : "hist"} style={{ position: "relative" }}>
             {groupes.map((g, i) => [
               <li key={g.libelle} className="hist-groupe" aria-hidden="true" style={i > 0 ? { paddingTop: "25px" } : undefined}>
                 {g.libelle}

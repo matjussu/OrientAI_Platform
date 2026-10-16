@@ -5,10 +5,13 @@
  *
  * Formes mesurées sur les 79 réponses complètes du banc v2l (13/10) : 865 puces « - », 210 lignes en gras seules, aucun
  * titre « # », aucun tableau, aucune réponse qui commence en gras (0 sur 79) : c'est la règle de
- * l'atelier (« l'essentiel en gras d'abord », README) qui le met en avant.
+ * l'atelier (« l'essentiel en gras d'abord », README) qui le met en avant. Le moteur écrit pourtant des titres « ## » :
+ * 24 dans 7 tours sur 72 de trames_v2f_72.jsonl (planches réelles du 16/10, docs/refonte-clairiere/planches-reelles,
+ * défaut 2) ; ils deviennent des intertitres, comme une ligne en gras seule.
  *
  * Une ligne en gras seule suivie de deux-points (« **Licence (3 ans)** : ») devient un intertitre sans ses deux-points,
- * comme les intertitres de l'atelier ; c'est la seule chose que le découpage retire (test sur les réponses réelles).
+ * comme les intertitres de l'atelier ; c'est la seule chose que le découpage retire (test sur les réponses réelles),
+ * avec les marques « ## » d'un titre et les identifiants internes de la base (`sansIdentifiants`).
  *
  * Typographie française à l'affichage (règle de l'ordre) : espace insécable avant « : ; ? ! » et dans « », entre un
  * nombre et son unité. Le texte stocké n'est pas modifié.
@@ -20,7 +23,34 @@ export type Bloc =
   | { type: "liste"; items: string[] }
 
 const GRAS_SEUL = /^\*\*(.+?)\*\*\s*:?\s*$/
+/** Titre Markdown « ## Les voies en 2 ans » ; gras et dièses de fermeture retirés du texte de l'intertitre. */
+const TITRE = /^#{1,6}\s+(.+?)\s*#*\s*:?\s*$/
 const PUCE = /^\s*[-*•] +/
+
+/**
+ * Identifiants internes de la base écrits par le moteur dans son texte (« … de l'université de Brest [psup:36012] ») :
+ * 2 dans 1 réponse live sur 10 du moteur de prod (16/10), 0 dans les 72 tours v2f (planches réelles, défaut 3).
+ * Préfixes : les trois espaces de la base, psup, psup_app, mm (OrientIA src/eval/format_d.py:87-92 ; 313 fiches de
+ * prod relevées le 16/10 : 268 psup, 38 psup_app, 7 mm). Retirés avec leurs crochets ou parenthèses et l'espace qui
+ * les précède ; un identifiant nu (sans crochets) aussi.
+ */
+const IDENTIFIANT = /\s?[[(]\s*(?:psup_app|psup|mm):[\w-]+\s*[\])]|\b(?:psup_app|psup|mm):\d[\w-]*/g
+
+export function sansIdentifiants(t: string): string {
+  return t.replace(IDENTIFIANT, "")
+}
+
+/**
+ * Texte lisible d'une réponse, sans balisage Markdown ni identifiant interne : extraits de la recherche dans
+ * l'historique (défaut 5 des planches réelles : 72 réponses réelles sur 72 contiennent du gras « ** »).
+ */
+export function texteLisible(t: string): string {
+  return sansIdentifiants(t)
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, "$1")
+    .replace(/^\s*#{1,6}\s+/gm, "")
+    .replace(/^\s*[-*•] +/gm, "")
+    .replace(/\*\*|__|`/g, "")
+}
 
 /**
  * `accueil` : la réponse ouvre sur une phrase qui reconnaît le moment, consigne du moteur pour un mal-être fort ou léger
@@ -64,11 +94,11 @@ function blocsSimples(corps: string): Bloc[] {
     for (const brut of paragraphe.split("\n")) {
       const ligne = brut.trim()
       if (!ligne) continue
-      const gras = ligne.match(GRAS_SEUL)
+      const gras = ligne.match(GRAS_SEUL) ?? ligne.match(TITRE)
       if (gras) {
         viderTexte()
         viderListe()
-        out.push({ type: "inter", texte: gras[1].trim().toLocaleUpperCase("fr-FR") })
+        out.push({ type: "inter", texte: gras[1].replace(/\*\*/g, "").trim().toLocaleUpperCase("fr-FR") })
       } else if (PUCE.test(brut)) {
         viderTexte()
         liste.push(ligne.replace(PUCE, ""))

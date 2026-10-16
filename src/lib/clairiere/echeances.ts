@@ -66,6 +66,8 @@ export interface Etape {
   fin: string
   lien: string
   tete: { titre: string; texte: string; bouton: string }
+  /** Date (« 11 mars ») de la tête dessinée par l'atelier pour cette étape, ou null : l'état qu'elle décrit. */
+  teteDate: string | null
 }
 
 export const ETAPES: readonly Etape[] = DEMO.map((d) => {
@@ -84,6 +86,7 @@ export const ETAPES: readonly Etape[] = DEMO.map((d) => {
     fin: d.fin,
     lien: d.lien,
     tete: t ? { titre: t.titre, texte: t.texte, bouton: t.bouton } : { titre: d.titre, texte: a?.detail ?? "", bouton: BOUTON_PAR_DEMARCHE[demarche] },
+    teteDate: t ? t.date : null,
   }
 })
 
@@ -115,6 +118,27 @@ export interface Tete {
   etape: Etape
   /** Date en grand : la fin si l'étape est ouverte, sinon son ouverture. */
   date: string
+  /** Étape pas encore ouverte : la date est son ouverture, annoncée par « Ouvre le ». */
+  ouvre: boolean
+  titre: string
+  texte: string
+}
+
+/**
+ * Tête d'une étape à venir. L'atelier en dessine une seule (7.2, la bourse au 1er mars, sa tête datée du 1er mars) :
+ * elle est gardée telle quelle. Une tête de l'atelier écrite pour un autre état (les vœux : « Dernier jour pour
+ * formuler vos vœux », datée du 11 mars, la fin) s'affichait avec la date d'ouverture : « 20 janv. : Dernier jour pour
+ * formuler vos vœux » tout jour avant le 20/01/2027 (planches réelles du 16/10, défaut 8). Hors état dessiné, décision
+ * Jarvis du 16/10 sur proposition : « Ouvre le » au-dessus de la date, le titre de l'étape, son détail sans phrase
+ * « jusqu'à cette date ».
+ */
+function teteAVenir(e: Etape): Omit<Tete, "etape"> {
+  if (e.teteDate === dateCourte(e.ouverture)) return { date: e.ouverture, ouvre: false, titre: e.tete.titre, texte: e.tete.texte }
+  const texte = (e.detail ?? e.tete.texte)
+    .split(/(?<=[.!?])\s+/)
+    .filter((phrase) => !/jusqu'à cette date/i.test(phrase))
+    .join(" ")
+  return { date: e.ouverture, ouvre: true, titre: e.titre, texte }
 }
 
 /**
@@ -127,9 +151,9 @@ export interface Tete {
 export function prochaineEtape(etapes: readonly Etape[], jour: string): Tete | null {
   const vivantes = etapes.filter((e) => e.fin >= jour)
   const ouvertes = vivantes.filter((e) => e.ouverture <= jour).sort((a, b) => a.fin.localeCompare(b.fin))
-  if (ouvertes.length) return { etape: ouvertes[0], date: ouvertes[0].fin }
+  if (ouvertes.length) return { etape: ouvertes[0], date: ouvertes[0].fin, ouvre: false, titre: ouvertes[0].tete.titre, texte: ouvertes[0].tete.texte }
   const avenir = [...vivantes].sort((a, b) => a.ouverture.localeCompare(b.ouverture))
-  return avenir.length ? { etape: avenir[0], date: avenir[0].ouverture } : null
+  return avenir.length ? { etape: avenir[0], ...teteAVenir(avenir[0]) } : null
 }
 
 export interface Mois {
