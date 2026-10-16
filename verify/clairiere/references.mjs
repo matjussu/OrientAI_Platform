@@ -67,6 +67,61 @@ export const nomReference = (nom) => nom.replace(".dc.html", ".png")
 // capture du site ; les passages suivants comparaient le site à lui-même. Les deux fichiers étaient identiques à
 // l'octet dans les deux worktrees (le site du lot 0 rendait bien l'atelier), mais le contrôle était aveugle.
 export const nomMasque = (ref) => ref.replace(/\.png$/, "-masque.png")
+
+/**
+ * Référence dérivée (accord Jarvis du 15/10 21h12, décisions Q15 et Q16 de Matteo) : l'artboard auquel on retire
+ * EXACTEMENT ce que la décision retire, déclaré dans ecarts-acceptes*.json (`derivation`). L'originale reste intacte
+ * et garde son empreinte ; la dérivée a la sienne (`derivee` du manifeste). Tout l'écran reste comparé au seuil 0
+ * contre elle. Chaque retrait doit trouver au moins une cible, sinon la dérivation échoue (déclaration fausse).
+ *   derivation : { retirer: [sélecteur...], retirer_si_texte: [{ selecteur, texte }...] (élément de ce texte exact),
+ *                  retirer_texte: [{ selecteur, texte }...] (fragment de texte retiré d'un nœud),
+ *                  styler: [{ selecteur, proprietes: { propriété CSS: valeur } }...] (style posé sur les éléments, quand
+ *                  le retrait décidé change une mise en page que le site calcule : 2.3 téléphone, grille des chiffres à
+ *                  2 colonnes une fois le 3e retiré, accord Jarvis 15/10 23h36) }
+ * Les styles passent après les retraits.
+ */
+export const nomDerivee = (ref) => ref.replace(/\.png$/, "-derivee.png")
+
+export async function deriver(page, derivation) {
+  return page.evaluate((d) => {
+    const compte = {}
+    for (const sel of d.retirer ?? []) {
+      const els = [...document.querySelectorAll(sel)]
+      if (!els.length) throw new Error(`dérivation : rien à retirer pour ${sel}`)
+      els.forEach((e) => e.remove())
+      compte[sel] = els.length
+    }
+    for (const { selecteur, texte } of d.retirer_si_texte ?? []) {
+      const els = [...document.querySelectorAll(selecteur)].filter((e) => e.textContent.trim() === texte)
+      if (!els.length) throw new Error(`dérivation : aucun ${selecteur} de texte « ${texte} »`)
+      els.forEach((e) => e.remove())
+      compte[`${selecteur} = « ${texte} »`] = els.length
+    }
+    for (const { selecteur, texte } of d.retirer_texte ?? []) {
+      let n = 0
+      for (const el of document.querySelectorAll(selecteur)) {
+        const marcheur = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+        const noeuds = []
+        while (marcheur.nextNode()) noeuds.push(marcheur.currentNode)
+        for (const t of noeuds) {
+          if (t.textContent.includes(texte)) {
+            t.textContent = t.textContent.replace(texte, "")
+            n++
+          }
+        }
+      }
+      if (!n) throw new Error(`dérivation : texte introuvable dans ${selecteur} : « ${texte} »`)
+      compte[`${selecteur} « ${texte} »`] = n
+    }
+    for (const { selecteur, proprietes } of d.styler ?? []) {
+      const els = [...document.querySelectorAll(selecteur)]
+      if (!els.length) throw new Error(`dérivation : rien à styler pour ${selecteur}`)
+      for (const e of els) for (const [k, v] of Object.entries(proprietes)) e.style.setProperty(k, v)
+      compte[`${selecteur} { ${Object.entries(proprietes).map(([k, v]) => `${k}: ${v}`).join("; ")} }`] = els.length
+    }
+    return compte
+  }, derivation)
+}
 export const empreinte = (chemin) => createHash("sha256").update(readFileSync(chemin)).digest("hex")
 
 async function main() {
@@ -124,6 +179,23 @@ async function main() {
     }
     const png = join(sortie, nomReference(nom))
     await p.screenshot({ path: png, clip: { x: 0, y: 0, width: bd.w, height: bd.h } })
+    // Référence dérivée : retraits déclarés appliqués à l'artboard, capture à part ; les masques se posent ensuite
+    // sur la page dérivée (la référence masquée d'un écran dérivé est donc dérivée ET masquée).
+    let derivee = null
+    if (ECARTS_ACCEPTES[nom]?.derivation) {
+      let retires
+      try {
+        retires = await deriver(p, ECARTS_ACCEPTES[nom].derivation)
+      } catch (e) {
+        console.error(`ÉCHEC ${nom} : ${e.message}`)
+        echecs++
+        await p.close()
+        continue
+      }
+      const pd = join(sortie, nomDerivee(nomReference(nom)))
+      await p.screenshot({ path: pd, clip: { x: 0, y: 0, width: bd.w, height: bd.h } })
+      derivee = { retires, sha256: empreinte(pd) }
+    }
     // Zone acceptée : rectangles mesurés ici, sur l'artboard, puis masqués ; la référence masquée sert à la spec.
     let masque = null
     if (ECARTS_ACCEPTES[nom]?.zones) {
@@ -143,12 +215,17 @@ async function main() {
       echecs++
       continue
     }
+    if (avant?.derivee && derivee && avant.derivee.sha256 !== derivee.sha256 && !process.argv.includes("--accepter-nouvelle-empreinte")) {
+      console.error(`ÉCHEC ${nom} : empreinte de la référence dérivée différente du manifeste`)
+      echecs++
+      continue
+    }
     if (avant?.masque && masque && avant.masque.sha256 !== masque.sha256 && !process.argv.includes("--accepter-nouvelle-empreinte")) {
       console.error(`ÉCHEC ${nom} : empreinte de la référence masquée différente du manifeste`)
       echecs++
       continue
     }
-    man[nomReference(nom)] = { ecran: nom, titre: bd.title, w: bd.w, h: bd.h, sha256: sha, ...(masque ? { masque } : {}) }
+    man[nomReference(nom)] = { ecran: nom, titre: bd.title, w: bd.w, h: bd.h, sha256: sha, ...(derivee ? { derivee } : {}), ...(masque ? { masque } : {}) }
     console.log(`${nomReference(nom)} ${bd.w}x${bd.h} : ${bd.title}`)
   }
   await b.close()

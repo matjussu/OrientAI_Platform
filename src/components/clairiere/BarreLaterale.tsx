@@ -23,7 +23,7 @@ const STYLE_ICONE_NAV = { background: "rgba(244,241,232,.08)", boxShadow: "inset
 
 export function BarreLaterale({ classe }: { classe?: string } = {}) {
   const { profile } = useProfile()
-  const { conversations, activeId, setActiveId, startNewConversation } = useConversations()
+  const { conversations, setActiveId, startNewConversation } = useConversations()
   const possibilites = usePossibilites()
   const { basculerRepli, aujourdhui } = useCoquille()
   const pathname = usePathname()
@@ -114,8 +114,8 @@ export function BarreLaterale({ classe }: { classe?: string } = {}) {
               ...g.entrees.map((e) => (
                 <li key={e.id}>
                   <Link
-                    href="/"
-                    {...(pathname === "/" && e.id === activeId ? { className: "actif", "aria-current": "page" as const } : {})}
+                    href={`/conversation/${e.id}`}
+                    {...(pathname === `/conversation/${e.id}` ? { className: "actif", "aria-current": "page" as const } : {})}
                     onClick={() => setActiveId(e.id)}
                   >
                     {e.titre}

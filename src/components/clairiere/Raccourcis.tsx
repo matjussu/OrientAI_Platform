@@ -34,7 +34,7 @@ export function Raccourcis() {
         {" "}
       </Link>
       {" "}
-      <Link className="raccourci" href="/calendrier" style={{ background: "linear-gradient(155deg, #FBF9F3 55%, rgba(246,227,184,.65))" }}>
+      <Link className="raccourci" href="/echeances" style={{ background: "linear-gradient(155deg, #FBF9F3 55%, rgba(246,227,184,.65))" }}>
         {" "}
         <span className="raccourci-ico" style={{ background: "#E8B04B", color: "#1F3D2B" }}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

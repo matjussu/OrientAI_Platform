@@ -21,6 +21,8 @@ const axe = async (page) => {
   return page.evaluate(async (t) => (await window.axe.run(document, { runOnly: { type: "tag", values: t } })).violations.map((v) => `${v.id} (${v.nodes.length})`), TAGS)
 }
 const pret = (page) => page.waitForSelector('html[data-coquille="prete"]')
+// Titre court des conversations (route /api/v1/titre, Q17) : simulé, jamais d'appel réel au modèle depuis un harnais.
+const titreSimule = (page) => page.route("**/api/v1/titre", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ titre: "Titre simulé" }) }))
 const JOUR = "2027-01-15T12:00:00+01:00"
 const t = (min) => new Date(new Date(JOUR).getTime() - min * 60_000).toISOString()
 const HISTOIRE = JSON.stringify({
@@ -36,6 +38,7 @@ const HISTOIRE = JSON.stringify({
 {
   const s = await launchPage({ device: { width: 1280, height: 860 }, initStorage: { orientai_history_v2: HISTOIRE } })
   const p = s.page
+  await titreSimule(p)
   await p.clock.setFixedTime(new Date(JOUR))
   await p.goto(BASE + "/")
   await pret(p)
@@ -61,8 +64,8 @@ const HISTOIRE = JSON.stringify({
   await barre.getByRole("button", { name: "Rechercher dans vos questions" }).click()
   await champ.fill("Toulouse")
   await champ.press("Enter")
-  await p.getByText("Licence info, BUT info ou INSA").first().waitFor({ timeout: 10000 })
-  check(await p.locator(".cq-u").isVisible(), "ordi : Entrée ouvre la conversation trouvée")
+  await p.waitForURL(BASE + "/conversation/toulouse", { timeout: 10000 }).catch(() => {})
+  check(p.url() === BASE + "/conversation/toulouse", `ordi : Entrée ouvre la conversation trouvée (${p.url()})`)
 
   await p.goto(BASE + "/questions")
   await p.waitForURL(BASE + "/", { timeout: 5000 }).catch(() => {})
@@ -73,13 +76,14 @@ const HISTOIRE = JSON.stringify({
 {
   const s = await launchPage({ device: { width: 1280, height: 860 } })
   const p = s.page
+  await titreSimule(p)
   await p.clock.setFixedTime(new Date("2027-06-15T12:00:00+02:00"))
   await p.goto(BASE + "/")
   await pret(p)
   await settle(p)
   const r = p.locator(".cq-ordi nav.raccourcis a")
   const liens = await r.evaluateAll((as) => as.map((a) => a.getAttribute("href")))
-  check(JSON.stringify(liens) === JSON.stringify(["/mes-possibilites", "/calendrier", "/rendez-vous"]), `ordi : sans date à venir, 3 raccourcis (${liens.join(", ")})`)
+  check(JSON.stringify(liens) === JSON.stringify(["/mes-possibilites", "/echeances", "/rendez-vous"]), `ordi : sans date à venir, 3 raccourcis (${liens.join(", ")})`)
   check((await p.locator(".cq-ordi .frise").count()) === 0, "ordi : la frise est remplacée par les raccourcis")
   const v = await axe(p)
   check(v.length === 0, `ordi : axe, calendrier vide : ${v.length ? v.join(" | ") : "0 violation"}`)
@@ -91,6 +95,7 @@ const HISTOIRE = JSON.stringify({
   const rdv = JSON.stringify({ date: "2027-02-18", libelle: "18 févr.", quoi: "Visio avec Ella", heure: "18:00", avec: "Ella" })
   const s = await launchPage({ device: { width: 390, height: 844 }, hasTouch: true, initStorage: { orientai_history_v2: HISTOIRE, clairiere_rendez_vous_v1: rdv } })
   const p = s.page
+  await titreSimule(p)
   await p.clock.setFixedTime(new Date("2027-02-10T12:00:00+01:00"))
   await p.goto(BASE + "/")
   await pret(p)
@@ -119,6 +124,7 @@ const HISTOIRE = JSON.stringify({
   // Mouvement réduit (charte : « fondu de la feuille, page immobile »).
   const s = await launchPage({ device: { width: 390, height: 844 }, reducedMotion: "reduce" })
   const p = s.page
+  await titreSimule(p)
   await p.goto(BASE + "/")
   await pret(p)
   await p.locator(".cq-tel").getByRole("button", { name: "Menu" }).click()
@@ -132,6 +138,7 @@ const HISTOIRE = JSON.stringify({
   // Mouvement normal : la page recule (témoin du levier précédent : même mesure, résultat inverse attendu).
   const s = await launchPage({ device: { width: 390, height: 844 } })
   const p = s.page
+  await titreSimule(p)
   await p.goto(BASE + "/")
   await pret(p)
   await p.locator(".cq-tel").getByRole("button", { name: "Menu" }).click()

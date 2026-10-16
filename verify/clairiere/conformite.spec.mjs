@@ -36,7 +36,7 @@ import { fileURLToPath } from "node:url"
 import { tmpdir } from "node:os"
 
 import { test, expect } from "/home/matteo_linux/projets/.claude/verify-kit/test.mjs"
-import { construirePage, empreinte, nomMasque } from "./references.mjs"
+import { construirePage, empreinte, nomDerivee, nomMasque } from "./references.mjs"
 import { apparier, relever } from "./decalage.mjs"
 import { figerDefilement } from "./defilement.mjs"
 import { captureStable, compterEcarts, ecrireCaptureStable } from "./exact.mjs"
@@ -78,6 +78,21 @@ const ECARTS = {
   // Lot 1 : les titres (h1 de chaque écran du lot : salutation de l'accueil, « Vos questions ») à 99,6 % d'opacité,
   // environ un niveau sur 255 sur leurs seuls pixels ; vise le texte, pas toute la page comme la luminosité.
   titres_lot1: { css: "h1{opacity:.996 !important}", sonde: ["h1", "opacity"] },
+  // Lot 1b : la bulle de la question à 99,6 % d'opacité (présente sur tous les écrans de conversation ; le h1 de ces
+  // pages est masqué aux yeux, donc titres_lot1 n'y touche aucun pixel comparé, mesuré le 15/10 sur 2.1).
+  bulle_lot1: { css: ".bulle-moi{opacity:.996 !important}", sonde: [".bulle-moi", "opacity"] },
+  // Lot 1b, 2.3 téléphone : la zone acceptée (y 832 à 835, x 27 à 363, accord Jarvis 16/10 00h08) n'absorbe rien
+  // d'autre. Un trait posé par-dessus la page, collé à la zone : au-dessus (y 830 à 832) ou à droite (x 363 à 366, y 832
+  // à 835) ; chacun doit rougir. Mesure du 16/10 : un trait SOUS le fondu (sur la 4e carte, y 828 ou 836) ne change aucun
+  // pixel, le fil n'y transparaît pas ; seul un trait par-dessus éprouve l'étendue du masque.
+  zone_23tel_dessus: {
+    css: 'body{--temoin-zone:1}body::after{content:"";position:fixed;left:27px;top:830px;width:336px;height:2px;background:#000;z-index:2147483646}',
+    sonde: ["body", "--temoin-zone"],
+  },
+  zone_23tel_droite: {
+    css: 'body{--temoin-zone:1}body::after{content:"";position:fixed;left:363px;top:832px;width:3px;height:3px;background:#000;z-index:2147483646}',
+    sonde: ["body", "--temoin-zone"],
+  },
 }
 const ecart = process.env.VK_ECART || "aucun"
 if (!(ecart in ECARTS)) throw new Error(`VK_ECART inconnu : ${ecart}`)
@@ -174,7 +189,12 @@ for (const [ref, m] of Object.entries(manifeste)) {
 
     // Zone acceptée (ecarts-acceptes.json) : assertions DOM lues sur l'artboard et sur le site, puis masques posés
     // aux rectangles mesurés sur l'artboard (manifeste), comparés à la référence masquée.
-    let nomRef = ref
+    // Référence dérivée (references.mjs, deriver) : l'écran est comparé à l'artboard moins les retraits décidés.
+    let nomRef = CIBLE === "site" && ECARTS_ACCEPTES[m.ecran]?.derivation ? nomDerivee(ref) : ref
+    if (nomRef !== ref) {
+      expect(m.derivee, `référence dérivée absente du manifeste pour ${m.ecran} (relancer references.mjs)`).toBeTruthy()
+      expect(empreinte(join(ici, "__baselines__", nomRef)), `référence dérivée ${nomRef} modifiée`).toBe(m.derivee.sha256)
+    }
     const accepte = CIBLE === "site" && ECARTS_ACCEPTES[m.ecran]?.zones ? ECARTS_ACCEPTES[m.ecran] : null
     if (accepte) {
       expect(m.masque, `référence masquée absente du manifeste pour ${m.ecran} (relancer references.mjs)`).toBeTruthy()
@@ -185,8 +205,19 @@ for (const [ref, m] of Object.entries(manifeste)) {
       await p.close()
       const lu = await lireProprietes(page, accepte.assertions, "site")
       expect(lu, `zone acceptée : le site ne reproduit pas ${accepte.assertions.map((a) => a.propriete).join(", ")} de l'atelier`).toEqual(attendu)
+      // Garde côté site seulement (2.3 téléphone) : ce que la zone doit cacher, et rien d'autre, est bien là où la
+      // mesure l'a trouvé (nombre d'éléments, haut minimal, bas maximal, px CSS).
+      for (const g of accepte.garde_site ?? []) {
+        const boites = await page.$$eval(g.selecteur, (l) => l.map((e) => [e.getBoundingClientRect().top, e.getBoundingClientRect().bottom]))
+        if (g.compte !== undefined) expect(boites.length, `garde de la zone : nombre de ${g.selecteur}`).toBe(g.compte)
+        expect(boites.length, `garde de la zone : ${g.selecteur} absent`).toBeGreaterThan(0)
+        if (g.haut_min !== undefined) expect(boites[0][0], `garde de la zone : haut de ${g.selecteur}`).toBeGreaterThanOrEqual(g.haut_min)
+        if (g.bas_max !== undefined) expect(boites[0][1], `garde de la zone : bas de ${g.selecteur}`).toBeLessThanOrEqual(g.bas_max)
+      }
       await poserMasques(page, m.masque.zones)
       nomRef = nomMasque(ref)
+      // VK_CAPTURES : aussi la capture masquée, celle que lit le compte strict (diagnostic d'un écart hors zones).
+      if (process.env.VK_CAPTURES) await ecrireCaptureStable(page, join(process.env.VK_CAPTURES, nomRef), { x: 0, y: 0, width: m.w, height: m.h })
       expect(empreinte(join(ici, "__baselines__", nomRef)), `référence masquée ${nomRef} modifiée`).toBe(m.masque.sha256)
     }
 

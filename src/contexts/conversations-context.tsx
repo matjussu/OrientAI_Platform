@@ -1,5 +1,6 @@
 "use client"
 
+import { TITRE_NEUTRE } from "@/lib/clairiere/titre-conversation"
 import {
   createContext,
   type ReactNode,
@@ -12,7 +13,6 @@ import {
 } from "react"
 
 import {
-  deriveTitle,
   generateId,
   loadHistory,
   rotateOldest,
@@ -180,7 +180,10 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
         }
         const newConv: StoredConversation = {
           id: conversationId,
-          title: deriveTitle(content),
+          // Refonte Clairière (lot 1b) : titre neutre jusqu'à la fin du premier tour. Une question de crise ne doit
+          // jamais apparaître en titre ni dans l'historique (README de l'atelier, cas sensibles ; contrat C1) ; la page
+          // de la conversation pose le vrai titre quand `done` dit qu'il n'y a pas de crise (titre-conversation.ts).
+          title: TITRE_NEUTRE,
           messages: [message],
           createdAt: now,
           updatedAt: now,

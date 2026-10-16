@@ -92,6 +92,9 @@ const crise = {
 if (parasCrise.length !== 3 || parasCrise[2].className !== "mention") throw new Error(`crise : ${parasCrise.length} paragraphes, 3 attendus`)
 if (!M.URGENT_RESPONSE.startsWith(crise.intro)) throw new Error("crise : l'introduction de l'atelier n'ouvre pas URGENT_RESPONSE")
 
+// Identifiant de tour d'exemple : le moteur M1 pose `tour_id` sur chaque `done`. C'est lui qui distingue un
+// court-circuit du moteur M1 (sans `crise` = pas de crise) du repli sur le moteur de prod (ni `tour_id` ni `crise`).
+const TOUR_ID = "7e1d2c3b-4a59-4f6e-8d7c-1b2a3c4d5e6f"
 const C1 = {
   contrat: "docs/refonte-clairiere/contrats/C1-crise.md",
   vecteurs: [
@@ -99,7 +102,7 @@ const C1 = {
       id: "C1-01",
       nom: "crise : le champ structuré porte les textes de l'atelier, le token reste URGENT_RESPONSE",
       entree: { routage: { label: "urgent", via: "llm" }, court_circuit: true },
-      trame: { token: M.URGENT_RESPONSE, done: { court_circuit: true, aide: null, crise } },
+      trame: { token: M.URGENT_RESPONSE, done: { court_circuit: true, aide: null, tour_id: TOUR_ID, crise } },
       affichage: {
         titre_conversation: "Conversation",
         badge_verifie: false,
@@ -113,21 +116,21 @@ const C1 = {
       id: "C1-02",
       nom: "hors sujet : court-circuit sans crise, réponse simple sans badge",
       entree: { routage: { label: "out_of_scope", via: "llm" }, court_circuit: true, registre: "tu" },
-      trame: { token: M.HORS_SUJET.tu, done: { court_circuit: true, aide: null }, absents: ["crise"] },
+      trame: { token: M.HORS_SUJET.tu, done: { court_circuit: true, aide: null, tour_id: TOUR_ID }, absents: ["crise"] },
       affichage: { titre_conversation: "resume", badge_verifie: false, encart: null, token_affiche: true },
     },
     {
       id: "C1-03",
       nom: "salutation : même rendu que le hors sujet",
       entree: { routage: { label: "greeting", via: "regex_greeting" }, court_circuit: true, registre: "tu" },
-      trame: { token: M.SALUTATION.tu, done: { court_circuit: true, aide: null }, absents: ["crise"] },
+      trame: { token: M.SALUTATION.tu, done: { court_circuit: true, aide: null, tour_id: TOUR_ID }, absents: ["crise"] },
       affichage: { titre_conversation: "resume", badge_verifie: false, encart: null, token_affiche: true },
     },
     {
       id: "C1-R1",
       nom: "repli (moteur de prod sans C1) : court-circuit sans champ crise, token en Markdown, titre neutre",
       entree: null,
-      trame: { token: M.URGENT_RESPONSE, done: { court_circuit: true, aide: null }, absents: ["crise"] },
+      trame: { token: M.URGENT_RESPONSE, done: { court_circuit: true, aide: null }, absents: ["crise", "tour_id"] },
       affichage: { titre_conversation: "Conversation", badge_verifie: false, encart: null, token_affiche: true },
     },
   ],
@@ -215,7 +218,7 @@ if (motifsTextes.length !== 3) throw new Error(`signaler : ${motifsTextes.length
 const d6 = note("Pan-6-signale-ordi.dc.html")
 const merci = [...d6.querySelectorAll("p, span, div")].map((n) => n.textContent.trim()).find((t) => t === "Merci, c'est transmis.")
 if (!merci) throw new Error("signalé : confirmation introuvable dans 4.6")
-const corpsSignal = { conversation_id: "0b6f4c1e-5d2a-4e7b-9f3c-2a1d8e6b7c12", tour_id: "7e1d2c3b-4a59-4f6e-8d7c-1b2a3c4d5e6f",
+const corpsSignal = { conversation_id: "0b6f4c1e-5d2a-4e7b-9f3c-2a1d8e6b7c12", tour_id: TOUR_ID,
   motif: "fausse", detail: "", question: "Ça coûte combien une année de licence à la fac ?", reponse: CORPS, version: "v2l" }
 const C3 = {
   contrat: "docs/refonte-clairiere/contrats/C3-signalements.md",
@@ -253,6 +256,10 @@ const fiche = (l, id) => {
   const [formation, commune, session] = l.sous.split(" · ")
   return { id, etablissement: l.titre, formation, commune, session }
 }
+// Phrases composées par le moteur (libellé et note d'une recherche vide) : espace insécable entre un nombre et son unité
+// (règle de l'ordre 2026-10-15-1840 et README de l'atelier, « à l'implémentation »), là où l'artboard 6.2 a une espace
+// simple (« 30 km »). Même rendu à l'écran ; la chaîne du contrat porte l'insécable.
+const insecable = (t) => t.replace(/(\d) (km|m|minutes?|min|h|places?|%|€)(?=[\s,.;:)]|$)/g, "$1\u00a0$2")
 const page = (l, lien) => ({ provenance: l.titre, titre: l.sous, lien: l.lien ? lien : null })
 const f61 = lignes(v1, "FICHES LUES")
 const p61 = lignes(v1, "PAGES OFFICIELLES")
@@ -283,9 +290,9 @@ const C4 = {
         pages: p62.map((l, i) => page(l, `https://example.invalid/page-${i + 1}`)),
         recherches_vides: r62.map((l) => ({ outil: "chercher_formations",
           filtres: { types: ["but"], filieres: ["Informatique"], apprentissage: true, pres_de: { commune: "Roubaix", rayon_km: 30 } },
-          libelle: l.titre, note: l.sous })) } } },
+          libelle: insecable(l.titre), note: insecable(l.sous) })) } } },
       affichage: { resume: resume(v2), sections: ["CHERCHÉ SANS RÉSULTAT", "FICHE LUE", "PAGES OFFICIELLES"],
-        lignes: [...r62, ...f62, ...p62] },
+        lignes: [...r62.map((l) => ({ ...l, titre: insecable(l.titre), sous: insecable(l.sous) })), ...f62, ...p62] },
     },
     {
       id: "C4-R1",

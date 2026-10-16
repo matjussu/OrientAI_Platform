@@ -12,7 +12,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { axe } from "vitest-axe"
 
-import { FormationsBlocs } from "@/components/chat/forme/FormationsBlocs"
+import { CartesFormations } from "@/components/clairiere/conversation/Cartes"
 import { PossibilitesProvider } from "@/contexts/possibilites-context"
 import { FichesReponseSchema, type Fiche } from "@/lib/api/fiches-schemas"
 import type { FormationBloc, Formations } from "@/lib/api/forme-schemas"
@@ -54,13 +54,16 @@ function doublure(url: string) {
 function monter() {
   return render(
     <PossibilitesProvider>
-      <FormationsBlocs formations={FORMATIONS} />
+      <CartesFormations formations={FORMATIONS} variante="ordi" />
     </PossibilitesProvider>,
   )
 }
 
+/** Le nom d'une carte : lien dont le nom accessible commence par celui de la formation (suivi du lieu). */
+const nomCarte = (nom: string) => screen.getByRole("link", { name: new RegExp(`^${nom.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`) })
+
 async function ouvrir(nom: string) {
-  const bouton = screen.getByRole("button", { name: nom })
+  const bouton = nomCarte(nom)
   fireEvent.click(bouton)
   const dialogue = await screen.findByRole("dialog")
   return { bouton, dialogue }
@@ -78,7 +81,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe("ouverture depuis un bloc de la conversation", () => {
+describe("ouverture depuis une carte de la conversation", () => {
   it("le nom ouvre le panneau, titré par la formation, focus sur Fermer ; un seul appel pour tout le bloc", async () => {
     monter()
     const { dialogue } = await ouvrir("BUT - Informatique")
@@ -179,8 +182,8 @@ describe("enregistrer", () => {
 
   it("signet depuis la conversation, sans appel réseau ; retirer puis annuler remet à sa place", async () => {
     monter()
-    fireEvent.click(screen.getByRole("button", { name: /^Enregistrer BUT - Informatique/ }))
-    fireEvent.click(screen.getByRole("button", { name: /^Enregistrer Licence/ }))
+    fireEvent.click(screen.getByRole("button", { name: /^Sauvegarder BUT - Informatique/ }))
+    fireEvent.click(screen.getByRole("button", { name: /^Sauvegarder Licence/ }))
     expect(appels).toEqual([])
     expect(JSON.parse(window.localStorage.getItem(CLE)!).items).toHaveLength(2)
   })
@@ -194,7 +197,7 @@ describe("enregistrer", () => {
       throw new DOMException("bloqué", "SecurityError")
     })
     monter()
-    const signet = screen.getByRole("button", { name: /^Enregistrer BUT - Informatique/ })
+    const signet = screen.getByRole("button", { name: /^Sauvegarder BUT - Informatique/ })
     act(() => signet.click())
     expect(screen.getByRole("button", { name: /^Retirer BUT - Informatique/ }).getAttribute("aria-pressed")).toBe("true")
     expect(erreurs).not.toHaveBeenCalled()
@@ -212,7 +215,7 @@ describe("accessibilité", () => {
 
   it("le nom annonce un dialogue, le signet son état", () => {
     monter()
-    expect(screen.getByRole("button", { name: "BUT - Informatique" }).getAttribute("aria-haspopup")).toBe("dialog")
-    expect(screen.getByRole("button", { name: /^Enregistrer BUT - Informatique/ }).getAttribute("aria-pressed")).toBe("false")
+    expect(nomCarte("BUT - Informatique").getAttribute("aria-haspopup")).toBe("dialog")
+    expect(screen.getByRole("button", { name: /^Sauvegarder BUT - Informatique/ }).getAttribute("aria-pressed")).toBe("false")
   })
 })

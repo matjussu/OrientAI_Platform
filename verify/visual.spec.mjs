@@ -1,6 +1,9 @@
 /**
  * Regression visuelle quick wins confiance H0 (baselines commitees).
  * Les reponses backend sont mockees (hermetique, cf quickwins-h0.verif.mjs).
+ * Lot 1b de la refonte Clairière : les tests qui pilotaient l'ancienne conversation sur « / » (encart crise,
+ * avertissement de fidélité, formes du lot B) sont retirés avec elle ; la conversation est couverte par
+ * verify/clairiere (conformité au seuil 0 contre l'atelier).
  *
  * Lancer depuis la racine du projet (apres build) :
  *   VK_TEST_DIR=$PWD/verify VK_BASE_URL=http://localhost:4321 \
@@ -13,8 +16,6 @@ import { readFileSync } from "node:fs"
 import { test, expect } from "/home/matteo_linux/projets/.claude/verify-kit/test.mjs"
 import { settle } from "/home/matteo_linux/projets/.claude/verify-kit/harness.mjs"
 
-const CRISIS_TEXT = `Je perçois dans ton message une **détresse importante**. Avant tout, ta sécurité et ton bien-être passent avant les questions d'orientation.\n\n**Numéros d'écoute gratuits et anonymes** :\n\n- **3114** — Numéro national de **prévention du suicide** (24h/24, gratuit, confidentiel, professionnels formés)\n- **3919** — Violences faites aux femmes (24h/24, gratuit, anonyme)\n- **119** — Enfance en danger / maltraitance (24h/24)\n- **3018** — Harcèlement scolaire et cyberharcèlement (7j/7, 9h-23h)\n- **09 72 39 40 50** — SOS Amitié, écoute généraliste (anxiété, isolement, 24h/24)\n- **15** — SAMU si urgence vitale immédiate`
-
 async function seedProfile(page) {
   await page.addInitScript(() => {
     localStorage.setItem(
@@ -24,68 +25,7 @@ async function seedProfile(page) {
   })
 }
 
-function sseBody(text, faithfulness) {
-  const events = [
-    { type: "sources", sources: [] },
-    { type: "token", content: text },
-    { type: "faithfulness", ...faithfulness },
-    { type: "done", latency_ms: 42 },
-  ]
-  return events.map((e) => `data: ${JSON.stringify(e)}\n\n`).join("")
-}
-
-async function ask(page, question) {
-  const input = page.getByRole("textbox", { name: /votre question/i })
-  await input.fill(question)
-  await input.press("Enter")
-}
-
 test.use({ viewport: { width: 375, height: 812 } })
-
-test("encart crise mobile", async ({ page }) => {
-  await seedProfile(page)
-  await page.route("**/api/v1/ask/stream", (route) =>
-    route.fulfill({
-      status: 200,
-      headers: { "content-type": "text/event-stream" },
-      body: sseBody(CRISIS_TEXT, { score: 1.0, verdict: "FIDELE" }),
-    }),
-  )
-  await page.goto("/")
-  await settle(page)
-  await ask(page, "je n'en peux plus")
-  await page
-    .getByRole("note", { name: /soutien immédiat/i })
-    .waitFor({ state: "visible", timeout: 15000 })
-  await settle(page)
-  await expect(
-    page.getByRole("note", { name: /soutien immédiat/i }),
-  ).toHaveScreenshot("crise-encart.png")
-})
-
-test("faithfulness warning sous seuil", async ({ page }) => {
-  await seedProfile(page)
-  await page.route("**/api/v1/ask/stream", (route) =>
-    route.fulfill({
-      status: 200,
-      headers: { "content-type": "text/event-stream" },
-      body: sseBody(
-        "Pour devenir infirmier, la voie principale est l'**IFSI** via Parcoursup.",
-        { score: 0.88, verdict: "FIDELE" },
-      ),
-    }),
-  )
-  await page.goto("/")
-  await settle(page)
-  await ask(page, "comment devenir infirmier ?")
-  await page
-    .getByRole("note", { name: /avertissement sur la fidélité/i })
-    .waitFor({ state: "visible", timeout: 15000 })
-  await settle(page)
-  await expect(
-    page.getByRole("note", { name: /avertissement sur la fidélité/i }),
-  ).toHaveScreenshot("faithfulness-warning.png")
-})
 
 test("consentement resume conseiller", async ({ page }) => {
   await seedProfile(page)
@@ -127,53 +67,6 @@ test("consentement resume conseiller", async ({ page }) => {
   await expect(
     btn.locator("xpath=ancestor::div[contains(@class,'rounded-[12px]')][1]"),
   ).toHaveScreenshot("consentement-resume.png")
-})
-
-// ─────────────────────────── Lot B « forme » (OrientIA ordre 2026-10-01-1750) ───────────────────────────
-// Trames réelles du palier 0 (v2f), rejouées par la route du back : src/lib/api/__fixtures__/trames_palier0_v2f.jsonl.
-// Baselines générées avec --update-snapshots=missing, jamais par une mise à jour de toute la suite.
-const TOURS_FORME = readFileSync(new URL("../src/lib/api/__fixtures__/trames_palier0_v2f.jsonl", import.meta.url), "utf-8")
-  .split("\n")
-  .filter(Boolean)
-  .map((l) => JSON.parse(l))
-
-async function jouerTour(page, id, turn, largeur) {
-  if (largeur) await page.setViewportSize(Array.isArray(largeur) ? { width: largeur[0], height: largeur[1] } : { width: largeur, height: 900 })
-  const t = TOURS_FORME.find((x) => x.id === id && x.turn === turn)
-  await seedProfile(page)
-  await page.route("**/api/v1/ask/stream", (route) =>
-    route.fulfill({
-      status: 200,
-      headers: { "content-type": "text/event-stream" },
-      body: t.trames.map((e) => `data: ${JSON.stringify(e)}\n\n`).join(""),
-    }),
-  )
-  await page.goto("/")
-  await settle(page)
-  await ask(page, t.question)
-  const article = page.getByRole("article", { name: "Réponse de Claire" }).last()
-  await article.getByTestId("formations").waitFor({ state: "visible", timeout: 15000 })
-  await settle(page)
-  return article
-}
-
-for (const [nom, id, turn, largeur] of [
-  ["forme-liste-mobile", "F-R16", 0, null],
-  ["forme-fiche-mobile", "F-HSAN-21", 0, null],
-  // Tableau de 13 lignes : fenêtre haute, pour que la capture d'élément ne soit pas recollée sous l'en-tête fixe.
-  ["forme-tableau-mobile", "G5-08", 1, [375, 2600]],
-  ["forme-deux-plateformes-desktop", "V-INF-01", 0, 1280],
-  ["forme-tableau-desktop", "G5-08", 1, 1280],
-]) {
-  test(`forme ${nom}`, async ({ page }) => {
-    const article = await jouerTour(page, id, turn, largeur)
-    await expect(article.getByTestId("formations")).toHaveScreenshot(`${nom}.png`)
-  })
-}
-
-test("forme verifie ouvert sur absence", async ({ page }) => {
-  const article = await jouerTour(page, "G5-08", 2, null)
-  await expect(article.getByTestId("verifie")).toHaveScreenshot("forme-verifie-absence-mobile.png")
 })
 
 // ─────────────── Marche M2 des domaines : frise par domaine principal (OrientIA contrat du panneau, 17) ───────────────

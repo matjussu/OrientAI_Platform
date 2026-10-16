@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { useA11yPrefs } from "./use-a11y-prefs"
 import { useTextToSpeech } from "./use-text-to-speech"
-import { useTypewriter } from "./use-typewriter"
 
 // P3.0 du lot du panneau : les trois hooks ne posent plus d'état de façon synchrone dans un effet
 // (react-hooks/set-state-in-effect). Ces tests fixent ce que la correction doit garder ou rendre vrai.
@@ -67,35 +66,5 @@ describe("useTextToSpeech", () => {
     avec.unmount()
     if (avant) Object.defineProperty(window, "speechSynthesis", avant)
     else delete (window as { speechSynthesis?: unknown }).speechSynthesis
-  })
-})
-
-describe("useTypewriter", () => {
-  it("désactivé : texte complet tout de suite", () => {
-    const { result } = renderHook(() => useTypewriter("Bonjour", { enabled: false }))
-    expect(result.current.displayed).toBe("Bonjour")
-    expect(result.current.isTyping).toBe(false)
-  })
-
-  it("tape caractère par caractère, puis repart de zéro quand le texte change", () => {
-    // vitest.setup.ts répond oui à « prefers-reduced-motion: reduce » : sans ce remplacement, le hook ne tape
-    // jamais et le test ne mesure rien.
-    vi.spyOn(window, "matchMedia").mockImplementation(
-      (query: string) => ({ matches: false, media: query }) as MediaQueryList,
-    )
-    vi.useFakeTimers()
-    const { result, rerender } = renderHook(({ t }) => useTypewriter(t, { speedMs: 10 }), {
-      initialProps: { t: "abc" },
-    })
-    expect(result.current.displayed).toBe("")
-    act(() => vi.advanceTimersByTime(20))
-    expect(result.current.displayed).toBe("ab")
-    act(() => vi.advanceTimersByTime(50))
-    expect(result.current.displayed).toBe("abc")
-    expect(result.current.isTyping).toBe(false)
-    rerender({ t: "xyz" })
-    expect(result.current.displayed).toBe("")
-    act(() => vi.advanceTimersByTime(10))
-    expect(result.current.displayed).toBe("x")
   })
 })

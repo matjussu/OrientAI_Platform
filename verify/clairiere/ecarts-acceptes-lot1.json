@@ -1,14 +1,240 @@
 {
   "_lire": "Écarts acceptés du lot 1 (même règle qu'ecarts-acceptes.json : rectangle mesuré sur l'artboard, masqué des deux côtés, reste de l'écran à 0 pixel, assertions DOM qui gardent la zone).",
   "Home-1c-calendrier-vide-ordi.dc.html": {
-    "zones": { "boite_de": ".raccourcis .raccourci:nth-child(3) .raccourci-texte" },
+    "zones": {
+      "boite_de": ".raccourcis .raccourci:nth-child(3) .raccourci-texte"
+    },
     "raison": "Texte du raccourci Rendez-vous changé sur décision : « Échangez 20 minutes en visio avec l'équipe de Clairière. » au lieu de « Faites le point avec un conseiller d'orientation. » (la prod n'a que la version équipe de Rendez-vous). Masqué : la boîte de ce texte seulement. Les assertions exigent la même boîte et le même style des deux côtés, donc aucun déplacement du lien en dessous.",
     "accord": "décision Matteo 12697 (15/10 18h49, relayée par Jarvis, Q14) : texte changé",
     "assertions": [
-      { "atelier": ".raccourcis .raccourci:nth-child(3) .raccourci-texte", "site": ".raccourcis .raccourci:nth-child(3) .raccourci-texte", "propriete": "height" },
-      { "atelier": ".raccourcis .raccourci:nth-child(3) .raccourci-texte", "site": ".raccourcis .raccourci:nth-child(3) .raccourci-texte", "propriete": "width" },
-      { "atelier": ".raccourcis .raccourci:nth-child(3) .raccourci-texte", "site": ".raccourcis .raccourci:nth-child(3) .raccourci-texte", "propriete": "font-size" },
-      { "atelier": ".raccourcis .raccourci:nth-child(3) .raccourci-texte", "site": ".raccourcis .raccourci:nth-child(3) .raccourci-texte", "propriete": "color" }
+      {
+        "atelier": ".raccourcis .raccourci:nth-child(3) .raccourci-texte",
+        "site": ".raccourcis .raccourci:nth-child(3) .raccourci-texte",
+        "propriete": "height"
+      },
+      {
+        "atelier": ".raccourcis .raccourci:nth-child(3) .raccourci-texte",
+        "site": ".raccourcis .raccourci:nth-child(3) .raccourci-texte",
+        "propriete": "width"
+      },
+      {
+        "atelier": ".raccourcis .raccourci:nth-child(3) .raccourci-texte",
+        "site": ".raccourcis .raccourci:nth-child(3) .raccourci-texte",
+        "propriete": "font-size"
+      },
+      {
+        "atelier": ".raccourcis .raccourci:nth-child(3) .raccourci-texte",
+        "site": ".raccourcis .raccourci:nth-child(3) .raccourci-texte",
+        "propriete": "color"
+      }
+    ]
+  },
+  "Conv-1-attente-ordi.dc.html": {
+    "zones": {
+      "boites_de": [
+        ".lecture-tete h2",
+        ".hist a.actif",
+        ".etape.cours .marque > :first-child",
+        ".etape.cours .marque"
+      ]
+    },
+    "raison": "Trois boîtes. 1) et 2) Titre de la conversation pendant l'attente : « Conversation » (neutre jusqu'à la fin du tour) au lieu du titre reformulé de l'artboard, dans l'en-tête et dans l'entrée active de la barre ; Q17 : un titre de question n'apparaît qu'à la fin du tour, jamais pour une crise (mesure du 15/10 : 9 724 pixels dans ces deux boîtes, 0 ailleurs). 3) Symbole de l'étape en cours dessiné en ligne pour l'éclosion (charte du mouvement) au lieu de l'image figée de l'atelier : 27 pixels de trame ; zone = la boîte du symbole et celle de sa marque (le symbole, posé à une demi-unité, déborde de sa boîte d'un pixel écran à droite et de sa marque à gauche, sur l'atelier comme sur le site).",
+    "accord": "titre : décision Matteo 12739 (15/10 21h03, relayée par Jarvis) ; symbole animé à la place de l'image figée, charte du mouvement : accord Jarvis 15/10 21h12 (ordinateur seulement, le téléphone est à 0) ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48",
+    "assertions": [
+      {
+        "atelier": ".lecture-tete h2",
+        "site": ".cq-ordi .lecture-tete h2",
+        "propriete": "font-size"
+      },
+      {
+        "atelier": ".lecture-tete h2",
+        "site": ".cq-ordi .lecture-tete h2",
+        "propriete": "color"
+      },
+      {
+        "atelier": ".hist a.actif",
+        "site": ".cq-ordi .hist a.actif",
+        "propriete": "height"
+      },
+      {
+        "atelier": ".hist a.actif",
+        "site": ".cq-ordi .hist a.actif",
+        "propriete": "background-color"
+      },
+      {
+        "atelier": ".etape.cours .marque > :first-child",
+        "site": ".cq-ordi .etape.cours .marque > :first-child",
+        "propriete": "width"
+      },
+      {
+        "atelier": ".etape.cours .marque > :first-child",
+        "site": ".cq-ordi .etape.cours .marque > :first-child",
+        "propriete": "height"
+      }
+    ],
+    "nature": [
+      "tramage du conteneur défilant"
+    ],
+    "mesure": "2.1 ordinateur, fil en défilement natif : 2 valeurs différentes au compte strict hors zones, 0 dans une capture d'instrument indépendant (15/10)"
+  },
+  "Conv-1-attente-tel.dc.html": {
+    "zones": {
+      "boites_de": [
+        ".lecture h2"
+      ]
+    },
+    "raison": "Titre de la conversation pendant l'attente, en-tête : « Conversation » au lieu du titre reformulé (Q17 ; mesure du 15/10 : 6 280 pixels dans cette boîte, 0 ailleurs). Le symbole animé est à 0 pixel au téléphone : pas de zone.",
+    "accord": "décision Matteo 12739 (15/10 21h03, relayée par Jarvis) ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48",
+    "assertions": [
+      {
+        "atelier": ".lecture h2",
+        "site": ".cq-tel .lecture h2",
+        "propriete": "font-size"
+      },
+      {
+        "atelier": ".lecture h2",
+        "site": ".cq-tel .lecture h2",
+        "propriete": "color"
+      }
+    ],
+    "nature": [
+      "tramage du conteneur défilant"
+    ],
+    "mesure": "même fil que 2.1 ordinateur, déclaré pour la même raison (15/10)"
+  },
+  "Conv-2C-reponse-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
+    "mesure": "fil en défilement natif, comme 2.1 ; exposants : 0 sur 79 au banc v2l",
+    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54 ; texte tel que Claire l'écrit, pastilles tirées de « Sources : », pas d'exposants, C6 au BACKLOG) ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Conv-2C-reponse-tel.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
+    "mesure": "fil en défilement natif, comme 2.1 ; exposants : 0 sur 79 au banc v2l",
+    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54 ; texte tel que Claire l'écrit, pastilles tirées de « Sources : », pas d'exposants, C6 au BACKLOG) ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Ver-1-ouvert-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant"
+    ],
+    "mesure": "fil en défilement natif, comme 2.1 ; exposants : retirés puis rendus à la référence, leur retrait ne change aucun pixel visible de cet écran (témoin de dérivation.verif.mjs, 15/10 : 0 pixel), donc la dérivation n'est pas minimale et n'est pas déclarée",
+    "accord": "défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Ver-1-ouvert-tel.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant"
+    ],
+    "mesure": "fil en défilement natif, comme 2.1 ; exposants : retirés puis rendus à la référence, leur retrait ne change aucun pixel visible de cet écran (témoin de dérivation.verif.mjs, 15/10 : 0 pixel), donc la dérivation n'est pas minimale et n'est pas déclarée",
+    "accord": "défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Ver-2-absence-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant"
+    ],
+    "mesure": "fil en défilement natif, comme 2.1 (aucun exposant sur cet écran : la dérivation y est refusée, rien à retirer)",
+    "accord": "défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Ver-2-absence-tel.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant"
+    ],
+    "mesure": "fil en défilement natif, comme 2.1 (aucun exposant sur cet écran : la dérivation y est refusée, rien à retirer)",
+    "accord": "défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Conv-3-formations-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src",
+        ".carte-f .faits .fait:nth-child(3)"
+      ],
+      "retirer_texte": [
+        {
+          "selecteur": ".note-chiffres",
+          "texte": ". Coût : droits d'inscription annuels"
+        }
+      ],
+      "retirer_si_texte": [
+        {
+          "selecteur": ".etiq",
+          "texte": "Non sélective"
+        },
+        {
+          "selecteur": ".etiq",
+          "texte": "Prépa intégrée"
+        }
+      ]
+    },
+    "raison": "Q16 : ni coût annuel (3e fait des cartes et phrase « Coût : … » de la note), ni « Non sélective », ni « Prépa intégrée » (0 sur 419 formations réelles portent ces faits) ; Q15 : exposants retirés.",
+    "mesure": "fil en défilement natif ; trame formations : 0 sur 419 avec coût, sélectivité ou prépa intégrée",
+    "accord": "Q16 : décision Matteo 12739 (15/10 21h03) ; Q15 C : décision Matteo 12769 (15/10 22h54 ; texte tel que Claire l'écrit, pastilles tirées de « Sources : », pas d'exposants, C6 au BACKLOG) ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Conv-3-formations-tel.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée",
+      "zone"
+    ],
+    "derivation": {
+      "retirer": [
+        ".carte-f .faits .fait:nth-child(3)"
+      ],
+      "styler": [
+        {
+          "selecteur": ".carte-f .faits",
+          "proprietes": {
+            "grid-template-columns": "repeat(2, minmax(0, 1fr))"
+          }
+        }
+      ]
+    },
+    "raison": "Q16 : pas de coût annuel (3e fait des cartes ; 0 sur 419 formations réelles le portent). Les exposants et la phrase « Coût : … » de la note sont hors de la fenêtre sur cet écran : leur retrait ne change aucun pixel (témoin de dérivation.verif.mjs, 15/10), non déclarés. Une fois le 3e chiffre retiré, la rangée garde autant de colonnes que de chiffres, comme l'atelier le dessine en 4.1 (repeat(2) pour 2 chiffres) : grille passée à 2 colonnes. Zone : l'atelier n'a que 3 cartes dans son DOM pour 4 formations (défaut de génération de la maquette, relevé au 1b) ; la 4e carte réelle remonte sous le fondu avec la grille à 2 colonnes (point 8).",
+    "mesure": "fil en défilement natif ; trame formations : 0 sur 419 avec coût, sélectivité ou prépa intégrée ; zone : 27 pixels, écart maximal 15/765, y 832,5 à 834,5 px CSS, x 27 à 363 (pixels physiques 54 à 725, arrondis vers l'extérieur ; « 362 » annoncé d'abord était arrondi vers l'intérieur) ; 4e carte du site à y 809,6, élément suivant de l'atelier à y 813,6 (16/10)",
+    "accord": "Q16 : décision Matteo 12739 (15/10 21h03) ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48 ; grille au nombre de chiffres : accord Jarvis 15/10 23h36 (point 8) ; zone : accord Jarvis 16/10 00h08",
+    "zones": {
+      "rectangles": [
+        {
+          "x": 27,
+          "y": 832,
+          "width": 336,
+          "height": 3
+        }
+      ]
+    },
+    "assertions": [],
+    "garde_site": [
+      {
+        "selecteur": ".cq-tel .carte-f",
+        "compte": 4
+      },
+      {
+        "selecteur": ".cq-tel .carte-f:nth-child(3)",
+        "bas_max": 809
+      },
+      {
+        "selecteur": ".cq-tel .carte-f:nth-child(4)",
+        "haut_min": 809
+      }
     ]
   }
 }

@@ -18,3 +18,76 @@
     border-radius: 0 !important;
   }
 }
+
+/* Fil de la conversation (écrans 2.x, 3.x, 4.x, 6.x) : clairiere.css le met en overflow hidden (l'artboard est figé) ;
+   en prod il défile nativement (décision Jarvis du 15/10 18h48). La comparaison le refige à sa position par le gardien
+   du défilement (verify/clairiere/defilement.mjs), qui vérifie que les boîtes ne bougent pas entre les deux modes. */
+.fil[data-defilant] {
+  overflow-y: auto;
+}
+
+/* Claire réfléchit (écran 2.1) : éclosion du symbole et reflet de l'étape en cours. Règles recopiées du prototype
+   (docs/refonte-clairiere/prototype/prototype-clairiere.html, l. 447-449, 456-458, 486-488 ; durées propres à ces
+   animations, hors des jetons --d-*). Le reflet garde les couleurs de .reflet de l'atelier (#7FA176), la position de
+   repos de l'atelier quand l'animation est coupée. */
+/* overflow : hidden ici, visible dans le prototype. Mesure du 15/10 (2.1 ordinateur) : en visible, l'anticrénelage des
+   cercles du bord déborde d'un demi-pixel à gauche de la boîte, là où l'image figée de l'atelier est rognée (2 pixels
+   hors zone au compte strict) ; le soleil, seul cercle mis à l'échelle, est au centre et ne touche pas le bord.
+   Hidden ne rogne pas l'éclosion, mesure du 15/10 (verify/clairiere/eclosion.mesure.mjs, 121 images sur le cycle) : en
+   visible, 12 à 15 pixels physiques hors de la boîte à chaque image, une seule rangée (l'anticrénelage des cercles du
+   bord, dont la géométrie touche exactement le viewBox 10..206) ; le soleil à 1,15 va de 87,3 à 128,7. Témoin : soleil
+   forcé à l'échelle 7, 1 042 pixels hors boîte. */
+.symbole { display: block; width: 100%; height: 100%; overflow: hidden; }
+.symbole .ext { fill: #5E8A5A; }
+.symbole .int { fill: #1F3D2B; }
+.symbole .soleil { fill: #E8B04B; }
+.symbole circle { transform-box: fill-box; transform-origin: center; }
+.anim-eclosion circle:not(.soleil) {
+  animation: eclot 2s cubic-bezier(.23, 1, .32, 1) infinite;
+  animation-delay: calc((var(--d) * .9 - 2) * 1s);
+}
+.anim-eclosion .soleil { animation: soleil-pulse 2s cubic-bezier(.23, 1, .32, 1) infinite; }
+@keyframes eclot { 0% { opacity: .25 } 12% { opacity: 1 } 55% { opacity: .25 } 100% { opacity: .25 } }
+@keyframes soleil-pulse { 0% { transform: scale(1.15) } 30%, 100% { transform: scale(1) } }
+.etape.cours .reflet { animation: reflet 1.8s linear infinite; }
+@keyframes reflet { from { background-position: 100% 0 } to { background-position: -50% 0 } }
+@media (prefers-reduced-motion: reduce) {
+  .anim-eclosion circle, .anim-eclosion .soleil { animation: none; }
+  .etape.cours .reflet { animation: none; }
+}
+
+/* Dictée en cours (use-dictee.ts) et lecture à voix haute (Écouter, Reponse.tsx) : aucun écran de l'atelier ne les
+   montre ; le bouton passe en sauge tant que le navigateur écoute ou lit, sans changer de forme. Choix, pas mesure.
+   Le signalement (.signale, 1c) garde sa couleur. */
+.micro[aria-pressed="true"], .actions-rep .ico[aria-pressed="true"]:not(.signale) { color: #5E8A5A; }
+
+/* Mouvement de la conversation (charte du prototype, l. 170, 252-275 ; tableau l. 994-996). Chaque étape apparaît
+   (fondu et 6 px, 240 ms, sortie) et sa case quand elle est cochée. À l'arrivée, après le repli des étapes
+   (use-tour.ts, VueConversation.tsx), la réponse vient en cascade, pas de 40 ms ; seulement pour un tour joué en
+   direct (classe `montre`). Mouvement réduit : fondu seul, sans décalage ni cascade.
+   Remplissage `backwards` et pas `both` : l'état de départ tient pendant le délai, puis le bloc rend son style ; avec
+   `both`, chaque bloc gardait une transformation (identité) après l'animation, donc un contexte d'empilement durable
+   (conversation-mouvement.verif.mjs, 15/10). */
+@keyframes apparait { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+@keyframes fondu { from { opacity: 0 } to { opacity: 1 } }
+.etapes .etape { animation: apparait 240ms cubic-bezier(.23, 1, .32, 1) backwards; }
+.etapes .etape.faite .marque { animation: apparait 240ms cubic-bezier(.23, 1, .32, 1); }
+.claire.montre > *, .claire.montre .carte-f { animation: apparait 240ms cubic-bezier(.23, 1, .32, 1) backwards; }
+.claire.montre > *:nth-child(2) { animation-delay: 80ms; }
+.claire.montre > *:nth-child(3) { animation-delay: 120ms; }
+.claire.montre > *:nth-child(n+4) { animation-delay: 320ms; }
+.claire.montre .carte-f:nth-child(2) { animation-delay: 160ms; }
+.claire.montre .carte-f:nth-child(3) { animation-delay: 200ms; }
+.claire.montre .carte-f:nth-child(4) { animation-delay: 240ms; }
+/* globals.css (fb1ca08, l. 653) ramène toute animation à 0,001 ms en mouvement réduit ; la charte y prévoit un fondu
+   pour ces mouvements (tableau l. 994-996) : durée rendue ici, plus spécifique, `!important` contre `!important`. */
+@media (prefers-reduced-motion: reduce) {
+  .etapes .etape, .etapes .etape.faite .marque { animation: fondu 240ms ease backwards; animation-duration: 240ms !important; }
+  .claire.montre > *, .claire.montre .carte-f { animation: fondu 240ms ease backwards; animation-duration: 240ms !important; animation-delay: 0s !important; }
+}
+
+/* Symbole qui voyage d'étape en étape puis se pose sur Vérifié (SymboleVoyageur.tsx ; prototype l. 264, .c-logo :
+   translation 240 ms, courbe « déplacement », jouée par FLIP dans le composant). Le conteneur défilant du fil est son
+   repère : il défile avec le contenu. Mouvement réduit : posé sans trajet. */
+.fil[data-defilant] { position: relative; }
+.symbole-voyageur { position: absolute; left: 0; top: 0; display: block; transform-origin: 0 0; pointer-events: none; transition: opacity 160ms ease; }

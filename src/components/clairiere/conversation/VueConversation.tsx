@@ -1,0 +1,198 @@
+"use client"
+
+import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react"
+
+import { majuscule } from "@/lib/clairiere/reponse"
+
+import { useCoquille } from "../Coquille"
+import { useDictee } from "../use-dictee"
+import { IcoMenu, IcoReplier } from "../icones"
+import type { Variante } from "./Reponse"
+
+/**
+ * Lecture d'une conversation (atelier : 2.1 Conv-1-attente, 2.2 Conv-2C-reponse, ordinateur et téléphone). Balisage
+ * et styles en ligne recopiés par scripts/refonte-clairiere/vers-jsx.mjs.
+ */
+export interface EtapeAffichee {
+  n: number
+  texte: string
+  /** Phrase de fin de l'outil (« 14 formations trouvées »), vide si le moteur n'en donne pas. */
+  fin: string | null
+}
+
+/** Repli des étapes à l'arrivée de la réponse (prototype : grille 1fr à 0fr et fondu, 240 ms, courbe de sortie). */
+function useRepli(plie: boolean) {
+  const ref = useRef<HTMLOListElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!plie || !el) return
+    el.style.overflow = "hidden"
+    el.animate([{ height: `${el.offsetHeight}px`, opacity: 1 }, { height: "0px", opacity: 0, paddingTop: "0px", paddingBottom: "0px" }], {
+      duration: 240,
+      easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+      fill: "forwards",
+    })
+  }, [plie])
+  return ref
+}
+
+export function Etapes({ etapes, enCours, plie = false }: { etapes: EtapeAffichee[]; enCours: boolean; plie?: boolean }) {
+  const ref = useRepli(plie)
+  return (
+    <ol className="etapes" ref={ref}>
+      {etapes.map((e, i) => {
+        const cours = enCours && i === etapes.length - 1
+        return cours ? (
+          <li key={e.n} className="etape cours">
+            <span className="marque" aria-hidden="true" style={{ background: "none", width: "26px", height: "26px", margin: "-2px -2px 0" }}>
+              {/* Place du symbole, vide : le symbole voyage d'étape en étape au-dessus du fil (SymboleVoyageur) et se pose
+                  ici. Elle garde la mise en page de l'atelier, où l'image et le point ::after se partagent la marque
+                  (le symbole y est décalé de 4,5 px vers la gauche ; sans cette place, le point se recentre). */}
+              <span className="place-symbole" style={{ width: "26px", height: "26px", display: "block", flex: "none" }} />
+            </span>
+            <span className="reflet">{majuscule(e.texte)}</span>
+          </li>
+        ) : (
+          <li key={e.n} className="etape faite">
+            <span className="marque">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M5 12l5 5 9-10" />
+              </svg>
+            </span>
+            <span>
+              {majuscule(e.texte)}
+              {e.fin && <small>{e.fin}</small>}
+            </span>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+interface ChampProps {
+  variante: Variante
+  enCours: boolean
+  onEnvoyer: (question: string) => void
+  onArreter: () => void
+}
+
+export function ChampConversation({ variante, enCours, onEnvoyer, onArreter }: ChampProps) {
+  const [valeur, setValeur] = useState("")
+  const id = useId()
+  const dictee = useDictee(setValeur)
+  const tel = variante === "tel"
+  const envoyer = (e?: FormEvent) => {
+    e?.preventDefault()
+    const q = valeur.trim()
+    if (q.length < 3 || enCours) return
+    onEnvoyer(q)
+    setValeur("")
+  }
+  const touche = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && !e.shiftKey) envoyer(e)
+  }
+  const style = tel
+    ? { position: "relative" as const, width: "auto", padding: "8px 8px 8px 16px", flexDirection: "row" as const, gap: "8px", border: "1px solid #DAD5C6", boxShadow: "0 0 0 5px rgba(94,138,90,.10), 0 16px 34px -14px rgba(31,61,43,.35)" }
+    : { width: "720px", maxWidth: "100%", position: "relative" as const, padding: "10px 10px 10px 20px", flexDirection: "row" as const, gap: "10px", border: "1px solid #DAD5C6", boxShadow: "0 0 0 6px rgba(94,138,90,.10), 0 18px 40px -16px rgba(31,61,43,.35)" }
+  const placeholder = enCours ? "Claire prépare sa réponse…" : tel ? "Posez une autre question" : "Posez une autre question à Claire"
+  return (
+    <form className="champ champ-ligne" style={style} action="#" onSubmit={envoyer}>
+      <label className="vh" htmlFor={`q-${id}`}>
+        Votre question
+      </label>
+      <textarea
+        id={`q-${id}`}
+        placeholder={placeholder}
+        disabled={enCours}
+        style={tel ? { height: "24px", fontSize: "16px" } : undefined}
+        value={enCours ? "" : valeur}
+        onChange={(e) => setValeur(e.target.value)}
+        onKeyDown={touche}
+      />
+      {enCours ? (
+        <button className="arreter" type="button" onClick={onArreter} {...(tel ? { "aria-label": "Arrêter la réponse", style: { width: "44px", padding: "0", justifyContent: "center" } } : {})}>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="5" y="5" width="14" height="14" rx="3" />
+          </svg>
+          {!tel && "Arrêter"}
+        </button>
+      ) : (
+        <>
+          <button className="micro" type="button" {...dictee.bouton}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="9" y="3" width="6" height="11" rx="3" />
+              <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+            </svg>
+          </button>
+          <button className="envoyer" type="submit" aria-label="Envoyer" style={{ width: "44px", padding: "0", justifyContent: "center" }}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 19V5M5 12l7-7 7 7" />
+            </svg>
+          </button>
+        </>
+      )}
+    </form>
+  )
+}
+
+interface VueProps {
+  titre: string
+  /** Les tours de la conversation, déjà rendus (bulles et réponses), dans l'ordre. */
+  fil: ReactNode
+  champ: ReactNode
+  /** Symbole du tour en cours, posé dans le conteneur défilant (SymboleVoyageur). */
+  symbole?: ReactNode
+}
+
+export function VueConversationOrdi({ titre, fil, champ, symbole }: VueProps) {
+  const { repliee, basculerRepli } = useCoquille()
+  return (
+    <main id="main" tabIndex={-1} style={{ outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: "column", gap: "12px" }}>
+      {/* Titre de page pour les lecteurs d'écran (axe page-has-heading-one) ; l'atelier n'en a pas : masqué (.vh). */}
+      <h1 className="vh">Conversation avec Claire</h1>
+      <section className="lecture" aria-label="Conversation">
+        <div className="lecture-tete">
+          {repliee && (
+            <button className="ico" type="button" aria-label="Afficher le menu" onClick={basculerRepli}>
+              <IcoReplier />
+            </button>
+          )}
+          <h2>{titre}</h2>
+        </div>
+        <div className="fil" data-defilant="">
+          <div className="fil-col">{fil}</div>
+          {symbole}
+        </div>
+        <div className="fondu-bas" aria-hidden="true" />
+        <div aria-hidden="true" style={{ position: "absolute", width: "760px", height: "170px", left: "50%", marginLeft: "-380px", bottom: "-70px", borderRadius: "50%", background: "radial-gradient(closest-side, rgba(94,138,90,.38), rgba(232,176,75,.26) 45%, rgba(232,176,75,0))", filter: "blur(18px)" }} />
+        <div style={{ position: "absolute", left: "0", right: "0", bottom: "22px", display: "flex", justifyContent: "center", padding: "0 24px" }}>{champ}</div>
+      </section>
+    </main>
+  )
+}
+
+export function VueConversationTel({ titre, fil, champ, symbole }: VueProps) {
+  const { ouvrirMenu } = useCoquille()
+  return (
+    <main id="main-tel" tabIndex={-1} className="lecture" aria-label="Conversation" style={{ outline: "none", borderRadius: "30px" }}>
+      <h1 className="vh">Conversation avec Claire</h1>
+      <div style={{ flex: "none", height: "60px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "6px", padding: "0 6px", borderBottom: "1px solid #EDE8DC" }}>
+        <button className="ico" type="button" aria-label="Menu" style={{ width: "44px", height: "44px", color: "#1F3D2B" }} onClick={ouvrirMenu}>
+          <IcoMenu />
+        </button>
+        <h2 style={{ margin: "0", flex: "1", minWidth: "0", textAlign: "center", fontSize: "15px", fontWeight: "700", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{titre}</h2>
+        <span aria-hidden="true" style={{ width: "44px", height: "44px", flex: "none" }} />
+      </div>
+      {/* Marge basse de 116 px : celle des écrans 6.1 et 6.2 téléphone (2.x n'en met pas ; invisible tant que le fil est
+          en haut) ; en vrai, le dernier contenu ne passe pas sous le champ flottant. */}
+      <div className="fil" data-defilant="" style={{ padding: "22px 18px 116px", gap: "22px" }}>
+        {fil}
+        {symbole}
+      </div>
+      <div className="fondu-bas" aria-hidden="true" style={{ height: "130px" }} />
+      <div aria-hidden="true" style={{ position: "absolute", width: "440px", height: "150px", left: "50%", marginLeft: "-220px", bottom: "-60px", borderRadius: "50%", background: "radial-gradient(closest-side, rgba(94,138,90,.38), rgba(232,176,75,.26) 45%, rgba(232,176,75,0))", filter: "blur(16px)" }} />
+      <div style={{ position: "absolute", left: "10px", right: "10px", bottom: "28px" }}>{champ}</div>
+    </main>
+  )
+}

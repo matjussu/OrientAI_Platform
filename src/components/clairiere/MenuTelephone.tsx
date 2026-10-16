@@ -146,7 +146,7 @@ export function MenuTelephone() {
               {conversations.map((c) => (
                 <div key={c.id} role="listitem" style={{ display: "contents" }}>
                 <Link
-                  href="/"
+                  href={`/conversation/${c.id}`}
                   onClick={() => {
                     setActiveId(c.id)
                     fermerMenu()
