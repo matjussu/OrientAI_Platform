@@ -62,18 +62,10 @@ const nextConfig: NextConfig = {
      * Tree-shaking pour les gros packages — réduit le bundle final + speed-up
      * dev compile. Liste calibrée sur l'inventaire des dépendances utilisées :
      * - `lucide-react` : ~1500 icônes exportées, on en utilise ~50
-     * - `motion` : framer-motion v12, bundle conséquent
-     * - `react-markdown` : remark/rehype internals tirent du poids
      * - `@base-ui/react` : primitives shadcn base-nova
-     * - `sonner` : toast notifications
+     * (`motion`, `react-markdown` et `sonner` retirés le 16/10 avec les anciens écrans : plus importés nulle part.)
      */
-    optimizePackageImports: [
-      "lucide-react",
-      "motion",
-      "react-markdown",
-      "@base-ui/react",
-      "sonner",
-    ],
+    optimizePackageImports: ["lucide-react", "@base-ui/react"],
   },
 }
 
