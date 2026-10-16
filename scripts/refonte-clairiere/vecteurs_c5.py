@@ -453,7 +453,7 @@ def main() -> int:
             aj = ajouts(id_)
             fo = {k: aj[k] for k in ("selectivite", "prepa_integree") if k in aj}
             return {"id": vid, "but": but, "entree": {"id": id_, "espace": formation[id_][1]},
-                    "trame": {"fiche_ajouts": aj, "formation_ajouts": fo | {"cout": cout_trame(id_)},
+                    "trame": {"fiche_ajouts": aj, "formation_ajouts": fo | ({"cout": ct} if (ct := cout_trame(id_)) else {}),
                               "absents": absents},
                     "fiche": fiche_complete(id_),
                     "affichage": affichage}

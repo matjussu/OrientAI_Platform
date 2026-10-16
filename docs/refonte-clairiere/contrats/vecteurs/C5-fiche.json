@@ -975,8 +975,7 @@
     },
     "formation_ajouts": {
      "selectivite": "selective",
-     "prepa_integree": true,
-     "cout": []
+     "prepa_integree": true
     },
     "absents": [
      "insertion"
@@ -1450,9 +1449,7 @@
       ]
      }
     },
-    "formation_ajouts": {
-     "cout": []
-    },
+    "formation_ajouts": {},
     "absents": [
      "selectivite",
      "prepa_integree",
@@ -2327,8 +2324,7 @@
      }
     },
     "formation_ajouts": {
-     "selectivite": "selective",
-     "cout": []
+     "selectivite": "selective"
     },
     "absents": [
      "prepa_integree",
