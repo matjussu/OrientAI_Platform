@@ -1,0 +1,103 @@
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
+
+import { describe, expect, it } from "vitest"
+
+import { FicheSchema, type Fiche } from "@/lib/api/fiches-schemas"
+
+import {
+  METROPOLE, admission, apres, ariaMentions, cout, enMots, etiquettes, mentions, noteSources, projeter, promo, tendance, vignette,
+} from "./fiche"
+
+// Le contrat lui-même (vecteurs produits par scripts/refonte-clairiere/vecteurs_c5.py), jamais une copie tapée.
+const CONTRAT = JSON.parse(readFileSync(join(__dirname, "../../../docs/refonte-clairiere/contrats/vecteurs/C5-fiche.json"), "utf8"))
+type Vecteur = { id: string; fiche: unknown; affichage: Record<string, unknown> }
+const VECTEURS: Vecteur[] = CONTRAT.vecteurs
+const fiche = (id: string): Fiche => FicheSchema.parse(VECTEURS.find((v) => v.id === id)!.fiche)
+const texteCout = (f: Fiche) => cout(f)?.morceaux.map((m) => m.texte).join("") ?? null
+
+describe("Fiche : la route plus C5, pour chaque vecteur du contrat", () => {
+  it("toutes les fiches des vecteurs passent le schéma du site", () => {
+    expect(VECTEURS.length).toBeGreaterThan(5)
+    for (const v of VECTEURS) expect(() => FicheSchema.parse(v.fiche), v.id).not.toThrow()
+  })
+
+  it("vignette, tendance, promo de C5 : celles que le contrat fixe (affichage)", () => {
+    for (const v of VECTEURS) {
+      const f = FicheSchema.parse(v.fiche)
+      const a = v.affichage as { vignette: unknown; tendance: { valeurs: string[]; annees: string[]; aria: string } | null; promo_c5: Record<string, string> }
+      expect(vignette(f), v.id).toEqual(a.vignette)
+      const t = tendance(f)
+      expect(t && { valeurs: t.valeurs, annees: t.annees, aria: t.aria }, v.id).toEqual(a.tendance)
+      const p = Object.fromEntries(promo(f).filter((x) => x.libelle !== "bac général").map((x) => [x.libelle === "boursiers" ? "boursiers" : "academie", x.valeur]))
+      expect(p, v.id).toEqual(a.promo_c5)
+    }
+  })
+
+  it("témoin : les mêmes comparaisons, sur la fiche du repli, contredisent les attendus de C5-V1", () => {
+    const r1 = fiche("C5-R1")
+    const a = VECTEURS[0].affichage as { vignette: unknown; tendance: unknown }
+    expect(VECTEURS[0].id).toBe("C5-V1")
+    expect(vignette(r1)).not.toEqual(a.vignette)
+    expect(tendance(r1)).not.toEqual(a.tendance)
+    expect(projeter(43.6, 1.44)).not.toEqual(CONTRAT.projection_vignette.repere_psup_4188)
+  })
+
+  it("projection et boîte de la métropole : les constantes du contrat", () => {
+    expect([METROPOLE.latMin, METROPOLE.latMax, METROPOLE.lonMin, METROPOLE.lonMax]).toEqual(CONTRAT.regles.metropole)
+    const l = (VECTEURS[0].fiche as { lieu: { lat: number; lon: number } }).lieu
+    expect(projeter(l.lat, l.lon)).toEqual(CONTRAT.projection_vignette.repere_psup_4188)
+  })
+})
+
+describe("C5-V1 : les textes de l'atelier 2.4 (Licence Informatique, Toulouse III)", () => {
+  const f = fiche("C5-V1")
+  it("en-tête", () => {
+    expect(etiquettes(f)).toEqual([{ texte: "3 ans" }, { texte: "Public" }, { texte: "Non sélective", info: true }])
+  })
+  it("admission", () => {
+    const a = admission(f)!
+    expect([a.titre, a.taux, a.detail]).toEqual(["ADMISSION 2025", 45, "294 places pour 3 054 candidats"])
+    expect(a.tendance!.hauteurs).toEqual([23, 25, 20])
+  })
+  it("qui est admis", () => {
+    const m = mentions(f)!
+    expect(m.map((s) => [s.legende, s.valeur])).toEqual([["Sans mention", 49], ["AB", 34], ["B", 15], ["TB", 2]])
+    expect(ariaMentions(m)).toBe("Mention au bac des admis : sans mention 49 %, assez bien 34 %, bien 15 %, très bien 2 %")
+    expect(promo(f)).toEqual([{ valeur: "97 %", libelle: "bac général" }, { valeur: "21 %", libelle: "boursiers" }, { valeur: "68 %", libelle: "de l'académie" }])
+  })
+  it("coût et après", () => {
+    expect(texteCout(f)).toBe("178 € par an, plus 105 € de CVEC")
+    expect(apres(f)).toEqual({ titre: "APRÈS LA LICENCE", faits: [], vide: "Pas encore de chiffres d'insertion pour cette licence." })
+  })
+  it("note des sources : les vrais noms (le droit d'inscription vient du tableau ministériel, pas de Service-public)", () => {
+    expect(noteSources(f)).toBe("Parcoursup 2025, Ministère de l'Enseignement supérieur, Service-public.fr")
+  })
+})
+
+describe("C5-V2 : Blagnac, l'insertion du prototype (C5-bis)", () => {
+  it("« 1 sur 3 en emploi 12 mois après », 41, 21", () => {
+    expect(apres(fiche("C5-V2")).faits).toEqual([
+      { valeur: "1 sur 3", libelle: "en emploi 12 mois après" },
+      { valeur: "41", libelle: "ont poursuivi leurs études" },
+      { valeur: "21", libelle: "entrés dans la vie active" },
+    ])
+  })
+})
+
+describe("C5-R1 : moteur sans C5, rien de C5 à l'écran", () => {
+  const f = fiche("C5-R1")
+  it("ni Non sélective, ni vignette, ni tendance, ni promo de C5, ni insertion", () => {
+    expect(etiquettes(f).map((e) => e.texte)).toEqual(["3 ans", "Public"])
+    expect(vignette(f)).toBeNull()
+    expect(admission(f)!.tendance).toBeNull()
+    expect(promo(f).map((p) => p.libelle)).toEqual(["bac général"])
+    expect(apres(f).faits).toEqual([])
+  })
+})
+
+describe("Taux en mots (proposition à valider)", () => {
+  it("fraction simple à moins de 2 points, sinon sur 10", () => {
+    expect([enMots(33.33), enMots(50), enMots(24), enMots(67.5), enMots(41), enMots(88)]).toEqual(["1 sur 3", "1 sur 2", "1 sur 4", "2 sur 3", "4 sur 10", "9 sur 10"])
+  })
+})
