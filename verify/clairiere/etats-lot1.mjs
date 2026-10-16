@@ -133,6 +133,16 @@ async function poserQuestion(page, mise, { question, etapes }) {
     [mise, etapes.map((e) => e.cours).join()],
   )
   await page.evaluate(() => document.activeElement?.blur())
+  // Passage de l'accueil à la conversation (src/lib/clairiere/scene.ts) : l'écran au repos est celui d'après la
+  // transition, animations finies ET noms retirés (React retire les siens, scene.ts celui de la bulle, après la fin des
+  // animations). Mesures du 16/10 (2.1 téléphone) : pause prise avec des noms encore posés = 3 142 pixels au compte
+  // strict, ou un cercle du symbole qui bouge de 0,0003 px entre les deux relevés du gardien (4 rouges sur 8).
+  await page.waitForFunction(
+    () =>
+      !document.getAnimations().some((a) => a.effect?.pseudoElement?.startsWith("::view-transition")) &&
+      // <html> garde le sien (« root », feuille du navigateur) : seuls les noms posés dans la page comptent.
+      ![...document.body.querySelectorAll("*")].some((e) => getComputedStyle(e).viewTransitionName !== "none"),
+  )
   // Éclosion et reflet tournent en boucle : en pause, pour que le gardien du défilement mesure deux fois les mêmes
   // boîtes (le soleil pulse en échelle). La capture coupe ensuite toutes les animations (exact.mjs).
   await page.evaluate(() => document.getAnimations().forEach((a) => a.pause()))
