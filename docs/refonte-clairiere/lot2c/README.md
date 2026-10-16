@@ -71,3 +71,9 @@ montraient que la forme « sur » mêlait deux échelles (« 2 sur 3 » à côt�
 Espace devant « % » : insécable (U+00A0) dans toute la fiche, règle « nombre et unité » du README de l'atelier, que
 l'atelier n'applique pas (espace ordinaire, 22 sur Conv-5-fiche-ordi, relevé du 16/10). Le contrat C5 est régénéré en
 conséquence ; un test exige l'insécable sur tous les vecteurs et rougit rejoué sur la fiche d'avant.
+
+Effet mesuré sur la tendance (planche `6.2-fourchette`) : « 100 % » fait 32 px pour une colonne de 30 px. Avec l'espace
+ordinaire, le « % » passait seul à la ligne ; avec l'insécable, le libellé déborde. Il est centré sur sa barre (1 px de
+chaque côté, 4 px entre deux libellés) par un style en ligne de `Fiche.tsx`, `clairiere.css` restant la copie de
+l'atelier. 209 fiches sur 2 682 à tendance ont au moins un 100 % (base du 13/10). Sans effet sous la largeur de la
+colonne : 2.4 reste à 0 pixel.
