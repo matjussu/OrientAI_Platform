@@ -73,11 +73,13 @@ export function Etapes({ etapes, enCours, plie = false }: { etapes: EtapeAffiche
 interface ChampProps {
   variante: Variante
   enCours: boolean
+  /** Après une crise, « Écrire à Claire » (3.1 ordinateur et téléphone) au lieu d'une invitation à « une autre question ». */
+  apresCrise?: boolean
   onEnvoyer: (question: string) => void
   onArreter: () => void
 }
 
-export function ChampConversation({ variante, enCours, onEnvoyer, onArreter }: ChampProps) {
+export function ChampConversation({ variante, enCours, apresCrise = false, onEnvoyer, onArreter }: ChampProps) {
   const [valeur, setValeur] = useState("")
   const id = useId()
   const dictee = useDictee(setValeur)
@@ -95,7 +97,7 @@ export function ChampConversation({ variante, enCours, onEnvoyer, onArreter }: C
   const style = tel
     ? { position: "relative" as const, width: "auto", padding: "8px 8px 8px 16px", flexDirection: "row" as const, gap: "8px", border: "1px solid #DAD5C6", boxShadow: "0 0 0 5px rgba(94,138,90,.10), 0 16px 34px -14px rgba(31,61,43,.35)" }
     : { width: "720px", maxWidth: "100%", position: "relative" as const, padding: "10px 10px 10px 20px", flexDirection: "row" as const, gap: "10px", border: "1px solid #DAD5C6", boxShadow: "0 0 0 6px rgba(94,138,90,.10), 0 18px 40px -16px rgba(31,61,43,.35)" }
-  const placeholder = enCours ? "Claire prépare sa réponse…" : tel ? "Posez une autre question" : "Posez une autre question à Claire"
+  const placeholder = enCours ? "Claire prépare sa réponse…" : apresCrise ? "Écrire à Claire" : tel ? "Posez une autre question" : "Posez une autre question à Claire"
   return (
     <form className="champ champ-ligne" style={style} action="#" onSubmit={envoyer}>
       <label className="vh" htmlFor={`q-${id}`}>
@@ -143,56 +145,81 @@ interface VueProps {
   champ: ReactNode
   /** Symbole du tour en cours, posé dans le conteneur défilant (SymboleVoyageur). */
   symbole?: ReactNode
+  /** Confirmation d'un signalement (4.6) : dans la lecture au-dessus du champ (ordinateur), après la page (téléphone). */
+  confirmation?: ReactNode
+  /** Fenêtre ouverte par-dessus la page (Signaler, 4.5) : voile et fenêtre, hors de la lecture ; la page devient inerte. */
+  calque?: ReactNode
+  /**
+   * Fil ancré en bas (à partir du 2e tour) : un fil plus court que la fenêtre se pose contre le champ, comme 4.3 et 4.4
+   * ordinateur (atelier : justify-content flex-end) ; ici margin-top: auto, qui garde le défilement jusqu'en haut quand
+   * le fil dépasse (flex-end le coupe). Accord Jarvis 15/10 23h30, point 2. Au téléphone, le premier élément du fil porte
+   * la marge (page-conversation.tsx).
+   */
+  ancreBas?: boolean
+  /** Confirmation 4.6 affichée : au téléphone, le fil garde 176 px sous lui (Pan-6-signale-tel) pour ne rien cacher. */
+  confirmationVisible?: boolean
 }
 
-export function VueConversationOrdi({ titre, fil, champ, symbole }: VueProps) {
+export function VueConversationOrdi({ titre, fil, champ, symbole, confirmation, calque, ancreBas = false }: VueProps) {
   const { repliee, basculerRepli } = useCoquille()
   return (
-    <main id="main" tabIndex={-1} style={{ outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: "column", gap: "12px" }}>
-      {/* Titre de page pour les lecteurs d'écran (axe page-has-heading-one) ; l'atelier n'en a pas : masqué (.vh). */}
-      <h1 className="vh">Conversation avec Claire</h1>
-      <section className="lecture" aria-label="Conversation">
-        <div className="lecture-tete">
-          {repliee && (
-            <button className="ico" type="button" aria-label="Afficher le menu" onClick={basculerRepli}>
-              <IcoReplier />
-            </button>
-          )}
-          <h2>{titre}</h2>
-        </div>
-        <div className="fil" data-defilant="">
-          <div className="fil-col">{fil}</div>
-          {symbole}
-        </div>
-        <div className="fondu-bas" aria-hidden="true" />
-        <div aria-hidden="true" style={{ position: "absolute", width: "760px", height: "170px", left: "50%", marginLeft: "-380px", bottom: "-70px", borderRadius: "50%", background: "radial-gradient(closest-side, rgba(94,138,90,.38), rgba(232,176,75,.26) 45%, rgba(232,176,75,0))", filter: "blur(18px)" }} />
-        <div style={{ position: "absolute", left: "0", right: "0", bottom: "22px", display: "flex", justifyContent: "center", padding: "0 24px" }}>{champ}</div>
-      </section>
-    </main>
+    <>
+      <main id="main" tabIndex={-1} inert={Boolean(calque)} style={{ outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: "column", gap: "12px" }}>
+        {/* Titre de page pour les lecteurs d'écran (axe page-has-heading-one) ; l'atelier n'en a pas : masqué (.vh). */}
+        <h1 className="vh">Conversation avec Claire</h1>
+        <section className="lecture" aria-label="Conversation">
+          <div className="lecture-tete">
+            {repliee && (
+              <button className="ico" type="button" aria-label="Afficher le menu" onClick={basculerRepli}>
+                <IcoReplier />
+              </button>
+            )}
+            <h2>{titre}</h2>
+          </div>
+          {/* Marge basse de 118 px : celle des écrans 6.x, 3.x et 4.x ordinateur (2.x n'en met pas ; invisible tant que le
+              fil est en haut) ; le dernier contenu ne passe pas sous le champ flottant quand le fil est défilé en bas. */}
+          <div className="fil" data-defilant="" style={{ paddingBottom: "118px" }}>
+            <div className="fil-col" style={ancreBas ? { marginTop: "auto" } : undefined}>
+              {fil}
+            </div>
+            {symbole}
+          </div>
+          <div className="fondu-bas" aria-hidden="true" />
+          <div aria-hidden="true" style={{ position: "absolute", width: "760px", height: "170px", left: "50%", marginLeft: "-380px", bottom: "-70px", borderRadius: "50%", background: "radial-gradient(closest-side, rgba(94,138,90,.38), rgba(232,176,75,.26) 45%, rgba(232,176,75,0))", filter: "blur(18px)" }} />
+          <div style={{ position: "absolute", left: "0", right: "0", bottom: "22px", display: "flex", justifyContent: "center", padding: "0 24px" }}>{champ}</div>
+          {confirmation}
+        </section>
+      </main>
+      {calque}
+    </>
   )
 }
 
-export function VueConversationTel({ titre, fil, champ, symbole }: VueProps) {
+export function VueConversationTel({ titre, fil, champ, symbole, confirmation, calque, confirmationVisible = false }: VueProps) {
   const { ouvrirMenu } = useCoquille()
   return (
-    <main id="main-tel" tabIndex={-1} className="lecture" aria-label="Conversation" style={{ outline: "none", borderRadius: "30px" }}>
-      <h1 className="vh">Conversation avec Claire</h1>
-      <div style={{ flex: "none", height: "60px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "6px", padding: "0 6px", borderBottom: "1px solid #EDE8DC" }}>
-        <button className="ico" type="button" aria-label="Menu" style={{ width: "44px", height: "44px", color: "#1F3D2B" }} onClick={ouvrirMenu}>
-          <IcoMenu />
-        </button>
-        <h2 style={{ margin: "0", flex: "1", minWidth: "0", textAlign: "center", fontSize: "15px", fontWeight: "700", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{titre}</h2>
-        <span aria-hidden="true" style={{ width: "44px", height: "44px", flex: "none" }} />
-      </div>
-      {/* Marge basse de 116 px : celle des écrans 6.1 et 6.2 téléphone (2.x n'en met pas ; invisible tant que le fil est
-          en haut) ; en vrai, le dernier contenu ne passe pas sous le champ flottant. */}
-      <div className="fil" data-defilant="" style={{ padding: "22px 18px 116px", gap: "22px" }}>
-        {fil}
-        {symbole}
-      </div>
-      <div className="fondu-bas" aria-hidden="true" style={{ height: "130px" }} />
-      <div aria-hidden="true" style={{ position: "absolute", width: "440px", height: "150px", left: "50%", marginLeft: "-220px", bottom: "-60px", borderRadius: "50%", background: "radial-gradient(closest-side, rgba(94,138,90,.38), rgba(232,176,75,.26) 45%, rgba(232,176,75,0))", filter: "blur(16px)" }} />
-      <div style={{ position: "absolute", left: "10px", right: "10px", bottom: "28px" }}>{champ}</div>
-    </main>
+    <>
+      <main id="main-tel" tabIndex={-1} inert={Boolean(calque)} className="lecture" aria-label="Conversation" style={{ outline: "none", borderRadius: "30px" }}>
+        <h1 className="vh">Conversation avec Claire</h1>
+        <div style={{ flex: "none", height: "60px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "6px", padding: "0 6px", borderBottom: "1px solid #EDE8DC" }}>
+          <button className="ico" type="button" aria-label="Menu" style={{ width: "44px", height: "44px", color: "#1F3D2B" }} onClick={ouvrirMenu}>
+            <IcoMenu />
+          </button>
+          <h2 style={{ margin: "0", flex: "1", minWidth: "0", textAlign: "center", fontSize: "15px", fontWeight: "700", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{titre}</h2>
+          <span aria-hidden="true" style={{ width: "44px", height: "44px", flex: "none" }} />
+        </div>
+        {/* Marge basse de 116 px : celle des écrans 6.1 et 6.2 téléphone (2.x n'en met pas ; invisible tant que le fil est
+            en haut) ; en vrai, le dernier contenu ne passe pas sous le champ flottant. */}
+        <div className="fil" data-defilant="" style={{ padding: `22px 18px ${confirmationVisible ? 176 : 116}px`, gap: "22px" }}>
+          {fil}
+          {symbole}
+        </div>
+        <div className="fondu-bas" aria-hidden="true" style={{ height: "130px" }} />
+        <div aria-hidden="true" style={{ position: "absolute", width: "440px", height: "150px", left: "50%", marginLeft: "-220px", bottom: "-60px", borderRadius: "50%", background: "radial-gradient(closest-side, rgba(94,138,90,.38), rgba(232,176,75,.26) 45%, rgba(232,176,75,0))", filter: "blur(16px)" }} />
+        <div style={{ position: "absolute", left: "10px", right: "10px", bottom: "28px" }}>{champ}</div>
+      </main>
+      {confirmation}
+      {calque}
+    </>
   )
 }

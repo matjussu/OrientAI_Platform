@@ -188,5 +188,30 @@
       },
       "sans_paire_raison": "Les 2 lignes « À propos » vers des pages reportées : a dans l'atelier, span sans lien sur le site (forme définitive : Q5, avant la bascule ; on ne change pas la sémantique du site pour un test, Jarvis 20h38). Conteneurs propres à chaque côté : la page de l'atelier, le cadre et le conteneur défilant du site."
     }
+  },
+  "Rdv-4-equipe-ordi.dc.html": {
+    "nature": "tramage du conteneur défilant",
+    "mesure": "atelier 7.1 ordinateur contre lui-même, conteneur passé de hidden à auto : 166 277 pixels d'écart, 0 élément déplacé sur 292 (15/10) ; même mécanisme de page que Échéances",
+    "accord": "accord Jarvis 15/10 18h48 (mécanisme partagé, toutes les pages qui défilent)"
+  },
+  "Rdv-4-equipe-tel.dc.html": {
+    "nature": "tramage du conteneur défilant",
+    "mesure": "atelier 7.1 ordinateur contre lui-même, conteneur passé de hidden à auto : 166 277 pixels d'écart, 0 élément déplacé sur 292 (15/10) ; même mécanisme de page que Échéances",
+    "accord": "accord Jarvis 15/10 18h48 (mécanisme partagé, toutes les pages qui défilent)"
+  },
+  "Rdv-4-equipe-tel-bas.dc.html": {
+    "nature": "tramage du conteneur défilant",
+    "mesure": "atelier 7.1 ordinateur contre lui-même, conteneur passé de hidden à auto : 166 277 pixels d'écart, 0 élément déplacé sur 292 (15/10) ; même mécanisme de page que Échéances",
+    "accord": "accord Jarvis 15/10 18h48 (mécanisme partagé, toutes les pages qui défilent)"
+  },
+  "Rdv-5-equipe-confirme-ordi.dc.html": {
+    "nature": "tramage du conteneur défilant",
+    "mesure": "atelier 7.1 ordinateur contre lui-même, conteneur passé de hidden à auto : 166 277 pixels d'écart, 0 élément déplacé sur 292 (15/10) ; même mécanisme de page que Échéances",
+    "accord": "accord Jarvis 15/10 18h48 (mécanisme partagé, toutes les pages qui défilent)"
+  },
+  "Rdv-5-equipe-confirme-tel.dc.html": {
+    "nature": "tramage du conteneur défilant",
+    "mesure": "atelier 7.1 ordinateur contre lui-même, conteneur passé de hidden à auto : 166 277 pixels d'écart, 0 élément déplacé sur 292 (15/10) ; même mécanisme de page que Échéances",
+    "accord": "accord Jarvis 15/10 18h48 (mécanisme partagé, toutes les pages qui défilent)"
   }
 }

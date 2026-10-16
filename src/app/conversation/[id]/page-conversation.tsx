@@ -1,46 +1,66 @@
 "use client"
 
 import { useParams, useRouter } from "next/navigation"
-import { Fragment, useEffect, useRef } from "react"
+import { Fragment, useCallback, useEffect, useRef, useState } from "react"
 
 import { Coquille } from "@/components/clairiere/Coquille"
+import { LignePanne, type GenrePanne } from "@/components/clairiere/conversation/LignePanne"
 import { ReponseClaire, type Variante } from "@/components/clairiere/conversation/Reponse"
+import { ConfirmationSignalement, FenetreSignaler, type EtatEnvoi } from "@/components/clairiere/conversation/Signaler"
 import { SymboleVoyageur } from "@/components/clairiere/conversation/SymboleVoyageur"
 import { ChampConversation, Etapes, VueConversationOrdi, VueConversationTel } from "@/components/clairiere/conversation/VueConversation"
 import { prendreEnAttente, useTour } from "@/components/clairiere/conversation/use-tour"
 import { useConversations } from "@/contexts/conversations-context"
 import { modeleReponse } from "@/lib/clairiere/reponse"
+import { envoyerSignalement, type Motif } from "@/lib/clairiere/signalement"
 import { donneesDone, estNeutre, TITRE_NEUTRE, titreAJour } from "@/lib/clairiere/titre-conversation"
+import type { StoredMessage } from "@/lib/storage/conversations"
+
+/** Durée de la confirmation « Merci, c'est transmis. » (4.6). Choisie, l'atelier n'en donne pas. */
+const CONFIRMATION_MS = 5000
+
+/** La question d'une réponse : le dernier message de l'élève avant elle. */
+function questionDe(messages: StoredMessage[], reponseId: string): string | null {
+  const i = messages.findIndex((m) => m.id === reponseId)
+  for (let j = i - 1; j >= 0; j--) if (messages[j].role === "user") return messages[j].content
+  return null
+}
 
 /**
- * Page d'une conversation (route nouvelle, conversations locales ; CARTE.md, écrans 2.1 à 2.3 et 6.x). Le titre neutre
- * « Conversation » vient du modèle de la réponse (crise, ou repli des contrats) ; sinon le titre enregistré.
+ * Page d'une conversation (route nouvelle, conversations locales ; CARTE.md, écrans 2.1 à 2.3, 3.x, 4.x et 6.x). Le
+ * titre neutre « Conversation » vient du modèle de la réponse (crise, ou repli des contrats) ; sinon le titre enregistré.
  */
 export function PageConversation() {
   const { id } = useParams<{ id: string }>()
   const router = useRouter()
-  const { conversations, hydrated, setActiveId, renameConversation } = useConversations()
+  const { conversations, hydrated, activeId, setActiveId, renameConversation, marquerSignale } = useConversations()
   const conversation = conversations.find((c) => c.id === id) ?? null
+  const existe = conversation !== null
   const tour = useTour(id)
   const lance = useRef(false)
+  // Vrai une fois décidé s'il y a une question de l'accueil à lancer : avant, une question sans réponse est peut-être
+  // celle qui va partir, et sa ligne de panne ne doit pas apparaître le temps d'une image.
+  const [pret, setPret] = useState(false)
 
+  // Dépend de l'existence de la conversation, pas de son objet : setActiveId annule le tour en cours
+  // (conversations-context), et l'objet change à chaque message ajouté. Avant (1b), chaque question posée dans la
+  // conversation était annulée dès son ajout et finissait en « Vous avez arrêté la réponse » (trouvé au 1c, écran 4.4).
   useEffect(() => {
     if (!hydrated) return
-    if (!conversation) {
+    if (!existe) {
       router.replace("/")
       return
     }
-    setActiveId(id)
-  }, [hydrated, conversation, id, router, setActiveId])
+    if (activeId !== id) setActiveId(id)
+  }, [hydrated, existe, id, activeId, router, setActiveId])
 
   // Question posée depuis l'accueil : déjà ajoutée à la conversation, lancée ici une seule fois.
   useEffect(() => {
     if (!hydrated || !conversation || lance.current) return
+    lance.current = true
     const q = prendreEnAttente(id)
-    if (q) {
-      lance.current = true
-      void tour.lancer(q, true)
-    }
+    if (q) void tour.lancer(q, true)
+    setPret(true)
   }, [hydrated, conversation, id, tour])
 
   // Titre posé à la fin du tour (titre-conversation.ts) ; neutre avant, et pour toujours après une crise.
@@ -53,18 +73,91 @@ export function PageConversation() {
   }, [conversation, renameConversation, tour.enCours, tour.titreEnAttente])
   const titre = !conversation || estNeutre(conversation) ? TITRE_NEUTRE : conversation.title
 
+  const messages = conversation?.messages ?? []
+  const derniereQuestion = messages.at(-1)?.role === "user" ? messages.at(-1)!.content : null
+  // Ligne de panne : celle du tour en échec ; sinon, une question restée sans réponse (rechargement pendant la
+  // navigation depuis l'accueil, onglet fermé pendant le tour) prend celle de 4.2, qui dit vrai : la question est
+  // sauvegardée. Le fil ne relance jamais seul.
+  const panne: { genre: GenrePanne; question: string } | null = tour.enCours
+    ? null
+    : (tour.panne ?? (pret && derniereQuestion !== null ? { genre: "reseau", question: derniereQuestion } : null))
+
+  // ───── Signaler (4.5, 4.6) ─────
+  const [signal, setSignal] = useState<{ messageId: string; etat: EtatEnvoi } | null>(null)
+  const [confirme, setConfirme] = useState(false)
+  const minuterie = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => {
+    if (minuterie.current) clearTimeout(minuterie.current)
+  }, [])
+  // Fin de la sortie de la fenêtre : après un envoi réussi, la confirmation (4.6) ; sinon rien.
+  // Les deux mises en page sont montées : chaque fenêtre appelle sa fin, la seconde ne change plus rien.
+  const finSignal = useCallback(() => {
+    const envoye = signal?.etat === "envoye"
+    setSignal(null)
+    if (!envoye) return
+    setConfirme(true)
+    if (minuterie.current) clearTimeout(minuterie.current)
+    minuterie.current = setTimeout(() => setConfirme(false), CONFIRMATION_MS)
+  }, [signal])
+  const envoyer = useCallback(
+    async (motif: Motif, detail: string) => {
+      if (!signal || !conversation) return
+      const m = conversation.messages.find((x) => x.id === signal.messageId)
+      const done = m ? donneesDone(m) : null
+      const question = m ? questionDe(conversation.messages, m.id) : null
+      if (!m || !done?.tour_id || !question) return
+      setSignal({ ...signal, etat: "envoi" })
+      const ok = await envoyerSignalement({
+        conversation_id: conversation.id,
+        tour_id: done.tour_id,
+        motif,
+        detail,
+        question,
+        reponse: m.content,
+        version: typeof done.version === "string" ? done.version : "inconnue",
+      })
+      if (!ok) {
+        setSignal({ messageId: m.id, etat: "echec" })
+        return
+      }
+      marquerSignale(conversation.id, m.id)
+      setSignal({ messageId: m.id, etat: "envoye" })
+    },
+    [signal, conversation, marquerSignale],
+  )
+
   // Dernière réponse du tour joué en direct : cachée pendant le repli des étapes, puis montrée en cascade.
-  const derniere = tour.arrivee ? conversation?.messages.findLast((m) => m.role === "assistant")?.id : undefined
+  const derniere = tour.arrivee ? messages.findLast((m) => m.role === "assistant")?.id : undefined
+  const tours = messages.filter((m) => m.role === "user").length
+  const ancreBas = tours >= 2
   const fil = (variante: Variante) => (
     <>
-      {(conversation?.messages ?? []).map((m) =>
+      {messages.map((m, i) =>
         m.id === derniere && tour.arrivee === "repli" ? null : m.role === "user" ? (
-          <p key={m.id} className="bulle-moi" style={variante === "tel" ? { margin: "0", maxWidth: "88%", fontSize: "15.5px" } : { margin: "0" }}>
+          <p
+            key={m.id}
+            className="bulle-moi"
+            // Fil ancré en bas au téléphone : la marge du premier élément (VueConversation.tsx, `ancreBas`).
+            style={variante === "tel" ? { margin: "0", maxWidth: "88%", fontSize: "15.5px", ...(ancreBas && i === 0 ? { marginTop: "auto" } : {}) } : { margin: "0" }}
+          >
             {m.content}
           </p>
         ) : (
           <Fragment key={m.id}>
-            <ReponseClaire modele={modeleReponse(m.content, donneesDone(m))} texte={m.content} variante={variante} ouvrirVerifie={Boolean(m.verification?.ouvrir)} formations={m.formations} montre={m.id === derniere && tour.arrivee === "montre"} />
+            <ReponseClaire
+              modele={modeleReponse(m.content, donneesDone(m))}
+              texte={m.content}
+              variante={variante}
+              ouvrirVerifie={Boolean(m.verification?.ouvrir)}
+              formations={m.formations}
+              montre={m.id === derniere && tour.arrivee === "montre"}
+              signale={Boolean(m.signale)}
+              onSignaler={() => setSignal({ messageId: m.id, etat: "saisie" })}
+              onReprendre={() => {
+                const q = questionDe(messages, m.id)
+                if (q && !tour.enCours) void tour.lancer(q)
+              }}
+            />
           </Fragment>
         ),
       )}
@@ -73,17 +166,24 @@ export function PageConversation() {
           <Etapes etapes={tour.etapes} enCours={tour.enCours} plie={tour.arrivee === "repli"} />
         </div>
       )}
+      {panne && <LignePanne genre={panne.genre} onReessayer={() => tour.reessayer(panne.question)} />}
     </>
   )
 
-  const tours = conversation?.messages.filter((m) => m.role === "user").length ?? 0
   const symbole = <SymboleVoyageur key={tours} enCours={tour.enCours} arrivee={tour.arrivee} />
-  const champ = (variante: Variante) => <ChampConversation variante={variante} enCours={tour.enCours} onEnvoyer={(q) => void tour.lancer(q)} onArreter={tour.arreter} />
+  const derniereReponse = messages.findLast((m) => m.role === "assistant")
+  const apresCrise = Boolean(derniereReponse && messages.at(-1) === derniereReponse && donneesDone(derniereReponse).crise)
+  const champ = (variante: Variante) => (
+    <ChampConversation variante={variante} enCours={tour.enCours} apresCrise={apresCrise} onEnvoyer={(q) => void tour.lancer(q)} onArreter={tour.arreter} />
+  )
+  const calque = (variante: Variante) =>
+    signal ? <FenetreSignaler key={signal.messageId} variante={variante} etat={signal.etat} onFini={finSignal} onEnvoyer={(motif, detail) => void envoyer(motif, detail)} /> : undefined
+  const confirmation = (variante: Variante) => <ConfirmationSignalement visible={confirme} variante={variante} />
 
   return (
     <Coquille
-      ordi={<VueConversationOrdi titre={titre} fil={fil("ordi")} champ={champ("ordi")} symbole={symbole} />}
-      tel={<VueConversationTel titre={titre} fil={fil("tel")} champ={champ("tel")} symbole={symbole} />}
+      ordi={<VueConversationOrdi titre={titre} fil={fil("ordi")} champ={champ("ordi")} symbole={symbole} confirmation={confirmation("ordi")} calque={calque("ordi")} ancreBas={ancreBas} />}
+      tel={<VueConversationTel titre={titre} fil={fil("tel")} champ={champ("tel")} symbole={symbole} confirmation={confirmation("tel")} calque={calque("tel")} confirmationVisible={confirme} />}
       styleTel={{ background: "#F4F1E8", padding: "8px", display: "flex", flexDirection: "column", gap: "8px" }}
     />
   )
