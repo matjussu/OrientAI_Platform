@@ -272,7 +272,7 @@ async function stockageConversation(page, fichierOrdi, fichier) {
   return { ...base, orientai_history_v2: historique, ...(possibilites.items.length ? { orientai_possibilites_v1: possibilites } : {}) }
 }
 
-const etatConversation = (fichierOrdi, fichier, mise) => ({
+export const etatConversation = (fichierOrdi, fichier, mise) => ({
   route: `/conversation/${CONV_ID}`,
   jour: JOUR_ACCUEIL,
   defilants: [{ selecteur: `${mise} .fil`, position: "haut" }],

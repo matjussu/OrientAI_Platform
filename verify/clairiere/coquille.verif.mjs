@@ -77,7 +77,15 @@ const titreSimule = (page) => page.route("**/api/v1/titre", (r) => r.fulfill({ s
   await p.locator(".cq-ordi h1.salut").waitFor()
   check(await p.locator(".cq-ordi h1.salut").isVisible(), "ordi : « Nouvelle question » ramène l'accueil")
 
-  for (const [route, titre] of [["/mes-possibilites", "Mes possibilités"], ["/accessibilite", "Déclaration d'accessibilité"]]) {
+  // Mes possibilités est une page Clairière depuis le lot 2 (16/10) : titre de la page, plus l'ancienne coquille.
+  {
+    const r = await p.goto(BASE + "/mes-possibilites")
+    await pret(p)
+    await settle(p)
+    const h1 = await p.locator(".cq-ordi h1#poss-titre").textContent()
+    check(r.status() === 200 && h1 === "Mes possibilités", `ordi : /mes-possibilites (${r.status()}) dans la coquille, titre « ${h1} »`)
+  }
+  for (const [route, titre] of [["/accessibilite", "Déclaration d'accessibilité"]]) {
     const r = await p.goto(BASE + route)
     await pret(p)
     await settle(p)
@@ -133,6 +141,9 @@ const titreSimule = (page) => page.route("**/api/v1/titre", (r) => r.fulfill({ s
   await tel.getByRole("button", { name: "Menu" }).click()
   await tel.locator('nav[aria-label="Menu"]').getByRole("link", { name: /Mes possibilités/ }).click()
   await p.waitForURL(BASE + "/mes-possibilites")
+  await pret(p)
+  check(await p.locator(".cq-tel h1#poss-titre-tel").isVisible(), "tél : le menu mène à Mes possibilités, page Clairière depuis le lot 2")
+  await p.goto(BASE + "/accessibilite")
   await pret(p)
   check(await p.locator(".cq-u-tete-tel h2").isVisible(), "tél : une page ancienne a son en-tête téléphone (menu + titre)")
   check(s.consoleErrors.length === 0, `tél : 0 erreur console${s.consoleErrors.length ? " : " + s.consoleErrors.slice(0, 3).join(" | ") : ""}`)
