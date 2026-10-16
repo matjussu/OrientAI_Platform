@@ -12,16 +12,25 @@
  *    transition, la conversation apparaît en fondu (html[data-repli], 240 ms), la navigation aboutit.
  * D. Entre pages (Matteo 12825) : Échéances, Réglages, Mes possibilités ; contenu sortant 100 ms,
  *    entrant 150 ms en montant de 6 px ; racine et groupes immobiles ; mouvement réduit : aucune animation.
+ * F. Avis de Clairière (avis.tsx, hors de la zone de contenu) affiché pendant une navigation : il reste visible et
+ *    immobile au milieu de la transition (capture au milieu, animations figées à mi-durée, comparée à celle d'avant).
+ *    Levier VK_TEMOIN=avis_sans_nom : une règle injectée lui retire son nom de transition. Mesure du 16/10 : Chromium
+ *    rougit (100 % de pixels changés, avis effacé) ; Firefox reste vert, il ne cache pas l'avis même sans nom (levier
+ *    vérifié actif : nom « none » pendant la transition). Dans Firefox, la garantie tient sans la règle et ce contrôle
+ *    ne la prouve que par la capture.
  * E. Délai perçu : du clic au nouveau contenu dans le document, et au début de la transition (ready). À comparer avec
  *    le même relevé sur un build sans drapeau (BASE=<build de base> : les contrôles de transition y rougissent, c'est
  *    le témoin positif ; le délai y est la référence).
  *
  *   BASE=http://localhost:3141 NAVIGATEURS=chromium,firefox node verify/clairiere/transitions.verif.mjs
  */
-import { launchPage, makeCheck } from "/home/matteo_linux/projets/.claude/verify-kit/harness.mjs"
+import { launchPage, makeCheck, settle } from "/home/matteo_linux/projets/.claude/verify-kit/harness.mjs"
+
+import { etatConversation } from "./etats-lot1.mjs"
 
 const BASE = process.env.BASE || "http://localhost:3141"
 const NAVIGATEURS = (process.env.NAVIGATEURS || "chromium,firefox").split(",")
+const TEMOIN = process.env.VK_TEMOIN ?? null
 const { check, done } = makeCheck()
 
 const DEPLACEMENT = "cubic-bezier(0.77, 0, 0.175, 1)"
@@ -215,8 +224,55 @@ async function pages(nav, taille, reduit) {
   await s.close()
 }
 
+/** Part de pixels différents entre deux PNG, comparés dans un canvas du navigateur. */
+async function ecart(p, a, b) {
+  return p.evaluate(async ([x, y]) => {
+    const lire = async (b64) => { const i = new Image(); i.src = `data:image/png;base64,${b64}`; await i.decode(); const c = new OffscreenCanvas(i.width, i.height); const g = c.getContext("2d"); g.drawImage(i, 0, 0); return g.getImageData(0, 0, i.width, i.height).data }
+    const [da, db] = [await lire(x), await lire(y)]
+    if (da.length !== db.length) return 1
+    let n = 0
+    for (let k = 0; k < da.length; k += 4) if (da[k] !== db[k] || da[k + 1] !== db[k + 1] || da[k + 2] !== db[k + 2]) n++
+    return n / (da.length / 4)
+  }, [a.toString("base64"), b.toString("base64")])
+}
+
+async function avisPendant(nav, taille) {
+  const nom = `${nav} ${taille} avis${TEMOIN === "avis_sans_nom" ? " (levier avis_sans_nom)" : ""}`
+  const mise = `.cq-${taille}`
+  const s = await launchPage({ device: TAILLES[taille], hasTouch: taille === "tel", navigateur: nav })
+  const p = s.page
+  await p.addInitScript(() => {
+    const o = document.startViewTransition?.bind(document)
+    if (o) document.startViewTransition = (a) => { const t = o(a); t.ready.then(() => { for (const an of document.getAnimations()) if (an.effect?.pseudoElement) { an.pause(); an.currentTime = an.effect.getTiming().duration / 2 } window.__fige = true }); return t }
+  })
+  if (TEMOIN === "avis_sans_nom") await p.addInitScript(() => document.addEventListener("DOMContentLoaded", () => { const st = document.createElement("style"); st.textContent = "html .toast { view-transition-name: none !important }"; document.head.append(st) }))
+  const etat = etatConversation("Conv-3-formations-ordi.dc.html", "Conv-3-formations-ordi.dc.html", mise)
+  await p.clock.setFixedTime(new Date(etat.jour))
+  const stockage = await etat.stockage(p)
+  await p.goto(BASE + "/accessibilite")
+  await p.evaluate((kv) => { localStorage.clear(); for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, JSON.stringify(v)) }, stockage)
+  await p.goto(BASE + etat.route)
+  await p.waitForSelector('html[data-coquille="prete"]')
+  await p.locator(`${mise} .cartes-f .carte-f`).first().waitFor()
+  await settle(p)
+  await p.locator(`${mise} .cartes-f .carte-f`).first().locator("button.garder").click()
+  await p.locator(".toast").last().waitFor()
+  await p.waitForTimeout(400)
+  const boite = await p.locator(".toast").last().boundingBox()
+  const avant = await p.screenshot({ clip: boite })
+  await p.evaluate(() => document.querySelector('a[href="/echeances"]').click())
+  await p.waitForFunction(() => window.__fige === true, null, { timeout: 5000 })
+  const pendant = await p.screenshot({ clip: boite })
+  const e = await ecart(p, avant, pendant)
+  // Mesure du 16/10 : 1,7 % (coins arrondis, où le contenu qui change transparaît) ; sans le nom, l'avis est effacé.
+  check(e < 0.05, `${nom} : l'avis reste visible et immobile au milieu de la transition (${(e * 100).toFixed(1)} % de pixels changés)`)
+  await s.close()
+}
+
 for (const nav of NAVIGATEURS) {
   for (const taille of ["ordi", "tel"]) {
+    await avisPendant(nav, taille)
+    if (TEMOIN) continue
     await question(nav, taille, false)
     await question(nav, taille, true)
     await sansApi(nav, taille)

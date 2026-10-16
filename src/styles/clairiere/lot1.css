@@ -129,6 +129,16 @@ html[data-passage="question"]::view-transition-new(.vt-champ) { animation: vt-fo
 ::view-transition-group(.vt-bulle) { z-index: 3; animation: vt-fondu-entree 240ms cubic-bezier(.23, 1, .32, 1) backwards; }
 ::view-transition-new(.vt-bulle) { animation: none; }
 
+/* Avis de Clairière (avis.tsx, hôte fixe hors de la zone de contenu, donc dans la racine) : nommé le temps d'une
+   transition seulement, au-dessus de tout et immobile. Sans ça, les groupes du contenu se peignent par-dessus la racine
+   et l'avis disparaît puis revient (mesure du 16/10 : capture au milieu d'Échéances vers Mes possibilités, avis
+   effacé à l'ordinateur, fantôme au téléphone). Les avis des pages (.toast sous .cq-ordi ou .cq-tel) suivent leur
+   contenu. */
+html:active-view-transition .toast:not(.cq-ordi .toast, .cq-tel .toast) { view-transition-name: avis; }
+::view-transition-group(avis) { z-index: 10; animation: none; }
+::view-transition-old(avis) { display: none; }
+::view-transition-new(avis) { animation: none; }
+
 /* Navigateur sans l'API, après une question (page-conversation.tsx) : la conversation apparaît en fondu. */
 html[data-repli] #main, html[data-repli] #main-tel { animation: vt-fondu-entree 240ms cubic-bezier(.23, 1, .32, 1) backwards; }
 
