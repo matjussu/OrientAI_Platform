@@ -155,12 +155,12 @@
       "inserer": [
         {
           "apres": ".verif-liste:last-of-type",
-          "html": "<p class=\"verif-titre\">REPÈRES DE CLAIRIÈRE</p><ul class=\"verif-liste\"></ul>",
+          "html": "<p class=\"verif-titre\">INFORMATIONS DE CLAIRIÈRE</p><ul class=\"verif-liste\"></ul>",
           "dedans": ".verif-liste:last-of-type > li:last-child"
         }
       ]
     },
-    "raison": "Nos propres pages ne sont pas des pages officielles (décision Matteo 12886, 16/10, défaut 10 des planches réelles) : la ligne « Clairière, Repères et renvois » quitte « PAGES OFFICIELLES » pour une section « REPÈRES DE CLAIRIÈRE » à la fin du panneau."
+    "raison": "Nos propres pages ne sont pas des pages officielles (décision Matteo 12886, 16/10, défaut 10 des planches réelles) : la ligne « Clairière, Repères et renvois » quitte « PAGES OFFICIELLES » pour une section « INFORMATIONS DE CLAIRIÈRE » à la fin du panneau."
   },
   "Ver-2-absence-tel.dc.html": {
     "nature": [
@@ -173,12 +173,12 @@
       "inserer": [
         {
           "apres": ".verif-liste:last-of-type",
-          "html": "<p class=\"verif-titre\">REPÈRES DE CLAIRIÈRE</p><ul class=\"verif-liste\"></ul>",
+          "html": "<p class=\"verif-titre\">INFORMATIONS DE CLAIRIÈRE</p><ul class=\"verif-liste\"></ul>",
           "dedans": ".verif-liste:last-of-type > li:last-child"
         }
       ]
     },
-    "raison": "Nos propres pages ne sont pas des pages officielles (décision Matteo 12886, 16/10, défaut 10 des planches réelles) : la ligne « Clairière, Repères et renvois » quitte « PAGES OFFICIELLES » pour une section « REPÈRES DE CLAIRIÈRE » à la fin du panneau."
+    "raison": "Nos propres pages ne sont pas des pages officielles (décision Matteo 12886, 16/10, défaut 10 des planches réelles) : la ligne « Clairière, Repères et renvois » quitte « PAGES OFFICIELLES » pour une section « INFORMATIONS DE CLAIRIÈRE » à la fin du panneau."
   },
   "Conv-3-formations-ordi.dc.html": {
     "nature": [

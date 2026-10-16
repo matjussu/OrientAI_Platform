@@ -86,13 +86,13 @@ describe("défaut 10 : nos propres pages ne sont pas des sources officielles (Ma
     recherches_vides: [],
   }
   it("Clairière seule : ni « Vérifié » ni « officielle », et sa propre section dans le panneau", () => {
-    expect(badgeVerifie(REEL)).toBe("D'après les repères de Clairière")
-    expect(panneauVerifie(REEL).sections.map((x) => [x.titre, x.lignes.map((l) => l.titre)])).toEqual([["REPÈRES DE CLAIRIÈRE", ["Clairière"]]])
+    expect(badgeVerifie(REEL)).toBe("D'après les informations de Clairière")
+    expect(panneauVerifie(REEL).sections.map((x) => [x.titre, x.lignes.map((l) => l.titre)])).toEqual([["INFORMATIONS DE CLAIRIÈRE", ["Clairière"]]])
   })
   it("mélange : seules les pages officielles comptent, Clairière reste citée à part", () => {
     const v = { ...REEL, pages_procedure: 2, pages: [{ provenance: "Parcoursup", titre: "Formuler ses vœux", lien: "https://www.parcoursup.gouv.fr/" }, ...REEL.pages] }
     expect(badgeVerifie(v)).toBe("Vérifié dans 1\u00a0source officielle")
-    expect(panneauVerifie(v).sections.map((x) => x.titre)).toEqual(["PAGE OFFICIELLE", "REPÈRES DE CLAIRIÈRE"])
+    expect(panneauVerifie(v).sections.map((x) => x.titre)).toEqual(["PAGE OFFICIELLE", "INFORMATIONS DE CLAIRIÈRE"])
   })
   it("moteur d'avant C4 (pas de liste) : le nombre du moteur, comme avant", () => {
     expect(badgeVerifie({ ...REEL, pages: undefined, pages_procedure: 3 })).toBe("Vérifié dans 3\u00a0sources officielles")

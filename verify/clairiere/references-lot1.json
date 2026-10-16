@@ -230,7 +230,7 @@
       "retires": {
         "insérer après .verif-liste:last-of-type, avec .verif-liste:last-of-type > li:last-child": 1
       },
-      "sha256": "738f90c16edec40b08a32d38d03c3f365928a503dafccb5d67b7054beac64c25"
+      "sha256": "104d3bac2d95dd77db1851c7ca24dc2e7aa6eaa32016ae79400894938f529e40"
     }
   },
   "Ver-2-absence-tel.png": {
@@ -243,7 +243,7 @@
       "retires": {
         "insérer après .verif-liste:last-of-type, avec .verif-liste:last-of-type > li:last-child": 1
       },
-      "sha256": "fe67ff835ea2733a9c3b827f58f6b8d86cc328337a1117df0d8cdaacd03d8310"
+      "sha256": "79cb626315570a704679dc2413a3fcf67cbfdf5d553bd6ebbff6eea9e3cafe47"
     }
   },
   "Cas-1-crise-ordi.png": {

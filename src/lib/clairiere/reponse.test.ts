@@ -110,7 +110,7 @@ type AffichageC4 = { resume: string; sections: string[]; lignes: { titre: string
 /**
  * Référence dérivée du contrat C4 (le fichier de vecteurs ne change pas : son empreinte est épinglée aussi côté moteur).
  * Décision Matteo 12886 du 16/10 : nos pages (provenance « Clairière ») ne sont pas des pages officielles ; elles
- * quittent « PAGE(S) OFFICIELLE(S) » pour une section « REPÈRES DE CLAIRIÈRE » à la fin. Seul C4-02 (écran 6.2) en
+ * quittent « PAGE(S) OFFICIELLE(S) » pour une section « INFORMATIONS DE CLAIRIÈRE » à la fin. Seul C4-02 (écran 6.2) en
  * cite une ; `derivees` compte les vecteurs dérivés, et le test exige qu'il y en ait un.
  */
 let derivees = 0
@@ -124,7 +124,7 @@ function deriverClairiere(a: AffichageC4, pages: { provenance: string }[] | unde
   const lignesPages = a.lignes.slice(a.lignes.length - (pages ?? []).length)
   const sections = a.sections.filter((x) => !/^PAGES? OFFICIELLES?$/.test(x))
   if (officielles) sections.push(officielles > 1 ? "PAGES OFFICIELLES" : "PAGE OFFICIELLE")
-  sections.push("REPÈRES DE CLAIRIÈRE")
+  sections.push("INFORMATIONS DE CLAIRIÈRE")
   return { ...a, sections, lignes: [...avant, ...lignesPages.filter((l) => l.titre !== "Clairière"), ...lignesPages.filter((l) => l.titre === "Clairière")] }
 }
 

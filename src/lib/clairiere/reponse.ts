@@ -145,14 +145,15 @@ const pagesClairiere = (v: NonNullable<DoneClairiere["verification"]>) => (v.pag
 
 /**
  * Libellé du badge (atelier : « Vérifié sur 4 fiches », « Vérifié dans 3 sources officielles »), ou null. Seules nos
- * pages citées : « D'après les repères de Clairière » (état sans maquette, décision Jarvis du 16/10).
+ * pages citées : « D'après les informations de Clairière » (état sans maquette, décision Jarvis du 16/10 ; « informations »
+ * plutôt que « repères » : Matteo 12897).
  */
 export function badgeVerifie(v: DoneClairiere["verification"]): string | null {
   if (!v) return null
   if (v.fiches >= 1) return `Vérifié sur ${pluriel(v.fiches, "fiche")}`
   const n = pagesOfficielles(v)
   if (n >= 1) return `Vérifié dans ${pluriel(n, "source")} officielle${n > 1 ? "s" : ""}`
-  if (pagesClairiere(v).length) return "D'après les repères de Clairière"
+  if (pagesClairiere(v).length) return "D'après les informations de Clairière"
   return null
 }
 
@@ -166,7 +167,7 @@ export interface PanneauVerifie {
   /**
    * « N chiffres de cette réponse retrouvés… », coché ; null sans chiffre vérifié : « 0 chiffre… retrouvé », coché,
    * s'affichait sur 8 réponses réelles sur les 67 qui ont un panneau (72 tours v2f et 10 réponses live, 16/10), et
-   * n'annonce rien (décision Jarvis du 16/10, vue sur la planche du badge « D'après les repères de Clairière »).
+   * n'annonce rien (décision Jarvis du 16/10, vue sur la planche du badge « D'après les informations de Clairière »).
    */
   resume: string | null
   sections: { titre: string; lignes: LigneVerifie[] }[]
@@ -195,7 +196,7 @@ export function panneauVerifie(v: NonNullable<DoneClairiere["verification"]>): P
   const pages = (v.pages ?? []).filter((p) => p.provenance !== PROVENANCE_CLAIRIERE)
   if (pages.length) sections.push({ titre: pages.length > 1 ? "PAGES OFFICIELLES" : "PAGE OFFICIELLE", lignes: pages.map(ligne) })
   const reperes = pagesClairiere(v)
-  if (reperes.length) sections.push({ titre: "REPÈRES DE CLAIRIÈRE", lignes: reperes.map(ligne) })
+  if (reperes.length) sections.push({ titre: "INFORMATIONS DE CLAIRIÈRE", lignes: reperes.map(ligne) })
   return { resume, sections }
 }
 
