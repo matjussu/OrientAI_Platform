@@ -6,7 +6,8 @@ import { act, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 const info = vi.fn()
-vi.mock("sonner", () => ({ toast: { info: (...a: unknown[]) => info(...a), error: vi.fn() } }))
+// Avis de Clairière (avis.tsx) à la place de sonner depuis le 16/10 (Matteo 12838).
+vi.mock("./avis", () => ({ annoncer: (...a: unknown[]) => info(...a) }))
 
 import { ChampConversation } from "./conversation/VueConversation"
 
@@ -49,11 +50,23 @@ describe("dictée", () => {
     expect(screen.getByRole("button", { name: "Dicter la question" }).getAttribute("aria-pressed")).toBe("false")
   })
 
+  it("une dictée en panne le dit en une phrase calme, sans le code brut du navigateur (« network »)", () => {
+    vi.stubGlobal("webkitSpeechRecognition", Reco)
+    monter()
+    fireEvent.click(screen.getByRole("button", { name: "Dicter la question" }))
+    act(() => derniere()!.onerror!({ error: "network" }))
+    expect(info).toHaveBeenCalledTimes(1)
+    const avis = info.mock.calls[0][0] as { texte: string }
+    expect(avis.texte).toBe("La dictée n'a pas marché. Vous pouvez écrire votre question.")
+    expect(avis.texte).not.toContain("network")
+  })
+
   it("témoin : sans reconnaissance dans le navigateur, le clic le dit au lieu de ne rien faire", () => {
     expect("webkitSpeechRecognition" in window || "SpeechRecognition" in window).toBe(false)
     monter()
     fireEvent.click(screen.getByRole("button", { name: "Dicter la question" }))
     expect(info).toHaveBeenCalledTimes(1)
+    expect(info.mock.calls[0][0]).toEqual({ ton: "info", texte: "La dictée n'est pas disponible dans ce navigateur. Essayez Chrome, Edge ou Safari." })
     expect(derniere()).toBeNull()
   })
 })
