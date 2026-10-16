@@ -268,6 +268,14 @@ const p62 = lignes(v2, "PAGES OFFICIELLES")
 const r62 = lignes(v2, "CHERCHÉ SANS RÉSULTAT")
 if (f61.length !== 4 || p61.length !== 2 || f62.length !== 1 || p62.length !== 3 || r62.length !== 1)
   throw new Error("vérifié : comptes lus différents de l'atelier (4, 2, 1, 3, 1)")
+// Décision de Matteo 12886 (16/10) : nos pages (provenance « Clairière ») ne sont pas des pages officielles. L'artboard
+// 6.2 les range encore sous « PAGES OFFICIELLES » ; l'affichage du contrat les sépare dans une section
+// « INFORMATIONS DE CLAIRIÈRE », en dernier (site, #95). La trame ne change pas : le moteur émet déjà la provenance.
+const PROVENANCE_CLAIRIERE = "Clairière"
+const p62officielles = p62.filter((l) => l.titre !== PROVENANCE_CLAIRIERE)
+const p62clairiere = p62.filter((l) => l.titre === PROVENANCE_CLAIRIERE)
+if (p62clairiere.length !== 1 || p61.some((l) => l.titre === PROVENANCE_CLAIRIERE))
+  throw new Error("vérifié : une page « Clairière » attendue en 6.2 et aucune en 6.1")
 const ids61 = ["psup:ifsi-1", "psup:ifsi-2", "psup:ifsi-3", "psup:ifsi-4"]
 const C4 = {
   contrat: "docs/refonte-clairiere/contrats/C4-verifie.md",
@@ -291,8 +299,11 @@ const C4 = {
         recherches_vides: r62.map((l) => ({ outil: "chercher_formations",
           filtres: { types: ["but"], filieres: ["Informatique"], apprentissage: true, pres_de: { commune: "Roubaix", rayon_km: 30 } },
           libelle: insecable(l.titre), note: insecable(l.sous) })) } } },
-      affichage: { resume: resume(v2), sections: ["CHERCHÉ SANS RÉSULTAT", "FICHE LUE", "PAGES OFFICIELLES"],
-        lignes: [...r62.map((l) => ({ ...l, titre: insecable(l.titre), sous: insecable(l.sous) })), ...f62, ...p62] },
+      affichage: { resume: resume(v2),
+        sections: ["CHERCHÉ SANS RÉSULTAT", "FICHE LUE", p62officielles.length > 1 ? "PAGES OFFICIELLES" : "PAGE OFFICIELLE",
+          "INFORMATIONS DE CLAIRIÈRE"],
+        lignes: [...r62.map((l) => ({ ...l, titre: insecable(l.titre), sous: insecable(l.sous) })), ...f62, ...p62officielles,
+          ...p62clairiere] },
     },
     {
       id: "C4-R1",

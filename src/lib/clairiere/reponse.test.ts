@@ -16,7 +16,7 @@ const EMPREINTES: Record<string, string> = {
   "C1-crise.json": "de0bc4ecd9a61404a59d341edbc79fb2da46bbbd19e242cf2d6a56dca7ba33c2",
   "C2-aide.json": "fc0603ac3f9899a05d4ff3800cad0f22ba72b930cb15e5aadc083e16ca7b1ea1",
   "C3-signalements.json": "fbb5bb32c960e8ce9c1b0945c89292f302664da84045724c564f9031f1c0ed4b",
-  "C4-verifie.json": "6f8a5004a0f3f551bde6649dd22ddc28433bef87256debae42e95e0f3b1dca30",
+  "C4-verifie.json": "27bebd6f7bbb8f652144b30ecc2b2848b1c21ec37e0dfc92831a765cfbfc3ddb",
 }
 type V = { id: string; trame: { token?: string; done: Record<string, unknown> }; affichage: Record<string, unknown> }
 // Levier CLAIRIERE_SABOTAGE=affichage : chaque trame lue perd ou change une valeur (numéro, aide, tour, chiffre) ;
@@ -107,40 +107,22 @@ describe("C3 drapeau", () => {
 
 type AffichageC4 = { resume: string; sections: string[]; lignes: { titre: string; sous: string; lien: boolean }[] }
 
-/**
- * Référence dérivée du contrat C4 (le fichier de vecteurs ne change pas : son empreinte est épinglée aussi côté moteur).
- * Décision Matteo 12886 du 16/10 : nos pages (provenance « Clairière ») ne sont pas des pages officielles ; elles
- * quittent « PAGE(S) OFFICIELLE(S) » pour une section « INFORMATIONS DE CLAIRIÈRE » à la fin. Seul C4-02 (écran 6.2) en
- * cite une ; `derivees` compte les vecteurs dérivés, et le test exige qu'il y en ait un.
- */
-let derivees = 0
-function deriverClairiere(a: AffichageC4, pages: { provenance: string }[] | undefined): AffichageC4 {
-  const nos = (pages ?? []).filter((p) => p.provenance === "Clairière").length
-  if (!nos) return a
-  derivees++
-  const officielles = (pages ?? []).length - nos
-  // Les lignes des pages sont les dernières du panneau, dans l'ordre des pages du vecteur.
-  const avant = a.lignes.slice(0, a.lignes.length - (pages ?? []).length)
-  const lignesPages = a.lignes.slice(a.lignes.length - (pages ?? []).length)
-  const sections = a.sections.filter((x) => !/^PAGES? OFFICIELLES?$/.test(x))
-  if (officielles) sections.push(officielles > 1 ? "PAGES OFFICIELLES" : "PAGE OFFICIELLE")
-  sections.push("INFORMATIONS DE CLAIRIÈRE")
-  return { ...a, sections, lignes: [...avant, ...lignesPages.filter((l) => l.titre !== "Clairière"), ...lignesPages.filter((l) => l.titre === "Clairière")] }
-}
-
 describe("C4 Vérifié", () => {
   const C4 = vecteurs("C4-verifie.json")
   for (const id of Object.keys(C4)) {
     it(id, () => {
       const v = C4[id]
-      const a = deriverClairiere(v.affichage as AffichageC4, (done(v).verification as { pages?: { provenance: string }[] } | undefined)?.pages)
+      // Décision de Matteo 12886 (nos pages, provenance « Clairière », hors des pages officielles) portée par le vecteur
+      // lui-même depuis le 16/10 (vecteurs-contrats.mjs) : il est rejoué tel quel.
+      const a = v.affichage as AffichageC4
       const p = modeleReponse("Réponse.", done(v)).verifie!
       expect(p.resume).toBe(a.resume)
       expect(p.sections.map((s) => s.titre)).toEqual(a.sections)
       expect(p.sections.flatMap((s) => s.lignes.map(({ titre, sous, lien }) => ({ titre, sous, lien })))).toEqual(a.lignes)
     })
   }
-  it("la dérivation Clairière a porté sur un vecteur (C4-02)", () => expect(derivees).toBe(1))
+  it("C4-02 range la page « Clairière » hors des pages officielles (décision 12886)", () =>
+    expect((C4["C4-02"].affichage as AffichageC4).sections.at(-1)).toBe("INFORMATIONS DE CLAIRIÈRE"))
 })
 
 describe("secours (4.1)", () => {
