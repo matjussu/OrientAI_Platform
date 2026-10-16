@@ -199,7 +199,10 @@ export function VueConversationOrdi({ titre, fil, champ, symbole, confirmation, 
           )}
           {/* Marge basse de 118 px : celle des écrans 6.x, 3.x et 4.x ordinateur (2.x n'en met pas ; invisible tant que le
               fil est en haut) ; le dernier contenu ne passe pas sous le champ flottant quand le fil est défilé en bas. */}
-          <div className="fil" data-defilant="" style={{ paddingBottom: "118px" }}>
+          {/* Fil en région live (RGAA / WCAG 4.1.3), comme #conversation de fb1ca08 (Conversation.tsx:173-177) : la
+              refonte l'avait perdu, et la réponse de Claire n'était annoncée nulle part (tests/e2e/screen-reader-cues,
+              rouges sur #102, 16/10). Ajouts seulement : un bloc arrivé en cascade (lot1.css) est déjà entier. */}
+          <div className="fil" data-defilant="" role="log" aria-label="Conversation avec Claire" aria-live="polite" aria-relevant="additions" style={{ paddingBottom: "118px" }}>
             <div className="fil-col" style={ancreBas ? { marginTop: "auto" } : undefined}>
               {fil}
             </div>
@@ -234,7 +237,7 @@ export function VueConversationTel({ titre, fil, champ, symbole, confirmation, c
         </div>
         {/* Marge basse de 116 px : celle des écrans 6.1 et 6.2 téléphone (2.x n'en met pas ; invisible tant que le fil est
             en haut) ; en vrai, le dernier contenu ne passe pas sous le champ flottant. */}
-        <div className="fil" data-defilant="" style={{ padding: `22px 18px ${confirmationVisible ? 176 : 116}px`, gap: "22px" }}>
+        <div className="fil" data-defilant="" role="log" aria-label="Conversation avec Claire" aria-live="polite" aria-relevant="additions" style={{ padding: `22px 18px ${confirmationVisible ? 176 : 116}px`, gap: "22px" }}>
           {fil}
           {symbole}
         </div>

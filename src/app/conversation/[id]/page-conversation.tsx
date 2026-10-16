@@ -159,9 +159,15 @@ export function PageConversation() {
     <>
       {messages.map((m, i) =>
         (m.id === derniere && tour.arrivee === "repli") || (scene && m.role !== "user") ? null : m.role === "user" ? (
+          // Article atomique comme la question de fb1ca08 (Message.tsx:110-112), par le rôle : la balise reste le <p> de
+          // l'atelier (decalage.mjs:31 apparie les éléments par balise). « Votre message » et non « Votre question » :
+          // getByLabel cherche par sous-chaîne, et le champ s'appelle déjà « Votre question » (etats-lot1.mjs).
           <p
             key={m.id}
             className="bulle-moi"
+            role="article"
+            aria-label="Votre message"
+            aria-atomic="true"
             data-vt={bulleNommee && i === 0 ? `bulle-${variante}` : undefined}
             // Fil ancré en bas au téléphone : la marge du premier élément (VueConversation.tsx, `ancreBas`).
             style={{
