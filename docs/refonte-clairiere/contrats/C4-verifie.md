@@ -39,6 +39,10 @@ recherches_vides: { outil, filtres, libelle, note }[]
 
 - Badge : « Vérifié sur N fiche(s) » / « Vérifié dans N source(s) officielle(s) » (comptes existants, inchangés).
 - Panneau : résumé « N chiffres de cette réponse retrouvés dans les données officielles. », puis, dans cet ordre et
-  seulement si non vides : CHERCHÉ SANS RÉSULTAT, FICHES LUES (FICHE LUE au singulier), PAGES OFFICIELLES.
+  seulement si non vides : CHERCHÉ SANS RÉSULTAT, FICHES LUES (FICHE LUE au singulier), PAGES OFFICIELLES (PAGE
+  OFFICIELLE au singulier), INFORMATIONS DE CLAIRIÈRE. Nos pages (provenance « Clairière ») ne sont pas des pages
+  officielles (décision de Matteo 12886, 16/10) : elles vont dans la dernière section et ne comptent pas dans le badge.
+  La trame ne change pas (le moteur émet déjà `provenance`) ; `pages_procedure` garde son sens, il est lu par le site
+  en prod (fb1ca08, `VerifieLigne.tsx`). Vecteur C4-02 réaligné le 16/10.
 - Une fiche ouvre la fiche formation (`?fiche=<id>`, lot 2 ; au lot 1, le lien vise l'adresse, la feuille arrive au lot 2).
 - Repli (C4-R1) : sans les listes, le panneau ne montre que le résumé.
