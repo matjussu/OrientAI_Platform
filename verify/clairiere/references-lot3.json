@@ -121,5 +121,31 @@
     "w": 390,
     "h": 844,
     "sha256": "bb22949dc2e3a3210dccb84247858a7b2640421fefa809125d5f9c88e7103301"
+  },
+  "Reg-3-tres-grand-ordi.png": {
+    "ecran": "Reg-3-tres-grand-ordi.dc.html",
+    "titre": "9.3 Texte très grand : ordinateur (l'échange 2.2 avec le réglage appliqué)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "bc4c6d650d9550d06b19811c43b8eaadfa2ef30e4e61f32b1af2fa78fb0c503a",
+    "derivee": {
+      "retires": {
+        "sup.src": 3
+      },
+      "sha256": "c67c0cd0f2fdebbc58920d6f874413895bd9ec070a93e825ebdbb34e7ee6fb02"
+    }
+  },
+  "Reg-3-tres-grand-tel.png": {
+    "ecran": "Reg-3-tres-grand-tel.dc.html",
+    "titre": "9.3 Texte très grand : téléphone",
+    "w": 390,
+    "h": 844,
+    "sha256": "a8ad9c55b0350f865ef39fb8bdfc34561b7437326660efaece5a8bcbfa774078",
+    "derivee": {
+      "retires": {
+        "sup.src": 3
+      },
+      "sha256": "305c87d07d23a4c4cb9b1b0f0d68eee1eeb95baef79e21a509e1690194a5964a"
+    }
   }
 }

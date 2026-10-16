@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react"
 
+import { useA11yPrefs } from "@/hooks/use-a11y-prefs"
 import { majuscule } from "@/lib/clairiere/reponse"
 
 import { useCoquille } from "../Coquille"
@@ -162,12 +163,14 @@ interface VueProps {
 
 export function VueConversationOrdi({ titre, fil, champ, symbole, confirmation, calque, ancreBas = false }: VueProps) {
   const { repliee, basculerRepli } = useCoquille()
+  // Texte très grand (réglage 3b, écran 9.3) : classes de l'atelier, seules la question et la réponse grossissent.
+  const tresGrand = useA11yPrefs().prefs.tailleTexte === "tres-grand"
   return (
     <>
       <main id="main" tabIndex={-1} inert={Boolean(calque)} style={{ outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: "column", gap: "12px" }}>
         {/* Titre de page pour les lecteurs d'écran (axe page-has-heading-one) ; l'atelier n'en a pas : masqué (.vh). */}
         <h1 className="vh">Conversation avec Claire</h1>
-        <section className="lecture" aria-label="Conversation">
+        <section className={tresGrand ? "lecture tg-o" : "lecture"} aria-label="Conversation">
           <div className="lecture-tete">
             {repliee && (
               <button className="ico" type="button" aria-label="Afficher le menu" onClick={basculerRepli}>
@@ -197,9 +200,11 @@ export function VueConversationOrdi({ titre, fil, champ, symbole, confirmation, 
 
 export function VueConversationTel({ titre, fil, champ, symbole, confirmation, calque, confirmationVisible = false }: VueProps) {
   const { ouvrirMenu } = useCoquille()
+  // Texte très grand (réglage 3b, écran 9.3) : classes de l'atelier, seules la question et la réponse grossissent.
+  const tresGrand = useA11yPrefs().prefs.tailleTexte === "tres-grand"
   return (
     <>
-      <main id="main-tel" tabIndex={-1} inert={Boolean(calque)} className="lecture" aria-label="Conversation" style={{ outline: "none", borderRadius: "30px" }}>
+      <main id="main-tel" tabIndex={-1} inert={Boolean(calque)} className={tresGrand ? "lecture tg-t" : "lecture"} aria-label="Conversation" style={{ outline: "none", borderRadius: "30px" }}>
         <h1 className="vh">Conversation avec Claire</h1>
         <div style={{ flex: "none", height: "60px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "6px", padding: "0 6px", borderBottom: "1px solid #EDE8DC" }}>
           <button className="ico" type="button" aria-label="Menu" style={{ width: "44px", height: "44px", color: "#1F3D2B" }} onClick={ouvrirMenu}>

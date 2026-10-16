@@ -213,5 +213,33 @@
     "nature": "tramage du conteneur défilant",
     "mesure": "atelier 7.1 ordinateur contre lui-même, conteneur passé de hidden à auto : 166 277 pixels d'écart, 0 élément déplacé sur 292 (15/10) ; même mécanisme de page que Échéances",
     "accord": "accord Jarvis 15/10 18h48 (mécanisme partagé, toutes les pages qui défilent)"
+  },
+  "Reg-3-tres-grand-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
+    "mesure": "fil en défilement natif, comme 2.1 ; exposants : 0 sur 79 au banc v2l ; 9.3 reprend l'échange de 2.2 (mêmes natures)",
+    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54 ; texte tel que Claire l'écrit, pastilles tirées de « Sources : », pas d'exposants, C6 au BACKLOG) ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Reg-3-tres-grand-tel.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
+    "mesure": "fil en défilement natif, comme 2.1 ; exposants : 0 sur 79 au banc v2l ; 9.3 reprend l'échange de 2.2 (mêmes natures)",
+    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54 ; texte tel que Claire l'écrit, pastilles tirées de « Sources : », pas d'exposants, C6 au BACKLOG) ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
   }
 }
