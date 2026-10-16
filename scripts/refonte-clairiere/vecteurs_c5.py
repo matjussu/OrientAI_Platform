@@ -160,6 +160,9 @@ def main() -> int:
     ap.add_argument("--ref", required=True)
     ap.add_argument("--base", type=Path, required=True)
     ap.add_argument("--verifier", action="store_true")
+    ap.add_argument("--fiches-de", type=Path, help="liste d'identifiants (un par ligne) : écrit la fiche complète de chacun "
+                    "(celle que le site lit) dans --sortie-fiches, pour les mesures sur données réelles (défilement de la fiche, 16/10)")
+    ap.add_argument("--sortie-fiches", type=Path)
     ap.add_argument("--planches", type=Path, help="écrit les exemples réels des cas 6.x (fiches complètes) dans ce fichier, "
                     "hors du contrat, et s'arrête")
     a = ap.parse_args()
@@ -404,6 +407,15 @@ def main() -> int:
             aj = ajouts(id_)
             return f | {k: v for k, v in aj.items() if k != "rubriques"} | {
                 "rubriques": f.get("rubriques", {}) | aj.get("rubriques", {})}
+
+        if a.fiches_de:
+            ids = [l.strip() for l in a.fiches_de.read_text(encoding="utf-8").splitlines() if l.strip()]
+            connus = [i for i in ids if i in formation]
+            a.sortie_fiches.write_text(json.dumps({"base_sha256": hashlib.sha256(a.base.read_bytes()).hexdigest(), "moteur_ref": ref,
+                                                   "demandes": len(ids), "inconnus": [i for i in ids if i not in formation],
+                                                   "fiches": [fiche_complete(i) for i in connus]}, ensure_ascii=False) + "\n", encoding="utf-8")
+            print("fiches :", a.sortie_fiches, len(connus), "sur", len(ids))
+            return 0
 
         if a.planches:
             # Cas d'écran 6.x (questions pour Matteo) : un exemple réel par cas, choisi par règle ; la fiche est celle que

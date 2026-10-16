@@ -1,0 +1,15 @@
+/* Ajouts du lot 2 de la refonte Clairière qui ne sont pas dans clairiere.css (copie à l'octet de l'atelier).
+
+   Fiche formation (2.4, ordinateur et téléphone) : le corps défile. L'atelier le pose en overflow hidden parce que son
+   artboard a une hauteur fixe ; sur données réelles, le contenu dépasse et la molette est sans effet (défaut trouvé par
+   Claudette le 16/10). Mesure du 16/10 sur les 419 cartes des trames réelles (313 fiches de la base du 13/10), dernier
+   élément du corps contre son bord bas après défilement : avant, 304 cartes coupées à 1280 x 800 (31 px en médiane,
+   212 au plus) et 381 à 375 x 667 ; après, 0 et 0 ; levier qui remet overflow hidden : 304 et 381. En-tête et barre
+   d'actions restent fixes, comme l'atelier. La comparaison au pixel fige ce conteneur en hidden à sa position
+   (verify/clairiere/defilement.mjs, état de 2.4 : défilant déclaré). */
+.fiche-corps2 {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #DAD5C6 transparent;
+}
