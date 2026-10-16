@@ -367,7 +367,9 @@ export function ReponseClaire({
       {/* Encart d'aide HORS de la réponse (README de l'atelier, Cas sensibles) : frère du bloc de Claire dans le fil, avant
           lui pour un mal-être fort (3.2), après sa rangée d'actions pour un léger (3.3). */}
       {m.aide?.placement === "avant" && <EncartAide aide={m.aide} montre={montre} />}
-      <div className={montre ? "claire montre" : "claire"}>
+      {/* Nommée comme l'article « Réponse OrientAI » de fb1ca08 (Message.tsx:129), sans son aria-atomic : ouvrir
+          « Vérifié » ajoute des nœuds au fil, et un bloc atomique ferait relire toute la réponse. */}
+      <div className={montre ? "claire montre" : "claire"} role="article" aria-label="Réponse de Claire">
         {m.badge && m.verifie ? (
           <Verifie libelle={m.badge} panneau={m.verifie} ouvertAuDepart={ouvrirVerifie} tel={tel} />
         ) : (
