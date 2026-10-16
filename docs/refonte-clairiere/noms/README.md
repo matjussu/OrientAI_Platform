@@ -72,8 +72,64 @@ Planches dans `planches/` (atelier d'origine, référence dérivée, site, écar
 | Comportement | possibilités 45, réglages 41, avis 20, conversation-suite 10, conversation-a11y 20, conversation-mouvement 20, pannes 97, coquille 32, accueil 24, rendez-vous 32 : verts |
 | Gate statique | tsc 0, eslint 0 erreur, vitest 324 sur 324 |
 
-## Points ouverts (règle des noms, antérieurs à cette PR, plus visibles maintenant)
+## Mot et segment répétés (PR suivante, accord Jarvis 16/10)
 
-- « Licence Portail Portail Mathématiques et applications » : le mot est doublé dans la base (1 formation sur 313).
-- Établissement à tiret laissé tel quel (« Université d'Artois - Site de Lens ») : 55 cartes.
-- Spécialité qui redit l'intitulé (psup:32007, MIASHS) : le nom porte deux fois le même libellé.
+Deux règles ajoutées à `noms.ts`, mesurées sur les 3 945 formations de `noms_base.json` :
+
+- un mot écrit deux fois de suite par la base n'est écrit qu'une fois (« Portail Portail », « option option ») ;
+- un morceau de l'intitulé (entre tirets) qui redit un morceau précédent, accents, casse et parenthèse finale mis à part,
+  n'est écrit qu'une fois et garde sa parenthèse (« Droit - Droit - Grenoble », MIASHS, STAPS). « Portail » n'est ignoré
+  que sur le morceau écrit en premier : « Informatique - Parcours Licence - Portail Informatique » garde son portail. Pour
+  les masters, un morceau du parcours qui redit la mention est retiré de la même façon. Les virgules ne coupent pas, elles
+  sont internes à des libellés (« Physique, chimie »).
+
+36 lignes et 37 formations changent sur 3 945, aucune ne perd un mot de son intitulé (test « aucun mot
+de l'intitulé ne se perd »), règle idempotente. Dans les trames, 3 cartes changent (psup:19305, psup:32005, psup:32007) ; les écrans de
+l'atelier ne bougent pas (70 sur 70 des deux côtés). Le test « aucun mot écrit deux fois de suite, aucun morceau redit »
+échoue rejoué sur la règle d'avant (copie extraite du commit, hors de l'arbre).
+
+| Type | Avant | Après |
+|---|---|---|
+| las | LAS Chimie, Chimie | LAS Chimie |
+| las | LAS Droit, Droit (Faculté de Droit et Science Politique) | LAS Droit (Faculté de Droit et Science Politique) |
+| las | LAS Droit, Droit, Grenoble | LAS Droit, Grenoble |
+| las | LAS Droit, Droit, Martinique | LAS Droit, Martinique |
+| las | LAS Droit, Droit, Valence | LAS Droit, Valence |
+| las | LAS Economie, Economie (Faculté d'Economie) | LAS Economie (Faculté d'Economie) |
+| las | LAS Economie et gestion, Economie et Gestion, Grenoble | LAS Economie et gestion, Grenoble |
+| las | LAS Economie et gestion, Economie et Gestion, Valence | LAS Economie et gestion, Valence |
+| las | LAS Histoire, Histoire, Grenoble | LAS Histoire, Grenoble |
+| las | LAS Histoire de l'art et archéologie, Histoire de l'art et archéologie, Grenoble | LAS Histoire de l'art et archéologie, Grenoble |
+| las | LAS Information et communication, Information et communication, Martinique | LAS Information et communication, Martinique |
+| las | LAS Mathématiques et informatique appliquées aux sciences humaines et sociales, Mathématiques et informatique appliquées aux sciences humaines et sociales (MIASHS) | LAS Mathématiques et informatique appliquées aux sciences humaines et sociales (MIASHS) |
+| las | LAS Musicologie, Musicologie, Grenoble | LAS Musicologie, Grenoble |
+| las | LAS Physique, Physique, L1 Antenne Toulouse | LAS Physique, L1 Antenne Toulouse |
+| las | LAS Science politique, Science Politique, Martinique | LAS Science politique, Martinique |
+| las | LAS Science politique, Science politique, Guadeloupe | LAS Science politique, Guadeloupe |
+| las | LAS Sciences et Techniques des Activités Physiques et Sportives, STAPS, Sciences et Techniques des Activités Physiques et Sportives | LAS Sciences et Techniques des Activités Physiques et Sportives, STAPS |
+| las | LAS Sciences et Techniques des Activités Physiques et Sportives, Sciences et Techniques des Activités Physiques et Sportives (STAPS) | LAS Sciences et Techniques des Activités Physiques et Sportives (STAPS) |
+| las | LAS Sciences et Techniques des Activités Physiques et Sportives, Sciences et Techniques des Activités Physiques et Sportives (STAPS), Grenoble | LAS Sciences et Techniques des Activités Physiques et Sportives (STAPS), Grenoble |
+| las | LAS Sciences et Techniques des Activités Physiques et Sportives, Sciences et Techniques des Activités Physiques et Sportives (STAPS), Valence | LAS Sciences et Techniques des Activités Physiques et Sportives (STAPS), Valence |
+| las | LAS Sciences et Techniques des Activités Physiques et Sportives, Sciences et techniques des activités physiques et sportives (STAPS) | LAS Sciences et Techniques des Activités Physiques et Sportives (STAPS) |
+| licence | Double licence Informatique / Droit, Informatique / Droit | Double licence Informatique / Droit |
+| licence | Double licence Sciences biomédicales / Droit, Sciences biomédicales / Droit | Double licence Sciences biomédicales / Droit |
+| licence | Double licence Sciences biomédicales / Economie et gestion, Sciences biomédicales / Economie et gestion | Double licence Sciences biomédicales / Economie et gestion |
+| licence | Double licence Sciences biomédicales / Mathématiques, Sciences biomédicales / Mathématiques | Double licence Sciences biomédicales / Mathématiques |
+| licence | Licence Portail Mathématiques et informatique appliquées aux sciences humaines et sociales, Mathématiques et informatique appliquées aux sciences humaines et sociales (MIASHS) | Licence Portail Mathématiques et informatique appliquées aux sciences humaines et sociales (MIASHS) |
+| licence | Licence Portail Portail BI : Biologie, Informatique, mention Sciences de la vie | Licence Portail BI : Biologie, Informatique, mention Sciences de la vie |
+| licence | Licence Portail Portail Mathématiques et applications | Licence Portail Mathématiques et applications |
+| licence | Licence Portail portail Mathématiques / Informatique | Licence Portail Mathématiques / Informatique |
+| master | Master Informatique, Informatique (alternance), en apprentissage | Master Informatique (alternance), en apprentissage |
+| master | Master Informatique, M1 - Informatique | Master Informatique, M1 |
+| master | Master Informatique, informatique (amiens) | Master Informatique (amiens) |
+| master | Master Informatique, informatique (amiens), en apprentissage | Master Informatique (amiens), en apprentissage |
+| master | Master Informatique, informatique - cloud computing and mobility (insset) | Master Informatique, cloud computing and mobility (insset) |
+| master | Master Informatique, informatique - cloud computing and mobility (insset), en apprentissage | Master Informatique, cloud computing and mobility (insset), en apprentissage |
+| pass | PASS, option option Biotechnologies pour la Santé | PASS, option Biotechnologies pour la Santé |
+
+## Points ouverts
+
+- Établissement à tiret laissé tel quel (« Université d'Artois - Site de Lens ») : 55 cartes (décision Jarvis 16/10).
+- Casse de la base laissée telle quelle (« FACULTE DE SANTE… », « Georges BRIERE ») : pas de règle de casse (Jarvis 16/10).
+- « LAS » gardé : lu dans la donnée (`fili_code` Licence_Las, règle T02), seul endroit où la différence avec la licence
+  de même intitulé est écrite (66 couples dans la base) ; vérifié sur 5 fiches Parcoursup le 16/10 (Jarvis : levée).
