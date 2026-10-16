@@ -43,9 +43,23 @@ export function MenuTelephone() {
     // Sans défilement : la feuille entre par le bas (use-mouvement-menu), et focus() ferait défiler le conteneur pour la
     // montrer tout de suite, annulant la montée (mesure du 15/10 : .cq-tel défilé de 373 px, feuille immobile).
     nav.current?.querySelector<HTMLElement>("a, button")?.focus({ preventScroll: true })
-    const echap = (e: KeyboardEvent) => e.key === "Escape" && fermerMenu()
-    window.addEventListener("keydown", echap)
-    return () => window.removeEventListener("keydown", echap)
+    // Feuille modale : Tab tourne dans la nav (le voile, cible de toucher, reste hors cycle), comme la fiche, Réglages et
+    // Signaler. Sans ce piège, le focus sortait vers le lien d'évitement, hors de la page inerte (16/10 : 4 sur 28).
+    const touche = (e: KeyboardEvent) => {
+      if (e.key === "Escape") fermerMenu()
+      if (e.key !== "Tab" || !nav.current) return
+      const f = [...nav.current.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")]
+      const i = f.indexOf(document.activeElement as HTMLElement)
+      if (e.shiftKey && i <= 0) {
+        e.preventDefault()
+        f.at(-1)?.focus({ preventScroll: true })
+      } else if (!e.shiftKey && (i === f.length - 1 || i < 0)) {
+        e.preventDefault()
+        f[0]?.focus({ preventScroll: true })
+      }
+    }
+    window.addEventListener("keydown", touche)
+    return () => window.removeEventListener("keydown", touche)
   }, [fermerMenu])
 
 
