@@ -142,6 +142,20 @@ export async function deriver(page, derivation) {
       for (const e of els) for (const [k, v] of Object.entries(proprietes)) e.style.setProperty(k, v)
       compte[`${selecteur} { ${Object.entries(proprietes).map(([k, v]) => `${k}: ${v}`).join("; ")} }`] = els.length
     }
+    // Insertion (lot 1, défaut 10 des planches réelles, 16/10) : `html` posé après `apres` ; les éléments de `dedans`,
+    // relevés AVANT l'insertion, passent dans le dernier élément inséré (une ligne qui change de section).
+    for (const { apres, html, dedans } of d.inserer ?? []) {
+      const ancre = document.querySelector(apres)
+      if (!ancre) throw new Error(`dérivation : aucun ${apres} après quoi insérer`)
+      const els = dedans ? [...document.querySelectorAll(dedans)] : []
+      if (dedans && !els.length) throw new Error(`dérivation : rien à mettre dans l'insertion pour ${dedans}`)
+      const t = document.createElement("template")
+      t.innerHTML = html
+      const neufs = [...t.content.children]
+      ancre.after(...t.content.childNodes)
+      if (els.length) neufs.at(-1).append(...els)
+      compte[`insérer après ${apres}${dedans ? `, avec ${dedans}` : ""}`] = els.length || 1
+    }
     for (const { selecteur, apres } of d.deplacer ?? []) {
       const ancre = document.querySelector(apres)
       const els = [...document.querySelectorAll(selecteur)]

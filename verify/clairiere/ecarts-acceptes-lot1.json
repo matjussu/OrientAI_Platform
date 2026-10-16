@@ -146,17 +146,39 @@
   },
   "Ver-2-absence-ordi.dc.html": {
     "nature": [
-      "tramage du conteneur défilant"
+      "tramage du conteneur défilant",
+      "référence dérivée"
     ],
-    "mesure": "fil en défilement natif, comme 2.1 (aucun exposant sur cet écran : la dérivation y est refusée, rien à retirer)",
-    "accord": "défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+    "mesure": "fil en défilement natif, comme 2.1 (aucun exposant sur cet écran : la dérivation y est refusée, rien à retirer) ; Clairière : provenance = organisme de la page (OrientIA src/api/clairiere.py:192), 2 pages « Clairière » sur 93 dans data/procedures/sources.json (l.1245-1246, l.1258-1259), origin/main fb5bf25d, 16/10",
+    "accord": "défilement natif du fil, tramage : accord Jarvis 15/10 18h48 ; décision Matteo 12886 (16/10), section et libellés : accord Jarvis 16/10",
+    "derivation": {
+      "inserer": [
+        {
+          "apres": ".verif-liste:last-of-type",
+          "html": "<p class=\"verif-titre\">REPÈRES DE CLAIRIÈRE</p><ul class=\"verif-liste\"></ul>",
+          "dedans": ".verif-liste:last-of-type > li:last-child"
+        }
+      ]
+    },
+    "raison": "Nos propres pages ne sont pas des pages officielles (décision Matteo 12886, 16/10, défaut 10 des planches réelles) : la ligne « Clairière, Repères et renvois » quitte « PAGES OFFICIELLES » pour une section « REPÈRES DE CLAIRIÈRE » à la fin du panneau."
   },
   "Ver-2-absence-tel.dc.html": {
     "nature": [
-      "tramage du conteneur défilant"
+      "tramage du conteneur défilant",
+      "référence dérivée"
     ],
-    "mesure": "fil en défilement natif, comme 2.1 (aucun exposant sur cet écran : la dérivation y est refusée, rien à retirer)",
-    "accord": "défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+    "mesure": "fil en défilement natif, comme 2.1 (aucun exposant sur cet écran : la dérivation y est refusée, rien à retirer) ; Clairière : provenance = organisme de la page (OrientIA src/api/clairiere.py:192), 2 pages « Clairière » sur 93 dans data/procedures/sources.json (l.1245-1246, l.1258-1259), origin/main fb5bf25d, 16/10",
+    "accord": "défilement natif du fil, tramage : accord Jarvis 15/10 18h48 ; décision Matteo 12886 (16/10), section et libellés : accord Jarvis 16/10",
+    "derivation": {
+      "inserer": [
+        {
+          "apres": ".verif-liste:last-of-type",
+          "html": "<p class=\"verif-titre\">REPÈRES DE CLAIRIÈRE</p><ul class=\"verif-liste\"></ul>",
+          "dedans": ".verif-liste:last-of-type > li:last-child"
+        }
+      ]
+    },
+    "raison": "Nos propres pages ne sont pas des pages officielles (décision Matteo 12886, 16/10, défaut 10 des planches réelles) : la ligne « Clairière, Repères et renvois » quitte « PAGES OFFICIELLES » pour une section « REPÈRES DE CLAIRIÈRE » à la fin du panneau."
   },
   "Conv-3-formations-ordi.dc.html": {
     "nature": [
@@ -207,9 +229,36 @@
         }
       ]
     },
-    "raison": "Q16 : ni coût annuel (3e fait des cartes et phrase « Coût : … » de la note), ni « Non sélective », ni « Prépa intégrée » (0 sur 419 formations réelles portent ces faits) ; Q15 : exposants retirés. Lieux : ville répétée retirée, décision Jarvis 16/10 sur la règle 11169 (4 sur cet écran).",
-    "mesure": "fil en défilement natif ; trame formations : 0 sur 419 avec coût, sélectivité ou prépa intégrée ; lieux de l'atelier relevés par script et passés dans lieuLisible (src/lib/panneau/noms.ts) ; contrôle : noms-affichage.test.ts exige que chaque lieu changé soit déclaré ici, avec le texte de la règle (16/10)",
-    "accord": "Q16 : décision Matteo 12739 (15/10 21h03) ; Q15 C : décision Matteo 12769 (15/10 22h54 ; texte tel que Claire l'écrit, pastilles tirées de « Sources : », pas d'exposants, C6 au BACKLOG) ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48 ; décision Jarvis 16/10 10h43 (ville : A, une seule règle pour tout)"
+    "raison": "Q16 : ni coût annuel (3e fait des cartes et phrase « Coût : … » de la note), ni « Non sélective », ni « Prépa intégrée » (0 sur 419 formations réelles portent ces faits) ; Q15 : exposants retirés. Lieux : ville répétée retirée, décision Jarvis 16/10 sur la règle 11169 (4 sur cet écran). Barre latérale : la liste « Vos questions » de cet écran déborde (« Bourse Crous » en fondu, la suite cachée) et devient défilante (défaut 4 des planches réelles, use-debordement.ts) ; le conteneur défilant change le tramage du bord haut de la conversation active, 12 pixels sur une bande de 228 x 6 px CSS, masquée des deux côtés ; fond, arrondi et hauteur de l'élément gardés par les assertions.",
+    "mesure": "fil en défilement natif ; trame formations : 0 sur 419 avec coût, sélectivité ou prépa intégrée ; lieux de l'atelier relevés par script et passés dans lieuLisible (src/lib/panneau/noms.ts) ; contrôle : noms-affichage.test.ts exige que chaque lieu changé soit déclaré ici, avec le texte de la règle (16/10) ; liste « Vos questions » : 12 pixels au bord haut de a.actif (x 49-503, y 760-767 à facteur 2), stables sur 3 passages, 0 sur la base 2e0d215 (16/10)",
+    "accord": "Q16 : décision Matteo 12739 (15/10 21h03) ; Q15 C : décision Matteo 12769 (15/10 22h54 ; texte tel que Claire l'écrit, pastilles tirées de « Sources : », pas d'exposants, C6 au BACKLOG) ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48 ; décision Jarvis 16/10 10h43 (ville : A, une seule règle pour tout) ; défilement de « Vos questions » : ordre Jarvis 2026-10-16-1345, défaut 4",
+    "zones": {
+      "rectangles": [
+        {
+          "x": 24,
+          "y": 379,
+          "width": 228,
+          "height": 6
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "atelier": ".hist a.actif",
+        "site": ".cq-ordi .side .hist a.actif",
+        "propriete": "background-color"
+      },
+      {
+        "atelier": ".hist a.actif",
+        "site": ".cq-ordi .side .hist a.actif",
+        "propriete": "border-top-left-radius"
+      },
+      {
+        "atelier": ".hist a.actif",
+        "site": ".cq-ordi .side .hist a.actif",
+        "propriete": "height"
+      }
+    ]
   },
   "Conv-3-formations-tel.dc.html": {
     "nature": [

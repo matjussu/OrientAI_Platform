@@ -73,7 +73,7 @@ for (const [ecran, e] of Object.entries(ecarts)) {
     const d = await compterEcarts(ctx, capture, await rendre(ecran, m, deplace))
     check(d.pixels > 0, `${ecran} : un déplacement de trop (.sources-ligne) fait rougir (${d.pixels} pixels)`)
   }
-  for (const cle of ["retirer", "retirer_si_texte", "retirer_texte", "remplacer_texte", "styler", "deplacer"]) {
+  for (const cle of ["retirer", "retirer_si_texte", "retirer_texte", "remplacer_texte", "styler", "inserer", "deplacer"]) {
     for (let i = 0; i < (e.derivation[cle] ?? []).length; i++) {
       const manque = sans(e.derivation, cle, i)
       const r = await compterEcarts(ctx, capture, await rendre(ecran, m, manque))
