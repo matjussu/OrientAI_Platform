@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 
 import { LienEvitement } from "@/components/clairiere/LienEvitement"
-import { TooltipProvider } from "@/components/ui/tooltip"
 import { CompletionsProvider } from "@/contexts/completions-context"
 import { ConversationsProvider } from "@/contexts/conversations-context"
 import { PossibilitesProvider } from "@/contexts/possibilites-context"
@@ -30,11 +29,9 @@ export default function RootLayout({
         <ProfileProvider>
           <CompletionsProvider>
             <ConversationsProvider>
-              <TooltipProvider delay={150}>
-                <PossibilitesProvider>
-                  {children}
-                </PossibilitesProvider>
-              </TooltipProvider>
+              <PossibilitesProvider>
+                {children}
+              </PossibilitesProvider>
             </ConversationsProvider>
           </CompletionsProvider>
         </ProfileProvider>
