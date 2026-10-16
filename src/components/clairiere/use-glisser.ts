@@ -12,10 +12,10 @@ export function useGlisser(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    let depart: { x: number; gauche: number; id: number } | null = null
+    let depart: { x: number; y: number; gauche: number; id: number } | null = null
     let glisse = false
     const bas = (e: PointerEvent) => {
-      depart = { x: e.clientX, gauche: el.scrollLeft, id: e.pointerId }
+      depart = { x: e.clientX, y: e.clientY, gauche: el.scrollLeft, id: e.pointerId }
       glisse = false
     }
     // Glisser un lien lance le glisser-déposer natif, qui annule les événements de pointeur (mesuré le 15/10 :
@@ -24,6 +24,11 @@ export function useGlisser(ref: RefObject<HTMLElement | null>) {
     const bouge = (e: PointerEvent) => {
       if (!depart || e.pointerId !== depart.id) return
       const dx = e.clientX - depart.x
+      // Geste d'abord vertical : c'est la feuille qu'on range (useGlisserFeuille), la rangée ne bouge pas.
+      if (!glisse && Math.abs(e.clientY - depart.y) > Math.abs(dx)) {
+        if (Math.abs(e.clientY - depart.y) > 6) depart = null
+        return
+      }
       if (Math.abs(dx) > 6) glisse = true
       if (glisse) el.scrollLeft = depart.gauche - dx
     }

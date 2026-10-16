@@ -7,10 +7,11 @@ import { useConversations } from "@/contexts/conversations-context"
 import { usePossibilites } from "@/contexts/possibilites-context"
 import { useProfile } from "@/contexts/profile-context"
 import { libelleJour } from "@/lib/clairiere/historique"
+import { prenomAffiche } from "@/lib/clairiere/prenom"
 
 import { useCoquille } from "./Coquille"
 import { useGlisser } from "./use-glisser"
-import { useMouvementMenu } from "./use-mouvement-menu"
+import { useGlisserFeuille, useMouvementMenu } from "./use-mouvement-menu"
 import { Grain } from "./Grain"
 import { IcoCalendrier, IcoFlecheDroite, IcoHorloge, IcoPersonne, IcoPlus, IcoReglages, IcoSignet } from "./icones"
 
@@ -32,6 +33,7 @@ export function MenuTelephone() {
   const nav = useRef<HTMLElement>(null)
   const voile = useRef<HTMLButtonElement>(null)
   useMouvementMenu(nav, voile, menuSortie, finSortieMenu)
+  useGlisserFeuille(nav, voile, fermerMenu)
   const rangee = useRef<HTMLDivElement>(null)
   useGlisser(rangee)
 
@@ -83,7 +85,9 @@ export function MenuTelephone() {
   return (
     <>
       <button ref={voile} type="button" aria-label="Fermer le menu" onClick={fermerMenu} style={{ position: "absolute", inset: "0", border: "0", padding: "0", background: "rgba(15,31,22,.42)", cursor: "pointer" }} />
-      <nav ref={nav} aria-label="Menu" style={{ position: "absolute", left: "8px", right: "8px", bottom: "8px", borderRadius: "30px", overflow: "hidden", padding: "10px 16px 16px", display: "flex", flexDirection: "column", gap: "14px", background: "linear-gradient(165deg, #2F5440 0%, #224331 45%, #1A3424 100%)", color: "#F4F1E8", boxShadow: "inset 0 1px 0 rgba(255,255,255,.14), 0 -16px 50px rgba(5,14,9,.45)" }}>
+      {/* touchAction none : le glissé vertical est à la feuille (useGlisserFeuille), le navigateur ne le prend pas pour un
+          défilement ; la rangée « Vos questions » glisse au pointeur (useGlisser), sans défilement natif. */}
+      <nav ref={nav} aria-label="Menu" style={{ touchAction: "none", position: "absolute", left: "8px", right: "8px", bottom: "8px", borderRadius: "30px", overflow: "hidden", padding: "10px 16px 16px", display: "flex", flexDirection: "column", gap: "14px", background: "linear-gradient(165deg, #2F5440 0%, #224331 45%, #1A3424 100%)", color: "#F4F1E8", boxShadow: "inset 0 1px 0 rgba(255,255,255,.14), 0 -16px 50px rgba(5,14,9,.45)" }}>
         <Grain style={{ opacity: ".14" }} />
         <div aria-hidden="true" style={{ alignSelf: "center", width: "38px", height: "5px", borderRadius: "9px", background: "rgba(244,241,232,.28)", position: "relative" }} />
 
@@ -103,7 +107,7 @@ export function MenuTelephone() {
               </span>
             )}
             <span style={{ display: "flex", flexDirection: "column", gap: "1px" }}>
-              <b style={{ fontSize: "16px" }}>{profile ? profile.firstName : "Ajouter votre prénom"}</b>
+              <b style={{ fontSize: "16px" }}>{profile ? prenomAffiche(profile.firstName) : "Ajouter votre prénom"}</b>
               {profile && <small style={{ fontSize: "13px", color: "#CFDCC6" }}>Votre profil</small>}
             </span>
           </Link>

@@ -14,7 +14,12 @@ import { ViewTransition } from "./ViewTransition"
 
 /**
  * Coquille de la refonte Clairière (lot 0). Elle remplace AppShell : barre latérale à l'ordinateur,
- * feuille du bas verte au téléphone, page qui recule quand le menu s'ouvre (écrans 1.1, 1.2, 1.4, 1.5).
+ * feuille du bas verte au téléphone (écrans 1.1, 1.2, 1.4, 1.5).
+ *
+ * Téléphone, retours de Matteo du 16/10 (ordre 2026-10-16-2115) : la page va bord à bord (plus de cadre crème de 8 px
+ * ni de coins arrondis autour d'elle, coquille.css) et ne recule plus derrière le menu ou la fiche (échelle 0,93 et coins
+ * de 34 px de l'atelier, « page qui recule avec un liseré gris », iphone-3.jpg) : elle reste en place sous le voile, qui
+ * l'assombrit.
  *
  * Les deux mises en page sont rendues et l'une est masquée par coquille.css au seuil de 768 px. Ce seuil
  * n'est pas dans l'atelier (il ne donne que 1280 et 390 px) : il est repris de fb1ca08
@@ -36,7 +41,7 @@ interface ContexteCoquille {
   ouvrirReglages: () => void
   /** Jour local, lu au montage (la vérification le fixe par l'horloge de Playwright). */
   aujourdhui: Date
-  /** La page du téléphone recule derrière une feuille : le menu, ou la fiche formation (atelier 1.4 et 2.4, même recul). */
+  /** Une feuille couvre la page du téléphone (le menu, ou la fiche formation) : la page est inerte sous le voile. */
   pageEnRecul: boolean
   /** La fiche formation du téléphone signale son ouverture et sa fermeture (HoteFiche). */
   poserFicheTel: (ouverte: boolean) => void
@@ -125,25 +130,8 @@ function CoquilleAtelier({ ordi, tel, styleTel = { background: "#F4F1E8", paddin
         <ViewTransition name="contenu-ordi" share="vt-contenu" default="none" onShare={auPartageDuContenu}>{ordi}</ViewTransition>
       </div>
 
-      <div
-        className="cq-tel"
-        style={
-          pageEnRecul
-            ? { width: "100%", height: "100dvh", position: "relative", overflow: "hidden", background: "#0F1F16", fontFamily: POLICE, color: "#1F3D2B" }
-            : { width: "100%", height: "100dvh", fontFamily: POLICE, color: "#1F3D2B" }
-        }
-      >
-        {/* Écrans 1.4 et 2.4 : la page recule (réduite à .93, décalée de 22 px, coins de 34 px) derrière la feuille. */}
-        <div
-          data-page-recul=""
-          aria-hidden={pageEnRecul || undefined}
-          inert={pageEnRecul}
-          style={
-            pageEnRecul
-              ? { position: "absolute", left: "0", top: "0", width: "100%", height: "100%", ...styleTel, borderRadius: "34px", transform: "translateY(22px) scale(.93)", transformOrigin: "top center", overflow: "hidden" }
-              : { width: "100%", height: "100%", ...styleTel }
-          }
-        >
+      <div className="cq-tel" style={{ width: "100%", height: "100dvh", position: "relative", overflow: "hidden", fontFamily: POLICE, color: "#1F3D2B" }}>
+        <div data-page-tel="" aria-hidden={pageEnRecul || undefined} inert={pageEnRecul} style={{ width: "100%", height: "100%", ...styleTel }}>
           <ViewTransition name="contenu-tel" share="vt-contenu" default="none" onShare={auPartageDuContenu}>{tel}</ViewTransition>
         </div>
         {menuOuvert && <MenuTelephone />}
@@ -185,7 +173,7 @@ function CoquilleAncienneCorps({ titre, children }: { titre: string; children: R
   return (
     <div className={menuOuvert ? "cq-u cq-menu-ouvert" : "cq-u"}>
       {!repliee && <BarreLaterale classe="cq-u-barre" />}
-      <div className="cq-u-page" data-page-recul="" aria-hidden={menuOuvert || undefined} inert={menuOuvert}>
+      <div className="cq-u-page" data-page-tel="" aria-hidden={menuOuvert || undefined} inert={menuOuvert}>
         {/* Contenu nommé comme celui de la coquille neuve (scene.ts) : la transition joue aussi vers et depuis ces pages.
             Une seule arborescence aux deux tailles : le nom suit la largeur, pour s'apparier à contenu-ordi ou contenu-tel. */}
         <ViewTransition name={telephone ? "contenu-tel" : "contenu-ordi"} share="vt-contenu" default="none" onShare={auPartageDuContenu}>

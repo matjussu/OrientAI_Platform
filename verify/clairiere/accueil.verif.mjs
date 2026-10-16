@@ -120,31 +120,30 @@ const HISTOIRE = JSON.stringify({
   check(s.consoleErrors.length === 0, `tél : 0 erreur console${s.consoleErrors.length ? " : " + s.consoleErrors.slice(0, 3).join(" | ") : ""}`)
   await s.close()
 }
-{
-  // Mouvement réduit (charte : « fondu de la feuille, page immobile »).
-  const s = await launchPage({ device: { width: 390, height: 844 }, reducedMotion: "reduce" })
+// Page sous le menu (retour de Matteo du 16/10, ordre 2026-10-16-2115) : elle ne recule plus, ni en mouvement normal ni
+// en mouvement réduit ; elle reste en place, inerte, et le voile l'assombrit. Mesure au milieu de l'entrée ET à la fin :
+// un recul animé passerait à la fin (animations sans fill) et se verrait au milieu.
+for (const reduit of [false, true]) {
+  const nom = reduit ? "mouvement réduit" : "mouvement normal"
+  const s = await launchPage({ device: { width: 390, height: 844 }, reducedMotion: reduit ? "reduce" : "no-preference" })
   const p = s.page
   await titreSimule(p)
   await p.goto(BASE + "/")
   await pret(p)
+  const page = p.locator(".cq-tel [data-page-tel]")
+  const avant = await page.boundingBox()
   await p.locator(".cq-tel").getByRole("button", { name: "Menu" }).click()
+  await p.waitForTimeout(120)
+  const milieu = await page.evaluate((d) => ({ t: getComputedStyle(d).transform, anims: d.getAnimations().length }))
   await p.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)))
-  const recul = await p.locator(".cq-tel [data-page-recul]").evaluate((d) => getComputedStyle(d).transform)
-  check(recul === "none", `tél, mouvement réduit : la page ne recule pas (transform ${recul})`)
-  check(await p.locator('.cq-tel nav[aria-label="Menu"]').isVisible(), "tél, mouvement réduit : le menu s'ouvre")
-  await s.close()
-}
-{
-  // Mouvement normal : la page recule (témoin du levier précédent : même mesure, résultat inverse attendu).
-  const s = await launchPage({ device: { width: 390, height: 844 } })
-  const p = s.page
-  await titreSimule(p)
-  await p.goto(BASE + "/")
-  await pret(p)
-  await p.locator(".cq-tel").getByRole("button", { name: "Menu" }).click()
-  await p.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)))
-  const recul = await p.locator(".cq-tel [data-page-recul]").evaluate((d) => getComputedStyle(d).transform)
-  check(recul === "matrix(0.93, 0, 0, 0.93, 0, 22)", `tél, mouvement normal : la page recule (transform ${recul})`)
+  const fin = await page.evaluate((d) => ({ t: getComputedStyle(d).transform, inert: d.inert }))
+  const apres = await page.boundingBox()
+  check(milieu.t === "none" && milieu.anims === 0, `tél, ${nom} : la page ne bouge pas pendant l'entrée du menu (transform ${milieu.t}, ${milieu.anims} animation)`)
+  check(fin.t === "none" && JSON.stringify(avant) === JSON.stringify(apres), `tél, ${nom} : la page reste en place, menu ouvert (${JSON.stringify(apres)})`)
+  check(fin.inert, `tél, ${nom} : la page est inerte sous le menu`)
+  const voile = await p.getByRole("button", { name: "Fermer le menu" }).evaluate((v) => getComputedStyle(v).backgroundColor)
+  check(voile === "rgba(15, 31, 22, 0.42)", `tél, ${nom} : le voile assombrit la page (${voile})`)
+  check(await p.locator('.cq-tel nav[aria-label="Menu"]').isVisible(), `tél, ${nom} : le menu s'ouvre`)
   await s.close()
 }
 
