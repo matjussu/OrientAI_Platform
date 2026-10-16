@@ -55,14 +55,7 @@
     ],
     "derivation": {
       "retirer": [
-        "sup.src",
         ".carte-f .faits .fait:nth-child(3)"
-      ],
-      "retirer_texte": [
-        {
-          "selecteur": ".lecture .note-chiffres",
-          "texte": ". Coût : droits d'inscription annuels"
-        }
       ],
       "retirer_si_texte": [
         {
@@ -82,7 +75,7 @@
         }
       ]
     },
-    "raison": "Conversation : les dérivations de 2.3 (Q16, Q15), restreintes aux cartes et à la lecture, les cartes ne portant pas encore les faits de C5. Fiche : la note des sources dit les vraies sources de la fiche (sessions 2023 à 2025 de la tendance, droits d'inscription du tableau ministériel, CVEC de Service-public), question 6.8 posée à Matteo.",
+    "raison": "Conversation : les dérivations de 2.3 (Q16), restreintes aux cartes, qui ne portent pas encore les faits de C5 ; les exposants et la phrase « Coût : … » de la note sont sous la fiche, leur retrait ne change aucun pixel (derivation.verif.mjs, 16/10 : 0 pixel chacun), non déclarés. Fiche : la note des sources dit les vraies sources de la fiche (sessions 2023 à 2025 de la tendance, droits d'inscription du tableau ministériel, CVEC de Service-public), question 6.8 posée à Matteo.",
     "mesure": "sources de la fiche de psup:4188 dans la base 8f1827b322de : parcoursup_2025, page_publique_parcoursup, tableau_droits_2026_2027, service_public_f36520 (vecteur C5-V1)",
     "accord": "dérivations de 2.3 : comme Conv-3-formations-ordi (lot 1) ; note des sources : en attente de Matteo (6.8), écart signalé à Jarvis le 16/10"
   }
