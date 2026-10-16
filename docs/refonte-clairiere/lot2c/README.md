@@ -34,8 +34,10 @@ pont sous 768 px.
 
 ## Écarts avec l'atelier (référence dérivée déclarée, `ecarts-acceptes-lot2.json`)
 
-- Conversation : les dérivations de 2.3 au lot 1 (Q16, Q15), restreintes aux cartes et à la lecture (les cartes ne
-  portent pas encore les faits de C5), recopiées par programme (une insécable invisible de « Coût : » l'exigeait).
+- Conversation : les dérivations de 2.3 au lot 1 (Q16), restreintes aux cartes (elles ne portent pas encore les faits
+  de C5), recopiées par programme. Les exposants et la phrase « Coût : … » de la note sont sous la fiche : leur retrait
+  ne change aucun pixel (derivation.verif.mjs, 16/10 : 0 pixel chacun ; empreinte de la dérivée inchangée sans eux), ils
+  ne sont donc pas déclarés.
 - Note des sources de la fiche : les vraies sources, « Parcoursup 2023 à 2025, Ministère de l'Enseignement supérieur,
   Service-public.fr » au lieu de « Parcoursup 2025, Service-public.fr » (question 6.8).
 
