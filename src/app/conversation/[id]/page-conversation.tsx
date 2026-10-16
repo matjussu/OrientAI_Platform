@@ -19,19 +19,23 @@ import { donneesDone, estNeutre, TITRE_NEUTRE, titreAJour } from "@/lib/clairier
 export function PageConversation() {
   const { id } = useParams<{ id: string }>()
   const router = useRouter()
-  const { conversations, hydrated, setActiveId, renameConversation } = useConversations()
+  const { conversations, hydrated, activeId, setActiveId, renameConversation } = useConversations()
   const conversation = conversations.find((c) => c.id === id) ?? null
+  const existe = conversation !== null
   const tour = useTour(id)
   const lance = useRef(false)
 
+  // Dépend de l'existence de la conversation, pas de son objet : setActiveId annule le tour en cours
+  // (conversations-context), et l'objet change à chaque message ajouté. Avant, chaque question posée dans la
+  // conversation était annulée dès son ajout (trouvé au 1c le 15/10 ; conversation-suite.verif.mjs).
   useEffect(() => {
     if (!hydrated) return
-    if (!conversation) {
+    if (!existe) {
       router.replace("/")
       return
     }
-    setActiveId(id)
-  }, [hydrated, conversation, id, router, setActiveId])
+    if (activeId !== id) setActiveId(id)
+  }, [hydrated, existe, id, activeId, router, setActiveId])
 
   // Question posée depuis l'accueil : déjà ajoutée à la conversation, lancée ici une seule fois.
   useEffect(() => {

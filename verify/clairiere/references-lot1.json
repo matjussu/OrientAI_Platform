@@ -171,9 +171,21 @@
     "sha256": "403f7c5d910355ec5a064c3c90411ed0a2678a66439b3b1c241887705ca4a2d0",
     "derivee": {
       "retires": {
-        ".carte-f .faits .fait:nth-child(3)": 3
+        ".carte-f .faits .fait:nth-child(3)": 3,
+        ".carte-f .faits { grid-template-columns: repeat(2, minmax(0, 1fr)) }": 3
       },
-      "sha256": "80359b193f74572503c9b87dad1dfe48885915936cd43e559ad976388fdcc98c"
+      "sha256": "2f0699a25a01872ff2878f0e85d1001757ee0fecdea96abb4ba7571dd0fab9c5"
+    },
+    "masque": {
+      "zones": [
+        {
+          "x": 27,
+          "y": 832,
+          "width": 336,
+          "height": 3
+        }
+      ],
+      "sha256": "634a1518cfb3d725b9423c483596e7fe065436a476a0a3ca98fb8687cebe518e"
     }
   },
   "Ver-1-ouvert-ordi.png": {

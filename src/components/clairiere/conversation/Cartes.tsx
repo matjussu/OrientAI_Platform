@@ -79,7 +79,9 @@ function Carte({ f, bloc, plateforme, tel }: { f: FormationBloc; bloc: Formation
       )}
     </a>
   )
-  const styleFaits: CSSProperties | undefined = tel ? { gridColumn: "1 / -1", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", marginRight: "6px" } : undefined
+  // Autant de colonnes que de chiffres affichés (atelier 4.1 : 2 chiffres, repeat(2) ; 3.4 et 2.3 : 3, repeat(3)).
+  // Accord Jarvis 15/10 23h36 (point 8) : la dérivée de 2.3 téléphone, qui retire le 3e chiffre (Q16), passe sa grille à 2.
+  const styleFaits: CSSProperties | undefined = tel ? { gridColumn: "1 / -1", gridTemplateColumns: `repeat(${Math.max(fs.length, 1)}, minmax(0, 1fr))`, marginRight: "6px" } : undefined
   const blocFaits = (
     <span className="faits" style={styleFaits}>
       {fs.length ? (

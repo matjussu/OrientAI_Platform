@@ -74,7 +74,11 @@ export const nomMasque = (ref) => ref.replace(/\.png$/, "-masque.png")
  * et garde son empreinte ; la dérivée a la sienne (`derivee` du manifeste). Tout l'écran reste comparé au seuil 0
  * contre elle. Chaque retrait doit trouver au moins une cible, sinon la dérivation échoue (déclaration fausse).
  *   derivation : { retirer: [sélecteur...], retirer_si_texte: [{ selecteur, texte }...] (élément de ce texte exact),
- *                  retirer_texte: [{ selecteur, texte }...] (fragment de texte retiré d'un nœud) }
+ *                  retirer_texte: [{ selecteur, texte }...] (fragment de texte retiré d'un nœud),
+ *                  styler: [{ selecteur, proprietes: { propriété CSS: valeur } }...] (style posé sur les éléments, quand
+ *                  le retrait décidé change une mise en page que le site calcule : 2.3 téléphone, grille des chiffres à
+ *                  2 colonnes une fois le 3e retiré, accord Jarvis 15/10 23h36) }
+ * Les styles passent après les retraits.
  */
 export const nomDerivee = (ref) => ref.replace(/\.png$/, "-derivee.png")
 
@@ -108,6 +112,12 @@ export async function deriver(page, derivation) {
       }
       if (!n) throw new Error(`dérivation : texte introuvable dans ${selecteur} : « ${texte} »`)
       compte[`${selecteur} « ${texte} »`] = n
+    }
+    for (const { selecteur, proprietes } of d.styler ?? []) {
+      const els = [...document.querySelectorAll(selecteur)]
+      if (!els.length) throw new Error(`dérivation : rien à styler pour ${selecteur}`)
+      for (const e of els) for (const [k, v] of Object.entries(proprietes)) e.style.setProperty(k, v)
+      compte[`${selecteur} { ${Object.entries(proprietes).map(([k, v]) => `${k}: ${v}`).join("; ")} }`] = els.length
     }
     return compte
   }, derivation)

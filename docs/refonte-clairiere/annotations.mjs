@@ -117,10 +117,10 @@ export const PAGES = {
   },
   rendezvous: {
     route: "/rendez-vous",
-    composants: [COQUILLE, "Page Rendez-vous : nouvelle (remplace S booking-client.tsx et ses 5 étapes, CounselorCard, BookingStepper)", "Résumé : repris de S ConversationContextPicker + use-summarize.ts:61", "Ajouter à mon agenda : génération .ics reprise de S BookingConfirmation.tsx:67, 122"],
+    composants: [COQUILLE, "Page Rendez-vous, version équipe (sous-lot 3c) : src/components/clairiere/rendez-vous/RendezVous.tsx ; remplace S booking-client.tsx et ses 5 étapes, components/booking et les conseillers de seeds.ts (retirés)", "Créneaux : adaptateur ServiceCreneaux (src/lib/clairiere/creneaux.ts), implémentation fictive ; outil réel : Google Agenda avec un compte dédié (Matteo 12752)", "Résumé : use-summarize.ts et /api/v1/summarize (repris) ; un seul appel pour les deux mises en page", "Ajouter à mon agenda : src/lib/clairiere/ics.ts, repris de S BookingConfirmation.tsx:37-65, 122, sans le domaine .gouv.fr", "Vue du mois : grille de 8.1 bis reprise telle quelle (Jarvis 15/10 21h30)"],
     donnees: ["rdv", "resume", "historique"],
-    manques: ["S-rdv-stockage", "S-rdv-reel"],
-    lot: "3",
+    manques: ["S-rdv-reel"],
+    lot: "3 (sous-lot 3c)",
   },
   reglages: {
     route: "/reglages (nouvelle, remplace le panneau A11ySettings)",

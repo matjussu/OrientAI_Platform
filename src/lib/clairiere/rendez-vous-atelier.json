@@ -1,0 +1,118 @@
+{
+  "source": "docs/refonte-clairiere/atelier/Rdv-4-equipe-ordi, Rdv-4-equipe-tel-bas, Rdv-5-equipe-confirme-ordi (écrans 8.4 et 8.5)",
+  "intro": "Les conseillers d'orientation arrivent bientôt. En attendant, échangez 20 minutes en visio avec l'équipe de Clairière.",
+  "avecQui": "AVEC QUI",
+  "quand": "QUAND",
+  "voirLeMois": "Voir le mois",
+  "transmet": "CE QUE CLAIRE TRANSMET",
+  "resumeDe": "Résumé de",
+  "conversation": "Informatique après le bac à Toulouse",
+  "resume": "L'élève cherche une formation en informatique après le bac, autour de Toulouse, et hésite entre la licence de l'université Toulouse III, un BUT (IUT de Toulouse ou de Blagnac) et l'INSA. Ses questions : ses chances d'obtenir une place en BUT, et le coût d'une année à l'INSA, car sa famille n'a pas un gros budget. L'élève hésite encore entre de la pratique dès la première année et un parcours plus long.",
+  "modifier": "Modifier",
+  "rienTransmettre": "Ne rien transmettre",
+  "note": "Ella lit ce résumé avant l'échange. Rien d'autre de vos conversations.",
+  "joursLibelle": "Jour, février 2027",
+  "heuresLibelle": "Heure, jeudi 18 février",
+  "personnes": [
+    {
+      "prenom": "Ella",
+      "role": "Cofondatrice de Clairière",
+      "initiale": "E",
+      "couleur": "rgb(94, 138, 90)"
+    },
+    {
+      "prenom": "Matteo",
+      "role": "Cofondateur de Clairière",
+      "initiale": "M",
+      "couleur": "rgb(122, 84, 16)"
+    }
+  ],
+  "jours": [
+    {
+      "abrege": "jeu.",
+      "numero": "11",
+      "libelle": "jeu. 11 février",
+      "complet": false,
+      "choisi": false
+    },
+    {
+      "abrege": "ven.",
+      "numero": "12",
+      "libelle": "ven. 12 février, complet",
+      "complet": true,
+      "choisi": false
+    },
+    {
+      "abrege": "lun.",
+      "numero": "15",
+      "libelle": "lun. 15 février",
+      "complet": false,
+      "choisi": false
+    },
+    {
+      "abrege": "mar.",
+      "numero": "16",
+      "libelle": "mar. 16 février",
+      "complet": false,
+      "choisi": false
+    },
+    {
+      "abrege": "mer.",
+      "numero": "17",
+      "libelle": "mer. 17 février",
+      "complet": false,
+      "choisi": false
+    },
+    {
+      "abrege": "jeu.",
+      "numero": "18",
+      "libelle": "jeu. 18 février",
+      "complet": false,
+      "choisi": true
+    },
+    {
+      "abrege": "ven.",
+      "numero": "19",
+      "libelle": "ven. 19 février",
+      "complet": false,
+      "choisi": false
+    }
+  ],
+  "heures": [
+    {
+      "texte": "17 h 30",
+      "choisie": false
+    },
+    {
+      "texte": "18 h 00",
+      "choisie": true
+    },
+    {
+      "texte": "18 h 30",
+      "choisie": false
+    }
+  ],
+  "recapLib": "VOTRE ÉCHANGE",
+  "recapDate": "18 février",
+  "recapJour": "Jeudi, 18 h 00",
+  "recap": [
+    "En visio, 20 minutes",
+    "Ella, cofondatrice de Clairière",
+    "Résumé de « Informatique après le bac à Toulouse » transmis"
+  ],
+  "email": "E-mail pour la confirmation",
+  "placeholder": "vous@exemple.fr",
+  "reserver": "Réserver",
+  "barreDate": "Jeudi 18 février, 18 h 00",
+  "barreQui": "En visio avec Ella",
+  "confirme": {
+    "lib": "C'EST RÉSERVÉ",
+    "date": "18 février",
+    "titre": "Jeudi à 18 h 00, en visio avec Ella",
+    "texte": "Ella, cofondatrice de Clairière, 20 minutes. Le lien de la visio est parti par e-mail.",
+    "agenda": "Ajouter à mon agenda",
+    "deplacer": "Déplacer ou annuler",
+    "transmis": "TRANSMIS À ELLA",
+    "retirer": "Retirer le résumé"
+  }
+}

@@ -11,7 +11,7 @@ export const ECARTS_ACCEPTES = lireEcartsAcceptes()
 /**
  * Rectangles (px CSS) : bande de 0 au haut de l'élément (`au_dessus_de`), les deux coins arrondis de son haut
  * (`coins_de`), ou la boîte d'un élément (`boite_de`, lot 1 : un texte changé sur décision, sa boîte seule), ou de
- * plusieurs (`boites_de`, liste de sélecteurs).
+ * plusieurs (`boites_de`, liste de sélecteurs), ou un rectangle mesuré, donné tel quel (`rectangles`).
  */
 export async function mesurerZones(page, zones) {
   return page.evaluate((z) => {
@@ -21,6 +21,8 @@ export async function mesurerZones(page, zones) {
     const haut = (v) => Math.ceil(v * dpr) / dpr
     const bas = (v) => Math.floor(v * dpr) / dpr
     const out = []
+    // Rectangle donné en px CSS (lot 1b, 2.3 téléphone : bande mesurée sous le champ, accord Jarvis 16/10 00h08).
+    for (const r of z.rectangles ?? []) out.push({ x: bas(r.x), y: bas(r.y), width: haut(r.x + r.width) - bas(r.x), height: haut(r.y + r.height) - bas(r.y) })
     if (z.au_dessus_de) {
       const r = document.querySelector(z.au_dessus_de).getBoundingClientRect()
       out.push({ x: 0, y: 0, width: document.documentElement.clientWidth, height: haut(r.top) })

@@ -18,7 +18,7 @@
  * Leviers de la garde du décalage sous-pixel (decalage.mjs, écran déclaré seulement) : VK_ECART=sous_pixel_1px (le
  * site décalé d'1 px au lieu de 0,5) | sous_pixel_un_element (un seul élément décalé de 0,5 px de plus) |
  * sous_pixel_intrus (un élément ajouté dans la zone, sans paire dans l'atelier) ; et
- * VK_ECART=couleur_texte (couleur de .note-e ou de .donnees-r décalée d'un niveau, écrans Échéances et Réglages) ; VK_ECART=titres_lot1 (h1 à 99,6 %
+ * VK_ECART=couleur_texte (couleur de .note-e, .donnees-r ou .resume-r décalée d'un niveau, écrans Échéances, Réglages et Rendez-vous) ; VK_ECART=titres_lot1 (h1 à 99,6 %
  * d'opacité, écrans du lot 1).
  *
  * Fichiers par lot (lots.mjs) : manifestes references*.json, états etats*.mjs, écarts ecarts-acceptes*.json.
@@ -72,15 +72,27 @@ const ECARTS = {
   sous_pixel_1px: { decalage: "tout" },
   sous_pixel_un_element: { decalage: "un" },
   sous_pixel_intrus: { decalage: "intrus" },
-  // Témoin couleur des écrans du lot 3 : la note du bas d'Échéances, ou le texte « Vos données » de Réglages (la sonde
-  // lit le premier des deux présent), chacun décalé d'un niveau.
-  couleur_texte: { css: ".note-e{color:#4D5C52 !important}.donnees-r{color:#1F3D2C !important}", sonde: [".note-e, .donnees-r", "color"] },
+  // Témoin couleur des écrans du lot 3 : la note du bas d'Échéances, le texte « Vos données » de Réglages ou le résumé de
+  // Rendez-vous (la sonde lit le premier présent), chacun décalé d'un niveau.
+  couleur_texte: { css: ".note-e{color:#4D5C52 !important}.donnees-r,.resume-r{color:#1F3D2C !important}", sonde: [".note-e, .donnees-r, .resume-r", "color"] },
   // Lot 1 : les titres (h1 de chaque écran du lot : salutation de l'accueil, « Vos questions ») à 99,6 % d'opacité,
   // environ un niveau sur 255 sur leurs seuls pixels ; vise le texte, pas toute la page comme la luminosité.
   titres_lot1: { css: "h1{opacity:.996 !important}", sonde: ["h1", "opacity"] },
   // Lot 1b : la bulle de la question à 99,6 % d'opacité (présente sur tous les écrans de conversation ; le h1 de ces
   // pages est masqué aux yeux, donc titres_lot1 n'y touche aucun pixel comparé, mesuré le 15/10 sur 2.1).
   bulle_lot1: { css: ".bulle-moi{opacity:.996 !important}", sonde: [".bulle-moi", "opacity"] },
+  // Lot 1b, 2.3 téléphone : la zone acceptée (y 832 à 835, x 27 à 363, accord Jarvis 16/10 00h08) n'absorbe rien
+  // d'autre. Un trait posé par-dessus la page, collé à la zone : au-dessus (y 830 à 832) ou à droite (x 363 à 366, y 832
+  // à 835) ; chacun doit rougir. Mesure du 16/10 : un trait SOUS le fondu (sur la 4e carte, y 828 ou 836) ne change aucun
+  // pixel, le fil n'y transparaît pas ; seul un trait par-dessus éprouve l'étendue du masque.
+  zone_23tel_dessus: {
+    css: 'body{--temoin-zone:1}body::after{content:"";position:fixed;left:27px;top:830px;width:336px;height:2px;background:#000;z-index:2147483646}',
+    sonde: ["body", "--temoin-zone"],
+  },
+  zone_23tel_droite: {
+    css: 'body{--temoin-zone:1}body::after{content:"";position:fixed;left:363px;top:832px;width:3px;height:3px;background:#000;z-index:2147483646}',
+    sonde: ["body", "--temoin-zone"],
+  },
 }
 const ecart = process.env.VK_ECART || "aucun"
 if (!(ecart in ECARTS)) throw new Error(`VK_ECART inconnu : ${ecart}`)
@@ -193,6 +205,15 @@ for (const [ref, m] of Object.entries(manifeste)) {
       await p.close()
       const lu = await lireProprietes(page, accepte.assertions, "site")
       expect(lu, `zone acceptée : le site ne reproduit pas ${accepte.assertions.map((a) => a.propriete).join(", ")} de l'atelier`).toEqual(attendu)
+      // Garde côté site seulement (2.3 téléphone) : ce que la zone doit cacher, et rien d'autre, est bien là où la
+      // mesure l'a trouvé (nombre d'éléments, haut minimal, bas maximal, px CSS).
+      for (const g of accepte.garde_site ?? []) {
+        const boites = await page.$$eval(g.selecteur, (l) => l.map((e) => [e.getBoundingClientRect().top, e.getBoundingClientRect().bottom]))
+        if (g.compte !== undefined) expect(boites.length, `garde de la zone : nombre de ${g.selecteur}`).toBe(g.compte)
+        expect(boites.length, `garde de la zone : ${g.selecteur} absent`).toBeGreaterThan(0)
+        if (g.haut_min !== undefined) expect(boites[0][0], `garde de la zone : haut de ${g.selecteur}`).toBeGreaterThanOrEqual(g.haut_min)
+        if (g.bas_max !== undefined) expect(boites[0][1], `garde de la zone : bas de ${g.selecteur}`).toBeLessThanOrEqual(g.bas_max)
+      }
       await poserMasques(page, m.masque.zones)
       nomRef = nomMasque(ref)
       // VK_CAPTURES : aussi la capture masquée, celle que lit le compte strict (diagnostic d'un écart hors zones).
