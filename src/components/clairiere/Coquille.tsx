@@ -1,14 +1,16 @@
 "use client"
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react"
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react"
 
 import { useRouter } from "next/navigation"
 
+import { auPartageDuContenu } from "@/lib/clairiere/scene"
 import "@/styles/clairiere/reglages.css"
 
 import { BarreLaterale } from "./BarreLaterale"
 import { MenuTelephone } from "./MenuTelephone"
 import { IcoMenu, IcoReplier } from "./icones"
+import { ViewTransition } from "./ViewTransition"
 
 /**
  * Coquille de la refonte Clairière (lot 0). Elle remplace AppShell : barre latérale à l'ordinateur,
@@ -112,7 +114,9 @@ function CoquilleAtelier({ ordi, tel, styleTel = { background: "#F4F1E8", paddin
     <>
       <div className="cq-ordi" style={{ width: "100%", height: "100dvh", background: "#F4F1E8", padding: "12px", display: "flex", gap: "12px", fontFamily: POLICE, color: "#1F3D2B" }}>
         {!repliee && <BarreLaterale />}
-        {ordi}
+        {/* Zone de contenu nommée : transitions entre pages (src/lib/clairiere/scene.ts). Aucun élément ajouté ; seule une
+            navigation (paire de part et d'autre) l'anime, jamais une mise à jour dans la page (default « none »). */}
+        <ViewTransition name="contenu-ordi" share="vt-contenu" default="none" onShare={auPartageDuContenu}>{ordi}</ViewTransition>
       </div>
 
       <div
@@ -134,7 +138,7 @@ function CoquilleAtelier({ ordi, tel, styleTel = { background: "#F4F1E8", paddin
               : { width: "100%", height: "100%", ...styleTel }
           }
         >
-          {tel}
+          <ViewTransition name="contenu-tel" share="vt-contenu" default="none" onShare={auPartageDuContenu}>{tel}</ViewTransition>
         </div>
         {menuOuvert && <MenuTelephone />}
       </div>
@@ -155,12 +159,30 @@ export function CoquilleAncienne({ titre, children }: { titre: string; children:
   )
 }
 
+/** Largeur du téléphone (seuil de coquille.css, 768 px), suivie au redimensionnement ; ordinateur au rendu serveur. */
+const TELEPHONE = "(max-width: 767.98px)"
+function useTelephone() {
+  return useSyncExternalStore(
+    (rappel) => {
+      const m = window.matchMedia(TELEPHONE)
+      m.addEventListener("change", rappel)
+      return () => m.removeEventListener("change", rappel)
+    },
+    () => window.matchMedia(TELEPHONE).matches,
+    () => false,
+  )
+}
+
 function CoquilleAncienneCorps({ titre, children }: { titre: string; children: ReactNode }) {
+  const telephone = useTelephone()
   const { menuOuvert, repliee, ouvrirMenu, basculerRepli } = useCoquille()
   return (
     <div className={menuOuvert ? "cq-u cq-menu-ouvert" : "cq-u"}>
       {!repliee && <BarreLaterale classe="cq-u-barre" />}
       <div className="cq-u-page" data-page-recul="" aria-hidden={menuOuvert || undefined} inert={menuOuvert}>
+        {/* Contenu nommé comme celui de la coquille neuve (scene.ts) : la transition joue aussi vers et depuis ces pages.
+            Une seule arborescence aux deux tailles : le nom suit la largeur, pour s'apparier à contenu-ordi ou contenu-tel. */}
+        <ViewTransition name={telephone ? "contenu-tel" : "contenu-ordi"} share="vt-contenu" default="none" onShare={auPartageDuContenu}>
         <main id="main" tabIndex={-1} className="lecture cq-u-main" style={{ outline: "none" }}>
           <div className="lecture-tete cq-u-ordi-tete">
             {repliee && (
@@ -179,6 +201,7 @@ function CoquilleAncienneCorps({ titre, children }: { titre: string; children: R
           </div>
           <div className="cq-u-corps ancien">{children}</div>
         </main>
+        </ViewTransition>
       </div>
       {menuOuvert && <MenuTelephone />}
     </div>
