@@ -21,8 +21,10 @@
  * 3. Navigateur sans l'API : aucune transition ; après une question, la conversation apparaît en fondu (html[data-repli], page-conversation.tsx).
  */
 
-export const DUREE_SCENE = 420
-export const COURBE_DEPLACEMENT = "cubic-bezier(0.77, 0, 0.175, 1)"
+import { COURBES, DUREES } from "./mouvement"
+
+export const DUREE_SCENE = DUREES.scene
+export const COURBE_DEPLACEMENT = COURBES.deplacement
 
 interface Arrivee {
   /** Coin du champ de l'accueil au moment de l'envoi, en pixels de la fenêtre. */

@@ -1,0 +1,18 @@
+/* Charte du mouvement de Clairière : jetons de :root du prototype (docs/refonte-clairiere/prototype/
+   prototype-clairiere.html, onglet « Charte du mouvement »), recopiés tels quels. Source unique côté CSS ; côté
+   TypeScript, src/lib/clairiere/mouvement.ts porte les mêmes valeurs. mouvement.test.ts compare les deux au prototype,
+   et refuse toute durée ou courbe écrite en dur dans les styles et les composants de Clairière (étape 2b, ordre Jarvis
+   2026-10-16-2355). --lent ralentit tout le site d'un coup (1 par défaut ; 4 pour filmer ou régler). */
+:root {
+  --lent: 1;
+  --d-instant: calc(100ms * var(--lent));
+  --d-court:   calc(160ms * var(--lent));
+  --d-moyen:   calc(240ms * var(--lent));
+  --d-ample:   calc(320ms * var(--lent));
+  --d-scene:   calc(420ms * var(--lent));
+  --c-sortie:      cubic-bezier(0.23,1,0.32,1);
+  --c-tiroir:      cubic-bezier(0.32,0.72,0,1);
+  --c-deplacement: cubic-bezier(0.77,0,0.175,1);
+  --c-doux:        ease;
+  --cascade: calc(40ms * var(--lent));
+}

@@ -12,6 +12,7 @@ import { useDictee } from "../use-dictee"
 import { IcoMenu, IcoReplier } from "../icones"
 import type { Variante } from "./Reponse"
 import { ViewTransition } from "../ViewTransition"
+import { COURBES, DUREES } from "@/lib/clairiere/mouvement"
 
 /**
  * Lecture d'une conversation (atelier : 2.1 Conv-1-attente, 2.2 Conv-2C-reponse, ordinateur et téléphone). Balisage
@@ -32,8 +33,8 @@ function useRepli(plie: boolean) {
     if (!plie || !el) return
     el.style.overflow = "hidden"
     el.animate([{ height: `${el.offsetHeight}px`, opacity: 1 }, { height: "0px", opacity: 0, paddingTop: "0px", paddingBottom: "0px" }], {
-      duration: 240,
-      easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+      duration: DUREES.moyen,
+      easing: COURBES.sortie,
       fill: "forwards",
     })
   }, [plie])

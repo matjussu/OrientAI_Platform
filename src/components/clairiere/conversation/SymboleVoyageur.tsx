@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react"
 
 import { SYMBOLE_ANIME } from "../symbole-anime"
 import type { Arrivee } from "./use-tour"
+import { COURBES, DUREES } from "@/lib/clairiere/mouvement"
 
 /**
  * Symbole de Claire pendant un tour (décision de design de l'atelier, README, section Décisions : « il se pose ensuite
@@ -98,7 +99,7 @@ export function SymboleVoyageur({ enCours, arrivee }: { enCours: boolean; arrive
           { transform: `translate(${avant.x - cible.x}px, ${avant.y - cible.y}px) scale(${avant.echelle})` },
           { transform: echelle === 1 ? "none" : `scale(${echelle})` },
         ],
-        { duration: 240, easing: "cubic-bezier(0.77, 0, 0.175, 1)" },
+        { duration: DUREES.moyen, easing: COURBES.deplacement },
       )
     }
     placer()
