@@ -1,0 +1,12 @@
+main 1 chromium ips=58 p95=16.8 max=50 >20ms=3% longues=1/55ms
+main 1 webkit ips=13 p95=380 max=547 >20ms=17% longues=0/0ms
+branche 1 chromium ips=59 p95=16.7 max=49.9 >20ms=1% longues=1/52ms
+branche 1 webkit ips=10 p95=510 max=510 >20ms=25% longues=0/0ms
+main 2 chromium ips=57 p95=33.3 max=50 >20ms=5% longues=1/50ms
+main 2 webkit ips=13 p95=387 max=553 >20ms=17% longues=0/0ms
+branche 2 chromium ips=59 p95=16.7 max=49.9 >20ms=1% longues=0/0ms
+branche 2 webkit ips=10 p95=511 max=511 >20ms=29% longues=0/0ms
+main 3 chromium ips=57 p95=33.3 max=33.4 >20ms=6% longues=0/0ms
+main 3 webkit ips=13 p95=395 max=529 >20ms=17% longues=0/0ms
+branche 3 chromium ips=59 p95=16.7 max=50 >20ms=1% longues=1/50ms
+branche 3 webkit ips=8 p95=539 max=539 >20ms=29% longues=0/0ms
