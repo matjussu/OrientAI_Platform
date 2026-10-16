@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 
 import { LienEvitement } from "@/components/clairiere/LienEvitement"
-import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { CompletionsProvider } from "@/contexts/completions-context"
 import { ConversationsProvider } from "@/contexts/conversations-context"
@@ -39,7 +38,6 @@ export default function RootLayout({
             </ConversationsProvider>
           </CompletionsProvider>
         </ProfileProvider>
-        <Toaster position="bottom-right" richColors closeButton />
       </body>
     </html>
   )

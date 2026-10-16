@@ -20,7 +20,6 @@
 /* Active le plugin Typography pour rendre le Markdown des réponses OrientIA
    (gras, italique, listes, liens, etc.) avec un styling cohérent sur les
    bulles assistant (cf src/components/chat/Message.tsx). */
-@plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
 

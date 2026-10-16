@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
+
 import { describe, expect, it } from "vitest"
 
 import nextConfig, { SECURITY_HEADERS } from "./next.config"
@@ -70,11 +73,10 @@ describe("next.config.ts hardening", () => {
 
   it("optimizePackageImports cible les gros packages tree-shake-friendly", () => {
     const optims = nextConfig.experimental?.optimizePackageImports
-    expect(optims).toBeDefined()
-    expect(optims).toContain("lucide-react") // ~1500 icônes exportées
-    expect(optims).toContain("motion") // framer-motion v12
-    expect(optims).toContain("react-markdown") // remark/rehype internals
-    expect(optims).toContain("@base-ui/react") // shadcn base-nova primitives
-    expect(optims).toContain("sonner") // toast notifications
+    expect(optims).toEqual(["lucide-react", "@base-ui/react"])
+    // Chaque paquet listé doit être une dépendance déclarée : la liste nommait encore motion, react-markdown et sonner
+    // après leur dernier import (16/10).
+    const dependances = Object.keys(JSON.parse(readFileSync(join(__dirname, "package.json"), "utf8")).dependencies)
+    for (const p of optims ?? []) expect(dependances, p).toContain(p)
   })
 })

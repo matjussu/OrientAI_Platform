@@ -10,7 +10,7 @@ import {
   saveHistory,
   type StoredConversation,
 } from "./conversations"
-import { NARRATIVE_MOCKS } from "@/lib/api/seed/narrative-mock"
+import { NARRATIVE_MOCKS } from "@/lib/api/__fixtures__/narrative-mock"
 
 const STORAGE_KEY = "orientai_history_v2"
 
