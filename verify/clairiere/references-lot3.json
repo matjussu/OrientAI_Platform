@@ -4,7 +4,14 @@
     "titre": "7.1 En pleine année : ordinateur (prochaine étape, frise de l'année, mois par mois ; dates de démo)",
     "w": 1280,
     "h": 860,
-    "sha256": "04983da0f1d065be67c2529dacd02e3cf764299db7a4806ee307fa8e718811e5"
+    "sha256": "04983da0f1d065be67c2529dacd02e3cf764299db7a4806ee307fa8e718811e5",
+    "derivee": {
+      "retires": {
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "svg.grain > rect { display: none }": 1
+      },
+      "sha256": "d193704ad8969f28e4b530fc15f0264908a7c545aafe8aad83f65bdf79e5e802"
+    }
   },
   "Ech-1-annee-tel.png": {
     "ecran": "Ech-1-annee-tel.dc.html",
@@ -18,7 +25,14 @@
     "titre": "7.2 Une étape cochée : ordinateur (la suivante passe en tête, Annuler dans la confirmation)",
     "w": 1280,
     "h": 860,
-    "sha256": "9d16babc9a9562d42db9e5fdf0bf2581782ed58dbe88eda9e5b7044cedc7ba75"
+    "sha256": "9d16babc9a9562d42db9e5fdf0bf2581782ed58dbe88eda9e5b7044cedc7ba75",
+    "derivee": {
+      "retires": {
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "svg.grain > rect { display: none }": 1
+      },
+      "sha256": "0618c983be9c52cc584b2da6dc10d11b4d0016824da89c96e6c71fa0ee4bc32e"
+    }
   },
   "Ech-2-coche-tel.png": {
     "ecran": "Ech-2-coche-tel.dc.html",
@@ -33,6 +47,13 @@
     "w": 1280,
     "h": 860,
     "sha256": "2b1b5afa3336dc41f4a4c75079d6b3985c15581d839563c78442df6f3105a515",
+    "derivee": {
+      "retires": {
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "svg.grain > rect { display: none }": 1
+      },
+      "sha256": "aa42c412531959eb9e556f1e0cc023538e152d1e7b9f714101182a78dd30195f"
+    },
     "masque": {
       "zones": [
         {
@@ -42,7 +63,7 @@
           "height": 16
         }
       ],
-      "sha256": "e2e320b16108da8cbfb54875614dd579fcfe722bcfcf6eff1d23961e2076e32b"
+      "sha256": "02b037a943f4925bc7c4ba9a25cded3d5d10ee1128142a4f7de053c480caac09"
     }
   },
   "Ech-3-bas-tel.png": {
@@ -57,7 +78,14 @@
     "titre": "9.1 Réglages : ordinateur (vous, lecture, vos données, à propos)",
     "w": 1280,
     "h": 860,
-    "sha256": "df00489dd1912b7cbfe9107bf50722bedc25b6c30d8dd88b646201918d45ec1a"
+    "sha256": "df00489dd1912b7cbfe9107bf50722bedc25b6c30d8dd88b646201918d45ec1a",
+    "derivee": {
+      "retires": {
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "svg.grain > rect { display: none }": 1
+      },
+      "sha256": "01b060ff5bbbc1ddef029094546e60f0f8c8a3474ce893a7ecb3915d7c35d25a"
+    }
   },
   "Reg-1-page-tel.png": {
     "ecran": "Reg-1-page-tel.dc.html",
@@ -90,7 +118,14 @@
     "titre": "9.2 Tout effacer : ordinateur (confirmation, rien ne se retrouve ensuite)",
     "w": 1280,
     "h": 860,
-    "sha256": "2ae10fbb9786f6dbc924d525963205b0574c8b3d09f5da04a942928b333a5ea6"
+    "sha256": "2ae10fbb9786f6dbc924d525963205b0574c8b3d09f5da04a942928b333a5ea6",
+    "derivee": {
+      "retires": {
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "svg.grain > rect { display: none }": 1
+      },
+      "sha256": "7f2fdcbf51d4c1bd9805843e6aefacf08c580ded421b63f774302217a0eace0a"
+    }
   },
   "Reg-2-effacer-tel.png": {
     "ecran": "Reg-2-effacer-tel.dc.html",
@@ -110,7 +145,14 @@
     "titre": "8.4 Avant les conseillers : ordinateur (la même page, avec l'équipe Clairière en visio)",
     "w": 1280,
     "h": 860,
-    "sha256": "404c00b593e9f4e2d4b2b8419cfc6263c699ef686cd7e49d8a712f58e541b549"
+    "sha256": "404c00b593e9f4e2d4b2b8419cfc6263c699ef686cd7e49d8a712f58e541b549",
+    "derivee": {
+      "retires": {
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "svg.grain > rect { display: none }": 1
+      },
+      "sha256": "212731828527b2c03e918fd2393d91572c66c5cf8713c9acf2bf68f2e65d590e"
+    }
   },
   "Rdv-4-equipe-tel.png": {
     "ecran": "Rdv-4-equipe-tel.dc.html",
@@ -142,7 +184,14 @@
     "titre": "8.5 Échange réservé : ordinateur",
     "w": 1280,
     "h": 860,
-    "sha256": "bd879f2ca4c26f0b316c344cef025af0baa52db51279df1412cdce843e43d583"
+    "sha256": "bd879f2ca4c26f0b316c344cef025af0baa52db51279df1412cdce843e43d583",
+    "derivee": {
+      "retires": {
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "svg.grain > rect { display: none }": 1
+      },
+      "sha256": "9bb61af488648a1c2fe2eec6ae95c77dbf1d6330177da032f8ba7e44bfed05be"
+    }
   },
   "Rdv-5-equipe-confirme-tel.png": {
     "ecran": "Rdv-5-equipe-confirme-tel.dc.html",
@@ -159,9 +208,12 @@
     "sha256": "bc4c6d650d9550d06b19811c43b8eaadfa2ef30e4e61f32b1af2fa78fb0c503a",
     "derivee": {
       "retires": {
-        "sup.src": 3
+        "sup.src": 3,
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "svg.grain > rect { display: none }": 1,
+        "div[style*=\"width: 760px\"][style*=\"filter: blur(18px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-ordi.png) 0 0 / 100% 100% no-repeat; width: 868px; height: 278px; left: 50%; margin-left: -434px; bottom: -124px }": 1
       },
-      "sha256": "c67c0cd0f2fdebbc58920d6f874413895bd9ec070a93e825ebdbb34e7ee6fb02"
+      "sha256": "fa977316f96b41e9b345d741c90e4a0d72bd78ff629bb7d74aed84465540e8bb"
     }
   },
   "Reg-3-tres-grand-tel.png": {
@@ -172,9 +224,10 @@
     "sha256": "a8ad9c55b0350f865ef39fb8bdfc34561b7437326660efaece5a8bcbfa774078",
     "derivee": {
       "retires": {
-        "sup.src": 3
+        "sup.src": 3,
+        "div[style*=\"width: 440px\"][style*=\"filter: blur(16px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-tel.png) 0 0 / 100% 100% no-repeat; width: 536px; height: 246px; left: 50%; margin-left: -268px; bottom: -108px }": 1
       },
-      "sha256": "305c87d07d23a4c4cb9b1b0f0d68eee1eeb95baef79e21a509e1690194a5964a"
+      "sha256": "a007bfa38ac5ab3fc99687fd2f43f06f5b06f2cca802ebfba0a690869c248115"
     }
   }
 }

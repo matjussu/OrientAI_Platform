@@ -4,14 +4,33 @@
     "titre": "1.1 Première visite : ordinateur (validé)",
     "w": 1280,
     "h": 860,
-    "sha256": "e7813c51bfc6f912a5dda2c283d33f09359b4dce54faa8cdb0d80a11eb934fda"
+    "sha256": "e7813c51bfc6f912a5dda2c283d33f09359b4dce54faa8cdb0d80a11eb934fda",
+    "derivee": {
+      "retires": {
+        "a.puce { backdrop-filter: none }": 3,
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 2,
+        "svg.grain > rect { display: none }": 2,
+        "div[style*=\"width: 620px\"][style*=\"filter: blur(30px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-accueil-ordi-or.png) 0 0 / 100% 100% no-repeat; width: 800px; height: 480px; left: 50%; margin-left: -400px; top: 310px }": 1,
+        "div[style*=\"width: 520px\"][style*=\"filter: blur(90px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-accueil-ordi-vert.png) 0 0 / 100% 100% no-repeat; width: 1060px; height: 1060px; left: -430px; top: -490px }": 1
+      },
+      "sha256": "fd284044c7488ce493c5facc0f3806f621b7ff05df4bbaec02e204f9236615d7"
+    }
   },
   "Home-1-tel-d1.png": {
     "ecran": "Home-1-tel-d1.dc.html",
     "titre": "1.1 Première visite : téléphone",
     "w": 390,
     "h": 844,
-    "sha256": "ec9583a322a43870f1184b504d1d3297c43e22e56c6338c043fb4143f888cab4"
+    "sha256": "ec9583a322a43870f1184b504d1d3297c43e22e56c6338c043fb4143f888cab4",
+    "derivee": {
+      "retires": {
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "svg.grain > rect { display: none }": 1,
+        "div[style*=\"width: 440px\"][style*=\"filter: blur(24px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-accueil-tel-or.png) 0 0 / 100% 100% no-repeat; width: 584px; height: 404px; left: 50%; margin-left: -292px; bottom: -92px }": 1,
+        "div[style*=\"width: 360px\"][style*=\"filter: blur(70px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-accueil-tel-vert.png) 0 0 / 100% 100% no-repeat; width: 780px; height: 780px; left: -350px; top: -370px }": 1
+      },
+      "sha256": "9e6a19117cf43293f8691f23df3e474a4db0170559ec3b03a642e181b3fbb56b"
+    }
   },
   "Home-1d-menu-tel-feuille-verte.png": {
     "ecran": "Home-1d-menu-tel-feuille-verte.dc.html",
@@ -19,6 +38,13 @@
     "w": 390,
     "h": 844,
     "sha256": "c3a9c44709c712b0de333527fa99a020b51ece9f63bc08b2dea20653884d9876",
+    "derivee": {
+      "retires": {
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "svg.grain > rect { display: none }": 1
+      },
+      "sha256": "4172a2aca56aa585481852a399cf6417ca7581a3af2a4b9d1458c47724e76d00"
+    },
     "masque": {
       "zones": [
         {
@@ -70,7 +96,7 @@
           "height": 30
         }
       ],
-      "sha256": "258af6965eac8fe3cfe2ffc464196701453afa12bc5db6dd8144522d6b17d7e2"
+      "sha256": "e63bff98d85964ab27268022211c529df5597ba52c70adae13cd2119878711b2"
     }
   },
   "Home-1b-sans-menu-ordi.png": {
@@ -78,7 +104,17 @@
     "titre": "1.2 Barre latérale masquée : ordinateur (sur téléphone le menu est toujours masqué)",
     "w": 1280,
     "h": 860,
-    "sha256": "ec74fedb5189a99b6a712ebc1ecc2288b0598a984b52f85e9b43139a14d13461"
+    "sha256": "ec74fedb5189a99b6a712ebc1ecc2288b0598a984b52f85e9b43139a14d13461",
+    "derivee": {
+      "retires": {
+        "a.puce { backdrop-filter: none }": 3,
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "svg.grain > rect { display: none }": 1,
+        "div[style*=\"width: 620px\"][style*=\"filter: blur(30px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-accueil-ordi-or.png) 0 0 / 100% 100% no-repeat; width: 800px; height: 480px; left: 50%; margin-left: -400px; top: 310px }": 1,
+        "div[style*=\"width: 520px\"][style*=\"filter: blur(90px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-accueil-ordi-vert.png) 0 0 / 100% 100% no-repeat; width: 1060px; height: 1060px; left: -430px; top: -490px }": 1
+      },
+      "sha256": "8a846f4e95b7aa67375248eb39f3c43024ecd4c27aa583f91cefe1ab490d47d6"
+    }
   },
   "Home-2-menu-tel-retour.png": {
     "ecran": "Home-2-menu-tel-retour.dc.html",
@@ -86,6 +122,13 @@
     "w": 390,
     "h": 844,
     "sha256": "e6d95ff577b34e548752c2052dedfe957eab29c93af21f52d4cea95b0fb51fcd",
+    "derivee": {
+      "retires": {
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "svg.grain > rect { display: none }": 1
+      },
+      "sha256": "3b969794a255d37f8e11fd89d50691bc48404f232f8af2d3e3e764ad7b39f31b"
+    },
     "masque": {
       "zones": [
         {
@@ -137,7 +180,7 @@
           "height": 30
         }
       ],
-      "sha256": "2e7d2c8166054441e19ffef507f2e10e1532204d33082e6d80e0c37a5efa7f1f"
+      "sha256": "f9148aa8f7e14132b747482c3267033d0c7e168a671fb21421dbe95cface3cce"
     }
   }
 }

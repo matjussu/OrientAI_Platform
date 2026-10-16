@@ -1,0 +1,10 @@
+tel  temoin       base       h=15404 ev=0 ips=60 p95=18 max=30 >20ms=3% longues=0/0ms cls=0 defile=1600/80el derive=0px(null) x=0 peint=undefinedms/undefined raster=undefinedms layout=undefinedms style=undefinedms
+tel  menu         base       h=null ev=0 ips=8 p95=553 max=553 >20ms=29% longues=0/0ms cls=0 defile=0/0el derive=0px(null) x=0 peint=undefinedms/undefined raster=undefinedms layout=undefinedms style=undefinedms
+tel  conversation base       h=10938 ev=0 ips=44 p95=30 max=45 >20ms=72% longues=0/0ms cls=0 defile=1600/80el derive=0px(null) x=0 peint=undefinedms/undefined raster=undefinedms layout=undefinedms style=undefinedms
+tel  navigation   base       h=null ev=0 ips=0 p95=0 max=0 >20ms=0% longues=0/0ms cls=0 defile=0/0el derive=0px(null) x=0 peint=undefinedms/undefined raster=undefinedms layout=undefinedms style=undefinedms
+tel  possibilites base       h=1248 ev=0 ips=58 p95=20 max=27 >20ms=5% longues=0/0ms cls=0 defile=1248/51el derive=0px(null) x=0 peint=undefinedms/undefined raster=undefinedms layout=undefinedms style=undefinedms
+ordi temoin       base       h=9748 ev=0 ips=60 p95=17 max=18 >20ms=0% longues=0/0ms cls=0 defile=1600/80el derive=0px(null) x=0 peint=undefinedms/undefined raster=undefinedms layout=undefinedms style=undefinedms
+ordi barre        base       h=null ev=0 ips=45 p95=18 max=243 >20ms=3% longues=0/0ms cls=0 defile=0/0el derive=0px(null) x=0 peint=undefinedms/undefined raster=undefinedms layout=undefinedms style=undefinedms
+ordi conversation base       h=8385 ev=0 ips=36 p95=39 max=46 >20ms=62% longues=0/0ms cls=0 defile=1600/22el derive=0px(null) x=0 peint=undefinedms/undefined raster=undefinedms layout=undefinedms style=undefinedms
+ordi navigation   base       h=null ev=0 ips=45 p95=100 max=148 >20ms=10% longues=0/0ms cls=0 defile=0/0el derive=0px(null) x=0 peint=undefinedms/undefined raster=undefinedms layout=undefinedms style=undefinedms
+ordi possibilites base       h=697 ev=0 ips=45 p95=44 max=49 >20ms=22% longues=0/0ms cls=0 defile=697/68el derive=0px(null) x=0 peint=undefinedms/undefined raster=undefinedms layout=undefinedms style=undefinedms

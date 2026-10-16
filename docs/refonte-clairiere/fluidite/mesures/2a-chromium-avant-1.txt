@@ -1,0 +1,8 @@
+tel  temoin       base       h=15404 ev=18533 ips=60 p95=16.7 max=33.3 >20ms=0% longues=0/0ms cls=0 defile=1391/80el derive=0px(null) x=0 peint=3ms/3 raster=3ms layout=0ms style=0ms
+tel  menu         base       h=null ev=5462 ips=58 p95=16.8 max=66.7 >20ms=1% longues=1/74ms cls=0 defile=0/0el derive=0px(null) x=0 peint=10ms/33 raster=115ms layout=15ms style=27ms
+tel  conversation base       h=10957 ev=19641 ips=60 p95=16.7 max=33.3 >20ms=0% longues=0/0ms cls=0 defile=1367/80el derive=0px(null) x=0 peint=5ms/2 raster=4ms layout=0ms style=0ms
+tel  navigation   base       h=null ev=75 ips=60 p95=16.7 max=16.7 >20ms=0% longues=0/0ms cls=0 defile=0/0el derive=0px(null) x=0 peint=0ms/0 raster=0ms layout=0ms style=0ms
+ordi temoin       base       h=9748 ev=11678 ips=60 p95=16.7 max=16.8 >20ms=0% longues=0/0ms cls=0 defile=1600/80el derive=0px(null) x=0 peint=2ms/7 raster=143ms layout=0ms style=0ms
+ordi barre        base       h=null ev=3717 ips=60 p95=16.7 max=16.8 >20ms=0% longues=0/0ms cls=0.4049 defile=0/0el derive=0px(null) x=0 peint=3ms/6 raster=96ms layout=2ms style=1ms
+ordi conversation base       h=8368 ev=10425 ips=60 p95=16.8 max=16.8 >20ms=0% longues=0/0ms cls=0 defile=1600/22el derive=0px(null) x=0 peint=7ms/6 raster=35ms layout=0ms style=0ms
+ordi navigation   base       h=null ev=8394 ips=58 p95=16.8 max=33.4 >20ms=3% longues=0/0ms cls=0 defile=0/0el derive=0px(null) x=0 peint=9ms/38 raster=73ms layout=17ms style=25ms

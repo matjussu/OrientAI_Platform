@@ -12,7 +12,7 @@ import { prenomAffiche } from "@/lib/clairiere/prenom"
 import { useCoquille } from "./Coquille"
 import { useGlisser } from "./use-glisser"
 import { useGlisserFeuille, useMouvementMenu } from "./use-mouvement-menu"
-import { Grain } from "./Grain"
+import { Grain } from "./Decor"
 import { IcoCalendrier, IcoFlecheDroite, IcoHorloge, IcoPersonne, IcoPlus, IcoReglages, IcoSignet } from "./icones"
 
 /**

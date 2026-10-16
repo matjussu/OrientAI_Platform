@@ -1,0 +1,39 @@
+{
+  "_lire": "Décor pré-calculé de Clairière (fluidité étape 2a, décision Matteo 12954) : chaque halo flou et le grain de l'atelier, rendus une fois en image par scripts/refonte-clairiere/decor-precalcule.mjs dans public/clairiere/decor/. Source unique : les composants (Decor.tsx), le générateur et la dérivation des références de conformité (ecarts-communs.json, écrite par le même script) lisent ce fichier. `css` est le style de l'atelier, recopié tel quel ; `echelle` est la résolution de l'image (pixels par px CSS) ; l'image couvre la boîte du halo élargie de 3 fois le flou de chaque côté, là où s'arrête le flou de Chromium.",
+  "halos": {
+    "accueil-ordi-vert": {
+      "w": 520, "h": 520, "flou": 90, "echelle": 0.5,
+      "fond": "rgba(127,161,118,.22)",
+      "position": { "left": "-160px", "top": "-220px" }
+    },
+    "accueil-ordi-or": {
+      "w": 620, "h": 300, "flou": 30, "echelle": 1, "melange": "screen",
+      "fond": "radial-gradient(closest-side, rgba(246,205,120,.55), rgba(232,176,75,.22) 55%, rgba(232,176,75,0))",
+      "position": { "left": "50%", "margin-left": "-310px", "top": "400px" }
+    },
+    "accueil-tel-vert": {
+      "w": 360, "h": 360, "flou": 70, "echelle": 0.5,
+      "fond": "rgba(127,161,118,.22)",
+      "position": { "left": "-140px", "top": "-160px" }
+    },
+    "accueil-tel-or": {
+      "w": 440, "h": 260, "flou": 24, "echelle": 0.5, "melange": "screen",
+      "fond": "radial-gradient(closest-side, rgba(246,205,120,.50), rgba(232,176,75,.20) 55%, rgba(232,176,75,0))",
+      "position": { "left": "50%", "margin-left": "-220px", "bottom": "-20px" }
+    },
+    "conversation-ordi": {
+      "w": 760, "h": 170, "flou": 18, "echelle": 0.5,
+      "fond": "radial-gradient(closest-side, rgba(94,138,90,.38), rgba(232,176,75,.26) 45%, rgba(232,176,75,0))",
+      "position": { "left": "50%", "margin-left": "-380px", "bottom": "-70px" }
+    },
+    "conversation-tel": {
+      "w": 440, "h": 150, "flou": 16, "echelle": 0.5,
+      "fond": "radial-gradient(closest-side, rgba(94,138,90,.38), rgba(232,176,75,.26) 45%, rgba(232,176,75,0))",
+      "position": { "left": "50%", "margin-left": "-220px", "bottom": "-60px" }
+    }
+  },
+  "grain": {
+    "taille": 128, "echelle": 2,
+    "filtre": "<feTurbulence type=\"fractalNoise\" baseFrequency=\".85\" numOctaves=\"2\" stitchTiles=\"stitch\" /><feColorMatrix type=\"saturate\" values=\"0\" />"
+  }
+}

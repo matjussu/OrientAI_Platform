@@ -89,8 +89,22 @@ export const nomMasque = (ref) => ref.replace(/\.png$/, "-masque.png")
  */
 export const nomDerivee = (ref) => ref.replace(/\.png$/, "-derivee.png")
 
+// Images du décor pré-calculé (ecarts-communs-decor.json, étape 2a) : `@decor/` désigne public/clairiere/decor/.
+const DECOR = pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), "../../public/clairiere/decor/")).href
+
 export async function deriver(page, derivation) {
-  return page.evaluate((d) => {
+  const d = JSON.parse(JSON.stringify(derivation).replaceAll("@decor/", DECOR))
+  // Chaque image posée par la dérivation est chargée et décodée avant le style : une capture prise avant la fin du
+  // chargement photographierait l'atelier sans son décor, sans erreur.
+  const images = [...new Set([...JSON.stringify(d).matchAll(/url\((file:[^)]+)\)/g)].map((m) => m[1]))]
+  await page.evaluate(async (l) => {
+    for (const src of l) {
+      const im = new Image()
+      im.src = src
+      await im.decode()
+    }
+  }, images)
+  const compte = await page.evaluate((d) => {
     const compte = {}
     for (const sel of d.retirer ?? []) {
       const els = [...document.querySelectorAll(sel)]
@@ -166,7 +180,9 @@ export async function deriver(page, derivation) {
       compte[`${selecteur} -> après ${apres}`] = els.length
     }
     return compte
-  }, derivation)
+  }, d)
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
+  return compte
 }
 export const empreinte = (chemin) => createHash("sha256").update(readFileSync(chemin)).digest("hex")
 
