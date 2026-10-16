@@ -141,7 +141,8 @@ async function question(nav, taille, reduit) {
   const porte = claire !== null && bulle !== null ? claire - bulle : null
   check(porte !== null && porte >= 420, `${nom} : Claire n'apparaît qu'après la scène, 420 ms après l'arrivée de la bulle (${porte === null ? (claire === null ? "Claire absente en 6 s" : "bulle non vue") : porte.toFixed(0) + " ms"})`)
   // (2) Budget de latence, en relevé seulement, avec la charge de la machine : envoi -> Claire < 1000 ms. Il dépend de
-  // la machine (étude du 16/10 : 40/40 sous 1000 ms à charge 1,1-1,3 ; 18 rouges sur 40 Firefox à charge 3,8-5).
+  // la machine (étude du 16/10 : 40/40 sous 1000 ms à charge 1,1-1,3 ; au-delà sous Firefox dans 28 passages sur 70 à
+  // charge 3,8-5, dont 14/40 d'un journal sauvegardé, _orientai-ref/clairiere-reel/etude-transitions/etude-repos.log).
   RELEVES.push(`${nom} : envoi -> Claire ${claire === null ? "absente" : claire.toFixed(0) + " ms"} (budget 1000 ms : ${claire !== null && claire < 1000 ? "tenu" : "dépassé"}), bulle ${bulle === null ? "?" : bulle.toFixed(0) + " ms"}, porte ${porte === null ? "?" : porte.toFixed(0) + " ms"}, charge ${loadavg()[0].toFixed(2)} (${cpus().length} cœurs)`)
   check(vts.length === 1, `${nom} : une transition pour la question (${vts.length})`)
   check(vt.passage === "question", `${nom} : passage « question » posé au départ (${vt.passage})`)
