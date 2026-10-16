@@ -59,6 +59,7 @@ ferme avec la mesure qui le ferme.
 | Mes possibilités : filtres par domaine et repli au-delà de 6 formations | 2, à valider | présents dans l'ancienne page, absents de l'atelier (5.1 à 5.3) : non repris ; la page défile |
 | Mes possibilités : formation sans durée sourcée | 2, à valider | aucun écran ; barre sur toute la largeur avec « Durée non précisée dans nos données » (aucune année laissée entendre, G-P10) ; titre_pro et autre n'ont pas de durée (lib/panneau/durees.ts) |
 | Mes possibilités : retrait confirmé par l'ancien toast (sonner) | 2 | possibilites-context.tsx ; l'atelier ne dessine pas la confirmation du retrait |
+| Mes possibilités : barre d'une seule année (PASS) trop étroite pour son texte | 2, à valider | aucun écran de l'atelier ; capture du 16/10 : lieu et chiffres sur six lignes à 1/5 de la frise ; 287 PASS dans la base 8f1827b322de |
 | Hook des fondus copié dans Échéances, Réglages, Rendez-vous, Mes possibilités | avant bascule | quatre copies de useFondus (grep) ; à mettre en commun |
 
 ## Fermés

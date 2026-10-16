@@ -56,7 +56,7 @@ carrousel de 5.2 était photographié à un instant quelconque, identité de l'a
 Correctif propre à Clairière (172cd40) : nature « mouvement réduit » déclarée pour 5.2 (ecarts-acceptes-lot2.json),
 appliquée par references.mjs et par la spec. Posé pour tous les écrans, il cassait 1.4 et 1.5 côté site (le recul de
 la page derrière le menu est retiré en mouvement réduit). Le kit lui-même n'est pas modifié : le corriger change le
-rendu des autres projets, à décider avec Jarvis (BACKLOG). L'accord sur cette nature est demandé à Jarvis.
+rendu des autres projets, à décider avec Jarvis (BACKLOG). Accord de Jarvis sur cette nature le 16/10 à 08h36.
 
 Écart de ma main en le cherchant : une première lecture des images par `getbbox()` sur une différence RGBA ne regarde
 que l'alpha et rendait « aucun écart » ; numpy a confirmé les 172 pixels du compte strict.
@@ -73,6 +73,7 @@ fautive (37 verts), 39 sur 39 après. 5 écrans de Réglages à 0 pixel, levier 
   données », pour ne laisser entendre aucune année.
 - Filtres par domaine et repli au-delà de 6 formations de l'ancienne page : absents de l'atelier, non repris.
 - Retrait confirmé par l'ancien toast (sonner).
+- Barre d'une seule année (PASS, 1 an) : l'atelier n'en dessine aucune ; à 1/5 de la frise, lieu et chiffres s'empilent sur six lignes (capture `_orientai-ref/clairiere-lot2/etats-sans-ecran/plusieurs-domaines-et-sans-duree-ordi.png`).
 
 Planches : `planche-<écran>.png` (atelier, site, carte des écarts), toutes à 0 pixel, faites sur les captures que le
 compte strict a lues.
