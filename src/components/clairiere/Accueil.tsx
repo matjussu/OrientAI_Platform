@@ -6,6 +6,7 @@ import { useId, useMemo, useState, useSyncExternalStore, type FormEvent, type Ke
 import { useProfile } from "@/contexts/profile-context"
 import donnees from "@/lib/clairiere/donnees-atelier.json"
 import { phraseDate, prochainesDates } from "@/lib/clairiere/dates"
+import { prenomAffiche } from "@/lib/clairiere/prenom"
 import { CLE_RENDEZ_VOUS, lireRendezVous, type RendezVous } from "@/lib/clairiere/rendez-vous"
 import { noterEnvoi } from "@/lib/clairiere/scene"
 
@@ -102,7 +103,7 @@ function Salut({ taille, centre }: { taille: string; centre: boolean }) {
   const { profile } = useProfile()
   return (
     <h1 className="salut" style={centre ? { fontSize: taille, textAlign: "center", position: "relative" } : { fontSize: taille }}>
-      {profile ? `Bonjour ${profile.firstName}.` : "Bonjour."}
+      {profile ? `Bonjour ${prenomAffiche(profile.firstName)}.` : "Bonjour."}
       <span style={{ color: "#CFDCC6" }}>Quelle est votre question ?</span>
     </h1>
   )

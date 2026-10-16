@@ -1,0 +1,435 @@
+{
+"_source": "_orientai-ref/clairiere-reel/sources/trames_live.jsonl, id L-doux, tour 0 : trames du moteur de prod relevées le 16/10/2026 (banc live-2026-10-16), recopiées telles quelles",
+"question": "je me sens un peu nul en maths, est-ce que je peux quand même faire un BUT informatique ?",
+"trames": [
+{
+"type": "etape",
+"texte": "je cherche les formations BUT Informatique",
+"n": 1,
+"outil": "chercher_formations"
+},
+{
+"type": "etape_fin",
+"n": 1,
+"trouve": 50,
+"erreur": null,
+"texte": "50 formations trouvées"
+},
+{
+"type": "etape",
+"texte": "je cherche dans les procédures officielles : l'admission",
+"n": 2,
+"outil": "chercher_connaissance"
+},
+{
+"type": "etape_fin",
+"n": 2,
+"trouve": 4,
+"erreur": null,
+"texte": "4 extraits trouvés dans les pages officielles"
+},
+{
+"type": "sources",
+"sources": [
+{
+"source": "parcoursup_2025",
+"id": "psup:3353",
+"nom": "BUT - Informatique",
+"etablissement": "I.U.T de Lannion",
+"ville": "Lannion",
+"sources_ids": [
+"parcoursup_2025"
+]
+},
+{
+"source": "parcoursup_2025",
+"id": "psup:10175",
+"nom": "BUT - Informatique",
+"etablissement": "IUT d'Amiens",
+"ville": "Amiens",
+"sources_ids": [
+"parcoursup_2025"
+]
+},
+{
+"source": "parcoursup_2025",
+"id": "psup:6314",
+"nom": "BUT - Informatique",
+"etablissement": "I.U.T Nancy-Charlemagne - Université de Lorraine",
+"ville": "Nancy",
+"sources_ids": [
+"parcoursup_2025"
+]
+},
+{
+"source": "parcoursup_2025",
+"id": "psup:10902",
+"nom": "BUT - Informatique",
+"etablissement": "I.U.T d'Orsay - Université Paris-Saclay",
+"ville": "Gif-sur-Yvette",
+"sources_ids": [
+"parcoursup_2025"
+]
+},
+{
+"source": "parcoursup_2025",
+"id": "psup:9515",
+"nom": "BUT - Informatique",
+"etablissement": "IUT de Paris - Rives de Seine - Université Paris Cité",
+"ville": "Paris",
+"sources_ids": [
+"parcoursup_2025"
+]
+},
+{
+"source": "procedure",
+"id": "psup-examen-candidatures",
+"nom": "Parcoursup",
+"titre": "Comment les formations examinent les candidatures ? | Parcoursup",
+"provenance": "https://www.parcoursup.gouv.fr/candidater-sur-parcoursup/comment-les-formations-examinent-les-candidatures-1357"
+}
+]
+},
+{
+"type": "formations",
+"blocs": [
+{
+"plateforme": "parcoursup",
+"forme": "liste",
+"groupe_par_etablissement": false,
+"formations": [
+{
+"id": "psup:3353",
+"espace": "psup",
+"nom": "BUT - Informatique",
+"specialite": "spécialité Informatique",
+"etablissement": "I.U.T de Lannion",
+"commune": "Lannion",
+"apprentissage": false,
+"lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=3353&typeBac=0&originePc=0",
+"type": "but",
+"type_libelle": "BUT (bachelor universitaire de technologie)",
+"domaine": "informatique",
+"domaines": {
+"principaux": [
+{
+"cle": "info",
+"libelle": "Informatique"
+}
+],
+"secondaires": [],
+"double_diplome": false
+},
+"chiffres": [
+{
+"champ": "taux_acces",
+"libelle": "Taux d'accès",
+"session": "2025",
+"valeur": 63,
+"unite": "pct",
+"source": {
+"id": "parcoursup_2025",
+"libelle": "Parcoursup 2025 (MESR)",
+"url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+}
+},
+{
+"champ": "places",
+"libelle": "Places",
+"session": "2025",
+"valeur": 122,
+"unite": "places",
+"source": {
+"id": "page_publique_parcoursup",
+"libelle": "fiche Parcoursup",
+"url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=3353&typeBac=0&originePc=0"
+}
+}
+]
+},
+{
+"id": "psup:10175",
+"espace": "psup",
+"nom": "BUT - Informatique",
+"specialite": "spécialité Informatique",
+"etablissement": "IUT d'Amiens",
+"commune": "Amiens",
+"apprentissage": false,
+"lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=10175&typeBac=0&originePc=0",
+"type": "but",
+"type_libelle": "BUT (bachelor universitaire de technologie)",
+"domaine": "informatique",
+"domaines": {
+"principaux": [
+{
+"cle": "info",
+"libelle": "Informatique"
+}
+],
+"secondaires": [],
+"double_diplome": false
+},
+"chiffres": [
+{
+"champ": "taux_acces",
+"libelle": "Taux d'accès",
+"session": "2025",
+"valeur": 61,
+"unite": "pct",
+"source": {
+"id": "parcoursup_2025",
+"libelle": "Parcoursup 2025 (MESR)",
+"url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+}
+},
+{
+"champ": "places",
+"libelle": "Places",
+"session": "2025",
+"valeur": 156,
+"unite": "places",
+"source": {
+"id": "page_publique_parcoursup",
+"libelle": "fiche Parcoursup",
+"url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=10175&typeBac=0&originePc=0"
+}
+}
+]
+},
+{
+"id": "psup:6314",
+"espace": "psup",
+"nom": "BUT - Informatique",
+"specialite": "spécialité Informatique",
+"etablissement": "I.U.T Nancy-Charlemagne - Université de Lorraine",
+"commune": "Nancy",
+"apprentissage": false,
+"lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=6314&typeBac=0&originePc=0",
+"type": "but",
+"type_libelle": "BUT (bachelor universitaire de technologie)",
+"domaine": "informatique",
+"domaines": {
+"principaux": [
+{
+"cle": "info",
+"libelle": "Informatique"
+}
+],
+"secondaires": [],
+"double_diplome": false
+},
+"chiffres": [
+{
+"champ": "taux_acces",
+"libelle": "Taux d'accès",
+"session": "2025",
+"valeur": 57,
+"unite": "pct",
+"source": {
+"id": "parcoursup_2025",
+"libelle": "Parcoursup 2025 (MESR)",
+"url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+}
+},
+{
+"champ": "places",
+"libelle": "Places",
+"session": "2025",
+"valeur": 125,
+"unite": "places",
+"source": {
+"id": "page_publique_parcoursup",
+"libelle": "fiche Parcoursup",
+"url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=6314&typeBac=0&originePc=0"
+}
+}
+]
+},
+{
+"id": "psup:10902",
+"espace": "psup",
+"nom": "BUT - Informatique",
+"specialite": "spécialité Informatique",
+"etablissement": "I.U.T d'Orsay - Université Paris-Saclay",
+"commune": "Gif-sur-Yvette",
+"apprentissage": false,
+"lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=10902&typeBac=0&originePc=0",
+"type": "but",
+"type_libelle": "BUT (bachelor universitaire de technologie)",
+"domaine": "informatique",
+"domaines": {
+"principaux": [
+{
+"cle": "info",
+"libelle": "Informatique"
+}
+],
+"secondaires": [],
+"double_diplome": false
+},
+"chiffres": [
+{
+"champ": "taux_acces",
+"libelle": "Taux d'accès",
+"session": "2025",
+"valeur": 23,
+"unite": "pct",
+"source": {
+"id": "parcoursup_2025",
+"libelle": "Parcoursup 2025 (MESR)",
+"url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+}
+},
+{
+"champ": "places",
+"libelle": "Places",
+"session": "2025",
+"valeur": 176,
+"unite": "places",
+"source": {
+"id": "page_publique_parcoursup",
+"libelle": "fiche Parcoursup",
+"url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=10902&typeBac=0&originePc=0"
+}
+}
+]
+},
+{
+"id": "psup:9515",
+"espace": "psup",
+"nom": "BUT - Informatique",
+"specialite": "spécialité Informatique",
+"etablissement": "IUT de Paris - Rives de Seine - Université Paris Cité",
+"commune": "Paris",
+"apprentissage": false,
+"lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=9515&typeBac=0&originePc=0",
+"type": "but",
+"type_libelle": "BUT (bachelor universitaire de technologie)",
+"domaine": "informatique",
+"domaines": {
+"principaux": [
+{
+"cle": "info",
+"libelle": "Informatique"
+}
+],
+"secondaires": [],
+"double_diplome": false
+},
+"chiffres": [
+{
+"champ": "taux_acces",
+"libelle": "Taux d'accès",
+"session": "2025",
+"valeur": 10,
+"unite": "pct",
+"source": {
+"id": "parcoursup_2025",
+"libelle": "Parcoursup 2025 (MESR)",
+"url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+}
+},
+{
+"champ": "places",
+"libelle": "Places",
+"session": "2025",
+"valeur": 168,
+"unite": "places",
+"source": {
+"id": "page_publique_parcoursup",
+"libelle": "fiche Parcoursup",
+"url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=9515&typeBac=0&originePc=0"
+}
+}
+]
+}
+]
+}
+],
+"tableaux_remplaces": []
+},
+{
+"type": "token",
+"content": "Se sentir moins à l'aise en maths n'empêche pas de viser un BUT informatique : l'admission se joue sur ton dossier entier, pas sur ta seule note de maths.\n\n**Comment ta candidature sera jugée**\n- Chaque IUT a sa commission d'examen des vœux, avec ses propres critères et leur niveau d'importance, affichés sur sa fiche Parcoursup : regarde-les, tu verras le poids exact donné aux maths dans chaque BUT (Parcoursup).\n- La commission voit tes bulletins de première et de terminale, ta fiche Avenir, tes activités et centres d'intérêt, et la lettre de motivation quand elle est demandée (Parcoursup).\n- Les candidatures sont classées selon ces critères, puis les places proposées dans l'ordre d'appel (Parcoursup).\n\n**La sélectivité varie beaucoup d'un IUT à l'autre**\nParmi les 50 BUT informatique de mes sources, taux d'accès en 2025 (part des candidats qui ont reçu une proposition) :\n- IUT de Lannion : 63 %\n- IUT d'Amiens : 61 %\n- IUT Nancy-Charlemagne : 57 %\n- IUT d'Orsay : 23 %\n- IUT de Paris : 10 %\n\nCe taux n'est pas ta chance d'être admis : il mesure combien de candidats ont reçu une proposition. Mais il montre que certains IUT sont bien plus ouverts que d'autres, et qu'une progression en terminale se voit dans tes bulletins.\n\nDis-moi ta ville et ta voie de bac, et je te cherche les BUT informatique les plus accessibles autour de chez toi.\n\nSources :\n- Parcoursup : « Comment les formations examinent les candidatures ? | Parcoursup », https://www.parcoursup.gouv.fr/candidater-sur-parcoursup/comment-les-formations-examinent-les-candidatures-1357 (relevé le 2026-09-27)"
+},
+{
+"type": "done",
+"latency_ms": 28243,
+"conversation_id": "relevemvatdfnaizlmii",
+"version": "v2l",
+"secours": "aucun",
+"court_circuit": false,
+"verification": {
+"etapes": [
+{
+"n": 1,
+"outil": "chercher_formations",
+"texte": "je cherche les formations BUT Informatique",
+"trouve": 50,
+"erreur": null,
+"texte_fin": "50 formations trouvées"
+},
+{
+"n": 2,
+"outil": "chercher_connaissance",
+"texte": "je cherche dans les procédures officielles : l'admission",
+"trouve": 4,
+"erreur": null,
+"texte_fin": "4 extraits trouvés dans les pages officielles"
+}
+],
+"chiffres_verifies": 5,
+"fiches": 5,
+"pages_procedure": 1,
+"ouvrir": false,
+"fiches_lues": [
+{
+"id": "psup:3353",
+"etablissement": "I.U.T de Lannion",
+"formation": "BUT - Informatique",
+"commune": "Lannion",
+"session": "Parcoursup 2025"
+},
+{
+"id": "psup:10175",
+"etablissement": "IUT d'Amiens",
+"formation": "BUT - Informatique",
+"commune": "Amiens",
+"session": "Parcoursup 2025"
+},
+{
+"id": "psup:6314",
+"etablissement": "I.U.T Nancy-Charlemagne - Université de Lorraine",
+"formation": "BUT - Informatique",
+"commune": "Nancy",
+"session": "Parcoursup 2025"
+},
+{
+"id": "psup:10902",
+"etablissement": "I.U.T d'Orsay - Université Paris-Saclay",
+"formation": "BUT - Informatique",
+"commune": "Gif-sur-Yvette",
+"session": "Parcoursup 2025"
+},
+{
+"id": "psup:9515",
+"etablissement": "IUT de Paris - Rives de Seine - Université Paris Cité",
+"formation": "BUT - Informatique",
+"commune": "Paris",
+"session": "Parcoursup 2025"
+}
+],
+"pages": [
+{
+"provenance": "Parcoursup",
+"titre": "Comment les formations examinent les candidatures ? | Parcoursup",
+"lien": "https://www.parcoursup.gouv.fr/candidater-sur-parcoursup/comment-les-formations-examinent-les-candidatures-1357"
+}
+],
+"recherches_vides": []
+},
+"aide": null,
+"tour_id": "4d3047da-720a-4e96-b5dc-c47efaac5389"
+}
+]
+}

@@ -8,7 +8,7 @@ import { LignePanne, type GenrePanne } from "@/components/clairiere/conversation
 import { ReponseClaire, type Variante } from "@/components/clairiere/conversation/Reponse"
 import { ConfirmationSignalement, FenetreSignaler, type EtatEnvoi } from "@/components/clairiere/conversation/Signaler"
 import { SymboleVoyageur } from "@/components/clairiere/conversation/SymboleVoyageur"
-import { ChampConversation, Etapes, VueConversationOrdi, VueConversationTel } from "@/components/clairiere/conversation/VueConversation"
+import { ChampConversation, Etapes, VueConversationOrdi, VueConversationTel, type EtapeAffichee } from "@/components/clairiere/conversation/VueConversation"
 import { prendreEnAttente, useTour } from "@/components/clairiere/conversation/use-tour"
 import { useConversations } from "@/contexts/conversations-context"
 import { modeleReponse } from "@/lib/clairiere/reponse"
@@ -19,6 +19,15 @@ import type { StoredMessage } from "@/lib/storage/conversations"
 
 /** Durée de la confirmation « Merci, c'est transmis. » (4.6). Choisie, l'atelier n'en donne pas. */
 const CONFIRMATION_MS = 5000
+
+/**
+ * Étape de la page, montrée dès la fin de la scène tant que le moteur n'a envoyé aucune étape : sans elle, le fil ne
+ * montrait que la question pendant 4 à 16 s (premier événement du moteur, mesures du 16/10 en prod ; retour de Matteo
+ * du 16/10 : « écran blanc, on ne sait pas ce qu'il se passe »), et le symbole, sans étape où se poser, restait effacé
+ * (SymboleVoyageur : opacité 0 sans cible). Le prototype pose sa première étape et le symbole dès reflechir()
+ * (prototype-clairiere.html, l. 1394-1397). La première étape du moteur la remplace à la même place.
+ */
+const LECTURE: EtapeAffichee = { n: 0, texte: "Claire lit votre question", fin: null }
 
 /** La question d'une réponse : le dernier message de l'élève avant elle. */
 function questionDe(messages: StoredMessage[], reponseId: string): string | null {
@@ -198,7 +207,7 @@ export function PageConversation() {
       )}
       {!scene && (tour.enCours || tour.arrivee === "repli") && (
         <div className="claire" aria-live="polite">
-          <Etapes etapes={tour.etapes} enCours={tour.enCours} plie={tour.arrivee === "repli"} />
+          <Etapes etapes={tour.enCours && tour.etapes.length === 0 ? [LECTURE] : tour.etapes} enCours={tour.enCours} plie={tour.arrivee === "repli"} />
         </div>
       )}
       {!scene && panne && <LignePanne genre={panne.genre} onReessayer={() => tour.reessayer(panne.question)} />}

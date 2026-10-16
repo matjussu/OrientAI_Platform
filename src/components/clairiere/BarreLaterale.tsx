@@ -8,6 +8,7 @@ import { useConversations } from "@/contexts/conversations-context"
 import { usePossibilites } from "@/contexts/possibilites-context"
 import { useProfile } from "@/contexts/profile-context"
 import { grouperHistorique } from "@/lib/clairiere/historique"
+import { prenomAffiche } from "@/lib/clairiere/prenom"
 
 import { useCoquille } from "./Coquille"
 import { Grain } from "./Grain"
@@ -138,7 +139,7 @@ export function BarreLaterale({ classe }: { classe?: string } = {}) {
                 {profile.firstName.charAt(0).toUpperCase()}
               </span>
               <span>
-                <b>{profile.firstName}</b>
+                <b>{prenomAffiche(profile.firstName)}</b>
                 <small style={{ color: "#CFDCC6" }}>Votre profil</small>
               </span>
             </>
