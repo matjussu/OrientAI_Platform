@@ -14,7 +14,10 @@ du contour est publié, pas contrôlé : le contour de l'atelier est simplifié 
 
 Usage :
   ~/projets/OrientIA/.venv/bin/python -B -I scripts/refonte-clairiere/vecteurs_c5.py --depot ~/projets/OrientIA \
-      --ref 094f628f --base <base de prod> [--verifier]
+      --ref fb5bf25d --base <base de prod> [--verifier]
+
+C5-bis (16/10, Q7 B) : insertion de l'établissement, rang 1 de insertion_lue ; jamais le national (valeur_lue,
+insertion_nationale_*). Levier des témoins : VECTEURS_C5_SABOTAGE (voir sa définition), toujours avec --verifier.
 """
 from __future__ import annotations
 
@@ -28,6 +31,7 @@ import sqlite3
 import subprocess
 import sys
 import tarfile
+import os
 import tempfile
 from html.parser import HTMLParser
 from pathlib import Path
@@ -40,6 +44,22 @@ EMPREINTES = SITE / "docs/refonte-clairiere/contrats/vecteurs/empreintes-C5.json
 FILIERE_PREPA = "Formation d'ingénieur Bac + 5"
 SELECTIVITE = {"formation sélective": "selective", "formation non sélective": "non_selective"}
 METROPOLE = (41.2, 51.2, -5.3, 9.7)
+# C5-bis (Q7 B, Matteo 12803) : insertion de l'établissement seulement, chiffres que le prototype affiche (Blagnac :
+# « 1 sur 3 en emploi 12 mois après », « 41 ont poursuivi », « 21 entrés dans la vie active »). Le national n'est jamais
+# lu : il vit dans valeur_lue (champs insertion_nationale_*), que cette fonction n'ouvre pas.
+INSERTION_CHIFFRES = {
+    "InserSup": (("taux_emploi_salarie_fr_12m", "%"), ("effectif_poursuivants", "diplômés"), ("effectif_sortants", "diplômés")),
+    "InserJeunes": (("taux_emploi_12m", "%"), ("taux_poursuite_etudes", "%")),
+}
+GRANULARITE_ETABLISSEMENT = "diplome_etablissement"
+# Levier des témoins (jamais en usage normal) : granularite_nationale (psup:4197 lu comme ligne nationale),
+# rang_ancien (rangs inversés), insertion_4188 (une insertion prêtée à psup:4188), prototype_faux (« 1 sur 2 »).
+SABOTAGE = os.environ.get("VECTEURS_C5_SABOTAGE", "")
+
+
+def annee_max(promotion) -> int:
+    """« 2024 » -> 2024 ; « cumul 2023-2024 » -> 2024."""
+    return max(int(x) for x in re.findall(r"\d{4}", str(promotion)))
 # Points d'appui de la vignette, pour publier l'écart de la projection : sommet extrême du contour de l'atelier (viewBox
 # 150 x 145, lu par script, voir appuis()) <-> commune de la base qui porte cette extrémité.
 APPUIS = (("xmax", "Lauterbourg", "67"), ("ymin", "Bray-Dunes", "59"), ("xmin", "Plouarzel", "29"),
@@ -190,6 +210,33 @@ def main() -> int:
                 out["departement"] = nom_departement[r[1]]
             return out
 
+        def insertion(id_: str) -> dict | None:
+            """Ligne de rang 1 de insertion_lue (promotion la plus récente), chiffres non nuls seulement ; `None` sinon."""
+            lignes = con.execute("SELECT rang, dispositif, promotion, regime, granularite, etablissement, diplome, source_id, * "
+                                 "FROM insertion_lue WHERE id = ? ORDER BY rang", (id_,)).fetchall()
+            if SABOTAGE == "rang_ancien":
+                lignes = lignes[::-1]
+            if SABOTAGE == "granularite_nationale" and id_ == "psup:4197":
+                lignes = [li[:4] + ("national",) + li[5:] for li in lignes]
+            if SABOTAGE == "insertion_4188" and id_ == "psup:4188":
+                lignes = con.execute("SELECT rang, dispositif, promotion, regime, granularite, etablissement, diplome, source_id, * "
+                                     "FROM insertion_lue WHERE id = 'psup:4197' ORDER BY rang").fetchall()
+            noms = [d[0] for d in con.execute("SELECT * FROM insertion_lue LIMIT 0").description]
+            if not lignes or not montre_au_modele(regles.get("insertion", "0"), formation[id_][1], "-"):
+                return None
+            for li in lignes:
+                if li[4] != GRANULARITE_ETABLISSEMENT:
+                    erreurs.append(f"insertion {id_} : granularité {li[4]} (jamais le national)")
+            if any(annee_max(li[2]) > annee_max(lignes[0][2]) for li in lignes[1:]):
+                erreurs.append(f"insertion {id_} : le rang 1 n'est pas la promotion la plus récente")
+            r = dict(zip(noms, lignes[0][8:]))
+            chiffres_ins = [{"champ": champ, "valeur": int(r[champ]) if float(r[champ]).is_integer() else r[champ], "unite": u}
+                            for champ, u in INSERTION_CHIFFRES.get(r["dispositif"], ()) if r.get(champ) is not None]
+            if not chiffres_ins:
+                return None
+            return {k: r[k] for k in ("dispositif", "promotion", "regime", "etablissement", "diplome", "source_id")} | {
+                "chiffres": chiffres_ins}
+
         def route_existante(id_: str) -> dict:
             r = F.lire(con, [id_])
             return r["fiches"][0] if r["fiches"] else {}
@@ -215,6 +262,9 @@ def main() -> int:
                     rub[cle] = c[-1]
             if rub:
                 out["rubriques"] = rub
+            ins = insertion(id_)
+            if ins:
+                out["insertion"] = ins
             return out
 
         def cout_trame(id_: str) -> list[dict]:
@@ -293,6 +343,24 @@ def main() -> int:
             if (f"{cout.get('cout.droits_inscription_eur')} €", "par an") not in c23["faits"]:
                 erreurs.append(f"2.3 {cle} coût {c23['faits']} contre {cout}")
 
+        # C5-bis : Blagnac contre le prototype (bloc « apres »), Toulouse III contre la ligne d'absence de l'atelier 2.4.
+        if SABOTAGE == "prototype_faux":
+            proto = proto.replace("apres:[['1 sur 3'", "apres:[['1 sur 2'")
+        mp = re.search(r"blagnac:\{[^}]*apres:\[\['([^']+)','[^']+'\],\['(\d+)','[^']+'\],\['(\d+)','[^']+'\]\]", proto)
+        ib = ajouts("psup:4197").get("insertion")
+        if not mp or not ib:
+            erreurs.append(f"C5-bis : bloc « apres » de Blagnac introuvable dans le prototype ({bool(mp)}) ou insertion absente de la base ({bool(ib)})")
+        else:
+            v = {c["champ"]: c["valeur"] for c in ib["chiffres"]}
+            fraction = {"1 sur 3": (100 / 3), "1 sur 2": 50, "2 sur 3": (200 / 3), "1 sur 4": 25, "3 sur 4": 75}.get(mp.group(1))
+            if fraction is None or abs(v.get("taux_emploi_salarie_fr_12m", -99) - fraction) > 1:
+                erreurs.append(f"C5-bis : prototype « {mp.group(1)} » contre la base {v.get('taux_emploi_salarie_fr_12m')} %")
+            if (int(mp.group(2)), int(mp.group(3))) != (v.get("effectif_poursuivants"), v.get("effectif_sortants")):
+                erreurs.append(f"C5-bis : prototype {mp.group(2)} poursuivants, {mp.group(3)} sortants contre la base {v}")
+        absence_atelier = "Pas encore de chiffres d'insertion pour cette licence." in fiche24.texte()
+        if absence_atelier == bool(ajouts("psup:4188").get("insertion")):
+            erreurs.append(f"C5-bis : l'atelier dit l'absence ({absence_atelier}) et la base a l'insertion de psup:4188 ({bool(ajouts('psup:4188').get('insertion'))})")
+
         # ---------------- exemples par règle
         def premier(pred, nom):
             for i in sorted(formation):
@@ -317,6 +385,10 @@ def main() -> int:
                 c["champ"] == "part_mention_tbf" and c["valeur"] for c in route_existante(i).get("rubriques", {}).get("mentions_admis", [])), "mention TBF non nulle"),
             "hors_metropole": premier(lambda i: formation[i][1] == "psup" and hors_metropole(i)
                                       and formation[i][4] and lieu(i)["code_departement"] in ("75",), "coordonnées hors métropole d'une commune de métropole"),
+            "inserjeunes": premier(lambda i: (insertion(i) or {}).get("dispositif") == "InserJeunes"
+                                   and any(c["champ"] == "taux_emploi_12m" for c in insertion(i)["chiffres"]), "insertion InserJeunes avec taux d'emploi"),
+            "deux_promotions": premier(lambda i: formation[i][1] == "psup" and con.execute("SELECT count(*) FROM insertion_lue WHERE id = ?", (i,)).fetchone()[0] > 1
+                                       and insertion(i) is not None, "insertion sur deux promotions"),
         }
         if erreurs:
             print("REFUS, rien n'est écrit :", *erreurs, sep="\n  ")
@@ -334,7 +406,8 @@ def main() -> int:
             aj = ajouts(id_)
             r = [k for k in ("selectivite", "prepa_integree", "lieu") if k not in aj]
             r += [f"rubriques.{k}" for k in ("taux_acces_serie", "boursiers", "academie") if k not in aj.get("rubriques", {})]
-            r.append("insertion")       # Q7 : jamais rendue par C5 (G-P5 tient)
+            if "insertion" not in aj:
+                r.append("insertion")
             return r
 
         def bloc_affichage(id_, **extra):
@@ -375,6 +448,10 @@ def main() -> int:
                     ex["tbf"], bloc_affichage(ex["tbf"]), absents_de(ex["tbf"])),
             vecteur("C5-V8", "Coordonnées hors métropole pour une commune de métropole (défaut de la base) : vignette absente",
                     ex["hors_metropole"], bloc_affichage(ex["hors_metropole"]), absents_de(ex["hors_metropole"])),
+            vecteur("C5-V9", "C5-bis : insertion InserJeunes (taux d'emploi et de poursuite, sans effectifs)", ex["inserjeunes"],
+                    bloc_affichage(ex["inserjeunes"]), absents_de(ex["inserjeunes"])),
+            vecteur("C5-V10", "C5-bis : deux promotions dans la base, seule la plus récente est rendue", ex["deux_promotions"],
+                    bloc_affichage(ex["deux_promotions"]), absents_de(ex["deux_promotions"])),
         ]
         vecteurs.append({"id": "C5-R1", "but": "Repli : moteur sans C5 (prod v2l) ; rien de C5 à l'écran, cartes sans coût",
                          "entree": None, "trame": {"fiche_ajouts": {}, "formation_ajouts": {},
@@ -385,7 +462,7 @@ def main() -> int:
                                        "carte_cout": None}})
 
         doc = {
-            "contrat": "C5-fiche", "etat": "proposé (phase A du lot 2, 15/10/2026)",
+            "contrat": "C5-fiche", "etat": "proposé (phase A du lot 2, 15/10/2026) ; C5-bis, insertion de l'établissement (Q7 B, Matteo 12803), 16/10/2026",
             "sources": {"base_sha256": hashlib.sha256(a.base.read_bytes()).hexdigest(), "moteur_ref": ref,
                         "atelier": {n: sha256_fichier(ATELIER / n) for n in
                                     ("Conv-5-fiche-ordi.dc.html", "Conv-3-formations-ordi.dc.html")},
@@ -393,7 +470,10 @@ def main() -> int:
             "regles": {"prepa_integree": f"formation.filiere = « {FILIERE_PREPA} »",
                        "departement": "nom le plus fréquent de la table lieu pour le code ; clé absente sinon",
                        "departements_a_deux_graphies": {k: sorted(v) for k, v in frequences.items() if len(v) > 1},
-                       "selectivite": SELECTIVITE, "metropole": METROPOLE},
+                       "selectivite": SELECTIVITE, "metropole": METROPOLE,
+                       "insertion": {"lue_dans": "insertion_lue, rang 1 (promotion la plus récente)", "granularite": GRANULARITE_ETABLISSEMENT,
+                                     "chiffres": {k: [c for c, _ in v] for k, v in INSERTION_CHIFFRES.items()},
+                                     "jamais": "le chiffre national (valeur_lue, champs insertion_nationale_*)"}},
             "projection_vignette": {"source": "fonction proj() du prototype (prototype/prototype-clairiere.html)",
                                     "formule": f"x = (lon + {dlon}) * cos({lat_ref} deg) * {kx}, y = ({lat_n} - lat) * {ky}, "
                                                "arrondis au dixième (viewBox 150 x 145)",
