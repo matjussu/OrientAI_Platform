@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
-import { finAnimations, JOUR_ACCUEIL, lireArtboard, stockageRetour } from "./etats.mjs"
+import { finAnimations, finTransition, JOUR_ACCUEIL, lireArtboard, stockageRetour } from "./etats.mjs"
 
 // 1.6 : JOUR_FICTIF_ECHEANCES de dates.ts (README de l'atelier l.148).
 const JOUR_RDV = "2027-02-10T12:00:00+01:00"
@@ -133,6 +133,8 @@ async function poserQuestion(page, mise, { question, etapes }) {
     [mise, etapes.map((e) => e.cours).join()],
   )
   await page.evaluate(() => document.activeElement?.blur())
+  // L'écran au repos est celui d'après le passage de l'accueil à la conversation (etats.mjs, finTransition).
+  await finTransition(page)
   // Éclosion et reflet tournent en boucle : en pause, pour que le gardien du défilement mesure deux fois les mêmes
   // boîtes (le soleil pulse en échelle). La capture coupe ensuite toutes les animations (exact.mjs).
   await page.evaluate(() => document.getAnimations().forEach((a) => a.pause()))

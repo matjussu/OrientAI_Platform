@@ -7,6 +7,7 @@ import { useProfile } from "@/contexts/profile-context"
 import donnees from "@/lib/clairiere/donnees-atelier.json"
 import { phraseDate, prochainesDates } from "@/lib/clairiere/dates"
 import { CLE_RENDEZ_VOUS, lireRendezVous, type RendezVous } from "@/lib/clairiere/rendez-vous"
+import { noterEnvoi } from "@/lib/clairiere/scene"
 
 import { useCoquille } from "./Coquille"
 import { Grain } from "./Grain"
@@ -14,6 +15,7 @@ import { IcoChevron, IcoEnvoyer, IcoMenu, IcoMicro, IcoReplier, IcoVerifie } fro
 import { Raccourcis } from "./Raccourcis"
 import { useApresHydratation } from "./use-apres-hydratation"
 import { useDictee } from "./use-dictee"
+import { ViewTransition } from "./ViewTransition"
 
 /**
  * Accueil sans conversation (atelier : 1.1 Dir-1-matiere et Home-1-tel-d1, 1.2 Home-1b-sans-menu-ordi,
@@ -40,8 +42,10 @@ function useChamp(onSubmit: (q: string) => void) {
     e?.preventDefault()
     const q = valeur.trim()
     if (q.length < 3) return
+    // Départ du passage vers la conversation (scene.ts). Le champ garde son texte : il s'efface avec l'accueil, comme
+    // dans le prototype ; l'accueil est démonté par la navigation.
+    noterEnvoi((e?.currentTarget as Element | undefined)?.closest("form") ?? null)
     onSubmit(q)
-    setValeur("")
   }
   const touche = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) envoyer(e)
@@ -134,6 +138,7 @@ export function AccueilOrdi({ onSubmit }: Props) {
         <Salut taille={repliee ? "62px" : "58px"} centre />
         {/* Largeur de l'atelier (680 px, 720 px barre repliée) ; max-width ajouté pour les écrans plus étroits que
             l'artboard, sans effet à 1280 px. */}
+        <ViewTransition name="champ-ordi" share="vt-champ" default="none">
         <form className="champ" style={{ width: repliee ? "720px" : "680px", maxWidth: "100%", position: "relative", boxShadow: "0 0 0 1px rgba(255,255,255,.5) inset, 0 0 0 7px rgba(244,241,232,.10), 0 30px 60px -20px rgba(8,20,13,.55)" }} action="#" onSubmit={champ.envoyer}>
           <label className="vh" htmlFor={`q-${id}`}>
             Votre question
@@ -153,6 +158,7 @@ export function AccueilOrdi({ onSubmit }: Props) {
             </button>
           </div>
         </form>
+        </ViewTransition>
         <div className="puces" style={{ position: "relative" }}>
           {donnees.suggestions.map((s) => (
             <Link key={s} className="puce" href={lienSuggestion(s)} style={{ backdropFilter: "blur(6px)", borderStyle: "none" }} onClick={(e) => {
@@ -247,6 +253,7 @@ export function AccueilTel({ onSubmit }: Props) {
             </Link>
           ))}
         </div>
+        <ViewTransition name="champ-tel" share="vt-champ" default="none">
         <form className="champ" action="#" onSubmit={champ.envoyer} style={{ padding: "14px 12px 10px 16px", gap: "10px", boxShadow: "0 0 0 1px rgba(255,255,255,.5) inset, 0 0 0 6px rgba(244,241,232,.10), 0 24px 50px -20px rgba(8,20,13,.6)" }}>
           <label className="vh" htmlFor={`q-${id}`}>
             Votre question
@@ -265,6 +272,7 @@ export function AccueilTel({ onSubmit }: Props) {
             </button>
           </div>
         </form>
+        </ViewTransition>
       </div>
     </main>
   )
