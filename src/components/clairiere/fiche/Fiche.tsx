@@ -152,7 +152,10 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer }: Prop
                   <>
                     <div className="tendance-lib" style={{ marginTop: "8px", fontWeight: "700", color: "#1F3D2B" }}>
                       {adm.tendance.valeurs.map((x, i) => (
-                        <span key={i}>{x}</span>
+                        // « 100 % » (32 px, insécable) déborde la colonne de 30 px : centré sur sa barre, il déborde des deux
+                        // côtés au lieu de pousser à droite (209 fiches sur 2 682 à tendance ont un 100 %, mesure du 16/10).
+                        // Sans effet sous la largeur de la colonne (2.4 à 0 pixel).
+                        <span key={i} style={{ display: "flex", justifyContent: "center", whiteSpace: "nowrap" }}>{x}</span>
                       ))}
                     </div>
                     <div className="tendance" style={{ marginTop: "2px" }} role="img" aria-label={adm.tendance.aria}>

@@ -101,6 +101,10 @@ async function jouer(reducedMotion) {
   await p.locator(".cq-ordi").getByRole("button", { name: "Envoyer" }).click()
   await p.waitForURL(/\/conversation\//)
   await p.waitForFunction(() => Boolean(window.__flux))
+  // Fin de la scène du passage depuis l'accueil (page-conversation.tsx, 420 ms) : avant, rien de Claire ne s'affiche, et
+  // une étape poussée plus tôt n'apparaîtrait qu'à la fin de la scène (16/10 : opacité 0,999997 au relevé de 300 ms). Le
+  // symbole du tour n'est rendu qu'une fois la scène finie.
+  await p.waitForSelector(".cq-ordi .symbole-voyageur", { state: "attached" })
   // Étapes une par une, 400 ms d'écart ; puis la réponse.
   const t0 = []
   for (let i = 0; i < avant.length; i += 2) {
