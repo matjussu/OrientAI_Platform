@@ -26,8 +26,11 @@ const c5 = (f: Fiche) => f as unknown as Fiche & FicheC5
 
 /** Nombre à la française avec l'espace insécable de l'atelier (« 3 054 », U+00A0 et non l'espace fine de toLocaleString). */
 export const nombre = (v: number | string) => (typeof v === "number" ? v.toLocaleString("fr-FR").replace(/\u202F/g, "\u00A0") : v)
-/** « 45 % », « 178 € » : espace ordinaire devant l'unité, comme l'atelier (relevé du 16/10 sur Conv-5-fiche-ordi). */
-const pctTexte = (v: number | string) => `${nombre(v)} %`
+/**
+ * « 45 % » : espace insécable (U+00A0) devant « % », règle « nombre et unité » du README de l'atelier, que l'atelier
+ * n'applique pas (espace ordinaire, 22 sur Conv-5-fiche-ordi, relevé du 16/10) ; décision Matteo 12865 relayée par Jarvis.
+ */
+const pctTexte = (v: number | string) => `${nombre(v)}\u00a0%`
 
 // ---------------- En-tête ----------------
 
@@ -241,16 +244,10 @@ export const CHOIX_TITRES_APRES: Readonly<Record<string, { titre: string; cette:
 const APRES_DEFAUT = { titre: "APRÈS LA FORMATION", cette: "cette formation" }
 
 /**
- * Taux en mots, comme le prototype (« 1 sur 3 » pour 33,33 %). Proposition, à valider sur des taux réels : la fraction
- * simple la plus proche si elle est à moins de 2 points, sinon « N sur 10 » arrondi.
+ * Taux d'insertion en pourcentage arrondi à l'unité, comme les autres chiffres de la fiche (« 33 % en emploi 12 mois
+ * après ») : décision Matteo 12865 (16/10), à la place de la forme « 1 sur 3 » du prototype, qui mêlait deux échelles.
  */
-export const CHOIX_FRACTIONS: readonly [number, number][] = [[1, 4], [1, 3], [1, 2], [2, 3], [3, 4]]
-export const CHOIX_TOLERANCE_FRACTION = 2
-
-export function enMots(taux: number): string {
-  for (const [a, b] of CHOIX_FRACTIONS) if (Math.abs(taux - (100 * a) / b) <= CHOIX_TOLERANCE_FRACTION) return `${a} sur ${b}`
-  return `${Math.round(taux / 10)} sur 10`
-}
+export const tauxInsertion = (taux: number) => pctTexte(Math.round(taux))
 
 export interface Apres {
   titre: string
@@ -265,12 +262,12 @@ export function apres(f: Fiche): Apres {
   const v = new Map((ins?.chiffres ?? []).map((c) => [c.champ, c.valeur]))
   const faits: Fait[] = []
   if (ins?.dispositif === "InserSup") {
-    if (v.has("taux_emploi_salarie_fr_12m")) faits.push({ valeur: enMots(v.get("taux_emploi_salarie_fr_12m")!), libelle: "en emploi 12 mois après" })
+    if (v.has("taux_emploi_salarie_fr_12m")) faits.push({ valeur: tauxInsertion(v.get("taux_emploi_salarie_fr_12m")!), libelle: "en emploi 12 mois après" })
     if (v.has("effectif_poursuivants")) faits.push({ valeur: String(nombre(v.get("effectif_poursuivants")!)), libelle: "ont poursuivi leurs études" })
     if (v.has("effectif_sortants")) faits.push({ valeur: String(nombre(v.get("effectif_sortants")!)), libelle: "entrés dans la vie active" })
   } else if (ins?.dispositif === "InserJeunes") {
-    if (v.has("taux_emploi_12m")) faits.push({ valeur: enMots(v.get("taux_emploi_12m")!), libelle: "en emploi 12 mois après" })
-    if (v.has("taux_poursuite_etudes")) faits.push({ valeur: enMots(v.get("taux_poursuite_etudes")!), libelle: "poursuivent leurs études" })
+    if (v.has("taux_emploi_12m")) faits.push({ valeur: tauxInsertion(v.get("taux_emploi_12m")!), libelle: "en emploi 12 mois après" })
+    if (v.has("taux_poursuite_etudes")) faits.push({ valeur: tauxInsertion(v.get("taux_poursuite_etudes")!), libelle: "poursuivent leurs études" })
   }
   return { titre: t.titre, faits, vide: faits.length ? null : `Pas encore de chiffres d'insertion pour ${t.cette}.` }
 }

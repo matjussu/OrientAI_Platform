@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest"
 import { FicheSchema, type Fiche } from "@/lib/api/fiches-schemas"
 
 import {
-  CHOIX_DEFINITION_NON_SELECTIVE, METROPOLE, nomSource, admission, apres, ariaMentions, cout, enMots, etiquettes, mentions, noteSources, projeter, promo, tendance, vignette,
+  CHOIX_DEFINITION_NON_SELECTIVE, METROPOLE, nomSource, admission, apres, ariaMentions, cout, etiquettes, mentions, noteSources, projeter, promo, tendance, vignette,
 } from "./fiche"
 
 // Le contrat lui-même (vecteurs produits par scripts/refonte-clairiere/vecteurs_c5.py), jamais une copie tapée.
@@ -81,8 +81,8 @@ describe("C5-V1 : les textes de l'atelier 2.4 (Licence Informatique, Toulouse II
   it("qui est admis", () => {
     const m = mentions(f)!
     expect(m.map((s) => [s.legende, s.valeur])).toEqual([["Sans mention", 49], ["AB", 34], ["B", 15], ["TB", 2]])
-    expect(ariaMentions(m)).toBe("Mention au bac des admis : sans mention 49 %, assez bien 34 %, bien 15 %, très bien 2 %")
-    expect(promo(f)).toEqual([{ valeur: "97 %", libelle: "bac général" }, { valeur: "21 %", libelle: "boursiers" }, { valeur: "68 %", libelle: "de l'académie" }])
+    expect(ariaMentions(m)).toBe("Mention au bac des admis : sans mention 49\u00a0%, assez bien 34\u00a0%, bien 15\u00a0%, très bien 2\u00a0%")
+    expect(promo(f)).toEqual([{ valeur: "97\u00a0%", libelle: "bac général" }, { valeur: "21\u00a0%", libelle: "boursiers" }, { valeur: "68\u00a0%", libelle: "de l'académie" }])
   })
   it("coût et après", () => {
     expect(texteCout(f)).toBe("178 € par an, plus 105 € de CVEC")
@@ -94,9 +94,9 @@ describe("C5-V1 : les textes de l'atelier 2.4 (Licence Informatique, Toulouse II
 })
 
 describe("C5-V2 : Blagnac, l'insertion du prototype (C5-bis)", () => {
-  it("« 1 sur 3 en emploi 12 mois après », 41, 21", () => {
+  it("« 33 % en emploi 12 mois après » (pourcentage, décision Matteo 12865), 41, 21", () => {
     expect(apres(fiche("C5-V2")).faits).toEqual([
-      { valeur: "1 sur 3", libelle: "en emploi 12 mois après" },
+      { valeur: "33\u00a0%", libelle: "en emploi 12 mois après" },
       { valeur: "41", libelle: "ont poursuivi leurs études" },
       { valeur: "21", libelle: "entrés dans la vie active" },
     ])
@@ -122,8 +122,15 @@ describe("Typographie (Jarvis 16/10)", () => {
   })
 })
 
-describe("Taux en mots (proposition à valider)", () => {
-  it("fraction simple à moins de 2 points, sinon sur 10", () => {
-    expect([enMots(33.33), enMots(50), enMots(24), enMots(67.5), enMots(41), enMots(88)]).toEqual(["1 sur 3", "1 sur 2", "1 sur 4", "2 sur 3", "4 sur 10", "9 sur 10"])
+describe("Pourcentages de la fiche (décision Matteo 12865)", () => {
+  it("espace insécable devant « % », jamais une espace ordinaire, sur tous les vecteurs", () => {
+    const textes = VECTEURS.flatMap((v) => {
+      const f = FicheSchema.parse(v.fiche)
+      const a = admission(f)
+      return [...apres(f).faits, ...promo(f)].map((x) => x.valeur).concat(a?.tendance?.valeurs ?? [], a?.tendance?.aria ?? [], ariaMentions(mentions(f) ?? []))
+    })
+    const pourcents = textes.filter((t) => t.includes("%"))
+    expect(pourcents.length).toBeGreaterThan(10)
+    expect(pourcents.filter((t) => /\s%/.test(t.replace(/\u00a0%/g, "")))).toEqual([])
   })
 })

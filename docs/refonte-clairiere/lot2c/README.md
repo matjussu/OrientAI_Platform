@@ -41,12 +41,12 @@ pont sous 768 px.
 - Note des sources de la fiche : les vraies sources, « Parcoursup 2023 à 2025, Ministère de l'Enseignement supérieur,
   Service-public.fr » au lieu de « Parcoursup 2025, Service-public.fr » (question 6.8).
 
-## À trancher par Matteo
+## Tranché par Matteo (12865, 16/10 : « tout me va très bien pour les recos, go »)
 
-Planches dans `planches-6x/`, fiches réelles de la base 8f1827b322de choisies par règle (`vecteurs_c5.py --planches`),
-ouvertes dans le site lui-même. Reco en une ligne pour chacune ; le comportement par défaut suit la reco.
+Toutes les recos ci-dessous sont validées, y compris les deux états sans maquette. Planches dans `planches-6x/`, fiches
+réelles de la base 8f1827b322de choisies par règle (`vecteurs_c5.py --planches`), ouvertes dans le site lui-même.
 
-| Cas | Planches (avec / sans la donnée) | Reco (comportement actuel) |
+| Cas | Planches (avec / sans la donnée) | Reco validée (comportement) |
 |---|---|---|
 | 6.2 Coût hors « droits + CVEC » | `6.2-droits-et-CVEC-atelier` (avec) ; `6.2-droits-à-0` ; `6.2-scolarité-annuelle` ; `6.2-scolarité-du-cycle-seule`, `6.2-fourchette` (bloc absent) | « X € par an » pour les droits seuls ou la scolarité annuelle ; « Pas de droits d'inscription » à 0 € (398 formations) ; scolarité du cycle, fourchette, apprentissage : bloc absent tant qu'une phrase n'est pas validée |
 | 6.3 Apprentissage sans taux | `6.3-apprentissage-sans-taux` | « N places » seul, sans anneau |
@@ -55,21 +55,19 @@ ouvertes dans le site lui-même. Reco en une ligne pour chacune ; le comportemen
 | 6.6 Mentions | `6.6-mention-TBF-non-nulle` | 4 segments comme l'atelier, TB = très bien + très bien avec félicitations |
 | 6.7 Titre « Après la… » | `6.7-BUT-avec-insertion-InserSup`, `6.7-BTS-avec-insertion-InserJeunes`, `6.7-prépa`, `6.7-master` | « APRÈS LE BUT », « APRÈS LE BTS », « APRÈS LA PRÉPA », « APRÈS LE MASTER »… même règle que l'atelier par type ; ligne d'absence « Pas encore de chiffres d'insertion pour ce BTS. » accordée au type |
 | 6.8 Note des sources | toutes | noms courts par source, Parcoursup regroupé sur ses années (vraies sources, voir plus haut) |
-| Taux d'insertion en mots | `arrondi-mediane` ; tableau ci-dessous | voir ci-dessous |
+| Taux d'insertion | `6.7-BUT-avec-insertion-InserSup` ; tableau ci-dessous | **pourcentage** arrondi à l'unité, « 33 % en emploi 12 mois après » (décision Matteo 12865) |
 | Hauteur de la tendance | `6.2-droits-et-CVEC-atelier` | la plus haute barre fait 25 px, les autres au prorata (redonne 23, 25, 20 de l'atelier) |
 | Fiche depuis Mes possibilités (sans maquette) | `sans-maquette-fiche-depuis-mes-possibilites` | la même colonne qu'en 2.4, à droite de la frise |
 | Bouton une fois sauvegardée (sans maquette) | `sans-maquette-bouton-sauvegardee` | « Sauvegardée dans Mes possibilités », signet plein, `aria-pressed` |
 
-### Taux d'insertion en mots (prototype : « 1 sur 3 » pour 33,33 %)
+### Taux d'insertion : pourcentage (décision Matteo 12865)
 
-Neuf taux réels, quantiles 0 à 100 % de l'emploi salarié à 12 mois des 486 lignes InserSup de rang 1, passés dans la
-fiche de Blagnac et relus dans la page (`~/projets/_orientai-ref/clairiere-lot2/planches-6x/lus.json`). Règle actuelle :
-fraction simple (1/4, 1/3, 1/2, 2/3, 3/4) à 2 points près, sinon « N sur 10 ».
+Le prototype écrivait « 1 sur 3 ». Neuf taux réels, quantiles 0 à 100 % de l'emploi salarié à 12 mois des 486 lignes
+InserSup de rang 1, passés dans la fiche de Blagnac (`~/projets/_orientai-ref/clairiere-lot2/planches-6x/lus.json`),
+montraient que la forme « sur » mêlait deux échelles (« 2 sur 3 » à côté de « 7 sur 10 ») et arrondissait fort (15 %
+écrit « 2 sur 10 »). Le site écrit désormais le pourcentage arrondi à l'unité, comme les autres chiffres de la fiche
+(`tauxInsertion`, `src/lib/clairiere/fiche.ts`).
 
-| Taux réel | 15 | 47,62 | 56,06 | 61,9 | 63,45 | 66,67 | 72,22 | 80 | 100 |
-|---|---|---|---|---|---|---|---|---|---|
-| Écrit | 2 sur 10 | 5 sur 10 | 6 sur 10 | 6 sur 10 | 6 sur 10 | 2 sur 3 | 7 sur 10 | 8 sur 10 | 10 sur 10 |
-
-Lecture : la règle mélange deux échelles (« 2 sur 3 » à côté de « 7 sur 10 ») et arrondit fort (15 % écrit « 2 sur 10 »).
-Reco : **le pourcentage**, « 63 % en emploi 12 mois après », comme tous les autres chiffres de la fiche (45 %, 97 %) ; la
-forme « sur » seulement si Matteo tient au prototype, et alors toujours « sur 10 ».
+Espace devant « % » : insécable (U+00A0) dans toute la fiche, règle « nombre et unité » du README de l'atelier, que
+l'atelier n'applique pas (espace ordinaire, 22 sur Conv-5-fiche-ordi, relevé du 16/10). Le contrat C5 est régénéré en
+conséquence ; un test exige l'insécable sur tous les vecteurs et rougit rejoué sur la fiche d'avant.
