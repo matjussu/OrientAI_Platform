@@ -56,6 +56,8 @@ const nextConfig: NextConfig = {
     ]
   },
   experimental: {
+    // Transitions de navigation (src/lib/clairiere/scene.ts), go de Matteo 12823 (16/10/2026).
+    viewTransition: true,
     /**
      * Tree-shaking pour les gros packages — réduit le bundle final + speed-up
      * dev compile. Liste calibrée sur l'inventaire des dépendances utilisées :

@@ -1,7 +1,7 @@
 "use client"
 
 import { useParams, useRouter } from "next/navigation"
-import { Fragment, useCallback, useEffect, useRef, useState } from "react"
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 
 import { Coquille } from "@/components/clairiere/Coquille"
 import { LignePanne, type GenrePanne } from "@/components/clairiere/conversation/LignePanne"
@@ -13,6 +13,7 @@ import { prendreEnAttente, useTour } from "@/components/clairiere/conversation/u
 import { useConversations } from "@/contexts/conversations-context"
 import { modeleReponse } from "@/lib/clairiere/reponse"
 import { envoyerSignalement, type Motif } from "@/lib/clairiere/signalement"
+import { arriveeEnCours } from "@/lib/clairiere/scene"
 import { donneesDone, estNeutre, TITRE_NEUTRE, titreAJour } from "@/lib/clairiere/titre-conversation"
 import type { StoredMessage } from "@/lib/storage/conversations"
 
@@ -41,6 +42,21 @@ export function PageConversation() {
   // Vrai une fois décidé s'il y a une question de l'accueil à lancer : avant, une question sans réponse est peut-être
   // celle qui va partir, et sa ligne de panne ne doit pas apparaître le temps d'une image.
   const [pret, setPret] = useState(false)
+  // Question posée à l'accueil (scene.ts) : la première bulle porte un nom de transition le temps du passage, pour
+  // voler depuis le champ. Lu au rendu, sans état ni minuterie ; scene.ts le retire de l'élément à la fin de la
+  // transition, et les rendus d'après la fenêtre de l'arrivée ne le reposent pas.
+  const bulleNommee = arriveeEnCours()?.repli === false
+  // Navigateur sans l'API, après une question : la conversation apparaît en fondu (lot1.css, html[data-repli]).
+  // Attribut posé avant la première image et retiré une fois le fondu joué : il ne change plus rien au repos.
+  useLayoutEffect(() => {
+    if (!arriveeEnCours()?.repli) return
+    document.documentElement.dataset.repli = ""
+    const t = setTimeout(() => delete document.documentElement.dataset.repli, 400)
+    return () => {
+      clearTimeout(t)
+      delete document.documentElement.dataset.repli
+    }
+  }, [])
 
   // Dépend de l'existence de la conversation, pas de son objet : setActiveId annule le tour en cours
   // (conversations-context), et l'objet change à chaque message ajouté. Avant (1b), chaque question posée dans la
@@ -137,8 +153,12 @@ export function PageConversation() {
           <p
             key={m.id}
             className="bulle-moi"
+            data-vt={bulleNommee && i === 0 ? `bulle-${variante}` : undefined}
             // Fil ancré en bas au téléphone : la marge du premier élément (VueConversation.tsx, `ancreBas`).
-            style={variante === "tel" ? { margin: "0", maxWidth: "88%", fontSize: "15.5px", ...(ancreBas && i === 0 ? { marginTop: "auto" } : {}) } : { margin: "0" }}
+            style={{
+              ...(variante === "tel" ? { margin: "0", maxWidth: "88%", fontSize: "15.5px", ...(ancreBas && i === 0 ? { marginTop: "auto" } : {}) } : { margin: "0" }),
+              ...(bulleNommee && i === 0 ? { viewTransitionName: `bulle-${variante}`, viewTransitionClass: "vt-bulle" } : {}),
+            }}
           >
             {m.content}
           </p>

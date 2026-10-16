@@ -95,3 +95,53 @@
    repère : il défile avec le contenu. Mouvement réduit : posé sans trajet. */
 .fil[data-defilant] { position: relative; }
 .symbole-voyageur { position: absolute; left: 0; top: 0; display: block; transform-origin: 0 0; pointer-events: none; transition: opacity 160ms ease; }
+
+/* Transitions de navigation (sous-lot « mouvement », src/lib/clairiere/scene.ts). Classes posées par les
+   <ViewTransition> de React pour une navigation seulement (share ; default « none » : aucune mise à jour dans une page)
+   : vt-contenu (zone de contenu de la Coquille, contenu-ordi ou contenu-tel, suffixés _1, _2 quand une page rend
+   plusieurs éléments), vt-champ (champ de l'accueil et de la conversation) ; vt-bulle, posée à la main le temps d'un
+   passage sur la première bulle. La racine (barre latérale comprise) n'est jamais animée : elle bascule d'un coup, et
+   elle est identique d'une page à l'autre.
+
+   Entre deux pages (Matteo 12825) : le contenu sortant s'efface (100 ms : ce qui sort repart plus vite qu'il n'est entré,
+   principe de la charte), l'entrant apparaît en montant de 6 px (150 ms, sortie). Les groupes ne se déplacent pas
+   (durée 0). Mouvement réduit : rien. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+@keyframes vt-sortie-page { to { opacity: 0 } }
+@keyframes vt-entree-page { from { opacity: 0; transform: translateY(6px) } }
+::view-transition-group(.vt-contenu), ::view-transition-group(.vt-champ) { animation-duration: 0s; }
+::view-transition-group(.vt-champ) { z-index: 2; }
+::view-transition-old(.vt-contenu), ::view-transition-old(.vt-champ) { animation: vt-sortie-page 100ms ease-out forwards; }
+::view-transition-new(.vt-contenu), ::view-transition-new(.vt-champ) { animation: vt-entree-page 150ms cubic-bezier(.23, 1, .32, 1) backwards; }
+
+/* Question posée à l'accueil (charte du prototype, tableau l. 993 ; code l. 1353-1372). Attribut posé au geste d'envoi
+   (scene.ts). L'accueil s'efface avec un léger flou (240 ms, sortie) pendant que la conversation apparaît (240 ms) ; le
+   champ glisse à sa place (420 ms, déplacement) au-dessus ; la bulle apparaît avec la conversation et vole depuis le
+   champ (trajet joué par scene.ts sur son image). */
+@keyframes vt-sortie-accueil { to { opacity: 0; filter: blur(4px); transform: scale(.985) } }
+@keyframes vt-fondu-sortie { to { opacity: 0 } }
+@keyframes vt-fondu-entree { from { opacity: 0 } }
+html[data-passage="question"]::view-transition-old(.vt-contenu) { animation: vt-sortie-accueil 240ms cubic-bezier(.23, 1, .32, 1) forwards; }
+html[data-passage="question"]::view-transition-new(.vt-contenu) { animation: vt-fondu-entree 240ms cubic-bezier(.23, 1, .32, 1) backwards; }
+html[data-passage="question"]::view-transition-group(.vt-champ) { animation-duration: 420ms; animation-timing-function: cubic-bezier(.77, 0, .175, 1); }
+html[data-passage="question"]::view-transition-old(.vt-champ) { animation: vt-fondu-sortie 240ms cubic-bezier(.23, 1, .32, 1) forwards; }
+html[data-passage="question"]::view-transition-new(.vt-champ) { animation: vt-fondu-entree 240ms cubic-bezier(.23, 1, .32, 1) backwards; }
+::view-transition-group(.vt-bulle) { z-index: 3; animation: vt-fondu-entree 240ms cubic-bezier(.23, 1, .32, 1) backwards; }
+::view-transition-new(.vt-bulle) { animation: none; }
+
+/* Navigateur sans l'API, après une question (page-conversation.tsx) : la conversation apparaît en fondu. */
+html[data-repli] #main, html[data-repli] #main-tel { animation: vt-fondu-entree 240ms cubic-bezier(.23, 1, .32, 1) backwards; }
+
+/* Mouvement réduit. Entre pages : rien. Question : fondu enchaîné (charte, « Animations réduites »), sans flou ni
+   trajet ; le champ est déjà à sa place (groupe en durée 0), l'ancien disparaît. globals.css ramène les animations
+   des éléments à 0,001 ms (`*`) : le fondu de repli reprend sa durée, comme les étapes du lot 1b. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(.vt-contenu), ::view-transition-old(.vt-champ),
+  ::view-transition-new(.vt-contenu), ::view-transition-new(.vt-champ) { animation: none; }
+  html[data-passage="question"]::view-transition-old(.vt-contenu) { animation: vt-fondu-sortie 240ms ease forwards; }
+  html[data-passage="question"]::view-transition-new(.vt-contenu),
+  html[data-passage="question"]::view-transition-new(.vt-champ) { animation: vt-fondu-entree 240ms ease backwards; }
+  html[data-passage="question"]::view-transition-group(.vt-champ) { animation-duration: 0s; }
+  html[data-passage="question"]::view-transition-old(.vt-champ) { animation: none; opacity: 0; }
+  html[data-repli] #main, html[data-repli] #main-tel { animation-duration: 240ms !important; }
+}

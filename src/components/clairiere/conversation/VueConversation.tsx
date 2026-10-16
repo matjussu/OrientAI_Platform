@@ -8,6 +8,7 @@ import { useCoquille } from "../Coquille"
 import { useDictee } from "../use-dictee"
 import { IcoMenu, IcoReplier } from "../icones"
 import type { Variante } from "./Reponse"
+import { ViewTransition } from "../ViewTransition"
 
 /**
  * Lecture d'une conversation (atelier : 2.1 Conv-1-attente, 2.2 Conv-2C-reponse, ordinateur et téléphone). Balisage
@@ -99,6 +100,7 @@ export function ChampConversation({ variante, enCours, apresCrise = false, onEnv
     : { width: "720px", maxWidth: "100%", position: "relative" as const, padding: "10px 10px 10px 20px", flexDirection: "row" as const, gap: "10px", border: "1px solid #DAD5C6", boxShadow: "0 0 0 6px rgba(94,138,90,.10), 0 18px 40px -16px rgba(31,61,43,.35)" }
   const placeholder = enCours ? "Claire prépare sa réponse…" : apresCrise ? "Écrire à Claire" : tel ? "Posez une autre question" : "Posez une autre question à Claire"
   return (
+    <ViewTransition name={`champ-${variante}`} share="vt-champ" default="none">
     <form className="champ champ-ligne" style={style} action="#" onSubmit={envoyer}>
       <label className="vh" htmlFor={`q-${id}`}>
         Votre question
@@ -135,6 +137,7 @@ export function ChampConversation({ variante, enCours, apresCrise = false, onEnv
         </>
       )}
     </form>
+    </ViewTransition>
   )
 }
 
