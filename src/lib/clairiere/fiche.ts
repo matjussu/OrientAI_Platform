@@ -9,6 +9,7 @@
  * Un moteur sans C5 (prod v2l, vecteur C5-R1) donne la fiche sans aucun bloc de C5.
  */
 import type { Fiche } from "@/lib/api/fiches-schemas"
+import { typographie } from "@/lib/clairiere/corps"
 import { placer, texteDuree } from "@/lib/panneau/durees"
 
 type Chiffre = { champ: string; valeur: number | string; session: string | null; unite: string; source?: { id: string } }
@@ -38,8 +39,9 @@ const pctTexte = (v: number | string) => `${nombre(v)} %`
  * afin de les classer ». Citations relevées le 16/10 par recherche, la page refusant la lecture automatique (403) : à
  * relire dans le navigateur avant la PR.
  */
-export const CHOIX_DEFINITION_NON_SELECTIVE =
-  "Dans la limite des places, aucun vœu n'est refusé : la réponse est « oui » ou « oui-si ». S'il y a plus de vœux que de places, les dossiers sont classés."
+export const CHOIX_DEFINITION_NON_SELECTIVE = typographie(
+  "Dans la limite des places, aucun vœu n'est refusé : la réponse est « oui » ou « oui-si ». S'il y a plus de vœux que de places, les dossiers sont classés.",
+)
 
 export interface Etiquette {
   texte: string

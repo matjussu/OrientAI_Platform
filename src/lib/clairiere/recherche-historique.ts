@@ -69,7 +69,8 @@ function extrait(message: string, terme: string): Morceaux {
     const debut = texte.lastIndexOf(" ", i - CONTEXTE)
     cite = `…${texte.slice(debut < 0 ? i - CONTEXTE : debut)}`
   }
-  return decouper(`« ${cite} »`, terme)
+  // Insécables à l'intérieur des guillemets (typographie française, Jarvis 16/10).
+  return decouper(`«\u00a0${cite}\u00a0»`, terme)
 }
 
 export function rechercher(conversations: ConversationCherchee[], brut: string): Resultat[] {

@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react"
 
 import { usePossibilites } from "@/contexts/possibilites-context"
+import { typographie } from "@/lib/clairiere/corps"
 import {
   SANS_DUREE, TEINTE_LEGENDE, cases, chiffres, colonnes, couloirs, legende, libellePiste, libelleRetirer, lieu, nom,
   questionAstuce, suites, type Couloir, type Formation,
@@ -179,7 +180,8 @@ function Astuce({ f, tel }: { f: Formation; tel: boolean }) {
   const q = questionAstuce(f.i)
   return (
     <div className="astuce" style={tel ? { flexDirection: "column", alignItems: "flex-start" } : undefined}>
-      <p>Pour voir d&apos;autres voies, demandez à Claire, par exemple : « {q} »</p>
+      {/* Espaces insécables de la typographie française (corps.ts), guillemets compris (Jarvis 16/10). */}
+      <p>{typographie(`Pour voir d'autres voies, demandez à Claire, par exemple : « ${q} »`)}</p>
       <Link className="btn-claire" href={lienQuestion(q)}>
         <IcoBulle />
         Demander à Claire

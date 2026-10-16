@@ -71,7 +71,11 @@ const items = (p) => p.evaluate(() => JSON.parse(localStorage.getItem("orientai_
   // Une formation (5.3) : l'invitation porte la question construite.
   p = await ouvrirPage(s, [LICENCE], ".cq-ordi")
   const q = "Quelles autres formations en informatique près de Toulouse ?"
-  check((await o.locator(".astuce p").textContent()) === `Pour voir d'autres voies, demandez à Claire, par exemple : « ${q} »`, "ordi, une : texte de l'invitation")
+  // Typographie française (Jarvis 16/10) : insécables avant « : » et « ? », et à l'intérieur des guillemets ; écrites ici en
+  // clair, pas par la fonction du site, pour que le contrôle ne se vérifie pas lui-même.
+  const N = "\u00a0"
+  const attendu = `Pour voir d'autres voies, demandez à Claire, par exemple${N}: «${N}Quelles autres formations en informatique près de Toulouse${N}?${N}»`
+  check((await o.locator(".astuce p").textContent()) === attendu, "ordi, une : texte de l'invitation, insécables comprises")
   check((await o.getByRole("link", { name: "Demander à Claire" }).getAttribute("href")) === `/?question=${encodeURIComponent(q)}`, "ordi, une : « Demander à Claire » pose la question à l'accueil")
 
   // Plusieurs familles et couloirs (états que l'atelier ne dessine pas).

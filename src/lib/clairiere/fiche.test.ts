@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest"
 import { FicheSchema, type Fiche } from "@/lib/api/fiches-schemas"
 
 import {
-  METROPOLE, nomSource, admission, apres, ariaMentions, cout, enMots, etiquettes, mentions, noteSources, projeter, promo, tendance, vignette,
+  CHOIX_DEFINITION_NON_SELECTIVE, METROPOLE, nomSource, admission, apres, ariaMentions, cout, enMots, etiquettes, mentions, noteSources, projeter, promo, tendance, vignette,
 } from "./fiche"
 
 // Le contrat lui-même (vecteurs produits par scripts/refonte-clairiere/vecteurs_c5.py), jamais une copie tapée.
@@ -111,6 +111,14 @@ describe("C5-R1 : moteur sans C5, rien de C5 à l'écran", () => {
     expect(admission(f)!.tendance).toBeNull()
     expect(promo(f).map((p) => p.libelle)).toEqual(["bac général"])
     expect(apres(f).faits).toEqual([])
+  })
+})
+
+describe("Typographie (Jarvis 16/10)", () => {
+  it("définition 6.5 : insécables à l'intérieur des guillemets, rien ne se coupe après « ni avant »", () => {
+    expect(CHOIX_DEFINITION_NON_SELECTIVE).toContain("«\u00a0oui\u00a0»")
+    expect(CHOIX_DEFINITION_NON_SELECTIVE).toContain("«\u00a0oui-si\u00a0»")
+    expect(CHOIX_DEFINITION_NON_SELECTIVE).not.toMatch(/« | »/)
   })
 })
 

@@ -42,7 +42,9 @@ describe("textes de l'atelier (8.4 et 8.5)", () => {
 
   it("récapitulatif, barre du téléphone, note, confirmation", () => {
     expect([dateLongueRdv(JOUR), jourHeure(JOUR, HEURE)]).toEqual([atelier.recapDate, atelier.recapJour])
-    expect([enVisio(), quiRole(ella), resumeTransmis(atelier.conversation)]).toEqual(atelier.recap)
+    // L'atelier ouvre « Informatique… » avec une espace ordinaire et le ferme avec une insécable ; le site met l'insécable
+    // des deux côtés (typographie française, Jarvis 16/10). Seule l'ouverture est ramenée à l'insécable dans l'attendu.
+    expect([enVisio(), quiRole(ella), resumeTransmis(atelier.conversation)]).toEqual(atelier.recap.map((t: string) => t.replace("« ", "«\u00a0")))
     expect([barreDate(JOUR, HEURE), barreQui(ella)]).toEqual([atelier.barreDate, atelier.barreQui])
     expect(noteLecture(ella)).toBe(atelier.note)
     expect([dateLongueRdv(JOUR), titreConfirme(JOUR, HEURE, ella), texteConfirme(ella), transmisA(ella)]).toEqual([
