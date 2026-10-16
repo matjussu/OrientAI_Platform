@@ -46,7 +46,6 @@ ferme avec la mesure qui le ferme.
 | Limite de débit des signalements partagée entre tous les élèves | M2 | le relais du site n'envoie pas l'adresse de l'élève (route.ts, comme pour le flux) ; le moteur compte par `x-forwarded-for`, donc par adresse de la fonction Vercel : 10 signalements par minute pour tous (OrientIA src/api/server.py, M2). Sans effet tant que les volumes sont faibles ; à trancher avant la bascule |
 | Feuille Signaler : fermer en glissant vers le bas | mouvement | ligne « Feuille glissée vers le bas » de la charte ; non posée au 1c (le menu du téléphone ne l'a pas non plus : use-glisser.ts fait défiler une rangée, pas une feuille) |
 | Confirmation « Merci, c'est transmis. » : 5 s, durée choisie | 1 | aucune durée dans l'atelier ; Échéances garde son toast 8 s parce qu'il porte Annuler |
-| Dictée : message technique dans la notification d'échec | 1 | use-dictee.ts:60 affiche le code brut du navigateur (« network », « audio-capture ») dans la description ; la règle des pannes (une phrase calme, rien de technique) n'a pas été appliquée à la dictée au 1b |
 | Taille « Grand » sans effet sur la conversation | 3, à valider | seul « Très grand » a un écran (9.3, classes tg-o et tg-t) ; « Grand » ne change donc que Réglages ; proposition : valeurs intermédiaires entre normal et très grand, à dessiner dans l'atelier |
 | Lieux à plus de 20 km de leur commune, dont psup:42672 (orthoptie, Paris Cité) placé à Mayotte | moteur, données | phase A du lot 2 : 5 lieux sur 2 939 Parcoursup (couverture_fiche.json, base 8f1827b322de) |
 | Noms de département des masters absents, deux graphies pour 6 codes | moteur | phase A du lot 2 (couverture_fiche.json) ; réglé par la règle de C5 (nom le plus fréquent) |
@@ -61,6 +60,8 @@ ferme avec la mesure qui le ferme.
 
 | Item | Mesure qui le ferme |
 |---|---|
+| Dictée : message technique dans la notification d'échec | avis de Clairière (16/10, Matteo 12838) : « La dictée n'a pas marché. Vous pouvez écrire votre question. », sans le code du navigateur ; test use-dictee (« network » absent) |
+| Toasts sonner dans le parcours (cartes de la conversation, panneau, dictée) | avis de Clairière, le toast d'Échéances (16/10, Matteo 12838) ; avis.verif.mjs 20 sur 20 (Voir, Annuler, encore là à 7 s, parti avant 9,5 s, 0 sonner) ; reste ConversationItem.tsx, code mort hors du parcours |
 | Taille du texte non appliquée à la conversation | sous-lot 3d : « Très grand » pose tg-o (ordinateur) et tg-t (téléphone) sur la lecture ; 9.3 à 0 pixel ordinateur et téléphone, témoins VK_TAILLE=normal et grand rouges (149 526 et 188 429 pixels sur la question et la réponse seules), leviers rouges ; de bout en bout depuis Réglages (reglages.verif.mjs) |
 | « l'équipe qui fabrique Clairière » aligné sur l'invitation | Matteo 12769, 3 écrans recopiés de la sauvegarde, #74 |
 | Mes possibilités : filtres par domaine et repli au-delà de 6 formations | validé tel quel par Matteo (12823, 16/10) : non repris, la page défile |
