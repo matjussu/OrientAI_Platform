@@ -8,7 +8,10 @@
  *    déplacement), bulle qui part du champ (24 et 14 px plus loin, échelle 0,96, opacité 0,2 ; 420 ms, déplacement).
  *    Racine immobile ; au repos, plus aucun nom ni attribut de passage. Rien de Claire (étapes, symbole, panne,
  *    réponse) avant la fin de la scène (prototype : reflechir() à 420 ms) ; le flux doublé envoie pourtant une étape
- *    tout de suite.
+ *    tout de suite. Verdict : insertion de Claire moins arrivée de la bulle >= 420 ms (MutationObserver) ; le délai
+ *    envoi -> Claire (budget 1000 ms) est un RELEVÉ imprimé en fin de passage avec la charge de la machine, pas un
+ *    verdict (décision Jarvis du 16/10 : il mesurait la machine autant que le site). Levier VK_TEMOIN=porte : la
+ *    minuterie de 420 ms part tout de suite, la propriété doit rougir.
  * B. Même geste en mouvement réduit : fondu enchaîné, ni flou ni trajet.
  * C. Navigateur sans l'API (levier : document.startViewTransition retiré avant les scripts de la page) : aucune
  *    transition, la conversation apparaît en fondu (html[data-repli], 240 ms), la navigation aboutit.
@@ -26,6 +29,8 @@
  *
  *   BASE=http://localhost:3141 NAVIGATEURS=chromium,firefox node verify/clairiere/transitions.verif.mjs
  */
+import { cpus, loadavg } from "node:os"
+
 import { launchPage, makeCheck, settle } from "/home/matteo_linux/projets/.claude/verify-kit/harness.mjs"
 
 import { etatConversation } from "./etats-lot1.mjs"
@@ -33,6 +38,7 @@ import { etatConversation } from "./etats-lot1.mjs"
 const BASE = process.env.BASE || "http://localhost:3141"
 const NAVIGATEURS = (process.env.NAVIGATEURS || "chromium,firefox").split(",")
 const TEMOIN = process.env.VK_TEMOIN ?? null
+const RELEVES = []
 const { check, done } = makeCheck()
 
 const DEPLACEMENT = "cubic-bezier(0.77, 0, 0.175, 1)"
@@ -95,7 +101,10 @@ const proche = (a, b, tol = 1) => a !== null && b !== null && Math.abs(a - b) <=
 
 async function question(nav, taille, reduit) {
   const nom = `${nav} ${taille}${reduit ? " réduit" : ""}`
-  const s = await ouvrir(nav, taille, reduit ? "reduce" : "no-preference")
+  // Levier VK_TEMOIN=porte : la minuterie de la scène (setTimeout de 420 ms, page-conversation.tsx) part tout de suite ;
+  // la propriété doit rougir (Claire avant la fin de la scène).
+  const porteCassee = TEMOIN === "porte" ? () => { const vrai = window.setTimeout; window.setTimeout = (f, ms, ...a) => vrai(f, ms === 420 ? 0 : ms, ...a) } : null
+  const s = await ouvrir(nav, taille, reduit ? "reduce" : "no-preference", porteCassee)
   const p = s.page
   const mise = taille === "ordi" ? ".cq-ordi" : ".cq-tel"
   await p.goto(`${BASE}/`)
@@ -103,26 +112,38 @@ async function question(nav, taille, reduit) {
   const champ = p.locator(`${mise} form.champ`).first()
   await champ.locator("textarea").fill(QUESTION)
   const depart = await champ.evaluate((f) => { const r = f.getBoundingClientRect(); return { x: r.left, y: r.top } })
-  // Première apparition de Claire (étapes, symbole, panne, réponse) après l'envoi, relevée à chaque image.
+  // Instants relevés par MutationObserver (indépendant des images, qui ralentissent sous charge) : arrivée de la bulle
+  // (page de conversation montée) et première apparition de Claire (étapes, symbole, panne, réponse).
   await p.evaluate(() => {
     window.__envoi = performance.now()
+    window.__bulle = null
     window.__claire = null
-    const lire = () => {
-      if (window.__claire === null && document.querySelector(".cq-ordi .claire, .cq-tel .claire, .cq-ordi .panne, .cq-tel .panne, .symbole-voyageur")) window.__claire = performance.now() - window.__envoi
-      if (window.__claire === null && performance.now() - window.__envoi < 3000) requestAnimationFrame(lire)
-    }
-    requestAnimationFrame(lire)
+    new MutationObserver(() => {
+      const t = performance.now() - window.__envoi
+      if (window.__bulle === null && document.querySelector(".bulle-moi")) window.__bulle = t
+      if (window.__claire === null && document.querySelector(".cq-ordi .claire, .cq-tel .claire, .cq-ordi .panne, .cq-tel .panne, .symbole-voyageur")) window.__claire = t
+    }).observe(document.documentElement, { childList: true, subtree: true })
   })
   await champ.locator("textarea").press("Enter")
   await p.waitForURL(/\/conversation\//)
   await p.waitForSelector(`${mise} .bulle-moi`)
   await attendreFin(p)
+  // Claire attendue jusqu'à 6 s : la fenêtre de 3 s de l'ancienne boucle donnait « jamais » sous charge sans dire si
+  // Claire était absente ou en retard (étude du 16/10, _orientai-ref/clairiere-reel/outils/etude-transitions.mjs).
+  await p.waitForFunction(() => window.__claire !== null, null, { timeout: 6000 }).catch(() => {})
   await p.waitForTimeout(300)
   const vts = await p.evaluate(() => window.__vt)
   const vt = vts[0] ?? {}
   const v = taille
-  const claire = await p.evaluate(() => window.__claire)
-  check(claire !== null && claire >= 420 && claire < 1000, `${nom} : Claire n'apparaît qu'après la scène, 420 ms (${claire === null ? "jamais" : claire.toFixed(0) + " ms après l'envoi"})`)
+  const { bulle, claire } = await p.evaluate(() => ({ bulle: window.__bulle, claire: window.__claire }))
+  // (1) Propriété, en verdict (décision Jarvis du 16/10) : rien de Claire avant la fin de la scène, mesurée depuis
+  // l'arrivée de la bulle. Étude du 16/10 : 140 passages, minimum 428 ms, jamais violée, quelle que soit la charge.
+  const porte = claire !== null && bulle !== null ? claire - bulle : null
+  check(porte !== null && porte >= 420, `${nom} : Claire n'apparaît qu'après la scène, 420 ms après l'arrivée de la bulle (${porte === null ? (claire === null ? "Claire absente en 6 s" : "bulle non vue") : porte.toFixed(0) + " ms"})`)
+  // (2) Budget de latence, en relevé seulement, avec la charge de la machine : envoi -> Claire < 1000 ms. Il dépend de
+  // la machine (étude du 16/10 : 40/40 sous 1000 ms à charge 1,1-1,3 ; au-delà sous Firefox dans 28 passages sur 70 à
+  // charge 3,8-5, dont 14/40 d'un journal sauvegardé, _orientai-ref/clairiere-reel/etude-transitions/etude-repos.log).
+  RELEVES.push(`${nom} : envoi -> Claire ${claire === null ? "absente" : claire.toFixed(0) + " ms"} (budget 1000 ms : ${claire !== null && claire < 1000 ? "tenu" : "dépassé"}), bulle ${bulle === null ? "?" : bulle.toFixed(0) + " ms"}, porte ${porte === null ? "?" : porte.toFixed(0) + " ms"}, charge ${loadavg()[0].toFixed(2)} (${cpus().length} cœurs)`)
   check(vts.length === 1, `${nom} : une transition pour la question (${vts.length})`)
   check(vt.passage === "question", `${nom} : passage « question » posé au départ (${vt.passage})`)
   const arrivee = await p.evaluate((m) => {
@@ -285,13 +306,16 @@ async function avisPendant(nav, taille) {
 
 for (const nav of NAVIGATEURS) {
   for (const taille of ["ordi", "tel"]) {
-    await avisPendant(nav, taille)
-    if (TEMOIN) continue
+    if (TEMOIN !== "porte") await avisPendant(nav, taille)
+    if (TEMOIN === "avis_sans_nom") continue
     await question(nav, taille, false)
     await question(nav, taille, true)
+    if (TEMOIN === "porte") continue
     await sansApi(nav, taille)
     await pages(nav, taille, false)
     await pages(nav, taille, true)
   }
 }
+// Budget de latence : relevé, pas verdict (décision Jarvis du 16/10).
+for (const r of RELEVES) console.log(`RELEVE ${r}`)
 done()
