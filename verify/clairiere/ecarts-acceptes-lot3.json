@@ -1,0 +1,245 @@
+{
+  "_lire": "Écarts acceptés des écrans du lot 3 (convention par lot, verify/clairiere/lots.mjs). « tramage du conteneur défilant » : la page défile nativement en prod ; la comparaison la fige en overflow hidden à la même position et le gardien exige des boîtes identiques entre les deux modes (verify/clairiere/defilement.mjs). Tout l'écran reste comparé à 0 pixel : ce n'est pas une zone masquée.",
+  "Ech-1-annee-ordi.dc.html": {
+    "nature": "tramage du conteneur défilant",
+    "mesure": "atelier 7.1 ordinateur contre lui-même, conteneur passé de hidden à auto : 166 277 pixels d'écart, 0 élément déplacé sur 292 (15/10)",
+    "accord": "accord Jarvis 15/10 18h48"
+  },
+  "Ech-1-annee-tel.dc.html": {
+    "nature": "tramage du conteneur défilant",
+    "mesure": "atelier 7.1 ordinateur contre lui-même, conteneur passé de hidden à auto : 166 277 pixels d'écart, 0 élément déplacé sur 292 (15/10)",
+    "accord": "accord Jarvis 15/10 18h48"
+  },
+  "Ech-2-coche-ordi.dc.html": {
+    "nature": "tramage du conteneur défilant",
+    "mesure": "atelier 7.1 ordinateur contre lui-même, conteneur passé de hidden à auto : 166 277 pixels d'écart, 0 élément déplacé sur 292 (15/10)",
+    "accord": "accord Jarvis 15/10 18h48"
+  },
+  "Ech-2-coche-tel.dc.html": {
+    "nature": "tramage du conteneur défilant",
+    "mesure": "atelier 7.1 ordinateur contre lui-même, conteneur passé de hidden à auto : 166 277 pixels d'écart, 0 élément déplacé sur 292 (15/10)",
+    "accord": "accord Jarvis 15/10 18h48"
+  },
+  "Ech-3-bas-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "décalage sous-pixel du bas de page"
+    ],
+    "mesure": [
+      "atelier 7.1 ordinateur contre lui-même, conteneur passé de hidden à auto : 166 277 pixels d'écart, 0 élément déplacé sur 292 (15/10)",
+      "80 appariements à dy = 0,500 et dx = 0 ; l'atelier aligne le contenu en bas (flex-end) sur une hauteur de 1426,5 px ; scrollTop 617,5 demandé, 617 relu ; 141 408 pixels avant translation (15/10)",
+      "10 pixels, écart maximal 9/255 par canal, tous dans le coin haut gauche (x 308,5 à 317,5, y 719,5 à 730 px CSS), avec translation par position relative ET par marge de mise en page (15/10)"
+    ],
+    "accord": [
+      "accord Jarvis 15/10 18h48",
+      "accord Jarvis 15/10 19h14, écran 7.3 ordinateur seulement",
+      "accord Jarvis 15/10 19h40, coin haut gauche seul",
+      "accord Jarvis 15/10 20h38 (liste nommée des éléments sans paire)"
+    ],
+    "decalage": {
+      "dx": 0,
+      "dy": 0.5,
+      "minimum": 80,
+      "portee": {
+        "atelier": ".poss",
+        "site": ".cq-ordi .poss"
+      },
+      "translation": ".cq-ordi .ech-defile > *",
+      "un_element": ".cq-ordi .ech-defile .note-e",
+      "sans_paire": {
+        "atelier": [
+          "div||JUINDÈS LE2 juinRépondre aux propositions des formationsRépondez dans le délai a"
+        ],
+        "site": [
+          "div|ech-defile.ech-page|ÉchéancesParcoursupBourse et logementRentréePROCHAINE ÉTAPE1er marsDemander une ",
+          "div||AVRILJUSQU'AU1er avrilCompléter votre dossier et confirmer vos vœuxUn vœu non co"
+        ]
+      },
+      "sans_paire_raison": "Conteneurs propres à chaque côté : dans l'atelier, le bloc aligné en bas (flex-end) qui porte les mois de juin à septembre ; sur le site, le conteneur défilant et le bloc des mois depuis avril (textes différents, donc clés différentes). Mesure du 15/10 : 134 éléments visibles côté atelier, 133 paires, 132 translatées."
+    },
+    "zones": {
+      "coin_haut_gauche_de": ".ech-ligne.faite"
+    },
+    "raison": "10 px au compte strict, écart maximal 9/255, coin haut gauche de la ligne « Déjà fait » : arc pointillé à une position en ,5 sous la translation du décalage sous-pixel ; cause supposée (Skia), non prouvée. Le masque ne vaut que sous cette translation : si elle disparaît, il disparaît avec elle.",
+    "assertions": [
+      {
+        "atelier": ".ech-ligne.faite",
+        "site": ".cq-ordi .ech-ligne.faite",
+        "propriete": "border-top-style"
+      },
+      {
+        "atelier": ".ech-ligne.faite",
+        "site": ".cq-ordi .ech-ligne.faite",
+        "propriete": "border-top-left-radius"
+      },
+      {
+        "atelier": ".ech-ligne.faite",
+        "site": ".cq-ordi .ech-ligne.faite",
+        "propriete": "border-top-color"
+      },
+      {
+        "atelier": ".ech-ligne.faite",
+        "site": ".cq-ordi .ech-ligne.faite",
+        "propriete": "border-left-color"
+      },
+      {
+        "atelier": ".ech-ligne.faite",
+        "site": ".cq-ordi .ech-ligne.faite",
+        "propriete": "background-color"
+      }
+    ]
+  },
+  "Ech-3-bas-tel.dc.html": {
+    "nature": "tramage du conteneur défilant",
+    "mesure": "atelier 7.1 ordinateur contre lui-même, conteneur passé de hidden à auto : 166 277 pixels d'écart, 0 élément déplacé sur 292 (15/10)",
+    "accord": "accord Jarvis 15/10 18h48"
+  },
+  "Reg-1-page-ordi.dc.html": {
+    "nature": "tramage du conteneur défilant",
+    "mesure": "atelier 7.1 ordinateur contre lui-même, conteneur passé de hidden à auto : 166 277 pixels d'écart, 0 élément déplacé sur 292 (15/10) ; même mécanisme de page que Échéances",
+    "accord": "accord Jarvis 15/10 18h48 (mécanisme partagé, toutes les pages qui défilent)"
+  },
+  "Reg-1-page-tel.dc.html": {
+    "nature": "tramage du conteneur défilant",
+    "mesure": "atelier 7.1 ordinateur contre lui-même, conteneur passé de hidden à auto : 166 277 pixels d'écart, 0 élément déplacé sur 292 (15/10) ; même mécanisme de page que Échéances",
+    "accord": "accord Jarvis 15/10 18h48 (mécanisme partagé, toutes les pages qui défilent)"
+  },
+  "Reg-1-page-tel-bas.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "décalage sous-pixel du bas de page"
+    ],
+    "mesure": [
+      "atelier 7.1 ordinateur contre lui-même, conteneur passé de hidden à auto : 166 277 pixels d'écart, 0 élément déplacé sur 292 (15/10)",
+      "décalage vertical uniforme de 0,40625 px de tout le contenu (positions de l'atelier en ,5, contenu en flex-end ; défilement du site arrêté sur un entier). Comptes de la garde (15/10) : 61 éléments visibles côté atelier, 58 paires, 51 translatées, 0 ambiguë, 0 fautive. CORRECTION : « 106 éléments appariés » annoncé d'abord pour cet écran était le compte de 7.3 ordinateur."
+    ],
+    "accord": [
+      "accord Jarvis 15/10 18h48",
+      "accord Jarvis 15/10 20h18 (extension de l'accord de 19h14, valeur mesurée 0,40625)",
+      "accord Jarvis 15/10 20h38 (minimum 50, liste nommée des éléments sans paire)"
+    ],
+    "decalage": {
+      "dx": 0,
+      "dy": 0.40625,
+      "minimum": 50,
+      "portee": {
+        "atelier": ".lecture",
+        "site": ".cq-tel .lecture"
+      },
+      "translation": ".cq-tel .regl-defile > *",
+      "un_element": ".cq-tel .regl-defile .donnees-r",
+      "sans_paire": {
+        "atelier": [
+          "a|lien.regl-ligne|Comment Claire répond ?",
+          "a|lien.regl-ligne|Confidentialité",
+          "div|ech-page|VOUSPrénomRetirerLECTURETaille du textePour vos questions et les réponses de Cla"
+        ],
+        "site": [
+          "div|ech-page.regl-defile|VOUSPrénomRetirerLECTURETaille du textePour vos questions et les réponses de Cla",
+          "div||VOUSPrénomRetirerLECTURETaille du textePour vos questions et les réponses de Cla",
+          "span|lien.regl-ligne|Comment Claire répond ?",
+          "span|lien.regl-ligne|Confidentialité"
+        ]
+      },
+      "sans_paire_raison": "Les 2 lignes « À propos » vers des pages reportées : a dans l'atelier, span sans lien sur le site (forme définitive : Q5, avant la bascule ; on ne change pas la sémantique du site pour un test, Jarvis 20h38). Conteneurs propres à chaque côté : la page de l'atelier, le cadre et le conteneur défilant du site."
+    }
+  },
+  "Reg-2-effacer-ordi.dc.html": {
+    "nature": "tramage du conteneur défilant",
+    "mesure": "atelier 7.1 ordinateur contre lui-même, conteneur passé de hidden à auto : 166 277 pixels d'écart, 0 élément déplacé sur 292 (15/10) ; même mécanisme de page que Échéances",
+    "accord": "accord Jarvis 15/10 18h48 (mécanisme partagé, toutes les pages qui défilent)"
+  },
+  "Reg-2-effacer-tel.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "décalage sous-pixel du bas de page"
+    ],
+    "mesure": [
+      "atelier 7.1 ordinateur contre lui-même, conteneur passé de hidden à auto : 166 277 pixels d'écart, 0 élément déplacé sur 292 (15/10)",
+      "décalage vertical uniforme de 0,40625 px de tout le contenu (positions de l'atelier en ,5, contenu en flex-end ; défilement du site arrêté sur un entier). Comptes de la garde (15/10) : 61 éléments visibles côté atelier, 58 paires, 51 translatées, 0 ambiguë, 0 fautive. CORRECTION : « 106 éléments appariés » annoncé d'abord pour cet écran était le compte de 7.3 ordinateur."
+    ],
+    "accord": [
+      "accord Jarvis 15/10 18h48",
+      "accord Jarvis 15/10 20h18 (extension de l'accord de 19h14, valeur mesurée 0,40625)",
+      "accord Jarvis 15/10 20h38 (minimum 50, liste nommée des éléments sans paire)"
+    ],
+    "decalage": {
+      "dx": 0,
+      "dy": 0.40625,
+      "minimum": 50,
+      "portee": {
+        "atelier": ".lecture",
+        "site": ".cq-tel .lecture"
+      },
+      "translation": ".cq-tel .regl-defile > *",
+      "un_element": ".cq-tel .regl-defile .donnees-r",
+      "sans_paire": {
+        "atelier": [
+          "a|lien.regl-ligne|Comment Claire répond ?",
+          "a|lien.regl-ligne|Confidentialité",
+          "div|ech-page|VOUSPrénomRetirerLECTURETaille du textePour vos questions et les réponses de Cla"
+        ],
+        "site": [
+          "div|ech-page.regl-defile|VOUSPrénomRetirerLECTURETaille du textePour vos questions et les réponses de Cla",
+          "div||VOUSPrénomRetirerLECTURETaille du textePour vos questions et les réponses de Cla",
+          "span|lien.regl-ligne|Comment Claire répond ?",
+          "span|lien.regl-ligne|Confidentialité"
+        ]
+      },
+      "sans_paire_raison": "Les 2 lignes « À propos » vers des pages reportées : a dans l'atelier, span sans lien sur le site (forme définitive : Q5, avant la bascule ; on ne change pas la sémantique du site pour un test, Jarvis 20h38). Conteneurs propres à chaque côté : la page de l'atelier, le cadre et le conteneur défilant du site."
+    }
+  },
+  "Rdv-4-equipe-ordi.dc.html": {
+    "nature": "tramage du conteneur défilant",
+    "mesure": "atelier 7.1 ordinateur contre lui-même, conteneur passé de hidden à auto : 166 277 pixels d'écart, 0 élément déplacé sur 292 (15/10) ; même mécanisme de page que Échéances",
+    "accord": "accord Jarvis 15/10 18h48 (mécanisme partagé, toutes les pages qui défilent)"
+  },
+  "Rdv-4-equipe-tel.dc.html": {
+    "nature": "tramage du conteneur défilant",
+    "mesure": "atelier 7.1 ordinateur contre lui-même, conteneur passé de hidden à auto : 166 277 pixels d'écart, 0 élément déplacé sur 292 (15/10) ; même mécanisme de page que Échéances",
+    "accord": "accord Jarvis 15/10 18h48 (mécanisme partagé, toutes les pages qui défilent)"
+  },
+  "Rdv-4-equipe-tel-bas.dc.html": {
+    "nature": "tramage du conteneur défilant",
+    "mesure": "atelier 7.1 ordinateur contre lui-même, conteneur passé de hidden à auto : 166 277 pixels d'écart, 0 élément déplacé sur 292 (15/10) ; même mécanisme de page que Échéances",
+    "accord": "accord Jarvis 15/10 18h48 (mécanisme partagé, toutes les pages qui défilent)"
+  },
+  "Rdv-5-equipe-confirme-ordi.dc.html": {
+    "nature": "tramage du conteneur défilant",
+    "mesure": "atelier 7.1 ordinateur contre lui-même, conteneur passé de hidden à auto : 166 277 pixels d'écart, 0 élément déplacé sur 292 (15/10) ; même mécanisme de page que Échéances",
+    "accord": "accord Jarvis 15/10 18h48 (mécanisme partagé, toutes les pages qui défilent)"
+  },
+  "Rdv-5-equipe-confirme-tel.dc.html": {
+    "nature": "tramage du conteneur défilant",
+    "mesure": "atelier 7.1 ordinateur contre lui-même, conteneur passé de hidden à auto : 166 277 pixels d'écart, 0 élément déplacé sur 292 (15/10) ; même mécanisme de page que Échéances",
+    "accord": "accord Jarvis 15/10 18h48 (mécanisme partagé, toutes les pages qui défilent)"
+  },
+  "Reg-3-tres-grand-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
+    "mesure": "fil en défilement natif, comme 2.1 ; exposants : 0 sur 79 au banc v2l ; 9.3 reprend l'échange de 2.2 (mêmes natures)",
+    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54 ; texte tel que Claire l'écrit, pastilles tirées de « Sources : », pas d'exposants, C6 au BACKLOG) ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Reg-3-tres-grand-tel.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
+    "mesure": "fil en défilement natif, comme 2.1 ; exposants : 0 sur 79 au banc v2l ; 9.3 reprend l'échange de 2.2 (mêmes natures)",
+    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54 ; texte tel que Claire l'écrit, pastilles tirées de « Sources : », pas d'exposants, C6 au BACKLOG) ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  }
+}

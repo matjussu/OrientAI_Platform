@@ -21,8 +21,32 @@ const APPRENTISSAGE = /\s*-\s*en apprentissage(?=\s*(-|$))/gi
 const PREFIXE_SPECIALITE = /^(option|majeure|spécialité|mention|voie)\s+/i
 
 const espaces = (s: string) => s.replace(/\s+/g, " ").trim()
-/** « A - B - C » devient « A, B, C » : le tiret de l'intitulé officiel sépare des précisions. */
-const virgules = (s: string) => s.replace(/\s+-\s+/g, ", ")
+const cle = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim()
+const PARENTHESE_FINALE = /\s*(\([^()]*\))\s*$/
+/** Clé d'un morceau d'intitulé : sans accents, casse ni parenthèse finale. */
+const cleMorceau = (m: string) => cle(m.replace(PARENTHESE_FINALE, ""))
+/**
+ * « A - B - C » devient « A, B, C » : le tiret de l'intitulé officiel sépare des précisions. Un morceau qui redit un
+ * morceau précédent (accents, casse et parenthèse finale mis à part) n'est écrit qu'une fois, avec sa parenthèse :
+ * « Droit - Droit - Grenoble » devient « Droit, Grenoble ». 48 formations sur 3 945 portent un morceau redit (mesure du
+ * 16/10, `noms_base.json`), dont MIASHS, dont la fiche Parcoursup redit aussi le libellé. Les virgules ne coupent pas :
+ * elles sont internes à des libellés (« Physique, chimie »).
+ */
+function virgules(s: string): string {
+  const out: string[] = []
+  for (const m of s.split(/\s+-\s+/)) {
+    // « Portail » n'est ignoré que sur le morceau déjà écrit (« Portail X - X (SIGLE) ») : un « Portail X » venu après
+    // dit autre chose que X (« Informatique - Parcours Licence - Portail Informatique », mesuré le 16/10).
+    const c = cleMorceau(m)
+    const k = c ? out.findIndex((o) => cleMorceau(o).replace(/^portail\s+/, "") === c) : -1
+    const parenthese = PARENTHESE_FINALE.exec(m)?.[1]
+    if (k < 0) out.push(m)
+    else if (parenthese && !PARENTHESE_FINALE.test(out[k])) out[k] = `${out[k]} ${parenthese}`
+  }
+  return out.join(", ")
+}
+/** « Portail Portail », « option option » : un mot que la base écrit deux fois de suite (4 formations sur 3 945, 16/10). */
+const motsDoubles = (s: string) => s.replace(/(?<!\p{L})(\p{L}{2,})\s+\1(?!\p{L})/giu, "$1")
 const majuscule = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s)
 /** « ELectronique » (coquille de la base) : deux capitales suivies de minuscules redeviennent un mot normal. */
 const coquilles = (s: string) => s.replace(/\b([A-ZÉ])([A-ZÉ])([a-zé]{2,})/g, (_, a, b, c) => a + b.toLowerCase() + c)
@@ -43,15 +67,34 @@ function apres(nom: string, prefixe: RegExp): string {
 
 function master(nom: string): string {
   const [mention, ...reste] = nom.split(/\s+-\s+/)
-  const parcours = reste.join(" - ")
+  // Morceau du parcours qui redit la mention, parenthèse finale mise à part : « Informatique - informatique (amiens) »,
+  // « INFORMATIQUE - M1 - Informatique ». Sa parenthèse passe au titre.
+  const redits = reste.filter((p) => cleMorceau(p) === cleMorceau(mention))
+  const parcours = reste.filter((p) => !redits.includes(p)).join(" - ")
+  const parenthese = redits.map((p) => PARENTHESE_FINALE.exec(p)?.[1]).find(Boolean)
   const sigle = /-\s*([A-Z]{3,})\s*$/.exec(mention)?.[1]
   const titre = sigle ?? (mention === mention.toUpperCase() ? majuscule(mention.toLowerCase()) : mention)
-  const pareil = parcours.localeCompare(mention, "fr", { sensitivity: "base" }) === 0
-  return `Master ${titre}${parcours && !pareil ? `, ${parcours}` : ""}`
+  return `Master ${titre}${parenthese ? ` ${parenthese}` : ""}${parcours ? `, ${parcours}` : ""}`
+}
+
+/**
+ * Intitulé brut de la base, par type : seul celui-là est réécrit. Un nom déjà lisible (« BUT Informatique » d'une carte
+ * déjà passée par la règle, ou écrit dans l'atelier) passe inchangé : la règle est idempotente (Jarvis 16/10, une seule
+ * règle pour tous les affichages).
+ */
+const BRUT: Readonly<Record<string, RegExp>> = {
+  bts: /^BTS\s+-\s+/,
+  but: /^BUT\s+-\s+/,
+  las: /^Licence\s+-\s+/,
+  cpge: /^CPGE\s+-\s+/,
+  cupge: /^CUPGE\s+-\s+/,
+  ecole_ingenieur: /^Formation\s+(d'ingénieur\s+)?Bac\s*\+/i,
 }
 
 function selonType(i: SourceNom, nom: string): string {
   const sp = specialite(i)
+  if (i.type && BRUT[i.type] && !BRUT[i.type].test(nom)) return nom
+  if (i.type === "master" && i.espace === "mm" && /^Master\b/i.test(nom)) return nom
   switch (i.type) {
     // BTS, BUT, LAS : depuis l'intitulé et non la spécialité, qui perdrait les précisions (« Entièrement en
     // distanciel », « Internat obligatoire »...), mesuré sur la base le 02/10.
@@ -134,7 +177,33 @@ export function nomLisible(i: SourceNom): string {
   const brut = espaces(i.nom ?? "")
   const nom = espaces(brut.replace(APPRENTISSAGE, ""))
   const enApprentissage = nom !== brut || !!i.apprentissage
-  const lisible = completer(espaces(coquilles(selonType(i, nom))), i)
+  const lisible = motsDoubles(completer(espaces(coquilles(selonType(i, nom))), i))
   const resultat = lisible || brut
   return enApprentissage && !/apprentissage/i.test(resultat) ? `${resultat}, en apprentissage` : resultat
 }
+
+/** « I.U.T » devient « IUT » : sigle à points de la base, normalisé (Jarvis 16/10). */
+const SIGLE_A_POINTS = /\b((?:[A-Z]\.){2,}[A-Z]?)\.?(?=\s|$|,)/g
+
+export function etablissementLisible(etablissement: string): string {
+  return espaces(etablissement.replace(SIGLE_A_POINTS, (s) => s.replace(/\./g, "")))
+}
+
+/**
+ * Établissement et commune pour l'affichage (cartes, fiche, frise) : la commune n'est pas répétée quand elle est déjà
+ * dans le nom de l'établissement (« Université de Toulouse », pas « Université de Toulouse, Toulouse »). 111 cartes sur
+ * 313 dans les trames réelles (mesure du 16/10).
+ */
+/** Ville répétée retirée, même là où l'atelier la répète (décision Jarvis 16/10 sur la règle 11169 : une seule règle pour tout ; écarts déclarés dans ecarts-acceptes-lot2.json). */
+export const CHOIX_VILLE_REPETEE_RETIREE = true
+
+export function lieuLisible(etablissement: string | null | undefined, commune: string | null | undefined, retirer = CHOIX_VILLE_REPETEE_RETIREE): string {
+  const e = etablissement ? etablissementLisible(etablissement) : ""
+  const c = commune ? espaces(commune) : ""
+  if (!c) return e
+  if (!retirer) return [e, c].filter(Boolean).join(", ")
+  const dits = mots(e)
+  const repetee = [...mots(c)].every((m) => dits.has(m))
+  return e && repetee ? e : [e, c].filter(Boolean).join(", ")
+}
+

@@ -1,0 +1,260 @@
+{
+  "source": "docs/refonte-clairiere/atelier/Ech-1-annee-ordi, Ech-2-coche-ordi, Ech-3-bas-ordi (écrans 7.1 à 7.3)",
+  "filtres": [
+    {
+      "cle": "ps",
+      "nom": "Parcoursup",
+      "couleur": "rgb(185, 205, 172)",
+      "presse": true
+    },
+    {
+      "cle": "bl",
+      "nom": "Bourse et logement",
+      "couleur": "rgb(227, 201, 139)",
+      "presse": true
+    },
+    {
+      "cle": "re",
+      "nom": "Rentrée",
+      "couleur": "rgb(207, 198, 174)",
+      "presse": true
+    }
+  ],
+  "etapes": [
+    {
+      "mois": "AVRIL",
+      "lib": "JUSQU'AU",
+      "date": "1er avril",
+      "titre": "Compléter votre dossier et confirmer vos vœux",
+      "detail": "Un vœu non confirmé est supprimé. Ouvre le 11 mars.",
+      "demarche": "ps"
+    },
+    {
+      "mois": "MAI",
+      "lib": "JUSQU'AU",
+      "date": "31 mai",
+      "titre": "Demander une bourse et un logement Crous",
+      "detail": "Dossier social étudiant, ouvert dès le 1er mars. Après le 31 mai, il perd sa priorité pour le logement.",
+      "demarche": "bl"
+    },
+    {
+      "mois": "JUIN",
+      "lib": "DÈS LE",
+      "date": "2 juin",
+      "titre": "Répondre aux propositions des formations",
+      "detail": "Répondez dans le délai affiché pour chaque proposition, jusqu'au 10 juillet.",
+      "demarche": "ps"
+    },
+    {
+      "mois": "JUIN",
+      "lib": "JUSQU'AU",
+      "date": "8 juin",
+      "titre": "Classer vos vœux en attente",
+      "detail": "Par ordre de préférence. Ouvre le 5 juin.",
+      "demarche": "ps"
+    },
+    {
+      "mois": "JUILLET",
+      "lib": "JUSQU'AU",
+      "date": "10 juillet",
+      "titre": "Ajouter des vœux en apprentissage",
+      "detail": "Encore possible après le 11 mars. Ouvre le 2 avril.",
+      "demarche": "ps"
+    },
+    {
+      "mois": "AOÛT",
+      "lib": "JUSQU'AU",
+      "date": "31 août",
+      "titre": "Répondre aux offres de logement Crous",
+      "detail": "Les offres arrivent par vagues dès le 1er juillet : répondez vite, souvent sous 48 à 72 heures.",
+      "demarche": "bl"
+    },
+    {
+      "mois": "SEPTEMBRE",
+      "lib": "JUSQU'AU",
+      "date": "10 sept.",
+      "titre": "Formuler des vœux sur les places restantes",
+      "detail": "Phase complémentaire, jusqu'à 10 nouveaux vœux. Ouvre le 10 juin.",
+      "demarche": "ps"
+    },
+    {
+      "mois": "SEPTEMBRE",
+      "lib": "JUSQU'AU",
+      "date": "30 sept.",
+      "titre": "Obtenir votre attestation CVEC",
+      "detail": "105 €, ou exonération si vous êtes boursier. Ouvre le 1er juillet.",
+      "demarche": "re"
+    },
+    {
+      "mois": "SEPTEMBRE",
+      "lib": "JUSQU'AU",
+      "date": "30 sept.",
+      "titre": "Vous inscrire dans votre formation",
+      "detail": "Prévoir l'attestation CVEC, un RIB, une copie du bac et un justificatif de domicile. Ouvre le 1er juillet.",
+      "demarche": "re"
+    },
+    {
+      "mois": "SEPTEMBRE",
+      "lib": "JUSQU'AU",
+      "date": "30 sept.",
+      "titre": "Demander l'aide à la mobilité (500 €)",
+      "detail": "Pour les boursiers qui changent de région pour leurs études. Ouvre le 15 juin.",
+      "demarche": "bl"
+    }
+  ],
+  "titreFaites": "DÉJÀ FAIT",
+  "faites": [
+    {
+      "lib": "FAIT LE",
+      "date": "10 févr.",
+      "titre": "Formuler vos vœux sur Parcoursup",
+      "bouton": "Remettre à faire"
+    }
+  ],
+  "tetes": [
+    {
+      "lib": "PROCHAINE ÉTAPE",
+      "date": "11 mars",
+      "titre": "Dernier jour pour formuler vos vœux",
+      "texte": "Jusqu'à 10 vœux, et 10 de plus en apprentissage. Vous pouvez les modifier jusqu'à cette date.",
+      "bouton": "Ouvrir Parcoursup",
+      "fait": "C'est fait"
+    },
+    {
+      "lib": "PROCHAINE ÉTAPE",
+      "date": "1er mars",
+      "titre": "Demander une bourse et un logement Crous",
+      "texte": "Le dossier social étudiant se fait du 1er mars au 31 mai, pendant Parcoursup. Après, il perd sa priorité pour le logement.",
+      "bouton": "Ouvrir le site du Crous",
+      "fait": "C'est fait"
+    }
+  ],
+  "frise": {
+    "libelle": "L'année en un coup d'œil, de décembre à septembre",
+    "mois": [
+      "DÉC.",
+      "JANV.",
+      "FÉVR.",
+      "MARS",
+      "AVRIL",
+      "MAI",
+      "JUIN",
+      "JUIL.",
+      "AOÛT",
+      "SEPT."
+    ],
+    "pistes": [
+      {
+        "lib": "PARCOURSUP",
+        "barres": [
+          {
+            "texte": "Découverte",
+            "demarche": "ps",
+            "left": "0.645%",
+            "width": "calc(15.484% - 3px)"
+          },
+          {
+            "texte": "Vœux",
+            "demarche": "ps",
+            "left": "16.129%",
+            "width": "calc(17.419% - 3px)"
+          },
+          {
+            "texte": "Dossier",
+            "demarche": "ps",
+            "left": "33.548%",
+            "width": "calc(6.785% - 3px)"
+          },
+          {
+            "texte": "Réponses",
+            "demarche": "ps",
+            "left": "60.333%",
+            "width": "calc(12.893% - 3px)"
+          }
+        ]
+      },
+      {
+        "lib": "BOURSE ET LOGEMENT",
+        "barres": [
+          {
+            "texte": "Demande de bourse",
+            "demarche": "bl",
+            "left": "30%",
+            "width": "calc(30% - 3px)"
+          },
+          {
+            "texte": "Logement Crous",
+            "demarche": "bl",
+            "left": "70%",
+            "width": "calc(20% - 3px)"
+          }
+        ]
+      },
+      {
+        "lib": "RENTRÉE",
+        "barres": [
+          {
+            "texte": "CVEC et inscription",
+            "demarche": "re",
+            "left": "70%",
+            "width": "calc(30% - 3px)"
+          }
+        ]
+      }
+    ],
+    "aujourdhui": "23.394%",
+    "cochees": [
+      "Vœux"
+    ]
+  },
+  "toast": {
+    "texte": "Rangé dans « Déjà fait ».",
+    "annuler": "Annuler"
+  },
+  "note": "Dates relevées sur les sites officiels : Parcoursup, etudiant.gouv.fr, Crous.",
+  "telephone": {
+    "dates": [
+      {
+        "titre": "Compléter votre dossier et confirmer vos vœux",
+        "date": "Jusqu'au 1er avril"
+      },
+      {
+        "titre": "Demander une bourse et un logement Crous",
+        "date": "Jusqu'au 31 mai"
+      },
+      {
+        "titre": "Répondre aux propositions des formations",
+        "date": "Dès le 2 juin"
+      },
+      {
+        "titre": "Classer vos vœux en attente",
+        "date": "Jusqu'au 8 juin"
+      },
+      {
+        "titre": "Ajouter des vœux en apprentissage",
+        "date": "Jusqu'au 10 juillet"
+      },
+      {
+        "titre": "Répondre aux offres de logement Crous",
+        "date": "Jusqu'au 31 août"
+      },
+      {
+        "titre": "Formuler des vœux sur les places restantes",
+        "date": "Jusqu'au 10 sept."
+      },
+      {
+        "titre": "Obtenir votre attestation CVEC",
+        "date": "Jusqu'au 30 sept."
+      },
+      {
+        "titre": "Vous inscrire dans votre formation",
+        "date": "Jusqu'au 30 sept."
+      },
+      {
+        "titre": "Demander l'aide à la mobilité (500 €)",
+        "date": "Jusqu'au 30 sept."
+      }
+    ],
+    "faite": "Fait le 10 février"
+  }
+}

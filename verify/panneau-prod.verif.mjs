@@ -44,7 +44,7 @@ try {
   const zone = s.page.getByRole("textbox", { name: /question d'orientation/i })
   await zone.fill(QUESTION)
   await zone.press("Enter")
-  const article = s.page.getByRole("article", { name: "Réponse OrientAI" }).last()
+  const article = s.page.getByRole("article", { name: "Réponse de Claire" }).last()
   await article.waitFor({ timeout: 150000 })
   await s.page.waitForFunction(() => ![...document.querySelectorAll('[role="status"]')].some((e) => /Je (cherche|lis|retrouve|compare|regarde|note|utilise)/.test(e.textContent ?? "")), null, { timeout: 150000 })
   await settle(s.page, { extraMs: 1200 })

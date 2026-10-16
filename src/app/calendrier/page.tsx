@@ -1,19 +1,6 @@
-import type { Metadata } from "next"
+import { permanentRedirect } from "next/navigation"
 
-import { AppShell } from "@/components/app-shell/AppShell"
-
-import { CalendarClient } from "./calendar-client"
-
-export const metadata: Metadata = {
-  title: "Calendrier — OrientAI",
-  description:
-    "Tes neuf mois d'échéances administratives coordonnées sur une seule page : Parcoursup, MonMaster, DSE, CVEC, inscription, APL.",
-}
-
+/** /calendrier est remplacé par /echeances (refonte Clairière, lot 3) : les anciens liens et favoris y mènent. */
 export default function CalendrierPage() {
-  return (
-    <AppShell>
-      <CalendarClient />
-    </AppShell>
-  )
+  permanentRedirect("/echeances")
 }

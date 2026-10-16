@@ -5,22 +5,39 @@ import { z } from "zod"
 
 const STORAGE_KEY = "orientai_a11y_prefs_v1"
 
-export const A11yPrefsSchema = z.object({
-  version: z.literal(1),
-  dyslexiaMode: z.boolean(),
-  voiceOutput: z.boolean(),
-  streamingDisabled: z.boolean(),
-  falcMode: z.boolean(),
+/**
+ * Réglages de lecture (refonte Clairière, page Réglages, écran 9.1) : police adaptée à la dyslexie et taille du
+ * texte. Retirés au lot 3 (README de l'atelier, Matteo 12647) : lecture facilitée, synthèse vocale (« Écouter »
+ * sous chaque réponse), réponse d'un seul bloc (elle suit désormais prefers-reduced-motion). Même clé de stockage
+ * qu'avant (CLES_STOCKAGE) : une ancienne valeur se relit, seuls dyslexiaMode et tailleTexte en sont gardés.
+ */
+export const TAILLES_TEXTE = ["normal", "grand", "tres-grand"] as const
+export type TailleTexte = (typeof TAILLES_TEXTE)[number]
+
+// zod 4 : .catch ne couvre pas une clé absente (ancienne forme sans tailleTexte), .default si (sonde du 15/10).
+const StockeesSchema = z.object({
+  dyslexiaMode: z.boolean().catch(false).default(false),
+  tailleTexte: z.enum(TAILLES_TEXTE).catch("normal").default("normal"),
 })
 
-export type A11yPrefs = z.infer<typeof A11yPrefsSchema>
+export interface A11yPrefs {
+  version: 2
+  dyslexiaMode: boolean
+  tailleTexte: TailleTexte
+  /**
+   * Réglages retirés, toujours false : la conversation actuelle (home-chat.tsx, refaite au lot 1) les lit encore.
+   * Une ancienne valeur true enregistrée n'a plus d'effet.
+   */
+  readonly streamingDisabled: false
+  readonly voiceOutput: false
+}
 
 export const DEFAULT_PREFS: A11yPrefs = {
-  version: 1,
+  version: 2,
   dyslexiaMode: false,
-  voiceOutput: false,
+  tailleTexte: "normal",
   streamingDisabled: false,
-  falcMode: false,
+  voiceOutput: false,
 }
 
 // Les préférences vivent dans le stockage du navigateur, lu comme une source externe
@@ -46,8 +63,8 @@ function loadPrefs(): A11yPrefs {
   let prefs = DEFAULT_PREFS
   if (brut) {
     try {
-      const parsed = A11yPrefsSchema.safeParse(JSON.parse(brut))
-      if (parsed.success) prefs = parsed.data
+      const parsed = StockeesSchema.safeParse(JSON.parse(brut))
+      if (parsed.success) prefs = { ...DEFAULT_PREFS, ...parsed.data }
     } catch {
       prefs = DEFAULT_PREFS
     }
@@ -58,7 +75,7 @@ function loadPrefs(): A11yPrefs {
 
 function persistPrefs(prefs: A11yPrefs): void {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs))
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 2, dyslexiaMode: prefs.dyslexiaMode, tailleTexte: prefs.tailleTexte }))
     enMemoire = null
   } catch (error) {
     enMemoire = prefs
@@ -85,8 +102,9 @@ function applyDocumentClasses(prefs: A11yPrefs) {
   if (typeof document === "undefined") return
   const root = document.documentElement
   root.classList.toggle("a11y-dyslexia", prefs.dyslexiaMode)
-  root.classList.toggle("a11y-stream-disabled", prefs.streamingDisabled)
-  root.classList.toggle("a11y-falc", prefs.falcMode)
+  // Lue par la conversation (écran 9.3, classes tg-o et tg-t de l'atelier) : seuls la question et la réponse grossissent.
+  if (prefs.tailleTexte === "normal") delete root.dataset.tailleTexte
+  else root.dataset.tailleTexte = prefs.tailleTexte
 }
 
 export function useA11yPrefs() {
@@ -97,12 +115,14 @@ export function useA11yPrefs() {
     if (hydrated) applyDocumentClasses(prefs)
   }, [prefs, hydrated])
 
-  const togglePref = <K extends keyof Omit<A11yPrefs, "version">>(key: K) => {
+  const basculerDyslexie = () => {
     const actuelles = loadPrefs()
-    persistPrefs({ ...actuelles, [key]: !actuelles[key] })
+    persistPrefs({ ...actuelles, dyslexiaMode: !actuelles.dyslexiaMode })
   }
+
+  const choisirTaille = (tailleTexte: TailleTexte) => persistPrefs({ ...loadPrefs(), tailleTexte })
 
   const resetPrefs = () => persistPrefs(DEFAULT_PREFS)
 
-  return { prefs, hydrated, togglePref, resetPrefs }
+  return { prefs, hydrated, basculerDyslexie, choisirTaille, resetPrefs }
 }

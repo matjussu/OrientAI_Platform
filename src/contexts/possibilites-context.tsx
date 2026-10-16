@@ -10,9 +10,8 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
-import { toast } from "sonner"
 
-import { PanneauFiche } from "@/components/panneau/PanneauFiche"
+import { annoncer, AvisClairiere } from "@/components/clairiere/avis"
 import { chargerFiches } from "@/lib/api/fiches"
 import type { Fiche } from "@/lib/api/fiches-schemas"
 import {
@@ -27,6 +26,7 @@ import {
   CLE,
   type EtatLecture,
   type Instantane,
+  type Item,
   type Possibilites,
 } from "@/lib/storage/possibilites"
 
@@ -45,6 +45,14 @@ interface PossibilitesContexte {
   pret: boolean
   estEnregistree: (id: string) => boolean
   basculer: (id: string, instantane: Instantane) => void
+  /** Retire sans avis (Mes possibilités affiche sa propre confirmation, celle d'Échéances : Matteo 12823) ; rend ce
+   * qu'il faut pour remettre la formation à sa place, ou `null` si elle n'était pas enregistrée. */
+  retirer: (id: string) => { item: Item; rang: number } | null
+  remettre: (item: Item, rang: number) => void
+  /** Fiche ouverte (écran 2.4), posée par la vue qui l'accueille (HoteFiche) ; `null` si aucune. */
+  ficheOuverte: { entree: EntreePanneau; etat: EtatFiche } | null
+  /** Ferme la fiche et rend le focus à l'élément qui l'a ouverte (accord Jarvis 16/10). */
+  fermerFiche: () => void
   ouvrir: (id: string, contexte: EntreePanneau[], declencheur?: HTMLElement | null) => void
   fiche: (id: string) => EtatFiche
   /** Rafraîchit par la route tous les enregistrements (contrat 5.5, à chaque ouverture de « Mes possibilités »). */
@@ -58,7 +66,6 @@ export function usePossibilites(): PossibilitesContexte | null {
   return useContext(Contexte)
 }
 
-const DUREE_TOAST_MS = 3800    // valeur de la maquette v1
 
 export function PossibilitesProvider({ children }: { children: ReactNode }) {
   const [donnees, setDonnees] = useState<Possibilites>({ version: 1, items: [] })
@@ -101,7 +108,7 @@ export function PossibilitesProvider({ children }: { children: ReactNode }) {
       setEtat("ok")
     } else if (!bloqueSignale.current) {
       bloqueSignale.current = true
-      toast.info("Enregistrement limité à cette visite : ton navigateur bloque le stockage.")
+      annoncer({ ton: "info", texte: "Sauvegarde limitée à cette visite : votre navigateur bloque le stockage." })
     }
   }, [])
 
@@ -113,21 +120,15 @@ export function PossibilitesProvider({ children }: { children: ReactNode }) {
       const rang = avant.items.findIndex((i) => i.id === id)
       const suivantes = basculerItem(avant, id, instantane, new Date().toISOString())
       if (!suivantes) {
-        toast.info(`Tu as déjà enregistré ${PLAFOND} formations : retire-en une pour en ajouter une autre.`)
+        annoncer({ ton: "info", texte: `Vous avez déjà sauvegardé ${PLAFOND} formations : retirez-en une pour en ajouter une autre.` })
         return
       }
       enregistrer(suivantes)
       if (rang >= 0) {
         const retire = avant.items[rang]
-        toast("Retirée de Mes possibilités", {
-          duration: DUREE_TOAST_MS,
-          action: { label: "Annuler", onClick: () => enregistrer(remettre(donneesRef.current, retire, rang)) },
-        })
+        annoncer({ texte: "Retirée de Mes possibilités.", action: { libelle: "Annuler", faire: () => enregistrer(remettre(donneesRef.current, retire, rang)) } })
       } else {
-        toast("Ajoutée à Mes possibilités", {
-          duration: DUREE_TOAST_MS,
-          action: { label: "Voir", onClick: () => router.push("/mes-possibilites") },
-        })
+        annoncer({ texte: "Ajoutée à Mes possibilités.", action: { libelle: "Voir", faire: () => router.push("/mes-possibilites") } })
       }
     },
     [enregistrer, router],
@@ -179,25 +180,43 @@ export function PossibilitesProvider({ children }: { children: ReactNode }) {
     [charger],
   )
 
-  const fiche = useCallback((id: string): EtatFiche => fiches.get(id) ?? { statut: "chargement" }, [fiches])
-
-  const valeur = useMemo(
-    () => ({ donnees, etat, pret, estEnregistree, basculer, ouvrir, fiche, rafraichirEnregistrees }),
-    [donnees, etat, pret, estEnregistree, basculer, ouvrir, fiche, rafraichirEnregistrees],
+  const retirer = useCallback(
+    (id: string) => {
+      const avant = donneesRef.current
+      const rang = avant.items.findIndex((i) => i.id === id)
+      if (rang < 0) return null
+      enregistrer({ ...avant, items: avant.items.filter((i) => i.id !== id) })
+      return { item: avant.items[rang], rang }
+    },
+    [enregistrer],
   )
 
+  const remettreItem = useCallback((item: Item, rang: number) => enregistrer(remettre(donneesRef.current, item, rang)), [enregistrer])
+
+  const fiche = useCallback((id: string): EtatFiche => fiches.get(id) ?? { statut: "chargement" }, [fiches])
+
+  const entreeOuverte = panneau.ouvert ? panneau.contexte[panneau.position] : undefined
+  const ficheOuverte = useMemo(
+    () => (entreeOuverte ? { entree: entreeOuverte, etat: fiches.get(entreeOuverte.id) ?? ({ statut: "chargement" } as EtatFiche) } : null),
+    [entreeOuverte, fiches],
+  )
+  const fermerFiche = useCallback(() => {
+    const declencheur = panneau.declencheur
+    setPanneau((x) => ({ ...x, ouvert: false }))
+    // Après le démontage de la fiche : le déclencheur (nom de la carte, barre de la frise) reprend le focus.
+    requestAnimationFrame(() => declencheur?.isConnected && declencheur.focus())
+  }, [panneau.declencheur])
+
+  const valeur = useMemo(
+    () => ({ donnees, etat, pret, estEnregistree, basculer, retirer, remettre: remettreItem, ouvrir, fiche, rafraichirEnregistrees, ficheOuverte, fermerFiche }),
+    [donnees, etat, pret, estEnregistree, basculer, retirer, remettreItem, ouvrir, fiche, rafraichirEnregistrees, ficheOuverte, fermerFiche],
+  )
+
+  // La fiche est posée par la vue qui l'accueille (HoteFiche), à l'ordinateur comme au téléphone.
   return (
     <Contexte.Provider value={valeur}>
       {children}
-      <PanneauFiche
-        declencheur={panneau.declencheur}
-        ouvert={panneau.ouvert}
-        contexte={panneau.contexte}
-        position={panneau.position}
-        allerA={(p) => setPanneau((x) => ({ ...x, position: p }))}
-        // Le contexte est gardé pendant l'animation de sortie : seul le drapeau tombe.
-        fermer={() => setPanneau((x) => ({ ...x, ouvert: false }))}
-      />
+      <AvisClairiere />
     </Contexte.Provider>
   )
 }

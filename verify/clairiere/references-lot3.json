@@ -1,0 +1,151 @@
+{
+  "Ech-1-annee-ordi.png": {
+    "ecran": "Ech-1-annee-ordi.dc.html",
+    "titre": "7.1 En pleine année : ordinateur (prochaine étape, frise de l'année, mois par mois ; dates de démo)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "04983da0f1d065be67c2529dacd02e3cf764299db7a4806ee307fa8e718811e5"
+  },
+  "Ech-1-annee-tel.png": {
+    "ecran": "Ech-1-annee-tel.dc.html",
+    "titre": "7.1 En pleine année : téléphone (filtres, prochaine étape, mois par mois)",
+    "w": 390,
+    "h": 844,
+    "sha256": "52f2d5b055f8ab4fbcc7106c8568c6e77db91e433e699175f92d6e2c776a7cde"
+  },
+  "Ech-2-coche-ordi.png": {
+    "ecran": "Ech-2-coche-ordi.dc.html",
+    "titre": "7.2 Une étape cochée : ordinateur (la suivante passe en tête, Annuler dans la confirmation)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "9d16babc9a9562d42db9e5fdf0bf2581782ed58dbe88eda9e5b7044cedc7ba75"
+  },
+  "Ech-2-coche-tel.png": {
+    "ecran": "Ech-2-coche-tel.dc.html",
+    "titre": "7.2 Une étape cochée : téléphone",
+    "w": 390,
+    "h": 844,
+    "sha256": "f28f71d2a0240b0478b5348f5279836f515bbe113855c53554a215ad1c8e93dd"
+  },
+  "Ech-3-bas-ordi.png": {
+    "ecran": "Ech-3-bas-ordi.dc.html",
+    "titre": "7.3 Bas de page : ordinateur (Déjà fait, d'où viennent les dates)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "2b1b5afa3336dc41f4a4c75079d6b3985c15581d839563c78442df6f3105a515",
+    "masque": {
+      "zones": [
+        {
+          "x": 307,
+          "y": 717.5,
+          "width": 16,
+          "height": 16
+        }
+      ],
+      "sha256": "e2e320b16108da8cbfb54875614dd579fcfe722bcfcf6eff1d23961e2076e32b"
+    }
+  },
+  "Ech-3-bas-tel.png": {
+    "ecran": "Ech-3-bas-tel.dc.html",
+    "titre": "7.3 Bas de page : téléphone",
+    "w": 390,
+    "h": 844,
+    "sha256": "05c38a4580e59b69843cefe3ca1b52f844cbbd09c9c2cd02ea9c71a94988aec2"
+  },
+  "Reg-1-page-ordi.png": {
+    "ecran": "Reg-1-page-ordi.dc.html",
+    "titre": "9.1 Réglages : ordinateur (vous, lecture, vos données, à propos)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "df00489dd1912b7cbfe9107bf50722bedc25b6c30d8dd88b646201918d45ec1a"
+  },
+  "Reg-1-page-tel.png": {
+    "ecran": "Reg-1-page-tel.dc.html",
+    "titre": "9.1 Réglages : téléphone, haut de page",
+    "w": 390,
+    "h": 844,
+    "sha256": "d437e4782264acbdf7ad58c07448d731c4b52c5643bc0b2eede381593cf923f9"
+  },
+  "Reg-1-page-tel-bas.png": {
+    "ecran": "Reg-1-page-tel-bas.dc.html",
+    "titre": "9.1 Réglages : téléphone, bas de page",
+    "w": 390,
+    "h": 844,
+    "sha256": "cf6f78022684804d4de33ac8b05ec3f70420b632276a1d15b4353bcaa5d6485b"
+  },
+  "Reg-2-effacer-ordi.png": {
+    "ecran": "Reg-2-effacer-ordi.dc.html",
+    "titre": "9.2 Tout effacer : ordinateur (confirmation, rien ne se retrouve ensuite)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "2ae10fbb9786f6dbc924d525963205b0574c8b3d09f5da04a942928b333a5ea6"
+  },
+  "Reg-2-effacer-tel.png": {
+    "ecran": "Reg-2-effacer-tel.dc.html",
+    "titre": "9.2 Tout effacer : téléphone (feuille du bas)",
+    "w": 390,
+    "h": 844,
+    "sha256": "e083cba3408f1fbbd48356b036c41532a634bf30bdca43ef85f61c2768a7bd88"
+  },
+  "Rdv-4-equipe-ordi.png": {
+    "ecran": "Rdv-4-equipe-ordi.dc.html",
+    "titre": "8.4 Avant les conseillers : ordinateur (la même page, avec l'équipe Clairière en visio)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "404c00b593e9f4e2d4b2b8419cfc6263c699ef686cd7e49d8a712f58e541b549"
+  },
+  "Rdv-4-equipe-tel.png": {
+    "ecran": "Rdv-4-equipe-tel.dc.html",
+    "titre": "8.4 Avant les conseillers : téléphone, haut de page",
+    "w": 390,
+    "h": 844,
+    "sha256": "a2509e0ad2f2177d353d2f2e450adf77a8cf6f57b9a2b2ec5b93cd5169dc2505"
+  },
+  "Rdv-4-equipe-tel-bas.png": {
+    "ecran": "Rdv-4-equipe-tel-bas.dc.html",
+    "titre": "8.4 Avant les conseillers : téléphone, bas de page",
+    "w": 390,
+    "h": 844,
+    "sha256": "22c5eb7d7f9b2d9a42b0450c0d35da6ccdb6188af7cc43dd4e13ea6ca8b3c2c5"
+  },
+  "Rdv-5-equipe-confirme-ordi.png": {
+    "ecran": "Rdv-5-equipe-confirme-ordi.dc.html",
+    "titre": "8.5 Échange réservé : ordinateur",
+    "w": 1280,
+    "h": 860,
+    "sha256": "bd879f2ca4c26f0b316c344cef025af0baa52db51279df1412cdce843e43d583"
+  },
+  "Rdv-5-equipe-confirme-tel.png": {
+    "ecran": "Rdv-5-equipe-confirme-tel.dc.html",
+    "titre": "8.5 Échange réservé : téléphone",
+    "w": 390,
+    "h": 844,
+    "sha256": "bb22949dc2e3a3210dccb84247858a7b2640421fefa809125d5f9c88e7103301"
+  },
+  "Reg-3-tres-grand-ordi.png": {
+    "ecran": "Reg-3-tres-grand-ordi.dc.html",
+    "titre": "9.3 Texte très grand : ordinateur (l'échange 2.2 avec le réglage appliqué)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "bc4c6d650d9550d06b19811c43b8eaadfa2ef30e4e61f32b1af2fa78fb0c503a",
+    "derivee": {
+      "retires": {
+        "sup.src": 3
+      },
+      "sha256": "c67c0cd0f2fdebbc58920d6f874413895bd9ec070a93e825ebdbb34e7ee6fb02"
+    }
+  },
+  "Reg-3-tres-grand-tel.png": {
+    "ecran": "Reg-3-tres-grand-tel.dc.html",
+    "titre": "9.3 Texte très grand : téléphone",
+    "w": 390,
+    "h": 844,
+    "sha256": "a8ad9c55b0350f865ef39fb8bdfc34561b7437326660efaece5a8bcbfa774078",
+    "derivee": {
+      "retires": {
+        "sup.src": 3
+      },
+      "sha256": "305c87d07d23a4c4cb9b1b0f0d68eee1eeb95baef79e21a509e1690194a5964a"
+    }
+  }
+}

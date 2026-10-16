@@ -1,0 +1,279 @@
+"use client"
+
+import Link from "next/link"
+import { useId, useMemo, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent } from "react"
+
+import { useProfile } from "@/contexts/profile-context"
+import donnees from "@/lib/clairiere/donnees-atelier.json"
+import { phraseDate, prochainesDates } from "@/lib/clairiere/dates"
+import { CLE_RENDEZ_VOUS, lireRendezVous, type RendezVous } from "@/lib/clairiere/rendez-vous"
+import { noterEnvoi } from "@/lib/clairiere/scene"
+
+import { useCoquille } from "./Coquille"
+import { Grain } from "./Grain"
+import { IcoChevron, IcoEnvoyer, IcoMenu, IcoMicro, IcoReplier, IcoVerifie } from "./icones"
+import { Raccourcis } from "./Raccourcis"
+import { useApresHydratation } from "./use-apres-hydratation"
+import { useDictee } from "./use-dictee"
+import { ViewTransition } from "./ViewTransition"
+
+/**
+ * Accueil sans conversation (atelier : 1.1 Dir-1-matiere et Home-1-tel-d1, 1.2 Home-1b-sans-menu-ordi,
+ * 1.3 Home-1c-calendrier-vide, 1.5 Home-2-retour-ordi et Home-2-retour-tel, 1.6 Home-3-rdv). Styles en ligne repris par
+ * scripts/refonte-clairiere/vers-jsx.mjs ; jalons et suggestions extraits de l'écran 1.1
+ * (src/lib/clairiere/donnees-atelier.json).
+ *
+ * Dictée (bouton micro) : use-dictee.ts, comme le champ de la conversation (lot 1b).
+ */
+interface Props {
+  onSubmit: (question: string) => void
+}
+
+// Une suggestion est un lien (comme dans l'atelier) vers l'accueil avec la question pré-remplie ; le clic remplit
+// le champ sans recharger.
+const lienSuggestion = (s: string) => `/?question=${encodeURIComponent(s)}`
+
+function useChamp(onSubmit: (q: string) => void) {
+  const [valeur, setValeur] = useState(() => {
+    if (typeof window === "undefined") return ""
+    return new URLSearchParams(window.location.search).get("question")?.slice(0, 500) ?? ""
+  })
+  const envoyer = (e?: FormEvent) => {
+    e?.preventDefault()
+    const q = valeur.trim()
+    if (q.length < 3) return
+    // Départ du passage vers la conversation (scene.ts). Le champ garde son texte : il s'efface avec l'accueil, comme
+    // dans le prototype ; l'accueil est démonté par la navigation.
+    noterEnvoi((e?.currentTarget as Element | undefined)?.closest("form") ?? null)
+    onSubmit(q)
+  }
+  const touche = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && !e.shiftKey) envoyer(e)
+  }
+  return { valeur, setValeur, envoyer, touche }
+}
+
+const MOIS_LONG = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+const NBSP = "\u00a0"
+
+/**
+ * Heure du rendez-vous au format de l'atelier (« 18 h 00 », espaces insécables). Le type RendezVous (lot 0) ne fixe
+ * pas le format d'écriture ; « 18:00 », « 18h00 » et « 18 h 00 » sont lus, toute autre forme est rendue telle quelle.
+ */
+function heureAffichee(heure: string): string {
+  const m = heure.trim().match(/^(\d{1,2})\s*[h:]\s*(\d{2})$/)
+  return m ? `${Number(m[1])}${NBSP}h${NBSP}${m[2]}` : heure
+}
+
+/**
+ * Carte du téléphone, écran 1.6 : « 18 février, 18 h 00 : visio avec Ella ». La ligne du rendez-vous, initiale en
+ * minuscule, garde son dernier mot (le prénom) attaché par une espace insécable, comme dans l'atelier.
+ */
+export function phraseRendezVous(rdv: RendezVous): string {
+  const [, mois, jour] = rdv.date.split("-").map(Number)
+  const quoi = `${rdv.quoi.charAt(0).toLowerCase()}${rdv.quoi.slice(1)}`.replace(/ (\S+)$/, `${NBSP}$1`)
+  return `${jour} ${MOIS_LONG[mois - 1]}, ${heureAffichee(rdv.heure)} : ${quoi}`
+}
+
+/**
+ * Rendez-vous de l'appareil, lu après l'hydratation : le serveur ne voit pas le stockage local, et le lire pendant le
+ * rendu donnait un HTML différent au client (erreur React 418, harnais accueil.verif.mjs du 15/10). Suit aussi les
+ * changements faits dans un autre onglet (événement storage).
+ */
+function useRendezVous(): RendezVous | null {
+  const brut = useSyncExternalStore(
+    (rappel) => {
+      window.addEventListener("storage", rappel)
+      return () => window.removeEventListener("storage", rappel)
+    },
+    () => {
+      try {
+        return localStorage.getItem(CLE_RENDEZ_VOUS)
+      } catch {
+        return null
+      }
+    },
+    () => null,
+  )
+  return useMemo(() => (brut ? lireRendezVous() : null), [brut])
+}
+
+function Salut({ taille, centre }: { taille: string; centre: boolean }) {
+  const { profile } = useProfile()
+  return (
+    <h1 className="salut" style={centre ? { fontSize: taille, textAlign: "center", position: "relative" } : { fontSize: taille }}>
+      {profile ? `Bonjour ${profile.firstName}.` : "Bonjour."}
+      <span style={{ color: "#CFDCC6" }}>Quelle est votre question ?</span>
+    </h1>
+  )
+}
+
+export function AccueilOrdi({ onSubmit }: Props) {
+  const { repliee, basculerRepli, aujourdhui } = useCoquille()
+  const champ = useChamp(onSubmit)
+  const dictee = useDictee(champ.setValeur)
+  const id = useId()
+  const rdv = useRendezVous()
+  // Avant l'hydratation, aucun contenu daté : ni frise ni raccourcis (voir use-apres-hydratation).
+  const hydrate = useApresHydratation()
+  const dates = hydrate ? prochainesDates(aujourdhui, 4, rdv) : null
+
+  return (
+    <main id="main" tabIndex={-1} style={{ outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: "column", gap: "12px" }}>
+      <section className="heros" style={{ flex: "1", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "22px", padding: "40px", background: "linear-gradient(165deg, #2A4C37 0%, #1F3D2B 40%, #182F21 100%)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.09), 0 1px 2px rgba(31,61,43,.18), 0 18px 40px -18px rgba(31,61,43,.45)" }}>
+        <div aria-hidden="true" style={{ position: "absolute", width: "520px", height: "520px", left: "-160px", top: "-220px", borderRadius: "50%", background: "rgba(127,161,118,.22)", filter: "blur(90px)" }} />
+        <div aria-hidden="true" style={{ position: "absolute", width: "620px", height: "300px", left: "50%", marginLeft: "-310px", top: "400px", borderRadius: "50%", background: "radial-gradient(closest-side, rgba(246,205,120,.55), rgba(232,176,75,.22) 55%, rgba(232,176,75,0))", mixBlendMode: "screen", filter: "blur(30px)" }} />
+        <Grain style={{ opacity: ".16" }} />
+        {repliee && (
+          <div style={{ position: "absolute", left: "16px", top: "17px", display: "flex", alignItems: "center", gap: "6px", padding: "4px", borderRadius: "14px", background: "rgba(244,241,232,.07)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.08)" }}>
+            <Link href="/" aria-label="Clairière, accueil" style={{ display: "flex", padding: "0 6px" }}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- logo officiel servi tel quel, tailles de l'atelier */}
+              <img src="/clairiere/symbole-sombre.svg" alt="" style={{ width: "26px", height: "26px" }} />
+            </Link>
+            <button className="ico" type="button" aria-label="Afficher le menu" style={{ color: "#F4F1E8" }} onClick={basculerRepli}>
+              <IcoReplier />
+            </button>
+          </div>
+        )}
+        <Salut taille={repliee ? "62px" : "58px"} centre />
+        {/* Largeur de l'atelier (680 px, 720 px barre repliée) ; max-width ajouté pour les écrans plus étroits que
+            l'artboard, sans effet à 1280 px. */}
+        <ViewTransition name="champ-ordi" share="vt-champ" default="none">
+        <form className="champ" style={{ width: repliee ? "720px" : "680px", maxWidth: "100%", position: "relative", boxShadow: "0 0 0 1px rgba(255,255,255,.5) inset, 0 0 0 7px rgba(244,241,232,.10), 0 30px 60px -20px rgba(8,20,13,.55)" }} action="#" onSubmit={champ.envoyer}>
+          <label className="vh" htmlFor={`q-${id}`}>
+            Votre question
+          </label>
+          <textarea id={`q-${id}`} placeholder="Ex. : quelles licences d'informatique près de Lyon ?" value={champ.valeur} onChange={(e) => champ.setValeur(e.target.value)} onKeyDown={champ.touche} />
+          <div className="champ-pied">
+            <span className="badge-sources">
+              <IcoVerifie />
+              Sources officielles
+            </span>
+            <button className="micro" type="button" {...dictee.bouton}>
+              <IcoMicro />
+            </button>
+            <button className="envoyer" type="submit">
+              Envoyer
+              <IcoEnvoyer />
+            </button>
+          </div>
+        </form>
+        </ViewTransition>
+        <div className="puces" style={{ position: "relative" }}>
+          {donnees.suggestions.map((s) => (
+            <Link key={s} className="puce" href={lienSuggestion(s)} style={{ backdropFilter: "blur(6px)", borderStyle: "none" }} onClick={(e) => {
+              e.preventDefault()
+              champ.setValeur(s)
+            }}>
+              {s}
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {dates === null ? (
+        <div aria-hidden="true" style={{ height: "196px", flex: "none" }} />
+      ) : dates.length === 0 ? (
+        <Raccourcis />
+      ) : (
+      <section className="frise" aria-labelledby={`fr-${id}`} style={{ height: "196px", flex: "none" }}>
+        <div className="frise-tete">
+          <h2 id={`fr-${id}`}>Vos dates</h2>
+          <Link href="/echeances">
+            {"Calendrier complet "}
+            <span aria-hidden="true">→</span>
+          </Link>
+        </div>
+        <ol className="jalons" style={{ listStyle: "none", margin: "22px 0 0", padding: "0" }}>
+          {dates.map((d, i) => (
+            <li key={d.date + d.quoi} className={i === 0 ? "jalon proche" : "jalon"}>
+              <span className="pt" />
+              <span className="date">{d.libelle}</span>
+              <span className="quoi">{d.quoi}</span>
+              {d.demarche === "rendez-vous" && rdv?.heure && <span className="dans">{heureAffichee(rdv.heure)}</span>}
+            </li>
+          ))}
+        </ol>
+      </section>
+      )}
+    </main>
+  )
+}
+
+export function AccueilTel({ onSubmit }: Props) {
+  const { ouvrirMenu, aujourdhui } = useCoquille()
+  const champ = useChamp(onSubmit)
+  const dictee = useDictee(champ.setValeur)
+  const id = useId()
+  const rdv = useRendezVous()
+  const hydrate = useApresHydratation()
+  const prochaine = hydrate ? prochainesDates(aujourdhui, 1, rdv)[0] : undefined
+  const estRdv = prochaine?.demarche === "rendez-vous" && rdv
+
+  return (
+    // <main> à la place du <div class="heros"> de l'atelier : tout l'écran est dans un repère (axe region), même rendu.
+    <main id="main-tel" tabIndex={-1} className="heros" style={{ outline: "none", flex: "1", display: "flex", flexDirection: "column", background: "linear-gradient(165deg, #2A4C37 0%, #1F3D2B 40%, #182F21 100%)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.09), 0 18px 40px -18px rgba(31,61,43,.45)" }}>
+      <div aria-hidden="true" style={{ position: "absolute", width: "360px", height: "360px", left: "-140px", top: "-160px", borderRadius: "50%", background: "rgba(127,161,118,.22)", filter: "blur(70px)" }} />
+      <div aria-hidden="true" style={{ position: "absolute", width: "440px", height: "260px", left: "50%", marginLeft: "-220px", bottom: "-20px", borderRadius: "50%", background: "radial-gradient(closest-side, rgba(246,205,120,.50), rgba(232,176,75,.20) 55%, rgba(232,176,75,0))", mixBlendMode: "screen", filter: "blur(24px)" }} />
+      <Grain style={{ opacity: ".16" }} />
+
+      <div style={{ position: "relative", height: "60px", flex: "none", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 6px" }}>
+        <button className="ico" type="button" aria-label="Menu" style={{ width: "44px", height: "44px", color: "#F4F1E8" }} onClick={ouvrirMenu}>
+          <IcoMenu />
+        </button>
+        <Link href="/" aria-label="Clairière, accueil" style={{ display: "flex" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- logo officiel servi tel quel, tailles de l'atelier */}
+          <img src="/clairiere/lockup-sombre.svg" alt="" style={{ height: "25px", width: "109px" }} />
+        </Link>
+        <span aria-hidden="true" style={{ width: "44px", height: "44px" }} />
+      </div>
+
+      <div style={{ position: "relative", flex: "1", display: "flex", flexDirection: "column", gap: "22px", padding: "30px 18px 0" }}>
+        <Salut taille="40px" centre={false} />
+        {prochaine && (
+          <Link href={estRdv ? "/rendez-vous" : "/echeances"} style={{ display: "flex", alignItems: "center", gap: "14px", padding: "12px 14px", borderRadius: "16px", background: "#FBF9F3", color: "#1F3D2B", textDecoration: "none", boxShadow: "0 10px 24px -14px rgba(0,0,0,.6)", paddingRight: "17px", paddingLeft: "17px", marginRight: "0px", marginLeft: "0px", marginTop: "11px", marginBottom: "11px" }}>
+            <span style={{ width: "12px", height: "12px", flex: "none", borderRadius: "99px", background: "#E8B04B", boxShadow: "0 0 0 4px rgba(232,176,75,.25)" }} />
+            <span style={{ flex: "1", display: "flex", flexDirection: "column", gap: "1px" }}>
+              <span style={{ fontSize: "12px", fontWeight: "700", letterSpacing: "0.05em", color: "rgb(122, 84, 16)" }}>{estRdv ? "VOTRE RENDEZ-VOUS" : "PROCHAINE DATE PARCOURSUP"}</span>
+              <span style={{ fontSize: "16px", fontWeight: "700" }}>{estRdv ? phraseRendezVous(rdv) : phraseDate(prochaine)}</span>
+            </span>
+            <IcoChevron taille={18} />
+          </Link>
+        )}
+      </div>
+
+      <div style={{ position: "relative", flex: "none", padding: "0 10px 28px", display: "flex", flexDirection: "column", gap: "12px" }}>
+        <div className="puces" style={{ overflow: "hidden", marginRight: "-10px" }}>
+          {donnees.suggestions.map((s, i) => (
+            <Link key={s} className="puce" href={lienSuggestion(s)} style={i < 2 ? { borderStyle: "none" } : undefined} onClick={(e) => {
+              e.preventDefault()
+              champ.setValeur(s)
+            }}>
+              {s}
+            </Link>
+          ))}
+        </div>
+        <ViewTransition name="champ-tel" share="vt-champ" default="none">
+        <form className="champ" action="#" onSubmit={champ.envoyer} style={{ padding: "14px 12px 10px 16px", gap: "10px", boxShadow: "0 0 0 1px rgba(255,255,255,.5) inset, 0 0 0 6px rgba(244,241,232,.10), 0 24px 50px -20px rgba(8,20,13,.6)" }}>
+          <label className="vh" htmlFor={`q-${id}`}>
+            Votre question
+          </label>
+          <textarea id={`q-${id}`} placeholder="Ex. : quelles licences d'informatique près de Lyon ?" style={{ fontSize: "16px", height: "46px" }} value={champ.valeur} onChange={(e) => champ.setValeur(e.target.value)} onKeyDown={champ.touche} />
+          <div className="champ-pied">
+            <span className="badge-sources" style={{ fontSize: "13px" }}>
+              <IcoVerifie />
+              Sources officielles
+            </span>
+            <button className="micro" type="button" {...dictee.bouton}>
+              <IcoMicro />
+            </button>
+            <button className="envoyer" type="submit" aria-label="Envoyer" style={{ width: "44px", padding: "0", justifyContent: "center" }}>
+              <IcoEnvoyer />
+            </button>
+          </div>
+        </form>
+        </ViewTransition>
+      </div>
+    </main>
+  )
+}

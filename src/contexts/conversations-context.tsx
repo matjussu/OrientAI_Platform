@@ -1,5 +1,6 @@
 "use client"
 
+import { TITRE_NEUTRE } from "@/lib/clairiere/titre-conversation"
 import {
   createContext,
   type ReactNode,
@@ -12,7 +13,6 @@ import {
 } from "react"
 
 import {
-  deriveTitle,
   generateId,
   loadHistory,
   rotateOldest,
@@ -39,6 +39,8 @@ interface ConversationsContextValue {
   ) => string | null
   deleteConversation: (id: string) => void
   renameConversation: (id: string, title: string) => void
+  /** Réponse signalée (refonte Clairière, écran 4.6) ; ne change ni l'ordre ni la date de la conversation. */
+  marquerSignale: (conversationId: string, messageId: string) => void
   clearAll: () => void
   setStatus: (status: ConversationStatus) => void
   /**
@@ -180,7 +182,10 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
         }
         const newConv: StoredConversation = {
           id: conversationId,
-          title: deriveTitle(content),
+          // Refonte Clairière (lot 1b) : titre neutre jusqu'à la fin du premier tour. Une question de crise ne doit
+          // jamais apparaître en titre ni dans l'historique (README de l'atelier, cas sensibles ; contrat C1) ; la page
+          // de la conversation pose le vrai titre quand `done` dit qu'il n'y a pas de crise (titre-conversation.ts).
+          title: TITRE_NEUTRE,
           messages: [message],
           createdAt: now,
           updatedAt: now,
@@ -261,6 +266,15 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
     }))
   }, [])
 
+  const marquerSignale = useCallback((conversationId: string, messageId: string) => {
+    setHistory((prev) => ({
+      ...prev,
+      conversations: prev.conversations.map((c) =>
+        c.id === conversationId ? { ...c, messages: c.messages.map((m) => (m.id === messageId ? { ...m, signale: true } : m)) } : c,
+      ),
+    }))
+  }, [])
+
   const clearAll = useCallback(() => {
     setHistory({ version: 2, conversations: [] })
     setActiveIdState(null)
@@ -280,6 +294,7 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
       appendAssistantMessage,
       deleteConversation,
       renameConversation,
+      marquerSignale,
       clearAll,
       setStatus,
       registerInflightAbort,
@@ -296,6 +311,7 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
       appendAssistantMessage,
       deleteConversation,
       renameConversation,
+      marquerSignale,
       clearAll,
       registerInflightAbort,
     ],

@@ -6,7 +6,7 @@
 
 const PAR_TYPE: Record<string, readonly string[]> = {
   bts: ["BUT en 3e année, licence professionnelle ou prépa ATS"],
-  but: ["Master", "École d'ingénieurs, en admission parallèle"],
+  but: ["Master", "École d'ingénieurs en admission parallèle"], // sans virgule : texte de l'atelier (5.1, 16/10)
   licence: ["Master"],
   las: ["Études de santé, après validation", "Master"],
   pass: ["2e année d'études de santé, ou L2 en LAS"],

@@ -29,7 +29,7 @@ const REPONSE_V2 = (texte: string) =>
   ])
 
 async function poser(page: import("@playwright/test").Page, question: string) {
-  const textarea = page.getByRole("textbox", { name: /question d'orientation/i })
+  const textarea = page.getByRole("textbox", { name: /^votre question/i })
   await textarea.fill(question)
   await textarea.press("Enter")
 }
@@ -41,7 +41,7 @@ test("l'id de conversation part avec chaque question et ne change pas d'un tour 
     return route.fulfill({ status: 200, contentType: "text/event-stream", body: REPONSE_V2(`Réponse ${corps.length}.`) })
   })
   await page.goto("/")
-  const log = page.getByRole("log", { name: /Conversation avec OrientAI/i })
+  const log = page.getByRole("log", { name: /Conversation avec Claire/i })
   await poser(page, "Je suis en terminale à Lille")
   await expect(log).toContainText("Réponse 1.")
   await poser(page, "Quelles licences d'informatique ?")
@@ -68,15 +68,22 @@ test("un done sans texte n'enregistre pas de message vide et la question suivant
   })
   await page.goto("/")
   await poser(page, "Question qui revient vide")
-  await expect(page.getByRole("alert").filter({ hasText: /pas produit de réponse/i })).toBeVisible()
+  // Refonte Clairière : un tour vide prend la ligne de l'écran 4.3 (LignePanne.tsx, genre `vide`), pas un message.
+  const fil = page.getByRole("log", { name: "Conversation avec Claire" })
+  await expect(fil.getByRole("status").filter({ hasText: "Claire ne répond pas pour le moment" })).toBeVisible()
+  await expect(fil.getByRole("article", { name: "Réponse de Claire" })).toHaveCount(0)
 
   await poser(page, "Et maintenant ?")
-  const log = page.getByRole("log", { name: /Conversation avec OrientAI/i })
+  const log = page.getByRole("log", { name: /Conversation avec Claire/i })
   await expect(log).toContainText("Deuxième réponse, complète.")
-  const historique = (corps[1].history ?? []) as Array<{ content: string }>
+  // Une liste vide passerait `every` sans rien prouver : la question du premier tour doit y être, et rien de vide.
+  const historique = (corps[1].history ?? []) as Array<{ role: string; content: string }>
+  expect(historique.map((m) => m.content)).toContain("Question qui revient vide")
   expect(historique.every((m) => m.content.trim().length > 0)).toBe(true)
 })
 
+// Refonte Clairière : le 409 prend, comme toute erreur du relais, la ligne calme de l'écran 4.3 (use-tour.ts, branche
+// `error`) ; le message du moteur n'est plus montré (LignePanne.tsx:1-10).
 test("une conversation occupée (409) s'affiche comme une erreur lisible", async ({ page }) => {
   await page.route("**/api/v1/ask/stream", (route) =>
     route.fulfill({
@@ -91,5 +98,9 @@ test("une conversation occupée (409) s'affiche comme une erreur lisible", async
   )
   await page.goto("/")
   await poser(page, "Et à Lyon ?")
-  await expect(page.getByRole("alert").filter({ hasText: /déjà en cours/i })).toBeVisible()
+  const fil = page.getByRole("log", { name: "Conversation avec Claire" })
+  const panne = fil.getByRole("status").filter({ hasText: "Claire ne répond pas pour le moment" })
+  await expect(panne.getByRole("button", { name: "Réessayer" })).toBeVisible()
+  await expect(fil).not.toContainText("déjà en cours")
+  await expect(fil).not.toContainText("r-0003")
 })

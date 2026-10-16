@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Direction 1, matière profonde</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./clairiere.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}a{color:#1F3D2B}a:hover{color:#2A4C37}</style>
+</helmet>
+<div style="width: 1280px; height: 860px; background: #F4F1E8; padding: 12px; display: flex; gap: 12px; font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; color: #1F3D2B">
+
+  <nav class="side" aria-label="Navigation principale" style="position: relative; overflow: hidden; background: linear-gradient(165deg, #2A4C37 0%, #1F3D2B 42%, #182F21 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 1px 2px rgba(31,61,43,.18), 0 18px 40px -18px rgba(31,61,43,.45)">
+    <svg class="grain" aria-hidden="true" style="opacity: .14"><filter id="g1s"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"></feTurbulence><feColorMatrix type="saturate" values="0"></feColorMatrix></filter><rect width="100%" height="100%" filter="url(#g1s)"></rect></svg>
+    <div class="side-haut" style="position: relative">
+      <a href="#" aria-label="Clairière, accueil" style="display: flex"><img src="/_blob/f1680cd359f21400d359e3ad28185be5" alt="" style="height: 27px; width: 117px"></a>
+      <button class="ico" type="button" aria-label="Replier le menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M9 4v16"></path></svg></button>
+    </div>
+    <a class="btn-nouvelle" href="#" style="position: relative; box-shadow: inset 0 -1px 0 rgba(31,61,43,.12), 0 6px 16px -8px rgba(0,0,0,.5)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Nouvelle question</a>
+    <div class="nav" style="position: relative">
+      <a href="#"><i style="background: rgba(244,241,232,.08); box-shadow: inset 0 1px 0 rgba(255,255,255,.08)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"></path></svg></i>Mes possibilités</a>
+      <a href="#"><i style="background: rgba(244,241,232,.08); box-shadow: inset 0 1px 0 rgba(255,255,255,.08)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></i>Échéances</a>
+      <a href="#"><i style="background: rgba(244,241,232,.08); box-shadow: inset 0 1px 0 rgba(255,255,255,.08)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg></i>Rendez-vous</a>
+    </div>
+    <div class="side-sep" aria-hidden="true" style="position: relative; background: rgba(244,241,232,.1)"></div>
+    <p class="side-lib" style="position: relative; color: #CFDCC6">Vos questions</p>
+    <p class="side-vide" style="position: relative; color: #CFDCC6">Elles s'afficheront ici.</p>
+    <div class="carte-compte" style="position: relative; padding: 6px 6px 6px 10px; background: rgba(244,241,232,.07); box-shadow: inset 0 1px 0 rgba(255,255,255,.07)">
+      <a href="#" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; color: inherit; text-decoration: none"><span class="avatar" style="background: #5E8A5A"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg></span><span><b>Ajouter votre prénom</b></span></a>
+      <a class="ico" href="#" aria-label="Réglages" style="color: #F4F1E8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></a>
+    </div>
+  </nav>
+
+  <main style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+    <section class="heros" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 40px; background: linear-gradient(165deg, #2A4C37 0%, #1F3D2B 40%, #182F21 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 1px 2px rgba(31,61,43,.18), 0 18px 40px -18px rgba(31,61,43,.45)">
+      <div aria-hidden="true" style="position: absolute; width: 520px; height: 520px; left: -160px; top: -220px; border-radius: 50%; background: rgba(127,161,118,.22); filter: blur(90px)"></div>
+      <div aria-hidden="true" style="position: absolute; width: 620px; height: 300px; left: 50%; margin-left: -310px; top: 400px; border-radius: 50%; background: radial-gradient(closest-side, rgba(246,205,120,.55), rgba(232,176,75,.22) 55%, rgba(232,176,75,0)); mix-blend-mode: screen; filter: blur(30px)"></div>
+      <svg class="grain" aria-hidden="true" style="opacity: .16"><filter id="g1h"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"></feTurbulence><feColorMatrix type="saturate" values="0"></feColorMatrix></filter><rect width="100%" height="100%" filter="url(#g1h)"></rect></svg>
+      <h1 class="salut" style="font-size: 58px; text-align: center; position: relative">Bonjour.<span style="color: #CFDCC6">Quelle est votre question ?</span></h1>
+      <form class="champ" style="width: 680px; position: relative; box-shadow: 0 0 0 1px rgba(255,255,255,.5) inset, 0 0 0 7px rgba(244,241,232,.10), 0 30px 60px -20px rgba(8,20,13,.55)" action="#">
+        <label class="vh" for="q-d1">Votre question</label>
+        <textarea id="q-d1" placeholder="Ex. : quelles licences d'informatique près de Lyon ?"></textarea>
+        <div class="champ-pied">
+          <span class="badge-sources"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12l3 3 5-6"></path></svg>Sources officielles</span>
+          <button class="micro" type="button" aria-label="Dicter la question"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button>
+          <button class="envoyer" type="submit">Envoyer<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg></button>
+        </div>
+      </form>
+      <div class="puces" style="position: relative">
+        <a class="puce" href="#" style="backdrop-filter: blur(6px); border-style: none">Licence ou BUT en informatique ?</a>
+        <a class="puce" href="#" style="backdrop-filter: blur(6px); border-style: none">Devenir kiné : le parcours</a>
+        <a class="puce" href="#" style="backdrop-filter: blur(6px); border-style: none">Prépa MPSI : mes chances ?</a>
+      </div>
+      
+    </section>
+
+    <section class="frise" aria-labelledby="fr-d1" style="height: 196px; flex: none">
+      <div class="frise-tete">
+        <h2 id="fr-d1">Vos dates</h2>
+        <a href="#">Calendrier complet <span aria-hidden="true">→</span></a>
+      </div>
+      <ol class="jalons" style="list-style: none; margin: 22px 0 0; padding: 0">
+        <li class="jalon proche"><span class="pt"></span><span class="date">20 janv.</span><span class="quoi">Ouverture des vœux</span></li>
+        <li class="jalon"><span class="pt"></span><span class="date">11 mars</span><span class="quoi">Dernier jour pour les vœux</span></li>
+        <li class="jalon"><span class="pt"></span><span class="date">1er avril</span><span class="quoi">Confirmation des vœux</span></li>
+        <li class="jalon"><span class="pt"></span><span class="date">2 juin</span><span class="quoi">Premières réponses</span></li>
+      </ol>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

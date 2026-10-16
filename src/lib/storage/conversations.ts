@@ -1,5 +1,7 @@
 import { z } from "zod"
 
+import { DoneClairiereSchema } from "@/lib/clairiere/reponse"
+
 import { SourceSchema } from "@/lib/api/schemas"
 import { FormationsSchema, VerificationSchema } from "@/lib/api/forme-schemas"
 import { NarrativeResponseSchema } from "@/lib/api/narrative-schemas"
@@ -34,6 +36,11 @@ export const StoredMessageSchema = z.object({
   // retire ces clés (z.object sans strict) au lieu de jeter l'historique (garantie G11, conversations.test.ts).
   formations: FormationsSchema.optional(),
   verification: VerificationSchema.optional(),
+  // Refonte Clairière (lot 1, contrats C1 à C4) : les clés de `done` que l'affichage relit (crise, aide, tour,
+  // court-circuit). Facultatif, sans changer de version : un message d'avant se rend sans elles (repli des contrats).
+  clairiere: DoneClairiereSchema.optional(),
+  // Refonte Clairière (sous-lot 1c, écran 4.6) : réponse signalée, drapeau plein y compris après un rechargement.
+  signale: z.boolean().optional(),
   createdAt: z.string(),
 })
 

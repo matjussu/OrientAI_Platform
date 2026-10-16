@@ -1,6 +1,7 @@
 import { Hono } from "hono"
 import { handle } from "hono/vercel"
 import { zValidator } from "@hono/zod-validator"
+import { z } from "zod"
 
 import { QuestionInputSchema } from "@/lib/api/schemas"
 import {
@@ -8,6 +9,9 @@ import {
   formatConversationForSummary,
 } from "@/lib/booking/prompts"
 import { SummarizeInputSchema } from "@/lib/booking/schemas"
+import TITRES_ATELIER from "@/lib/clairiere/titres-atelier.json"
+import { SignalementSchema } from "@/lib/clairiere/signalement"
+import { nettoyerTitre } from "@/lib/clairiere/titre-conversation"
 
 export const runtime = "nodejs"
 // Le cerveau v2 peut mettre jusqu'à 121 s (échéance 120 s, OrientIA docs/prod/CONTRAT-interface-v2.md, section 4) :
@@ -100,27 +104,6 @@ app.get("/v1/sonde-duree", (c) => {
   return new Response(flux, {
     headers: { "content-type": "text/event-stream", "cache-control": "no-cache, no-transform" },
   })
-})
-
-/**
- * POST /api/v1/falc-rewrite — RGAA niveau 2 actionnable, FALC (Facile à Lire et à
- * Comprendre). Stub volontairement explicite : la reformulation automatique
- * d'une réponse OrientIA en FALC nécessite un LLM dédié coordonné avec le
- * pipeline OrientIA (Claudette, Sprint 14). Retourner 503 + Retry-After permet
- * au frontend de tester la chaîne contractuelle dès maintenant et de remplacer
- * le payload par l'appel réel sans changement côté UI.
- */
-app.post("/v1/falc-rewrite", (c) => {
-  c.header("Retry-After", "1209600") // ~14 jours, cible Sprint 14
-  return c.json(
-    {
-      error:
-        "La reformulation FALC automatique n'est pas encore disponible. Endpoint prévu Sprint 14 (coordination backend OrientIA).",
-      code: "FALC_NOT_YET_AVAILABLE",
-      sprint_target: "S14",
-    },
-    503,
-  )
 })
 
 /**
@@ -245,7 +228,7 @@ app.post(
               error:
                 upstream.status === 409
                   ? "Une réponse est déjà en cours pour cette conversation. Attends-la, puis réessaie."
-                  : "OrientAI est temporairement indisponible. Réessaie dans un instant.",
+                  : "Claire est temporairement indisponible. Réessaie dans un instant.",
               code,
               request_id: requestId,
             },
@@ -563,6 +546,85 @@ app.post(
         },
         502,
       )
+    }
+  },
+)
+
+/**
+ * POST /api/v1/titre — titre court d'une nouvelle conversation (refonte Clairière, lot 1b ; Q17, décision de Matteo
+ * 12739 du 15/10). Même appel direct que /api/v1/summarize : Mistral Small épinglé, point d'accès UE. Un appel par
+ * NOUVELLE conversation, pas par tour. Le site n'affiche ce titre qu'à la fin du premier tour, et jamais après une
+ * crise (src/lib/clairiere/titre-conversation.ts) ; s'il échoue, il garde la question coupée.
+ */
+// Consigne au style de l'atelier, qui fait foi (remarque de Jarvis du 15/10) : exemples = titres des barres latérales et
+// en-têtes de l'atelier, extraits par scripts/refonte-clairiere/titres-atelier.mjs, jamais retapés.
+const TITRE_SYSTEM_PROMPT = `Tu donnes un titre court à la question qu'un élève pose sur son orientation après le bac.
+Règles :
+- reprends les mots de l'élève (ses sigles, sa ville, ses formations), 45 caractères au plus, en français ;
+- si l'élève pose une question, le titre reste une question et garde son « ? » ;
+- forme « sujet : angle » quand elle aide (« Devenir kiné : le parcours ») ;
+- jamais de prénom ;
+- réponds par le titre seul, sans guillemets ni point final.
+Exemples de titres :
+${TITRES_ATELIER.map((t) => `- ${t}`).join("\n")}`
+const TitreInputSchema = z.object({ question: z.string().trim().min(3).max(2000) })
+
+app.post("/v1/titre", zValidator("json", TitreInputSchema, (r, c) => (r.success ? undefined : c.json({ error: "Question invalide.", code: "VALIDATION_ERROR" }, 400))), async (c) => {
+  const { question } = c.req.valid("json")
+  const cle = process.env.MISTRAL_API_KEY
+  if (!cle) return c.json({ error: "Service de titre non configuré.", code: "INTERNAL" }, 500)
+  const debut = Date.now()
+  try {
+    const r = await resumerMistral(cle, TITRE_SYSTEM_PROMPT, question)
+    const titre = nettoyerTitre(r.text)
+    console.info(JSON.stringify({ level: "info", route: "/api/v1/titre", latency_ms: Date.now() - debut, model: SUMMARIZE_MODEL, tokens_used: r.totalTokens }))
+    if (!titre) return c.json({ error: "Titre vide.", code: "INTERNAL" }, 502)
+    return c.json({ titre, model: SUMMARIZE_MODEL, tokens_used: r.totalTokens })
+  } catch (e) {
+    const delai = e instanceof ResumeDelaiDepasse
+    console.error(JSON.stringify({ level: "error", route: "/api/v1/titre", latency_ms: Date.now() - debut, error_type: delai ? "timeout" : "mistral_error" }))
+    return c.json({ error: "Titre indisponible.", code: delai ? "GATEWAY_TIMEOUT" : "INTERNAL" }, delai ? 504 : 502)
+  }
+})
+
+/**
+ * POST /api/v1/signalements — signalement d'une réponse (refonte Clairière, contrat C3, écrans 4.5 et 4.6), transmis au
+ * moteur `POST ${ORIENTIA_API_URL}/v2/signalements` (M2) avec la clé du serveur, comme le flux. Corps validé ici aux
+ * bornes du moteur (lib/clairiere/signalement.ts) ; statut et corps du moteur transmis tels quels (201 ou 200 {id},
+ * 422, 429). Moteur sans M2 : son 404 passe tel quel, et le site montre l'échec d'envoi (Q11). Moteur injoignable ou
+ * plus lent que l'échéance : 503 ORIENTIA_UNAVAILABLE. Rien n'est journalisé du contenu, seulement statut et durée.
+ */
+const SIGNALEMENT_ECHEANCE_MS = 8_000
+
+app.post(
+  "/v1/signalements",
+  zValidator("json", SignalementSchema, (r, c) => (r.success ? undefined : c.json({ error: "Signalement invalide.", code: "VALIDATION_ERROR" }, 400))),
+  async (c) => {
+    const requestId = crypto.randomUUID()
+    const apiUrl = process.env.ORIENTIA_API_URL
+    if (!apiUrl) return c.json({ error: "OrientIA backend not configured", code: "INTERNAL", request_id: requestId }, 500)
+    const debut = Date.now()
+    try {
+      const upstream = await fetch(`${apiUrl.replace(/\/$/, "")}/v2/signalements`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          accept: "application/json",
+          "x-request-id": requestId,
+          ...(process.env.ORIENTIA_API_KEY ? { authorization: `Bearer ${process.env.ORIENTIA_API_KEY}` } : {}),
+        },
+        body: JSON.stringify(c.req.valid("json")),
+        signal: AbortSignal.timeout(SIGNALEMENT_ECHEANCE_MS),
+      })
+      const corps = await upstream.text()
+      console.info(JSON.stringify({ level: "info", route: "/api/v1/signalements", request_id: requestId, status: upstream.status, latency_ms: Date.now() - debut }))
+      return new Response(corps, {
+        status: upstream.status,
+        headers: { "content-type": upstream.headers.get("content-type") ?? "application/json", "cache-control": "no-store" },
+      })
+    } catch (error) {
+      console.error(JSON.stringify({ level: "error", route: "/api/v1/signalements", request_id: requestId, latency_ms: Date.now() - debut, error: error instanceof Error ? error.name : "inconnue" }))
+      return c.json({ error: "Le signalement n'a pas pu être transmis.", code: "ORIENTIA_UNAVAILABLE", request_id: requestId }, 503)
     }
   },
 )

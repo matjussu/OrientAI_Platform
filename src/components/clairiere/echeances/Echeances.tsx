@@ -1,0 +1,498 @@
+"use client"
+
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react"
+
+import { useCompletions } from "@/contexts/completions-context"
+import { jourIso } from "@/lib/clairiere/dates"
+import {
+  ETAPES,
+  FILTRES,
+  FRISE,
+  NOM_DEMARCHE,
+  TEXTES,
+  dateCourte,
+  dateLongue,
+  dateTelephone,
+  etatMois,
+  faites as listeFaites,
+  parMois,
+  positionAujourdhui,
+  positionFrise,
+  prochaineEtape,
+  type Demarche,
+  type Etape,
+  type Tete,
+} from "@/lib/clairiere/echeances"
+
+import { Coquille, useCoquille } from "../Coquille"
+import { IcoMenu, IcoReplier } from "../icones"
+import { useGlisser } from "../use-glisser"
+
+/**
+ * Page Échéances de la refonte Clairière (atelier : 7.1 Ech-1-annee, 7.2 Ech-2-coche, 7.3 Ech-3-bas, ordinateur et
+ * téléphone). Classes et styles en ligne repris de la sortie de scripts/refonte-clairiere/vers-jsx.mjs ; textes de
+ * l'atelier (echeances-atelier.json) ; dates et règles dans src/lib/clairiere/echeances.ts.
+ *
+ * Défilement : la page défile nativement (overflow auto, barre masquée comme dans l'atelier) dans un conteneur
+ * posé à l'intérieur du cadre de l'atelier (.poss à l'ordinateur, .ech-page au téléphone), qui reste en
+ * overflow hidden et porte les fondus. Le tramage d'un conteneur défilant diffère de celui de l'atelier sans rien
+ * déplacer (mesure et accord : verify/clairiere/defilement.mjs) ; la comparaison le fige.
+ */
+
+const DUREE_TOAST_MS = 8000
+
+function IcoCoche({ style }: { style?: React.CSSProperties }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={style}>
+      <path d="M5 12l5 5 9-10" />
+    </svg>
+  )
+}
+
+function IcoExterne() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+    </svg>
+  )
+}
+
+/** Titre lien de l'atelier : le dernier mot et l'icône ne se séparent pas (gen_ech_suite.py, titre_lien). */
+function TitreLien({ etape }: { etape: Etape }) {
+  const i = etape.titre.lastIndexOf(" ")
+  return (
+    <a className="ech-titre" href={etape.lien} target="_blank" rel="noopener noreferrer">
+      {etape.titre.slice(0, i + 1)}
+      <span style={{ whiteSpace: "nowrap" }}>
+        {etape.titre.slice(i + 1)}
+        <IcoExterne />
+      </span>
+    </a>
+  )
+}
+
+// ---------- État de la page ----------
+
+function usePage() {
+  const { aujourdhui } = useCoquille()
+  const { completions, hydrated, markCompleted, markUncompleted } = useCompletions()
+  const [filtres, setFiltres] = useState<Record<Demarche, boolean>>(() => Object.fromEntries(FILTRES.map((f) => [f.cle, f.presse])) as Record<Demarche, boolean>)
+  const [toast, setToast] = useState<string | null>(null)
+  const jour = jourIso(aujourdhui)
+
+  useEffect(() => {
+    if (!toast) return
+    const t = setTimeout(() => setToast(null), DUREE_TOAST_MS)
+    return () => clearTimeout(t)
+  }, [toast])
+
+  // Tout ce qui dépend du jour ou des étapes faites attend le client : la page est pré-rendue au build, à une autre
+  // date que celle du navigateur, et les étapes faites ne sont lues qu'au montage (completions-context).
+  const visibles = hydrated ? ETAPES.filter((e) => filtres[e.demarche]) : []
+  const aFaire = visibles.filter((e) => !completions[e.id])
+  const tete = prochaineEtape(aFaire, jour)
+  const mois = parMois(aFaire.filter((e) => e.id !== tete?.etape.id && e.fin >= jour))
+  const faites = listeFaites(visibles, completions)
+
+  const faire = useCallback(
+    (id: string) => {
+      markCompleted(id)
+      setToast(id)
+    },
+    [markCompleted],
+  )
+  const annuler = useCallback(() => {
+    if (toast) markUncompleted(toast)
+    setToast(null)
+  }, [toast, markUncompleted])
+
+  return {
+    pret: hydrated,
+    jour,
+    filtres,
+    basculer: (d: Demarche) => setFiltres((f) => ({ ...f, [d]: !f[d] })),
+    tete,
+    mois,
+    faites,
+    estFaite: (id: string) => Boolean(hydrated && completions[id]),
+    faire,
+    refaire: markUncompleted,
+    toast,
+    annuler,
+  }
+}
+
+type Page = ReturnType<typeof usePage>
+
+/** Fondus du haut et du bas : montrés quand il reste de la page au-dessus ou au-dessous. */
+function useFondus(ref: RefObject<HTMLElement | null>) {
+  const [f, setF] = useState({ haut: false, bas: false })
+  const lire = useCallback(() => {
+    const el = ref.current
+    if (!el) return
+    const haut = el.scrollTop > 0
+    const bas = el.scrollTop + el.clientHeight < el.scrollHeight - 1
+    setF((p) => (p.haut === haut && p.bas === bas ? p : { haut, bas }))
+  }, [ref])
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    el.addEventListener("scroll", lire, { passive: true })
+    const ro = new ResizeObserver(lire)
+    ro.observe(el)
+    return () => {
+      el.removeEventListener("scroll", lire)
+      ro.disconnect()
+    }
+  }, [ref, lire])
+  // Le contenu change de hauteur (étape cochée, filtre) sans que le conteneur change de taille : relire après rendu.
+  useEffect(lire)
+  return f
+}
+
+const FONDU_HAUT = { position: "absolute", left: "0", right: "0", top: "0", height: "70px", background: "linear-gradient(#FBF9F3 20%, rgba(251,249,243,0))", pointerEvents: "none", zIndex: "2" } as const
+const fonduBas = (hauteur: string) => ({ position: "absolute", left: "0", right: "0", bottom: "0", height: hauteur, background: "linear-gradient(rgba(251,249,243,0), #FBF9F3 85%)", pointerEvents: "none" }) as const
+
+// ---------- Morceaux communs ----------
+
+function Filtres({ page, tel }: { page: Page; tel: boolean }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useGlisser(ref)
+  return (
+    <div ref={ref} className="filtres" role="group" aria-label="Démarches affichées" style={tel ? { flexWrap: "nowrap", marginRight: "-16px", paddingRight: "16px", overflow: "hidden" } : undefined}>
+      {FILTRES.map((f) => (
+        <button key={f.cle} className="filtre" type="button" aria-pressed={page.filtres[f.cle]} style={tel ? { minHeight: "44px" } : undefined} onClick={() => page.basculer(f.cle)}>
+          <i style={{ background: page.filtres[f.cle] ? f.couleur : "transparent" }} />
+          {f.nom}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function Actions({ page, tete, style }: { page: Page; tete: Tete; style?: React.CSSProperties }) {
+  return (
+    <div className="pe-actions" style={style}>
+      <a className="btn-pe plein" href={tete.etape.lien} target="_blank" rel="noopener noreferrer">
+        {tete.etape.tete.bouton}
+        <IcoExterne />
+      </a>
+      <button className="btn-pe creux" type="button" onClick={() => page.faire(tete.etape.id)}>
+        <IcoCoche />
+        {TEXTES.fait}
+      </button>
+    </div>
+  )
+}
+
+function Coche({ page, etape }: { page: Page; etape: Etape }) {
+  const faite = page.estFaite(etape.id)
+  return (
+    <button
+      className={faite ? "coche faite" : "coche"}
+      type="button"
+      aria-pressed={faite}
+      aria-label={`${faite ? TEXTES.faites.bouton : TEXTES.fait} : ${etape.titre}`}
+      onClick={() => (faite ? page.refaire(etape.id) : page.faire(etape.id))}
+    >
+      <IcoCoche />
+    </button>
+  )
+}
+
+const ancre = (prefixe: string, texte: string) => `${prefixe}-${texte.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()}`
+
+function Toast({ page, style }: { page: Page; style: React.CSSProperties }) {
+  return (
+    <div role="status" style={style}>
+      {page.toast && (
+        <p className="toast" style={{ margin: "0" }}>
+          <IcoCoche />
+          {TEXTES.toast.texte}
+          <button className="annuler-t" type="button" onClick={page.annuler}>
+            {TEXTES.toast.annuler}
+          </button>
+        </p>
+      )}
+    </div>
+  )
+}
+
+// ---------- Ordinateur ----------
+
+function Frise({ page }: { page: Page }) {
+  const auj = positionAujourdhui(page.jour)
+  const sections = new Set(page.mois.map((m) => m.titre))
+  const faite = (ids: string[]) => ids.length > 0 && ids.every((id) => page.estFaite(id))
+  return (
+    <div className="frise-e" role="group" aria-label={FRISE.libelle}>
+      <div className="fe-ligne">
+        <span />
+        <div className="fe-mois">
+          {FRISE.mois.map((m, i) => {
+            const etat = etatMois(i, page.jour)
+            const cls = etat ? `fe-m ${etat}` : "fe-m"
+            // Le titre de la frise est abrégé (« JUIL. ») ; la section de la liste porte le mois entier.
+            const titre = sections.has(m) ? m : [...sections].find((s) => s.startsWith(m.replace(".", "")))
+            const courant = etat === "actuel" ? { "aria-current": "date" as const } : {}
+            return titre ? (
+              <a key={m} className={cls} href={`#${ancre("o-mois", titre)}`} {...courant}>
+                {m}
+              </a>
+            ) : (
+              <span key={m} className={cls} {...courant}>
+                {m}
+              </span>
+            )
+          })}
+        </div>
+      </div>
+      {FRISE.pistes
+        .filter((p) => page.filtres[p.demarche])
+        .map((p) => (
+          <div key={p.lib} className="fe-ligne">
+            <span className="fe-lib">{p.lib}</span>
+            <div className="fe-piste">
+              {p.barres.map((b) => {
+                const g = positionFrise(b.debut)
+                const largeur = Math.round((positionFrise(b.fin, true) - g) * 1000) / 1000
+                const fait = faite(b.etapes)
+                const cls = `fe-barre ${b.demarche}${fait || b.fin < page.jour ? " passe" : ""}`
+                const style = { left: `${g}%`, width: `calc(${largeur}% - 3px)` }
+                const contenu = (
+                  <>
+                    {fait && <IcoCoche style={{ width: "13px", height: "13px", marginRight: "4px", flex: "none" }} />}
+                    {b.texte}
+                  </>
+                )
+                return b.etapes.length ? (
+                  <a key={b.texte} className={cls} href={`#o-etape-${b.etapes[0]}`} style={style}>
+                    {contenu}
+                  </a>
+                ) : (
+                  <span key={b.texte} className={cls} style={style}>
+                    {contenu}
+                  </span>
+                )
+              })}
+              {auj !== null && <span className="fe-auj" aria-hidden="true" style={{ left: `${auj}%` }} />}
+            </div>
+          </div>
+        ))}
+    </div>
+  )
+}
+
+function LigneOrdi({ page, etape }: { page: Page; etape: Etape }) {
+  return (
+    <li id={`o-etape-${etape.id}`} className="ech-ligne">
+      <span className="ech-quand">
+        <small>{etape.lib}</small>
+        <b>{dateCourte(etape.jour)}</b>
+      </span>
+      <div className="ech-quoi">
+        <TitreLien etape={etape} />
+        <span>{etape.detail}</span>
+      </div>
+      <span className={`tag-e ${etape.demarche}`}>{NOM_DEMARCHE[etape.demarche]}</span>
+      <Coche page={page} etape={etape} />
+    </li>
+  )
+}
+
+function PageOrdi({ page }: { page: Page }) {
+  const { repliee, basculerRepli } = useCoquille()
+  const ref = useRef<HTMLDivElement>(null)
+  const fondus = useFondus(ref)
+  const t = page.tete
+  return (
+    <main id="main" tabIndex={-1} style={{ position: "relative", outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: "column" }}>
+      <section className="poss" aria-labelledby="ech-titre" style={{ gap: "22px" }}>
+        <div ref={ref} className="ech-page ech-defile" style={{ position: "absolute", inset: "0", overflowY: "auto", scrollbarWidth: "none", padding: "30px 30px 24px", display: "flex", flexDirection: "column", gap: "22px" }}>
+          <div className="ech-tete">
+            <h1 id="ech-titre">
+              {repliee && (
+                <button className="ico" type="button" aria-label="Afficher le menu" onClick={basculerRepli} style={{ marginRight: "8px", verticalAlign: "middle" }}>
+                  <IcoReplier />
+                </button>
+              )}
+              Échéances
+            </h1>
+            <Filtres page={page} tel={false} />
+          </div>
+          {t && (
+            <section className="prochaine" aria-labelledby="pe-titre">
+              <div className="pe-quand">
+                <span className="pe-lib">{TEXTES.prochaine}</span>
+                {t.ouvre && <span className="pe-ouvre">Ouvre le</span>}
+                <span className="pe-date">{dateCourte(t.date)}</span>
+              </div>
+              <div className="pe-quoi">
+                <h2 id="pe-titre">{t.titre}</h2>
+                <p>{t.texte}</p>
+              </div>
+              <Actions page={page} tete={t} />
+            </section>
+          )}
+          {page.pret && <Frise page={page} />}
+          <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+            {page.mois.map((m) => (
+              <section key={m.titre} id={ancre("o-mois", m.titre)} className="mois-e">
+                <h2>{m.titre}</h2>
+                <ul className="liste-e">
+                  {m.etapes.map((e) => (
+                    <LigneOrdi key={e.id} page={page} etape={e} />
+                  ))}
+                </ul>
+              </section>
+            ))}
+            {page.faites.length > 0 && (
+              <section className="mois-e" aria-label="Déjà fait">
+                <h2>{TEXTES.titreFaites}</h2>
+                <ul className="liste-e">
+                  {page.faites.map(({ etape, le }) => (
+                    <li key={etape.id} id={`o-etape-${etape.id}`} className="ech-ligne faite">
+                      <span className="ech-quand">
+                        <small>{TEXTES.faites.lib}</small>
+                        <b>{dateCourte(jourIso(new Date(le)))}</b>
+                      </span>
+                      <div className="ech-quoi">
+                        <TitreLien etape={etape} />
+                      </div>
+                      <button className="btn-refaire" type="button" onClick={() => page.refaire(etape.id)}>
+                        {TEXTES.faites.bouton}
+                      </button>
+                      <Coche page={page} etape={etape} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            <p className="note-e">{TEXTES.note}</p>
+          </div>
+        </div>
+        {fondus.haut && <div aria-hidden="true" data-fondu="haut" style={FONDU_HAUT} />}
+        {fondus.bas && <div aria-hidden="true" data-fondu="bas" style={fonduBas("90px")} />}
+      </section>
+      {/* Atelier : left 276, right 12, bottom 36 dans l'écran de 1280 x 860, soit toute la largeur de cette zone, 24 px
+          au-dessus de son bas. En position absolue comme dans l'atelier : en position fixe, le texte du toast est
+          lissé autrement (175 pixels au compte strict sur 7.2 ordinateur, 15/10). */}
+      <Toast page={page} style={{ position: "absolute", left: "0", right: "0", bottom: "24px", display: "flex", justifyContent: "center", zIndex: "5", pointerEvents: page.toast ? "auto" : "none" }} />
+    </main>
+  )
+}
+
+// ---------- Téléphone ----------
+
+function LigneTel({ page, etape }: { page: Page; etape: Etape }) {
+  return (
+    <li id={`t-etape-${etape.id}`} className="ech-ligne mob">
+      <div className="ech-quoi">
+        <span className="ech-date">{dateTelephone(etape)}</span>
+        <TitreLien etape={etape} />
+        <span>{etape.detail}</span>
+        <span className={`tag-e ${etape.demarche}`}>{NOM_DEMARCHE[etape.demarche]}</span>
+      </div>
+      <Coche page={page} etape={etape} />
+    </li>
+  )
+}
+
+function PageTel({ page }: { page: Page }) {
+  const { ouvrirMenu } = useCoquille()
+  const ref = useRef<HTMLDivElement>(null)
+  const fondus = useFondus(ref)
+  const t = page.tete
+  return (
+    <>
+    <main id="main-tel" tabIndex={-1} className="lecture" aria-labelledby="ech-titre-tel" style={{ outline: "none", borderRadius: "30px" }}>
+      <div style={{ flex: "none", height: "60px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "6px", padding: "0 6px", borderBottom: "1px solid #EDE8DC", position: "relative", zIndex: "3", background: "#FBF9F3" }}>
+        <button className="ico" type="button" aria-label="Menu" style={{ width: "44px", height: "44px", color: "#1F3D2B" }} onClick={ouvrirMenu}>
+          <IcoMenu />
+        </button>
+        <h1 id="ech-titre-tel" style={{ margin: "0", flex: "1", minWidth: "0", textAlign: "center", fontSize: "15px", fontWeight: "700" }}>
+          Échéances
+        </h1>
+        <span aria-hidden="true" style={{ width: "44px", height: "44px", flex: "none" }} />
+      </div>
+      <div style={{ flex: "1", minHeight: "0", overflow: "hidden", position: "relative" }}>
+        <div ref={ref} className="ech-page ech-defile" style={{ position: "absolute", inset: "0", overflowY: "auto", scrollbarWidth: "none", padding: "16px 16px 20px", display: "flex", flexDirection: "column", gap: "16px" }}>
+          <Filtres page={page} tel />
+          {t && (
+            <section className="prochaine" aria-labelledby="pe-titre-tel" style={{ gridTemplateColumns: "1fr", gap: "12px", padding: "20px 18px 18px", borderRadius: "22px" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <span className="pe-lib">{TEXTES.prochaine}</span>
+              </div>
+              <div className="pe-quoi" style={{ gap: "4px" }}>
+                {t.ouvre && <span className="pe-ouvre">Ouvre le</span>}
+                <span className="pe-date" style={{ fontSize: "32px" }}>
+                  {dateCourte(t.date)}
+                </span>
+                <h2 id="pe-titre-tel" style={{ fontSize: "18px" }}>
+                  {t.titre}
+                </h2>
+                <p style={{ fontSize: "14.5px" }}>{t.texte}</p>
+              </div>
+              <Actions page={page} tete={t} style={{ marginTop: "4px" }} />
+            </section>
+          )}
+          {page.mois.map((m) => (
+            <section key={m.titre} id={ancre("t-mois", m.titre)} className="mois-e">
+              <h2>{m.titre}</h2>
+              <ul className="liste-e">
+                {m.etapes.map((e) => (
+                  <LigneTel key={e.id} page={page} etape={e} />
+                ))}
+              </ul>
+            </section>
+          ))}
+          {page.faites.length > 0 && (
+            <section className="mois-e" aria-label="Déjà fait">
+              <h2>{TEXTES.titreFaites}</h2>
+              <ul className="liste-e">
+                {page.faites.map(({ etape, le }) => (
+                  <li key={etape.id} id={`t-etape-${etape.id}`} className="ech-ligne mob faite">
+                    <div className="ech-quoi">
+                      <span className="ech-date">{`Fait le ${dateLongue(jourIso(new Date(le)))}`}</span>
+                      <TitreLien etape={etape} />
+                      <button className="btn-refaire" type="button" style={{ marginLeft: "-4px", minHeight: "36px" }} onClick={() => page.refaire(etape.id)}>
+                        {TEXTES.faites.bouton}
+                      </button>
+                    </div>
+                    <Coche page={page} etape={etape} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          <p className="note-e">{TEXTES.note}</p>
+        </div>
+        {fondus.haut && <div aria-hidden="true" data-fondu="haut" style={FONDU_HAUT} />}
+        {/* L'atelier allonge le fondu du bas sous la confirmation (110 px, 150 px en 7.2). */}
+        {fondus.bas && <div aria-hidden="true" data-fondu="bas" style={fonduBas(page.toast ? "150px" : "110px")} />}
+      </div>
+    </main>
+    {/* Comme dans l'atelier : en position absolue dans l'écran (styleTel le rend positionné), hors de la surface de
+        lecture et hors du flux. Mesures du 15/10 sur 7.2 téléphone, boîtes identiques dans les trois cas : en
+        position fixe, le texte est lissé en niveaux de gris au lieu des sous-pixels de l'atelier (3 544 pixels) ; en
+        absolu dans la surface de lecture, l'ombre est coupée par ses coins arrondis (49 851). */}
+    <Toast page={page} style={{ position: "absolute", left: "8px", right: "8px", bottom: "30px", display: "flex", justifyContent: "center", zIndex: "5", pointerEvents: page.toast ? "auto" : "none" }} />
+    </>
+  )
+}
+
+function Contenu({ vue }: { vue: "ordi" | "tel" }): ReactNode {
+  const page = usePage()
+  return vue === "ordi" ? <PageOrdi page={page} /> : <PageTel page={page} />
+}
+
+export function Echeances() {
+  return (
+    <Coquille
+      ordi={<Contenu vue="ordi" />}
+      tel={<Contenu vue="tel" />}
+      styleTel={{ position: "relative", overflow: "hidden", background: "#F4F1E8", padding: "8px", display: "flex", flexDirection: "column", gap: "8px" }}
+    />
+  )
+}
+

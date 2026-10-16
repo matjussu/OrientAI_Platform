@@ -46,7 +46,21 @@ export const SECURITY_HEADERS = [
   { key: "X-Frame-Options", value: "DENY" },
 ] as const
 
+/**
+ * Routes de l'ancienne interface (fb1ca08), retirées par la refonte Clairière : redirigées en 308 vers l'accueil
+ * (décision de Jarvis du 16/10, rapport de bascule). L'ancienne barre latérale et l'avis « prototype » pointaient vers
+ * /ai-grand-challenge-2026 : des favoris peuvent exister. /calendrier, lui, mène à /echeances (src/app/calendrier).
+ */
+export const REDIRECTIONS = ["/ai-grand-challenge-2026", "/onboarding", "/recit"].map((source) => ({
+  source,
+  destination: "/",
+  permanent: true,
+}))
+
 const nextConfig: NextConfig = {
+  async redirects() {
+    return REDIRECTIONS
+  },
   async headers() {
     return [
       {
@@ -56,22 +70,16 @@ const nextConfig: NextConfig = {
     ]
   },
   experimental: {
+    // Transitions de navigation (src/lib/clairiere/scene.ts), go de Matteo 12823 (16/10/2026).
+    viewTransition: true,
     /**
      * Tree-shaking pour les gros packages — réduit le bundle final + speed-up
      * dev compile. Liste calibrée sur l'inventaire des dépendances utilisées :
      * - `lucide-react` : ~1500 icônes exportées, on en utilise ~50
-     * - `motion` : framer-motion v12, bundle conséquent
-     * - `react-markdown` : remark/rehype internals tirent du poids
      * - `@base-ui/react` : primitives shadcn base-nova
-     * - `sonner` : toast notifications
+     * (`motion`, `react-markdown` et `sonner` retirés le 16/10 avec les anciens écrans : plus importés nulle part.)
      */
-    optimizePackageImports: [
-      "lucide-react",
-      "motion",
-      "react-markdown",
-      "@base-ui/react",
-      "sonner",
-    ],
+    optimizePackageImports: ["lucide-react", "@base-ui/react"],
   },
 }
 

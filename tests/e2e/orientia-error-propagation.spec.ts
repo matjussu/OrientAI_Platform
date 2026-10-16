@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect, test, type Page } from "@playwright/test"
 
 /**
  * E2E propagation des erreurs backend OrientIA → route Hono → UI React.
@@ -13,7 +13,26 @@ import { expect, test } from "@playwright/test"
  * mock côté serveur Next.js). Les unit tests `orientia-client.test.ts` valident
  * la couche client TS → backend. Ces E2E valident la couche UI → route Hono.
  * Ensemble = chaîne complète testée.
+ *
+ * Refonte Clairière (ordre 2026-10-16-1720) : l'encadré rouge de fb1ca08, qui montrait le message brut et le
+ * request_id, est remplacé par la ligne de panne de l'atelier (écran 4.3, LignePanne.tsx:1-10) : une phrase calme,
+ * « Réessayer », jamais de message technique. L'intention reste : le code d'erreur du relais arrive jusqu'à l'élève
+ * sous une forme lisible. S'y ajoute : rien de technique ne lui est montré.
  */
+
+/**
+ * Ligne de panne 4.3 dans le fil, annoncée (role=status, dans la région log), avec son action ; ni le message du
+ * relais ni son identifiant ne sont montrés.
+ */
+async function attendrePanneCalme(page: Page, requestId: string, extraitDuMessage: string) {
+  const fil = page.getByRole("log", { name: "Conversation avec Claire" })
+  const panne = fil.getByRole("status").filter({ hasText: "Claire ne répond pas pour le moment" })
+  await expect(panne).toBeVisible()
+  await expect(panne.getByRole("button", { name: "Réessayer" })).toBeVisible()
+  await expect(fil).not.toContainText(requestId)
+  await expect(fil).not.toContainText(extraitDuMessage)
+}
+
 test.beforeEach(async ({ context }) => {
   // Seed profil pour bypass OnboardingGate et atterrir directement sur la home
   // conversationnelle (cohérent pattern keyboard-nav.spec.ts).
@@ -51,20 +70,11 @@ test("UI shows validation error when /api/v1/ask returns 400 VALIDATION_ERROR (s
   )
 
   await page.goto("/")
-  const textarea = page.getByRole("textbox", { name: /question d'orientation/i })
+  const textarea = page.getByRole("textbox", { name: /^votre question/i })
   await textarea.fill("Question test pour scénario H1 propagation")
   await textarea.press("Enter")
 
-  // L'erreur s'affiche dans role="alert" avec le message backend
-  // Scope dans le log container pour éviter la collision strict-mode avec
-  // `#__next-route-announcer__` (role="alert" injecté par Next.js App Router).
-  const alert = page
-    .getByRole("log", { name: /Conversation avec OrientAI/i })
-    .getByRole("alert")
-  await expect(alert).toBeVisible()
-  await expect(alert).toContainText("ta question ou l'historique est trop long")
-  // Le request_id technique est affiché en monospace pour support debug
-  await expect(alert).toContainText("test-validation-123")
+  await attendrePanneCalme(page, "test-validation-123", "trop long")
 })
 
 test("UI shows timeout error when /api/v1/ask returns 504 ORIENTIA_TIMEOUT (scenario timeout H2)", async ({
@@ -91,16 +101,9 @@ test("UI shows timeout error when /api/v1/ask returns 504 ORIENTIA_TIMEOUT (scen
   )
 
   await page.goto("/")
-  const textarea = page.getByRole("textbox", { name: /question d'orientation/i })
+  const textarea = page.getByRole("textbox", { name: /^votre question/i })
   await textarea.fill("Question test pour scénario H2 timeout pipeline")
   await textarea.press("Enter")
 
-  // Scope dans le log container pour éviter la collision strict-mode avec
-  // `#__next-route-announcer__` (role="alert" injecté par Next.js App Router).
-  const alert = page
-    .getByRole("log", { name: /Conversation avec OrientAI/i })
-    .getByRole("alert")
-  await expect(alert).toBeVisible()
-  await expect(alert).toContainText("OrientIA a mis trop de temps")
-  await expect(alert).toContainText("test-timeout-456")
+  await attendrePanneCalme(page, "test-timeout-456", "trop de temps")
 })

@@ -75,7 +75,7 @@ const etat = () =>
     const main = document.querySelector("main")
     const haut = main.getBoundingClientRect().top
     const q = [...document.querySelectorAll('article[aria-label="Votre question"]')].at(-1)
-    const r = [...document.querySelectorAll('article[aria-label="Réponse OrientAI"]')].at(-1)
+    const r = [...document.querySelectorAll('article[aria-label="Réponse de Claire"]')].at(-1)
     return {
       scrollTop: main.scrollTop,
       question: q ? q.getBoundingClientRect().top - haut : null,
@@ -90,7 +90,7 @@ async function poser(t) {
   await zone.press("Enter")
 }
 const reponseArrivee = async (n) => {
-  await p.waitForFunction((k) => document.querySelectorAll('article[aria-label="Réponse OrientAI"]').length >= k, n, { timeout: 60000 })
+  await p.waitForFunction((k) => document.querySelectorAll('article[aria-label="Réponse de Claire"]').length >= k, n, { timeout: 60000 })
   await p.waitForFunction(() => !document.querySelector('[data-testid="etape-en-cours"]'), null, { timeout: 60000 })
   await attendre(900) // fin de l'apparition (0,6 s) et d'un éventuel défilement doux
 }
@@ -117,7 +117,7 @@ try {
   check(Math.abs(apres.scrollTop - pendant.scrollTop) <= 2, `${APPAREIL} 2. la vue ne bouge pas à l'arrivée (scrollTop ${pendant.scrollTop.toFixed(0)} -> ${apres.scrollTop.toFixed(0)})`)
   check(apres.reponse !== null && apres.reponse >= 0 && apres.reponse < apres.hauteurVue / 2, `${APPAREIL} 2b. le début de la réponse est visible (${apres.reponse?.toFixed(0)} px)`)
   check(await boutonFin().isVisible(), `${APPAREIL} 3. « Aller à la fin » présent, la fin est hors écran`)
-  const article = p.getByRole("article", { name: "Réponse OrientAI" }).last()
+  const article = p.getByRole("article", { name: "Réponse de Claire" }).last()
   check((await article.getByText("Textes officiels").count()) === 1, `${APPAREIL} 6. ligne « Textes officiels » (réponse avec bloc et procédures)`)
   check((await article.locator('a[href^="http"]').filter({ hasNotText: /Fiche officielle/ }).count()) > 0, `${APPAREIL} 6b. ses liens`)
   check((await article.getByText("Sources", { exact: true }).count()) === 0, `${APPAREIL} 6c. plus de liste « Sources »`)
@@ -140,7 +140,7 @@ try {
   await reponseArrivee(2)
   const arrivee = await etat()
   check(Math.abs(arrivee.scrollTop - remonte.scrollTop) <= 2, `${APPAREIL} 4. défilement de l'élève respecté (${remonte.scrollTop.toFixed(0)} -> ${arrivee.scrollTop.toFixed(0)})`)
-  const article2 = p.getByRole("article", { name: "Réponse OrientAI" }).last()
+  const article2 = p.getByRole("article", { name: "Réponse de Claire" }).last()
   check((await article2.getByText("Textes officiels").count()) === 1, `${APPAREIL} 6e. réponse sans bloc : ligne « Textes officiels »`)
   await p.screenshot({ path: `${SORTIE}/${APPAREIL}-4-eleve-a-defile.png` })
 
@@ -150,7 +150,7 @@ try {
   await p.locator("textarea").waitFor({ timeout: 20000 })
   if (APPAREIL === "mobile") await p.getByRole("button", { name: "Ouvrir la navigation" }).click()
   await p.getByRole("navigation", { name: "Conversations récentes" }).getByRole("link").first().click()
-  await p.waitForFunction(() => document.querySelectorAll('article[aria-label="Réponse OrientAI"]').length >= 2, null, { timeout: 20000 })
+  await p.waitForFunction(() => document.querySelectorAll('article[aria-label="Réponse de Claire"]').length >= 2, null, { timeout: 20000 })
   await attendre(900)
   const rouvert = await etat()
   check(rouvert.question !== null && Math.abs(rouvert.question) <= 8, `${APPAREIL} 5. réouverture sur la dernière question (${rouvert.question?.toFixed(0)} px)`)

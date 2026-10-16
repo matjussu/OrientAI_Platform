@@ -41,7 +41,7 @@ test("skip-link is reachable via first Tab and jumps to main", async ({
  */
 test("Tab cycle reaches the chat textarea", async ({ page }) => {
   await page.goto("/")
-  const textarea = page.getByRole("textbox", { name: /question d'orientation/i })
+  const textarea = page.getByRole("textbox", { name: /^votre question/i })
   await expect(textarea).toBeVisible()
   for (let i = 0; i < 35; i++) {
     if (await textarea.evaluate((el) => el === document.activeElement)) break
@@ -51,23 +51,24 @@ test("Tab cycle reaches the chat textarea", async ({ page }) => {
 })
 
 /**
- * RGAA 7.1 / WCAG 2.1.2 — Le drawer de paramètres a11y doit (a) trapper le focus
- * pendant qu'il est ouvert et (b) se fermer avec Escape, le focus revenant à
- * l'élément déclencheur. Le bouton "Paramètres d'accessibilité" est dans la
- * sidebar (footer profil) sur desktop ; il n'apparaît qu'avec un profil seedé.
+ * RGAA 7.1 / WCAG 2.1.2 : la confirmation « Tout effacer » de la page Réglages (refonte Clairière, sous-lot 3b,
+ * écran 9.2) garde le focus pendant qu'elle est ouverte et se ferme avec Échap, le focus revenant au bouton
+ * déclencheur. Elle remplace le panneau d'accessibilité de fb1ca08 (A11ySettings, retiré), que ce test visait.
  */
-test("A11y drawer traps focus and closes on Escape", async ({ page }) => {
-  await page.goto("/")
-  const trigger = page
-    .getByRole("button", { name: /Paramètres d'accessibilité/i })
-    .first()
-  await trigger.scrollIntoViewIfNeeded()
+test("Tout effacer : la confirmation garde le focus et se ferme avec Échap", async ({ page }) => {
+  await page.goto("/reglages")
+  const trigger = page.getByRole("button", { name: "Tout effacer sur cet appareil" }).first()
   await trigger.click()
 
-  const drawer = page.getByRole("dialog")
-  await expect(drawer).toBeVisible()
+  const dialogue = page.getByRole("dialog")
+  await expect(dialogue).toBeVisible()
+  await expect(dialogue.getByRole("button", { name: "Annuler" })).toBeFocused()
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.press("Tab")
+    expect(await page.evaluate(() => document.activeElement?.closest('[role="dialog"]') !== null)).toBe(true)
+  }
 
   await page.keyboard.press("Escape")
-  await expect(drawer).toBeHidden()
+  await expect(dialogue).toBeHidden()
   await expect(trigger).toBeFocused()
 })

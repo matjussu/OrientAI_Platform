@@ -1,0 +1,113 @@
+{
+  "Pos-1-parcours-ordi.png": {
+    "ecran": "Pos-1-parcours-ordi.dc.html",
+    "titre": "5.1 Mon parcours : ordinateur (frise par années, suites en pointillés)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "7d48147713bf7e6ddae1c524c09dfed9b0ac023c26e278fcaac903989dc41197",
+    "derivee": {
+      "retires": {
+        ".barre > span « Université Toulouse III, Toulouse » -> « Université Toulouse III »": 1,
+        ".barre > span « IUT de Toulouse, Toulouse » -> « IUT de Toulouse »": 1,
+        ".barre > span « IUT de Blagnac, Blagnac » -> « IUT de Blagnac »": 1,
+        ".barre > span « INSA Toulouse, Toulouse » -> « INSA Toulouse »": 1
+      },
+      "sha256": "606e0665f5ceeb66ec1beb960478dd1fac84d8de929fa41431334c789987d621"
+    }
+  },
+  "Pos-1-parcours-tel.png": {
+    "ecran": "Pos-1-parcours-tel.dc.html",
+    "titre": "5.1 Mon parcours : téléphone (une formation par ligne, règle des années)",
+    "w": 390,
+    "h": 844,
+    "sha256": "5b7284a089d68ab4898bb0e44aea500fddc1eda23c3c71a80f685a8571c02e65",
+    "derivee": {
+      "retires": {
+        ".lieu-p « Université Toulouse III, Toulouse » -> « Université Toulouse III »": 1,
+        ".lieu-p « IUT de Toulouse, Toulouse » -> « IUT de Toulouse »": 1,
+        ".lieu-p « IUT de Blagnac, Blagnac » -> « IUT de Blagnac »": 1,
+        ".lieu-p « INSA Toulouse, Toulouse » -> « INSA Toulouse »": 1
+      },
+      "sha256": "925971931cadce47f8c1bfdf646d1199a8b0d29fd5d45f54c0ca2c1710bf7f04"
+    }
+  },
+  "Pos-2-vide-ordi.png": {
+    "ecran": "Pos-2-vide-ordi.dc.html",
+    "titre": "5.2 Page vide : ordinateur (comment sauvegarder, bouton vers Claire)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "2863c4afc9ca1b036dccce027785dcd9fad24020f0a35f4c83c9f302e9f4e035",
+    "derivee": {
+      "retires": {
+        ".mini-carte span « IUT de Toulouse, Toulouse » -> « IUT de Toulouse »": 1
+      },
+      "sha256": "7dfe4efea32c94ae1d828f2da39f7f85bd501ba4374dffaa3983c75d998d91c8"
+    }
+  },
+  "Pos-2-vide-tel.png": {
+    "ecran": "Pos-2-vide-tel.dc.html",
+    "titre": "5.2 Page vide : téléphone",
+    "w": 390,
+    "h": 844,
+    "sha256": "193d6c10a027dbfd0345e8ca5f526332557b593eac53f3b5af3e576a306227ea",
+    "derivee": {
+      "retires": {
+        ".mini-carte span « IUT de Toulouse, Toulouse » -> « IUT de Toulouse »": 1
+      },
+      "sha256": "4b4571ad5cdb7d85ce9381451b5276f293a5ffe095366c0b16b30f687c4f9ec2"
+    }
+  },
+  "Pos-3-une-ordi.png": {
+    "ecran": "Pos-3-une-ordi.dc.html",
+    "titre": "5.3 Une formation : ordinateur (suites en pointillés, invitation à demander à Claire)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "9c19a440216c964f1341717b1ba6028e4c60620564f99ae6d5561f0c17f365ab",
+    "derivee": {
+      "retires": {
+        ".barre > span « Université Toulouse III, Toulouse » -> « Université Toulouse III »": 1
+      },
+      "sha256": "063f73e145865652d7687836a50fd9e3d7460ee3756fa810379bd127602bc324"
+    }
+  },
+  "Pos-3-une-tel.png": {
+    "ecran": "Pos-3-une-tel.dc.html",
+    "titre": "5.3 Une formation : téléphone",
+    "w": 390,
+    "h": 844,
+    "sha256": "6af8094ddc7fbf38247442183e58854b21ba849eda5ec54ec839964d208648c5",
+    "derivee": {
+      "retires": {
+        ".lieu-p « Université Toulouse III, Toulouse » -> « Université Toulouse III »": 1
+      },
+      "sha256": "bb30ab685cb7efefa20d4d20d4737867cae996c8bb6caf2140681e671adfb951"
+    }
+  },
+  "Conv-5-fiche-ordi.png": {
+    "ecran": "Conv-5-fiche-ordi.dc.html",
+    "titre": "2.4 Fiche formation : ordinateur (barre latérale repliée tant que la fiche est ouverte)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "bfa46b2014bb2e3051f137d6d3dacf9d28bc1582452b2fae8dac8bceabcc3ad9",
+    "derivee": {
+      "retires": {
+        ".carte-f .faits .fait:nth-child(3)": 3,
+        ".carte-f .etiq = « Non sélective »": 1,
+        ".carte-f .etiq = « Prépa intégrée »": 1,
+        ".fiche .note-chiffres « Parcoursup 2025, Service-public.fr » -> « Parcoursup 2023 à 2025, Ministère de l'Enseignement supérieur, Service-public.fr »": 1,
+        ".carte-f .lieu « Université Toulouse III, Toulouse » -> « Université Toulouse III »": 1,
+        ".carte-f .lieu « IUT de Toulouse, Toulouse » -> « IUT de Toulouse »": 1,
+        ".carte-f .lieu « IUT de Blagnac, Blagnac » -> « IUT de Blagnac »": 1,
+        ".carte-f .lieu « INSA Toulouse, Toulouse » -> « INSA Toulouse »": 1
+      },
+      "sha256": "b2b954ef917b71e02c1e2aff8ca8c2ff85618b8686c87016205f2f40359fa3b4"
+    }
+  },
+  "Conv-5-fiche-tel.png": {
+    "ecran": "Conv-5-fiche-tel.dc.html",
+    "titre": "2.4 Fiche formation : téléphone (feuille du bas)",
+    "w": 390,
+    "h": 844,
+    "sha256": "eb2c72a1d4145a9bfbac14798bd0bd3e562089ad2f58b519849957a28be3e0ba"
+  }
+}

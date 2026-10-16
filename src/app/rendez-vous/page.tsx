@@ -1,19 +1,12 @@
 import type { Metadata } from "next"
 
-import { AppShell } from "@/components/app-shell/AppShell"
-
-import { BookingClient } from "./booking-client"
+import { RendezVous } from "@/components/clairiere/rendez-vous/RendezVous"
 
 export const metadata: Metadata = {
-  title: "Prendre rendez-vous — OrientAI",
-  description:
-    "Réservez un rendez-vous gratuit et confidentiel avec un conseiller d'orientation, en visio ou sur place.",
+  title: "Rendez-vous - Clairière",
+  description: "Vingt minutes en visio avec l'équipe de Clairière.",
 }
 
-export default function BookingPage() {
-  return (
-    <AppShell>
-      <BookingClient />
-    </AppShell>
-  )
+export default function RendezVousPage() {
+  return <RendezVous />
 }

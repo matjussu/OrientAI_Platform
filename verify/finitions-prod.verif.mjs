@@ -34,7 +34,7 @@ const etat = () =>
     const main = document.querySelector("main")
     const haut = main.getBoundingClientRect().top
     const q = [...document.querySelectorAll('article[aria-label="Votre question"]')].at(-1)
-    const r = [...document.querySelectorAll('article[aria-label="Réponse OrientAI"]')].at(-1)
+    const r = [...document.querySelectorAll('article[aria-label="Réponse de Claire"]')].at(-1)
     return { scrollTop: main.scrollTop, question: q ? q.getBoundingClientRect().top - haut : null, reponse: r ? r.getBoundingClientRect().top - haut : null, vue: main.clientHeight }
   })
 
@@ -52,7 +52,7 @@ try {
   await attendre(900)
   const pendant = await etat()
   check(pendant.question !== null && Math.abs(pendant.question) <= 8, `${APPAREIL} 1. question en haut à l'envoi (${pendant.question?.toFixed(0)} px)`)
-  const article = p.getByRole("article", { name: "Réponse OrientAI" }).last()
+  const article = p.getByRole("article", { name: "Réponse de Claire" }).last()
   await article.waitFor({ timeout: 150000 })
   await p.waitForFunction(() => !document.querySelector('[data-testid="etape-en-cours"]'), null, { timeout: 150000 })
   await attendre(1200)

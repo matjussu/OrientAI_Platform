@@ -1,0 +1,13 @@
+/* Réglages de la refonte Clairière (lot 3, sous-lot 3b), chargé par la coquille sur toutes les pages.
+ *
+ * Police adaptée à la dyslexie : la règle de globals.css (html.a11y-dyslexia body, h1-h4) ne touche pas les pages
+ * Clairière, dont la police est posée en style en ligne sur des dizaines d'éléments (atelier : 94 déclarations
+ * font-family en ligne, PROPOSITION.md §3.3) ; un style en ligne l'emporte sur toute règle sans !important. Elle est
+ * donc posée ici sur tout élément, avec !important. Espacements repris de globals.css (British Dyslexia
+ * Association : lettres +5 %, mots +12 %) ; l'interlignage n'est pas touché, il porte la mise en page. */
+html.a11y-dyslexia body,
+html.a11y-dyslexia body * {
+  font-family: "OpenDyslexic", "Comic Sans MS", system-ui, sans-serif !important;
+  letter-spacing: 0.05em !important;
+  word-spacing: 0.12em !important;
+}

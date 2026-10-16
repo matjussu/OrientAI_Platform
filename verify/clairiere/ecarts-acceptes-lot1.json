@@ -1,0 +1,1355 @@
+{
+  "_lire": "Écarts acceptés du lot 1 (même règle qu'ecarts-acceptes.json : rectangle mesuré sur l'artboard, masqué des deux côtés, reste de l'écran à 0 pixel, assertions DOM qui gardent la zone).",
+  "Home-1c-calendrier-vide-ordi.dc.html": {
+    "zones": {
+      "boite_de": ".raccourcis .raccourci:nth-child(3) .raccourci-texte"
+    },
+    "raison": "Texte du raccourci Rendez-vous changé sur décision : « Échangez 20 minutes en visio avec l'équipe de Clairière. » au lieu de « Faites le point avec un conseiller d'orientation. » (la prod n'a que la version équipe de Rendez-vous). Masqué : la boîte de ce texte seulement. Les assertions exigent la même boîte et le même style des deux côtés, donc aucun déplacement du lien en dessous.",
+    "accord": "décision Matteo 12697 (15/10 18h49, relayée par Jarvis, Q14) : texte changé",
+    "assertions": [
+      {
+        "atelier": ".raccourcis .raccourci:nth-child(3) .raccourci-texte",
+        "site": ".raccourcis .raccourci:nth-child(3) .raccourci-texte",
+        "propriete": "height"
+      },
+      {
+        "atelier": ".raccourcis .raccourci:nth-child(3) .raccourci-texte",
+        "site": ".raccourcis .raccourci:nth-child(3) .raccourci-texte",
+        "propriete": "width"
+      },
+      {
+        "atelier": ".raccourcis .raccourci:nth-child(3) .raccourci-texte",
+        "site": ".raccourcis .raccourci:nth-child(3) .raccourci-texte",
+        "propriete": "font-size"
+      },
+      {
+        "atelier": ".raccourcis .raccourci:nth-child(3) .raccourci-texte",
+        "site": ".raccourcis .raccourci:nth-child(3) .raccourci-texte",
+        "propriete": "color"
+      }
+    ]
+  },
+  "Conv-1-attente-ordi.dc.html": {
+    "zones": {
+      "boites_de": [
+        ".lecture-tete h2",
+        ".hist a.actif",
+        ".etape.cours .marque > :first-child",
+        ".etape.cours .marque"
+      ]
+    },
+    "raison": "Trois boîtes. 1) et 2) Titre de la conversation pendant l'attente : « Conversation » (neutre jusqu'à la fin du tour) au lieu du titre reformulé de l'artboard, dans l'en-tête et dans l'entrée active de la barre ; Q17 : un titre de question n'apparaît qu'à la fin du tour, jamais pour une crise (mesure du 15/10 : 9 724 pixels dans ces deux boîtes, 0 ailleurs). 3) Symbole de l'étape en cours dessiné en ligne pour l'éclosion (charte du mouvement) au lieu de l'image figée de l'atelier : 27 pixels de trame ; zone = la boîte du symbole et celle de sa marque (le symbole, posé à une demi-unité, déborde de sa boîte d'un pixel écran à droite et de sa marque à gauche, sur l'atelier comme sur le site).",
+    "accord": "titre : décision Matteo 12739 (15/10 21h03, relayée par Jarvis) ; symbole animé à la place de l'image figée, charte du mouvement : accord Jarvis 15/10 21h12 (ordinateur seulement, le téléphone est à 0) ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48",
+    "assertions": [
+      {
+        "atelier": ".lecture-tete h2",
+        "site": ".cq-ordi .lecture-tete h2",
+        "propriete": "font-size"
+      },
+      {
+        "atelier": ".lecture-tete h2",
+        "site": ".cq-ordi .lecture-tete h2",
+        "propriete": "color"
+      },
+      {
+        "atelier": ".hist a.actif",
+        "site": ".cq-ordi .hist a.actif",
+        "propriete": "height"
+      },
+      {
+        "atelier": ".hist a.actif",
+        "site": ".cq-ordi .hist a.actif",
+        "propriete": "background-color"
+      },
+      {
+        "atelier": ".etape.cours .marque > :first-child",
+        "site": ".cq-ordi .etape.cours .marque > :first-child",
+        "propriete": "width"
+      },
+      {
+        "atelier": ".etape.cours .marque > :first-child",
+        "site": ".cq-ordi .etape.cours .marque > :first-child",
+        "propriete": "height"
+      }
+    ],
+    "nature": [
+      "tramage du conteneur défilant"
+    ],
+    "mesure": "2.1 ordinateur, fil en défilement natif : 2 valeurs différentes au compte strict hors zones, 0 dans une capture d'instrument indépendant (15/10)"
+  },
+  "Conv-1-attente-tel.dc.html": {
+    "zones": {
+      "boites_de": [
+        ".lecture h2"
+      ]
+    },
+    "raison": "Titre de la conversation pendant l'attente, en-tête : « Conversation » au lieu du titre reformulé (Q17 ; mesure du 15/10 : 6 280 pixels dans cette boîte, 0 ailleurs). Le symbole animé est à 0 pixel au téléphone : pas de zone.",
+    "accord": "décision Matteo 12739 (15/10 21h03, relayée par Jarvis) ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48",
+    "assertions": [
+      {
+        "atelier": ".lecture h2",
+        "site": ".cq-tel .lecture h2",
+        "propriete": "font-size"
+      },
+      {
+        "atelier": ".lecture h2",
+        "site": ".cq-tel .lecture h2",
+        "propriete": "color"
+      }
+    ],
+    "nature": [
+      "tramage du conteneur défilant"
+    ],
+    "mesure": "même fil que 2.1 ordinateur, déclaré pour la même raison (15/10)"
+  },
+  "Conv-2C-reponse-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
+    "mesure": "fil en défilement natif, comme 2.1 ; exposants : 0 sur 79 au banc v2l",
+    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54 ; texte tel que Claire l'écrit, pastilles tirées de « Sources : », pas d'exposants, C6 au BACKLOG) ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Conv-2C-reponse-tel.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
+    "mesure": "fil en défilement natif, comme 2.1 ; exposants : 0 sur 79 au banc v2l",
+    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54 ; texte tel que Claire l'écrit, pastilles tirées de « Sources : », pas d'exposants, C6 au BACKLOG) ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Ver-1-ouvert-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant"
+    ],
+    "mesure": "fil en défilement natif, comme 2.1 ; exposants : retirés puis rendus à la référence, leur retrait ne change aucun pixel visible de cet écran (témoin de dérivation.verif.mjs, 15/10 : 0 pixel), donc la dérivation n'est pas minimale et n'est pas déclarée",
+    "accord": "défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Ver-1-ouvert-tel.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant"
+    ],
+    "mesure": "fil en défilement natif, comme 2.1 ; exposants : retirés puis rendus à la référence, leur retrait ne change aucun pixel visible de cet écran (témoin de dérivation.verif.mjs, 15/10 : 0 pixel), donc la dérivation n'est pas minimale et n'est pas déclarée",
+    "accord": "défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Ver-2-absence-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "mesure": "fil en défilement natif, comme 2.1 (aucun exposant sur cet écran : la dérivation y est refusée, rien à retirer) ; Clairière : provenance = organisme de la page (OrientIA src/api/clairiere.py:192), 2 pages « Clairière » sur 93 dans data/procedures/sources.json (l.1245-1246, l.1258-1259), origin/main fb5bf25d, 16/10",
+    "accord": "défilement natif du fil, tramage : accord Jarvis 15/10 18h48 ; décision Matteo 12886 (16/10), section et libellés : accord Jarvis 16/10",
+    "derivation": {
+      "inserer": [
+        {
+          "apres": ".verif-liste:last-of-type",
+          "html": "<p class=\"verif-titre\">INFORMATIONS DE CLAIRIÈRE</p><ul class=\"verif-liste\"></ul>",
+          "dedans": ".verif-liste:last-of-type > li:last-child"
+        }
+      ]
+    },
+    "raison": "Nos propres pages ne sont pas des pages officielles (décision Matteo 12886, 16/10, défaut 10 des planches réelles) : la ligne « Clairière, Repères et renvois » quitte « PAGES OFFICIELLES » pour une section « INFORMATIONS DE CLAIRIÈRE » à la fin du panneau."
+  },
+  "Ver-2-absence-tel.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "mesure": "fil en défilement natif, comme 2.1 (aucun exposant sur cet écran : la dérivation y est refusée, rien à retirer) ; Clairière : provenance = organisme de la page (OrientIA src/api/clairiere.py:192), 2 pages « Clairière » sur 93 dans data/procedures/sources.json (l.1245-1246, l.1258-1259), origin/main fb5bf25d, 16/10",
+    "accord": "défilement natif du fil, tramage : accord Jarvis 15/10 18h48 ; décision Matteo 12886 (16/10), section et libellés : accord Jarvis 16/10",
+    "derivation": {
+      "inserer": [
+        {
+          "apres": ".verif-liste:last-of-type",
+          "html": "<p class=\"verif-titre\">INFORMATIONS DE CLAIRIÈRE</p><ul class=\"verif-liste\"></ul>",
+          "dedans": ".verif-liste:last-of-type > li:last-child"
+        }
+      ]
+    },
+    "raison": "Nos propres pages ne sont pas des pages officielles (décision Matteo 12886, 16/10, défaut 10 des planches réelles) : la ligne « Clairière, Repères et renvois » quitte « PAGES OFFICIELLES » pour une section « INFORMATIONS DE CLAIRIÈRE » à la fin du panneau."
+  },
+  "Conv-3-formations-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src",
+        ".carte-f .faits .fait:nth-child(3)"
+      ],
+      "retirer_texte": [
+        {
+          "selecteur": ".note-chiffres",
+          "texte": ". Coût : droits d'inscription annuels"
+        }
+      ],
+      "retirer_si_texte": [
+        {
+          "selecteur": ".etiq",
+          "texte": "Non sélective"
+        },
+        {
+          "selecteur": ".etiq",
+          "texte": "Prépa intégrée"
+        }
+      ],
+      "remplacer_texte": [
+        {
+          "selecteur": ".carte-f .lieu",
+          "texte": "Université Toulouse III, Toulouse",
+          "par": "Université Toulouse III"
+        },
+        {
+          "selecteur": ".carte-f .lieu",
+          "texte": "IUT de Toulouse, Toulouse",
+          "par": "IUT de Toulouse"
+        },
+        {
+          "selecteur": ".carte-f .lieu",
+          "texte": "IUT de Blagnac, Blagnac",
+          "par": "IUT de Blagnac"
+        },
+        {
+          "selecteur": ".carte-f .lieu",
+          "texte": "INSA Toulouse, Toulouse",
+          "par": "INSA Toulouse"
+        }
+      ]
+    },
+    "raison": "Q16 : ni coût annuel (3e fait des cartes et phrase « Coût : … » de la note), ni « Non sélective », ni « Prépa intégrée » (0 sur 419 formations réelles portent ces faits) ; Q15 : exposants retirés. Lieux : ville répétée retirée, décision Jarvis 16/10 sur la règle 11169 (4 sur cet écran). Barre latérale : la liste « Vos questions » de cet écran déborde (« Bourse Crous » en fondu, la suite cachée) et devient défilante (défaut 4 des planches réelles, use-debordement.ts) ; le conteneur défilant change le tramage du bord haut de la conversation active, 12 pixels sur une bande de 228 x 6 px CSS, masquée des deux côtés ; fond, arrondi et hauteur de l'élément gardés par les assertions.",
+    "mesure": "fil en défilement natif ; trame formations : 0 sur 419 avec coût, sélectivité ou prépa intégrée ; lieux de l'atelier relevés par script et passés dans lieuLisible (src/lib/panneau/noms.ts) ; contrôle : noms-affichage.test.ts exige que chaque lieu changé soit déclaré ici, avec le texte de la règle (16/10) ; liste « Vos questions » : 12 pixels au bord haut de a.actif (x 49-503, y 760-767 à facteur 2), stables sur 3 passages, 0 sur la base 2e0d215 (16/10)",
+    "accord": "Q16 : décision Matteo 12739 (15/10 21h03) ; Q15 C : décision Matteo 12769 (15/10 22h54 ; texte tel que Claire l'écrit, pastilles tirées de « Sources : », pas d'exposants, C6 au BACKLOG) ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48 ; décision Jarvis 16/10 10h43 (ville : A, une seule règle pour tout) ; défilement de « Vos questions » : ordre Jarvis 2026-10-16-1345, défaut 4",
+    "zones": {
+      "rectangles": [
+        {
+          "x": 24,
+          "y": 379,
+          "width": 228,
+          "height": 6
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "atelier": ".hist a.actif",
+        "site": ".cq-ordi .side .hist a.actif",
+        "propriete": "background-color"
+      },
+      {
+        "atelier": ".hist a.actif",
+        "site": ".cq-ordi .side .hist a.actif",
+        "propriete": "border-top-left-radius"
+      },
+      {
+        "atelier": ".hist a.actif",
+        "site": ".cq-ordi .side .hist a.actif",
+        "propriete": "height"
+      }
+    ]
+  },
+  "Conv-3-formations-tel.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée",
+      "zone"
+    ],
+    "derivation": {
+      "retirer": [
+        ".carte-f .faits .fait:nth-child(3)"
+      ],
+      "styler": [
+        {
+          "selecteur": ".carte-f .faits",
+          "proprietes": {
+            "grid-template-columns": "repeat(2, minmax(0, 1fr))"
+          }
+        }
+      ],
+      "remplacer_texte": [
+        {
+          "selecteur": ".carte-f .lieu",
+          "texte": "Université Toulouse III, Toulouse",
+          "par": "Université Toulouse III"
+        },
+        {
+          "selecteur": ".carte-f .lieu",
+          "texte": "IUT de Toulouse, Toulouse",
+          "par": "IUT de Toulouse"
+        },
+        {
+          "selecteur": ".carte-f .lieu",
+          "texte": "IUT de Blagnac, Blagnac",
+          "par": "IUT de Blagnac"
+        }
+      ]
+    },
+    "raison": "Q16 : pas de coût annuel (3e fait des cartes ; 0 sur 419 formations réelles le portent). Les exposants et la phrase « Coût : … » de la note sont hors de la fenêtre sur cet écran : leur retrait ne change aucun pixel (témoin de dérivation.verif.mjs, 15/10), non déclarés. Une fois le 3e chiffre retiré, la rangée garde autant de colonnes que de chiffres, comme l'atelier le dessine en 4.1 (repeat(2) pour 2 chiffres) : grille passée à 2 colonnes. Zone : l'atelier n'a que 3 cartes dans son DOM pour 4 formations (défaut de génération de la maquette, relevé au 1b) ; la 4e carte réelle remonte sous le fondu avec la grille à 2 colonnes (point 8). Lieux : ville répétée retirée, décision Jarvis 16/10 sur la règle 11169 (3 sur cet écran).",
+    "mesure": "fil en défilement natif ; trame formations : 0 sur 419 avec coût, sélectivité ou prépa intégrée ; zone : 27 pixels, écart maximal 15/765, y 832,5 à 834,5 px CSS, x 27 à 363 (pixels physiques 54 à 725, arrondis vers l'extérieur ; « 362 » annoncé d'abord était arrondi vers l'intérieur) ; 4e carte du site à y 809,6, élément suivant de l'atelier à y 813,6 (16/10) ; lieux de l'atelier relevés par script et passés dans lieuLisible (src/lib/panneau/noms.ts) ; contrôle : noms-affichage.test.ts exige que chaque lieu changé soit déclaré ici, avec le texte de la règle (16/10)",
+    "accord": "Q16 : décision Matteo 12739 (15/10 21h03) ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48 ; grille au nombre de chiffres : accord Jarvis 15/10 23h36 (point 8) ; zone : accord Jarvis 16/10 00h08 ; décision Jarvis 16/10 10h43 (ville : A, une seule règle pour tout)",
+    "zones": {
+      "rectangles": [
+        {
+          "x": 27,
+          "y": 832,
+          "width": 336,
+          "height": 3
+        }
+      ]
+    },
+    "assertions": [],
+    "garde_site": [
+      {
+        "selecteur": ".cq-tel .carte-f",
+        "compte": 4
+      },
+      {
+        "selecteur": ".cq-tel .carte-f:nth-child(3)",
+        "bas_max": 809
+      },
+      {
+        "selecteur": ".cq-tel .carte-f:nth-child(4)",
+        "haut_min": 809
+      }
+    ]
+  },
+  "Cas-1-crise-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant"
+    ],
+    "mesure": "fil en défilement natif (aucun exposant sur cet écran)",
+    "accord": "défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Cas-1-crise-tel.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant"
+    ],
+    "mesure": "fil en défilement natif (aucun exposant sur cet écran)",
+    "accord": "défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Cas-5-hors-sujet-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant"
+    ],
+    "mesure": "fil en défilement natif (aucun exposant sur cet écran)",
+    "accord": "défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Cas-5-hors-sujet-tel.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant"
+    ],
+    "mesure": "fil en défilement natif (aucun exposant sur cet écran)",
+    "accord": "défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Cas-2-aide-fort-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
+    "mesure": "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Cas-2-aide-fort-tel.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant"
+    ],
+    "mesure": "fil en défilement natif ; exposants hors de la fenêtre sur cet écran : leur retrait ne change aucun pixel (témoin de derivation.verif.mjs, 16/10), non déclarés",
+    "accord": "défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Cas-3-aide-leger-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée",
+      "décalage sous-pixel du bas de page",
+      "zone"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ],
+      "temoin_trop": ".claire > .sources-ligne"
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10). Zones : anticrénelage à position fractionnaire sous translation sous-pixel, 1 à 2 niveaux sur 255 (6 groupes, bords arrondis de .appel).",
+    "mesure": [
+      "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+      "décalage vertical uniforme de -0.234375 px de tout le fil (atelier : fil en flex-end sur une hauteur fractionnaire ; site : défilement arrêté sur un entier). Garde (16/10, appariement contre l'artboard dérivé) : 60 paires, 45 translatées, 0 ambiguë, 0 fautive hors du fil",
+      "résidu après translation : 7 pixels, écart maximal 1/255, 6 groupes de pixels contigus à 2 pixels physiques près, chacun sous un bord arrondi nommé (16/10) ; rectangles arrondis vers l'extérieur au pixel CSS entier (un masque à un demi-pixel ne couvre pas franchement son pixel physique : 1 pixel restait par zone)"
+    ],
+    "accord": [
+      "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48",
+      "décalage sous-pixel : accord Jarvis 15/10 23h59 (extension de l'accord de 19h14, dy mesuré, minimum = paires translatées, listes nommées)",
+      "zones d'anticrénelage : accord Jarvis 16/10 00h22"
+    ],
+    "decalage": {
+      "dx": 0,
+      "dy": -0.234375,
+      "minimum": 45,
+      "portee": {
+        "atelier": ".lecture",
+        "site": ".cq-ordi .lecture"
+      },
+      "translation": ".cq-ordi .fil > .fil-col",
+      "un_element": ".cq-ordi .fil .sources-ligne",
+      "sans_paire": {
+        "atelier": [
+          "aside|aide|Besoin d'en parler ?Des personnes formées écoutent, gratuitement.SOS Amitié09 72",
+          "div|claire|Vérifié dans 1 source officielle Le rythme d'un BUT info est l'un des plus soute"
+        ],
+        "site": [
+          "div|claire.montre|Vérifié dans 1 source officielleLe rythme d'un BUT info est l'un des plus souten",
+          "section|aide.apres.montre|Besoin d'en parler ?Des personnes formées écoutent, gratuitement.SOS Amitié09 72"
+        ]
+      }
+    },
+    "zones": {
+      "rectangles": [
+        {
+          "x": 1105,
+          "y": 543,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "x": 1104,
+          "y": 604,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "x": 1105,
+          "y": 615,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "x": 430,
+          "y": 665,
+          "width": 1,
+          "height": 2
+        },
+        {
+          "x": 430,
+          "y": 668,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "x": 1104,
+          "y": 676,
+          "width": 1,
+          "height": 1
+        }
+      ]
+    },
+    "assertions": [],
+    "sous_le_point": [
+      {
+        "point": [
+          1105.25,
+          543.75
+        ],
+        "element": ".appel"
+      },
+      {
+        "point": [
+          1104.25,
+          604.75
+        ],
+        "element": ".appel"
+      },
+      {
+        "point": [
+          1105.25,
+          615.75
+        ],
+        "element": ".appel"
+      },
+      {
+        "point": [
+          430.25,
+          666.25
+        ],
+        "element": ".appel"
+      },
+      {
+        "point": [
+          430.75,
+          668.75
+        ],
+        "element": ".appel"
+      },
+      {
+        "point": [
+          1104.25,
+          676.75
+        ],
+        "element": ".appel"
+      }
+    ]
+  },
+  "Cas-3-aide-leger-tel.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée",
+      "décalage sous-pixel du bas de page",
+      "zone"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ],
+      "temoin_trop": ".claire > .sources-ligne"
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10). Zones : anticrénelage à position fractionnaire sous translation sous-pixel, 1 à 2 niveaux sur 255 (6 groupes, bords arrondis de .aide).",
+    "mesure": [
+      "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+      "décalage vertical uniforme de 0.125 px de tout le fil (atelier : fil en flex-end sur une hauteur fractionnaire ; site : défilement arrêté sur un entier). Garde (16/10, appariement contre l'artboard dérivé) : 60 paires, 41 translatées, 0 ambiguë, 0 fautive hors du fil",
+      "résidu après translation : 26 pixels, écart maximal 1/255, 6 groupes de pixels contigus à 2 pixels physiques près, chacun sous un bord arrondi nommé (16/10) ; rectangles arrondis vers l'extérieur au pixel CSS entier (un masque à un demi-pixel ne couvre pas franchement son pixel physique : 1 pixel restait par zone)"
+    ],
+    "accord": [
+      "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48",
+      "décalage sous-pixel : accord Jarvis 15/10 23h59 (extension de l'accord de 19h14, dy mesuré, minimum = paires translatées, listes nommées)",
+      "zones d'anticrénelage : accord Jarvis 16/10 00h22"
+    ],
+    "decalage": {
+      "dx": 0,
+      "dy": 0.125,
+      "minimum": 41,
+      "portee": {
+        "atelier": ".lecture",
+        "site": ".cq-tel .lecture"
+      },
+      "translation": ".cq-tel .fil > *",
+      "un_element": ".cq-tel .fil .sources-ligne",
+      "sans_paire": {
+        "atelier": [
+          "aside|aide|Besoin d'en parler ?Des personnes formées écoutent, gratuitement.SOS Amitié09 72",
+          "div|claire|Vérifié dans 1 source officielle Le rythme d'un BUT info est l'un des plus soute"
+        ],
+        "site": [
+          "div|claire.montre|Vérifié dans 1 source officielleLe rythme d'un BUT info est l'un des plus souten",
+          "section|aide.apres.montre|Besoin d'en parler ?Des personnes formées écoutent, gratuitement.SOS Amitié09 72"
+        ]
+      }
+    },
+    "zones": {
+      "rectangles": [
+        {
+          "x": 335,
+          "y": 645,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "x": 27,
+          "y": 701,
+          "width": 2,
+          "height": 4
+        },
+        {
+          "x": 28,
+          "y": 706,
+          "width": 1,
+          "height": 2
+        },
+        {
+          "x": 29,
+          "y": 708,
+          "width": 2,
+          "height": 2
+        },
+        {
+          "x": 29,
+          "y": 710,
+          "width": 2,
+          "height": 2
+        },
+        {
+          "x": 31,
+          "y": 711,
+          "width": 2,
+          "height": 3
+        }
+      ]
+    },
+    "assertions": [],
+    "sous_le_point": [
+      {
+        "point": [
+          335.25,
+          645.75
+        ],
+        "element": ".aide"
+      },
+      {
+        "point": [
+          27.75,
+          703
+        ],
+        "element": ".aide"
+      },
+      {
+        "point": [
+          28.5,
+          707
+        ],
+        "element": ".aide"
+      },
+      {
+        "point": [
+          30,
+          708.75
+        ],
+        "element": ".aide"
+      },
+      {
+        "point": [
+          30,
+          711
+        ],
+        "element": ".aide"
+      },
+      {
+        "point": [
+          32.25,
+          712.5
+        ],
+        "element": ".aide"
+      }
+    ]
+  },
+  "Pan-1-reponse-incomplete-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ],
+      "remplacer_texte": [
+        {
+          "selecteur": ".carte-f .lieu",
+          "texte": "Université d'Angers, Angers",
+          "par": "Université d'Angers"
+        }
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10). Lieux : ville répétée retirée, décision Jarvis 16/10 sur la règle 11169 (1 sur cet écran).",
+    "mesure": "fil en défilement natif ; exposants : 0 sur 79 au banc v2l ; lieux de l'atelier relevés par script et passés dans lieuLisible (src/lib/panneau/noms.ts) ; contrôle : noms-affichage.test.ts exige que chaque lieu changé soit déclaré ici, avec le texte de la règle (16/10)",
+    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48 ; décision Jarvis 16/10 10h43 (ville : A, une seule règle pour tout)"
+  },
+  "Pan-1-reponse-incomplete-tel.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ],
+      "remplacer_texte": [
+        {
+          "selecteur": ".carte-f .lieu",
+          "texte": "Université d'Angers, Angers",
+          "par": "Université d'Angers"
+        }
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10). Lieux : ville répétée retirée, décision Jarvis 16/10 sur la règle 11169 (1 sur cet écran).",
+    "mesure": "fil en défilement natif ; exposants : 0 sur 79 au banc v2l ; lieux de l'atelier relevés par script et passés dans lieuLisible (src/lib/panneau/noms.ts) ; contrôle : noms-affichage.test.ts exige que chaque lieu changé soit déclaré ici, avec le texte de la règle (16/10)",
+    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48 ; décision Jarvis 16/10 10h43 (ville : A, une seule règle pour tout)"
+  },
+  "Pan-2-connexion-perdue-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
+    "mesure": "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Pan-2-connexion-perdue-tel.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée",
+      "décalage sous-pixel du bas de page",
+      "zone"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10). Zones : anticrénelage à position fractionnaire sous translation sous-pixel, 1 à 2 niveaux sur 255 (4 groupes, bords arrondis de .btn-reessayer, .pastille).",
+    "mesure": [
+      "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+      "décalage vertical uniforme de 0.21875 px de tout le fil (atelier : fil en flex-end sur une hauteur fractionnaire ; site : défilement arrêté sur un entier). Garde (16/10, appariement contre l'artboard dérivé) : 58 paires, 40 translatées, 0 ambiguë, 0 fautive hors du fil",
+      "résidu après translation : 26 pixels, écart maximal 2/255, 4 groupes de pixels contigus à 2 pixels physiques près, chacun sous un bord arrondi nommé (16/10) ; rectangles arrondis vers l'extérieur au pixel CSS entier (un masque à un demi-pixel ne couvre pas franchement son pixel physique : 1 pixel restait par zone)"
+    ],
+    "accord": [
+      "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48",
+      "décalage sous-pixel : accord Jarvis 15/10 23h59 (extension de l'accord de 19h14, dy mesuré, minimum = paires translatées, listes nommées)",
+      "zones d'anticrénelage : accord Jarvis 16/10 00h22"
+    ],
+    "decalage": {
+      "dx": 0,
+      "dy": 0.21875,
+      "minimum": 40,
+      "portee": {
+        "atelier": ".lecture",
+        "site": ".cq-tel .lecture"
+      },
+      "translation": ".cq-tel .fil > *",
+      "un_element": ".cq-tel .fil .sources-ligne",
+      "sans_paire": {
+        "atelier": [
+          "div|claire|Vérifié dans 3 sources officielles Dans une université publique, une année de li",
+          "div|fil|Ça coûte combien une année de licence à la fac ? Vérifié dans 3 sources officiel"
+        ],
+        "site": [
+          "div|claire|Vérifié dans 3 sources officiellesDans une université publique, une année de lic",
+          "div|fil|Ça coûte combien une année de licence à la fac ?Vérifié dans 3 sources officiell"
+        ]
+      }
+    },
+    "zones": {
+      "rectangles": [
+        {
+          "x": 27,
+          "y": 425,
+          "width": 2,
+          "height": 5
+        },
+        {
+          "x": 28,
+          "y": 431,
+          "width": 3,
+          "height": 2
+        },
+        {
+          "x": 30,
+          "y": 434,
+          "width": 2,
+          "height": 3
+        },
+        {
+          "x": 249,
+          "y": 678,
+          "width": 3,
+          "height": 2
+        }
+      ]
+    },
+    "assertions": [],
+    "sous_le_point": [
+      {
+        "point": [
+          28,
+          427.5
+        ],
+        "element": ".pastille"
+      },
+      {
+        "point": [
+          29.5,
+          432.25
+        ],
+        "element": ".pastille"
+      },
+      {
+        "point": [
+          30.75,
+          435.25
+        ],
+        "element": ".pastille"
+      },
+      {
+        "point": [
+          250.75,
+          678.75
+        ],
+        "element": ".btn-reessayer"
+      }
+    ]
+  },
+  "Pan-3-claire-indisponible-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
+    "mesure": "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Pan-3-claire-indisponible-tel.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée",
+      "décalage sous-pixel du bas de page",
+      "zone"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10). Zones : anticrénelage à position fractionnaire sous translation sous-pixel, 1 à 2 niveaux sur 255 (3 groupes, bords arrondis de .pastille).",
+    "mesure": [
+      "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+      "décalage vertical uniforme de 0.234375 px de tout le fil (atelier : fil en flex-end sur une hauteur fractionnaire ; site : défilement arrêté sur un entier). Garde (16/10, appariement contre l'artboard dérivé) : 57 paires, 39 translatées, 0 ambiguë, 0 fautive hors du fil",
+      "résidu après translation : 19 pixels, écart maximal 2/255, 3 groupes de pixels contigus à 2 pixels physiques près, chacun sous un bord arrondi nommé (16/10) ; rectangles arrondis vers l'extérieur au pixel CSS entier (un masque à un demi-pixel ne couvre pas franchement son pixel physique : 1 pixel restait par zone)"
+    ],
+    "accord": [
+      "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48",
+      "décalage sous-pixel : accord Jarvis 15/10 23h59 (extension de l'accord de 19h14, dy mesuré, minimum = paires translatées, listes nommées)",
+      "zones d'anticrénelage : accord Jarvis 16/10 00h22"
+    ],
+    "decalage": {
+      "dx": 0,
+      "dy": 0.234375,
+      "minimum": 39,
+      "portee": {
+        "atelier": ".lecture",
+        "site": ".cq-tel .lecture"
+      },
+      "translation": ".cq-tel .fil > *",
+      "un_element": ".cq-tel .fil .sources-ligne",
+      "sans_paire": {
+        "atelier": [
+          "div|claire|Vérifié dans 3 sources officielles Dans une université publique, une année de li",
+          "div|fil|Ça coûte combien une année de licence à la fac ? Vérifié dans 3 sources officiel"
+        ],
+        "site": [
+          "div|claire|Vérifié dans 3 sources officiellesDans une université publique, une année de lic",
+          "div|fil|Ça coûte combien une année de licence à la fac ?Vérifié dans 3 sources officiell"
+        ]
+      }
+    },
+    "zones": {
+      "rectangles": [
+        {
+          "x": 27,
+          "y": 446,
+          "width": 2,
+          "height": 5
+        },
+        {
+          "x": 28,
+          "y": 452,
+          "width": 3,
+          "height": 2
+        },
+        {
+          "x": 30,
+          "y": 455,
+          "width": 2,
+          "height": 3
+        }
+      ]
+    },
+    "assertions": [],
+    "sous_le_point": [
+      {
+        "point": [
+          28,
+          448.5
+        ],
+        "element": ".pastille"
+      },
+      {
+        "point": [
+          29.5,
+          453.25
+        ],
+        "element": ".pastille"
+      },
+      {
+        "point": [
+          30.75,
+          456.25
+        ],
+        "element": ".pastille"
+      }
+    ]
+  },
+  "Pan-4-reponse-arretee-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
+    "mesure": "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Pan-4-reponse-arretee-tel.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée",
+      "décalage sous-pixel du bas de page",
+      "zone"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10). Zones : anticrénelage à position fractionnaire sous translation sous-pixel, 1 à 2 niveaux sur 255 (5 groupes, bords arrondis de .btn-reessayer, .pastille).",
+    "mesure": [
+      "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+      "décalage vertical uniforme de 0.25 px de tout le fil (atelier : fil en flex-end sur une hauteur fractionnaire ; site : défilement arrêté sur un entier). Garde (16/10, appariement contre l'artboard dérivé) : 56 paires, 38 translatées, 0 ambiguë, 0 fautive hors du fil",
+      "résidu après translation : 32 pixels, écart maximal 2/255, 5 groupes de pixels contigus à 2 pixels physiques près, chacun sous un bord arrondi nommé (16/10) ; rectangles arrondis vers l'extérieur au pixel CSS entier (un masque à un demi-pixel ne couvre pas franchement son pixel physique : 1 pixel restait par zone)"
+    ],
+    "accord": [
+      "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48",
+      "décalage sous-pixel : accord Jarvis 15/10 23h59 (extension de l'accord de 19h14, dy mesuré, minimum = paires translatées, listes nommées)",
+      "zones d'anticrénelage : accord Jarvis 16/10 00h22"
+    ],
+    "decalage": {
+      "dx": 0,
+      "dy": 0.25,
+      "minimum": 38,
+      "portee": {
+        "atelier": ".lecture",
+        "site": ".cq-tel .lecture"
+      },
+      "translation": ".cq-tel .fil > *",
+      "un_element": ".cq-tel .fil .sources-ligne",
+      "sans_paire": {
+        "atelier": [
+          "div|claire|Vérifié dans 3 sources officielles Dans une université publique, une année de li",
+          "div|fil|Ça coûte combien une année de licence à la fac ? Vérifié dans 3 sources officiel"
+        ],
+        "site": [
+          "div|claire|Vérifié dans 3 sources officiellesDans une université publique, une année de lic",
+          "div|fil|Ça coûte combien une année de licence à la fac ?Vérifié dans 3 sources officiell"
+        ]
+      }
+    },
+    "zones": {
+      "rectangles": [
+        {
+          "x": 27,
+          "y": 467,
+          "width": 2,
+          "height": 5
+        },
+        {
+          "x": 28,
+          "y": 473,
+          "width": 3,
+          "height": 2
+        },
+        {
+          "x": 30,
+          "y": 476,
+          "width": 2,
+          "height": 3
+        },
+        {
+          "x": 250,
+          "y": 686,
+          "width": 2,
+          "height": 4
+        },
+        {
+          "x": 249,
+          "y": 692,
+          "width": 1,
+          "height": 4
+        }
+      ]
+    },
+    "assertions": [],
+    "sous_le_point": [
+      {
+        "point": [
+          28,
+          469.5
+        ],
+        "element": ".pastille"
+      },
+      {
+        "point": [
+          29.5,
+          474.25
+        ],
+        "element": ".pastille"
+      },
+      {
+        "point": [
+          30.75,
+          477.25
+        ],
+        "element": ".pastille"
+      },
+      {
+        "point": [
+          251,
+          688
+        ],
+        "element": ".btn-reessayer"
+      },
+      {
+        "point": [
+          249.25,
+          694.25
+        ],
+        "element": ".btn-reessayer"
+      }
+    ]
+  },
+  "Pan-5-signaler-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
+    "mesure": "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Pan-5-signaler-tel.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant"
+    ],
+    "mesure": "fil en défilement natif ; exposants hors de la fenêtre sur cet écran : leur retrait ne change aucun pixel (témoin de derivation.verif.mjs, 16/10), non déclarés",
+    "accord": "défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Pan-6-signale-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10).",
+    "mesure": "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+    "accord": "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+  },
+  "Pan-6-signale-tel.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée",
+      "décalage sous-pixel du bas de page",
+      "zone"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ]
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10). Zones : anticrénelage à position fractionnaire sous translation sous-pixel, 1 à 2 niveaux sur 255 (3 groupes, bords arrondis de .pastille).",
+    "mesure": [
+      "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+      "décalage vertical uniforme de -0.234375 px de tout le fil (atelier : fil en flex-end sur une hauteur fractionnaire ; site : défilement arrêté sur un entier). Garde (16/10, appariement contre l'artboard dérivé) : 47 paires, 29 translatées, 0 ambiguë, 0 fautive hors du fil",
+      "résidu après translation : 19 pixels, écart maximal 2/255, 3 groupes de pixels contigus à 2 pixels physiques près, chacun sous un bord arrondi nommé (16/10) ; rectangles arrondis vers l'extérieur au pixel CSS entier (un masque à un demi-pixel ne couvre pas franchement son pixel physique : 1 pixel restait par zone)"
+    ],
+    "accord": [
+      "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48",
+      "décalage sous-pixel : accord Jarvis 15/10 23h59 (extension de l'accord de 19h14, dy mesuré, minimum = paires translatées, listes nommées)",
+      "zones d'anticrénelage : accord Jarvis 16/10 00h22"
+    ],
+    "decalage": {
+      "dx": 0,
+      "dy": -0.234375,
+      "minimum": 29,
+      "portee": {
+        "atelier": ".lecture",
+        "site": ".cq-tel .lecture"
+      },
+      "translation": ".cq-tel .fil > *",
+      "un_element": ".cq-tel .fil .sources-ligne",
+      "sans_paire": {
+        "atelier": [
+          "div|claire|Vérifié dans 3 sources officielles Dans une université publique, une année de li",
+          "div|fil|Ça coûte combien une année de licence à la fac ? Vérifié dans 3 sources officiel"
+        ],
+        "site": [
+          "div|claire|Vérifié dans 3 sources officiellesDans une université publique, une année de lic",
+          "div|fil|Ça coûte combien une année de licence à la fac ?Vérifié dans 3 sources officiell"
+        ]
+      }
+    },
+    "zones": {
+      "rectangles": [
+        {
+          "x": 27,
+          "y": 585,
+          "width": 2,
+          "height": 5
+        },
+        {
+          "x": 28,
+          "y": 591,
+          "width": 3,
+          "height": 2
+        },
+        {
+          "x": 30,
+          "y": 594,
+          "width": 2,
+          "height": 3
+        }
+      ]
+    },
+    "assertions": [],
+    "sous_le_point": [
+      {
+        "point": [
+          28,
+          587.5
+        ],
+        "element": ".pastille"
+      },
+      {
+        "point": [
+          29.5,
+          592.25
+        ],
+        "element": ".pastille"
+      },
+      {
+        "point": [
+          30.75,
+          595.25
+        ],
+        "element": ".pastille"
+      }
+    ]
+  },
+  "Cas-4-phrase-douce-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée",
+      "décalage sous-pixel du bas de page"
+    ],
+    "derivation": {
+      "retirer": [
+        "sup.src"
+      ],
+      "deplacer": [
+        {
+          "selecteur": ".claire > .cartes-f",
+          "apres": ".claire > .essentiel"
+        },
+        {
+          "selecteur": ".claire > .note-chiffres",
+          "apres": ".claire > .cartes-f"
+        }
+      ],
+      "remplacer_texte": [
+        {
+          "selecteur": ".claire > p.texte",
+          "texte": "17 places",
+          "par": "17 places"
+        }
+      ],
+      "temoin_trop": ".claire > .doux"
+    },
+    "raison": "Exposants de source (sup.src) retirés de la référence : le moteur ne les écrit pas (0 réponse sur 79 avec un appel numéroté, banc v2l du 13/10). Cartes et note remontées sous l'essentiel : le moteur ne donne pas la place des cartes dans le texte (OrientIA src/api/forme.py n'envoie aucune position, designation.retirer enlève les marqueurs), le site les pose après l'essentiel comme 2.3 et 4.1. Écart visible avec l'écran validé : montré à Matteo avec l'original. Espace insécable entre un nombre et son unité (règle du README de l'atelier) : « 17 places » en insécable dans la dérivée (« 52 places » ne change aucun pixel : témoin du 16/10, non déclaré) ; l'atelier n'applique la règle nulle part de façon constante (mesure du 16/10 sur les 96 fichiers : « € » 60 espaces ordinaires et 20 insécables, « km » 16 et 0, « ans » 27 et 0, « places » 14 et 0).",
+    "mesure": [
+      "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+      "décalage vertical uniforme de 0.03125 px de tout le fil (atelier : fil en flex-end sur une hauteur fractionnaire ; site : défilement arrêté sur un entier). Garde (16/10, appariement contre l'artboard dérivé) : 47 paires, 32 translatées, 0 ambiguë, 0 fautive hors du fil"
+    ],
+    "accord": [
+      "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; déplacement : décision Jarvis 15/10 23h33, à confirmer par Matteo ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48",
+      "décalage sous-pixel : accord Jarvis 15/10 23h59 (extension de l'accord de 19h14, dy mesuré, minimum = paires translatées, listes nommées)",
+      "insécable : accord Jarvis 16/10 00h22 (option 1)"
+    ],
+    "decalage": {
+      "dx": 0,
+      "dy": 0.03125,
+      "minimum": 32,
+      "portee": {
+        "atelier": ".lecture",
+        "site": ".cq-ordi .lecture"
+      },
+      "translation": ".cq-ordi .fil > .fil-col",
+      "un_element": ".cq-ordi .fil .sources-ligne",
+      "sans_paire": {
+        "atelier": [
+          "div|claire|Vérifié sur 4 fiches Oui, tu peux tout à fait candidater en IFSI pour la rentrée"
+        ],
+        "site": [
+          "div|claire.montre|Vérifié sur 4 fichesOui, tu peux tout à fait candidater en IFSI pour la rentrée "
+        ]
+      }
+    }
+  },
+  "Cas-4-phrase-douce-tel.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "référence dérivée",
+      "décalage sous-pixel du bas de page",
+      "zone"
+    ],
+    "derivation": {
+      "remplacer_texte": [
+        {
+          "selecteur": ".claire > p.texte",
+          "texte": "17 places",
+          "par": "17 places"
+        }
+      ],
+      "temoin_trop": ".claire > .doux"
+    },
+    "raison": "Espace insécable entre un nombre et son unité (règle du README de l'atelier) : « 17 places » en insécable dans la dérivée ; l'atelier n'applique la règle nulle part de façon constante (mesure du 16/10 sur les 96 fichiers : « € » 60 espaces ordinaires et 20 insécables, « km » 16 et 0, « ans » 27 et 0, « places » 14 et 0). Exposants, « 52 places » et place des cartes hors de la fenêtre (écran vu en bas de réponse) : leur dérivation ne change aucun pixel (témoins du 16/10), non déclarés.",
+    "mesure": [
+      "fil en défilement natif ; exposants : 0 sur 79 au banc v2l",
+      "décalage vertical uniforme de -0.328125 px de tout le fil (atelier : fil en flex-end sur une hauteur fractionnaire ; site : défilement arrêté sur un entier). Garde (16/10, appariement contre l'artboard dérivé) : 44 paires, 25 translatées, 0 ambiguë, 0 fautive hors du fil",
+      "résidu après translation : 42 pixels, écart maximal 1/255, 6 groupes de pixels contigus à 2 pixels physiques près, chacun sous un bord arrondi nommé (16/10) ; rectangles arrondis vers l'extérieur au pixel CSS entier (un masque à un demi-pixel ne couvre pas franchement son pixel physique : 1 pixel restait par zone)"
+    ],
+    "accord": [
+      "Q15 C : décision Matteo 12769 (15/10 22h54), extension aux écrans du 1c : accord Jarvis 15/10 23h30 ; déplacement : décision Jarvis 15/10 23h33, à confirmer par Matteo ; défilement natif du fil, tramage : accord Jarvis 15/10 18h48",
+      "décalage sous-pixel : accord Jarvis 15/10 23h59 (extension de l'accord de 19h14, dy mesuré, minimum = paires translatées, listes nommées)",
+      "insécable : accord Jarvis 16/10 00h22 (option 1)",
+      "zones d'anticrénelage : accord Jarvis 16/10 00h22"
+    ],
+    "decalage": {
+      "dx": 0,
+      "dy": -0.328125,
+      "minimum": 25,
+      "portee": {
+        "atelier": ".lecture",
+        "site": ".cq-tel .lecture"
+      },
+      "translation": ".cq-tel .fil > *",
+      "un_element": ".cq-tel .fil .sources-ligne",
+      "sans_paire": {
+        "atelier": [
+          "div|claire|Vérifié sur 4 fiches Oui, tu peux tout à fait candidater en IFSI pour la rentrée"
+        ],
+        "site": [
+          "div|claire.montre|Vérifié sur 4 fichesOui, tu peux tout à fait candidater en IFSI pour la rentrée ",
+          "p|inter|À TOULOUSE"
+        ]
+      }
+    },
+    "zones": {
+      "rectangles": [
+        {
+          "x": 27,
+          "y": 605,
+          "width": 2,
+          "height": 5
+        },
+        {
+          "x": 28,
+          "y": 611,
+          "width": 3,
+          "height": 2
+        },
+        {
+          "x": 30,
+          "y": 614,
+          "width": 2,
+          "height": 3
+        },
+        {
+          "x": 27,
+          "y": 645,
+          "width": 2,
+          "height": 5
+        },
+        {
+          "x": 28,
+          "y": 651,
+          "width": 3,
+          "height": 2
+        },
+        {
+          "x": 30,
+          "y": 654,
+          "width": 2,
+          "height": 3
+        }
+      ]
+    },
+    "assertions": [],
+    "sous_le_point": [
+      {
+        "point": [
+          28,
+          607.5
+        ],
+        "element": ".pastille"
+      },
+      {
+        "point": [
+          29.5,
+          612.25
+        ],
+        "element": ".pastille"
+      },
+      {
+        "point": [
+          30.75,
+          615.25
+        ],
+        "element": ".pastille"
+      },
+      {
+        "point": [
+          28,
+          647.5
+        ],
+        "element": ".pastille"
+      },
+      {
+        "point": [
+          29.5,
+          652.25
+        ],
+        "element": ".pastille"
+      },
+      {
+        "point": [
+          30.75,
+          655.25
+        ],
+        "element": ".pastille"
+      }
+    ]
+  }
+}

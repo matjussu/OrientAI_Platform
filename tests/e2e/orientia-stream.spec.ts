@@ -57,6 +57,12 @@ test("happy stream : sources + tokens + faithfulness + done → UI assemble corr
     { type: "token", content: " est la plateforme" },
     { type: "token", content: " nationale d'admission" },
     { type: "token", content: " post-bac." },
+    // Bloc « Sources : » final du moteur v2 (OrientIA src/eval/format_d.py), seule source affichée depuis la refonte.
+    {
+      type: "token",
+      content:
+        "\n\nSources :\n- Parcoursup : « Qui est concerné par Parcoursup ? | Parcoursup », https://www.parcoursup.gouv.fr/qui-est-concerne (relevé le 2026-09-27)",
+    },
     { type: "faithfulness", score: 0.94, verdict: "FIDELE" },
     { type: "done", latency_ms: 1200 },
   ])
@@ -70,28 +76,29 @@ test("happy stream : sources + tokens + faithfulness + done → UI assemble corr
   )
 
   await page.goto("/")
-  const textarea = page.getByRole("textbox", { name: /question d'orientation/i })
+  const textarea = page.getByRole("textbox", { name: /^votre question/i })
   await textarea.fill("Comment fonctionne Parcoursup ?")
   await textarea.press("Enter")
 
   // Le contenu assemblé doit apparaître dans le log Conversation (scope alert
   // ailleurs cf feedback_playwright_nextjs_locators.md).
-  const conversationLog = page.getByRole("log", { name: /Conversation avec OrientAI/i })
+  const conversationLog = page.getByRole("log", { name: /Conversation avec Claire/i })
   await expect(conversationLog).toContainText("Parcoursup est la plateforme nationale d'admission post-bac.")
 
-  // Ordre 2026-10-02-1541 : plus de liste à puces « Sources ». Les pages de procédure passent dans une ligne
-  // « Textes officiels », avec leur lien ; ces deux sources sans identifiant de fiche n'y figurent pas.
-  await expect(conversationLog.getByText("Textes officiels :")).toBeVisible()
-  await expect(conversationLog.getByRole("link", { name: /Qui est concerné par Parcoursup/ })).toHaveAttribute(
+  // Refonte Clairière : la ligne « Textes officiels » (ordre 2026-10-02-1541) devient la rangée de pastilles « Sources »
+  // de l'atelier (Reponse.tsx, Sources), tirée du bloc « Sources : » du texte, avec son lien. La liste brute de la
+  // trame `sources` (ici deux entrées sans identifiant de fiche) n'est toujours pas montrée.
+  const reponse = conversationLog.getByRole("article", { name: "Réponse de Claire" })
+  await expect(reponse.getByRole("link", { name: /Parcoursup/ })).toHaveAttribute(
     "href",
     "https://www.parcoursup.gouv.fr/qui-est-concerne",
   )
+  await expect(reponse).not.toContainText("Sources :")
   await expect(conversationLog).not.toContainText("Calendrier 2026")
   await expect(conversationLog).not.toContainText("Fiche orientation")
 
-  // Le bouton Stop disparaît + Submit revient une fois done event reçu
-  // (status === "idle"). On vérifie via aria-label inversion.
-  const submitButton = page.getByRole("button", { name: /Envoyer ·/i })
+  // Le bouton Arrêter disparaît, Envoyer revient une fois le done reçu (status === "idle").
+  const submitButton = page.getByRole("button", { name: "Envoyer" })
   await expect(submitButton).toBeVisible()
 })
 
@@ -111,27 +118,30 @@ test("cancel pre-stream : Stop button → status idle, pas de message persisté"
   })
 
   await page.goto("/")
-  const textarea = page.getByRole("textbox", { name: /question d'orientation/i })
+  const textarea = page.getByRole("textbox", { name: /^votre question/i })
   await textarea.fill("Question test scenario cancel")
   await textarea.press("Enter")
 
-  // Pendant le loading : le bouton Stop doit être visible (aria-label
-  // "Arrêter la génération en cours"), Submit est caché.
-  const stopButton = page.getByRole("button", { name: /Arrêter la génération/i })
+  // Pendant le loading : le bouton Arrêter est visible (« Arrêter » à l'ordinateur, « Arrêter la réponse » au
+  // téléphone, VueConversation.tsx), Envoyer est caché.
+  const stopButton = page.getByRole("button", { name: /^Arrêter/ })
   await expect(stopButton).toBeVisible({ timeout: 2_000 })
 
   await stopButton.click()
 
-  // Post-cancel : status revient à idle (Submit visible), pas de message
+  // Post-cancel : status revient à idle (Envoyer visible), pas de message
   // assistant persisté car aucun content n'a été streamé avant le cancel.
-  const submitButton = page.getByRole("button", { name: /Envoyer ·/i })
+  const submitButton = page.getByRole("button", { name: "Envoyer" })
   await expect(submitButton).toBeVisible({ timeout: 2_000 })
 
   // Le log de conversation contient juste le message user (1 article role).
   // L'assistant n'a pas créé de message car accContent était vide au cancel.
-  const conversationLog = page.getByRole("log", { name: /Conversation avec OrientAI/i })
-  await expect(conversationLog.getByRole("article", { name: /Votre question/i })).toHaveCount(1)
-  await expect(conversationLog.getByRole("article", { name: /Réponse OrientAI/i })).toHaveCount(0)
+  const conversationLog = page.getByRole("log", { name: "Conversation avec Claire" })
+  await expect(conversationLog.getByRole("article", { name: "Votre message" })).toHaveCount(1)
+  await expect(conversationLog.getByRole("article", { name: "Réponse de Claire" })).toHaveCount(0)
+  // Refonte Clairière : l'arrêt laisse la ligne de l'écran 4.4 (LignePanne.tsx), avec « Relancer ».
+  const arret = conversationLog.getByRole("status").filter({ hasText: "Vous avez arrêté la réponse." })
+  await expect(arret.getByRole("button", { name: "Relancer" })).toBeVisible()
 })
 
 test("nav unmount cleanup : changer de page mid-stream → pas d'erreur React + message partiel persisté", async ({
@@ -167,7 +177,7 @@ test("nav unmount cleanup : changer de page mid-stream → pas d'erreur React + 
   })
 
   await page.goto("/")
-  const textarea = page.getByRole("textbox", { name: /question d'orientation/i })
+  const textarea = page.getByRole("textbox", { name: /^votre question/i })
   await textarea.fill("Question test scenario nav unmount")
   await textarea.press("Enter")
 
@@ -177,12 +187,14 @@ test("nav unmount cleanup : changer de page mid-stream → pas d'erreur React + 
   // Navigue vers /rendez-vous via le link sidebar Mes Ressources.
   // Note : avant de tester nav réelle, on vérifie que la sidebar est ouverte
   // (sur desktop par défaut elle l'est).
-  const sidebarLink = page.getByRole("link", { name: /Prendre rendez-vous/i })
+  // Refonte Clairière (lot 0) : le lien de la barre latérale s'appelle « Rendez-vous » (atelier, écran 1.1).
+  const sidebarLink = page.getByRole("navigation", { name: "Navigation principale" }).getByRole("link", { name: "Rendez-vous" })
   await sidebarLink.click()
 
   // Attend que la page rendez-vous soit chargée.
   await expect(page).toHaveURL(/\/rendez-vous/)
-  await expect(page.getByRole("heading", { level: 1, name: /Prendre rendez-vous/i })).toBeVisible({
+  // Refonte Clairière (sous-lot 3c) : la page Rendez-vous de l'atelier a pour titre « Rendez-vous ».
+  await expect(page.getByRole("heading", { level: 1, name: "Rendez-vous", exact: true })).toBeVisible({
     timeout: 5_000,
   })
 

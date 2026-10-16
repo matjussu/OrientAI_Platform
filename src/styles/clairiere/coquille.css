@@ -1,0 +1,29 @@
+/* Coquille Clairière (lot 0) : règles écrites pour le site, PAS dans l'atelier.
+   - Bascule ordinateur / téléphone au seuil de 768 px (repris de fb1ca08, AppShell.tsx:34 ; l'atelier ne
+     donne que 1280 et 390 px). !important : les conteneurs portent display en style en ligne (atelier).
+   - Mode « page unique » pour l'ancien contenu, en attendant que les lots 1 à 3 le remplacent : une seule
+     arborescence, mise en page par ces classes, valeurs reprises des conteneurs de l'atelier (5.1). */
+@media (min-width: 768px) {
+  .cq-tel { display: none !important; }
+  .cq-u-tete-tel, .cq-u-menu { display: none !important; }
+}
+@media (max-width: 767.98px) {
+  .cq-ordi { display: none !important; }
+  .cq-u-barre { display: none !important; }
+}
+
+.cq-u { width: 100%; height: 100dvh; background: #F4F1E8; padding: 12px; display: flex; gap: 12px; font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; color: #1F3D2B; }
+.cq-u-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.cq-u-corps { flex: 1; min-height: 0; overflow-y: auto; }
+.cq-u-tete-tel { flex: none; height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 6px; border-bottom: 1px solid #EDE8DC; }
+.cq-u-tete-tel h2 { margin: 0; flex: 1; min-width: 0; text-align: center; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 767.98px) {
+  .cq-u { padding: 8px; flex-direction: column; gap: 8px; }
+  .cq-u-ordi-tete { display: none !important; }
+  .cq-u.cq-menu-ouvert { position: relative; overflow: hidden; background: #0F1F16; padding: 0; }
+  .cq-u.cq-menu-ouvert > .cq-u-page { position: absolute; inset: 0; padding: 8px; display: flex; flex-direction: column; background: #F4F1E8; border-radius: 34px; transform: translateY(22px) scale(.93); transform-origin: top center; overflow: hidden; }
+}
+.cq-u-page { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+@media (min-width: 768px) {
+  .cq-u-page { display: contents; }
+}

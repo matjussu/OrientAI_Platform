@@ -1,0 +1,56 @@
+import { useEffect, type RefObject } from "react"
+
+/**
+ * Fait glisser au doigt ou à la souris une rangée en overflow: hidden, en réglant scrollLeft.
+ *
+ * Pourquoi pas overflow-x: auto : mesuré le 15/10 sur l'écran 1.5 (menu ouvert), la rangée devenue
+ * conteneur défilant est peinte autrement (bords des cartes et lissage du texte) et s'écarte de l'atelier
+ * de plusieurs milliers de pixels ; en overflow: hidden comme l'atelier, l'écart disparaît. Un conteneur
+ * masqué reste défilable par programme, et le focus clavier d'une carte la ramène à l'écran.
+ */
+export function useGlisser(ref: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    let depart: { x: number; gauche: number; id: number } | null = null
+    let glisse = false
+    const bas = (e: PointerEvent) => {
+      depart = { x: e.clientX, gauche: el.scrollLeft, id: e.pointerId }
+      glisse = false
+    }
+    // Glisser un lien lance le glisser-déposer natif, qui annule les événements de pointeur (mesuré le 15/10 :
+    // la rangée ne bougeait que de 35 px).
+    const pasDeDepot = (e: DragEvent) => e.preventDefault()
+    const bouge = (e: PointerEvent) => {
+      if (!depart || e.pointerId !== depart.id) return
+      const dx = e.clientX - depart.x
+      if (Math.abs(dx) > 6) glisse = true
+      if (glisse) el.scrollLeft = depart.gauche - dx
+    }
+    const haut = () => {
+      depart = null
+    }
+    // Un glissement ne doit pas ouvrir la carte sous le doigt.
+    const clic = (e: MouseEvent) => {
+      if (glisse) {
+        e.preventDefault()
+        e.stopPropagation()
+        glisse = false
+      }
+    }
+    el.addEventListener("pointerdown", bas)
+    el.addEventListener("pointermove", bouge)
+    el.addEventListener("pointerup", haut)
+    el.addEventListener("pointercancel", haut)
+    el.addEventListener("click", clic, true)
+    el.addEventListener("dragstart", pasDeDepot)
+    return () => {
+      el.removeEventListener("dragstart", pasDeDepot)
+      el.removeEventListener("pointerdown", bas)
+      el.removeEventListener("pointermove", bouge)
+      el.removeEventListener("pointerup", haut)
+      el.removeEventListener("pointercancel", haut)
+      el.removeEventListener("click", clic, true)
+    }
+  }, [ref])
+}
