@@ -78,8 +78,15 @@ await nom.click()
 await fiche.locator(".f-acces").waitFor()
 check(await focusDans('.cq-tel .fiche button[aria-label="Fermer la fiche"]'), "conversation : à l'ouverture, le focus est au bouton Fermer de la fiche")
 await verifierOuverte("conversation, réouverture")
-for (let i = 0; i < 6; i++) await p.keyboard.press("Tab")
-check(await focusDans(".cq-tel .fiche"), "conversation : six tabulations restent dans la fiche (la page est inerte)")
+// Chaque arrêt, sur deux tours de la fiche dans chaque sens : un seul contrôle après N tabulations passait par hasard
+// quand N valait la longueur du cycle sortant (16/10, le focus allait au lien d'évitement).
+const arrets = await fiche.locator('button:not([disabled]), a[href], [tabindex="0"]').count()
+let dehors = 0
+for (const touche of ["Tab", "Shift+Tab"]) for (let i = 0; i < 2 * arrets + 1; i++) {
+  await p.keyboard.press(touche)
+  if (!(await focusDans(".cq-tel .fiche"))) dehors++
+}
+check(arrets > 1 && dehors === 0, `conversation : Tab et Maj+Tab tournent dans la fiche (${arrets} arrêts, ${dehors} sortie(s) sur ${2 * (2 * arrets + 1)} pressions)`)
 const v = await axe(p)
 check(v.length === 0, `conversation, fiche ouverte : axe : ${v.length ? v.join(" | ") : "0 violation"}`)
 await fiche.getByRole("button", { name: "Fermer la fiche" }).click()

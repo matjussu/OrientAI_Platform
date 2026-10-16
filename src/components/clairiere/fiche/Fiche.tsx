@@ -46,6 +46,7 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer }: Prop
   const tel = vue === "tel"
   const titre = useId()
   const fermerRef = useRef<HTMLButtonElement>(null)
+  const racine = useRef<HTMLElement>(null)
   const [definition, setDefinition] = useState(false)
   const f: FicheRoute | null = etat.statut === "ok" ? etat.fiche : null
   // Nom et établissement par la règle unique de tous les affichages (lib/panneau/noms.ts) ; la route reste brute.
@@ -54,12 +55,26 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer }: Prop
   const etab = brut ? etablissementLisible(brut) : null
 
   // Focus à la fiche à l'ouverture (accord Jarvis 16/10) ; Échap ferme. Le retour au déclencheur est fait par l'hôte.
+  // Téléphone, feuille modale : Tab tourne dans la fiche, comme la confirmation de Réglages et Signaler. Sans ce piège,
+  // le focus sortait vers le lien d'évitement, hors de la page inerte (mesuré le 16/10).
   useEffect(() => {
     fermerRef.current?.focus()
-    const touche = (e: KeyboardEvent) => e.key === "Escape" && fermer()
+    const touche = (e: KeyboardEvent) => {
+      if (e.key === "Escape") fermer()
+      if (!tel || e.key !== "Tab" || !racine.current) return
+      const f = [...racine.current.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], [tabindex="0"]')]
+      const i = f.indexOf(document.activeElement as HTMLElement)
+      if (e.shiftKey && i <= 0) {
+        e.preventDefault()
+        f.at(-1)?.focus()
+      } else if (!e.shiftKey && (i === f.length - 1 || i < 0)) {
+        e.preventDefault()
+        f[0].focus()
+      }
+    }
     document.addEventListener("keydown", touche)
     return () => document.removeEventListener("keydown", touche)
-  }, [fermer])
+  }, [fermer, tel])
 
   const v = f ? vignette(f) : null
   const adm = f ? admission(f) : null
@@ -75,6 +90,7 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer }: Prop
   const Racine = tel ? "div" : "aside"
   return (
     <Racine
+      ref={racine as React.RefObject<HTMLDivElement>}
       id={`fiche-formation-${vue}`}
       className="fiche"
       aria-labelledby={titre}
@@ -94,7 +110,10 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer }: Prop
           </Svg>
         </button>
       </div>
-      <div className="fiche-corps2" style={tel ? { padding: "0 20px 16px", gap: "16px" } : undefined}>
+      {/* Le corps défile (lot2.css) : focalisable et nommé, sinon une fiche sans bouton ni lien dans son corps ne se fait
+          pas défiler au clavier (psup:10053 du contrat C5, mesuré le 16/10). */}
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- zone qui défile : focalisable pour le clavier (axe scrollable-region-focusable) */}
+      <div className="fiche-corps2" tabIndex={0} role="region" aria-label="Contenu de la fiche" style={tel ? { padding: "0 20px 16px", gap: "16px" } : undefined}>
         <div className="f-entete">
           <div>
             <h3 id={titre} style={tel ? { fontSize: "22px" } : undefined}>
