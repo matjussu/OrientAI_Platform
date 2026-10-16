@@ -35,6 +35,8 @@ const CARROUSEL = [
   { nom: "Licence Informatique", lieu: "Université Toulouse III, Toulouse" },
 ]
 
+const DUREE_TOAST_MS = 8000
+
 const BOUTON_COMME_LIEN: CSSProperties = { font: "inherit", textAlign: "left", border: "0", cursor: "pointer" }
 
 const lienQuestion = (q: string) => `/?question=${encodeURIComponent(q)}`
@@ -98,6 +100,9 @@ interface Page {
   couloirs: Couloir[]
   ouvrir: (f: Formation, declencheur: HTMLElement) => void
   retirer: (f: Formation) => void
+  /** Confirmation du dernier retrait (8 s, Annuler), celle d'Échéances (Matteo 12823). */
+  retiree: boolean
+  annulerRetrait: () => void
 }
 
 function usePage(): Page {
@@ -112,6 +117,13 @@ function usePage(): Page {
     rafraichi.current = true
     if (items.length) void rafraichir()
   }, [pret, rafraichir, items.length])
+  // Dernier retrait, gardé 8 s pour Annuler ; un nouveau retrait remplace le précédent (qui reste retiré).
+  const [retrait, setRetrait] = useState<{ item: Item; rang: number } | null>(null)
+  useEffect(() => {
+    if (!retrait) return
+    const t = setTimeout(() => setRetrait(null), DUREE_TOAST_MS)
+    return () => clearTimeout(t)
+  }, [retrait])
   const liste = couloirs(items)
   return {
     pret,
@@ -123,7 +135,12 @@ function usePage(): Page {
         liste.flatMap((c) => c.formations).map((x) => ({ id: x.item.id, instantane: x.i })),
         declencheur,
       ),
-    retirer: (f) => possibilites?.basculer(f.item.id, f.i),
+    retirer: (f) => setRetrait(possibilites?.retirer(f.item.id) ?? null),
+    retiree: retrait !== null,
+    annulerRetrait: () => {
+      if (retrait) possibilites?.remettre(retrait.item, retrait.rang)
+      setRetrait(null)
+    },
   }
 }
 
@@ -170,13 +187,41 @@ function Astuce({ f, tel }: { f: Formation; tel: boolean }) {
   )
 }
 
+/** Confirmation du retrait : composant et style du toast d'Échéances (classes .toast et .annuler-t de l'atelier). */
+function Toast({ page, style }: { page: Page; style: CSSProperties }) {
+  return (
+    <div role="status" style={{ ...style, pointerEvents: page.retiree ? "auto" : "none" }}>
+      {page.retiree && (
+        <p className="toast" style={{ margin: "0" }}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M5 12l5 5 9-10" />
+          </svg>
+          Retirée de Mes possibilités.
+          <button className="annuler-t" type="button" onClick={page.annulerRetrait}>
+            Annuler
+          </button>
+        </p>
+      )}
+    </div>
+  )
+}
+
 // ---------- Ordinateur ----------
 
 /** Première rangée de chaque couloir (la rangée 1 porte les années). */
-const debuts = (cs: Couloir[]) => cs.map((_, k) => 2 + cs.slice(0, k).reduce((n, c) => n + c.formations.length, 0))
+/** Barre d'une seule année (PASS) : trop étroite pour son texte ; le lieu et les chiffres passent sur une ligne sous la
+ * barre, sur toute la largeur du couloir (Matteo 12823). Elle prend donc deux rangées de la grille. */
+const unAn = (f: Formation) => f.placement !== null && f.placement.annees[0] === f.placement.annees[1]
+const rangees = (f: Formation) => (unAn(f) ? 2 : 1)
+
+/** Première rangée de chaque formation, couloir par couloir (la rangée 1 porte les années). */
+function placerRangees(cs: Couloir[]): number[][] {
+  let r = 2
+  return cs.map((c) => c.formations.map((f) => ((r += rangees(f)), r - rangees(f))))
+}
 
 function Frise({ page }: { page: Page }) {
-  const premieres = debuts(page.couloirs)
+  const rangs = placerRangees(page.couloirs)
   return (
     <div className="frise-p" role="list" aria-label="Formations sauvegardées, rangées par année d'études">
       {" "}
@@ -195,12 +240,13 @@ function Frise({ page }: { page: Page }) {
         </span>
       ))}
       {page.couloirs.map((c, j) => {
-        const debut = premieres[j]
+        const debut = rangs[j][0]
+        const fin = rangs[j].at(-1)! + rangees(c.formations.at(-1)!)
         return [
-          <span key={`d-${c.libelle}`} className="frise-dom" style={{ gridRow: `${debut} / ${debut + c.formations.length}` }}>
+          <span key={`d-${c.libelle}`} className="frise-dom" style={{ gridRow: `${debut} / ${fin}` }}>
             {c.libelle}
           </span>,
-          ...c.formations.map((f, k) => <Barre key={`${c.libelle}-${f.item.id}`} f={f} ligne={debut + k} page={page} />),
+          ...c.formations.map((f, k) => <Barre key={`${c.libelle}-${f.item.id}`} f={f} ligne={rangs[j][k]} page={page} />),
         ]
       })}
     </div>
@@ -219,8 +265,8 @@ function Barre({ f, ligne, page }: { f: Formation; ligne: number; page: Page }) 
         onClick={(e) => page.ouvrir(f, e.currentTarget)}
       >
         <b>{nom(f.i)}</b>
-        <span>{lieu(f.i)}</span>
-        <span>{chiffres(f.i)}</span>
+        {!unAn(f) && <span>{lieu(f.i)}</span>}
+        {!unAn(f) && <span>{chiffres(f.i)}</span>}
         {!f.placement && <span>{SANS_DUREE}</span>}
       </button>{" "}
       <button
@@ -235,6 +281,11 @@ function Barre({ f, ligne, page }: { f: Formation; ligne: number; page: Page }) 
       {col.suite && s && (
         <span className="suite-p" style={{ gridRow: String(ligne), gridColumn: col.suite }}>
           {s}
+        </span>
+      )}
+      {unAn(f) && (
+        <span style={{ gridRow: String(ligne + 1), gridColumn: "2 / 8", margin: "-4px 4px 0", padding: "0 14px", fontSize: "12.5px", lineHeight: "1.35", color: "#4D5C51" }}>
+          {[lieu(f.i), chiffres(f.i)].filter(Boolean).join(" · ")}
         </span>
       )}
     </div>
@@ -292,6 +343,7 @@ function PageOrdi({ page }: { page: Page }) {
         {fondus.haut && <div aria-hidden="true" data-fondu="haut" style={FONDU_HAUT} />}
         {fondus.bas && <div aria-hidden="true" data-fondu="bas" style={FONDU_BAS} />}
       </section>
+      <Toast page={page} style={{ position: "absolute", left: "0", right: "0", bottom: "24px", display: "flex", justifyContent: "center", zIndex: "5" }} />
     </main>
   )
 }
@@ -330,52 +382,55 @@ function PageTel({ page }: { page: Page }) {
   const fondus = useFondus(ref)
   const n = page.items.length
   return (
-    <main id="main-tel" tabIndex={-1} className="lecture" aria-labelledby="poss-titre-tel" style={{ outline: "none", borderRadius: "30px" }}>
-      <div style={{ flex: "none", height: "60px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "6px", padding: "0 6px", borderBottom: "1px solid #EDE8DC" }}>
-        <button className="ico" type="button" aria-label="Menu" style={{ width: "44px", height: "44px", color: "#1F3D2B" }} onClick={ouvrirMenu}>
-          <IcoMenu />
-        </button>
-        <h1 id="poss-titre-tel" style={{ margin: "0", flex: "1", minWidth: "0", textAlign: "center", fontSize: "15px", fontWeight: "700" }}>
-          Mes possibilités
-        </h1>
-        <span aria-hidden="true" style={{ width: "44px", height: "44px", flex: "none" }} />
-      </div>
-      <div style={{ flex: "1", minHeight: "0", overflow: "hidden", position: "relative" }}>
-        <div ref={ref} className="ech-page poss-defile" style={{ position: "absolute", inset: "0", overflowY: "auto", scrollbarWidth: "none", padding: "18px 16px 20px", display: "flex", flexDirection: "column", gap: "14px" }}>
-          {!page.pret ? null : n === 0 ? (
-            <Vide tel />
-          ) : (
-            <>
-              <div className="regle" aria-hidden="true">
-                <span>1re</span>
-                <span>2e</span>
-                <span>3e</span>
-                <span>4e</span>
-                <span>5e</span>
-                <span>Après</span>
-              </div>
-              {page.couloirs.map((c) => [
-                <p key={`d-${c.libelle}`} style={{ margin: "2px 0 -4px", fontSize: "12.5px", fontWeight: "700", letterSpacing: ".06em", color: "#4D5C51" }}>
-                  {c.libelle}
-                </p>,
-                <ul key={`l-${c.libelle}`} style={{ listStyle: "none", margin: "0", padding: "0", display: "flex", flexDirection: "column", gap: "10px" }}>
-                  {c.formations.map((f) => (
-                    <Ligne key={f.item.id} f={f} page={page} />
-                  ))}
-                </ul>,
-              ])}
-              <p className="suite-tel" style={{ margin: "0" }}>
-                <span style={{ display: "inline-block", width: "18px", height: "10px", border: "1.5px dashed #B9C9AE", borderRadius: "3px", verticalAlign: "-1px", marginRight: "6px" }} />
-                Suites possibles : repères généraux, à vérifier sur la fiche officielle
-              </p>
-              {n === 1 && <Astuce f={page.couloirs[0].formations[0]} tel />}
-            </>
-          )}
+    <>
+      <main id="main-tel" tabIndex={-1} className="lecture" aria-labelledby="poss-titre-tel" style={{ outline: "none", borderRadius: "30px" }}>
+        <div style={{ flex: "none", height: "60px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "6px", padding: "0 6px", borderBottom: "1px solid #EDE8DC" }}>
+          <button className="ico" type="button" aria-label="Menu" style={{ width: "44px", height: "44px", color: "#1F3D2B" }} onClick={ouvrirMenu}>
+            <IcoMenu />
+          </button>
+          <h1 id="poss-titre-tel" style={{ margin: "0", flex: "1", minWidth: "0", textAlign: "center", fontSize: "15px", fontWeight: "700" }}>
+            Mes possibilités
+          </h1>
+          <span aria-hidden="true" style={{ width: "44px", height: "44px", flex: "none" }} />
         </div>
-        {fondus.haut && <div aria-hidden="true" data-fondu="haut" style={FONDU_HAUT} />}
-        {fondus.bas && <div aria-hidden="true" data-fondu="bas" style={FONDU_BAS} />}
-      </div>
-    </main>
+        <div style={{ flex: "1", minHeight: "0", overflow: "hidden", position: "relative" }}>
+          <div ref={ref} className="ech-page poss-defile" style={{ position: "absolute", inset: "0", overflowY: "auto", scrollbarWidth: "none", padding: "18px 16px 20px", display: "flex", flexDirection: "column", gap: "14px" }}>
+            {!page.pret ? null : n === 0 ? (
+              <Vide tel />
+            ) : (
+              <>
+                <div className="regle" aria-hidden="true">
+                  <span>1re</span>
+                  <span>2e</span>
+                  <span>3e</span>
+                  <span>4e</span>
+                  <span>5e</span>
+                  <span>Après</span>
+                </div>
+                {page.couloirs.map((c) => [
+                  <p key={`d-${c.libelle}`} style={{ margin: "2px 0 -4px", fontSize: "12.5px", fontWeight: "700", letterSpacing: ".06em", color: "#4D5C51" }}>
+                    {c.libelle}
+                  </p>,
+                  <ul key={`l-${c.libelle}`} style={{ listStyle: "none", margin: "0", padding: "0", display: "flex", flexDirection: "column", gap: "10px" }}>
+                    {c.formations.map((f) => (
+                      <Ligne key={f.item.id} f={f} page={page} />
+                    ))}
+                  </ul>,
+                ])}
+                <p className="suite-tel" style={{ margin: "0" }}>
+                  <span style={{ display: "inline-block", width: "18px", height: "10px", border: "1.5px dashed #B9C9AE", borderRadius: "3px", verticalAlign: "-1px", marginRight: "6px" }} />
+                  Suites possibles : repères généraux, à vérifier sur la fiche officielle
+                </p>
+                {n === 1 && <Astuce f={page.couloirs[0].formations[0]} tel />}
+              </>
+            )}
+          </div>
+          {fondus.haut && <div aria-hidden="true" data-fondu="haut" style={FONDU_HAUT} />}
+          {fondus.bas && <div aria-hidden="true" data-fondu="bas" style={FONDU_BAS} />}
+        </div>
+      </main>
+      <Toast page={page} style={{ position: "absolute", left: "8px", right: "8px", bottom: "30px", display: "flex", justifyContent: "center", zIndex: "5" }} />
+    </>
   )
 }
 

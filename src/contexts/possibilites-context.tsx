@@ -27,6 +27,7 @@ import {
   CLE,
   type EtatLecture,
   type Instantane,
+  type Item,
   type Possibilites,
 } from "@/lib/storage/possibilites"
 
@@ -45,6 +46,10 @@ interface PossibilitesContexte {
   pret: boolean
   estEnregistree: (id: string) => boolean
   basculer: (id: string, instantane: Instantane) => void
+  /** Retire sans avis (Mes possibilités affiche sa propre confirmation, celle d'Échéances : Matteo 12823) ; rend ce
+   * qu'il faut pour remettre la formation à sa place, ou `null` si elle n'était pas enregistrée. */
+  retirer: (id: string) => { item: Item; rang: number } | null
+  remettre: (item: Item, rang: number) => void
   ouvrir: (id: string, contexte: EntreePanneau[], declencheur?: HTMLElement | null) => void
   fiche: (id: string) => EtatFiche
   /** Rafraîchit par la route tous les enregistrements (contrat 5.5, à chaque ouverture de « Mes possibilités »). */
@@ -179,11 +184,24 @@ export function PossibilitesProvider({ children }: { children: ReactNode }) {
     [charger],
   )
 
+  const retirer = useCallback(
+    (id: string) => {
+      const avant = donneesRef.current
+      const rang = avant.items.findIndex((i) => i.id === id)
+      if (rang < 0) return null
+      enregistrer({ ...avant, items: avant.items.filter((i) => i.id !== id) })
+      return { item: avant.items[rang], rang }
+    },
+    [enregistrer],
+  )
+
+  const remettreItem = useCallback((item: Item, rang: number) => enregistrer(remettre(donneesRef.current, item, rang)), [enregistrer])
+
   const fiche = useCallback((id: string): EtatFiche => fiches.get(id) ?? { statut: "chargement" }, [fiches])
 
   const valeur = useMemo(
-    () => ({ donnees, etat, pret, estEnregistree, basculer, ouvrir, fiche, rafraichirEnregistrees }),
-    [donnees, etat, pret, estEnregistree, basculer, ouvrir, fiche, rafraichirEnregistrees],
+    () => ({ donnees, etat, pret, estEnregistree, basculer, retirer, remettre: remettreItem, ouvrir, fiche, rafraichirEnregistrees }),
+    [donnees, etat, pret, estEnregistree, basculer, retirer, remettreItem, ouvrir, fiche, rafraichirEnregistrees],
   )
 
   return (

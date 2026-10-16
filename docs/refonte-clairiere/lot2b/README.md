@@ -67,13 +67,15 @@ que l'alpha et rendait « aucun écart » ; numpy a confirmé les 172 pixels du 
 3b ne lançait axe que page fermée ; il le lance maintenant confirmation ouverte. Témoin : 2 rouges sur la version
 fautive (37 verts), 39 sur 39 après. 5 écrans de Réglages à 0 pixel, levier un_px sur 9.2 : 2 rouges.
 
-## À valider (états que l'atelier ne dessine pas, au BACKLOG)
+## États que l'atelier ne dessine pas : décisions de Matteo (12823, 16/10)
 
-- Formation sans durée sourcée (titre pro, autre) : barre sur toute la largeur avec « Durée non précisée dans nos
-  données », pour ne laisser entendre aucune année.
-- Filtres par domaine et repli au-delà de 6 formations de l'ancienne page : absents de l'atelier, non repris.
-- Retrait confirmé par l'ancien toast (sonner).
-- Barre d'une seule année (PASS, 1 an) : l'atelier n'en dessine aucune ; à 1/5 de la frise, lieu et chiffres s'empilent sur six lignes (capture `_orientai-ref/clairiere-lot2/etats-sans-ecran/plusieurs-domaines-et-sans-duree-ordi.png`).
+- Formation sans durée, filtres par domaine non repris : tels quels.
+- Retrait : toast d'Échéances (« Retirée de Mes possibilités. », Annuler, 8 s), par `retirer` et `remettre` du contexte ;
+  l'ancien `basculer` (sonner) reste pour les cartes de la conversation et le panneau.
+- Barre d'une année (PASS) : nom seul dans la barre, lieu et chiffres sur une ligne sous elle, sur toute la largeur du
+  couloir. Barres de 2 et 3 ans et lignes du téléphone : 0 pixel de différence avant et après (captures élément par
+  élément, `_orientai-ref/clairiere-lot2/retours-12823/`). 6 écrans de l'atelier à 0 pixel, deux passages ; tous les
+  écrans du site 67 sur 67 ; possibilites.verif.mjs 41 sur 41.
 
 Planches : `planche-<écran>.png` (atelier, site, carte des écarts), toutes à 0 pixel, faites sur les captures que le
 compte strict a lues.

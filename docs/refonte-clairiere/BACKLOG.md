@@ -56,16 +56,16 @@ ferme avec la mesure qui le ferme.
 | verify-kit : `reducedMotion: 'reduce'` de visual.config.mjs jamais appliqué, tous projets | outillage, hors lot | 16/10 : option de `use` inconnue de Playwright Test (matchMedia false dans le runner) ; corrigé pour Clairière par écran (nature « mouvement réduit ») ; dans le kit, passer par `contextOptions` change le rendu des autres projets : à décider avec Jarvis |
 | e2e de l'ancienne conversation : 9 rouges depuis le 1b | avant bascule | 16/10 : mêmes 9 tests rouges sur 46557a0 (tête de 1b, copie jetable) et sur le lot 2 (orientia-stream, orientia-v2, orientia-error-propagation, screen-reader-cues) ; à réécrire sur la conversation Clairière ou à retirer |
 | Anciens harnais de Mes possibilités (verify/possibilites.verif.mjs, verify/domaines.verif.mjs) | avant bascule | ils visent l'ancienne page (filtres par domaine, « Voir les N autres »), retirée au lot 2 |
-| Mes possibilités : filtres par domaine et repli au-delà de 6 formations | 2, à valider | présents dans l'ancienne page, absents de l'atelier (5.1 à 5.3) : non repris ; la page défile |
-| Mes possibilités : formation sans durée sourcée | 2, à valider | aucun écran ; barre sur toute la largeur avec « Durée non précisée dans nos données » (aucune année laissée entendre, G-P10) ; titre_pro et autre n'ont pas de durée (lib/panneau/durees.ts) |
-| Mes possibilités : retrait confirmé par l'ancien toast (sonner) | 2 | possibilites-context.tsx ; l'atelier ne dessine pas la confirmation du retrait |
-| Mes possibilités : barre d'une seule année (PASS) trop étroite pour son texte | 2, à valider | aucun écran de l'atelier ; capture du 16/10 : lieu et chiffres sur six lignes à 1/5 de la frise ; 287 PASS dans la base 8f1827b322de |
 | Hook des fondus copié dans Échéances, Réglages, Rendez-vous, Mes possibilités | avant bascule | quatre copies de useFondus (grep) ; à mettre en commun |
 
 ## Fermés
 
 | Item | Mesure qui le ferme |
 |---|---|
+| Mes possibilités : filtres par domaine et repli au-delà de 6 formations | validé tel quel par Matteo (12823, 16/10) : non repris, la page défile |
+| Mes possibilités : formation sans durée sourcée | validé tel quel par Matteo (12823) : barre pleine largeur avec « Durée non précisée dans nos données » |
+| Mes possibilités : retrait confirmé par l'ancien toast (sonner) | Matteo 12823 : toast d'Échéances (« Retirée de Mes possibilités. », Annuler, 8 s) ; possibilites.verif.mjs : Annuler remet à sa place, disparition à 8 s, 0 sonner |
+| Mes possibilités : barre d'une seule année (PASS) trop étroite pour son texte | Matteo 12823 : nom seul dans la barre, lieu et chiffres sur une ligne sous elle (2 / 8) ; barres de 2 et 3 ans et lignes du téléphone : 0 pixel de différence avant et après ; 6 écrans de l'atelier à 0 pixel |
 | Réglages, confirmation « Tout effacer » : `aside` avec role="alertdialog" | lot 2 (505c564) : div role=dialog ; axe confirmation ouverte ajouté au harnais (2 rouges sur la version fautive, 39 sur 39 après) ; 5 écrans de Réglages à 0 pixel |
 | Contraste : carrousel animé de Mes possibilités vide | lot 2 : en mouvement réduit, première carte à pleine opacité, axe 0 violation sur la page vide (possibilites.verif.mjs) ; carrousel aria-hidden ; règle de Matteo (12731) |
 | Crise : numéros en champ structuré | moteur M1 en prod (`done.crise`, 094f628) ; sous-lot 1c : encart à 6 numéros lu dans le champ, 3.1 ordinateur et téléphone à 0 pixel, vecteur C1-01 rejoué (reponse.test.ts) |

@@ -86,6 +86,12 @@ const items = (p) => p.evaluate(() => JSON.parse(localStorage.getItem("orientai_
   check((await o.locator(".frise-p button.barre.autre").textContent()).includes("Durée non précisée dans nos données"), "ordi : la formation sans durée le dit, sans barre d'années")
   check((await o.locator(".frise-p button.barre.autre").evaluate((e) => getComputedStyle(e).gridColumn)) === "2 / 8", "ordi : la formation sans durée occupe toute la largeur (aucune année laissée entendre)")
   check((await o.getByRole("list", { name: "Formations sauvegardées, rangées par année d'études" }).getByRole("listitem").count()) === 4, "ordi : une entrée de liste par formation")
+  // Barre d'un an (PASS) : le nom seul dans la barre, le lieu et les chiffres sur une ligne sous elle (Matteo 12823).
+  const pass = o.locator(".frise-p button.barre.sante")
+  check((await pass.locator("span").count()) === 0 && (await pass.textContent()) === "PASS", "ordi, un an : la barre ne porte que le nom")
+  const sous = o.locator(".frise-p span", { hasText: "Université de Lille, Lille · 1\u202F200 places · 18 % ont reçu une proposition" })
+  check((await sous.count()) === 1 && (await sous.evaluate((e) => getComputedStyle(e).gridColumn)) === "2 / 8", "ordi, un an : lieu et chiffres sur une ligne, sur toute la largeur du couloir")
+  check((await sous.evaluate((e) => e.getBoundingClientRect().height)) < 20, "ordi, un an : la ligne tient sur une ligne")
 
   // Ouvrir la fiche : le panneau s'ouvre, Échap le ferme, le focus revient à la barre.
   const barre = o.locator(".frise-p button.barre.sante")
@@ -112,6 +118,18 @@ const items = (p) => p.evaluate(() => JSON.parse(localStorage.getItem("orientai_
   check(JSON.stringify(await items(p)) === JSON.stringify(["psup:4188", "psup:27163", "psup:42622"]), "ordi : la croix retire la formation du stockage")
   check((await o.locator(".nav .compte").textContent()) === "3", "ordi : le compteur de la barre latérale suit")
   check(!(await o.locator(".legende-p").textContent()).includes("BTS"), "ordi : la légende ne nomme plus un type retiré")
+  // Confirmation du retrait : celle d'Échéances, aux couleurs de Clairière (Matteo 12823), plus l'ancien sonner.
+  const toast = o.locator(".toast")
+  check((await toast.textContent()).startsWith("Retirée de Mes possibilités.") && (await toast.evaluate((e) => getComputedStyle(e).backgroundColor)) === "rgb(31, 61, 43)", "ordi : « Retirée de Mes possibilités. » dans le toast de Clairière")
+  check((await p.locator("[data-sonner-toast]").count()) === 0, "ordi : plus de toast sonner au retrait")
+  await toast.getByRole("button", { name: "Annuler" }).click()
+  await o.locator(".frise-p button.barre.but").waitFor()
+  check(JSON.stringify(await items(p)) === JSON.stringify(["psup:4188", "psup:33495", "psup:27163", "psup:42622"]), "ordi : Annuler remet la formation à sa place")
+  check((await o.locator(".toast").count()) === 0, "ordi : la confirmation se ferme après Annuler")
+  await o.getByRole("button", { name: "Retirer BTS Services informatiques aux organisations, EPSI, Lille" }).click()
+  await o.locator(".toast").waitFor()
+  await p.waitForTimeout(8500)
+  check((await o.locator(".toast").count()) === 0 && !(await items(p)).includes("psup:33495"), "ordi : sans Annuler, la confirmation part après 8 s et la formation reste retirée")
   check(s.consoleErrors.length === 0, `ordi : 0 erreur console${s.consoleErrors.length ? " : " + s.consoleErrors.slice(0, 3).join(" | ") : ""}`)
   await s.close()
 }
@@ -132,6 +150,7 @@ const items = (p) => p.evaluate(() => JSON.parse(localStorage.getItem("orientai_
   await tl.getByRole("button", { name: "Retirer PASS, Université de Lille, Lille" }).click()
   await tl.locator(".piste .plein.sante").waitFor({ state: "detached" })
   check(JSON.stringify(await items(p)) === JSON.stringify(["psup:4188", "psup:33495", "psup:42622"]), "tél : la croix retire la formation du stockage")
+  check((await p.locator(".cq-tel ~ * .toast, .toast").first().textContent()).startsWith("Retirée de Mes possibilités.") && (await p.locator("[data-sonner-toast]").count()) === 0, "tél : confirmation de Clairière, pas de sonner")
   await tl.locator(".ligne-p").first().getByRole("button").first().click()
   await p.getByRole("dialog").waitFor()
   check(true, "tél : toucher une ligne ouvre la fiche")
