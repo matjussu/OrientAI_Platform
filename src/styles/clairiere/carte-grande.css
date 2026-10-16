@@ -1,0 +1,32 @@
+/* Vue agrandie de la carte (fiche formation, F3). L'atelier ne la dessine pas ; règles reprises du prototype
+   (docs/refonte-clairiere/prototype/prototype-clairiere.html, « carte agrandie »), préfixe `.app` retiré et jetons de
+   durée remplacés par leur valeur (--d-court 160 ms, --d-moyen 240 ms, --d-scene 420 ms). Ajouts du site, absents du
+   prototype : le fond réel (.cg-fond), la mention « © OpenStreetMap » exigée par la licence ODbL (.cg-osm), et le
+   bouton « Ouvrir dans Plans » NON posé (décision Jarvis 16/10 18h07 : rien n'envoie la position à un tiers). */
+.carte-grande{position:absolute;inset:0;z-index:3;background:#FFFFFF;display:flex;flex-direction:column;transform-origin:var(--ox,90%) var(--oy,12%);animation:carte-entre 240ms cubic-bezier(0.23,1,0.32,1)}
+@keyframes carte-entre{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.cg-tete{display:flex;align-items:center;gap:6px;padding:10px 10px 8px;color:#1F3D2B}
+.cg-tete b{flex:1;font-size:16px}
+.cg-zoom{display:flex;gap:4px}
+.cg-zoom .ico{border:1px solid #E4DFD1}
+.cg-zoom .ico:disabled{opacity:.45;cursor:default}
+.cg-scene{position:relative;flex:1;min-height:0;margin:0 12px 12px;border-radius:18px;background:#E9EEE3;overflow:hidden}
+.cg-svg{position:absolute;inset:0;width:100%;height:100%}
+.cg-svg g{transition:transform 420ms cubic-bezier(0.77,0,0.175,1)}
+.cg-fond{position:absolute;inset:0;opacity:0;transition:opacity 160ms ease}
+.cg-scene[data-fond="carte"] .cg-fond{opacity:1}
+.cg-pins{position:absolute;inset:0;pointer-events:none}
+.cg-pin{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px;transform:translate(-50%,-100%)}
+.cg-scene[data-fond="contour"] .cg-pin{transition:left 420ms cubic-bezier(0.77,0,0.175,1),top 420ms cubic-bezier(0.77,0,0.175,1)}
+.cg-pin .etiquette{background:#FFFFFF;color:#1F3D2B;font-size:12.5px;font-weight:700;line-height:1.25;padding:6px 10px;border-radius:12px;box-shadow:0 6px 16px -8px rgba(31,61,43,.5);white-space:nowrap;text-align:center;transition:opacity 160ms ease}
+.cg-pin .etiquette small{display:block;font-weight:500;color:#4D5C51}
+.cg-pin .point{width:16px;height:16px;border-radius:99px;background:#E8B04B;border:3px solid #FFFFFF;box-shadow:0 0 0 7px rgba(232,176,75,.30)}
+.cg-scene[data-niveau="0"] .cg-pin .etiquette{opacity:0}
+.cg-echelle{position:absolute;left:12px;bottom:10px;display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:700;color:#1F3D2B;transition:opacity 160ms ease}
+.cg-echelle i{display:block;height:4px;border:2px solid #1F3D2B;border-top:0}
+.cg-scene[data-niveau="0"] .cg-echelle{opacity:0}
+.cg-osm{position:absolute;right:8px;bottom:6px;font-size:10px;color:#4D5C51;background:rgba(255,255,255,.75);padding:1px 6px;border-radius:99px;text-decoration:none}
+@media (prefers-reduced-motion: reduce){
+  .carte-grande{animation:none}
+  .cg-svg g,.cg-fond,.cg-scene[data-fond="contour"] .cg-pin,.cg-pin .etiquette,.cg-echelle{transition:none}
+}

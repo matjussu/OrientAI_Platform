@@ -33,6 +33,12 @@ describe("next.config.ts hardening", () => {
     expect(csp!.value).not.toMatch(/(^|\s)\*/)
   })
 
+  it("connect-src : 'self' et le seul hôte exact du magasin du fond de carte (F3)", () => {
+    const csp = SECURITY_HEADERS.find((h) => h.key === "Content-Security-Policy")!.value
+    const connect = csp.split("; ").find((d) => d.startsWith("connect-src "))
+    expect(connect).toBe("connect-src 'self' https://ejzv3ahvid01ign1.public.blob.vercel-storage.com")
+  })
+
   it("HSTS uses 2-year max-age + includeSubDomains + preload", () => {
     const hsts = SECURITY_HEADERS.find((h) => h.key === "Strict-Transport-Security")
     expect(hsts).toBeDefined()
@@ -66,9 +72,11 @@ describe("next.config.ts hardening", () => {
 
   it("headers() wires SECURITY_HEADERS pour toutes les routes via /(.*)", async () => {
     const headers = await nextConfig.headers!()
-    expect(headers).toHaveLength(1)
+    expect(headers).toHaveLength(2)
     expect(headers[0].source).toBe("/(.*)")
     expect(headers[0].headers).toEqual(SECURITY_HEADERS)
+    // Second bloc : cache immuable du seul dossier versionné de MapLibre (F3).
+    expect(headers[1]).toEqual({ source: "/vendor/maplibre-gl-6.11.2/:fichier*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] })
   })
 
   it("optimizePackageImports cible les gros packages tree-shake-friendly", () => {
