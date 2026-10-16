@@ -1,0 +1,51 @@
+{
+  "_lire": "Écarts acceptés des écrans du lot 2 (convention par lot, verify/clairiere/lots.mjs). « tramage du conteneur défilant » : la page défile nativement en prod ; la comparaison la fige en overflow hidden à la même position et le gardien exige des boîtes identiques entre les deux modes (verify/clairiere/defilement.mjs). Tout l'écran reste comparé à 0 pixel : ce n'est pas une zone masquée.",
+  "Pos-1-parcours-ordi.dc.html": {
+    "nature": "tramage du conteneur défilant",
+    "mesure": "même conteneur que le lot 3 (Échéances, Réglages) ; boîtes du gardien relevées au passage du 16/10, docs/refonte-clairiere/lot2b/README.md",
+    "accord": "accord Jarvis 15/10 18h48"
+  },
+  "Pos-1-parcours-tel.dc.html": {
+    "nature": "tramage du conteneur défilant",
+    "mesure": "même conteneur que le lot 3 (Échéances, Réglages) ; boîtes du gardien relevées au passage du 16/10, docs/refonte-clairiere/lot2b/README.md",
+    "accord": "accord Jarvis 15/10 18h48"
+  },
+  "Pos-2-vide-ordi.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "mouvement réduit"
+    ],
+    "mesure": [
+      "même conteneur que le lot 3 (Échéances, Réglages) ; boîtes du gardien relevées au passage du 16/10, docs/refonte-clairiere/lot2b/README.md",
+      "carrousel animé en boucle (12 s) : sans mouvement réduit, la référence est prise à un instant quelconque et l'identité de l'atelier échoue (136 589 pixels, deux passages, 16/10) ; en mouvement réduit, l'atelier pose la première carte à pleine opacité (règle @media de clairiere.css). L'animation elle-même est contrôlée par possibilites.verif.mjs."
+    ],
+    "accord": [
+      "accord Jarvis 15/10 18h48",
+      "proposé à Jarvis le 16/10, en attente"
+    ]
+  },
+  "Pos-2-vide-tel.dc.html": {
+    "nature": [
+      "tramage du conteneur défilant",
+      "mouvement réduit"
+    ],
+    "mesure": [
+      "même conteneur que le lot 3 (Échéances, Réglages) ; boîtes du gardien relevées au passage du 16/10, docs/refonte-clairiere/lot2b/README.md",
+      "carrousel animé en boucle (12 s) : sans mouvement réduit, la référence est prise à un instant quelconque et l'identité de l'atelier échoue (136 589 pixels, deux passages, 16/10) ; en mouvement réduit, l'atelier pose la première carte à pleine opacité (règle @media de clairiere.css). L'animation elle-même est contrôlée par possibilites.verif.mjs."
+    ],
+    "accord": [
+      "accord Jarvis 15/10 18h48",
+      "proposé à Jarvis le 16/10, en attente"
+    ]
+  },
+  "Pos-3-une-ordi.dc.html": {
+    "nature": "tramage du conteneur défilant",
+    "mesure": "même conteneur que le lot 3 (Échéances, Réglages) ; boîtes du gardien relevées au passage du 16/10, docs/refonte-clairiere/lot2b/README.md",
+    "accord": "accord Jarvis 15/10 18h48"
+  },
+  "Pos-3-une-tel.dc.html": {
+    "nature": "tramage du conteneur défilant",
+    "mesure": "même conteneur que le lot 3 (Échéances, Réglages) ; boîtes du gardien relevées au passage du 16/10, docs/refonte-clairiere/lot2b/README.md",
+    "accord": "accord Jarvis 15/10 18h48"
+  }
+}

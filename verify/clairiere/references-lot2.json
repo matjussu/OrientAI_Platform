@@ -1,0 +1,44 @@
+{
+  "Pos-1-parcours-ordi.png": {
+    "ecran": "Pos-1-parcours-ordi.dc.html",
+    "titre": "5.1 Mon parcours : ordinateur (frise par années, suites en pointillés)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "7d48147713bf7e6ddae1c524c09dfed9b0ac023c26e278fcaac903989dc41197"
+  },
+  "Pos-1-parcours-tel.png": {
+    "ecran": "Pos-1-parcours-tel.dc.html",
+    "titre": "5.1 Mon parcours : téléphone (une formation par ligne, règle des années)",
+    "w": 390,
+    "h": 844,
+    "sha256": "5b7284a089d68ab4898bb0e44aea500fddc1eda23c3c71a80f685a8571c02e65"
+  },
+  "Pos-2-vide-ordi.png": {
+    "ecran": "Pos-2-vide-ordi.dc.html",
+    "titre": "5.2 Page vide : ordinateur (comment sauvegarder, bouton vers Claire)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "2863c4afc9ca1b036dccce027785dcd9fad24020f0a35f4c83c9f302e9f4e035"
+  },
+  "Pos-2-vide-tel.png": {
+    "ecran": "Pos-2-vide-tel.dc.html",
+    "titre": "5.2 Page vide : téléphone",
+    "w": 390,
+    "h": 844,
+    "sha256": "193d6c10a027dbfd0345e8ca5f526332557b593eac53f3b5af3e576a306227ea"
+  },
+  "Pos-3-une-ordi.png": {
+    "ecran": "Pos-3-une-ordi.dc.html",
+    "titre": "5.3 Une formation : ordinateur (suites en pointillés, invitation à demander à Claire)",
+    "w": 1280,
+    "h": 860,
+    "sha256": "9c19a440216c964f1341717b1ba6028e4c60620564f99ae6d5561f0c17f365ab"
+  },
+  "Pos-3-une-tel.png": {
+    "ecran": "Pos-3-une-tel.dc.html",
+    "titre": "5.3 Une formation : téléphone",
+    "w": 390,
+    "h": 844,
+    "sha256": "6af8094ddc7fbf38247442183e58854b21ba849eda5ec54ec839964d208648c5"
+  }
+}
