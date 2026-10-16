@@ -158,9 +158,13 @@
         ".carte-f .faits .fait:nth-child(3)": 3,
         ".etiq = « Non sélective »": 1,
         ".etiq = « Prépa intégrée »": 1,
-        ".note-chiffres « . Coût : droits d'inscription annuels »": 1
+        ".note-chiffres « . Coût : droits d'inscription annuels »": 1,
+        ".carte-f .lieu « Université Toulouse III, Toulouse » -> « Université Toulouse III »": 1,
+        ".carte-f .lieu « IUT de Toulouse, Toulouse » -> « IUT de Toulouse »": 1,
+        ".carte-f .lieu « IUT de Blagnac, Blagnac » -> « IUT de Blagnac »": 1,
+        ".carte-f .lieu « INSA Toulouse, Toulouse » -> « INSA Toulouse »": 1
       },
-      "sha256": "11413adc940ff1ace0b90e11b87b63415068de3d738de4c55cd0fc4da027a12c"
+      "sha256": "a76f88ee1443038d199719d2f85357f8bfd20fa30747d76054e4ca4357b8c38f"
     }
   },
   "Conv-3-formations-tel.png": {
@@ -172,9 +176,12 @@
     "derivee": {
       "retires": {
         ".carte-f .faits .fait:nth-child(3)": 3,
+        ".carte-f .lieu « Université Toulouse III, Toulouse » -> « Université Toulouse III »": 1,
+        ".carte-f .lieu « IUT de Toulouse, Toulouse » -> « IUT de Toulouse »": 1,
+        ".carte-f .lieu « IUT de Blagnac, Blagnac » -> « IUT de Blagnac »": 1,
         ".carte-f .faits { grid-template-columns: repeat(2, minmax(0, 1fr)) }": 3
       },
-      "sha256": "2f0699a25a01872ff2878f0e85d1001757ee0fecdea96abb4ba7571dd0fab9c5"
+      "sha256": "c06e3a27c7321d56fe7344f4a41af52576201d1850f3e88d9f64bc4697653fec"
     },
     "masque": {
       "zones": [
@@ -185,7 +192,7 @@
           "height": 3
         }
       ],
-      "sha256": "634a1518cfb3d725b9423c483596e7fe065436a476a0a3ca98fb8687cebe518e"
+      "sha256": "454b5a84b69a972fb98d68de1f226fd4fc4755a0bb7af9db3b90f68cf609bfc9"
     }
   },
   "Ver-1-ouvert-ordi.png": {
@@ -450,9 +457,10 @@
     "sha256": "72bf08f9f5d42223fa4a0f8d71f79066da2e17d30704c0c23ddb9cb3cc946013",
     "derivee": {
       "retires": {
-        "sup.src": 1
+        "sup.src": 1,
+        ".carte-f .lieu « Université d'Angers, Angers » -> « Université d'Angers »": 1
       },
-      "sha256": "4ea7b9170cbe345e0eaa778afa0d4474e2a41d4e0976468d77258109b6c4491e"
+      "sha256": "d75f4791df8a0ee93695524ea30c9dbaf1cd5e0722590e1500fb9a82a585151a"
     }
   },
   "Pan-1-reponse-incomplete-tel.png": {
@@ -463,9 +471,10 @@
     "sha256": "7f8e775cb01483b0009443f212e07111432ca9678bb0a160d1d0d86d20e7e876",
     "derivee": {
       "retires": {
-        "sup.src": 1
+        "sup.src": 1,
+        ".carte-f .lieu « Université d'Angers, Angers » -> « Université d'Angers »": 1
       },
-      "sha256": "f2f74b4f4f1e08af464c3e1ea91c410bf918ec666c1f22571306f8f662903c03"
+      "sha256": "758aa5193cfd86fb0ccc9b7cbd6514bc6b49a6b0a421e61b55e2a8e4178a4563"
     }
   },
   "Pan-2-connexion-perdue-ordi.png": {

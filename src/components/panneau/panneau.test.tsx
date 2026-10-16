@@ -60,8 +60,15 @@ function monter() {
   )
 }
 
-/** Le nom d'une carte : lien dont le nom accessible commence par celui de la formation (suivi du lieu). */
-const nomCarte = (nom: string) => screen.getByRole("link", { name: new RegExp(`^${nom.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`) })
+/**
+ * Le nom d'une carte : lien dont le nom accessible commence par le nom affiché de la formation (suivi du lieu). La carte
+ * affiche le nom lisible (règle unique, 16/10) : l'intitulé brut passé ici est traduit par la même règle.
+ */
+const nomCarte = (brut: string) => {
+  const f = FORMATIONS.blocs[0].formations.find((x) => x.nom === brut)
+  const nom = f ? nomLisible(f) : brut
+  return screen.getByRole("link", { name: new RegExp(`^${nom.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`) })
+}
 
 async function ouvrir(nom: string) {
   const bouton = nomCarte(nom)
@@ -181,13 +188,13 @@ describe("enregistrer", () => {
     expect([stocke.items[0].instantane.type, stocke.items[0].instantane.domaine]).toEqual(["but", "informatique"])
     fireEvent.keyDown(dialogue, { key: "Escape" })
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
-    const signet = screen.getByRole("button", { name: /^Retirer BUT - Informatique/ })
+    const signet = screen.getByRole("button", { name: /^Retirer BUT Informatique/ })
     expect(signet.getAttribute("aria-pressed")).toBe("true")
   })
 
   it("signet depuis la conversation, sans appel réseau ; retirer puis annuler remet à sa place", async () => {
     monter()
-    fireEvent.click(screen.getByRole("button", { name: /^Sauvegarder BUT - Informatique/ }))
+    fireEvent.click(screen.getByRole("button", { name: /^Sauvegarder BUT Informatique/ }))
     fireEvent.click(screen.getByRole("button", { name: /^Sauvegarder Licence/ }))
     expect(appels).toEqual([])
     expect(JSON.parse(window.localStorage.getItem(CLE)!).items).toHaveLength(2)
@@ -202,9 +209,9 @@ describe("enregistrer", () => {
       throw new DOMException("bloqué", "SecurityError")
     })
     monter()
-    const signet = screen.getByRole("button", { name: /^Sauvegarder BUT - Informatique/ })
+    const signet = screen.getByRole("button", { name: /^Sauvegarder BUT Informatique/ })
     act(() => signet.click())
-    expect(screen.getByRole("button", { name: /^Retirer BUT - Informatique/ }).getAttribute("aria-pressed")).toBe("true")
+    expect(screen.getByRole("button", { name: /^Retirer BUT Informatique/ }).getAttribute("aria-pressed")).toBe("true")
     expect(erreurs).not.toHaveBeenCalled()
   })
 })
@@ -221,6 +228,6 @@ describe("accessibilité", () => {
   it("le nom annonce un dialogue, le signet son état", () => {
     monter()
     expect(nomCarte("BUT - Informatique").getAttribute("aria-haspopup")).toBe("dialog")
-    expect(screen.getByRole("button", { name: /^Sauvegarder BUT - Informatique/ }).getAttribute("aria-pressed")).toBe("false")
+    expect(screen.getByRole("button", { name: /^Sauvegarder BUT Informatique/ }).getAttribute("aria-pressed")).toBe("false")
   })
 })

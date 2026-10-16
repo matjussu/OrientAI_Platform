@@ -50,8 +50,24 @@ function master(nom: string): string {
   return `Master ${titre}${parcours && !pareil ? `, ${parcours}` : ""}`
 }
 
+/**
+ * Intitulé brut de la base, par type : seul celui-là est réécrit. Un nom déjà lisible (« BUT Informatique » d'une carte
+ * déjà passée par la règle, ou écrit dans l'atelier) passe inchangé : la règle est idempotente (Jarvis 16/10, une seule
+ * règle pour tous les affichages).
+ */
+const BRUT: Readonly<Record<string, RegExp>> = {
+  bts: /^BTS\s+-\s+/,
+  but: /^BUT\s+-\s+/,
+  las: /^Licence\s+-\s+/,
+  cpge: /^CPGE\s+-\s+/,
+  cupge: /^CUPGE\s+-\s+/,
+  ecole_ingenieur: /^Formation\s+(d'ingénieur\s+)?Bac\s*\+/i,
+}
+
 function selonType(i: SourceNom, nom: string): string {
   const sp = specialite(i)
+  if (i.type && BRUT[i.type] && !BRUT[i.type].test(nom)) return nom
+  if (i.type === "master" && i.espace === "mm" && /^Master\b/i.test(nom)) return nom
   switch (i.type) {
     // BTS, BUT, LAS : depuis l'intitulé et non la spécialité, qui perdrait les précisions (« Entièrement en
     // distanciel », « Internat obligatoire »...), mesuré sur la base le 02/10.
@@ -138,3 +154,29 @@ export function nomLisible(i: SourceNom): string {
   const resultat = lisible || brut
   return enApprentissage && !/apprentissage/i.test(resultat) ? `${resultat}, en apprentissage` : resultat
 }
+
+/** « I.U.T » devient « IUT » : sigle à points de la base, normalisé (Jarvis 16/10). */
+const SIGLE_A_POINTS = /\b((?:[A-Z]\.){2,}[A-Z]?)\.?(?=\s|$|,)/g
+
+export function etablissementLisible(etablissement: string): string {
+  return espaces(etablissement.replace(SIGLE_A_POINTS, (s) => s.replace(/\./g, "")))
+}
+
+/**
+ * Établissement et commune pour l'affichage (cartes, fiche, frise) : la commune n'est pas répétée quand elle est déjà
+ * dans le nom de l'établissement (« Université de Toulouse », pas « Université de Toulouse, Toulouse »). 111 cartes sur
+ * 313 dans les trames réelles (mesure du 16/10).
+ */
+/** Ville répétée retirée, même là où l'atelier la répète (décision Jarvis 16/10 sur la règle 11169 : une seule règle pour tout ; écarts déclarés dans ecarts-acceptes-lot2.json). */
+export const CHOIX_VILLE_REPETEE_RETIREE = true
+
+export function lieuLisible(etablissement: string | null | undefined, commune: string | null | undefined, retirer = CHOIX_VILLE_REPETEE_RETIREE): string {
+  const e = etablissement ? etablissementLisible(etablissement) : ""
+  const c = commune ? espaces(commune) : ""
+  if (!c) return e
+  if (!retirer) return [e, c].filter(Boolean).join(", ")
+  const dits = mots(e)
+  const repetee = [...mots(c)].every((m) => dits.has(m))
+  return e && repetee ? e : [e, c].filter(Boolean).join(", ")
+}
+

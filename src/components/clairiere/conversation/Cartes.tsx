@@ -1,5 +1,6 @@
 "use client"
 
+import { lieuLisible, nomLisible } from "@/lib/panneau/noms"
 import type { CSSProperties } from "react"
 
 import { usePossibilites } from "@/contexts/possibilites-context"
@@ -38,7 +39,9 @@ function Carte({ f, bloc, plateforme, tel }: { f: FormationBloc; bloc: Formation
   const garde = possibilites?.estEnregistree(f.id) ?? false
   // Carte dont la fiche est ouverte : contour de l'atelier 2.4 (.carte-f.ouverte), et annonce juste de ce que fait le nom.
   const ouverte = possibilites?.ficheOuverte?.entree.id === f.id
-  const lieu = [f.etablissement, f.commune].filter(Boolean).join(", ")
+  // Nom et lieu par la règle unique (lib/panneau/noms.ts, voie b de Matteo 11169, étendue le 16/10) ; la donnée reste brute.
+  const nom = nomLisible(f)
+  const lieu = lieuLisible(f.etablissement, f.commune)
   const fs = faits(f)
   const placement = placer(f)
   const etiqs = [etiquetteType(f), placement ? texteDuree(placement) : null].filter((e): e is string => Boolean(e))
@@ -59,7 +62,7 @@ function Carte({ f, bloc, plateforme, tel }: { f: FormationBloc; bloc: Formation
       {/* h4 de l'atelier (clairiere.css le stylise, copie à l'octet) ; niveau 3 pour les lecteurs d'écran, sous le h2 du
           titre de la conversation (axe heading-order, conversation-a11y.verif.mjs). */}
       <h4 aria-level={3} style={tel ? { fontSize: "15.5px" } : undefined}>
-        {f.nom}
+        {nom}
       </h4>
       <p className="lieu" style={tel ? { fontSize: "13px" } : undefined}>
         {lieu}
@@ -101,7 +104,7 @@ function Carte({ f, bloc, plateforme, tel }: { f: FormationBloc; bloc: Formation
       aria-pressed={garde}
       // Nom de la formation dans l'étiquette (l'atelier dit « Sauvegarder dans Mes possibilités » pour toutes les cartes :
       // quatre boutons homonymes pour un lecteur d'écran).
-      aria-label={garde ? `Retirer ${f.nom} de Mes possibilités` : `Sauvegarder ${f.nom} dans Mes possibilités`}
+      aria-label={garde ? `Retirer ${nom} de Mes possibilités` : `Sauvegarder ${nom} dans Mes possibilités`}
       onClick={() => possibilites?.basculer(f.id, instantaneDuBloc(f))}
     >
       <Signet />

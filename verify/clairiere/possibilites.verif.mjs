@@ -93,7 +93,7 @@ const items = (p) => p.evaluate(() => JSON.parse(localStorage.getItem("orientai_
   // Barre d'un an (PASS) : le nom seul dans la barre, le lieu et les chiffres sur une ligne sous elle (Matteo 12823).
   const pass = o.locator(".frise-p button.barre.sante")
   check((await pass.locator("span").count()) === 0 && (await pass.textContent()) === "PASS", "ordi, un an : la barre ne porte que le nom")
-  const sous = o.locator(".frise-p span", { hasText: "Université de Lille, Lille · 1\u202F200 places · 18 % ont reçu une proposition" })
+  const sous = o.locator(".frise-p span", { hasText: "Université de Lille · 1\u202F200 places · 18 % ont reçu une proposition" })
   check((await sous.count()) === 1 && (await sous.evaluate((e) => getComputedStyle(e).gridColumn)) === "2 / 8", "ordi, un an : lieu et chiffres sur une ligne, sur toute la largeur du couloir")
   check((await sous.evaluate((e) => e.getBoundingClientRect().height)) < 20, "ordi, un an : la ligne tient sur une ligne")
 
@@ -158,7 +158,7 @@ const items = (p) => p.evaluate(() => JSON.parse(localStorage.getItem("orientai_
   check(await d.evaluate((el) => el.scrollHeight > el.clientHeight && getComputedStyle(el).overflowY === "auto"), "tél : la page défile nativement")
   const v = await axe(p)
   check(v.length === 0, `tél : axe : ${v.length ? v.join(" | ") : "0 violation"}`)
-  await tl.getByRole("button", { name: "Retirer PASS, Université de Lille, Lille" }).click()
+  await tl.getByRole("button", { name: "Retirer PASS, Université de Lille" }).click()
   await tl.locator(".piste .plein.sante").waitFor({ state: "detached" })
   check(JSON.stringify(await items(p)) === JSON.stringify(["psup:4188", "psup:33495", "psup:42622"]), "tél : la croix retire la formation du stockage")
   check((await p.locator(".cq-tel ~ * .toast, .toast").first().textContent()).startsWith("Retirée de Mes possibilités.") && (await p.locator("[data-sonner-toast]").count()) === 0, "tél : confirmation de Clairière, pas de sonner")
