@@ -46,7 +46,43 @@ export function lireManifestes(dossier = ici) {
 }
 
 export function lireEcartsAcceptes(dossier = ici) {
-  return fusionner(fichiersParLot("ecarts-acceptes", "json", dossier).map((n) => lireJson(dossier, n)))
+  const ecarts = fusionner(fichiersParLot("ecarts-acceptes", "json", dossier).map((n) => lireJson(dossier, n)))
+  return appliquerCommuns(ecarts, lireManifestes(dossier), dossier)
+}
+
+/**
+ * Écarts communs (ecarts-communs.json) : une décision qui touche toute une famille d'écrans (le téléphone bord à bord,
+ * ordre 2026-10-16-2115) est déclarée une fois, pour chaque écran des manifestes dont le fichier correspond au motif.
+ * Sa dérivation est fusionnée dans celle de l'écran, avant les dérivations propres à l'écran pour une même opération ;
+ * `cadre_atelier` passe à la spec la garde à mesurer sur la page servie. L'écran garde le reste de sa déclaration. Un
+ * motif qui ne touche aucun écran est une erreur (déclaration fausse).
+ */
+function appliquerCommuns(ecarts, manifeste, dossier) {
+  const fichier = join(dossier, "ecarts-communs.json")
+  if (!existsSync(fichier)) return ecarts
+  const ecrans = Object.values(manifeste).map((m) => m.ecran)
+  for (const [cle, commun] of Object.entries(JSON.parse(readFileSync(fichier, "utf8")))) {
+    if (cle.startsWith("_")) continue
+    const motif = new RegExp(commun.motif)
+    const touches = ecrans.filter((e) => motif.test(e))
+    if (!touches.length) throw new Error(`ecarts-communs.json : ${cle} ne touche aucun écran (${commun.motif})`)
+    for (const e of touches) {
+      const propre = ecarts[e] ?? {}
+      const fusion = { ...propre, communs: [...(propre.communs ?? []), cle] }
+      if (commun.derivation) {
+        const derivation = { ...(propre.derivation ?? {}) }
+        for (const [op, valeur] of Object.entries(commun.derivation)) {
+          // temoin_trop (derivation.verif.mjs) est un sélecteur, pas une liste : celui de l'écran l'emporte.
+          if (op === "temoin_trop") derivation[op] = derivation[op] ?? valeur
+          else derivation[op] = [...valeur, ...(derivation[op] ?? [])]
+        }
+        fusion.derivation = derivation
+      }
+      if (commun.cadre_atelier) fusion.cadre_atelier = { cle, garde: commun.garde }
+      ecarts[e] = fusion
+    }
+  }
+  return ecarts
 }
 
 export async function lireEtats(dossier = ici) {

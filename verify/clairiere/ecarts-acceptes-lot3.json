@@ -200,9 +200,14 @@
     "accord": "accord Jarvis 15/10 18h48 (mécanisme partagé, toutes les pages qui défilent)"
   },
   "Rdv-4-equipe-tel-bas.dc.html": {
-    "nature": "tramage du conteneur défilant",
-    "mesure": "atelier 7.1 ordinateur contre lui-même, conteneur passé de hidden à auto : 166 277 pixels d'écart, 0 élément déplacé sur 292 (15/10) ; même mécanisme de page que Échéances",
-    "accord": "accord Jarvis 15/10 18h48 (mécanisme partagé, toutes les pages qui défilent)"
+    "nature": ["tramage du conteneur défilant", "zone"],
+    "mesure": "atelier 7.1 ordinateur contre lui-même, conteneur passé de hidden à auto : 166 277 pixels d'écart, 0 élément déplacé sur 292 (15/10) ; même mécanisme de page que Échéances. Zone, 16/10 : champ e-mail à 16 px au téléphone (ordre 2026-10-16-2115, coquille.css ; 15 px dans l'atelier) ; contre l'atelier dérivé à 16 px, 1 464 pixels, tous dans le texte du champ (x 40 à 160, y 705 à 720 px CSS), même texte, 2 pixels physiques plus haut côté site ; recalé de 2 pixels, 0 d'écart. La taille de 16 px est mesurée sur la page servie par ecran-fixe.verif.mjs ; ici la boîte du champ seule est masquée, sa largeur et sa hauteur gardées par les assertions. Mêmes styles calculés des deux côtés (16 px, line-height normal de 21 px, boîte de 46 px) : placement sous-pixel du texte centré à mi-pixel dans un champ posé à une position fractionnaire de la page défilée.",
+    "accord": "accord Jarvis 15/10 18h48 (mécanisme partagé, toutes les pages qui défilent) ; zone : ordre 2026-10-16-2115, même règle que les zones de texte changé sur décision (boîte de l'élément seule)",
+    "zones": { "boite_de": "#r-mail-t" },
+    "assertions": [
+      { "atelier": "#r-mail-t", "site": ".cq-tel #r-mail-t", "propriete": "height" },
+      { "atelier": "#r-mail-t", "site": ".cq-tel #r-mail-t", "propriete": "width" }
+    ]
   },
   "Rdv-5-equipe-confirme-ordi.dc.html": {
     "nature": "tramage du conteneur défilant",

@@ -1,0 +1,35 @@
+{
+  "_lire": "Écarts acceptés communs à une famille d'écrans (lots.mjs, lireEcartsAcceptes ; conformite.spec.mjs) : chaque entrée s'applique à tous les écrans des manifestes dont le fichier correspond à `motif`. `derivation` est fusionnée avec celle que l'écran déclare déjà (styles communs d'abord ; `temoin_trop`, élément retiré en trop par derivation.verif.mjs, seulement si l'écran n'en déclare pas). `cadre_atelier` : la spec vérifie d'abord la règle sur la page servie (`garde`), puis pose html[data-cadre-atelier], qui rend au site le cadre de l'atelier, et compare le reste de l'écran à 0 pixel. Une entrée par décision, avec son accord.",
+  "bord-a-bord-tel": {
+    "motif": "-tel[-.]",
+    "accord": "Matteo, retours du 16/10/2026 (Telegram 12936, mobile n° 2 : « les bordures blanches autour font bizarre », iphone-1.jpg, iphone-2.jpg), ordre Jarvis 2026-10-16-2115",
+    "raison": "Téléphone bord à bord : l'atelier pose chaque page dans un cadre crème de 8 px, sa surface (.heros ou .lecture) arrondie et bordée ; le site la pose sans cadre, sans coins ni bordure (coquille.css). Rendre ce changement dans les références aurait déplacé de 8 à 9 px et élargi de 16 px tout le contenu, et rendu fausses toutes les déclarations en pixels absolus des écrans du téléphone (zones d'anticrénelage, décalages sous-pixel, gardes). La spec compare donc le site avec le cadre rendu (html[data-cadre-atelier], qui ne neutralise que les règles bord à bord de coquille.css), et la garde ci-dessous mesure le bord à bord sur la page servie, avant l'attribut, puis le cadre rendu, après.",
+    "cadre_atelier": true,
+    "garde": {
+      "page": ".cq-tel > [data-page-tel], .cq-u",
+      "surface": ".cq-tel #main-tel, .cq-u-main"
+    }
+  },
+  "champs-16px-tel": {
+    "motif": "Pan-5-signaler-tel|Reg-1-page-tel|Reg-2-effacer-tel",
+    "accord": "ordre Jarvis 2026-10-16-2115 (défilement horizontal parasite, retour de Matteo du 16/10, mobile n° 4) ; mesure du 16/10, coquille.css",
+    "raison": "Champs de saisie du téléphone à 16 px : Safari sur iPhone zoome la page au toucher d'un champ plus petit et garde le zoom, la page glisse alors de côté. L'atelier dessine le prénom de Réglages et le détail de Signaler à 15,5 px, l'e-mail de Rendez-vous à 15 px. La référence dérivée pose 16 px sur ces champs ; le reste de l'écran est comparé à 0 pixel. Écrans : ceux des manifestes qui portent un de ces champs (relevé dans l'atelier le 16/10), sauf 8.4 téléphone bas, où le champ e-mail est sous une zone acceptée (ecarts-acceptes-lot3.json) : la dérivation n'y changerait aucun pixel comparé (derivation.verif.mjs, 16/10), les 16 px y sont mesurés sur la page servie par ecran-fixe.verif.mjs.",
+    "derivation": {
+      "styler": [
+        { "selecteur": "input.prenom-r, textarea.signal-champ, .champ-r input, select", "proprietes": { "font-size": "16px" } }
+      ],
+      "temoin_trop": "h1, h2, h3"
+    }
+  },
+  "page-sans-recul-tel": {
+    "motif": "Conv-5-fiche-tel",
+    "accord": "Matteo, retours du 16/10/2026 (Telegram 12936, mobile n° 2 et 3 ; iphone-3.jpg : « la page derrière recule avec un liseré gris »), ordre Jarvis 2026-10-16-2115 (« un simple assombrissement »)",
+    "raison": "Sous le menu et la fiche du téléphone, la page ne recule plus (échelle 0,93, 22 px, coins de 34 px dans l'atelier) : elle reste en place sous le voile. La référence dérivée de 2.4 retire exactement ce recul. Pour 1.4 et 1.5, la page derrière le menu est entièrement sous les zones acceptées (ecarts-acceptes.json) : retirer le recul n'y change aucun pixel comparé (derivation.verif.mjs, 16/10), il n'est donc pas dérivé ; la page immobile, inerte, sous le voile, y est mesurée par accueil.verif.mjs.",
+    "derivation": {
+      "styler": [
+        { "selecteur": "body > div > div[style*='translateY(22px)']", "proprietes": { "transform": "none", "border-radius": "0px" } }
+      ],
+      "temoin_trop": "aside.fiche"
+    }
+  }
+}

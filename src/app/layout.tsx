@@ -1,4 +1,4 @@
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 
 import { LienEvitement } from "@/components/clairiere/LienEvitement"
 import { CompletionsProvider } from "@/contexts/completions-context"
@@ -16,6 +16,11 @@ export const metadata: Metadata = {
   description:
     "Plateforme d'orientation augmentée par l'IA pour les étudiants : réponses sourcées, anti-hallucination, accessibilité RGAA 4.1. Aucune inscription, aucun tracking.",
 }
+
+// Couleur de la barre du navigateur au téléphone, maintenant que la page va bord à bord (ordre 2026-10-16-2115) : le
+// papier des pages (.lecture, #FBF9F3) ; l'accueil, vert, pose la sienne (src/app/page.tsx). Effet sur la barre de
+// Safari de l'iPhone non mesuré ici (recette sur le téléphone de Matteo).
+export const viewport: Viewport = { themeColor: "#FBF9F3" }
 
 export default function RootLayout({
   children,

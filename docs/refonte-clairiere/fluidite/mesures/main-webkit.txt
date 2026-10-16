@@ -1,0 +1,12 @@
+tel  conversation base       h=11268 ev=0 ips=39 p95=32 max=45 >20ms=71% longues=0/0ms cls=0 defile=1600/80el derive=0px(null) x=0 peint=undefinedms/undefined raster=undefinedms layout=undefinedms style=undefinedms
+tel  possibilites base       h=1266 ev=0 ips=48 p95=26 max=157 >20ms=23% longues=0/0ms cls=0 defile=1266/51el derive=0px(null) x=0 peint=undefinedms/undefined raster=undefinedms layout=undefinedms style=undefinedms
+tel  echeances    base       h=1582 ev=0 ips=56 p95=25 max=35 >20ms=15% longues=0/0ms cls=0 defile=1582/47el derive=0px(null) x=0 peint=undefinedms/undefined raster=undefinedms layout=undefinedms style=undefinedms
+tel  rendez-vous  base       h=122 ev=0 ips=57 p95=27 max=45 >20ms=5% longues=0/0ms cls=0 defile=122/37el derive=0px(null) x=0 peint=undefinedms/undefined raster=undefinedms layout=undefinedms style=undefinedms
+tel  menu         base       h=null ev=0 ips=4 p95=764 max=764 >20ms=40% longues=0/0ms cls=0 defile=0/0el derive=0px(null) x=0 peint=undefinedms/undefined raster=undefinedms layout=undefinedms style=undefinedms
+tel  navigation   base       h=null ev=0 ips=0 p95=0 max=0 >20ms=0% longues=0/0ms cls=0 defile=0/0el derive=0px(null) x=0 peint=undefinedms/undefined raster=undefinedms layout=undefinedms style=undefinedms
+ordi conversation base       h=8385 ev=0 ips=36 p95=38 max=84 >20ms=61% longues=0/0ms cls=0 defile=1600/22el derive=0px(null) x=0 peint=undefinedms/undefined raster=undefinedms layout=undefinedms style=undefinedms
+ordi possibilites base       h=697 ev=0 ips=35 p95=59 max=263 >20ms=22% longues=0/0ms cls=0 defile=697/68el derive=0px(null) x=0 peint=undefinedms/undefined raster=undefinedms layout=undefinedms style=undefinedms
+ordi echeances    base       h=692 ev=0 ips=49 p95=35 max=45 >20ms=24% longues=0/0ms cls=0 defile=692/50el derive=0px(null) x=0 peint=undefinedms/undefined raster=undefinedms layout=undefinedms style=undefinedms
+ordi rendez-vous  base       h=0 ev=0 ips=60 p95=18 max=23 >20ms=1% longues=0/0ms cls=0 defile=0/15el derive=0px(null) x=0 peint=undefinedms/undefined raster=undefinedms layout=undefinedms style=undefinedms
+ordi barre        base       h=null ev=0 ips=27 p95=27 max=640 >20ms=7% longues=0/0ms cls=0 defile=0/0el derive=0px(null) x=0 peint=undefinedms/undefined raster=undefinedms layout=undefinedms style=undefinedms
+ordi navigation   base       h=null ev=0 ips=43 p95=103 max=152 >20ms=8% longues=0/0ms cls=0 defile=0/0el derive=0px(null) x=0 peint=undefinedms/undefined raster=undefinedms layout=undefinedms style=undefinedms

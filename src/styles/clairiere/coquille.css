@@ -20,10 +20,34 @@
 @media (max-width: 767.98px) {
   .cq-u { padding: 8px; flex-direction: column; gap: 8px; }
   .cq-u-ordi-tete { display: none !important; }
-  .cq-u.cq-menu-ouvert { position: relative; overflow: hidden; background: #0F1F16; padding: 0; }
-  .cq-u.cq-menu-ouvert > .cq-u-page { position: absolute; inset: 0; padding: 8px; display: flex; flex-direction: column; background: #F4F1E8; border-radius: 34px; transform: translateY(22px) scale(.93); transform-origin: top center; overflow: hidden; }
+  .cq-u.cq-menu-ouvert { position: relative; overflow: hidden; }
+}
+
+/* Téléphone bord à bord (retour de Matteo du 16/10, mobile n° 2, iphone-1.jpg et iphone-2.jpg ; ordre 2026-10-16-2115) :
+   l'atelier pose chaque page dans un cadre crème de 8 px, la surface de la page arrondie de 22 ou 30 px. Relevé du 16/10
+   sur les 8 pages du téléphone : même structure partout, conteneur de la page (data-page-tel) à 8 px de marge, puis
+   main#main-tel arrondi et bordé (.lecture : 1 px #E4DFD1, qui ferait un liseré au bord de l'écran) ; /accessibilite
+   (coquille ancienne) : .cq-u à 8 px, .cq-u-main arrondi. Les feuilles (menu,
+   fiche, Signaler) gardent leur forme : elles flottent au-dessus de la page. L'ordinateur ne change pas.
+   !important : marges et coins sont en style en ligne (atelier).
+   html[data-cadre-atelier] : posé par la seule suite de conformité (conformite.spec.mjs), pour comparer le reste de
+   l'écran à l'atelier au pixel près ; jamais par le site. Déclaré dans verify/clairiere/ecarts-communs.json. */
+@media (max-width: 767.98px) {
+  html:not([data-cadre-atelier]) .cq-tel > [data-page-tel] { padding: 0 !important; }
+  html:not([data-cadre-atelier]) .cq-tel #main-tel, html:not([data-cadre-atelier]) .cq-u-main { border-radius: 0 !important; border: 0 !important; }
+  html:not([data-cadre-atelier]) .cq-u { padding: 0; gap: 0; }
 }
 .cq-u-page { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 @media (min-width: 768px) {
   .cq-u-page { display: contents; }
+}
+
+/* Champs de saisie du téléphone à 16 px au moins (ordre 2026-10-16-2115) : Safari sur iPhone zoome la page quand on
+   touche un champ plus petit, et le zoom reste après la sortie du champ, d'une page à l'autre (navigation sans
+   rechargement) ; la page glisse alors de droite à gauche (retour de Matteo du 16/10, mobile n° 4). Mesure du 16/10,
+   WebKit à 390 px : e-mail de Rendez-vous 15 px, prénom de Réglages 15,5 px, détail de Signaler 15,5 px ; tous les
+   autres champs à 16 px. Valeurs de l'atelier gardées à l'ordinateur (clairiere.css, copie à l'octet). !important : le
+   résumé modifiable de Rendez-vous porte font: inherit en style en ligne. */
+@media (max-width: 767.98px) {
+  .cq-tel .champ-r input, .cq-tel .prenom-r, .cq-tel .signal-champ, .cq-tel textarea.resume-r, .cq-tel select { font-size: 16px !important; }
 }

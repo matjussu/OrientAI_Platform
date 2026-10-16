@@ -462,7 +462,11 @@ function Transmet({ page, tel }: { page: Page; tel: boolean }) {
   return (
     <section className="bloc-r" aria-labelledby={id}>
       <h2 id={id}>{T.transmet}</h2>
-      {/* Choix de la conversation : le bouton de l'atelier, et un sélecteur natif transparent posé dessus (Jarvis 21h30). */}
+      {/* Choix de la conversation : le bouton de l'atelier, et un sélecteur natif transparent posé dessus (Jarvis 21h30).
+          Le sélecteur est rogné dans sa propre enveloppe : WebKit compte la largeur de l'option la plus longue dans le
+          contenu défilant de la page, même sélecteur en position absolue et à largeur fixée (16/10, 390 px, titre de 52
+          caractères : .rdv-defile large de 447 px pour 372 visibles, la page glissait de droite à gauche ; Chromium 372).
+          Pas sur l'enveloppe du bouton : elle rognait l'anticrénelage de son bord (2 pixels, 8.4 ordinateur et téléphone). */}
       <span style={{ position: "relative", alignSelf: "flex-start", display: "inline-flex", maxWidth: "100%" }}>
         <span className="conv-choix" aria-hidden="true" style={{ maxWidth: "100%" }}>
           <span>
@@ -470,18 +474,20 @@ function Transmet({ page, tel }: { page: Page; tel: boolean }) {
           </span>
           <Ico d={P.bas} />
         </span>
-        <select
-          aria-label="Conversation à résumer"
-          value={page.conv.id}
-          onChange={(e) => page.choisirConv(e.target.value)}
-          style={{ position: "absolute", inset: "0", width: "100%", height: "100%", opacity: "0", cursor: "pointer" }}
-        >
-          {page.conversations.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.title}
-            </option>
-          ))}
-        </select>
+        <span style={{ position: "absolute", inset: "0", overflow: "hidden" }}>
+          <select
+            aria-label="Conversation à résumer"
+            value={page.conv.id}
+            onChange={(e) => page.choisirConv(e.target.value)}
+            style={{ position: "absolute", inset: "0", width: "100%", height: "100%", opacity: "0", cursor: "pointer" }}
+          >
+            {page.conversations.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.title}
+              </option>
+            ))}
+          </select>
+        </span>
       </span>
       {page.transmettre &&
         (page.editer && r.etat !== "en-cours" ? (

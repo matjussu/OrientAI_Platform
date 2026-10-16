@@ -16,15 +16,15 @@ export function useFicheOuverte(): boolean {
 }
 
 const sansAbonnement = () => () => {}
-/** Conteneur du téléphone de la Coquille : la feuille y est posée hors de la page qui recule (sinon elle reculerait avec). */
+/** Conteneur du téléphone de la Coquille : la feuille y est posée hors de la page, qui devient inerte sous elle. */
 const conteneurTel = () => document.querySelector<HTMLElement>(".cq-tel")
 
 /**
  * Pose la fiche ouverte dans la vue qui l'accueille (conversation, Mes possibilités). À l'ordinateur, la barre latérale
  * se cache pendant l'ouverture et revient à la fermeture (atelier 2.4, accord Jarvis 16/10), par le repli de la
  * Coquille existante (`basculerRepli`), et seulement si c'est la fiche qui l'a cachée. Au téléphone, feuille du bas
- * modale (atelier Conv-5-fiche-tel) : la page recule derrière elle comme derrière le menu (`pageEnRecul` de la
- * Coquille, page inerte), sous le voile de l'atelier.
+ * modale (atelier Conv-5-fiche-tel) : la page reste en place, inerte (`pageEnRecul` de la Coquille), sous le voile de
+ * l'atelier, comme sous le menu (retour de Matteo du 16/10 : plus de recul).
  */
 export function HoteFiche({ vue }: { vue: "ordi" | "tel" }) {
   const possibilites = usePossibilites()

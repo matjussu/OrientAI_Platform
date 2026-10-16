@@ -683,7 +683,13 @@
     "titre": "4.5 Signaler : téléphone (feuille du bas)",
     "w": 390,
     "h": 844,
-    "sha256": "bd1270b4f9e2113d0a1cb3318ab11868f5af149ab6bb2098e6040b0972d00ef7"
+    "sha256": "bd1270b4f9e2113d0a1cb3318ab11868f5af149ab6bb2098e6040b0972d00ef7",
+    "derivee": {
+      "retires": {
+        "input.prenom-r, textarea.signal-champ, .champ-r input, select { font-size: 16px }": 1
+      },
+      "sha256": "15467addc36c9045a51306eb65a48f872bc78a6eca6d8a0f68f44315aedbfe63"
+    }
   },
   "Pan-6-signale-ordi.png": {
     "ecran": "Pan-6-signale-ordi.dc.html",

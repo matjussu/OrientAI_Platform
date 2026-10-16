@@ -1,8 +1,8 @@
 /**
- * Fiche formation au téléphone (atelier 2.4 Conv-5-fiche-tel, GO Jarvis 16/10 10h44) : feuille du bas modale, page qui
- * recule derrière elle comme derrière le menu (pageEnRecul de la Coquille), voile de l'atelier.
+ * Fiche formation au téléphone (atelier 2.4 Conv-5-fiche-tel, GO Jarvis 16/10 10h44) : feuille du bas modale, voile de
+ * l'atelier. La page ne recule plus derrière elle (retour de Matteo du 16/10, ordre 2026-10-16-2115, comme sous le menu).
  *
- * Mesuré : rôle dialog modal, page inerte et cachée aux lecteurs d'écran, recul de l'atelier (translateY 22 px, .93),
+ * Mesuré : rôle dialog modal, page inerte et cachée aux lecteurs d'écran, page en place (transform none),
  * focus au bouton Fermer à l'ouverture, Échap, voile et bouton Fermer qui ferment, focus rendu au déclencheur (nom de la
  * carte, ligne de Mes possibilités), page de nouveau active, axe sans violation. Aucune transition de page à l'ouverture
  * ni à la fermeture (document.startViewTransition compté), avec son témoin positif dans le même passage : une
@@ -45,7 +45,7 @@ await etat.geste(p)
 await settle(p)
 
 const tel = p.locator(".cq-tel")
-const page = tel.locator("[data-page-recul]")
+const page = tel.locator("[data-page-tel]")
 const fiche = tel.locator(".fiche")
 const vt = () => p.evaluate(() => window.__vt)
 const focusDans = (sel) => p.evaluate((x) => Boolean(document.activeElement?.closest(x)), sel)
@@ -53,10 +53,11 @@ const recul = () => page.evaluate((e) => ({ inert: e.inert, cache: e.getAttribut
 
 async function verifierOuverte(lieu) {
   check((await fiche.getAttribute("role")) === "dialog" && (await fiche.getAttribute("aria-modal")) === "true", `${lieu} : la fiche est un dialogue modal`)
-  check((await fiche.evaluate((e) => e.parentElement?.classList.contains("cq-tel"))) === true, `${lieu} : la feuille est posée dans .cq-tel, hors de la page qui recule`)
+  check((await fiche.evaluate((e) => e.parentElement?.classList.contains("cq-tel"))) === true, `${lieu} : la feuille est posée dans .cq-tel, hors de la page`)
   const r = await recul()
   check(r.inert && r.cache === "true", `${lieu} : la page derrière est inerte et cachée aux lecteurs d'écran`)
-  check(r.transform === "matrix(0.93, 0, 0, 0.93, 0, 22)", `${lieu} : la page recule comme derrière le menu (${r.transform})`)
+  // Retour de Matteo du 16/10 (ordre 2026-10-16-2115) : la page ne recule plus, comme sous le menu ; le voile l'assombrit.
+  check(r.transform === "none", `${lieu} : la page reste en place sous la fiche (${r.transform})`)
 }
 async function verifierFermee(lieu, declencheur) {
   await fiche.waitFor({ state: "detached" })
