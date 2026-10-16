@@ -160,6 +160,8 @@ def main() -> int:
     ap.add_argument("--ref", required=True)
     ap.add_argument("--base", type=Path, required=True)
     ap.add_argument("--verifier", action="store_true")
+    ap.add_argument("--planches", type=Path, help="écrit les exemples réels des cas 6.x (fiches complètes) dans ce fichier, "
+                    "hors du contrat, et s'arrête")
     a = ap.parse_args()
     erreurs: list[str] = []
 
@@ -402,6 +404,38 @@ def main() -> int:
             aj = ajouts(id_)
             return f | {k: v for k, v in aj.items() if k != "rubriques"} | {
                 "rubriques": f.get("rubriques", {}) | aj.get("rubriques", {})}
+
+        if a.planches:
+            # Cas d'écran 6.x (questions pour Matteo) : un exemple réel par cas, choisi par règle ; la fiche est celle que
+            # le site lirait avec C5. Taux d'insertion réels pour la règle d'arrondi « en mots » : quantiles de la base.
+            def cout_de(i):
+                return {c["champ"] for c in route_existante(i).get("rubriques", {}).get("cout", [])} - {"cout"}
+            cas = {
+                "6.2 droits et CVEC (atelier)": "psup:4188",
+                "6.2 droits à 0 €": premier(lambda i: cout_de(i) == {"cout.droits_inscription_eur"}, "droits seuls"),
+                "6.2 scolarité annuelle": premier(lambda i: "cout.scolarite_annuel_eur" in cout_de(i), "scolarité annuelle"),
+                "6.2 scolarité du cycle seule": premier(lambda i: "cout.scolarite_total_eur" in cout_de(i) and "cout.scolarite_annuel_eur" not in cout_de(i), "scolarité du cycle seule"),
+                "6.2 fourchette": premier(lambda i: "cout.fourchette_min_eur" in cout_de(i), "fourchette"),
+                "6.3 apprentissage sans taux": ex["apprentissage"],
+                "6.4 outre-mer": premier(lambda i: formation[i][1] == "psup" and hors_metropole(i) and (lieu(i) or {}).get("code_departement", "").startswith("97"), "outre-mer"),
+                "6.5 Non sélective (définition)": "psup:4188",
+                "6.6 mention TBF non nulle": ex["tbf"],
+                "6.7 BUT avec insertion (InserSup)": "psup:4197",
+                "6.7 BTS avec insertion (InserJeunes)": ex["inserjeunes"],
+                "6.7 prépa": premier(lambda i: formation[i][2] == "cpge" and len(chiffres(i, "taux_acces")) >= 3, "prépa"),
+                "6.7 master": ex["master"],
+            }
+            taux = sorted(r[0] for r in con.execute("SELECT taux_emploi_salarie_fr_12m FROM insertion_lue WHERE rang = 1 AND taux_emploi_salarie_fr_12m IS NOT NULL"))
+            quantiles = [taux[round(q * (len(taux) - 1))] for q in (0, .1, .25, .4, .5, .6, .75, .9, 1)]
+            if erreurs:
+                print("REFUS :", *erreurs, sep="\n  ")
+                return 1
+            a.planches.write_text(json.dumps({"base_sha256": hashlib.sha256(a.base.read_bytes()).hexdigest(), "moteur_ref": ref,
+                                              "cas": {k: {"id": v, "fiche": fiche_complete(v)} for k, v in cas.items()},
+                                              "taux_insersup_12m": {"n": len(taux), "quantiles_0_10_25_40_50_60_75_90_100": quantiles}},
+                                             ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+            print("planches :", a.planches, len(cas), "cas")
+            return 0
 
         def vecteur(vid, but, id_, affichage, absents):
             aj = ajouts(id_)
