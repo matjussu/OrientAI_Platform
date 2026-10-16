@@ -13,6 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { axe } from "vitest-axe"
 
 import { CartesFormations } from "@/components/clairiere/conversation/Cartes"
+import { REQUETE_TELEPHONE } from "@/components/clairiere/fiche/largeur"
 import { PossibilitesProvider } from "@/contexts/possibilites-context"
 import { FichesReponseSchema, type Fiche } from "@/lib/api/fiches-schemas"
 import type { FormationBloc, Formations } from "@/lib/api/forme-schemas"
@@ -54,7 +55,7 @@ function doublure(url: string) {
 function monter() {
   return render(
     <PossibilitesProvider>
-      <CartesFormations formations={FORMATIONS} variante="ordi" />
+      <CartesFormations formations={FORMATIONS} variante="tel" />
     </PossibilitesProvider>,
   )
 }
@@ -74,6 +75,10 @@ beforeEach(() => {
   appels = []
   window.localStorage.clear()
   vi.stubGlobal("fetch", vi.fn(doublure))
+  // Depuis la fiche 2.4 (16/10), l'ancien panneau ne sert plus que de pont au téléphone (possibilites-context.tsx) : ces
+  // tests le jouent donc en largeur de téléphone, cartes du téléphone. À retirer avec le pont.
+  const vrai = window.matchMedia
+  vi.spyOn(window, "matchMedia").mockImplementation((q: string) => ({ ...vrai(q), matches: q === REQUETE_TELEPHONE || vrai(q).matches }))
 })
 
 afterEach(() => {

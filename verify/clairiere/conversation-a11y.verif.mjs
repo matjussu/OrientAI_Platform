@@ -67,7 +67,10 @@ for (const [nom, device, mise] of [
   check((await zone.getByRole("button", { name: "Écouter la réponse" }).count()) === 1, `${nom} : Écouter`)
   check((await zone.getByRole("button", { name: "Dicter la question" }).count()) === 1, `${nom} : dictée`)
   const noms = await zone.getByRole("button", { name: /^Sauvegarder .+ dans Mes possibilités$/ }).allTextContents()
-  check(noms.length === 3 && (await zone.locator(".carte-f a[aria-haspopup='dialog']").count()) === 3, `${nom} : 3 cartes, signets nommés et noms qui annoncent un dialogue`)
+  // Le nom ouvre la fiche 2.4 : feuille modale au téléphone (dialogue), colonne à l'ordinateur (aria-expanded, accord
+  // Jarvis 16/10).
+  const annonce = mise === ".cq-tel" ? ".carte-f a[aria-haspopup='dialog']" : ".carte-f a[aria-expanded='false']:not([aria-haspopup])"
+  check(noms.length === 3 && (await zone.locator(annonce).count()) === 3, `${nom} : 3 cartes, signets nommés et noms qui annoncent la fiche (${mise === ".cq-tel" ? "dialogue" : "aria-expanded"})`)
   v = await axe(p)
   check(v.length === 0, `${nom}, réponse arrivée : axe ${v.length ? v.join(", ") : "0 violation"}`)
 

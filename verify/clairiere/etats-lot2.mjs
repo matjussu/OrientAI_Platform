@@ -129,7 +129,9 @@ export const ETATS = {
 // La fiche de la route est celle du contrat lui-même (vecteur C5-V1, psup:4188, base de prod), jamais retapée ; seuls le
 // nom et l'établissement viennent de l'atelier, comme les cartes au lot 1 (l'atelier abrège les noms de la base).
 const C5 = JSON.parse(readFileSync(new URL("../../docs/refonte-clairiere/contrats/vecteurs/C5-fiche.json", import.meta.url), "utf8"))
-const ficheV1 = C5.vecteurs.find((v) => v.id === "C5-V1").fiche
+// Levier VK_FICHE=<vecteur> (témoin) : une autre fiche du contrat, C5-R1 (moteur sans C5) par exemple ; la comparaison
+// de 2.4 doit rougir, sinon elle ne voit pas les blocs de C5.
+const ficheV1 = C5.vecteurs.find((v) => v.id === (process.env.VK_FICHE || "C5-V1")).fiche
 
 async function lireFicheAtelier(page, fichier) {
   const p = await page.context().newPage()

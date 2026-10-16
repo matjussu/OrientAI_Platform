@@ -69,6 +69,7 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer }: Prop
 
   return (
     <aside
+      id={`fiche-formation-${vue}`}
       className="fiche"
       aria-labelledby={titre}
       {...(tel ? { role: "dialog", "aria-modal": true } : {})}
