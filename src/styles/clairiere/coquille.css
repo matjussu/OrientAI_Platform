@@ -78,3 +78,58 @@
 @media (max-width: 767.98px) {
   .cq-tel .champ-r input, .cq-tel .prenom-r, .cq-tel .signal-champ, .cq-tel textarea.resume-r, .cq-tel select { font-size: 16px !important; }
 }
+
+/* Barre latérale de l'ordinateur (étape 2b, ordre Jarvis 2026-10-16-2355 ; charte du prototype, tableau l. 987 :
+   « la barre glisse de 24 px vers son bord et s'efface, la colonne se referme ; la mini-barre apparaît à mi-course »,
+   320 ms, tiroir). Colonne masquée quand la barre est repliée : même rendu que la barre démontée d'avant.
+   Mesure du 17/10 (WebKit, fluidite.mesure.mjs, scène barre) : la colonne animée en largeur, comme le prototype,
+   recalcule et repeint la page à chaque image, 22 à 33 images/s et p95 de 135 à 253 ms, pire que le saut de main ;
+   d'où une transition de vue (Coquille.tsx, basculerRepli), où seule la première image coûte :
+   - contenu : la page nouvelle, dans une boîte arrondie qui va de l'ancienne place à la nouvelle, ancrée à gauche ; un
+     bloc centré (data-vt-centre : le héros de l'accueil) a sa propre boîte, ancrée au centre (ancrer toute la page au
+     centre rognait la frise « Vos dates » des deux côtés, vidéo WebKit du 17/10) ;
+   - barre : glisse de 24 px et s'efface (320 ms tiroir, opacité 240 ms sortie), sous le contenu ; l'inverse au dépli ;
+   - symbole : le lockup de la barre et le symbole de la mini-barre forment une paire, le mot se replie dans le symbole ;
+   - mini-barre et bouton « Afficher le menu » d'un titre : arrivent à mi-course (240 ms, retard 320 x 0,45).
+   Mouvement réduit : fondus seuls (charte : « Fondu »), la boîte du contenu change d'un coup. */
+.cq-barre { display: flex; flex: none; }
+.cq-barre[data-repliee] { display: none; }
+html[data-scene-barre] .cq-ordi > main, html[data-scene-barre] main.cq-u-main { view-transition-name: contenu-barre; }
+html[data-scene-barre] .cq-ordi [data-vt-centre] { view-transition-name: contenu-centre; }
+html[data-scene-barre] .cq-barre > .side { view-transition-name: barre; }
+html[data-scene-barre][data-vt-logo] .cq-barre .side-haut img, html[data-scene-barre] .mini-logo { view-transition-name: logo; }
+html[data-scene-barre] .mini-barre, html[data-scene-barre] .titre-bouton { view-transition-name: mini; }
+
+@keyframes barre-glisse-sort { to { transform: translateX(-24px) } }
+@keyframes barre-glisse-entre { from { transform: translateX(-24px) } }
+@keyframes scene-fondu-sort { to { opacity: 0 } }
+@keyframes scene-fondu-entre { from { opacity: 0 } }
+@keyframes mini-entre { from { opacity: 0; transform: translateX(-8px) scale(.96) } }
+
+/* Fond crème : la page n'en a pas (main transparent), et la barre qui glisse dessous transparaissait dans l'interstice de
+   12 px entre l'accueil et « Vos dates » (sonde figée à 25 % du repli, 17/10). */
+::view-transition-group(contenu-barre), ::view-transition-group(contenu-centre) { animation-duration: var(--d-ample); animation-timing-function: var(--c-tiroir); overflow: clip; border-radius: 22px; }
+::view-transition-group(contenu-barre) { background: #F4F1E8; }
+::view-transition-old(contenu-barre), ::view-transition-old(contenu-centre) { display: none; }
+::view-transition-new(contenu-barre), ::view-transition-new(contenu-centre) { animation: none; inset: 0; width: 100%; height: 100%; object-fit: none; object-position: left top; }
+::view-transition-new(contenu-centre) { object-position: center center; }
+
+::view-transition-group(barre) { animation: none; }
+::view-transition-old(barre) { animation: barre-glisse-sort var(--d-ample) var(--c-tiroir) forwards, scene-fondu-sort var(--d-moyen) var(--c-sortie) forwards; }
+::view-transition-new(barre) { animation: barre-glisse-entre var(--d-ample) var(--c-tiroir) backwards, scene-fondu-entre var(--d-moyen) var(--c-sortie) backwards; }
+
+::view-transition-group(logo) { z-index: 3; animation-duration: var(--d-ample); animation-timing-function: var(--c-tiroir); overflow: clip; }
+::view-transition-old(logo), ::view-transition-new(logo) { inset: 0; width: 100%; height: 100%; object-fit: none; object-position: left center; animation-duration: var(--d-ample); animation-timing-function: var(--c-tiroir); }
+
+::view-transition-group(mini) { z-index: 2; animation: none; }
+::view-transition-new(mini) { animation: mini-entre var(--d-moyen) var(--c-sortie) calc(var(--d-ample) * .45) backwards; }
+::view-transition-old(mini) { animation: scene-fondu-sort calc(var(--d-moyen) * .75) var(--c-sortie) forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(contenu-barre), ::view-transition-group(contenu-centre), ::view-transition-group(logo) { animation: none; }
+  ::view-transition-old(barre) { animation: scene-fondu-sort var(--d-moyen) var(--c-doux) forwards; }
+  ::view-transition-new(barre) { animation: scene-fondu-entre var(--d-moyen) var(--c-doux) backwards; }
+  ::view-transition-old(logo) { animation: scene-fondu-sort var(--d-moyen) var(--c-doux) forwards; }
+  ::view-transition-new(logo) { animation: scene-fondu-entre var(--d-moyen) var(--c-doux) backwards; }
+  ::view-transition-new(mini) { animation: scene-fondu-entre var(--d-moyen) var(--c-doux) backwards; }
+}

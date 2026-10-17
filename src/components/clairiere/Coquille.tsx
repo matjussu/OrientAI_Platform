@@ -1,6 +1,7 @@
 "use client"
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react"
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react"
+import { flushSync } from "react-dom"
 
 import { useRouter } from "next/navigation"
 
@@ -91,7 +92,31 @@ function Fournisseur({ children }: { children: ReactNode }) {
     setMenuSortie(false)
     setMenuOuvert(false)
   }, [])
-  const basculerRepli = useCallback(() => setRepliee((r) => !r), [])
+  // Barre latérale de l'ordinateur repliée ou dépliée (étape 2b) : par une transition de vue (scène « barre »,
+  // coquille.css) quand le navigateur en a l'API ; sinon d'un coup, comme avant.
+  const repliCourant = useRef(false)
+  const basculerRepli = useCallback(() => {
+    const suivant = !repliCourant.current
+    const appliquer = () => {
+      repliCourant.current = suivant
+      setRepliee(suivant)
+    }
+    const html = document.documentElement
+    if (typeof document.startViewTransition !== "function" || html.dataset.sceneBarre) {
+      appliquer()
+      return
+    }
+    html.dataset.sceneBarre = suivant ? "replier" : "deplier"
+    const page = document.querySelector<HTMLElement>(".cq-ordi > main, main.cq-u-main")
+    // Page dont la mini-barre porte le symbole (accueil, conversation) : le lockup de la barre fait la paire avec lui.
+    if (page?.dataset.vtLogo !== undefined) html.dataset.vtLogo = ""
+    const t = document.startViewTransition(() => flushSync(appliquer))
+    // La promesse rejette si la transition est abandonnée (une navigation qui démarre) ; le nettoyage passe quand même.
+    t.finished.catch(() => null).finally(() => {
+      delete html.dataset.sceneBarre
+      delete html.dataset.vtLogo
+    })
+  }, [])
   const router = useRouter()
   const ouvrirReglages = useCallback(() => {
     setMenuSortie(false)
@@ -124,7 +149,7 @@ function CoquilleAtelier({ ordi, tel, styleTel = { background: "#F4F1E8", paddin
   return (
     <>
       <div className="cq-ordi" style={{ width: "100%", height: "100dvh", background: "#F4F1E8", padding: "12px", display: "flex", gap: "12px", fontFamily: POLICE, color: "#1F3D2B" }}>
-        {!repliee && <BarreLaterale />}
+        <ColonneBarre repliee={repliee} />
         {/* Zone de contenu nommée : transitions entre pages (src/lib/clairiere/scene.ts). Aucun élément ajouté ; seule une
             navigation (paire de part et d'autre) l'anime, jamais une mise à jour dans la page (default « none »). */}
         <ViewTransition name="contenu-ordi" share="vt-contenu" default="none" onShare={auPartageDuContenu}>{ordi}</ViewTransition>
@@ -137,6 +162,19 @@ function CoquilleAtelier({ ordi, tel, styleTel = { background: "#F4F1E8", paddin
         {menuOuvert && <MenuTelephone />}
       </div>
     </>
+  )
+}
+
+/**
+ * Colonne de la barre latérale (étape 2b) : montée en permanence, masquée quand la barre est repliée (même rendu
+ * qu'avant, où elle était démontée), pour que la scène « barre » ait ses deux états et que la barre garde le sien
+ * (défilement, recherche) d'un repli à l'autre.
+ */
+function ColonneBarre({ repliee, classe }: { repliee: boolean; classe?: string }) {
+  return (
+    <div className={classe ? `cq-barre ${classe}` : "cq-barre"} data-repliee={repliee || undefined}>
+      <BarreLaterale />
+    </div>
   )
 }
 
@@ -172,7 +210,7 @@ function CoquilleAncienneCorps({ titre, children }: { titre: string; children: R
   const { menuOuvert, repliee, ouvrirMenu, basculerRepli } = useCoquille()
   return (
     <div className={menuOuvert ? "cq-u cq-menu-ouvert" : "cq-u"}>
-      {!repliee && <BarreLaterale classe="cq-u-barre" />}
+      <ColonneBarre repliee={repliee} classe="cq-u-barre" />
       <div className="cq-u-page" data-page-tel="" aria-hidden={menuOuvert || undefined} inert={menuOuvert}>
         {/* Contenu nommé comme celui de la coquille neuve (scene.ts) : la transition joue aussi vers et depuis ces pages.
             Une seule arborescence aux deux tailles : le nom suit la largeur, pour s'apparier à contenu-ordi ou contenu-tel. */}

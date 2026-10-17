@@ -175,7 +175,7 @@ export function VueConversationOrdi({ titre, fil, champ, symbole, confirmation, 
   const tresGrand = useA11yPrefs().prefs.tailleTexte === "tres-grand"
   return (
     <>
-      <main id="main" tabIndex={-1} inert={Boolean(calque)} style={{ outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: fiche ? "row" : "column", gap: "12px" }}>
+      <main id="main" tabIndex={-1} data-vt-logo="" inert={Boolean(calque)} style={{ outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: fiche ? "row" : "column", gap: "12px" }}>
         {/* Titre de page pour les lecteurs d'écran (axe page-has-heading-one) ; l'atelier n'en a pas : masqué (.vh). */}
         <h1 className="vh">Conversation avec Claire</h1>
         <section className={tresGrand ? "lecture tg-o" : "lecture"} aria-label="Conversation">
@@ -184,9 +184,9 @@ export function VueConversationOrdi({ titre, fil, champ, symbole, confirmation, 
           {repliee ? (
             <div className="lecture-tete" style={{ paddingLeft: "12px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "12px", minWidth: "0" }}>
-                <span style={{ display: "flex", alignItems: "center", gap: "2px", padding: "3px", borderRadius: "12px", background: "#F4F1E8", border: "1px solid #EDE8DC" }}>
+                <span className="mini-barre" style={{ display: "flex", alignItems: "center", gap: "2px", padding: "3px", borderRadius: "12px", background: "#F4F1E8", border: "1px solid #EDE8DC" }}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- logo officiel servi tel quel, tailles de l'atelier */}
-                  <img src="/clairiere/symbole-clair.svg" alt="" style={{ width: "24px", height: "24px", margin: "0 6px" }} />
+                  <img className="mini-logo" src="/clairiere/symbole-clair.svg" alt="" style={{ width: "24px", height: "24px", margin: "0 6px" }} />
                   <button className="ico" type="button" aria-label="Afficher le menu" style={{ width: "36px", height: "36px", color: "#1F3D2B" }} onClick={basculerRepli}>
                     <IcoReplier />
                   </button>

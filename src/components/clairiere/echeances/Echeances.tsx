@@ -312,7 +312,7 @@ function PageOrdi({ page }: { page: Page }) {
           <div className="ech-tete">
             <h1 id="ech-titre">
               {repliee && (
-                <button className="ico" type="button" aria-label="Afficher le menu" onClick={basculerRepli} style={{ marginRight: "8px", verticalAlign: "middle" }}>
+                <button className="ico titre-bouton" type="button" aria-label="Afficher le menu" onClick={basculerRepli} style={{ marginRight: "8px", verticalAlign: "middle" }}>
                   <IcoReplier />
                 </button>
               )}

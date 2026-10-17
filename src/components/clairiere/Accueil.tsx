@@ -120,16 +120,16 @@ export function AccueilOrdi({ onSubmit }: Props) {
   const dates = hydrate ? prochainesDates(aujourdhui, 4, rdv) : null
 
   return (
-    <main id="main" tabIndex={-1} style={{ outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: "column", gap: "12px" }}>
-      <section className="heros" style={{ flex: "1", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "22px", padding: "40px", background: "linear-gradient(165deg, #2A4C37 0%, #1F3D2B 40%, #182F21 100%)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.09), 0 1px 2px rgba(31,61,43,.18), 0 18px 40px -18px rgba(31,61,43,.45)" }}>
+    <main id="main" tabIndex={-1} data-vt-logo="" style={{ outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: "column", gap: "12px" }}>
+      <section className="heros" data-vt-centre="" style={{ flex: "1", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "22px", padding: "40px", background: "linear-gradient(165deg, #2A4C37 0%, #1F3D2B 40%, #182F21 100%)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.09), 0 1px 2px rgba(31,61,43,.18), 0 18px 40px -18px rgba(31,61,43,.45)" }}>
         <Halo nom="accueil-ordi-vert" />
         <Halo nom="accueil-ordi-or" />
         <Grain style={{ opacity: ".16" }} />
         {repliee && (
-          <div style={{ position: "absolute", left: "16px", top: "17px", display: "flex", alignItems: "center", gap: "6px", padding: "4px", borderRadius: "14px", background: "rgba(244,241,232,.07)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.08)" }}>
+          <div className="mini-barre" style={{ position: "absolute", left: "16px", top: "17px", display: "flex", alignItems: "center", gap: "6px", padding: "4px", borderRadius: "14px", background: "rgba(244,241,232,.07)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.08)" }}>
             <Link href="/" aria-label="Clairière, accueil" style={{ display: "flex", padding: "0 6px" }}>
               {/* eslint-disable-next-line @next/next/no-img-element -- logo officiel servi tel quel, tailles de l'atelier */}
-              <img src="/clairiere/symbole-sombre.svg" alt="" style={{ width: "26px", height: "26px" }} />
+              <img className="mini-logo" src="/clairiere/symbole-sombre.svg" alt="" style={{ width: "26px", height: "26px" }} />
             </Link>
             <button className="ico" type="button" aria-label="Afficher le menu" style={{ color: "#F4F1E8" }} onClick={basculerRepli}>
               <IcoReplier />
