@@ -1,0 +1,36 @@
+[
+ {
+  "navigateur": "chromium",
+  "appareil": "ordi",
+  "scene": "navigation",
+  "variante": "base",
+  "hauteur_defilable": null,
+  "duree_ms": 2856,
+  "images": 174,
+  "ips": 58,
+  "p50": 16.7,
+  "p95": 16.8,
+  "max": 49.9,
+  "part_20ms": 0.029,
+  "longues": 0,
+  "longues_ms": 0,
+  "cls": 0,
+  "cls_hors_geste": 0,
+  "derive_px": 0,
+  "derive_x_px": 0,
+  "pire": null,
+  "suivis": 0,
+  "defile_max": 0,
+  "trace": {
+   "Paint": 10,
+   "RasterTask": 65,
+   "Layerize": 3,
+   "PrePaint": 8,
+   "Layout": 17,
+   "UpdateLayoutTree": 29,
+   "FunctionCall": 146
+  },
+  "peintures": 38,
+  "evenements_trace": 8526
+ }
+]

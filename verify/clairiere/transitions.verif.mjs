@@ -245,7 +245,8 @@ async function pages(nav, taille, reduit) {
     if (!reduit) {
       check(ent?.nom === "vt-entree-page" && ent?.duree === 240 && ent?.courbe === SORTIE, `${nom} vers ${href} : contenu entrant, 240 ms, sortie (${ent?.nom}, ${ent?.duree})`)
       check(/translateY\(6px\)|matrix\(1, 0, 0, 1, 0, 6\)/.test(ent?.debut?.transform ?? "") && Number(ent?.debut?.opacity) === 0, `${nom} vers ${href} : entre en montant de 6 px depuis l'opacité 0 (${ent?.debut?.transform})`)
-      check(!sort || (sort.nom === "vt-sortie-page" && sort.duree === 180), `${nom} vers ${href} : contenu sortant, 180 ms (${sort?.nom}, ${sort?.duree})`)
+      // Arrondi à la milliseconde : Firefox rend calc(240ms * .75) à 179,999984 (mesure du 17/10, 6 échecs sur 6 sans).
+      check(!sort || (sort.nom === "vt-sortie-page" && Math.round(sort.duree) === 180), `${nom} vers ${href} : contenu sortant, 180 ms (${sort?.nom}, ${sort?.duree})`)
     } else {
       check(!ent && !sort, `${nom} vers ${href} : aucune animation du contenu (${ent?.nom ?? "-"}, ${sort?.nom ?? "-"})`)
     }

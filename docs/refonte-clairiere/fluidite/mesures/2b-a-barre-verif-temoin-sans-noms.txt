@@ -1,0 +1,48 @@
+FAIL chromium / replier : groupes barre, contenu-barre, mini, logo, contenu-centre (relevés : )
+FAIL chromium / replier : contenu 320 ms tiroir (undefined, undefined)
+FAIL chromium / replier : barre, glissé 320 ms tiroir et fondu 240 ms sortie ()
+FAIL chromium / : mini-barre 240 ms, retard 144 ms, sortie (undefined, undefined, undefined)
+OK   chromium / replier : aucun nom de transition au repos ()
+OK   chromium / replier : barre masquée au repos
+FAIL chromium / deplier : groupes barre, contenu-barre, mini, logo, contenu-centre (relevés : )
+FAIL chromium / deplier : contenu 320 ms tiroir (undefined, undefined)
+FAIL chromium / deplier : barre, glissé 320 ms tiroir et fondu 240 ms sortie ()
+OK   chromium / deplier : aucun nom de transition au repos ()
+OK   chromium / deplier : barre visible au repos
+OK   chromium / : 0 erreur console ()
+FAIL chromium / réduit replier : groupes barre, mini, logo (relevés : )
+OK   chromium / réduit replier : aucun déplacement de groupe en mouvement réduit (0)
+FAIL chromium / réduit replier : barre en fondu seul ()
+OK   chromium / réduit replier : aucun nom de transition au repos ()
+OK   chromium / réduit replier : barre masquée au repos
+FAIL chromium / réduit deplier : groupes barre, mini, logo (relevés : )
+OK   chromium / réduit deplier : aucun déplacement de groupe en mouvement réduit (0)
+FAIL chromium / réduit deplier : barre en fondu seul ()
+OK   chromium / réduit deplier : aucun nom de transition au repos ()
+OK   chromium / réduit deplier : barre visible au repos
+OK   chromium / réduit : 0 erreur console ()
+FAIL chromium /echeances replier : groupes barre, contenu-barre, mini (relevés : )
+FAIL chromium /echeances replier : contenu 320 ms tiroir (undefined, undefined)
+FAIL chromium /echeances replier : barre, glissé 320 ms tiroir et fondu 240 ms sortie ()
+FAIL chromium /echeances : mini-barre 240 ms, retard 144 ms, sortie (undefined, undefined, undefined)
+OK   chromium /echeances replier : aucun nom de transition au repos ()
+OK   chromium /echeances replier : barre masquée au repos
+FAIL chromium /echeances deplier : groupes barre, contenu-barre, mini (relevés : )
+FAIL chromium /echeances deplier : contenu 320 ms tiroir (undefined, undefined)
+FAIL chromium /echeances deplier : barre, glissé 320 ms tiroir et fondu 240 ms sortie ()
+OK   chromium /echeances deplier : aucun nom de transition au repos ()
+OK   chromium /echeances deplier : barre visible au repos
+OK   chromium /echeances : 0 erreur console ()
+FAIL chromium /echeances réduit replier : groupes barre, mini (relevés : )
+OK   chromium /echeances réduit replier : aucun déplacement de groupe en mouvement réduit (0)
+FAIL chromium /echeances réduit replier : barre en fondu seul ()
+OK   chromium /echeances réduit replier : aucun nom de transition au repos ()
+OK   chromium /echeances réduit replier : barre masquée au repos
+FAIL chromium /echeances réduit deplier : groupes barre, mini (relevés : )
+OK   chromium /echeances réduit deplier : aucun déplacement de groupe en mouvement réduit (0)
+FAIL chromium /echeances réduit deplier : barre en fondu seul ()
+OK   chromium /echeances réduit deplier : aucun nom de transition au repos ()
+OK   chromium /echeances réduit deplier : barre visible au repos
+OK   chromium /echeances réduit : 0 erreur console ()
+
+VERIF : 22 echec(s)

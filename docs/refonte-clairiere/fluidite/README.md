@@ -550,3 +550,115 @@ AVANT=<dossier> APRES=<dossier> CAS=accueil BANDES=1 SORTIE=<png> node docs/refo
 
 Version fautive à part : `git archive 7ca5963 | tar -x -C <dossier>`, puis `CI=1 pnpm install --frozen-lockfile
 --offline` (Turbopack refuse un `node_modules` en lien qui sort du dossier).
+
+## 11. Étape 2b-a : barre latérale qui glisse, logo (17/10, ordinateur)
+
+Ordre Jarvis 2026-10-17-1325. Retour de Matteo du 16/10 : « travailler la transition ouverture/fermeture sidebar, il
+faut que ça soit beaucoup plus fluide et moderne, et il y a quelque chose à faire avec le logo qui est à la même
+position entre sidebar ouverte/fermée ». Branche `feat/clairiere-fluidite-2b`, remise à niveau par un merge de main
+e38e448 (923db65, annoncé avant, sans réécriture).
+
+**Décision Matteo 12995 (17/10), appliquée à tout ce lot** : plus aucune passe WebKit, et pas de vérification du
+téléphone. Tout ce qui suit est mesuré sous Chromium (et Firefox pour les transitions entre pages). Le téléphone n'est
+**pas vérifié** dans ce lot ; la liste des harnais à rejouer est au BACKLOG. Cause : sous WebKit sans écran,
+`document.getAnimations()` appelé pendant une transition de vue fait planter WPEWebProcess (5 sur 5 avec la lecture,
+0 sur 6 sans, repli de la barre), et un tel plantage a précédé de quelques secondes chacun des trois arrêts de WSL du
+17/10 (journalctl, relevé par Jarvis ; corrélation 3 sur 3, causalité non prouvée).
+
+### 11.1 Le mouvement
+
+Une transition de vue (`document.startViewTransition`, Coquille.tsx `basculerRepli`, scène « barre » dans
+coquille.css). La colonne de la barre reste montée et se masque (`.cq-barre[data-repliee]`), même rendu que la barre
+démontée d'avant. Animer la largeur de la colonne, comme le prototype, a été mesuré à 22-33 i/s sous WebKit (17/10,
+avant la décision 12995) : chaque image recalculait la page.
+
+- **Repli** : la barre glisse de 24 px vers son bord et s'efface (320 ms tiroir, opacité 240 ms sortie), sous le contenu.
+  Le contenu, dans sa mise en page finale (large), glisse de sa place à la nouvelle, ancré à gauche ; le héros de
+  l'accueil a son propre groupe, ancré au centre, pour que le texte se recentre sans saut. La mini-barre arrive à
+  mi-course (240 ms, retard 144 ms = 320 x 0,45).
+- **Dépli** : le chemin inverse. Deux défauts vus sur la vidéo Chromium du 17/10 et corrigés (89d5a1f) : la barre,
+  absente de l'état de départ, était empilée au-dessus du contenu (contenu passé en `z-index: 1`) ; l'image étroite
+  dans une boîte encore large faisait sauter le bord droit des panneaux de 264 px. Au dépli, c'est donc l'image de
+  départ (large) qui glisse vers la droite sous le bord droit fixe, puis un fondu de 100 ms vers la mise en page finale.
+  Ce fondu dédouble brièvement le texte de la frise d'Échéances, dont les colonnes changent de largeur (planche
+  `captures-2b-a/planche-barre-ordi-echeances-depli.png`, images 8 et 9 du ralenti).
+- **Mouvement réduit** : fondus seuls (charte : « Fondu »), le contenu change d'un coup.
+- Toutes les durées et courbes viennent des jetons de `mouvement.css` (source unique, 26727e9, contrôlée par
+  `mouvement.test.ts`). La charte du prototype n'a **aucun ressort** : son seul « rebond » est celui du marque-page
+  (morceau 4), sans valeur chiffrée ; il n'y a donc rien de plus à poser dans la source unique.
+- À signaler : 26727e9, dans cette branche, a aussi passé les transitions entre pages aux valeurs de la charte (entrée
+  240 ms, sortie 180 ms) au lieu de 150 et 100 ms, sur le retour de Matteo du 16/10 au soir (« transitions assez
+  brusques »). C'est le terrain du morceau 2 ; c'est dans cette PR.
+
+### 11.2 Le logo : proposition
+
+Mesure (Chromium, 1280 x 800, 17/10) : barre ouverte, le lockup est en (32, 37), 117 x 27 ; barre repliée, le symbole
+de la mini-barre est en (38, 40), 26 x 26. Le symbole est donc **quasiment à la même place** dans les deux états (6 et
+3 px d'écart) : c'est ce qu'a vu Matteo. Mouvement retenu : le symbole ne part pas avec la barre, il reste en place et
+glisse de ces quelques pixels ; le mot « Clairière » se replie dans le symbole (le lockup et le symbole forment une
+paire de la transition, `logo`, découpée à gauche) ; au dépli, le mot se déplie depuis le symbole. Sur l'accueil et la
+conversation, les deux pages dont la barre repliée porte le symbole. La conversation n'est pas mesurée (même code).
+
+Sur Échéances, Mes possibilités, Rendez-vous et Réglages, la barre repliée n'a pas de symbole (bouton dans le titre,
+comme l'atelier) : le logo y part avec la barre. Proposition à Matteo : poser le symbole devant le titre de ces pages,
+pour que le logo glisse partout pareil. Cela change des écrans de l'atelier : décision de Matteo (BACKLOG).
+
+### 11.3 Mesures (Chromium sans écran, ordinateur, même session)
+
+| Scène | i/s | p95 | > 20 ms | tâches longues | CLS navigateur / brut |
+|---|---|---|---|---|---|
+| Barre, main e38e448 (saut sec, rien ne bouge) | 60 | 16,8 ms | 0 % | 0 | 0 / 0,40 |
+| Barre, 2b-a | 46-47 | 33-50 ms | 24-28 % | 0 | 0 / 0,40 |
+| Témoin : transitions entre pages, 2b-a | 58 | 16,8 ms | 3 % | 0 | 0 / 0 |
+| Barre, 2b-a, sans l'animation de taille des groupes | 56 | 16,8 ms | 4 % | 0 | 0 / 0,40 |
+| Barre, 2b-a, sans arrondi / sans découpe / sans fond | 42-48 | 33-50 ms | 23-32 % | 0 | 0 / 0,40 |
+
+Lecture : aucun gel (0 tâche longue, pire image 50 ms). Le coût vient du redimensionnement des groupes de la transition
+(contenu, héros, logo), retramé à chaque image ; l'instrument trame en logiciel, et les i/s sans écran sont un test de
+fumée, pas un verdict (verify-kit, frontières). Le CLS brut reste à 0,40 parce que la page bascule d'un coup derrière la
+transition ; le CLS des navigateurs, qui exclut les décalages qui suivent un geste, est à 0. Alternative mesurable si
+le repli accroche sur l'ordinateur de Matteo : contenu en translation seule (groupe fixe), au prix d'un saut de 132 px
+du texte du héros au départ. Sorties : `mesures/2b-a-*.json`.
+
+### 11.4 Vérification (verify-kit v2, 17/10)
+
+- Porte statique : tsc, lint, tests (vitest), build : 4 sur 4.
+- `barre.verif.mjs`, Chromium : 48 sur 48, accueil et Échéances, deux sens, mouvement réduit compris (groupes, durées et
+  courbes relevés à `ready`, aucun nom de transition au repos, état final identique au pixel près à la page posée sans
+  animation, 0 erreur console). Levier `VK_TEMOIN=sans-noms` : 22 échecs (`mesures/2b-a-barre-verif-*.txt`).
+- `coquille.verif.mjs` : 32 sur 32. `transitions.verif.mjs` : Chromium et Firefox, 252 sur 252 après correction de
+  l'instrument (Firefox rend `calc(240ms * .75)` à 179,999984 : comparaison à la milliseconde arrondie ; 6 échecs sur 6
+  avant, tous sur ce seul point).
+- Régression visuelle (conformité, 71 écrans, Chromium, ordinateur et téléphone) : 71 sur 71.
+- Oracle vision (planches `captures-2b-a/`, ralenti x4, une image toutes les 40 ms réelles) :
+
+```json
+{
+  "captures": ["captures-2b-a/planche-barre-ordi-repli.png", "captures-2b-a/planche-barre-ordi-depli.png",
+               "captures-2b-a/planche-barre-ordi-echeances-repli.png", "captures-2b-a/planche-barre-ordi-echeances-depli.png"],
+  "reference": "prototype, tableau de la charte du mouvement (barre latérale repliée) ; retour de Matteo du 16/10",
+  "score": 0.85,
+  "verdict": "pass",
+  "differences": [
+    { "zone": "barre pendant son effacement", "attendu": "glisse et s'efface", "constate": "elle pâlit sur le fond crème avant de disparaître, conforme à la charte mais visible", "gravite": "mineur" },
+    { "zone": "frise d'Échéances, fin du dépli", "attendu": "aucun dédoublement", "constate": "texte dédoublé pendant le fondu de 100 ms vers la mise en page finale", "gravite": "mineur" },
+    { "zone": "logo, pages sans symbole barre repliée", "attendu": "logo qui glisse", "constate": "le logo part avec la barre (pas de symbole à rejoindre)", "gravite": "mineur" }
+  ]
+}
+```
+
+- Vidéos avant / après, Chromium, vitesse réelle et ralenti x4, accueil et Échéances :
+  `~/projets/_orientai-ref/clairiere-fluidite-2b-a-2026-10-17/videos/`. Pas de vidéo WebKit (décision 12995).
+- Non vérifié : téléphone (décision 12995), Safari, la conversation, la fluidité sur une vraie machine.
+
+### 11.5 Rejouer
+
+```
+next build && next start -p 4410            # et main e38e448 construit à part sur 4411 (git archive)
+BASE=http://localhost:4410 [VK_TEMOIN=sans-noms] node verify/clairiere/barre.verif.mjs
+BASE=http://localhost:4410 SORTIE=<dossier> APPAREILS=ordi SCENES=barre \
+  [VARIANTES=base,vt-sans-arrondi,vt-sans-decoupe,vt-sans-fond,vt-sans-taille] node verify/clairiere/fluidite.mesure.mjs
+AVANT=http://localhost:4411 APRES=http://localhost:4410 SORTIE=<dossier> [LENT=4] SCENES=barre-ordi,barre-ordi-echeances \
+  node scripts/refonte-clairiere/videos-fluidite.mjs
+python3 docs/refonte-clairiere/fluidite/captures-2b-a/planches.py <dossier des vidéos> docs/refonte-clairiere/fluidite/captures-2b-a
+```

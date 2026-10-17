@@ -1,0 +1,50 @@
+OK   chromium / replier : groupes barre, contenu-barre, mini, logo, contenu-centre (relevés : logo, root, contenu-barre, contenu-centre, barre, mini)
+OK   chromium / replier : contenu 320 ms tiroir (320, cubic-bezier(0.32, 0.72, 0, 1))
+OK   chromium / replier : barre, glissé 320 ms tiroir et fondu 240 ms sortie (barre-glisse-sort 320 cubic-bezier(0.32, 0.72, 0, 1) ; scene-fondu-sort 240 cubic-bezier(0.23, 1, 0.32, 1))
+OK   chromium / : mini-barre 240 ms, retard 144 ms, sortie (240, 144.00000000000003, cubic-bezier(0.23, 1, 0.32, 1))
+OK   chromium / replier : aucun nom de transition au repos ()
+OK   chromium / replier : barre masquée au repos
+OK   chromium / deplier : groupes barre, contenu-barre, mini, logo, contenu-centre (relevés : contenu-centre, logo, contenu-barre, root, mini, barre)
+OK   chromium / deplier : contenu 320 ms tiroir (320, cubic-bezier(0.32, 0.72, 0, 1))
+OK   chromium / deplier : barre, glissé 320 ms tiroir et fondu 240 ms sortie (barre-glisse-entre 320 cubic-bezier(0.32, 0.72, 0, 1) ; scene-fondu-entre 240 cubic-bezier(0.23, 1, 0.32, 1))
+OK   chromium / deplier : aucun nom de transition au repos ()
+OK   chromium / deplier : barre visible au repos
+OK   chromium / : 0 erreur console ()
+OK   chromium / réduit replier : groupes barre, mini, logo (relevés : root, barre, logo, mini)
+OK   chromium / réduit replier : aucun déplacement de groupe en mouvement réduit (0)
+OK   chromium / réduit replier : barre en fondu seul (scene-fondu-sort)
+OK   chromium / réduit replier : aucun nom de transition au repos ()
+OK   chromium / réduit replier : barre masquée au repos
+OK   chromium / réduit deplier : groupes barre, mini, logo (relevés : root, mini, logo, barre)
+OK   chromium / réduit deplier : aucun déplacement de groupe en mouvement réduit (0)
+OK   chromium / réduit deplier : barre en fondu seul (scene-fondu-entre)
+OK   chromium / réduit deplier : aucun nom de transition au repos ()
+OK   chromium / réduit deplier : barre visible au repos
+OK   chromium / réduit : 0 erreur console ()
+OK   chromium /echeances replier : groupes barre, contenu-barre, mini (relevés : contenu-barre, root, barre, mini)
+OK   chromium /echeances replier : contenu 320 ms tiroir (320, cubic-bezier(0.32, 0.72, 0, 1))
+OK   chromium /echeances replier : barre, glissé 320 ms tiroir et fondu 240 ms sortie (barre-glisse-sort 320 cubic-bezier(0.32, 0.72, 0, 1) ; scene-fondu-sort 240 cubic-bezier(0.23, 1, 0.32, 1))
+OK   chromium /echeances : mini-barre 240 ms, retard 144 ms, sortie (240, 144.00000000000003, cubic-bezier(0.23, 1, 0.32, 1))
+OK   chromium /echeances replier : aucun nom de transition au repos ()
+OK   chromium /echeances replier : barre masquée au repos
+OK   chromium /echeances deplier : groupes barre, contenu-barre, mini (relevés : contenu-barre, root, mini, barre)
+OK   chromium /echeances deplier : contenu 320 ms tiroir (320, cubic-bezier(0.32, 0.72, 0, 1))
+OK   chromium /echeances deplier : barre, glissé 320 ms tiroir et fondu 240 ms sortie (barre-glisse-entre 320 cubic-bezier(0.32, 0.72, 0, 1) ; scene-fondu-entre 240 cubic-bezier(0.23, 1, 0.32, 1))
+OK   chromium /echeances deplier : aucun nom de transition au repos ()
+OK   chromium /echeances deplier : barre visible au repos
+OK   chromium /echeances : 0 erreur console ()
+OK   chromium /echeances réduit replier : groupes barre, mini (relevés : root, barre, mini)
+OK   chromium /echeances réduit replier : aucun déplacement de groupe en mouvement réduit (0)
+OK   chromium /echeances réduit replier : barre en fondu seul (scene-fondu-sort)
+OK   chromium /echeances réduit replier : aucun nom de transition au repos ()
+OK   chromium /echeances réduit replier : barre masquée au repos
+OK   chromium /echeances réduit deplier : groupes barre, mini (relevés : root, mini, barre)
+OK   chromium /echeances réduit deplier : aucun déplacement de groupe en mouvement réduit (0)
+OK   chromium /echeances réduit deplier : barre en fondu seul (scene-fondu-entre)
+OK   chromium /echeances réduit deplier : aucun nom de transition au repos ()
+OK   chromium /echeances réduit deplier : barre visible au repos
+OK   chromium /echeances réduit : 0 erreur console ()
+OK   chromium / : page repliée par la scène identique au pixel près à la page repliée sans déplacement
+OK   chromium /echeances : page repliée par la scène identique au pixel près à la page repliée sans déplacement
+
+VERIF COMPLETE : tout est vert

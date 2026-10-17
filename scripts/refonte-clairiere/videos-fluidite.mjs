@@ -19,6 +19,8 @@ const NAVIGATEUR = process.env.NAVIGATEUR || "chromium"
 // LENT=4 ralentit le mouvement par le jeton --lent de mouvement.css, pour l'œil. Sans effet côté main e38e448, qui
 // n'a pas ce jeton (son repli de la barre est un saut sec).
 const LENT = process.env.LENT || ""
+// Attente entre deux gestes de la barre : un geste pendant la scène s'applique d'un coup (Coquille.tsx, basculerRepli).
+const ATTENTE_BARRE = 1000 * Math.max(1, Number(LENT) || 1)
 if (!SORTIE) throw new Error("SORTIE requis")
 const TMP = join(SORTIE, ".brut")
 mkdirSync(TMP, { recursive: true })
@@ -39,9 +41,9 @@ const SCENES = {
     taille: { width: 1280, height: 800 },
     jouer: async (p) => {
       await p.locator(".cq-ordi").getByRole("button", { name: "Replier le menu" }).click()
-      await p.waitForTimeout(1000)
+      await p.waitForTimeout(ATTENTE_BARRE)
       await p.locator(".cq-ordi").getByRole("button", { name: "Afficher le menu" }).first().click()
-      await p.waitForTimeout(1000)
+      await p.waitForTimeout(ATTENTE_BARRE)
     },
   },
   // Même geste sur une page dont la barre repliée n'a pas de symbole (bouton dans le titre).
@@ -50,9 +52,9 @@ const SCENES = {
     route: "/echeances",
     jouer: async (p) => {
       await p.locator(".cq-ordi").getByRole("button", { name: "Replier le menu" }).click()
-      await p.waitForTimeout(1000)
+      await p.waitForTimeout(ATTENTE_BARRE)
       await p.locator(".cq-ordi").getByRole("button", { name: "Afficher le menu" }).first().click()
-      await p.waitForTimeout(1000)
+      await p.waitForTimeout(ATTENTE_BARRE)
     },
   },
   "accueil-tel": { taille: { width: 390, height: 844 }, jouer: (p) => p.waitForTimeout(1500) },
