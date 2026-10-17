@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
-import { finAnimations, finTransition, JOUR_ACCUEIL, lireArtboard, stockageRetour } from "./etats.mjs"
+import { ecarterSouris, finAnimations, finTransition, JOUR_ACCUEIL, lireArtboard, stockageRetour } from "./etats.mjs"
 
 // 1.6 : JOUR_FICTIF_ECHEANCES de dates.ts (README de l'atelier l.148).
 const JOUR_RDV = "2027-02-10T12:00:00+01:00"
@@ -337,9 +337,8 @@ async function poserJusquAuBout(page, mise, question) {
   await page.locator(`${mise} .claire .actions-rep`).last().waitFor()
   await finAnimations(page)
   // La souris reste là où était « Envoyer » de l'accueil, au-dessus de la réponse : survol d'une carte (3.1, bordure
-  // .appel:hover). Elle est rangée dans le coin, hors de tout élément actif.
-  await page.mouse.move(0, 0)
-  await page.evaluate(() => document.activeElement?.blur())
+  // .appel:hover). Elle est rangée dans le coin, hors de tout élément actif, et ce que son départ relance est attendu.
+  await ecarterSouris(page)
 }
 
 /** Écran d'un tour joué en direct depuis l'accueil (3.x, 4.1) : barre de l'artboard, relais doublé, question. */
@@ -425,8 +424,7 @@ const etatPanne = (fichierOrdi, fichier, mise, genre, defilant) => ({
     if (genre === "arretee") await page.locator(mise).getByRole("button", { name: /Arrêter/ }).click()
     await page.locator(`${mise} .panne`).waitFor()
     await finAnimations(page)
-    await page.mouse.move(0, 0)
-    await page.evaluate(() => document.activeElement?.blur())
+    await ecarterSouris(page)
   },
 })
 
@@ -449,8 +447,7 @@ const etatSignaler = (fichierOrdi, fichier, mise, envoyer, defilant) => ({
       await page.locator(`${mise} .toast`).waitFor()
     }
     await finAnimations(page)
-    await page.mouse.move(0, 0)
-    await page.evaluate(() => document.activeElement?.blur())
+    await ecarterSouris(page)
   },
 })
 
