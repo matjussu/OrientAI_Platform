@@ -1,0 +1,166 @@
+/* Survol des icônes (retour n°3 de Matteo du 16/10 ; choix 13011 du 17/10 sur la démo de la PR #110,
+   docs/refonte-clairiere/icones-survol/README.md de la branche feat/clairiere-icones-survol) :
+   Envoyer C, Micro B, Mes possibilités A, Échéances B, Rendez-vous A, Loupe B.
+
+   Partout où ces boutons apparaissent sur ordinateur : champ de l'accueil (barre ouverte ou repliée), champ de la
+   conversation, barre latérale. Survol seulement là où il existe (hover: hover, pointer: fine) ; le focus clavier
+   (:focus-visible) joue le même état. Ce qui reste en place pendant le survol repart en 0,75 fois sa durée d'entrée
+   (charte : sortie = entrée x 0,75, FACTEUR_SORTIE de mouvement.ts). Mouvement réduit : déplacements retirés, fondus
+   gardés (charte). Durées et courbes : jetons de mouvement.css seulement (mouvement.test.ts). */
+
+/* ---- Envoyer C : le bouton s'avance, sa lueur d'ocre s'élargit, la flèche suit ---------------------------------- */
+.envoyer {
+  box-shadow: 0 0 0 0 rgba(232, 176, 75, 0);
+  transition:
+    transform calc(var(--d-moyen) * .75) var(--c-sortie),
+    box-shadow calc(var(--d-moyen) * .75) var(--c-sortie);
+}
+.envoyer svg {
+  transition: transform calc(var(--d-moyen) * .75) var(--c-sortie);
+}
+.envoyer:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 5px rgba(232, 176, 75, .22), 0 10px 20px -10px rgba(232, 176, 75, .8);
+  transition-duration: var(--d-moyen);
+}
+.envoyer:focus-visible svg {
+  transform: translateY(-2px);
+  transition-duration: var(--d-moyen);
+}
+@media (hover: hover) and (pointer: fine) {
+  .envoyer:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 0 5px rgba(232, 176, 75, .22), 0 10px 20px -10px rgba(232, 176, 75, .8);
+    transition-duration: var(--d-moyen);
+  }
+  .envoyer:hover svg {
+    transform: translateY(-2px);
+    transition-duration: var(--d-moyen);
+  }
+}
+
+/* ---- Micro B : la capsule monte sur son pied --------------------------------------------------------------------- */
+.micro rect {
+  transition: transform calc(var(--d-court) * .75) var(--c-sortie);
+}
+.micro:focus-visible rect {
+  transform: translateY(-2px);
+  transition-duration: var(--d-court);
+}
+@media (hover: hover) and (pointer: fine) {
+  .micro:hover rect {
+    transform: translateY(-2px);
+    transition-duration: var(--d-court);
+  }
+}
+
+/* ---- Mes possibilités A : le signet se remplit d'ocre (fondu seul) ----------------------------------------------- */
+.side .nav a[href="/mes-possibilites"] path {
+  fill: rgba(232, 176, 75, 0);
+  transition: fill calc(var(--d-court) * .75) var(--c-doux);
+}
+.side .nav a[href="/mes-possibilites"]:focus-visible path {
+  fill: rgba(232, 176, 75, 1);
+  transition-duration: var(--d-court);
+}
+@media (hover: hover) and (pointer: fine) {
+  .side .nav a[href="/mes-possibilites"]:hover path {
+    fill: rgba(232, 176, 75, 1);
+    transition-duration: var(--d-court);
+  }
+}
+
+/* ---- Échéances B : un jour s'allume dans la grille (pastille de IcoCalendrier, invisible au repos partout) ------ */
+.ico-jour {
+  fill: var(--ocre);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+}
+.side .nav a[href="/echeances"] .ico-jour {
+  transition:
+    transform calc(var(--d-moyen) * .75) var(--c-sortie),
+    opacity calc(var(--d-moyen) * .75) var(--c-doux);
+}
+.side .nav a[href="/echeances"]:focus-visible .ico-jour {
+  opacity: 1;
+  transform: scale(1);
+  transition-duration: var(--d-moyen);
+}
+@media (hover: hover) and (pointer: fine) {
+  .side .nav a[href="/echeances"]:hover .ico-jour {
+    opacity: 1;
+    transform: scale(1);
+    transition-duration: var(--d-moyen);
+  }
+}
+
+/* ---- Rendez-vous A : un signe de tête (joué une fois par survol) ------------------------------------------------- */
+@keyframes survol-signe {
+  0% {
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(2px);
+  }
+  70% {
+    transform: translateY(-.6px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+.side .nav a[href="/rendez-vous"]:focus-visible circle {
+  animation: survol-signe var(--d-ample) var(--c-doux);
+}
+@media (hover: hover) and (pointer: fine) {
+  .side .nav a[href="/rendez-vous"]:hover circle {
+    animation: survol-signe var(--d-ample) var(--c-doux);
+  }
+}
+
+/* ---- Loupe B : le verre grossit, le manche reste en main (centre du verre : 11, 11 du viewBox) ------------------- */
+.side .hist-tete .ico circle {
+  transform-origin: 11px 11px;
+  transition: transform calc(var(--d-court) * .75) var(--c-sortie);
+}
+.side .hist-tete .ico path {
+  transition: transform calc(var(--d-court) * .75) var(--c-sortie);
+}
+.side .hist-tete .ico:focus-visible circle {
+  transform: scale(1.16);
+  transition-duration: var(--d-court);
+}
+.side .hist-tete .ico:focus-visible path {
+  transform: translate(.8px, .8px);
+  transition-duration: var(--d-court);
+}
+@media (hover: hover) and (pointer: fine) {
+  .side .hist-tete .ico:hover circle {
+    transform: scale(1.16);
+    transition-duration: var(--d-court);
+  }
+  .side .hist-tete .ico:hover path {
+    transform: translate(.8px, .8px);
+    transition-duration: var(--d-court);
+  }
+}
+
+/* ---- Mouvement réduit : déplacements retirés, fondus gardés ------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .envoyer,
+  .envoyer svg,
+  .micro rect,
+  .side .nav a[href="/rendez-vous"] circle,
+  .side .hist-tete .ico circle,
+  .side .hist-tete .ico path {
+    transform: none !important;
+    animation: none !important;
+  }
+  /* La lueur d'Envoyer, le remplissage du signet et le jour d'Échéances restent des fondus ; le jour apparaît sans
+     grandir. */
+  .ico-jour {
+    transform: none;
+  }
+}
