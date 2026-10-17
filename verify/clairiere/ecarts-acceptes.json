@@ -27,7 +27,7 @@
       "symbole replié (17/10, Chromium, DPR 2) : 22 pixels d'écart contre la référence dérivée, de 1 à 4 niveaux sur 255, tous dans le carré du symbole (32 ; 36) à (59 ; 64) ; même résultat avec le symbole posé en absolu (82 valeurs sur la vignette de 28 px) : pas un effet de couche ; géométrie au pixel mesurée par logo-alignement.verif.mjs"
     ],
     "accord": [
-      "Matteo, retour du 17/10/2026 sur #109 (Telegram 13002) : symbole barre repliée « réaligné bien comme il faut » (ordre Jarvis 2026-10-17-1325 rouvert) ; zone d'anticrénelage du symbole déclarée par Claudette, à valider par Jarvis"
+      "Matteo, retour du 17/10/2026 sur #109 (Telegram 13002) : symbole barre repliée « réaligné bien comme il faut » (ordre Jarvis 2026-10-17-1325 rouvert) ; zone d'anticrénelage du symbole déclarée par Claudette, accord Jarvis 17/10 15h35"
     ],
     "zones": {
       "rectangles": [
