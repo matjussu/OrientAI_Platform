@@ -1,5 +1,5 @@
 /**
- * Fiche et petits retours sur ordinateur (ordre Jarvis 2026-10-17-1615 ; fiche-mouvement.css, appui.css,
+ * Fiche et petits retours sur ordinateur (ordre Jarvis 2026-10-17-1615 ; fiche-ouverture.css, appui.css,
  * use-rebond.ts, HoteFiche.tsx). Chromium 1280 x 800, souris (décision Matteo 12995 : ni WebKit ni téléphone).
  *   A. ouverture : la fiche entre depuis la droite (x qui ne fait que décroître, de 1200 px ou plus à 828) en fondu, la
  *      page voisine change de largeur d'un seul mouvement (monotone, au plus 5 px/ms d'une image à l'autre ; avant :

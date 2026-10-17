@@ -12,6 +12,7 @@ import { mkdtempSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { tmpdir } from "node:os"
 
+import { finAnimations } from "./etats.mjs"
 import { etatConversation } from "./etats-lot1.mjs"
 import { construirePage } from "./references.mjs"
 
@@ -180,6 +181,9 @@ function etatFiche({ ordi, fichier }) {
       // Ordinateur : la fiche replie la barre (HoteFiche), en largeur animée depuis l'étape 2b-a : fin du mouvement.
       await page.waitForSelector("html:not([data-scene-barre])", { state: "attached" })
       await page.evaluate(() => document.activeElement?.blur())
+      // Ordinateur : entrée de la fiche et graphiques qui se remplissent (fiche-ouverture.css, 670 ms pour l'anneau) ;
+      // sans cette attente, les barres montaient encore pendant les relevés du gardien (2.4 rouge le 17/10).
+      await finAnimations(page)
     },
   }
 }

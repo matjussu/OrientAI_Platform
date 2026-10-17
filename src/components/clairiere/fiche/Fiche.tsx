@@ -195,7 +195,7 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer }: Prop
             <h4>{adm.titre}</h4>
             <div className="f-acces">
               {adm.taux !== null && (
-                // Dégradé dans fiche-mouvement.css : l'anneau s'y remplit jusqu'à --taux à l'ouverture (ordinateur).
+                // Dégradé dans fiche-ouverture.css : l'anneau s'y remplit jusqu'à --taux à l'ouverture (ordinateur).
                 <div className="anneau" style={{ "--taux": `${adm.taux}%` } as CSSProperties} role="img" aria-label={`${adm.taux} % des candidats ont reçu une proposition`}>
                   <b>{adm.taux} %</b>
                 </div>

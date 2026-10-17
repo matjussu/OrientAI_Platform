@@ -58,7 +58,10 @@
 /* Graphiques : l'anneau se remplit jusqu'au taux (670 ms = --d-scene x 1,6, comme le prototype), les barres des trois
    années montent (420 ms), la barre des mentions se remplit de gauche à droite (240 ms), en cascade. Joué à l'arrivée
    des graphiques dans la fiche, c'est-à-dire à l'ouverture, ou à l'arrivée de la fiche quand elle se charge. Ordinateur
-   seulement (décision Matteo 12995 : pas de vérification au téléphone). */
+   seulement (décision Matteo 12995 : pas de vérification au téléphone). Remplissage « backwards » : l'état de départ
+   tient pendant le délai de cascade, et rien ne reste appliqué à la fin. En « both », les barres gardaient leur
+   transformation finie et leur couche, et l'anticrénelage de leurs bords changeait : 2.4 ordinateur à 18 pixels de
+   l'atelier (conformité du 17/10). */
 @property --taux {
   syntax: "<percentage>";
   inherits: false;
@@ -70,14 +73,14 @@
 
 /* Le taux est posé par Fiche.tsx (--taux en ligne) ; au repos, le même dégradé qu'avant, au pixel. */
 .anneau { background: conic-gradient(#E8B04B 0 var(--taux), #E4DFD1 var(--taux) 100%); }
-.fiche-col .anneau { animation: fiche-anneau calc(var(--d-scene) * 1.6) var(--c-sortie) both; }
+.fiche-col .anneau { animation: fiche-anneau calc(var(--d-scene) * 1.6) var(--c-sortie) backwards; }
 .fiche-col .tendance i {
   transform-origin: bottom;
-  animation: fiche-monte var(--d-scene) var(--c-sortie) both;
+  animation: fiche-monte var(--d-scene) var(--c-sortie) backwards;
 }
 .fiche-col .barre-empilee i {
   transform-origin: left;
-  animation: fiche-remplit var(--d-moyen) var(--c-sortie) both;
+  animation: fiche-remplit var(--d-moyen) var(--c-sortie) backwards;
 }
 .fiche-col .tendance i:nth-child(2), .fiche-col .barre-empilee i:nth-child(2) { animation-delay: calc(var(--cascade) * 1.5); }
 .fiche-col .tendance i:nth-child(3), .fiche-col .barre-empilee i:nth-child(3) { animation-delay: calc(var(--cascade) * 3); }

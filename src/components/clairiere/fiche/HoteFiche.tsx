@@ -9,7 +9,7 @@ import { useCoquille } from "../Coquille"
 import { Fiche } from "./Fiche"
 import { useEstTelephone } from "./largeur"
 
-// Fiche d'ordinateur en train de sortir (fiche-mouvement.css) : elle reste montée, inerte, le temps de sa sortie, et la
+// Fiche d'ordinateur en train de sortir (fiche-ouverture.css) : elle reste montée, inerte, le temps de sa sortie, et la
 // page voisine reste en ligne jusqu'au bout, sinon elle reprendrait toute la largeur d'un coup.
 let sortante = false
 const abonnes = new Set<() => void>()
@@ -55,7 +55,7 @@ export function HoteFiche({ vue }: { vue: "ordi" | "tel" }) {
 
   const estOuverte = Boolean(ouverte)
   // Avant la peinture (useLayoutEffect) : la barre commence son repli à la même image que la colonne de la fiche
-  // (fiche-mouvement.css). En useEffect, elle partait une image plus tard, et la page voisine faisait un aller-retour
+  // (fiche-ouverture.css). En useEffect, elle partait une image plus tard, et la page voisine faisait un aller-retour
   // de quelques pixels (mesure du 17/10 : barre encore à 252 px à la 2e image, largeur de la page non monotone).
   useLayoutEffect(() => {
     if (vue !== "ordi") return
