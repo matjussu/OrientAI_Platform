@@ -1,0 +1,572 @@
+{
+ "_source": "_orientai-ref/clairiere-reel/sources/trames_live.jsonl, id L-fiche, tour 0 : trames du moteur de prod relevées le 16/10/2026 (banc live-2026-10-16), recopiées telles quelles ; durée du tour en prod : 25394 ms",
+ "question": "Parle-moi du BUT Informatique de l'IUT de Blagnac",
+ "trames": [
+  {
+   "type": "etape",
+   "texte": "je retrouve « BUT Informatique »",
+   "n": 1,
+   "outil": "trouver_formation"
+  },
+  {
+   "type": "etape_fin",
+   "n": 1,
+   "trouve": 10,
+   "erreur": null,
+   "texte": "10 formations proches"
+  },
+  {
+   "type": "etape",
+   "texte": "je lis la fiche BUT - Informatique, I.U.T de Blagnac",
+   "n": 2,
+   "outil": "lire_fiche"
+  },
+  {
+   "type": "etape_fin",
+   "n": 2,
+   "trouve": 1,
+   "erreur": null,
+   "texte": "1 fiche lue"
+  },
+  {
+   "type": "etape",
+   "texte": "je cherche les formations BUT Informatique à Blagnac",
+   "n": 3,
+   "outil": "chercher_formations"
+  },
+  {
+   "type": "etape_fin",
+   "n": 3,
+   "trouve": 1,
+   "erreur": null,
+   "texte": "1 formation trouvée"
+  },
+  {
+   "type": "etape",
+   "texte": "je cherche les formations BUT Informatique dans le département 31",
+   "n": 4,
+   "outil": "chercher_formations"
+  },
+  {
+   "type": "etape_fin",
+   "n": 4,
+   "trouve": 0,
+   "erreur": null,
+   "texte": "aucune formation ne passe ces filtres"
+  },
+  {
+   "type": "sources",
+   "sources": [
+    {
+     "source": "page_publique_parcoursup",
+     "id": "psup:4197",
+     "nom": "BUT - Informatique",
+     "etablissement": "I.U.T de Blagnac",
+     "ville": "Blagnac",
+     "sources_ids": [
+      "page_publique_parcoursup",
+      "parcoursup_2023",
+      "parcoursup_2025",
+      "parcoursup_2024",
+      "tableau_droits_2026_2027",
+      "service_public_f36520",
+      "insersup"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "formations",
+   "blocs": [
+    {
+     "plateforme": "parcoursup",
+     "forme": "fiche",
+     "groupe_par_etablissement": false,
+     "formations": [
+      {
+       "id": "psup:4197",
+       "espace": "psup",
+       "nom": "BUT - Informatique",
+       "specialite": "spécialité Informatique",
+       "etablissement": "I.U.T de Blagnac",
+       "commune": "Blagnac",
+       "apprentissage": false,
+       "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=4197&typeBac=0&originePc=0",
+       "type": "but",
+       "type_libelle": "BUT (bachelor universitaire de technologie)",
+       "domaine": "informatique",
+       "domaines": {
+        "principaux": [
+         {
+          "cle": "info",
+          "libelle": "Informatique"
+         }
+        ],
+        "secondaires": [],
+        "double_diplome": false
+       },
+       "chiffres": [
+        {
+         "champ": "taux_acces",
+         "libelle": "Taux d'accès",
+         "session": "2025",
+         "valeur": 40,
+         "unite": "pct",
+         "source": {
+          "id": "parcoursup_2025",
+          "libelle": "Parcoursup 2025 (MESR)",
+          "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+         }
+        },
+        {
+         "champ": "places",
+         "libelle": "Places",
+         "session": "2025",
+         "valeur": 102,
+         "unite": "places",
+         "source": {
+          "id": "page_publique_parcoursup",
+          "libelle": "fiche Parcoursup",
+          "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=4197&typeBac=0&originePc=0"
+         }
+        },
+        {
+         "champ": "candidats_ont_postule",
+         "libelle": "Candidats ayant postulé",
+         "session": "2025",
+         "valeur": 2792,
+         "unite": "effectif",
+         "source": {
+          "id": "page_publique_parcoursup",
+          "libelle": "fiche Parcoursup",
+          "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=4197&typeBac=0&originePc=0"
+         }
+        },
+        {
+         "champ": "repartition_admis_bac_general",
+         "libelle": "Répartition des admis, bac général",
+         "session": "2025",
+         "valeur": 52,
+         "unite": "pct",
+         "source": {
+          "id": "page_publique_parcoursup",
+          "libelle": "fiche Parcoursup",
+          "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=4197&typeBac=0&originePc=0"
+         }
+        },
+        {
+         "champ": "repartition_admis_bac_techno",
+         "libelle": "Répartition des admis, bac technologique",
+         "session": "2025",
+         "valeur": 48,
+         "unite": "pct",
+         "source": {
+          "id": "page_publique_parcoursup",
+          "libelle": "fiche Parcoursup",
+          "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=4197&typeBac=0&originePc=0"
+         }
+        },
+        {
+         "champ": "repartition_admis_bac_pro",
+         "libelle": "Répartition des admis, bac professionnel",
+         "session": "2025",
+         "valeur": 0,
+         "unite": "pct",
+         "source": {
+          "id": "page_publique_parcoursup",
+          "libelle": "fiche Parcoursup",
+          "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=4197&typeBac=0&originePc=0"
+         }
+        },
+        {
+         "champ": "part_acces_general",
+         "libelle": "Accès des terminales (general)",
+         "session": "2025",
+         "valeur": 60,
+         "unite": "pct",
+         "source": {
+          "id": "parcoursup_2025",
+          "libelle": "Parcoursup 2025 (MESR)",
+          "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+         }
+        },
+        {
+         "champ": "part_acces_pro",
+         "libelle": "Accès des terminales (pro)",
+         "session": "2025",
+         "valeur": 0,
+         "unite": "pct",
+         "source": {
+          "id": "parcoursup_2025",
+          "libelle": "Parcoursup 2025 (MESR)",
+          "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+         }
+        },
+        {
+         "champ": "part_acces_techno",
+         "libelle": "Accès des terminales (techno)",
+         "session": "2025",
+         "valeur": 39,
+         "unite": "pct",
+         "source": {
+          "id": "parcoursup_2025",
+          "libelle": "Parcoursup 2025 (MESR)",
+          "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+         }
+        },
+        {
+         "champ": "cout.cvec_eur",
+         "libelle": "CVEC",
+         "session": null,
+         "valeur": 105,
+         "unite": "eur",
+         "source": {
+          "id": "service_public_f36520",
+          "libelle": "Service-Public, fiche F36520 « Droits d'inscription » (page « vérifié le 20 août 2026 »), d'après l'arrêté du 19 avril 2019",
+          "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F36520/2"
+         }
+        },
+        {
+         "champ": "candidats_ont_choisi_d_integrer",
+         "libelle": "Candidats ayant choisi d'intégrer la formation",
+         "session": "2025",
+         "valeur": 97,
+         "unite": "effectif",
+         "source": {
+          "id": "page_publique_parcoursup",
+          "libelle": "fiche Parcoursup",
+          "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=4197&typeBac=0&originePc=0"
+         }
+        },
+        {
+         "champ": "candidats_ont_pu_recevoir_une_proposition",
+         "libelle": "Candidats ayant pu recevoir une proposition d'admission",
+         "session": "2025",
+         "valeur": 1104,
+         "unite": "effectif",
+         "source": {
+          "id": "page_publique_parcoursup",
+          "libelle": "fiche Parcoursup",
+          "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=4197&typeBac=0&originePc=0"
+         }
+        },
+        {
+         "champ": "candidats_classes",
+         "libelle": "Candidats classés par la formation",
+         "session": "2025",
+         "valeur": 1813,
+         "unite": "effectif",
+         "source": {
+          "id": "page_publique_parcoursup",
+          "libelle": "fiche Parcoursup",
+          "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=4197&typeBac=0&originePc=0"
+         }
+        },
+        {
+         "champ": "voeux_phase_principale",
+         "libelle": "Candidats en phase principale",
+         "session": "2024",
+         "valeur": 2063,
+         "unite": "effectif",
+         "source": {
+          "id": "parcoursup_2024",
+          "libelle": "Parcoursup 2024 (MESR)",
+          "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup_2024/exports/csv?delimiter=%3B"
+         }
+        },
+        {
+         "champ": "cout.droits_inscription_eur",
+         "libelle": "Droits d'inscription annuels",
+         "session": null,
+         "valeur": 178,
+         "unite": "eur",
+         "source": {
+          "id": "tableau_droits_2026_2027",
+          "libelle": "Tableau ministériel « Montant des droits de scolarité au titre de l'année universitaire 2026-2027, établissements publics relevant du ministre chargé de l'enseignement supérieur », republié par l'Université de Reims (PDF sha256 b2b8c9c003d29331...)",
+          "url": "https://www.univ-reims.fr/media-files/65970/i02-droits-inscription-2025-2026.pdf"
+         }
+        },
+        {
+         "champ": "insertion.effectif_poursuivants",
+         "libelle": "Insertion, diplômés qui poursuivent (InserSup, promotion 2024, INFORMATIQUE)",
+         "session": null,
+         "valeur": 41,
+         "unite": "effectif",
+         "source": {
+          "id": "insersup",
+          "libelle": "InserSup (MESR)",
+          "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-insersup/exports/csv?delimiter=%3B&where=genre%3D%22ensemble%22%20and%20nationalite%3D%22ensemble%22%20and%20regime_inscription%3D%22ensemble%22%20and%20obtention_diplome%3D%22dipl%C3%B4m%C3%A9%22%20and%20(promo%3D%222024%22%20or%20promo%3D%222023%22)"
+         }
+        },
+        {
+         "champ": "insertion.effectif_sortants",
+         "libelle": "Insertion, diplômés sortis des études, suivis à 12 mois (InserSup, promotion 2024, INFORMATIQUE)",
+         "session": null,
+         "valeur": 21,
+         "unite": "effectif",
+         "source": {
+          "id": "insersup",
+          "libelle": "InserSup (MESR)",
+          "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-insersup/exports/csv?delimiter=%3B&where=genre%3D%22ensemble%22%20and%20nationalite%3D%22ensemble%22%20and%20regime_inscription%3D%22ensemble%22%20and%20obtention_diplome%3D%22dipl%C3%B4m%C3%A9%22%20and%20(promo%3D%222024%22%20or%20promo%3D%222023%22)"
+         }
+        },
+        {
+         "champ": "insertion.taux_emploi_salarie_fr_12m",
+         "libelle": "Insertion, taux d'emploi salarié en France à 12 mois (InserSup, promotion 2024, INFORMATIQUE)",
+         "session": null,
+         "valeur": 33.33,
+         "unite": "pct",
+         "source": {
+          "id": "insersup",
+          "libelle": "InserSup (MESR)",
+          "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-insersup/exports/csv?delimiter=%3B&where=genre%3D%22ensemble%22%20and%20nationalite%3D%22ensemble%22%20and%20regime_inscription%3D%22ensemble%22%20and%20obtention_diplome%3D%22dipl%C3%B4m%C3%A9%22%20and%20(promo%3D%222024%22%20or%20promo%3D%222023%22)"
+         }
+        },
+        {
+         "champ": "insertion.taux_emploi_salarie_fr_18m",
+         "libelle": "Insertion, taux d'emploi salarié en France à 18 mois (InserSup, promotion 2024, INFORMATIQUE)",
+         "session": null,
+         "valeur": 28.57,
+         "unite": "pct",
+         "source": {
+          "id": "insersup",
+          "libelle": "InserSup (MESR)",
+          "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-insersup/exports/csv?delimiter=%3B&where=genre%3D%22ensemble%22%20and%20nationalite%3D%22ensemble%22%20and%20regime_inscription%3D%22ensemble%22%20and%20obtention_diplome%3D%22dipl%C3%B4m%C3%A9%22%20and%20(promo%3D%222024%22%20or%20promo%3D%222023%22)"
+         }
+        },
+        {
+         "champ": "insertion.taux_emploi_salarie_fr_6m",
+         "libelle": "Insertion, taux d'emploi salarié en France à 6 mois (InserSup, promotion 2024, INFORMATIQUE)",
+         "session": null,
+         "valeur": 23.81,
+         "unite": "pct",
+         "source": {
+          "id": "insersup",
+          "libelle": "InserSup (MESR)",
+          "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-insersup/exports/csv?delimiter=%3B&where=genre%3D%22ensemble%22%20and%20nationalite%3D%22ensemble%22%20and%20regime_inscription%3D%22ensemble%22%20and%20obtention_diplome%3D%22dipl%C3%B4m%C3%A9%22%20and%20(promo%3D%222024%22%20or%20promo%3D%222023%22)"
+         }
+        },
+        {
+         "champ": "part_meme_academie",
+         "libelle": "Part d'admis de la même académie",
+         "session": "2025",
+         "valeur": 75,
+         "unite": "pct",
+         "source": {
+          "id": "parcoursup_2025",
+          "libelle": "Parcoursup 2025 (MESR)",
+          "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+         }
+        },
+        {
+         "champ": "part_boursiers",
+         "libelle": "Part de boursiers",
+         "session": "2025",
+         "valeur": 23,
+         "unite": "pct",
+         "source": {
+          "id": "parcoursup_2025",
+          "libelle": "Parcoursup 2025 (MESR)",
+          "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+         }
+        },
+        {
+         "champ": "part_femmes",
+         "libelle": "Part de filles",
+         "session": "2025",
+         "valeur": 10,
+         "unite": "pct",
+         "source": {
+          "id": "parcoursup_2025",
+          "libelle": "Parcoursup 2025 (MESR)",
+          "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+         }
+        },
+        {
+         "champ": "part_neobacheliers",
+         "libelle": "Part de néo-bacheliers",
+         "session": "2025",
+         "valeur": 87,
+         "unite": "pct",
+         "source": {
+          "id": "parcoursup_2025",
+          "libelle": "Parcoursup 2025 (MESR)",
+          "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+         }
+        },
+        {
+         "champ": "part_admis_debut_pp",
+         "libelle": "Part des admis dès l'ouverture de la phase principale",
+         "session": "2025",
+         "valeur": 5,
+         "unite": "pct",
+         "source": {
+          "id": "parcoursup_2025",
+          "libelle": "Parcoursup 2025 (MESR)",
+          "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+         }
+        },
+        {
+         "champ": "part_mention_ab",
+         "libelle": "Part mention assez bien",
+         "session": "2025",
+         "valeur": 54,
+         "unite": "pct",
+         "source": {
+          "id": "parcoursup_2025",
+          "libelle": "Parcoursup 2025 (MESR)",
+          "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+         }
+        },
+        {
+         "champ": "part_mention_b",
+         "libelle": "Part mention bien",
+         "session": "2025",
+         "valeur": 13,
+         "unite": "pct",
+         "source": {
+          "id": "parcoursup_2025",
+          "libelle": "Parcoursup 2025 (MESR)",
+          "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+         }
+        },
+        {
+         "champ": "part_mention_tb",
+         "libelle": "Part mention très bien",
+         "session": "2025",
+         "valeur": 3,
+         "unite": "pct",
+         "source": {
+          "id": "parcoursup_2025",
+          "libelle": "Parcoursup 2025 (MESR)",
+          "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+         }
+        },
+        {
+         "champ": "part_mention_tbf",
+         "libelle": "Part mention très bien avec félicitations",
+         "session": "2025",
+         "valeur": 0,
+         "unite": "pct",
+         "source": {
+          "id": "parcoursup_2025",
+          "libelle": "Parcoursup 2025 (MESR)",
+          "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+         }
+        },
+        {
+         "champ": "part_mention_sans_mention",
+         "libelle": "Part sans mention",
+         "session": "2025",
+         "valeur": 30,
+         "unite": "pct",
+         "source": {
+          "id": "parcoursup_2025",
+          "libelle": "Parcoursup 2025 (MESR)",
+          "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+         }
+        },
+        {
+         "champ": "repartition_admis_autres",
+         "libelle": "Répartition des admis, autres diplômes",
+         "session": "2025",
+         "valeur": 0,
+         "unite": "pct",
+         "source": {
+          "id": "page_publique_parcoursup",
+          "libelle": "fiche Parcoursup",
+          "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=4197&typeBac=0&originePc=0"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "tableaux_remplaces": []
+  },
+  {
+   "type": "token",
+   "content": "Le BUT Informatique de l'IUT de Blagnac est une formation publique et sélective de 3 ans (le BUT se prépare en IUT), à Blagnac en Haute-Garonne. En 2025 : 102 places, et 40 % des candidats ont reçu une proposition.\n\n**Qui candidatait, qui entrait (session 2025)**\n- 2792 candidats ont postulé, 1813 ont été classés par la formation, 97 l'ont intégrée.\n- Taux d'accès : 40 % en 2025, 44 % en 2024, 40 % en 2023.\n- Parmi les admis : 52 % de bacs généraux, 48 % de bacs technologiques, aucun bac pro.\n- 87 % des admis venaient d'avoir leur bac ; 75 % étaient de l'académie de Toulouse.\n- Côté mentions au bac (parmi les néo-bacheliers admis) : 54 % assez bien, 13 % bien, 3 % très bien, 30 % sans mention.\n- 10 % de filles parmi les admis, 23 % de boursiers.\n\n**Coût et alternance**\n- Formation sous statut étudiant : sa fiche indique qu'elle n'existe pas en alternance (session 2025). J'ai cherché dans mes sources tous les BUT Informatique en apprentissage de la Haute-Garonne : je n'en trouve aucun — le BUT Informatique de Blagnac est d'ailleurs le seul BUT Informatique de la commune. Si tu vises l'alternance, vérifie sur Parcoursup ou auprès de l'IUT, car mes sources ne couvrent l'apprentissage qu'en partie.\n- Droits d'inscription : 178 € par an, plus 105 € de CVEC (année 2026-2027).\n\n**Après le diplôme (insertion, promotion 2024)**\n- Chiffre national de la mention Informatique : près de 6 diplômés sur 10, sortis des études, sont en emploi salarié en France 12 mois après le diplôme.\n- À l'échelle de l'établissement (Université Toulouse – Jean Jaurès, dont dépend l'IUT) : sur les diplômés de la mention, 41 ont poursuivi leurs études ; parmi les 21 sortis, 1 sur 3 est en emploi salarié en France 12 mois après. La plupart des diplômés de BUT poursuivent donc plutôt vers un master ou une école.\n\nTu veux que je le compare avec le BUT Informatique de l'IUT de Toulouse, à 10 km de là ?"
+  },
+  {
+   "type": "done",
+   "latency_ms": 23558,
+   "conversation_id": "relevemvate2ab4j4zfc",
+   "version": "v2l",
+   "secours": "aucun",
+   "court_circuit": false,
+   "verification": {
+    "etapes": [
+     {
+      "n": 1,
+      "outil": "trouver_formation",
+      "texte": "je retrouve « BUT Informatique »",
+      "trouve": 10,
+      "erreur": null,
+      "texte_fin": "10 formations proches"
+     },
+     {
+      "n": 2,
+      "outil": "lire_fiche",
+      "texte": "je lis la fiche BUT - Informatique, I.U.T de Blagnac",
+      "trouve": 1,
+      "erreur": null,
+      "texte_fin": "1 fiche lue"
+     },
+     {
+      "n": 3,
+      "outil": "chercher_formations",
+      "texte": "je cherche les formations BUT Informatique à Blagnac",
+      "trouve": 1,
+      "erreur": null,
+      "texte_fin": "1 formation trouvée"
+     },
+     {
+      "n": 4,
+      "outil": "chercher_formations",
+      "texte": "je cherche les formations BUT Informatique dans le département 31",
+      "trouve": 0,
+      "erreur": null,
+      "texte_fin": "aucune formation ne passe ces filtres"
+     }
+    ],
+    "chiffres_verifies": 20,
+    "fiches": 1,
+    "pages_procedure": 0,
+    "ouvrir": true,
+    "fiches_lues": [
+     {
+      "id": "psup:4197",
+      "etablissement": "I.U.T de Blagnac",
+      "formation": "BUT - Informatique",
+      "commune": "Blagnac",
+      "session": "Parcoursup 2025"
+     }
+    ],
+    "pages": [],
+    "recherches_vides": [
+     {
+      "outil": "chercher_formations",
+      "filtres": {
+       "apprentissage": true,
+       "departements": [
+        "31"
+       ],
+       "filieres": [
+        "Informatique"
+       ],
+       "types": [
+        "but"
+       ]
+      },
+      "libelle": "BUT informatique en apprentissage, dans le département 31",
+      "note": "Aucune formation dans nos données, qui ne recensent l'apprentissage qu'en partie."
+     }
+    ]
+   },
+   "aide": null,
+   "tour_id": "29573f39-988b-4396-af2e-2e05bf4941ea"
+  }
+ ]
+}
