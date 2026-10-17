@@ -26,12 +26,15 @@ export const RELAIS = 80
  *   l. 1395). Le moteur envoie chaque étape avec sa fin et les outils d'un même appel du modèle d'un bloc (un outil dure
  *   0 à 48 ms : traces du moteur v2f du 01/10, relevé du 17/10, docs/refonte-clairiere/fluidite/README.md section 12) ;
  *   sans ce pas, deux étapes arrivaient dans la même image et la première n'était jamais vue en cours.
- * - pasEtapePresse : le même pas quand la réponse est déjà arrivée et qu'il reste des étapes à montrer : deux entrées
- *   d'étape (2 x 240 ms). Choix, pas mesure : assez pour lire la ligne, sans faire attendre la réponse.
+ * - pasEtapePresse : le même pas quand la réponse est déjà arrivée et qu'il reste des étapes à montrer : « 240 ms par
+ *   étape », valeur du tableau de la charte (l. 995). Pire cas mesuré le 17/10 (quatre étapes et la réponse dans la
+ *   même seconde, rythme.mesure.mjs CADENCE="3000:1,2,3,4;3100:fin") : réponse posée 2,1 s après main avec un pas
+ *   pressé de 480 ms, chiffre avec 240 ms dans docs/refonte-clairiere/fluidite/README.md section 12. En prod, la
+ *   réponse suit les derniers outils d'au moins un appel du modèle (durée non mesurée).
  * - respiration : toutes les étapes cochées, le symbole part vers Vérifié, avant que les étapes se replient. Choix
  *   (une entrée d'étape) ; le prototype repliait dans la même image que la dernière coche (l. 1406-1407).
  */
-export const RYTHME = { pasEtape: 1500, pasEtapePresse: DUREES.moyen * 2, respiration: DUREES.moyen } as const
+export const RYTHME = { pasEtape: 1500, pasEtapePresse: DUREES.moyen, respiration: DUREES.moyen } as const
 
 export function mouvementReduit(): boolean {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches

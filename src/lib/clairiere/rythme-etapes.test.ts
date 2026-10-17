@@ -36,7 +36,7 @@ const etape = (n: number, fin: string | null = null) => ({ n, texte: `étape ${n
 function monter() {
   const h = horloge()
   const vues: number[] = []
-  const r = new RythmeEtapes<ReturnType<typeof etape>>({ pas: 1500, pasPresse: 480, poser: (n) => vues.push(n), ...h })
+  const r = new RythmeEtapes<ReturnType<typeof etape>>({ pas: 1500, pasPresse: 240, poser: (n) => vues.push(n), ...h })
   return { h, vues, r }
 }
 
@@ -94,13 +94,13 @@ describe("rythme des étapes", () => {
     for (const n of [1, 2, 3]) r.ajouter(etape(n))
     let fait = false
     void r.vider().then(() => (fait = true))
-    h.avancer(480)
+    h.avancer(240)
     expect(r.visibles).toHaveLength(2)
-    h.avancer(480)
+    h.avancer(240)
     expect(r.visibles).toHaveLength(3)
     await Promise.resolve()
     expect(fait).toBe(false)
-    h.avancer(480)
+    h.avancer(240)
     await Promise.resolve()
     expect(fait).toBe(true)
   })

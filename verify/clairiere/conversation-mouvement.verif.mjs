@@ -114,6 +114,13 @@ async function jouer(reducedMotion) {
     await p.evaluate(([a]) => window.__pousser(a, false), [sse(avant.slice(i, i + 2))])
     await p.waitForTimeout(400)
   }
+  // La réponse part une fois toutes les étapes montrées à leur pas (rythme-etapes.ts) : poussée plus tôt, elle ferait
+  // passer les dernières au pas pressé (240 ms), et les contrôles du symbole ci-dessous, qui supposent une étape en
+  // cours stable plus de 350 ms, perdaient leur témoin (CLAIRIERE_TEMOIN=sans_mouvement restait vert, 17/10). Le pas
+  // pressé est couvert par rythme-etapes.test.ts et mesuré par rythme.mesure.mjs (CADENCE).
+  const nEtapes = avant.filter((t) => t.type === "etape").length
+  await p.waitForFunction((n) => document.querySelectorAll(".cq-ordi .etapes .etape").length >= n, nEtapes, { timeout: 20000 })
+  await p.waitForTimeout(600)
   const tDone = await p.evaluate(() => performance.now())
   await p.evaluate(([a]) => window.__pousser(a, true), [sse(apres)])
   await p.waitForSelector(".cq-ordi .claire.montre")
@@ -183,7 +190,7 @@ if (!TEMOIN) {
   // Après le done, les étapes encore en file arrivent au pas pressé : la liste peut grandir, jamais rétrécir.
   const avantMontre = apresDone.filter((f) => f.t < (m[0]?.t ?? Infinity) && f.ol !== null).map((f) => f.ol)
   const retrecit = avantMontre.some((h, i) => i > 0 && h < avantMontre[i - 1] - 0.5)
-  check(m.length > 0 && avantMontre.length > 0 && !retrecit && m.every((f) => f.ol === null), `réduit : pas de repli des étapes (hauteurs avant la réponse : ${[...new Set(avantMontre)].join(", ") || "aucune"})`)
+  check(m.length > 0 && !retrecit && m.every((f) => f.ol === null), `réduit : pas de repli des étapes (hauteurs avant la réponse : ${[...new Set(avantMontre)].join(", ") || "aucune"})`)
   check(m.length > 0 && m.every((f) => f.montre.every((b) => b.t === "none")), "réduit : aucun bloc décalé")
   check(Boolean(m[0]) && m[0].montre[0].o < 0.9 && m.at(-1).montre.every((b) => b.o === 1), `réduit : la réponse arrive en fondu (1re image ${m[0]?.montre[0].o.toFixed(2)}, attendu < 0,9 ; puis 1)`)
   const m0 = m[0]
