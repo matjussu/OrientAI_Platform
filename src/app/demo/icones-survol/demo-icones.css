@@ -1,0 +1,642 @@
+/* Démo des survols d'icônes (ordre Jarvis 2026-10-17-1430). Jetons de la charte du mouvement recopiés de
+   src/styles/clairiere/mouvement.css de la branche feat/clairiere-fluidite-2b (26727e9, PR #109), lus sans la modifier,
+   mêmes noms ; portés par .demo-icones et non par :root, pour ne rien changer au reste du site. Ce fichier part avec la
+   page : la pose réelle lira les jetons de mouvement.css une fois #109 dans main.
+
+   Règles de la page :
+   - survol seulement là où il existe (hover: hover, pointer: fine) ; le focus clavier (:focus-visible) joue la même
+     animation partout ;
+   - transform et opacity seulement (et le remplissage du signet) ;
+   - mouvement réduit : déplacements retirés, fondus gardés (charte) ;
+   - une animation « qui reste » (transition) repart plus vite qu'elle n'est venue : sortie = entrée x 0,75 (charte). */
+
+.demo-icones {
+  --lent: 1;
+  --d-instant: calc(100ms * var(--lent));
+  --d-court: calc(160ms * var(--lent));
+  --d-moyen: calc(240ms * var(--lent));
+  --d-ample: calc(320ms * var(--lent));
+  --d-scene: calc(420ms * var(--lent));
+  --c-sortie: cubic-bezier(0.23, 1, 0.32, 1);
+  --c-tiroir: cubic-bezier(0.32, 0.72, 0, 1);
+  --c-deplacement: cubic-bezier(0.77, 0, 0.175, 1);
+  --c-doux: ease;
+  --cascade: calc(40ms * var(--lent));
+  --sortie: 0.75;
+
+  min-height: 100vh;
+  padding: 48px 40px 72px;
+  background: var(--creme);
+  color: var(--foret);
+  font-family: var(--police);
+}
+.demo-icones:has(#di-lent:checked) {
+  --lent: 4;
+}
+
+/* ---- mise en page de la démo ------------------------------------------------------------------------------------ */
+.di-tete {
+  max-width: 820px;
+  margin: 0 auto 40px;
+}
+.di-tete h1 {
+  margin: 4px 0 14px;
+  font-size: 38px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.di-tete p {
+  margin: 0 0 10px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--encre-2);
+}
+.di-tete .di-surtitre {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ocre-texte);
+}
+.di-lent {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--papier);
+  box-shadow: inset 0 0 0 1px var(--trait);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.di-lent input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--foret);
+}
+.di-groupe {
+  max-width: 1200px;
+  margin: 0 auto 36px;
+}
+.di-groupe-tete {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.di-groupe-tete h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.di-groupe-tete p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--encre-2);
+}
+.di-grille {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.di-carte {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  background: var(--papier);
+  box-shadow: inset 0 0 0 1px #e4dfd1;
+  overflow: hidden;
+}
+.di-carte figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 18px 18px;
+}
+.di-carte figcaption strong {
+  font-size: 15.5px;
+}
+.di-carte figcaption span {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--encre-2);
+}
+
+/* Les deux fonds réels : le vert de l'accueil (.heros) et celui de la barre latérale (BarreLaterale.tsx). */
+.di-scene {
+  position: relative;
+  overflow: hidden;
+  height: 156px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sur-foret);
+}
+.di-scene > :not(.grain) {
+  position: relative;
+}
+.di-scene-champ {
+  background: linear-gradient(165deg, #2a4c37 0%, #1f3d2b 40%, #182f21 100%);
+}
+.di-scene-side {
+  background: linear-gradient(165deg, #2a4c37 0%, #1f3d2b 42%, #182f21 100%);
+}
+.di-scene .grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.di-champ {
+  width: calc(100% - 44px);
+  gap: 10px;
+  padding: 14px 14px 12px 18px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5) inset, 0 0 0 7px rgba(244, 241, 232, 0.1), 0 30px 60px -20px rgba(8, 20, 13, 0.55);
+}
+.di-champ-texte {
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 15px;
+  color: #67736a;
+}
+.di-champ .champ-pied {
+  justify-content: flex-end;
+}
+.di-scene-side .nav,
+.di-scene-side .hist-tete {
+  width: 228px;
+}
+.di-scene-side .nav a i {
+  background: rgba(244, 241, 232, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.di-scene-side .side-lib {
+  padding: 0;
+  color: #cfdcc6;
+}
+.di-scene-side .compte {
+  color: #cfdcc6;
+}
+@media (hover: hover) and (pointer: fine) {
+  .di-scene-side .hist-tete .ico:hover {
+    background: rgba(244, 241, 232, 0.08);
+  }
+}
+
+/* Aucune icône ne déborde de sa boîte au repos ; les variantes qui sortent la flèche la coupent au bord du dessin. */
+.demo-icones svg {
+  overflow: visible;
+}
+.di-envoyer-b svg {
+  overflow: hidden;
+}
+
+/* ---- Envoyer ------------------------------------------------------------------------------------------------------ */
+/* A : la flèche s'élance (transition, elle reste levée pendant le survol). */
+.di-envoyer-a .envoyer svg {
+  transition: transform calc(var(--d-court) * var(--sortie)) var(--c-sortie);
+}
+.di-envoyer-a .envoyer:focus-visible svg {
+  transform: translateY(-3px);
+  transition-duration: var(--d-court);
+}
+@media (hover: hover) and (pointer: fine) {
+  .di-envoyer-a .envoyer:hover svg {
+    transform: translateY(-3px);
+    transition-duration: var(--d-court);
+  }
+}
+
+/* B : la flèche part par le haut et revient par le bas (une fois par survol). */
+@keyframes di-envoyer-depart {
+  0% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0);
+  }
+  45% {
+    transform: translateY(-20px);
+  }
+  46% {
+    transform: translateY(20px);
+    animation-timing-function: var(--c-sortie);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+.di-envoyer-b .envoyer:focus-visible path {
+  animation: di-envoyer-depart var(--d-scene) both;
+}
+@media (hover: hover) and (pointer: fine) {
+  .di-envoyer-b .envoyer:hover path {
+    animation: di-envoyer-depart var(--d-scene) both;
+  }
+}
+
+/* C : le bouton s'avance, sa lueur s'élargit, la flèche suit. */
+.di-envoyer-c .envoyer {
+  transition:
+    transform calc(var(--d-moyen) * var(--sortie)) var(--c-sortie),
+    box-shadow calc(var(--d-moyen) * var(--sortie)) var(--c-sortie);
+  box-shadow: 0 0 0 0 rgba(232, 176, 75, 0);
+}
+.di-envoyer-c .envoyer svg {
+  transition: transform calc(var(--d-moyen) * var(--sortie)) var(--c-sortie);
+}
+.di-envoyer-c .envoyer:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 5px rgba(232, 176, 75, 0.22), 0 10px 20px -10px rgba(232, 176, 75, 0.8);
+  transition-duration: var(--d-moyen);
+}
+.di-envoyer-c .envoyer:focus-visible svg {
+  transform: translateY(-2px);
+  transition-duration: var(--d-moyen);
+}
+@media (hover: hover) and (pointer: fine) {
+  .di-envoyer-c .envoyer:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 0 5px rgba(232, 176, 75, 0.22), 0 10px 20px -10px rgba(232, 176, 75, 0.8);
+    transition-duration: var(--d-moyen);
+  }
+  .di-envoyer-c .envoyer:hover svg {
+    transform: translateY(-2px);
+    transition-duration: var(--d-moyen);
+  }
+}
+
+/* ---- Micro -------------------------------------------------------------------------------------------------------- */
+.di-scene .micro {
+  position: relative;
+  transition: border-color var(--d-court) var(--c-doux);
+}
+
+/* A : deux ondes partent du bouton. */
+@keyframes di-onde {
+  from {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+.di-micro-a .micro::before,
+.di-micro-a .micro::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 999px;
+  border: 1.5px solid var(--sauge);
+  opacity: 0;
+  pointer-events: none;
+}
+.di-micro-a .micro:focus-visible {
+  border-color: var(--sauge);
+}
+.di-micro-a .micro:focus-visible::before {
+  animation: di-onde var(--d-scene) var(--c-sortie);
+}
+.di-micro-a .micro:focus-visible::after {
+  animation: di-onde var(--d-scene) var(--c-sortie) calc(var(--cascade) * 3);
+}
+@media (hover: hover) and (pointer: fine) {
+  .di-micro-a .micro:hover {
+    border-color: var(--sauge);
+  }
+  .di-micro-a .micro:hover::before {
+    animation: di-onde var(--d-scene) var(--c-sortie);
+  }
+  .di-micro-a .micro:hover::after {
+    animation: di-onde var(--d-scene) var(--c-sortie) calc(var(--cascade) * 3);
+  }
+}
+
+/* B : la capsule monte sur son pied (elle reste levée pendant le survol). */
+.di-micro-b .micro rect {
+  transition: transform calc(var(--d-court) * var(--sortie)) var(--c-sortie);
+}
+.di-micro-b .micro:focus-visible rect {
+  transform: translateY(-2px);
+  transition-duration: var(--d-court);
+}
+@media (hover: hover) and (pointer: fine) {
+  .di-micro-b .micro:hover rect {
+    transform: translateY(-2px);
+    transition-duration: var(--d-court);
+  }
+}
+
+/* C : il tend l'oreille (balancement, une fois). */
+@keyframes di-oreille {
+  0% {
+    transform: rotate(0);
+  }
+  35% {
+    transform: rotate(-12deg);
+  }
+  70% {
+    transform: rotate(6deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+.di-micro-c .micro:focus-visible svg {
+  animation: di-oreille var(--d-scene) var(--c-doux);
+}
+@media (hover: hover) and (pointer: fine) {
+  .di-micro-c .micro:hover svg {
+    animation: di-oreille var(--d-scene) var(--c-doux);
+  }
+}
+
+/* ---- Mes possibilités --------------------------------------------------------------------------------------------- */
+/* A : le signet se remplit. */
+.di-poss-a .nav a path {
+  fill: rgba(232, 176, 75, 0);
+  transition: fill calc(var(--d-court) * var(--sortie)) var(--c-doux);
+}
+.di-poss-a .nav a:focus-visible path {
+  fill: rgba(232, 176, 75, 1);
+  transition-duration: var(--d-court);
+}
+@media (hover: hover) and (pointer: fine) {
+  .di-poss-a .nav a:hover path {
+    fill: rgba(232, 176, 75, 1);
+    transition-duration: var(--d-court);
+  }
+}
+
+/* B : le signet descend se poser (une fois). */
+@keyframes di-signet-pose {
+  from {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.di-poss-b .nav a:focus-visible svg {
+  animation: di-signet-pose var(--d-moyen) var(--c-sortie);
+}
+@media (hover: hover) and (pointer: fine) {
+  .di-poss-b .nav a:hover svg {
+    animation: di-signet-pose var(--d-moyen) var(--c-sortie);
+  }
+}
+
+/* C : le ruban s'allonge depuis son attache (il reste allongé pendant le survol). */
+.di-poss-c .nav a svg {
+  transform-origin: 50% 17%;
+  transition: transform calc(var(--d-court) * var(--sortie)) var(--c-sortie);
+}
+.di-poss-c .nav a:focus-visible svg {
+  transform: scaleY(1.18);
+  transition-duration: var(--d-court);
+}
+@media (hover: hover) and (pointer: fine) {
+  .di-poss-c .nav a:hover svg {
+    transform: scaleY(1.18);
+    transition-duration: var(--d-court);
+  }
+}
+
+/* ---- Échéances ---------------------------------------------------------------------------------------------------- */
+.di-cal-jour {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+}
+
+/* A : les anneaux se lèvent (ils restent levés pendant le survol). */
+.di-ech-a .di-cal-anneaux {
+  transition: transform calc(var(--d-court) * var(--sortie)) var(--c-sortie);
+}
+.di-ech-a .nav a:focus-visible .di-cal-anneaux {
+  transform: translateY(-2.5px);
+  transition-duration: var(--d-court);
+}
+@media (hover: hover) and (pointer: fine) {
+  .di-ech-a .nav a:hover .di-cal-anneaux {
+    transform: translateY(-2.5px);
+    transition-duration: var(--d-court);
+  }
+}
+
+/* B : un jour s'allume dans la grille (il reste allumé pendant le survol). */
+.di-ech-b .di-cal-jour {
+  transition:
+    transform calc(var(--d-moyen) * var(--sortie)) var(--c-sortie),
+    opacity calc(var(--d-moyen) * var(--sortie)) var(--c-doux);
+}
+.di-ech-b .nav a:focus-visible .di-cal-jour {
+  opacity: 1;
+  transform: scale(1);
+  transition-duration: var(--d-moyen);
+}
+@media (hover: hover) and (pointer: fine) {
+  .di-ech-b .nav a:hover .di-cal-jour {
+    opacity: 1;
+    transform: scale(1);
+    transition-duration: var(--d-moyen);
+  }
+}
+
+/* C : la page se replie depuis sa reliure et revient (une fois). */
+@keyframes di-page {
+  0% {
+    transform: scaleY(1);
+  }
+  40% {
+    transform: scaleY(0.72);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+.di-ech-c .nav a svg {
+  transform-origin: 50% 12%;
+}
+.di-ech-c .nav a:focus-visible svg {
+  animation: di-page var(--d-ample) var(--c-sortie);
+}
+@media (hover: hover) and (pointer: fine) {
+  .di-ech-c .nav a:hover svg {
+    animation: di-page var(--d-ample) var(--c-sortie);
+  }
+}
+
+/* ---- Rendez-vous -------------------------------------------------------------------------------------------------- */
+/* A : un signe de tête (une fois). */
+@keyframes di-signe {
+  0% {
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(2px);
+  }
+  70% {
+    transform: translateY(-0.6px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+.di-rdv-a .nav a:focus-visible circle {
+  animation: di-signe var(--d-ample) var(--c-doux);
+}
+@media (hover: hover) and (pointer: fine) {
+  .di-rdv-a .nav a:hover circle {
+    animation: di-signe var(--d-ample) var(--c-doux);
+  }
+}
+
+/* B : présence, un halo s'ouvre autour de la tête (une fois). */
+@keyframes di-presence {
+  from {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.2);
+    opacity: 0;
+  }
+}
+.di-pers-aura {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.di-rdv-b .nav a:focus-visible .di-pers-aura {
+  animation: di-presence var(--d-scene) var(--c-sortie);
+}
+@media (hover: hover) and (pointer: fine) {
+  .di-rdv-b .nav a:hover .di-pers-aura {
+    animation: di-presence var(--d-scene) var(--c-sortie);
+  }
+}
+
+/* C : la silhouette se balance sur ses épaules (une fois). */
+@keyframes di-balance {
+  0% {
+    transform: rotate(0);
+  }
+  35% {
+    transform: rotate(-9deg);
+  }
+  70% {
+    transform: rotate(5deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+.di-rdv-c .nav a svg {
+  transform-origin: 50% 90%;
+}
+.di-rdv-c .nav a:focus-visible svg {
+  animation: di-balance var(--d-scene) var(--c-doux);
+}
+@media (hover: hover) and (pointer: fine) {
+  .di-rdv-c .nav a:hover svg {
+    animation: di-balance var(--d-scene) var(--c-doux);
+  }
+}
+
+/* ---- Loupe -------------------------------------------------------------------------------------------------------- */
+/* A : elle décrit un petit cercle (une fois). */
+@keyframes di-cherche {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-2px, -1px);
+  }
+  50% {
+    transform: translate(0, -2.5px);
+  }
+  75% {
+    transform: translate(2px, -1px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+.di-loupe-a .ico:focus-visible svg {
+  animation: di-cherche var(--d-scene) var(--c-doux);
+}
+@media (hover: hover) and (pointer: fine) {
+  .di-loupe-a .ico:hover svg {
+    animation: di-cherche var(--d-scene) var(--c-doux);
+  }
+}
+
+/* B : le verre grossit, le manche reste en main (ils restent ainsi pendant le survol). Centre du verre : 11, 11. */
+.di-loupe-b .ico circle {
+  transform-origin: 11px 11px;
+  transition: transform calc(var(--d-court) * var(--sortie)) var(--c-sortie);
+}
+.di-loupe-b .ico path {
+  transition: transform calc(var(--d-court) * var(--sortie)) var(--c-sortie);
+}
+.di-loupe-b .ico:focus-visible circle {
+  transform: scale(1.16);
+  transition-duration: var(--d-court);
+}
+.di-loupe-b .ico:focus-visible path {
+  transform: translate(0.8px, 0.8px);
+  transition-duration: var(--d-court);
+}
+@media (hover: hover) and (pointer: fine) {
+  .di-loupe-b .ico:hover circle {
+    transform: scale(1.16);
+    transition-duration: var(--d-court);
+  }
+  .di-loupe-b .ico:hover path {
+    transform: translate(0.8px, 0.8px);
+    transition-duration: var(--d-court);
+  }
+}
+
+/* C : elle s'incline et reste penchée pendant le survol. */
+.di-loupe-c .ico svg {
+  transition: transform calc(var(--d-court) * var(--sortie)) var(--c-sortie);
+}
+.di-loupe-c .ico:focus-visible svg {
+  transform: rotate(-16deg);
+  transition-duration: var(--d-court);
+}
+@media (hover: hover) and (pointer: fine) {
+  .di-loupe-c .ico:hover svg {
+    transform: rotate(-16deg);
+    transition-duration: var(--d-court);
+  }
+}
+
+/* ---- Mouvement réduit : déplacements retirés, fondus gardés (charte) ------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .demo-icones svg,
+  .demo-icones svg *,
+  .demo-icones .envoyer,
+  .demo-icones .micro::before,
+  .demo-icones .micro::after {
+    animation: none !important;
+    transform: none !important;
+  }
+  /* Ce qui n'était qu'un fondu reste : le signet qui se remplit (A), la bordure du micro (A). Le jour d'ocre (B)
+     apparaît en fondu, sans grandir. */
+  .di-ech-b .di-cal-jour {
+    transform: none !important;
+  }
+}
