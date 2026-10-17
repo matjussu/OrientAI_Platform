@@ -11,7 +11,7 @@ import { CLE_RENDEZ_VOUS, lireRendezVous, type RendezVous } from "@/lib/clairier
 import { noterEnvoi } from "@/lib/clairiere/scene"
 
 import { useCoquille } from "./Coquille"
-import { Grain } from "./Grain"
+import { Grain, Halo } from "./Decor"
 import { IcoChevron, IcoEnvoyer, IcoMenu, IcoMicro, IcoReplier, IcoVerifie } from "./icones"
 import { Raccourcis } from "./Raccourcis"
 import { useApresHydratation } from "./use-apres-hydratation"
@@ -122,8 +122,8 @@ export function AccueilOrdi({ onSubmit }: Props) {
   return (
     <main id="main" tabIndex={-1} style={{ outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: "column", gap: "12px" }}>
       <section className="heros" style={{ flex: "1", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "22px", padding: "40px", background: "linear-gradient(165deg, #2A4C37 0%, #1F3D2B 40%, #182F21 100%)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.09), 0 1px 2px rgba(31,61,43,.18), 0 18px 40px -18px rgba(31,61,43,.45)" }}>
-        <div aria-hidden="true" style={{ position: "absolute", width: "520px", height: "520px", left: "-160px", top: "-220px", borderRadius: "50%", background: "rgba(127,161,118,.22)", filter: "blur(90px)" }} />
-        <div aria-hidden="true" style={{ position: "absolute", width: "620px", height: "300px", left: "50%", marginLeft: "-310px", top: "400px", borderRadius: "50%", background: "radial-gradient(closest-side, rgba(246,205,120,.55), rgba(232,176,75,.22) 55%, rgba(232,176,75,0))", mixBlendMode: "screen", filter: "blur(30px)" }} />
+        <Halo nom="accueil-ordi-vert" />
+        <Halo nom="accueil-ordi-or" />
         <Grain style={{ opacity: ".16" }} />
         {repliee && (
           <div style={{ position: "absolute", left: "16px", top: "17px", display: "flex", alignItems: "center", gap: "6px", padding: "4px", borderRadius: "14px", background: "rgba(244,241,232,.07)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.08)" }}>
@@ -162,7 +162,7 @@ export function AccueilOrdi({ onSubmit }: Props) {
         </ViewTransition>
         <div className="puces" style={{ position: "relative" }}>
           {donnees.suggestions.map((s) => (
-            <Link key={s} className="puce" href={lienSuggestion(s)} style={{ backdropFilter: "blur(6px)", borderStyle: "none" }} onClick={(e) => {
+            <Link key={s} className="puce" href={lienSuggestion(s)} style={{ borderStyle: "none" }} onClick={(e) => {
               e.preventDefault()
               champ.setValeur(s)
             }}>
@@ -214,8 +214,8 @@ export function AccueilTel({ onSubmit }: Props) {
   return (
     // <main> à la place du <div class="heros"> de l'atelier : tout l'écran est dans un repère (axe region), même rendu.
     <main id="main-tel" tabIndex={-1} className="heros" style={{ outline: "none", flex: "1", display: "flex", flexDirection: "column", background: "linear-gradient(165deg, #2A4C37 0%, #1F3D2B 40%, #182F21 100%)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.09), 0 18px 40px -18px rgba(31,61,43,.45)" }}>
-      <div aria-hidden="true" style={{ position: "absolute", width: "360px", height: "360px", left: "-140px", top: "-160px", borderRadius: "50%", background: "rgba(127,161,118,.22)", filter: "blur(70px)" }} />
-      <div aria-hidden="true" style={{ position: "absolute", width: "440px", height: "260px", left: "50%", marginLeft: "-220px", bottom: "-20px", borderRadius: "50%", background: "radial-gradient(closest-side, rgba(246,205,120,.50), rgba(232,176,75,.20) 55%, rgba(232,176,75,0))", mixBlendMode: "screen", filter: "blur(24px)" }} />
+      <Halo nom="accueil-tel-vert" />
+      <Halo nom="accueil-tel-or" />
       <Grain style={{ opacity: ".16" }} />
 
       <div style={{ position: "relative", height: "60px", flex: "none", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 6px" }}>

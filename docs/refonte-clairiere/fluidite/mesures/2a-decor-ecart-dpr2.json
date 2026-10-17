@@ -1,0 +1,1252 @@
+[
+ {
+  "ecran": "Dir-1-matiere.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  },
+  "puces": {
+   "max": 6,
+   "au_dela": 5176
+  },
+  "grain": [
+   {
+    "cadre": {
+     "x": 12,
+     "y": 12,
+     "w": 252,
+     "h": 836
+    },
+    "moyenne": [
+     1.942,
+     1.941
+    ],
+    "energie": [
+     0.86,
+     0.858
+    ],
+    "rapport": 0.998
+   },
+   {
+    "cadre": {
+     "x": 276,
+     "y": 12,
+     "w": 992,
+     "h": 628
+    },
+    "moyenne": [
+     2.161,
+     2.161
+    ],
+    "energie": [
+     1.378,
+     1.376
+    ],
+    "rapport": 0.999
+   }
+  ]
+ },
+ {
+  "ecran": "Home-1-tel-d1.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  },
+  "grain": [
+   {
+    "cadre": {
+     "x": 8,
+     "y": 8,
+     "w": 374,
+     "h": 828
+    },
+    "moyenne": [
+     1.909,
+     1.909
+    ],
+    "energie": [
+     1.328,
+     1.327
+    ],
+    "rapport": 0.999
+   }
+  ]
+ },
+ {
+  "ecran": "Home-1d-menu-tel-feuille-verte.dc.html",
+  "dpr": 2,
+  "grain": [
+   {
+    "cadre": {
+     "x": 8,
+     "y": 471,
+     "w": 374,
+     "h": 365
+    },
+    "moyenne": [
+     1.821,
+     1.82
+    ],
+    "energie": [
+     1.118,
+     1.116
+    ],
+    "rapport": 0.999
+   }
+  ]
+ },
+ {
+  "ecran": "Home-1b-sans-menu-ordi.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  },
+  "puces": {
+   "max": 7,
+   "au_dela": 5568
+  },
+  "grain": [
+   {
+    "cadre": {
+     "x": 12,
+     "y": 12,
+     "w": 1256,
+     "h": 628
+    },
+    "moyenne": [
+     2.172,
+     2.172
+    ],
+    "energie": [
+     1.294,
+     1.293
+    ],
+    "rapport": 0.999
+   }
+  ]
+ },
+ {
+  "ecran": "Home-2-menu-tel-retour.dc.html",
+  "dpr": 2,
+  "grain": [
+   {
+    "cadre": {
+     "x": 8,
+     "y": 367.71875,
+     "w": 374,
+     "h": 468.28125
+    },
+    "moyenne": [
+     1.81,
+     1.81
+    ],
+    "energie": [
+     1.087,
+     1.086
+    ],
+    "rapport": 0.999
+   }
+  ]
+ },
+ {
+  "ecran": "Home-1c-calendrier-vide-ordi.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  },
+  "puces": {
+   "max": 6,
+   "au_dela": 5176
+  },
+  "grain": [
+   {
+    "cadre": {
+     "x": 12,
+     "y": 12,
+     "w": 252,
+     "h": 836
+    },
+    "moyenne": [
+     1.942,
+     1.941
+    ],
+    "energie": [
+     0.86,
+     0.858
+    ],
+    "rapport": 0.998
+   },
+   {
+    "cadre": {
+     "x": 276,
+     "y": 12,
+     "w": 992,
+     "h": 628
+    },
+    "moyenne": [
+     2.161,
+     2.161
+    ],
+    "energie": [
+     1.378,
+     1.376
+    ],
+    "rapport": 0.999
+   }
+  ]
+ },
+ {
+  "ecran": "Home-1c-calendrier-vide-tel.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  },
+  "grain": [
+   {
+    "cadre": {
+     "x": 8,
+     "y": 8,
+     "w": 374,
+     "h": 828
+    },
+    "moyenne": [
+     2.076,
+     2.076
+    ],
+    "energie": [
+     1.248,
+     1.246
+    ],
+    "rapport": 0.999
+   }
+  ]
+ },
+ {
+  "ecran": "Home-2-retour-ordi.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  },
+  "puces": {
+   "max": 6,
+   "au_dela": 5176
+  },
+  "grain": [
+   {
+    "cadre": {
+     "x": 12,
+     "y": 12,
+     "w": 252,
+     "h": 836
+    },
+    "moyenne": [
+     1.905,
+     1.905
+    ],
+    "energie": [
+     0.888,
+     0.887
+    ],
+    "rapport": 0.998
+   },
+   {
+    "cadre": {
+     "x": 276,
+     "y": 12,
+     "w": 992,
+     "h": 628
+    },
+    "moyenne": [
+     2.147,
+     2.147
+    ],
+    "energie": [
+     1.385,
+     1.383
+    ],
+    "rapport": 0.999
+   }
+  ]
+ },
+ {
+  "ecran": "Home-2-retour-tel.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  },
+  "grain": [
+   {
+    "cadre": {
+     "x": 8,
+     "y": 8,
+     "w": 374,
+     "h": 828
+    },
+    "moyenne": [
+     1.893,
+     1.893
+    ],
+    "energie": [
+     1.331,
+     1.33
+    ],
+    "rapport": 0.999
+   }
+  ]
+ },
+ {
+  "ecran": "Home-3-rdv-ordi.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  },
+  "puces": {
+   "max": 6,
+   "au_dela": 5176
+  },
+  "grain": [
+   {
+    "cadre": {
+     "x": 12,
+     "y": 12,
+     "w": 252,
+     "h": 836
+    },
+    "moyenne": [
+     1.905,
+     1.905
+    ],
+    "energie": [
+     0.888,
+     0.887
+    ],
+    "rapport": 0.998
+   },
+   {
+    "cadre": {
+     "x": 276,
+     "y": 12,
+     "w": 992,
+     "h": 628
+    },
+    "moyenne": [
+     2.147,
+     2.147
+    ],
+    "energie": [
+     1.385,
+     1.383
+    ],
+    "rapport": 0.999
+   }
+  ]
+ },
+ {
+  "ecran": "Home-3-rdv-tel.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  },
+  "grain": [
+   {
+    "cadre": {
+     "x": 8,
+     "y": 8,
+     "w": 374,
+     "h": 828
+    },
+    "moyenne": [
+     1.839,
+     1.839
+    ],
+    "energie": [
+     1.353,
+     1.352
+    ],
+    "rapport": 0.999
+   }
+  ]
+ },
+ {
+  "ecran": "Home-4-recherche-ordi.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  },
+  "puces": {
+   "max": 6,
+   "au_dela": 5176
+  },
+  "grain": [
+   {
+    "cadre": {
+     "x": 12,
+     "y": 12,
+     "w": 252,
+     "h": 836
+    },
+    "moyenne": [
+     1.913,
+     1.913
+    ],
+    "energie": [
+     0.878,
+     0.876
+    ],
+    "rapport": 0.998
+   },
+   {
+    "cadre": {
+     "x": 276,
+     "y": 12,
+     "w": 992,
+     "h": 628
+    },
+    "moyenne": [
+     2.147,
+     2.147
+    ],
+    "energie": [
+     1.385,
+     1.383
+    ],
+    "rapport": 0.999
+   }
+  ]
+ },
+ {
+  "ecran": "Conv-1-attente-ordi.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  },
+  "grain": [
+   {
+    "cadre": {
+     "x": 12,
+     "y": 12,
+     "w": 252,
+     "h": 836
+    },
+    "moyenne": [
+     1.899,
+     1.899
+    ],
+    "energie": [
+     0.894,
+     0.892
+    ],
+    "rapport": 0.998
+   }
+  ]
+ },
+ {
+  "ecran": "Conv-1-attente-tel.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  }
+ },
+ {
+  "ecran": "Conv-2C-reponse-ordi.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  },
+  "grain": [
+   {
+    "cadre": {
+     "x": 12,
+     "y": 12,
+     "w": 252,
+     "h": 836
+    },
+    "moyenne": [
+     1.897,
+     1.897
+    ],
+    "energie": [
+     0.894,
+     0.893
+    ],
+    "rapport": 0.998
+   }
+  ]
+ },
+ {
+  "ecran": "Conv-2C-reponse-tel.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  }
+ },
+ {
+  "ecran": "Conv-3-formations-ordi.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  },
+  "grain": [
+   {
+    "cadre": {
+     "x": 12,
+     "y": 12,
+     "w": 252,
+     "h": 836
+    },
+    "moyenne": [
+     1.897,
+     1.897
+    ],
+    "energie": [
+     0.894,
+     0.893
+    ],
+    "rapport": 0.998
+   }
+  ]
+ },
+ {
+  "ecran": "Conv-3-formations-tel.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  }
+ },
+ {
+  "ecran": "Ver-1-ouvert-ordi.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  },
+  "grain": [
+   {
+    "cadre": {
+     "x": 12,
+     "y": 12,
+     "w": 252,
+     "h": 836
+    },
+    "moyenne": [
+     1.897,
+     1.897
+    ],
+    "energie": [
+     0.894,
+     0.893
+    ],
+    "rapport": 0.998
+   }
+  ]
+ },
+ {
+  "ecran": "Ver-1-ouvert-tel.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  }
+ },
+ {
+  "ecran": "Ver-2-absence-ordi.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  },
+  "grain": [
+   {
+    "cadre": {
+     "x": 12,
+     "y": 12,
+     "w": 252,
+     "h": 836
+    },
+    "moyenne": [
+     1.897,
+     1.897
+    ],
+    "energie": [
+     0.894,
+     0.893
+    ],
+    "rapport": 0.998
+   }
+  ]
+ },
+ {
+  "ecran": "Ver-2-absence-tel.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  }
+ },
+ {
+  "ecran": "Cas-1-crise-ordi.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  },
+  "grain": [
+   {
+    "cadre": {
+     "x": 12,
+     "y": 12,
+     "w": 252,
+     "h": 836
+    },
+    "moyenne": [
+     1.901,
+     1.901
+    ],
+    "energie": [
+     0.892,
+     0.89
+    ],
+    "rapport": 0.998
+   }
+  ]
+ },
+ {
+  "ecran": "Cas-1-crise-tel.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  }
+ },
+ {
+  "ecran": "Cas-2-aide-fort-ordi.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  },
+  "grain": [
+   {
+    "cadre": {
+     "x": 12,
+     "y": 12,
+     "w": 252,
+     "h": 836
+    },
+    "moyenne": [
+     1.901,
+     1.901
+    ],
+    "energie": [
+     0.892,
+     0.89
+    ],
+    "rapport": 0.998
+   }
+  ]
+ },
+ {
+  "ecran": "Cas-2-aide-fort-tel.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  }
+ },
+ {
+  "ecran": "Cas-3-aide-leger-ordi.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  },
+  "grain": [
+   {
+    "cadre": {
+     "x": 12,
+     "y": 12,
+     "w": 252,
+     "h": 836
+    },
+    "moyenne": [
+     1.897,
+     1.897
+    ],
+    "energie": [
+     0.894,
+     0.893
+    ],
+    "rapport": 0.998
+   }
+  ]
+ },
+ {
+  "ecran": "Cas-3-aide-leger-tel.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  }
+ },
+ {
+  "ecran": "Cas-4-phrase-douce-ordi.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  },
+  "grain": [
+   {
+    "cadre": {
+     "x": 12,
+     "y": 12,
+     "w": 252,
+     "h": 836
+    },
+    "moyenne": [
+     1.897,
+     1.897
+    ],
+    "energie": [
+     0.894,
+     0.893
+    ],
+    "rapport": 0.998
+   }
+  ]
+ },
+ {
+  "ecran": "Cas-4-phrase-douce-tel.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  }
+ },
+ {
+  "ecran": "Cas-5-hors-sujet-ordi.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  },
+  "grain": [
+   {
+    "cadre": {
+     "x": 12,
+     "y": 12,
+     "w": 252,
+     "h": 836
+    },
+    "moyenne": [
+     1.898,
+     1.898
+    ],
+    "energie": [
+     0.894,
+     0.892
+    ],
+    "rapport": 0.998
+   }
+  ]
+ },
+ {
+  "ecran": "Cas-5-hors-sujet-tel.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  }
+ },
+ {
+  "ecran": "Pan-1-reponse-incomplete-ordi.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  },
+  "grain": [
+   {
+    "cadre": {
+     "x": 12,
+     "y": 12,
+     "w": 252,
+     "h": 836
+    },
+    "moyenne": [
+     1.897,
+     1.897
+    ],
+    "energie": [
+     0.894,
+     0.893
+    ],
+    "rapport": 0.998
+   }
+  ]
+ },
+ {
+  "ecran": "Pan-1-reponse-incomplete-tel.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  }
+ },
+ {
+  "ecran": "Pan-2-connexion-perdue-ordi.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  },
+  "grain": [
+   {
+    "cadre": {
+     "x": 12,
+     "y": 12,
+     "w": 252,
+     "h": 836
+    },
+    "moyenne": [
+     1.899,
+     1.899
+    ],
+    "energie": [
+     0.893,
+     0.892
+    ],
+    "rapport": 0.998
+   }
+  ]
+ },
+ {
+  "ecran": "Pan-2-connexion-perdue-tel.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  }
+ },
+ {
+  "ecran": "Pan-3-claire-indisponible-ordi.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  },
+  "grain": [
+   {
+    "cadre": {
+     "x": 12,
+     "y": 12,
+     "w": 252,
+     "h": 836
+    },
+    "moyenne": [
+     1.899,
+     1.899
+    ],
+    "energie": [
+     0.893,
+     0.892
+    ],
+    "rapport": 0.998
+   }
+  ]
+ },
+ {
+  "ecran": "Pan-3-claire-indisponible-tel.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  }
+ },
+ {
+  "ecran": "Pan-4-reponse-arretee-ordi.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  },
+  "grain": [
+   {
+    "cadre": {
+     "x": 12,
+     "y": 12,
+     "w": 252,
+     "h": 836
+    },
+    "moyenne": [
+     1.899,
+     1.899
+    ],
+    "energie": [
+     0.893,
+     0.892
+    ],
+    "rapport": 0.998
+   }
+  ]
+ },
+ {
+  "ecran": "Pan-4-reponse-arretee-tel.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  }
+ },
+ {
+  "ecran": "Pan-5-signaler-ordi.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  },
+  "grain": [
+   {
+    "cadre": {
+     "x": 12,
+     "y": 12,
+     "w": 252,
+     "h": 836
+    },
+    "moyenne": [
+     1.09,
+     1.09
+    ],
+    "energie": [
+     0.603,
+     0.603
+    ],
+    "rapport": 0.999
+   }
+  ]
+ },
+ {
+  "ecran": "Pan-6-signale-ordi.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  },
+  "grain": [
+   {
+    "cadre": {
+     "x": 12,
+     "y": 12,
+     "w": 252,
+     "h": 836
+    },
+    "moyenne": [
+     1.899,
+     1.899
+    ],
+    "energie": [
+     0.893,
+     0.892
+    ],
+    "rapport": 0.998
+   }
+  ]
+ },
+ {
+  "ecran": "Pan-6-signale-tel.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  }
+ },
+ {
+  "ecran": "Pos-1-parcours-ordi.dc.html",
+  "dpr": 2,
+  "grain": [
+   {
+    "cadre": {
+     "x": 12,
+     "y": 12,
+     "w": 252,
+     "h": 836
+    },
+    "moyenne": [
+     1.896,
+     1.896
+    ],
+    "energie": [
+     0.892,
+     0.891
+    ],
+    "rapport": 0.998
+   }
+  ]
+ },
+ {
+  "ecran": "Pos-2-vide-ordi.dc.html",
+  "dpr": 2,
+  "grain": [
+   {
+    "cadre": {
+     "x": 12,
+     "y": 12,
+     "w": 252,
+     "h": 836
+    },
+    "moyenne": [
+     1.896,
+     1.896
+    ],
+    "energie": [
+     0.892,
+     0.89
+    ],
+    "rapport": 0.998
+   }
+  ]
+ },
+ {
+  "ecran": "Pos-3-une-ordi.dc.html",
+  "dpr": 2,
+  "grain": [
+   {
+    "cadre": {
+     "x": 12,
+     "y": 12,
+     "w": 252,
+     "h": 836
+    },
+    "moyenne": [
+     1.896,
+     1.896
+    ],
+    "energie": [
+     0.892,
+     0.891
+    ],
+    "rapport": 0.998
+   }
+  ]
+ },
+ {
+  "ecran": "Conv-5-fiche-ordi.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  }
+ },
+ {
+  "ecran": "Ech-1-annee-ordi.dc.html",
+  "dpr": 2,
+  "grain": [
+   {
+    "cadre": {
+     "x": 12,
+     "y": 12,
+     "w": 252,
+     "h": 836
+    },
+    "moyenne": [
+     1.884,
+     1.884
+    ],
+    "energie": [
+     0.891,
+     0.889
+    ],
+    "rapport": 0.998
+   }
+  ]
+ },
+ {
+  "ecran": "Ech-2-coche-ordi.dc.html",
+  "dpr": 2,
+  "grain": [
+   {
+    "cadre": {
+     "x": 12,
+     "y": 12,
+     "w": 252,
+     "h": 836
+    },
+    "moyenne": [
+     1.884,
+     1.884
+    ],
+    "energie": [
+     0.891,
+     0.889
+    ],
+    "rapport": 0.998
+   }
+  ]
+ },
+ {
+  "ecran": "Ech-3-bas-ordi.dc.html",
+  "dpr": 2,
+  "grain": [
+   {
+    "cadre": {
+     "x": 12,
+     "y": 12,
+     "w": 252,
+     "h": 836
+    },
+    "moyenne": [
+     1.884,
+     1.884
+    ],
+    "energie": [
+     0.891,
+     0.889
+    ],
+    "rapport": 0.998
+   }
+  ]
+ },
+ {
+  "ecran": "Reg-1-page-ordi.dc.html",
+  "dpr": 2,
+  "grain": [
+   {
+    "cadre": {
+     "x": 12,
+     "y": 12,
+     "w": 252,
+     "h": 836
+    },
+    "moyenne": [
+     1.896,
+     1.896
+    ],
+    "energie": [
+     0.894,
+     0.892
+    ],
+    "rapport": 0.998
+   }
+  ]
+ },
+ {
+  "ecran": "Reg-2-effacer-ordi.dc.html",
+  "dpr": 2,
+  "grain": [
+   {
+    "cadre": {
+     "x": 12,
+     "y": 12,
+     "w": 252,
+     "h": 836
+    },
+    "moyenne": [
+     1.1,
+     1.1
+    ],
+    "energie": [
+     0.608,
+     0.607
+    ],
+    "rapport": 0.999
+   }
+  ]
+ },
+ {
+  "ecran": "Rdv-4-equipe-ordi.dc.html",
+  "dpr": 2,
+  "grain": [
+   {
+    "cadre": {
+     "x": 12,
+     "y": 12,
+     "w": 252,
+     "h": 836
+    },
+    "moyenne": [
+     1.872,
+     1.872
+    ],
+    "energie": [
+     0.888,
+     0.886
+    ],
+    "rapport": 0.998
+   }
+  ]
+ },
+ {
+  "ecran": "Rdv-5-equipe-confirme-ordi.dc.html",
+  "dpr": 2,
+  "grain": [
+   {
+    "cadre": {
+     "x": 12,
+     "y": 12,
+     "w": 252,
+     "h": 836
+    },
+    "moyenne": [
+     1.872,
+     1.872
+    ],
+    "energie": [
+     0.888,
+     0.886
+    ],
+    "rapport": 0.998
+   }
+  ]
+ },
+ {
+  "ecran": "Reg-3-tres-grand-ordi.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  },
+  "grain": [
+   {
+    "cadre": {
+     "x": 12,
+     "y": 12,
+     "w": 252,
+     "h": 836
+    },
+    "moyenne": [
+     1.899,
+     1.899
+    ],
+    "energie": [
+     0.893,
+     0.892
+    ],
+    "rapport": 0.998
+   }
+  ]
+ },
+ {
+  "ecran": "Reg-3-tres-grand-tel.dc.html",
+  "dpr": 2,
+  "halos": {
+   "max": 2,
+   "au_dela": 0
+  }
+ }
+]

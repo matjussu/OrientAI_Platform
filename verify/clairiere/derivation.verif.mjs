@@ -17,7 +17,7 @@ import { makeCheck } from "/home/matteo_linux/projets/.claude/verify-kit/harness
 import { construirePage, deriver, nomMasque, nomReference } from "./references.mjs"
 import { poserMasques } from "./zones.mjs"
 import { compterEcarts } from "./exact.mjs"
-import { lireEcartsAcceptes, lireManifestes } from "./lots.mjs"
+import { ici, lireEcartsAcceptes, lireManifestes } from "./lots.mjs"
 import { servirPoliceLocale } from "./police.mjs"
 
 const captures = process.env.VK_CAPTURES
@@ -26,6 +26,11 @@ const { check, done } = makeCheck()
 const ecarts = lireEcartsAcceptes()
 const manifeste = lireManifestes()
 const tmp = mkdtempSync(join(tmpdir(), "derivation-"))
+const SELECTEURS_DECOR = new Set(
+  Object.entries(JSON.parse(readFileSync(join(ici, "ecarts-communs-decor.json"), "utf8")))
+    .filter(([k]) => !k.startsWith("_"))
+    .flatMap(([, f]) => f.derivation.styler.map((x) => x.selecteur)),
+)
 const b = await chromium.launch()
 
 // Écran dérivé ET à zone acceptée (2.3 téléphone) : masques posés des deux côtés, comme la spec (references.mjs pose les
@@ -63,7 +68,12 @@ for (const [ecran, e] of Object.entries(ecarts)) {
   check(exacte.pixels === 0, `${ecran} : contrôle, la dérivation déclarée donne ${exacte.pixels} pixel(s) d'écart (attendu 0)`)
   // Élément retiré en trop : l'essentiel, ou celui que l'écran déclare (`temoin_trop`) quand l'essentiel est hors de la
   // fenêtre (écrans vus en bas de réponse, 3.3 : le retirer ne change aucun pixel visible, mesure du 16/10).
-  const enTrop = e.derivation.temoin_trop ?? ".essentiel"
+  // Écran que seul le décor pré-calculé dérive (étape 2a, 17/10 : accueil, Échéances, Réglages, Ver-1 téléphone...) :
+  // l'essentiel y est absent ou hors de la fenêtre ; les textes et boutons sont retirés en trop (jamais un élément que le
+  // décor style, sinon la dérivation échouerait avant de comparer). Le contrôle qui compte pour ces écrans est celui de
+  // chaque style manquant, plus bas.
+  const decorSeul = Object.keys(e.derivation).every((k) => k === "styler") && e.derivation.styler.every((x) => SELECTEURS_DECOR.has(x.selecteur))
+  const enTrop = e.derivation.temoin_trop ?? (decorSeul ? "h1, h2, h3, p, li, button" : ".essentiel")
   const trop = { ...e.derivation, retirer: [...(e.derivation.retirer ?? []), enTrop] }
   const t = await compterEcarts(ctx, capture, await rendre(ecran, m, trop))
   check(t.pixels > 0, `${ecran} : un retrait de trop (${enTrop}) fait rougir (${t.pixels} pixels)`)

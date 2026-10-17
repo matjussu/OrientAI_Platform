@@ -11,7 +11,7 @@ import { grouperHistorique } from "@/lib/clairiere/historique"
 import { prenomAffiche } from "@/lib/clairiere/prenom"
 
 import { useCoquille } from "./Coquille"
-import { Grain } from "./Grain"
+import { Grain } from "./Decor"
 import { IcoCalendrier, IcoLoupe, IcoPersonne, IcoPlus, IcoReglages, IcoReplier, IcoSignet } from "./icones"
 import { RechercheBarre } from "./RechercheHistorique"
 import { useDebordement } from "./use-debordement"

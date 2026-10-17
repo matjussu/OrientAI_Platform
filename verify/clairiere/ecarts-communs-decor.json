@@ -1,0 +1,169 @@
+{
+  "_lire": "Écrit par scripts/refonte-clairiere/decor-precalcule.mjs, ne pas éditer à la main : relancer le script. Même format que ecarts-communs.json ; `@decor/` est remplacé par le dossier public/clairiere/decor/ au moment de dériver (references.mjs).",
+  "decor-halo-accueil-ordi-vert": {
+    "motif": "^(?:Home-1c-calendrier-vide-ordi\\.dc\\.html|Home-2-retour-ordi\\.dc\\.html|Home-3-rdv-ordi\\.dc\\.html|Home-4-recherche-ordi\\.dc\\.html|Dir-1-matiere\\.dc\\.html|Home-1b-sans-menu-ordi\\.dc\\.html)$",
+    "accord": "Matteo, 12954 (16/10/2026) : flous et grain remplacés par des images pré-calculées de même rendu ; ordre Jarvis 2026-10-16-2355, étape 2a",
+    "raison": "Halo accueil-ordi-vert (filter: blur(90px)) remplacé par son image pré-calculée (public/clairiere/decor/halo-accueil-ordi-vert.png, échelle 0.5). La référence dérivée pose la même image dans l'atelier ; l'écart de l'image au flou en direct est mesuré par decor.verif.mjs. Écrans : ceux des manifestes dont l'atelier porte ce halo (relevé par scripts/refonte-clairiere/decor-precalcule.mjs).",
+    "derivation": {
+      "styler": [
+        {
+          "selecteur": "div[style*=\"width: 520px\"][style*=\"filter: blur(90px)\"]",
+          "proprietes": {
+            "filter": "none",
+            "border-radius": "0px",
+            "background": "url(@decor/halo-accueil-ordi-vert.png) 0 0 / 100% 100% no-repeat",
+            "width": "1060px",
+            "height": "1060px",
+            "left": "-430px",
+            "top": "-490px"
+          }
+        }
+      ]
+    }
+  },
+  "decor-halo-accueil-ordi-or": {
+    "motif": "^(?:Home-1c-calendrier-vide-ordi\\.dc\\.html|Home-2-retour-ordi\\.dc\\.html|Home-3-rdv-ordi\\.dc\\.html|Home-4-recherche-ordi\\.dc\\.html|Dir-1-matiere\\.dc\\.html|Home-1b-sans-menu-ordi\\.dc\\.html)$",
+    "accord": "Matteo, 12954 (16/10/2026) : flous et grain remplacés par des images pré-calculées de même rendu ; ordre Jarvis 2026-10-16-2355, étape 2a",
+    "raison": "Halo accueil-ordi-or (filter: blur(30px)) remplacé par son image pré-calculée (public/clairiere/decor/halo-accueil-ordi-or.png, échelle 1). La référence dérivée pose la même image dans l'atelier ; l'écart de l'image au flou en direct est mesuré par decor.verif.mjs. Écrans : ceux des manifestes dont l'atelier porte ce halo (relevé par scripts/refonte-clairiere/decor-precalcule.mjs).",
+    "derivation": {
+      "styler": [
+        {
+          "selecteur": "div[style*=\"width: 620px\"][style*=\"filter: blur(30px)\"]",
+          "proprietes": {
+            "filter": "none",
+            "border-radius": "0px",
+            "background": "url(@decor/halo-accueil-ordi-or.png) 0 0 / 100% 100% no-repeat",
+            "width": "800px",
+            "height": "480px",
+            "left": "50%",
+            "margin-left": "-400px",
+            "top": "310px"
+          }
+        }
+      ]
+    }
+  },
+  "decor-halo-accueil-tel-vert": {
+    "motif": "^(?:Home-1c-calendrier-vide-tel\\.dc\\.html|Home-2-retour-tel\\.dc\\.html|Home-3-rdv-tel\\.dc\\.html|Home-1-tel-d1\\.dc\\.html)$",
+    "accord": "Matteo, 12954 (16/10/2026) : flous et grain remplacés par des images pré-calculées de même rendu ; ordre Jarvis 2026-10-16-2355, étape 2a",
+    "raison": "Halo accueil-tel-vert (filter: blur(70px)) remplacé par son image pré-calculée (public/clairiere/decor/halo-accueil-tel-vert.png, échelle 0.5). La référence dérivée pose la même image dans l'atelier ; l'écart de l'image au flou en direct est mesuré par decor.verif.mjs. Écrans : ceux des manifestes dont l'atelier porte ce halo (relevé par scripts/refonte-clairiere/decor-precalcule.mjs).",
+    "derivation": {
+      "styler": [
+        {
+          "selecteur": "div[style*=\"width: 360px\"][style*=\"filter: blur(70px)\"]",
+          "proprietes": {
+            "filter": "none",
+            "border-radius": "0px",
+            "background": "url(@decor/halo-accueil-tel-vert.png) 0 0 / 100% 100% no-repeat",
+            "width": "780px",
+            "height": "780px",
+            "left": "-350px",
+            "top": "-370px"
+          }
+        }
+      ]
+    }
+  },
+  "decor-halo-accueil-tel-or": {
+    "motif": "^(?:Home-1c-calendrier-vide-tel\\.dc\\.html|Home-2-retour-tel\\.dc\\.html|Home-3-rdv-tel\\.dc\\.html|Home-1-tel-d1\\.dc\\.html)$",
+    "accord": "Matteo, 12954 (16/10/2026) : flous et grain remplacés par des images pré-calculées de même rendu ; ordre Jarvis 2026-10-16-2355, étape 2a",
+    "raison": "Halo accueil-tel-or (filter: blur(24px)) remplacé par son image pré-calculée (public/clairiere/decor/halo-accueil-tel-or.png, échelle 0.5). La référence dérivée pose la même image dans l'atelier ; l'écart de l'image au flou en direct est mesuré par decor.verif.mjs. Écrans : ceux des manifestes dont l'atelier porte ce halo (relevé par scripts/refonte-clairiere/decor-precalcule.mjs).",
+    "derivation": {
+      "styler": [
+        {
+          "selecteur": "div[style*=\"width: 440px\"][style*=\"filter: blur(24px)\"]",
+          "proprietes": {
+            "filter": "none",
+            "border-radius": "0px",
+            "background": "url(@decor/halo-accueil-tel-or.png) 0 0 / 100% 100% no-repeat",
+            "width": "584px",
+            "height": "404px",
+            "left": "50%",
+            "margin-left": "-292px",
+            "bottom": "-92px"
+          }
+        }
+      ]
+    }
+  },
+  "decor-halo-conversation-ordi": {
+    "motif": "^(?:Conv-1-attente-ordi\\.dc\\.html|Conv-2C-reponse-ordi\\.dc\\.html|Conv-3-formations-ordi\\.dc\\.html|Ver-1-ouvert-ordi\\.dc\\.html|Ver-2-absence-ordi\\.dc\\.html|Cas-1-crise-ordi\\.dc\\.html|Cas-2-aide-fort-ordi\\.dc\\.html|Cas-3-aide-leger-ordi\\.dc\\.html|Cas-4-phrase-douce-ordi\\.dc\\.html|Cas-5-hors-sujet-ordi\\.dc\\.html|Pan-1-reponse-incomplete-ordi\\.dc\\.html|Pan-2-connexion-perdue-ordi\\.dc\\.html|Pan-3-claire-indisponible-ordi\\.dc\\.html|Pan-4-reponse-arretee-ordi\\.dc\\.html|Pan-5-signaler-ordi\\.dc\\.html|Pan-6-signale-ordi\\.dc\\.html|Conv-5-fiche-ordi\\.dc\\.html|Reg-3-tres-grand-ordi\\.dc\\.html)$",
+    "accord": "Matteo, 12954 (16/10/2026) : flous et grain remplacés par des images pré-calculées de même rendu ; ordre Jarvis 2026-10-16-2355, étape 2a",
+    "raison": "Halo conversation-ordi (filter: blur(18px)) remplacé par son image pré-calculée (public/clairiere/decor/halo-conversation-ordi.png, échelle 0.5). La référence dérivée pose la même image dans l'atelier ; l'écart de l'image au flou en direct est mesuré par decor.verif.mjs. Écrans : ceux des manifestes dont l'atelier porte ce halo (relevé par scripts/refonte-clairiere/decor-precalcule.mjs).",
+    "derivation": {
+      "styler": [
+        {
+          "selecteur": "div[style*=\"width: 760px\"][style*=\"filter: blur(18px)\"]",
+          "proprietes": {
+            "filter": "none",
+            "border-radius": "0px",
+            "background": "url(@decor/halo-conversation-ordi.png) 0 0 / 100% 100% no-repeat",
+            "width": "868px",
+            "height": "278px",
+            "left": "50%",
+            "margin-left": "-434px",
+            "bottom": "-124px"
+          }
+        }
+      ]
+    }
+  },
+  "decor-halo-conversation-tel": {
+    "motif": "^(?:Conv-1-attente-tel\\.dc\\.html|Conv-2C-reponse-tel\\.dc\\.html|Conv-3-formations-tel\\.dc\\.html|Ver-1-ouvert-tel\\.dc\\.html|Ver-2-absence-tel\\.dc\\.html|Cas-1-crise-tel\\.dc\\.html|Cas-2-aide-fort-tel\\.dc\\.html|Cas-3-aide-leger-tel\\.dc\\.html|Cas-4-phrase-douce-tel\\.dc\\.html|Cas-5-hors-sujet-tel\\.dc\\.html|Pan-1-reponse-incomplete-tel\\.dc\\.html|Pan-2-connexion-perdue-tel\\.dc\\.html|Pan-3-claire-indisponible-tel\\.dc\\.html|Pan-4-reponse-arretee-tel\\.dc\\.html|Pan-6-signale-tel\\.dc\\.html|Reg-3-tres-grand-tel\\.dc\\.html)$",
+    "accord": "Matteo, 12954 (16/10/2026) : flous et grain remplacés par des images pré-calculées de même rendu ; ordre Jarvis 2026-10-16-2355, étape 2a",
+    "raison": "Halo conversation-tel (filter: blur(16px)) remplacé par son image pré-calculée (public/clairiere/decor/halo-conversation-tel.png, échelle 0.5). La référence dérivée pose la même image dans l'atelier ; l'écart de l'image au flou en direct est mesuré par decor.verif.mjs. Écrans : ceux des manifestes dont l'atelier porte ce halo (relevé par scripts/refonte-clairiere/decor-precalcule.mjs), sauf Conv-5-fiche-tel.dc.html et Pan-5-signaler-tel.dc.html, où il est entièrement sous la feuille (0 pixel comparé, derivation.verif.mjs du 17/10).",
+    "derivation": {
+      "styler": [
+        {
+          "selecteur": "div[style*=\"width: 440px\"][style*=\"filter: blur(16px)\"]",
+          "proprietes": {
+            "filter": "none",
+            "border-radius": "0px",
+            "background": "url(@decor/halo-conversation-tel.png) 0 0 / 100% 100% no-repeat",
+            "width": "536px",
+            "height": "246px",
+            "left": "50%",
+            "margin-left": "-268px",
+            "bottom": "-108px"
+          }
+        }
+      ]
+    }
+  },
+  "decor-grain": {
+    "motif": "^(?:Home-1c-calendrier-vide-ordi\\.dc\\.html|Home-1c-calendrier-vide-tel\\.dc\\.html|Home-2-retour-ordi\\.dc\\.html|Home-2-retour-tel\\.dc\\.html|Home-3-rdv-ordi\\.dc\\.html|Home-3-rdv-tel\\.dc\\.html|Home-4-recherche-ordi\\.dc\\.html|Conv-1-attente-ordi\\.dc\\.html|Conv-2C-reponse-ordi\\.dc\\.html|Conv-3-formations-ordi\\.dc\\.html|Ver-1-ouvert-ordi\\.dc\\.html|Ver-2-absence-ordi\\.dc\\.html|Cas-1-crise-ordi\\.dc\\.html|Cas-2-aide-fort-ordi\\.dc\\.html|Cas-3-aide-leger-ordi\\.dc\\.html|Cas-4-phrase-douce-ordi\\.dc\\.html|Cas-5-hors-sujet-ordi\\.dc\\.html|Pan-1-reponse-incomplete-ordi\\.dc\\.html|Pan-2-connexion-perdue-ordi\\.dc\\.html|Pan-3-claire-indisponible-ordi\\.dc\\.html|Pan-4-reponse-arretee-ordi\\.dc\\.html|Pan-5-signaler-ordi\\.dc\\.html|Pan-6-signale-ordi\\.dc\\.html|Pos-1-parcours-ordi\\.dc\\.html|Pos-2-vide-ordi\\.dc\\.html|Pos-3-une-ordi\\.dc\\.html|Ech-1-annee-ordi\\.dc\\.html|Ech-2-coche-ordi\\.dc\\.html|Ech-3-bas-ordi\\.dc\\.html|Reg-1-page-ordi\\.dc\\.html|Reg-2-effacer-ordi\\.dc\\.html|Rdv-4-equipe-ordi\\.dc\\.html|Rdv-5-equipe-confirme-ordi\\.dc\\.html|Reg-3-tres-grand-ordi\\.dc\\.html|Dir-1-matiere\\.dc\\.html|Home-1-tel-d1\\.dc\\.html|Home-1d-menu-tel-feuille-verte\\.dc\\.html|Home-1b-sans-menu-ordi\\.dc\\.html|Home-2-menu-tel-retour\\.dc\\.html)$",
+    "accord": "Matteo, 12954 (16/10/2026) : flous et grain remplacés par des images pré-calculées de même rendu ; ordre Jarvis 2026-10-16-2355, étape 2a",
+    "raison": "Grain des surfaces vertes (filtre SVG feTurbulence recalculé à chaque peinture) remplacé par une tuile pré-calculée du même filtre (public/clairiere/decor/grain.png, 128 px CSS, échelle 2). Le bruit n'est plus le même tirage que l'atelier (même filtre, région différente) : comparaison statistique dans decor.verif.mjs. La référence dérivée pose la même tuile dans l'atelier.",
+    "derivation": {
+      "styler": [
+        {
+          "selecteur": "svg.grain",
+          "proprietes": {
+            "background": "url(@decor/grain.png) 0 0 / 128px 128px repeat"
+          }
+        },
+        {
+          "selecteur": "svg.grain > rect",
+          "proprietes": {
+            "display": "none"
+          }
+        }
+      ]
+    }
+  },
+  "decor-puces": {
+    "motif": "^(?:Home-1c-calendrier-vide-ordi\\.dc\\.html|Home-2-retour-ordi\\.dc\\.html|Home-3-rdv-ordi\\.dc\\.html|Home-4-recherche-ordi\\.dc\\.html|Dir-1-matiere\\.dc\\.html|Home-1b-sans-menu-ordi\\.dc\\.html)$",
+    "accord": "Matteo, 12954 (16/10/2026) : flous et grain remplacés par des images pré-calculées de même rendu ; ordre Jarvis 2026-10-16-2355, étape 2a",
+    "raison": "Suggestions de l'accueil (ordinateur) sans backdrop-filter: blur(6px) : le seul effet de ce flou d'arrière-plan était d'adoucir le grain sous chaque suggestion (halos déjà flous). Écart mesuré dans decor.verif.mjs.",
+    "derivation": {
+      "styler": [
+        {
+          "selecteur": "a.puce",
+          "proprietes": {
+            "backdrop-filter": "none"
+          }
+        }
+      ]
+    }
+  }
+}

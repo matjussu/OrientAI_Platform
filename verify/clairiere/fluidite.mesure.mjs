@@ -12,7 +12,9 @@
  *     contenu (haut de la boîte + défilement) pendant le geste. Un élément qui « bouge » au défilement a une dérive > 1 px.
  * Variantes d'attribution (leviers posés par une feuille injectée, jamais par le code) : base, sans-grain (.grain
  * masqué), sans-flou (filter et backdrop-filter retirés partout), sans-ombre, sans-fondu (fondus du bas et des bords),
- * sans-anim (animations CSS), sans-champ (champ flottant de la conversation), sans-degrade (images de fond).
+ * sans-anim (animations CSS), sans-champ (champ flottant de la conversation), sans-degrade (images de fond), sans-melange
+ * (mix-blend-mode : grain en overlay, halos dorés en screen), sans-ombre-feuille et sans-ombre-page (ombres de la feuille
+ * du menu et de la page d'accueil du téléphone), calque-feuille, calque-voile, calques (will-change) ; ces six : étape 2a.
  *
  * Limite : navigateur sans écran sous WSL, tramage logiciel. Les chiffres comparent les pages et les variantes entre
  * elles ; ils ne disent pas ce que fait un iPhone (protocole de recette sur téléphone dans le rapport).
@@ -48,6 +50,12 @@ const VARIANTE_CSS = {
   "sans-anim": "*, *::before, *::after { animation: none !important; }",
   "sans-champ": ".lecture form.champ { display: none !important; }",
   "sans-degrade": "* { background-image: none !important; }",
+  "sans-melange": "* { mix-blend-mode: normal !important; }",
+  "sans-ombre-feuille": "nav[aria-label='Menu'] { box-shadow: none !important; }",
+  "sans-ombre-page": ".heros, .heros * { box-shadow: none !important; }",
+  "calque-feuille": "nav[aria-label='Menu'] { will-change: transform; }",
+  "calque-voile": "button[aria-label='Fermer le menu'] { will-change: opacity; }",
+  "calques": "nav[aria-label='Menu'] { will-change: transform; } button[aria-label='Fermer le menu'] { will-change: opacity; } .heros { will-change: transform; }",
 }
 
 // Données : une conversation réelle à 54 cartes (L-nombreux) et 12 formations réelles sauvegardées.

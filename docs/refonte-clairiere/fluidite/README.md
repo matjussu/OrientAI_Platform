@@ -225,3 +225,328 @@ Témoins de version : les mêmes harnais avec `BASE` sur une copie de main const
 - Oracle vision (planches avant / après, `_orientai-ref/clairiere-fluidite-2026-10-16/planche-*.png`, vidéos
   `videos/avant-apres-menu.mp4` et `avant-apres-envoi.mp4`) : passe ; bord à bord sur les 6 écrans du téléphone, page
   en place sous le menu, « Bonjour Matteo. » aux deux tailles, ordinateur inchangé par ailleurs.
+
+## 9. Étape 2a : décor pré-calculé (17/10)
+
+Ordre Jarvis 2026-10-16-2355, décision de Matteo 12954 (section 5.1). Branche `feat/clairiere-fluidite-2a`, sur main
+586f68b. Mesures brutes, captures et vidéos : `~/projets/_orientai-ref/clairiere-fluidite-2a-2026-10-17/` ; sorties
+recopiées dans `mesures/2a-*`.
+
+### 9.1 Ce qui change
+
+- **Six halos flous** (`filter: blur` de 16 à 90 px : accueil ordinateur et téléphone, deux chacun ; bas de la
+  conversation, ordinateur et téléphone) deviennent des images, rendues une fois par Chromium depuis le style de l'atelier
+  recopié tel quel, dans une boîte élargie de 3 fois le flou de chaque côté (`public/clairiere/decor/halo-*.png`).
+  Échelle 0,5 pixel par px CSS, sauf le halo doré de l'accueil ordinateur, à 1 (à 0,5 il dépassait le seuil de 2 niveaux
+  sur 1 à 2 pixels par écran).
+- **Le grain** (filtre SVG `feTurbulence`, recalculé à chaque peinture) devient une tuile de 128 px CSS (échelle 2) du
+  même filtre, raccordée (`stitchTiles` sur la région exacte de la tuile), toujours en `mix-blend-mode: overlay` à
+  l'opacité de l'atelier : accueil, barre latérale, menu du téléphone.
+- **Les suggestions de l'accueil (ordinateur)** perdent leur `backdrop-filter: blur(6px)`, dont le seul effet était
+  d'adoucir le grain sous elles.
+- **Source unique** : `src/lib/clairiere/decor.json` ; composants `Halo` et `Grain` (`src/components/clairiere/Decor.tsx`) ;
+  générateur `scripts/refonte-clairiere/decor-precalcule.mjs`, déterministe (deux passes : images identiques à l'octet),
+  qui écrit aussi les déclarations d'écart (`verify/clairiere/ecarts-communs-decor.json`, écrans relevés dans l'atelier).
+- Poids : 337 Ko pour les sept images (grain 117 Ko, servi partout où il y a du vert ; halos de 18 à 78 Ko). Une page en
+  charge au plus trois : l'accueil ordinateur, 240 Ko au premier chargement, puis en cache.
+- **Défaut trouvé en route, corrigé** : la boîte de l'image, plus grande que celle du halo, prenait les clics du bas de la
+  conversation (garde « .aide attendu sous le point » de 3.3 téléphone, rouge sur la première version) ; les halos sont
+  maintenant en `pointer-events: none`. Le halo flou de main prenait déjà les clics sur les 90 px du bas de la
+  conversation, sous le champ.
+
+### 9.2 Avant / après (main 586f68b contre 2a, même session, passes alternées)
+
+Mêmes instruments que l'étape 1 (`fluidite.mesure.mjs`), WebKit 3 passes de chaque, Chromium 2. Le témoin nu reste à 60
+images/s des deux côtés.
+
+| Scène | Mesure | main | 2a |
+|---|---|---|---|
+| Menu du téléphone, ouvrir puis fermer (WebKit) | pire image | 553, 1 342, 563 ms | 247, 214, 186 ms |
+| | images/s | 8, 3, 8 | 29, 33, 36 |
+| Barre latérale, replier puis rouvrir (WebKit) | pire image | 256, 272, 243 ms | 87, 96, 90 ms |
+| | images/s | 45 | 57 |
+| Conversation au téléphone, défilement (WebKit) | images/s | 43, 24, 44 | 54, 53, 55 |
+| | images au-delà de 20 ms | 72, 65, 72 % | 11, 26, 11 % |
+| Conversation à l'ordinateur (WebKit) | images/s | 36, 35, 36 | 38, 38, 39 |
+| Navigation entre pages, ordinateur (WebKit) | p95 | 109, 107, 100 ms | 76, 77, 74 ms |
+| Mes possibilités (WebKit) | images/s | 44-45 ordi., 58-59 tél. | inchangé |
+| Menu du téléphone (Chromium, x4) | tramage | 115, 114 ms | 62, 63 ms |
+| Barre latérale (Chromium) | tramage | 96, 103 ms | 36, 32 ms |
+| Navigation (Chromium) | tramage | 73, 73 ms | 59, 56 ms |
+
+Ce que 2a ne change pas, mesuré : le CLS de 0,40 du repli de la barre latérale (saut sec, 2b), l'image de 50 ms au départ
+d'une navigation sous Chromium (2b), Mes possibilités sous WebKit (cause toujours non trouvée).
+
+**Ce qui reste du gel du menu sous WebKit (150 à 196 ms), attribué** (`mesures/2a-webkit-attribution-menu.txt`, deux
+passes) : ni le grain, ni les mélanges, ni un flou (variantes sans effet). **Les ombres** : 71 à 78 ms sans aucune ombre ;
+105 à 114 ms sans la seule ombre de la feuille (`0 -16px 50px`), 173 à 186 ms sans celles de la page d'accueil. Promouvoir
+la feuille ou le voile en calque (`will-change`) n'y change rien de net. Les ombres ne sont pas dans la décision 12954 :
+les pré-calculer aussi changerait des pixels de l'atelier (même méthode, même déclaration) ; **décision de Matteo**, au
+BACKLOG.
+
+### 9.3 Écart à l'atelier, écran par écran
+
+La conformité compare le site à l'atelier **dérivé** : les mêmes images posées dans l'atelier (déclarations
+`decor-*`, écrans tirés de l'atelier par le générateur). Elle reste au pixel près : 71 écrans sur 71. Ce que la dérivation
+change à l'atelier lui-même, c'est-à-dire l'écart réel entre le flou rendu en direct et l'image, est mesuré par
+`verify/clairiere/decor.verif.mjs` sur les 56 écrans concernés :
+
+- **halos** : au plus 2 niveaux sur 255 par canal sur les 44 écrans à halo au DPR 2 (celui des références ; 133 contrôles
+  sur 133). Au DPR 3 (celui de l'iPhone), deux passes complètes à 132 sur 133 : un écran rouge par passe, jamais le même
+  (passe 1 : Pan-2-connexion-perdue-tel, 4 pixels à 6 niveaux ; passe 2 : Cas-2-aide-fort-ordi, 24 pixels à 50 niveaux),
+  et 0 pixel au-delà du seuil en 4 passes ciblées sur le premier et 3 sur le second. **Intermittent, non attribué.** Seul
+  indice mesuré : avant le correctif de l'instrument ci-dessous, des écarts de cette forme étaient sur des icônes SVG de
+  la barre latérale, loin des halos ;
+- **suggestions** : 6 à 7 niveaux sur 5 176 à 5 568 pixels (DPR 2) par écran d'accueil ordinateur : le grain apparaît
+  sous la suggestion au lieu d'y être adouci ;
+- **grain** : le bruit de la tuile n'est pas le même tirage que celui de l'atelier ; comparé sur sa seule contribution
+  (rendu avec grain moins rendu sans), même moyenne au millième de niveau près et même énergie (rapport 0,998 à 0,999).
+
+Leviers (règle 9) : `VK_TEMOIN=halo-decale` (images décalées de 3 px) rougit sur 43 des 44 écrans à halo ; il reste
+vert sur Pan-5-signaler-ordi (écart max 2), cause non établie ; `VK_TEMOIN=grain-absent` rougit sur les 44 surfaces à
+grain (énergie 0). Deux défauts de l'instrument trouvés en route et corrigés : une première mesure du grain portait sur
+la luminance de tout le rendu, dominée par le texte (le levier faisait MONTER l'énergie) ; et le rendu de l'atelier original ne passait pas par le même
+chemin que le rendu dérivé (au DPR 3, une vingtaine de pixels d'icônes SVG différaient de 50 niveaux avec une dérivation
+**vide**).
+
+| Écran | Halos (niveaux sur 255) | Suggestions sans flou d'arrière-plan | Grain (énergie tuile / atelier) |
+|---|---|---|---|
+| Dir-1-matiere | max 2 | 6 niv., 5 176 px | 0,998, 0,999 |
+| Home-1-tel-d1 | max 2 | - | 0,999 |
+| Home-1d-menu-tel-feuille-verte | - | - | 0,999 |
+| Home-1b-sans-menu-ordi | max 2 | 7 niv., 5 568 px | 0,999 |
+| Home-2-menu-tel-retour | - | - | 0,999 |
+| Home-1c-calendrier-vide-ordi | max 2 | 6 niv., 5 176 px | 0,998, 0,999 |
+| Home-1c-calendrier-vide-tel | max 2 | - | 0,999 |
+| Home-2-retour-ordi | max 2 | 6 niv., 5 176 px | 0,998, 0,999 |
+| Home-2-retour-tel | max 2 | - | 0,999 |
+| Home-3-rdv-ordi | max 2 | 6 niv., 5 176 px | 0,998, 0,999 |
+| Home-3-rdv-tel | max 2 | - | 0,999 |
+| Home-4-recherche-ordi | max 2 | 6 niv., 5 176 px | 0,998, 0,999 |
+| Conv-1-attente-ordi | max 2 | - | 0,998 |
+| Conv-1-attente-tel | max 2 | - | - |
+| Conv-2C-reponse-ordi | max 2 | - | 0,998 |
+| Conv-2C-reponse-tel | max 2 | - | - |
+| Conv-3-formations-ordi | max 2 | - | 0,998 |
+| Conv-3-formations-tel | max 2 | - | - |
+| Ver-1-ouvert-ordi | max 2 | - | 0,998 |
+| Ver-1-ouvert-tel | max 2 | - | - |
+| Ver-2-absence-ordi | max 2 | - | 0,998 |
+| Ver-2-absence-tel | max 2 | - | - |
+| Cas-1-crise-ordi | max 2 | - | 0,998 |
+| Cas-1-crise-tel | max 2 | - | - |
+| Cas-2-aide-fort-ordi | max 2 | - | 0,998 |
+| Cas-2-aide-fort-tel | max 2 | - | - |
+| Cas-3-aide-leger-ordi | max 2 | - | 0,998 |
+| Cas-3-aide-leger-tel | max 2 | - | - |
+| Cas-4-phrase-douce-ordi | max 2 | - | 0,998 |
+| Cas-4-phrase-douce-tel | max 2 | - | - |
+| Cas-5-hors-sujet-ordi | max 2 | - | 0,998 |
+| Cas-5-hors-sujet-tel | max 2 | - | - |
+| Pan-1-reponse-incomplete-ordi | max 2 | - | 0,998 |
+| Pan-1-reponse-incomplete-tel | max 2 | - | - |
+| Pan-2-connexion-perdue-ordi | max 2 | - | 0,998 |
+| Pan-2-connexion-perdue-tel | max 2 | - | - |
+| Pan-3-claire-indisponible-ordi | max 2 | - | 0,998 |
+| Pan-3-claire-indisponible-tel | max 2 | - | - |
+| Pan-4-reponse-arretee-ordi | max 2 | - | 0,998 |
+| Pan-4-reponse-arretee-tel | max 2 | - | - |
+| Pan-5-signaler-ordi | max 2 | - | 0,999 |
+| Pan-6-signale-ordi | max 2 | - | 0,998 |
+| Pan-6-signale-tel | max 2 | - | - |
+| Pos-1-parcours-ordi | - | - | 0,998 |
+| Pos-2-vide-ordi | - | - | 0,998 |
+| Pos-3-une-ordi | - | - | 0,998 |
+| Conv-5-fiche-ordi | max 2 | - | - |
+| Ech-1-annee-ordi | - | - | 0,998 |
+| Ech-2-coche-ordi | - | - | 0,998 |
+| Ech-3-bas-ordi | - | - | 0,998 |
+| Reg-1-page-ordi | - | - | 0,998 |
+| Reg-2-effacer-ordi | - | - | 0,999 |
+| Rdv-4-equipe-ordi | - | - | 0,998 |
+| Rdv-5-equipe-confirme-ordi | - | - | 0,998 |
+| Reg-3-tres-grand-ordi | max 2 | - | 0,998 |
+| Reg-3-tres-grand-tel | max 2 | - | - |
+Témoins de dérivation (`derivation.verif.mjs`) : 334 sur 334. Ils ont refusé deux déclarations qui ne changeaient aucun
+pixel comparé : le halo de conversation sous la fiche et sous Signaler au téléphone (2.4 et 4.5), retirés du motif. Les
+écrans que seul le décor dérive n'ont pas d'essentiel visible : leur retrait de trop porte sur les textes et boutons.
+
+### 9.4 Recette sur l'iPhone (Safari), en plus de R1 à R6
+
+- **R7 Menu** : l'ouvrir et le fermer cinq fois. Accroche-t-il encore, moins, plus du tout ?
+- **R8 Accueil** : le halo doré et le grain de l'accueil sont-ils les mêmes qu'avant (à l'œil, capture si doute) ?
+- **R9 Conversation** : défiler une longue réponse : note de fluidité, à comparer à R5.
+
+### 9.5 Vérification (verify-kit v2, 17/10)
+
+- Porte statique : tsc sans erreur ; eslint 0 erreur (5 avertissements, tous dans des fichiers non touchés) ; vitest 311
+  sur 311 (38 fichiers) ; `next build` réussi.
+- Conformité au pixel près : 71 sur 71 contre l'atelier dérivé ; `derivation.verif.mjs` 334 sur 334 ; `decor.verif.mjs`
+  et ses leviers : section 9.3. Références : 0 originale changée sur 71, 58 dérivées ou masquées réécrites (les écrans
+  qui portent un élément de décor, et eux seuls).
+- Harnais en régression : accueil 31, attente 24, avis 20, carte-agrandie 19, conversation-a11y 20,
+  conversation-mouvement 20, conversation-suite 10, coquille 32, défilement 3, échéances 32, écran-fixe 116, fiche-défile
+  15, fiche-tel 28, menu-glisse 14, menu-tel 4, pannes 97, possibilités 45, réglages 41, rendez-vous 32, vos-questions 10,
+  transitions 126 (Chromium) et 126 (Firefox) : tous verts. Un premier passage de transitions s'est arrêté sous Firefox
+  sur une attente de 30 s (carte de formation jamais visible) ; rejoué sous Firefox sur main et sur 2a : 126 sur 126 des
+  deux côtés, non reproduit.
+- Oracle vision (`captures-2a/planche-atelier-site-*.png`, atelier au flou en direct contre site 2a : accueil, menu et
+  conversation, ordinateur et téléphone) : pass, score 0,95. Halos et grain indiscernables à l'œil ; les autres
+  différences visibles (exposants, page sous le menu, bord à bord) sont les écarts déjà déclarés des lots précédents.
+- Vidéos WebKit avant / après (`_orientai-ref/clairiere-fluidite-2a-2026-10-17/videos/`, script
+  `scripts/refonte-clairiere/videos-fluidite.mjs`) : menu du téléphone, barre latérale, accueil ordinateur et téléphone.
+  À 1,5 s de la barre latérale, main a encore la barre ouverte quand 2a l'a repliée.
+
+### 9.6 Rejouer
+
+```
+node scripts/refonte-clairiere/decor-precalcule.mjs        # images + ecarts-communs-decor.json
+node verify/clairiere/references.mjs [--manifeste references-lot<N>.json] --accepter-nouvelle-empreinte <écrans>
+DPR=2|3 [VK_TEMOIN=halo-decale|grain-absent] node verify/clairiere/decor.verif.mjs
+AVANT=<main> APRES=<branche> SORTIE=<dossier> node scripts/refonte-clairiere/videos-fluidite.mjs
+```
+
+`--accepter-nouvelle-empreinte` accepte aussi une originale changée : après coup, vérifier que seules les dérivées et
+les masquées ont bougé (17/10 : 0 originale changée sur 71).
+
+## 10. Recette iPhone de 2a (17/10) : menu recouvert, bandes de Safari
+
+Recette de Matteo sur l'aperçu de #108, iPhone 16e, Safari (Telegram 12970-12973, ordre 2026-10-17-1220) : « c'est
+déjà plus fluide », menu « mieux, accroche beaucoup moins ». Deux défauts, corrigés ici. Captures de Matteo :
+`~/projets/_orientai-ref/retours-matteo-2026-10-17/`.
+
+### 10.1 Le menu passe sous des éléments de la page
+
+Constat (iphone-2a-1, 2a-2) : sur Rendez-vous, la barre fixe « Lundi 19 octobre, 18 h 30 / Réserver » passe au-dessus
+de la feuille ; sur Échéances, « Ouvrir Parcoursup » et « C'est fait ».
+
+Cause, mesurée : la page du téléphone (`[data-page-tel]`) n'est pas un contexte d'empilement. Ses éléments à z-index
+(barre de Rendez-vous à 4, enfants de Prochaine étape et en-têtes des pages à 1) se rangent donc avec le menu et son
+voile, posés après elle sans z-index, et passent devant. Jusqu'au 16/10, le recul de la page sous le menu (transform)
+créait ce contexte par effet de bord ; son retrait (section 3.3, main 586f68b) l'a supprimé. **Le défaut est en prod
+depuis 586f68b** : la garde, jouée en lecture seule sur orientai-platform.fr (Chromium, WebKit y est arrêté par la
+protection anti-bot), y rend 9 échecs, les mêmes que sur 2a avant correctif sous WebKit. Elle trouve aussi ce que les
+captures ne montraient pas : les en-têtes de Rendez-vous, Échéances, Réglages et de la recherche passaient au-dessus
+du voile (non assombris).
+
+Correctif : `isolation: isolate` sur `[data-page-tel]` (`coquille.css`). Aucun effet visuel ; contrairement à
+transform, isolation ne fait pas de la page le bloc conteneur des éléments fixes (l'avis, `position: fixed`, reste en
+place : avis.verif.mjs vert).
+
+Garde : `verify/clairiere/menu-dessus.verif.mjs`. Sur 10 pages du téléphone (accueil, recherche, conversation, Mes
+possibilités, Échéances haut et bas, Réglages, Rendez-vous haut et bas avec la barre, accessibilité) et sur la fiche
+formation : feuille immobile, `elementFromPoint` sur une grille de 77 points de la feuille et de 85 à 170 points du
+voile. Piège mesuré : la page sous la feuille est inerte, et `elementFromPoint` traverse un élément inerte comme s'il
+n'était pas peint ; la première version était verte sur la version fautive (Rendez-vous : lien du menu rendu avec
+inert, `<p>` de la barre « Réserver » sans). La sonde lève donc l'inertie le temps de la mesure, vérifie qu'il y en
+avait une, et rétablit tout.
+
+### 10.2 Bandes crème en haut et en bas (Safari 26)
+
+Constat (iphone-2a-3, 2a-4) : sur l'accueil vert, bande crème dans la zone de l'heure et autour de la barre flottante
+de Safari.
+
+Comportement de Safari 26 sur iPhone, d'après les sources (recherche du 17/10) :
+- theme-color n'agit plus en pratique : caniuse (https://caniuse.com/meta-theme-color) classe Safari iOS 26.0 à 26.6
+  « Not supported » ; témoignages concordants (Ben Frain, 16/11/2025 ; grooovinger, 27/02/2026). Aucun texte d'Apple
+  ne l'écrit, et les notes WebKit de Safari 26.0, 26.1, 26.2 n'en parlent pas : **abandon officiel non établi**.
+- Safari peint ces zones d'après un élément fixed ou sticky collé au bord, sinon d'après le fond du document :
+  WebKit, bug 301756, commentaire de Wenson Hsieh du 07/11/2025 (https://bugs.webkit.org/show_bug.cgi?id=301756).
+  Les seuils de l'heuristique (distance au bord, largeur, hauteur) ne viennent que de rétro-ingénierie : **non
+  établis**.
+- viewport-fit=cover n'étend pas la page en haut ni en bas en portrait (bug 306465, Tim Horton, 19/08/2026,
+  https://bugs.webkit.org/show_bug.cgi?id=306465) : `env(safe-area-inset-*)` ne permet pas de peindre sous les barres.
+  Piste écartée.
+
+Cause, mesurée sous WebKit (17/10) sur l'accueil, Échéances et Rendez-vous : html transparent, body crème (#F4F1E8,
+`clairiere.css`, copie de l'atelier), aucun élément fixed ou sticky aux bords, donc un canevas crème partout.
+
+Correctif (`coquille.css`, téléphone seul) : fond du document à #2A4631 sous l'accueil (moyenne des bords de l'accueil
+relevés sur la capture : haut #34573F, bas #203524 ; une seule couleur possible pour les deux bords). Sous une feuille
+ouverte, le voile rgba(15,31,22,.42) est composé sur le canevas : #1F3626 sur l'accueil, #949990 ailleurs ; sans cela,
+la bande resterait claire au-dessus d'une page assombrie (iphone-2a-4). Sélection par `:has`, sans script : juste dès
+le rendu serveur et à chaque navigation. L'ordinateur ne change pas.
+
+Garde : `verify/clairiere/fond-document.verif.mjs` : couleur du canevas sur 6 pages, menu fermé puis ouvert ;
+navigation sans rechargement accueil -> Échéances -> accueil par le menu ; aucun élément fixe collé aux bords ;
+ordinateur inchangé. Rouge sur 2a avant correctif (8 échecs), vert après sous WebKit, Chromium et Firefox.
+
+Parcours demandé par Matteo (Telegram 12980 : les bandes suivent le fond de chaque page, dynamiquement), ajouté à la
+même garde : question posée depuis l'accueil (flux du moteur doublé), relevé à chaque image du passage accueil ->
+conversation, menu sur la conversation, retour à l'accueil par « Nouvelle question », menu sur l'accueil. Sous WebKit,
+le canevas suit la page présente dans le DOM sur les 37 images relevées ; il passe au crème à 637 ms après l'envoi,
+quand l'accueil quitte le DOM, pendant la transition de page (de 200 à 2 058 ms). Pendant une transition, l'écran
+montre des instantanés : la bande change donc au moment où la nouvelle page est posée, pas à la fin du fondu.
+
+Compromis à juger sur l'iPhone : une seule couleur de fond pour deux bords qui n'ont pas la même. La bande du bas
+(#2A4631) est un peu plus claire que le bas de l'accueil (#203524), celle du haut un peu plus sombre que l'en-tête
+(#34573F) ; visible sur la planche `captures-recette-2a/planche-accueil.png` (bandes simulées). Si la jointure gêne
+sur le vrai Safari, option : deux éléments fixes collés aux bords, chacun de la couleur de son bord, que Safari
+échantillonnerait séparément (témoignages seulement, seuils non établis ; ajoutent quelques pixels sur l'atelier).
+
+**Ce qui reste invérifiable sans iPhone** : ce que Safari peint réellement. La garde mesure ce que Safari lit, pas ce
+qu'il en fait (Playwright WebKit n'a pas l'habillage de Safari). Deux risques signalés par les sources, non mesurés :
+la teinte peut ne pas suivre une navigation sans rechargement (bug 305546, régression 26.2, correctif non fusionné au
+01/06/2026 ; témoignage du forum Lay Theme, iOS 26.5.2) ; Safari peut lisser ou éclaircir la couleur sous la barre
+flottante (Liquid Glass). D'où R10 et R11.
+
+### 10.3 Recette sur l'iPhone, en plus de R7 à R9
+
+- **R10 Menu au-dessus** : ouvrir le menu sur Rendez-vous (après avoir choisi un créneau), Échéances, Réglages, Mes
+  possibilités, une conversation. Rien de la page ne doit passer au-dessus de la feuille, et toute la page doit être
+  assombrie, en-tête compris.
+- **R11 Bandes** : accueil, menu fermé puis ouvert : la zone de l'heure et celle de la barre du bas sont-elles vertes ?
+  Puis aller sur Échéances par le menu, et revenir à l'accueil par « Nouvelle question » : les bandes suivent-elles
+  (crème sur Échéances, vertes à l'accueil) ? Noter la version d'iOS (Réglages, Général, Informations).
+
+### 10.4 Vérification (verify-kit v2, 17/10, branche feat/clairiere-fluidite-2a)
+
+- Porte statique : tsc sans erreur ; eslint 0 erreur (5 avertissements, aucun dans les fichiers touchés) ; vitest 311
+  sur 311 ; `next build` réussi.
+- Nouvelles gardes : `menu-dessus` 44 sur 44 (WebKit, Chromium, Firefox), rouge sur la prod 586f68b (9) et sur 2a
+  avant correctif (9) ; `fond-document` 32 sur 32 (WebKit ; 23 sur 23 sans le parcours sous Chromium et Firefox), rouge
+  sur 2a avant correctif (8).
+- Harnais en régression : accueil 31, attente 24, avis 20, carte-agrandie 19, conversation-a11y 20,
+  conversation-mouvement 20, conversation-suite 10, coquille 32, décor 133, défilement 3, échéances 32, écran-fixe 116,
+  fiche-défile 15, fiche-tel 28, menu-glisse 14, menu-tel 4, pannes 97, possibilités 45, réglages 41, rendez-vous 32,
+  vos-questions 10, transitions 252 : tous verts. attente a rendu un rouge de minutage dans la batterie complète
+  (« Claire lit votre question » à 2 165 ms pour un budget de 2 000, machine chargée), vert rejoué seul.
+- Conformité au pixel près : 71 sur 71. Références de 2a reconstruites dans ce worktree par `references.mjs` sur les 71
+  écrans, sans `--accepter-nouvelle-empreinte` : toutes les empreintes égales à celles des manifestes commités.
+  Piège : les manifestes de 2a portent des chemins absolus vers le worktree où 2a a été produite (`file:///…/wt-fluidite2/…`
+  dans les retraits du décor) ; `references.mjs` les réécrit selon le worktree courant, empreintes inchangées. Remis
+  à leur version commitée.
+- Oracle vision (planches `captures-recette-2a/`, WebKit, 390 x 844, DPR 2, avant = 7ca5963 construite à part) :
+
+```json
+{
+  "captures": ["captures-recette-2a/planche-rdv-menu.png", "captures-recette-2a/planche-echeances-menu.png",
+               "captures-recette-2a/planche-accueil.png", "captures-recette-2a/planche-accueil-menu.png"],
+  "reference": "captures iPhone de Matteo iphone-2a-1 à 2a-4 et intention de l'ordre 2026-10-17-1220",
+  "score": 0.9,
+  "verdict": "pass",
+  "differences": [
+    { "zone": "Rendez-vous, menu ouvert", "attendu": "feuille au-dessus de la barre Réserver, page entière voilée",
+      "constate": "corrigé : barre sous la feuille, en-tête voilé", "gravite": "mineur" },
+    { "zone": "Échéances, menu ouvert", "attendu": "C'est fait et Ouvrir Parcoursup sous la feuille",
+      "constate": "corrigé", "gravite": "mineur" },
+    { "zone": "Accueil, bandes simulées", "attendu": "vert continu jusqu'aux bords",
+      "constate": "vert, jointure légère : bande du bas plus claire que le bas de page, haut plus sombre que l'en-tête",
+      "gravite": "mineur" }
+  ]
+}
+```
+
+### 10.5 Rejouer
+
+Depuis la racine, après `next build` et `next start -p 4410` :
+
+```
+node verify/clairiere/menu-dessus.verif.mjs       # NAVIGATEUR=webkit|chromium|firefox ; BASE=https://orientai-platform.fr (lecture seule)
+node verify/clairiere/fond-document.verif.mjs     # NAVIGATEUR=...
+BASE=<serveur> SORTIE=<dossier> node docs/refonte-clairiere/fluidite/captures-recette-2a/captures.mjs
+AVANT=<dossier> APRES=<dossier> CAS=accueil BANDES=1 SORTIE=<png> node docs/refonte-clairiere/fluidite/captures-recette-2a/planche.mjs
+```
+
+Version fautive à part : `git archive 7ca5963 | tar -x -C <dossier>`, puis `CI=1 pnpm install --frozen-lockfile
+--offline` (Turbopack refuse un `node_modules` en lien qui sort du dossier).

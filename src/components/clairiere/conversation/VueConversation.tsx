@@ -6,6 +6,7 @@ import { useA11yPrefs } from "@/hooks/use-a11y-prefs"
 import { majuscule } from "@/lib/clairiere/reponse"
 
 import { useCoquille } from "../Coquille"
+import { Halo } from "../Decor"
 import { HoteFiche, useFicheOuverte } from "../fiche/HoteFiche"
 import { useDictee } from "../use-dictee"
 import { IcoMenu, IcoReplier } from "../icones"
@@ -209,7 +210,7 @@ export function VueConversationOrdi({ titre, fil, champ, symbole, confirmation, 
             {symbole}
           </div>
           <div className="fondu-bas" aria-hidden="true" />
-          <div aria-hidden="true" style={{ position: "absolute", width: "760px", height: "170px", left: "50%", marginLeft: "-380px", bottom: "-70px", borderRadius: "50%", background: "radial-gradient(closest-side, rgba(94,138,90,.38), rgba(232,176,75,.26) 45%, rgba(232,176,75,0))", filter: "blur(18px)" }} />
+          <Halo nom="conversation-ordi" />
           <div style={{ position: "absolute", left: "0", right: "0", bottom: "22px", display: "flex", justifyContent: "center", padding: "0 24px" }}>{champ}</div>
           {confirmation}
         </section>
@@ -242,7 +243,7 @@ export function VueConversationTel({ titre, fil, champ, symbole, confirmation, c
           {symbole}
         </div>
         <div className="fondu-bas" aria-hidden="true" style={{ height: "130px" }} />
-        <div aria-hidden="true" style={{ position: "absolute", width: "440px", height: "150px", left: "50%", marginLeft: "-220px", bottom: "-60px", borderRadius: "50%", background: "radial-gradient(closest-side, rgba(94,138,90,.38), rgba(232,176,75,.26) 45%, rgba(232,176,75,0))", filter: "blur(16px)" }} />
+        <Halo nom="conversation-tel" />
         <div style={{ position: "absolute", left: "10px", right: "10px", bottom: "28px" }}>{champ}</div>
       </main>
       {confirmation}

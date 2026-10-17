@@ -5,6 +5,16 @@
     "w": 1280,
     "h": 860,
     "sha256": "b4df03f456ef29497075ab48126efdf2b1683e114539d1f179d99f5a376dc343",
+    "derivee": {
+      "retires": {
+        "a.puce { backdrop-filter: none }": 3,
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 2,
+        "svg.grain > rect { display: none }": 2,
+        "div[style*=\"width: 620px\"][style*=\"filter: blur(30px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-accueil-ordi-or.png) 0 0 / 100% 100% no-repeat; width: 800px; height: 480px; left: 50%; margin-left: -400px; top: 310px }": 1,
+        "div[style*=\"width: 520px\"][style*=\"filter: blur(90px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-accueil-ordi-vert.png) 0 0 / 100% 100% no-repeat; width: 1060px; height: 1060px; left: -430px; top: -490px }": 1
+      },
+      "sha256": "761f56056223e7f51232dc59dc759dda24afe94e3d5a5a0b2ad039140acc3cd9"
+    },
     "masque": {
       "zones": [
         {
@@ -14,7 +24,7 @@
           "height": 42.5
         }
       ],
-      "sha256": "e6829a216a9cb8dfbcdf16902dd42a1dbba854f0ea6b9699d464f0db4c81956a"
+      "sha256": "eee6002e1b5f06cf7f23ecb5a274e2a9164e638861001e70e3260fa538c5acf4"
     }
   },
   "Home-1c-calendrier-vide-tel.png": {
@@ -22,42 +32,99 @@
     "titre": "1.3 Calendrier vide : téléphone (sans carte de date)",
     "w": 390,
     "h": 844,
-    "sha256": "587e8384c78cb9904a05bdff78b1075f313d178e045a7860dc9bda782b700134"
+    "sha256": "587e8384c78cb9904a05bdff78b1075f313d178e045a7860dc9bda782b700134",
+    "derivee": {
+      "retires": {
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "svg.grain > rect { display: none }": 1,
+        "div[style*=\"width: 440px\"][style*=\"filter: blur(24px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-accueil-tel-or.png) 0 0 / 100% 100% no-repeat; width: 584px; height: 404px; left: 50%; margin-left: -292px; bottom: -92px }": 1,
+        "div[style*=\"width: 360px\"][style*=\"filter: blur(70px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-accueil-tel-vert.png) 0 0 / 100% 100% no-repeat; width: 780px; height: 780px; left: -350px; top: -370px }": 1
+      },
+      "sha256": "b1d52b0f81eb5bdf013bd36d2bbb22e02fac99ea30d8c2903c35798e228b90f6"
+    }
   },
   "Home-2-retour-ordi.png": {
     "ecran": "Home-2-retour-ordi.dc.html",
     "titre": "1.5 Retour : ordinateur (prénom, historique, compteurs)",
     "w": 1280,
     "h": 860,
-    "sha256": "af0f9b6794149fc791f112622017002675fc6c7e3805bc5664fa05c151847a9e"
+    "sha256": "af0f9b6794149fc791f112622017002675fc6c7e3805bc5664fa05c151847a9e",
+    "derivee": {
+      "retires": {
+        "a.puce { backdrop-filter: none }": 3,
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 2,
+        "svg.grain > rect { display: none }": 2,
+        "div[style*=\"width: 620px\"][style*=\"filter: blur(30px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-accueil-ordi-or.png) 0 0 / 100% 100% no-repeat; width: 800px; height: 480px; left: 50%; margin-left: -400px; top: 310px }": 1,
+        "div[style*=\"width: 520px\"][style*=\"filter: blur(90px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-accueil-ordi-vert.png) 0 0 / 100% 100% no-repeat; width: 1060px; height: 1060px; left: -430px; top: -490px }": 1
+      },
+      "sha256": "b0aaa4a7a2b3ad7feee8157b2d7aefd156a965891bd03f2bea758ebf122071cd"
+    }
   },
   "Home-2-retour-tel.png": {
     "ecran": "Home-2-retour-tel.dc.html",
     "titre": "1.5 Retour : téléphone",
     "w": 390,
     "h": 844,
-    "sha256": "6bc2f798a6410e70140e5181dd8adee24e71732af8f93d00f6e3e0a6e037ddb3"
+    "sha256": "6bc2f798a6410e70140e5181dd8adee24e71732af8f93d00f6e3e0a6e037ddb3",
+    "derivee": {
+      "retires": {
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "svg.grain > rect { display: none }": 1,
+        "div[style*=\"width: 440px\"][style*=\"filter: blur(24px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-accueil-tel-or.png) 0 0 / 100% 100% no-repeat; width: 584px; height: 404px; left: 50%; margin-left: -292px; bottom: -92px }": 1,
+        "div[style*=\"width: 360px\"][style*=\"filter: blur(70px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-accueil-tel-vert.png) 0 0 / 100% 100% no-repeat; width: 780px; height: 780px; left: -350px; top: -370px }": 1
+      },
+      "sha256": "9525608bfb179ddc478902df20312290e2cf29349bd6a69a42e00e22ecf49593"
+    }
   },
   "Home-3-rdv-ordi.png": {
     "ecran": "Home-3-rdv-ordi.dc.html",
     "titre": "1.6 Retour avec un rendez-vous pris : ordinateur (visio avec l'équipe, il devient la date proche de « Vos dates »)",
     "w": 1280,
     "h": 860,
-    "sha256": "6ba1c31517d3350e1315e57273e404358528931c53438c4540ccedea6e2a7f40"
+    "sha256": "6ba1c31517d3350e1315e57273e404358528931c53438c4540ccedea6e2a7f40",
+    "derivee": {
+      "retires": {
+        "a.puce { backdrop-filter: none }": 3,
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 2,
+        "svg.grain > rect { display: none }": 2,
+        "div[style*=\"width: 620px\"][style*=\"filter: blur(30px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-accueil-ordi-or.png) 0 0 / 100% 100% no-repeat; width: 800px; height: 480px; left: 50%; margin-left: -400px; top: 310px }": 1,
+        "div[style*=\"width: 520px\"][style*=\"filter: blur(90px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-accueil-ordi-vert.png) 0 0 / 100% 100% no-repeat; width: 1060px; height: 1060px; left: -430px; top: -490px }": 1
+      },
+      "sha256": "0685c9d1d9886eb821ba902bbe762b2ad8961592ea7564cbb46ca95b0ccbde95"
+    }
   },
   "Home-3-rdv-tel.png": {
     "ecran": "Home-3-rdv-tel.dc.html",
     "titre": "1.6 Retour avec un rendez-vous pris : téléphone (visio avec l'équipe, la carte de la prochaine date)",
     "w": 390,
     "h": 844,
-    "sha256": "59d4525f1cc0ba4914346c5b640b3f08d8381a0404499de59a53d901448b48cb"
+    "sha256": "59d4525f1cc0ba4914346c5b640b3f08d8381a0404499de59a53d901448b48cb",
+    "derivee": {
+      "retires": {
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "svg.grain > rect { display: none }": 1,
+        "div[style*=\"width: 440px\"][style*=\"filter: blur(24px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-accueil-tel-or.png) 0 0 / 100% 100% no-repeat; width: 584px; height: 404px; left: 50%; margin-left: -292px; bottom: -92px }": 1,
+        "div[style*=\"width: 360px\"][style*=\"filter: blur(70px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-accueil-tel-vert.png) 0 0 / 100% 100% no-repeat; width: 780px; height: 780px; left: -350px; top: -370px }": 1
+      },
+      "sha256": "0104d823ed47533a03fc5270964cd717014c1a76ab2b7126087e3f02afb37a6f"
+    }
   },
   "Home-4-recherche-ordi.png": {
     "ecran": "Home-4-recherche-ordi.dc.html",
     "titre": "1.7 Recherche dans l'historique : ordinateur (la loupe de « Vos questions », titres et texte)",
     "w": 1280,
     "h": 860,
-    "sha256": "e5f3003cefafd4e22fab59ae4612b5e63699663d67143a39f3dee06ff806c330"
+    "sha256": "e5f3003cefafd4e22fab59ae4612b5e63699663d67143a39f3dee06ff806c330",
+    "derivee": {
+      "retires": {
+        "a.puce { backdrop-filter: none }": 3,
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 2,
+        "svg.grain > rect { display: none }": 2,
+        "div[style*=\"width: 620px\"][style*=\"filter: blur(30px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-accueil-ordi-or.png) 0 0 / 100% 100% no-repeat; width: 800px; height: 480px; left: 50%; margin-left: -400px; top: 310px }": 1,
+        "div[style*=\"width: 520px\"][style*=\"filter: blur(90px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-accueil-ordi-vert.png) 0 0 / 100% 100% no-repeat; width: 1060px; height: 1060px; left: -430px; top: -490px }": 1
+      },
+      "sha256": "4ea1fc0c8a23ac3b98dcdba7e6a8db1e915971692f46b31e5317ef0b680d2d74"
+    }
   },
   "Home-4-recherche-tel.png": {
     "ecran": "Home-4-recherche-tel.dc.html",
@@ -72,6 +139,14 @@
     "w": 1280,
     "h": 860,
     "sha256": "36653275320a8604d595a6730a45e7ae916d29456a90ae36492503a31828ea4c",
+    "derivee": {
+      "retires": {
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "svg.grain > rect { display: none }": 1,
+        "div[style*=\"width: 760px\"][style*=\"filter: blur(18px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-ordi.png) 0 0 / 100% 100% no-repeat; width: 868px; height: 278px; left: 50%; margin-left: -434px; bottom: -124px }": 1
+      },
+      "sha256": "0f3f0b1238dfdd05010f85e905f7d3e9d900873d49a4ba74adcc5088d75db3bb"
+    },
     "masque": {
       "zones": [
         {
@@ -99,7 +174,7 @@
           "height": 26.5
         }
       ],
-      "sha256": "22be1017ec43b7a36a46b712ef52b58b31bf4d0df6641f8642431f0c28d1caa3"
+      "sha256": "919928f9f43890cb72a47325983e3a4f6d0976e9497ab4e1b87d597b0504525b"
     }
   },
   "Conv-1-attente-tel.png": {
@@ -108,6 +183,12 @@
     "w": 390,
     "h": 844,
     "sha256": "80f7ab50743c825ebddf131ec3cbb354125f4fbe24228d440c61e7fe70b4e768",
+    "derivee": {
+      "retires": {
+        "div[style*=\"width: 440px\"][style*=\"filter: blur(16px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-tel.png) 0 0 / 100% 100% no-repeat; width: 536px; height: 246px; left: 50%; margin-left: -268px; bottom: -108px }": 1
+      },
+      "sha256": "46c6c553a458d98cf9acc86b5fd9325ffc81a50f7ca8d65b19db894df5bbb4a9"
+    },
     "masque": {
       "zones": [
         {
@@ -117,7 +198,7 @@
           "height": 20
         }
       ],
-      "sha256": "3fb3180c945446cf0cda0e21fe256453c1d10635f97bc4a210a4e13e22448cd1"
+      "sha256": "1149104030c45314d9b33e9929b98a54eea5f49e6dca88f55c55b634a6ea6c91"
     }
   },
   "Conv-2C-reponse-ordi.png": {
@@ -128,9 +209,12 @@
     "sha256": "26a673ede1e44f89f6742de1b418d9a52e5bd41743dd34e1debd8c2e91a339de",
     "derivee": {
       "retires": {
-        "sup.src": 3
+        "sup.src": 3,
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "svg.grain > rect { display: none }": 1,
+        "div[style*=\"width: 760px\"][style*=\"filter: blur(18px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-ordi.png) 0 0 / 100% 100% no-repeat; width: 868px; height: 278px; left: 50%; margin-left: -434px; bottom: -124px }": 1
       },
-      "sha256": "d062c38715935c381b07b0b92e093d84256042b296cf78a4abcbbe7915c659e0"
+      "sha256": "30666833216cfe767f203a6515affc95169583b89f219d7d0788f3767c998147"
     }
   },
   "Conv-2C-reponse-tel.png": {
@@ -141,9 +225,10 @@
     "sha256": "d63404e90e3c2dc25b1280d9ab206ce7dc1bf86e51781783eab0d5e8df615864",
     "derivee": {
       "retires": {
-        "sup.src": 3
+        "sup.src": 3,
+        "div[style*=\"width: 440px\"][style*=\"filter: blur(16px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-tel.png) 0 0 / 100% 100% no-repeat; width: 536px; height: 246px; left: 50%; margin-left: -268px; bottom: -108px }": 1
       },
-      "sha256": "22122ef9caf2da76a140876518376a3f59c148a5c4e7988b421fd025807d5712"
+      "sha256": "cb3378b9f67e033662b8a5df321634b1079394c1556858648c32a14cfe02bb46"
     }
   },
   "Conv-3-formations-ordi.png": {
@@ -162,9 +247,12 @@
         ".carte-f .lieu « Université Toulouse III, Toulouse » -> « Université Toulouse III »": 1,
         ".carte-f .lieu « IUT de Toulouse, Toulouse » -> « IUT de Toulouse »": 1,
         ".carte-f .lieu « IUT de Blagnac, Blagnac » -> « IUT de Blagnac »": 1,
-        ".carte-f .lieu « INSA Toulouse, Toulouse » -> « INSA Toulouse »": 1
+        ".carte-f .lieu « INSA Toulouse, Toulouse » -> « INSA Toulouse »": 1,
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "svg.grain > rect { display: none }": 1,
+        "div[style*=\"width: 760px\"][style*=\"filter: blur(18px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-ordi.png) 0 0 / 100% 100% no-repeat; width: 868px; height: 278px; left: 50%; margin-left: -434px; bottom: -124px }": 1
       },
-      "sha256": "a76f88ee1443038d199719d2f85357f8bfd20fa30747d76054e4ca4357b8c38f"
+      "sha256": "d7d397fc701096ca1b76c06c27aa61e2b0169cc421e097de406675bb66277172"
     },
     "masque": {
       "zones": [
@@ -175,7 +263,7 @@
           "height": 6
         }
       ],
-      "sha256": "840197da2db4d433c6f41e8f9e418464e18bad7477ac45bf384741f5a965f582"
+      "sha256": "ef76310301c54b93c4d89300a070b58bb583ba28f963c0217a472efc003e3c94"
     }
   },
   "Conv-3-formations-tel.png": {
@@ -190,9 +278,10 @@
         ".carte-f .lieu « Université Toulouse III, Toulouse » -> « Université Toulouse III »": 1,
         ".carte-f .lieu « IUT de Toulouse, Toulouse » -> « IUT de Toulouse »": 1,
         ".carte-f .lieu « IUT de Blagnac, Blagnac » -> « IUT de Blagnac »": 1,
+        "div[style*=\"width: 440px\"][style*=\"filter: blur(16px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-tel.png) 0 0 / 100% 100% no-repeat; width: 536px; height: 246px; left: 50%; margin-left: -268px; bottom: -108px }": 1,
         ".carte-f .faits { grid-template-columns: repeat(2, minmax(0, 1fr)) }": 3
       },
-      "sha256": "c06e3a27c7321d56fe7344f4a41af52576201d1850f3e88d9f64bc4697653fec"
+      "sha256": "d269d60e13410df8fd7852d362294885715b4e069e646b6ca60c8c5f95c362f1"
     },
     "masque": {
       "zones": [
@@ -203,7 +292,7 @@
           "height": 3
         }
       ],
-      "sha256": "454b5a84b69a972fb98d68de1f226fd4fc4755a0bb7af9db3b90f68cf609bfc9"
+      "sha256": "89e9d718b126ac07254c71cfb91f138a9240e28dc4ca0b5c6d53e0af0afe1e08"
     }
   },
   "Ver-1-ouvert-ordi.png": {
@@ -211,14 +300,28 @@
     "titre": "6.1 Vérifié ouvert : ordinateur (chiffres retrouvés, fiches lues, pages officielles)",
     "w": 1280,
     "h": 860,
-    "sha256": "7bf9186a37772e4ce1628d712267c63890a7174c01068e9da3f2fff727039270"
+    "sha256": "7bf9186a37772e4ce1628d712267c63890a7174c01068e9da3f2fff727039270",
+    "derivee": {
+      "retires": {
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "svg.grain > rect { display: none }": 1,
+        "div[style*=\"width: 760px\"][style*=\"filter: blur(18px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-ordi.png) 0 0 / 100% 100% no-repeat; width: 868px; height: 278px; left: 50%; margin-left: -434px; bottom: -124px }": 1
+      },
+      "sha256": "7123bc4308a16ea5e888afe8f8387554568e1c5e39ecfdff63c2bc3ef36feaac"
+    }
   },
   "Ver-1-ouvert-tel.png": {
     "ecran": "Ver-1-ouvert-tel.dc.html",
     "titre": "6.1 Vérifié ouvert : téléphone",
     "w": 390,
     "h": 844,
-    "sha256": "ee6a5c5157b784abe86c57746d15ea301ed5ea5e7a26ed0745a0a0cd6cb1a192"
+    "sha256": "ee6a5c5157b784abe86c57746d15ea301ed5ea5e7a26ed0745a0a0cd6cb1a192",
+    "derivee": {
+      "retires": {
+        "div[style*=\"width: 440px\"][style*=\"filter: blur(16px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-tel.png) 0 0 / 100% 100% no-repeat; width: 536px; height: 246px; left: 50%; margin-left: -268px; bottom: -108px }": 1
+      },
+      "sha256": "84b418726df3a09caeaadf15618e8acc04a77dbab9915d1fdd762ec6487caa9f"
+    }
   },
   "Ver-2-absence-ordi.png": {
     "ecran": "Ver-2-absence-ordi.dc.html",
@@ -228,9 +331,12 @@
     "sha256": "905d41d66721719cf6faad89048207e0830be7a90a0363f4b97e6cf5a06e5454",
     "derivee": {
       "retires": {
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "svg.grain > rect { display: none }": 1,
+        "div[style*=\"width: 760px\"][style*=\"filter: blur(18px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-ordi.png) 0 0 / 100% 100% no-repeat; width: 868px; height: 278px; left: 50%; margin-left: -434px; bottom: -124px }": 1,
         "insérer après .verif-liste:last-of-type, avec .verif-liste:last-of-type > li:last-child": 1
       },
-      "sha256": "104d3bac2d95dd77db1851c7ca24dc2e7aa6eaa32016ae79400894938f529e40"
+      "sha256": "9a27806d812f1d295c5bdd825bf6ab334e22fb1c4fd8451d8de82fbadc8c663f"
     }
   },
   "Ver-2-absence-tel.png": {
@@ -241,9 +347,10 @@
     "sha256": "bd7f5e349ffd39f124b298a8f124faa5c16b9ee42944e14671952dba1df5f1b3",
     "derivee": {
       "retires": {
+        "div[style*=\"width: 440px\"][style*=\"filter: blur(16px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-tel.png) 0 0 / 100% 100% no-repeat; width: 536px; height: 246px; left: 50%; margin-left: -268px; bottom: -108px }": 1,
         "insérer après .verif-liste:last-of-type, avec .verif-liste:last-of-type > li:last-child": 1
       },
-      "sha256": "79cb626315570a704679dc2413a3fcf67cbfdf5d553bd6ebbff6eea9e3cafe47"
+      "sha256": "595fc0c2ad6795b82b948ba573c798b72bbaac60be010107d3ff5fa34013c81a"
     }
   },
   "Cas-1-crise-ordi.png": {
@@ -251,14 +358,28 @@
     "titre": "3.1 Crise : ordinateur (titre neutre, pas de badge vérifié, numéros en deux colonnes)",
     "w": 1280,
     "h": 860,
-    "sha256": "5fa75bf73f001fa4167200e92e6a4ea6a0aaa4489c938efa5c020b4c4f5742c4"
+    "sha256": "5fa75bf73f001fa4167200e92e6a4ea6a0aaa4489c938efa5c020b4c4f5742c4",
+    "derivee": {
+      "retires": {
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "svg.grain > rect { display: none }": 1,
+        "div[style*=\"width: 760px\"][style*=\"filter: blur(18px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-ordi.png) 0 0 / 100% 100% no-repeat; width: 868px; height: 278px; left: 50%; margin-left: -434px; bottom: -124px }": 1
+      },
+      "sha256": "7b5650a202306b0f56231b68ca09f073288093c4d006c0d694bbaf5a18c5bc61"
+    }
   },
   "Cas-1-crise-tel.png": {
     "ecran": "Cas-1-crise-tel.dc.html",
     "titre": "3.1 Crise : téléphone (la liste défile, le 15 en premier)",
     "w": 390,
     "h": 844,
-    "sha256": "20371beb8651c80ec4704d17892a6b6bfa3746ee919bbd49d109263aa785602d"
+    "sha256": "20371beb8651c80ec4704d17892a6b6bfa3746ee919bbd49d109263aa785602d",
+    "derivee": {
+      "retires": {
+        "div[style*=\"width: 440px\"][style*=\"filter: blur(16px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-tel.png) 0 0 / 100% 100% no-repeat; width: 536px; height: 246px; left: 50%; margin-left: -268px; bottom: -108px }": 1
+      },
+      "sha256": "ff18b05df04daea255c45575d01641b8c24dda17c4532877889a81ac3580221f"
+    }
   },
   "Cas-2-aide-fort-ordi.png": {
     "ecran": "Cas-2-aide-fort-ordi.dc.html",
@@ -268,9 +389,12 @@
     "sha256": "df0fc496d8c09e94ea3304a8f9578d64b95df6691d804c2d73550628b7756423",
     "derivee": {
       "retires": {
-        "sup.src": 2
+        "sup.src": 2,
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "svg.grain > rect { display: none }": 1,
+        "div[style*=\"width: 760px\"][style*=\"filter: blur(18px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-ordi.png) 0 0 / 100% 100% no-repeat; width: 868px; height: 278px; left: 50%; margin-left: -434px; bottom: -124px }": 1
       },
-      "sha256": "23a9e8cff7261416b61f949160f1615bb0c626e161c4c8ca7bcd3a9277e236bb"
+      "sha256": "8148efda338d1ef1e1e7e85957c3e33734d5545f77d2f8c23ae3036b66127578"
     }
   },
   "Cas-2-aide-fort-tel.png": {
@@ -278,7 +402,13 @@
     "titre": "3.2 Mal-être fort : téléphone",
     "w": 390,
     "h": 844,
-    "sha256": "a021fb66a2c7b12afdd112e1bd3fe01a1fbd5b74fad0cf9ff8ad907386dfe361"
+    "sha256": "a021fb66a2c7b12afdd112e1bd3fe01a1fbd5b74fad0cf9ff8ad907386dfe361",
+    "derivee": {
+      "retires": {
+        "div[style*=\"width: 440px\"][style*=\"filter: blur(16px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-tel.png) 0 0 / 100% 100% no-repeat; width: 536px; height: 246px; left: 50%; margin-left: -268px; bottom: -108px }": 1
+      },
+      "sha256": "56c359e33eabd4ebe403fd867edd999b3a20f893b11f6ab03e643d8077f74751"
+    }
   },
   "Cas-3-aide-leger-ordi.png": {
     "ecran": "Cas-3-aide-leger-ordi.dc.html",
@@ -288,9 +418,12 @@
     "sha256": "bd0b063931179be051eefb680a997ace8915a0dc8debe5aa793921fbf97d2ab9",
     "derivee": {
       "retires": {
-        "sup.src": 4
+        "sup.src": 4,
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "svg.grain > rect { display: none }": 1,
+        "div[style*=\"width: 760px\"][style*=\"filter: blur(18px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-ordi.png) 0 0 / 100% 100% no-repeat; width: 868px; height: 278px; left: 50%; margin-left: -434px; bottom: -124px }": 1
       },
-      "sha256": "658e97564b3af7fbe92319cfe165b2efadb3edd62d0f5051eb3de8eb8da571b8"
+      "sha256": "e60ffe00e6660a670826d4700f46ebd4edcfb5ebd2d72c3c9c0aef822f12630d"
     },
     "masque": {
       "zones": [
@@ -331,7 +464,7 @@
           "height": 1
         }
       ],
-      "sha256": "990d04e8fe8910ba0072da085d4d9f60a9f2131ad5c717f7baaf7855ba81d910"
+      "sha256": "296f672d886f5c3d4c18e88b2cbd9a65e6f3099a4d73c4d32a6c6721200a0aea"
     }
   },
   "Cas-3-aide-leger-tel.png": {
@@ -342,9 +475,10 @@
     "sha256": "22634902f05e906022634e2d4ac01cd6eb4bd09a9cbc4c4532febc0fddba7242",
     "derivee": {
       "retires": {
-        "sup.src": 4
+        "sup.src": 4,
+        "div[style*=\"width: 440px\"][style*=\"filter: blur(16px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-tel.png) 0 0 / 100% 100% no-repeat; width: 536px; height: 246px; left: 50%; margin-left: -268px; bottom: -108px }": 1
       },
-      "sha256": "89218db2d563685320dc388de68f3e208c2dc08d3d7aa4750b4ba007cf1b291c"
+      "sha256": "6799d54ebb3f64477905c52f034fa8312d32453bad4b92fc6d3926563df447c2"
     },
     "masque": {
       "zones": [
@@ -385,7 +519,7 @@
           "height": 3
         }
       ],
-      "sha256": "aff2a68798053a68eb669032aff1ac02031e121e3a806daf1a0dc60ba2ad9a29"
+      "sha256": "bf9e0179e740839be26b22809dc45c375d7d916a67129d026c25286578543ea0"
     }
   },
   "Cas-4-phrase-douce-ordi.png": {
@@ -398,10 +532,13 @@
       "retires": {
         "sup.src": 4,
         ".claire > p.texte « 17 places » -> « 17 places »": 1,
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "svg.grain > rect { display: none }": 1,
+        "div[style*=\"width: 760px\"][style*=\"filter: blur(18px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-ordi.png) 0 0 / 100% 100% no-repeat; width: 868px; height: 278px; left: 50%; margin-left: -434px; bottom: -124px }": 1,
         ".claire > .cartes-f -> après .claire > .essentiel": 1,
         ".claire > .note-chiffres -> après .claire > .cartes-f": 1
       },
-      "sha256": "2970eecc377ab3d7488f9af69fe396f0bbab48fcecfed4e3b9e25970f50d8cde"
+      "sha256": "5f3784f3974477aae7f0aaeeb2cc3578df25589ba1fdebef49edaf73a0651d40"
     }
   },
   "Cas-4-phrase-douce-tel.png": {
@@ -412,9 +549,10 @@
     "sha256": "adf21082f83aa60c7bb92aa025a310f3ce5ae716be4c93d3620d59c0b092ccfe",
     "derivee": {
       "retires": {
-        ".claire > p.texte « 17 places » -> « 17 places »": 1
+        ".claire > p.texte « 17 places » -> « 17 places »": 1,
+        "div[style*=\"width: 440px\"][style*=\"filter: blur(16px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-tel.png) 0 0 / 100% 100% no-repeat; width: 536px; height: 246px; left: 50%; margin-left: -268px; bottom: -108px }": 1
       },
-      "sha256": "4dfbc395b641c45a92b9e26f1ace27181e415dcc9a171b2f36ba4c1460508c1b"
+      "sha256": "fb817343ebe38a1033fdb9e298485f470c740ce0e0b388d8e8624312f6707e68"
     },
     "masque": {
       "zones": [
@@ -455,7 +593,7 @@
           "height": 3
         }
       ],
-      "sha256": "392f69fea894f6ccf8a0a7b3a38f35201b7bc751ff79a9e55bcb430479a1ba8b"
+      "sha256": "50ee5c411686d0ba8ceaabff68a0545bf227c0cb3848827a5d15d4c18e14f7fb"
     }
   },
   "Cas-5-hors-sujet-ordi.png": {
@@ -463,14 +601,28 @@
     "titre": "3.5 Hors sujet : ordinateur (pas de badge vérifié ; question d'exemple)",
     "w": 1280,
     "h": 860,
-    "sha256": "292ad9276e014d7646ddf95a204c89fb0df0f74d4a633a4d4507e5da906e0ff2"
+    "sha256": "292ad9276e014d7646ddf95a204c89fb0df0f74d4a633a4d4507e5da906e0ff2",
+    "derivee": {
+      "retires": {
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "svg.grain > rect { display: none }": 1,
+        "div[style*=\"width: 760px\"][style*=\"filter: blur(18px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-ordi.png) 0 0 / 100% 100% no-repeat; width: 868px; height: 278px; left: 50%; margin-left: -434px; bottom: -124px }": 1
+      },
+      "sha256": "10957ad4716b00e5ce83be4247b144c273fe598da1a12a28d839fd80046cfafd"
+    }
   },
   "Cas-5-hors-sujet-tel.png": {
     "ecran": "Cas-5-hors-sujet-tel.dc.html",
     "titre": "3.5 Hors sujet : téléphone",
     "w": 390,
     "h": 844,
-    "sha256": "0994cab276a6cf66426552c7cc0b4bfb14c378e671a436001ed8afcc6f925a61"
+    "sha256": "0994cab276a6cf66426552c7cc0b4bfb14c378e671a436001ed8afcc6f925a61",
+    "derivee": {
+      "retires": {
+        "div[style*=\"width: 440px\"][style*=\"filter: blur(16px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-tel.png) 0 0 / 100% 100% no-repeat; width: 536px; height: 246px; left: 50%; margin-left: -268px; bottom: -108px }": 1
+      },
+      "sha256": "b428d45e73f4eb288d62a2e343e9589d13b49454b619322e891c07479ee8c2ba"
+    }
   },
   "Pan-1-reponse-incomplete-ordi.png": {
     "ecran": "Pan-1-reponse-incomplete-ordi.dc.html",
@@ -481,9 +633,12 @@
     "derivee": {
       "retires": {
         "sup.src": 1,
-        ".carte-f .lieu « Université d'Angers, Angers » -> « Université d'Angers »": 1
+        ".carte-f .lieu « Université d'Angers, Angers » -> « Université d'Angers »": 1,
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "svg.grain > rect { display: none }": 1,
+        "div[style*=\"width: 760px\"][style*=\"filter: blur(18px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-ordi.png) 0 0 / 100% 100% no-repeat; width: 868px; height: 278px; left: 50%; margin-left: -434px; bottom: -124px }": 1
       },
-      "sha256": "d75f4791df8a0ee93695524ea30c9dbaf1cd5e0722590e1500fb9a82a585151a"
+      "sha256": "74e3aa4f8d11bf7a0a6f85293afd4f2747d956bab6e4d01f5acd258a379a0acf"
     }
   },
   "Pan-1-reponse-incomplete-tel.png": {
@@ -495,9 +650,10 @@
     "derivee": {
       "retires": {
         "sup.src": 1,
-        ".carte-f .lieu « Université d'Angers, Angers » -> « Université d'Angers »": 1
+        ".carte-f .lieu « Université d'Angers, Angers » -> « Université d'Angers »": 1,
+        "div[style*=\"width: 440px\"][style*=\"filter: blur(16px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-tel.png) 0 0 / 100% 100% no-repeat; width: 536px; height: 246px; left: 50%; margin-left: -268px; bottom: -108px }": 1
       },
-      "sha256": "758aa5193cfd86fb0ccc9b7cbd6514bc6b49a6b0a421e61b55e2a8e4178a4563"
+      "sha256": "e75258e165d006bb32d98f0b0bdb3263e3b526eccb76bd1b6677bf54366a07ac"
     }
   },
   "Pan-2-connexion-perdue-ordi.png": {
@@ -508,9 +664,12 @@
     "sha256": "f41f5838253d6e28622bf944d2a75bf26e2e1af04c2da42776bb7d4b9eafc5b7",
     "derivee": {
       "retires": {
-        "sup.src": 3
+        "sup.src": 3,
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "svg.grain > rect { display: none }": 1,
+        "div[style*=\"width: 760px\"][style*=\"filter: blur(18px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-ordi.png) 0 0 / 100% 100% no-repeat; width: 868px; height: 278px; left: 50%; margin-left: -434px; bottom: -124px }": 1
       },
-      "sha256": "1c609fc23f1ea4950d8fc44684dde301ac75522078d7dbd345259739322fc400"
+      "sha256": "f90a60ff8e474c54c597a8fb6ce746edde4b5d8ec69d6cb3bebac27c1879741d"
     }
   },
   "Pan-2-connexion-perdue-tel.png": {
@@ -521,9 +680,10 @@
     "sha256": "491fb3165c645158da946f3158cff53ac44c1504fb27f2f30a3802ce271f3ad1",
     "derivee": {
       "retires": {
-        "sup.src": 3
+        "sup.src": 3,
+        "div[style*=\"width: 440px\"][style*=\"filter: blur(16px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-tel.png) 0 0 / 100% 100% no-repeat; width: 536px; height: 246px; left: 50%; margin-left: -268px; bottom: -108px }": 1
       },
-      "sha256": "4e0157fe458b6982f1b96a110d286da654998376b54ded259d97739358130ee9"
+      "sha256": "d0a6bceb0649a75634f987032f8cdd21857726095b23f37fb1c29b880c556ee8"
     },
     "masque": {
       "zones": [
@@ -552,7 +712,7 @@
           "height": 2
         }
       ],
-      "sha256": "49d4f995d63f9111183790599b7336beaa8d9fc8d6b613837f1e08e8c43da5ea"
+      "sha256": "b9f6ddedcbdf8e0b305a1e58fe4558729b6a4d7fd8b5c750a0e3fecb47122a42"
     }
   },
   "Pan-3-claire-indisponible-ordi.png": {
@@ -563,9 +723,12 @@
     "sha256": "b976c2b25fea8e13816de3afbcd5e7c1474693774ef0114c7cccb2cc5b6c735b",
     "derivee": {
       "retires": {
-        "sup.src": 3
+        "sup.src": 3,
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "svg.grain > rect { display: none }": 1,
+        "div[style*=\"width: 760px\"][style*=\"filter: blur(18px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-ordi.png) 0 0 / 100% 100% no-repeat; width: 868px; height: 278px; left: 50%; margin-left: -434px; bottom: -124px }": 1
       },
-      "sha256": "9bfa8327c7d3d702fca06511ebaae6a1b8458bdeb7b49233d1bbe4f91a35ff63"
+      "sha256": "5803b788b2c261f0389ca0fe9245b7be319457454d913a713835345a0317379e"
     }
   },
   "Pan-3-claire-indisponible-tel.png": {
@@ -576,9 +739,10 @@
     "sha256": "99dc7007f7e292641d65c838861af7a27d9c341556dda3c1a8f0313fe174aa4d",
     "derivee": {
       "retires": {
-        "sup.src": 3
+        "sup.src": 3,
+        "div[style*=\"width: 440px\"][style*=\"filter: blur(16px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-tel.png) 0 0 / 100% 100% no-repeat; width: 536px; height: 246px; left: 50%; margin-left: -268px; bottom: -108px }": 1
       },
-      "sha256": "8a35693fd74d3fad0df5e623be67433e528ccaf0d03de93649ceaa3a67a37ebd"
+      "sha256": "06ed15bb273524dbdf59704f090f6df4f8510b02736ef3f84470dad6d0fbf924"
     },
     "masque": {
       "zones": [
@@ -601,7 +765,7 @@
           "height": 3
         }
       ],
-      "sha256": "3a0a6475329e57526a24066d76472e6a3f78dd38b7489989142c8bff3e138491"
+      "sha256": "ae34b17cb95bf27130084adc34fcae55e212386346423eb4ab7d32ffe2197991"
     }
   },
   "Pan-4-reponse-arretee-ordi.png": {
@@ -612,9 +776,12 @@
     "sha256": "83d5484904886ab2e346cfb75100d6002725494543e61ebc418a8a7ed70d74ab",
     "derivee": {
       "retires": {
-        "sup.src": 3
+        "sup.src": 3,
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "svg.grain > rect { display: none }": 1,
+        "div[style*=\"width: 760px\"][style*=\"filter: blur(18px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-ordi.png) 0 0 / 100% 100% no-repeat; width: 868px; height: 278px; left: 50%; margin-left: -434px; bottom: -124px }": 1
       },
-      "sha256": "86309302f7e485528e159725d345b7d0e5fd0babbc8c9858283a6d43d735665d"
+      "sha256": "a931c8325b8c17347b7871184b9ce0061dde15a4ff9c6bf4605fe11332c0870b"
     }
   },
   "Pan-4-reponse-arretee-tel.png": {
@@ -625,9 +792,10 @@
     "sha256": "2921d7e5852e39a83bbc67f25ab2a48200afd33542a34615734fbf7ffdd7964e",
     "derivee": {
       "retires": {
-        "sup.src": 3
+        "sup.src": 3,
+        "div[style*=\"width: 440px\"][style*=\"filter: blur(16px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-tel.png) 0 0 / 100% 100% no-repeat; width: 536px; height: 246px; left: 50%; margin-left: -268px; bottom: -108px }": 1
       },
-      "sha256": "789e443aa44f0a0301c18c0cff68a9bbab9f16ef3628e297466a04ad568a8309"
+      "sha256": "e5b5b96957e4c7ec124bffc50659a1811ead9ce9069d7cb18e365d5f5f3e928c"
     },
     "masque": {
       "zones": [
@@ -662,7 +830,7 @@
           "height": 4
         }
       ],
-      "sha256": "a8057c948fc754d1c81d3b3264d9b2c175ab991684880ea6a8053c6c3acf9ad0"
+      "sha256": "72013c89368aff6bf5a83f5d316b70db84e36cbd3548a2d61cf428a96b5e2d91"
     }
   },
   "Pan-5-signaler-ordi.png": {
@@ -673,9 +841,12 @@
     "sha256": "612457a0f81953981bab75f2c62e116c6a6534859bc97ec7108e9625ddfcd7f5",
     "derivee": {
       "retires": {
-        "sup.src": 3
+        "sup.src": 3,
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "svg.grain > rect { display: none }": 1,
+        "div[style*=\"width: 760px\"][style*=\"filter: blur(18px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-ordi.png) 0 0 / 100% 100% no-repeat; width: 868px; height: 278px; left: 50%; margin-left: -434px; bottom: -124px }": 1
       },
-      "sha256": "074e9850bb7c6ff89585202bcb82b3fd38378caa44294c17a9de90966c3810f0"
+      "sha256": "0ac38269a66a23b7af8ebffb48c2d4664e91231c49a87b158a8edc5c31417b9f"
     }
   },
   "Pan-5-signaler-tel.png": {
@@ -699,9 +870,12 @@
     "sha256": "e63f1d814d59d48055828807850af3e94bcd764a54fc5035d6cb294cc9b99cd4",
     "derivee": {
       "retires": {
-        "sup.src": 3
+        "sup.src": 3,
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "svg.grain > rect { display: none }": 1,
+        "div[style*=\"width: 760px\"][style*=\"filter: blur(18px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-ordi.png) 0 0 / 100% 100% no-repeat; width: 868px; height: 278px; left: 50%; margin-left: -434px; bottom: -124px }": 1
       },
-      "sha256": "a1ac6653ec4dd18e021e3ab8a295e0346f16fc5d88a21107f818e9b72ceb9e93"
+      "sha256": "c6947b34e0f6013cebe92581fc86dd4482a37b11b6c8ead18611c62f52bd6b1a"
     }
   },
   "Pan-6-signale-tel.png": {
@@ -712,9 +886,10 @@
     "sha256": "c37956c6f70433c32bc2fc0c6f29ded200d8591e94dd80cde302f1a2755a7be1",
     "derivee": {
       "retires": {
-        "sup.src": 3
+        "sup.src": 3,
+        "div[style*=\"width: 440px\"][style*=\"filter: blur(16px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-tel.png) 0 0 / 100% 100% no-repeat; width: 536px; height: 246px; left: 50%; margin-left: -268px; bottom: -108px }": 1
       },
-      "sha256": "5a8df7e01e08fc0df0a06a57c1235d7d5f3f247c83c63c14918568dfc751be0d"
+      "sha256": "75361016451919d017b09aba8938c19f0acc393498cefc04ff120682bd21d449"
     },
     "masque": {
       "zones": [
@@ -737,7 +912,7 @@
           "height": 3
         }
       ],
-      "sha256": "1e3cf6fd3a40f3aa6e009ce84fad6023e6360118844ba675bcc716c23f26c889"
+      "sha256": "47ce54b1b8ed3d65d7751d371c2fc37e2d5cbfc0dfb8fef7d781a4e7a6704a12"
     }
   }
 }

@@ -10,9 +10,11 @@
         ".barre > span « Université Toulouse III, Toulouse » -> « Université Toulouse III »": 1,
         ".barre > span « IUT de Toulouse, Toulouse » -> « IUT de Toulouse »": 1,
         ".barre > span « IUT de Blagnac, Blagnac » -> « IUT de Blagnac »": 1,
-        ".barre > span « INSA Toulouse, Toulouse » -> « INSA Toulouse »": 1
+        ".barre > span « INSA Toulouse, Toulouse » -> « INSA Toulouse »": 1,
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "svg.grain > rect { display: none }": 1
       },
-      "sha256": "606e0665f5ceeb66ec1beb960478dd1fac84d8de929fa41431334c789987d621"
+      "sha256": "3d394a2728dcfcaf210271a11c773b0a2568acc1a85c2621d57b0e1b0521801b"
     }
   },
   "Pos-1-parcours-tel.png": {
@@ -39,9 +41,11 @@
     "sha256": "2863c4afc9ca1b036dccce027785dcd9fad24020f0a35f4c83c9f302e9f4e035",
     "derivee": {
       "retires": {
-        ".mini-carte span « IUT de Toulouse, Toulouse » -> « IUT de Toulouse »": 1
+        ".mini-carte span « IUT de Toulouse, Toulouse » -> « IUT de Toulouse »": 1,
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "svg.grain > rect { display: none }": 1
       },
-      "sha256": "7dfe4efea32c94ae1d828f2da39f7f85bd501ba4374dffaa3983c75d998d91c8"
+      "sha256": "92dca137a832bb13ad81ff240a9f11cbf6cdbfd2e2e60d6740bb94f9ef5aeda3"
     }
   },
   "Pos-2-vide-tel.png": {
@@ -65,9 +69,11 @@
     "sha256": "9c19a440216c964f1341717b1ba6028e4c60620564f99ae6d5561f0c17f365ab",
     "derivee": {
       "retires": {
-        ".barre > span « Université Toulouse III, Toulouse » -> « Université Toulouse III »": 1
+        ".barre > span « Université Toulouse III, Toulouse » -> « Université Toulouse III »": 1,
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "svg.grain > rect { display: none }": 1
       },
-      "sha256": "063f73e145865652d7687836a50fd9e3d7460ee3756fa810379bd127602bc324"
+      "sha256": "e8e087a8b6927b7f8652958b4a686653ae2c89960042bd0a5c49e9699ed690db"
     }
   },
   "Pos-3-une-tel.png": {
@@ -98,9 +104,10 @@
         ".carte-f .lieu « Université Toulouse III, Toulouse » -> « Université Toulouse III »": 1,
         ".carte-f .lieu « IUT de Toulouse, Toulouse » -> « IUT de Toulouse »": 1,
         ".carte-f .lieu « IUT de Blagnac, Blagnac » -> « IUT de Blagnac »": 1,
-        ".carte-f .lieu « INSA Toulouse, Toulouse » -> « INSA Toulouse »": 1
+        ".carte-f .lieu « INSA Toulouse, Toulouse » -> « INSA Toulouse »": 1,
+        "div[style*=\"width: 760px\"][style*=\"filter: blur(18px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-ordi.png) 0 0 / 100% 100% no-repeat; width: 868px; height: 278px; left: 50%; margin-left: -434px; bottom: -124px }": 1
       },
-      "sha256": "b2b954ef917b71e02c1e2aff8ca8c2ff85618b8686c87016205f2f40359fa3b4"
+      "sha256": "37c6780aeaf539f177f0034cacbf2745de80fce3af2bf2faeac7e08020562bdb"
     }
   },
   "Conv-5-fiche-tel.png": {
