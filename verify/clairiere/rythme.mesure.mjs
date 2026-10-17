@@ -211,6 +211,7 @@ async function pages(passe) {
 // ───── B. Scène de Claire ─────
 function echantillonneur() {
   window.__frise = []
+  window.__ligne1 = []
   // Minuteries de la scène (420 ms, page-conversation.tsx) et de l'arrivée (320 ms, use-tour.ts) : instant d'armement.
   window.__minuteries = []
   const vrai = window.setTimeout
@@ -237,6 +238,10 @@ function echantillonneur() {
         reponse: fil ? fil.querySelectorAll(".claire.montre").length : 0,
         verifie: Boolean(fil?.querySelector(".claire .verifie")),
       }
+      // Première ligne des étapes, à chaque image (hors signature) : son texte et son opacité rendue, pour voir si la
+      // ligne de lecture disparaît avant que la première étape du moteur n'apparaisse.
+      const li0 = fil?.querySelector(".etapes .etape")
+      if (li0) window.__ligne1.push({ t, texte: li0.textContent.trim().slice(0, 24), o: +getComputedStyle(li0).opacity, oTexte: +getComputedStyle(li0.querySelector(".reflet") ?? li0).opacity })
       const sig = JSON.stringify(etat)
       window.__frise.push({ t, ...(sig === dernier ? { meme: 1 } : etat) })
       dernier = sig
@@ -257,7 +262,7 @@ async function claire(passe) {
   await p.waitForURL(/\/conversation\//)
   await p.waitForFunction(() => document.querySelector(".cq-ordi .claire.montre .actions-rep"), null, { timeout: 30000 })
   await p.waitForTimeout(1500)
-  const r = await p.evaluate(() => ({ envoi: window.__envoi, flux: window.__flux, trames: window.__trames, frise: window.__frise, images: window.__images, longues: window.__longues, loaf: window.__loaf, vt: window.__vt, minuteries: window.__minuteries }))
+  const r = await p.evaluate(() => ({ envoi: window.__envoi, flux: window.__flux, trames: window.__trames, frise: window.__frise, images: window.__images, longues: window.__longues, loaf: window.__loaf, vt: window.__vt, minuteries: window.__minuteries, ligne1: window.__ligne1 }))
   const erreurs = s.consoleErrors
   await s.close()
 
@@ -302,6 +307,15 @@ async function claire(passe) {
     transition: r.vt.map((v) => ({ debut: rel(v.t0), ready: v.ready ? rel(v.ready) : null, fin: v.fin ? rel(v.fin) : null })),
     etats: etats.map((e) => ({ t: rel(e.t), duree: e.duree, bulle: e.bulle, etapes: e.etapes, reponse: e.reponse, verifie: e.verifie, symVisible: e.symVisible })),
     symbole: deplacements,
+    // Passage de la ligne de lecture à la première étape : opacité minimale de la ligne (ou de son texte) dans les
+    // 300 ms qui suivent le changement de texte, et images où la ligne manque.
+    lecture_vers_etape: (() => {
+      const l = r.ligne1
+      const i = l.findIndex((x, k) => k > 0 && x.texte !== l[k - 1].texte && /Claire lit/.test(l[k - 1].texte))
+      if (i < 0) return null
+      const fen = l.filter((x) => x.t >= l[i].t && x.t < l[i].t + 300)
+      return { t: rel(l[i].t), opacite_min_ligne: Math.min(...fen.map((x) => x.o)), opacite_min_texte: Math.min(...fen.map((x) => x.oTexte)), avant: l[i - 1].o }
+    })(),
     images: stats(imgs.map((x) => x.d)),
     images_longues: imgs.filter((x) => x.d > 20).map((x) => ({ t: rel(x.t), d: +x.d.toFixed(0) })),
     longues: r.longues.filter((x) => x.t > t0).map((x) => ({ t: rel(x.t), d: +x.d.toFixed(0) })),

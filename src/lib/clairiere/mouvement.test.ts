@@ -3,7 +3,7 @@ import { join } from "node:path"
 
 import { describe, expect, it } from "vitest"
 
-import { CASCADE, COURBES, DUREES } from "./mouvement"
+import { CASCADE, COURBES, DUREES, RELAIS } from "./mouvement"
 
 // Jetons de :root du prototype (charte du mouvement), lus dans le fichier, jamais retapés ici.
 const prototype = readFileSync(join(__dirname, "../../../docs/refonte-clairiere/prototype/prototype-clairiere.html"), "utf8")
@@ -73,6 +73,11 @@ describe("source unique du mouvement", () => {
       const ici = css.match(new RegExp(`${nom}:\\s*([^;]+);`))?.[1].trim()
       expect(ici?.replace(/\s+/g, " "), nom).toBe(valeur.trim().replace(/\s+/g, " "))
     }
+  })
+
+  it("les jetons du site ont la même valeur en CSS et en TypeScript", () => {
+    const css = lire("src/styles/clairiere/mouvement.css")
+    expect(css.match(/--d-relais:\s*([^;]+);/)?.[1].trim()).toBe(`calc(${sabote ? RELAIS + 1 : RELAIS}ms * var(--lent))`)
   })
 
   it("le détecteur voit une valeur brute (témoin positif)", () => {

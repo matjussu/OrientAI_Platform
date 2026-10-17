@@ -15,9 +15,10 @@
  * B. Même geste en mouvement réduit : fondu enchaîné, ni flou ni trajet.
  * C. Navigateur sans l'API (levier : document.startViewTransition retiré avant les scripts de la page) : aucune
  *    transition, la conversation apparaît en fondu (html[data-repli], 240 ms), la navigation aboutit.
- * D. Entre pages (charte, étape 2b ; la décision 12825 posait 100 et 150 ms) : Échéances, Réglages, Mes possibilités ;
- *    contenu sortant 180 ms (240 x 0,75), entrant 240 ms en montant de 6 px ; racine et groupes immobiles ; mouvement
- *    réduit : aucune animation.
+ * D. Entre pages, en fondu enchaîné (ordre 2026-10-17-1610 ; avant : sortant 180 ms doux et entrant 240 ms ensemble,
+ *    étape 2b ; la décision 12825 posait 100 et 150 ms) : Échéances, Réglages, Mes possibilités ; contenu sortant 240 ms
+ *    (320 x 0,75), sortie ; entrant 320 ms, sortie, 80 ms après (--d-relais), en montant de 8 px ; racine et groupes
+ *    immobiles ; mouvement réduit : aucune animation.
  * F. Avis de Clairière (avis.tsx, hors de la zone de contenu) affiché pendant une navigation : il reste visible et
  *    immobile au milieu de la transition (capture au milieu, animations figées à mi-durée, comparée à celle d'avant).
  *    Levier VK_TEMOIN=avis_sans_nom : une règle injectée lui retire son nom de transition. Mesure du 16/10 : Chromium
@@ -62,7 +63,7 @@ function instrumenter() {
       document.getAnimations().filter((a) => a.effect?.pseudoElement).map((a) => {
         const k = a.effect.getKeyframes()
         const tm = a.effect.getTiming()
-        return { pe: a.effect.pseudoElement, nom: a.animationName ?? "js", duree: tm.duration, courbe: a.animationName ? getComputedStyle(document.documentElement, a.effect.pseudoElement).animationTimingFunction : tm.easing, debut: k[0] ?? null, fin: k.at(-1) ?? null }
+        return { pe: a.effect.pseudoElement, nom: a.animationName ?? "js", duree: tm.duration, delai: tm.delay, courbe: a.animationName ? getComputedStyle(document.documentElement, a.effect.pseudoElement).animationTimingFunction : tm.easing, debut: k[0] ?? null, fin: k.at(-1) ?? null }
       })
     t.ready.then(() => {
       e.ready = performance.now()
@@ -243,10 +244,10 @@ async function pages(nav, taille, reduit) {
     const ent = anim(vt, `::view-transition-new(${contenu})`) ?? anim(vt, `::view-transition-new(contenu-${taille})`)
     check(r.n === avant + 1 && vt.passage === null, `${nom} vers ${href} : une transition, sans passage de question`)
     if (!reduit) {
-      check(ent?.nom === "vt-entree-page" && ent?.duree === 240 && ent?.courbe === SORTIE, `${nom} vers ${href} : contenu entrant, 240 ms, sortie (${ent?.nom}, ${ent?.duree})`)
-      check(/translateY\(6px\)|matrix\(1, 0, 0, 1, 0, 6\)/.test(ent?.debut?.transform ?? "") && Number(ent?.debut?.opacity) === 0, `${nom} vers ${href} : entre en montant de 6 px depuis l'opacité 0 (${ent?.debut?.transform})`)
+      check(ent?.nom === "vt-entree-page" && Math.round(ent?.duree) === 320 && ent?.courbe === SORTIE && Math.round(ent?.delai) === 80, `${nom} vers ${href} : contenu entrant, 320 ms, sortie, 80 ms après (${ent?.nom}, ${ent?.duree}, ${ent?.courbe}, ${ent?.delai})`)
+      check(/translateY\(8px\)|matrix\(1, 0, 0, 1, 0, 8\)/.test(ent?.debut?.transform ?? "") && Number(ent?.debut?.opacity) === 0, `${nom} vers ${href} : entre en montant de 8 px depuis l'opacité 0 (${ent?.debut?.transform})`)
       // Arrondi à la milliseconde : Firefox rend calc(240ms * .75) à 179,999984 (mesure du 17/10, 6 échecs sur 6 sans).
-      check(!sort || (sort.nom === "vt-sortie-page" && Math.round(sort.duree) === 180), `${nom} vers ${href} : contenu sortant, 180 ms (${sort?.nom}, ${sort?.duree})`)
+      check(!sort || (sort.nom === "vt-sortie-page" && Math.round(sort.duree) === 240 && sort.courbe === SORTIE), `${nom} vers ${href} : contenu sortant, 240 ms, sortie (${sort?.nom}, ${sort?.duree}, ${sort?.courbe})`)
     } else {
       check(!ent && !sort, `${nom} vers ${href} : aucune animation du contenu (${ent?.nom ?? "-"}, ${sort?.nom ?? "-"})`)
     }

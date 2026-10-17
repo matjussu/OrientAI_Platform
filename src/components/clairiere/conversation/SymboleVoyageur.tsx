@@ -15,8 +15,9 @@ import { COURBES, DUREES } from "@/lib/clairiere/mouvement"
  * des étapes qui apparaissent. Mouvement réduit : posé sans trajet (lot1.css), sans éclosion.
  *
  * Un composant par tour (clé posée par la page) : un tour neuf repart de zéro, premier placement sans trajet.
- * `arrivee` : null pendant le tour (cible : la marque de l'étape en cours), « repli » (cible : la place du badge, en
- * haut du bloc des étapes qui se replie), « montre » (cible : l'image du badge, puis le symbole disparaît).
+ * `arrivee` : null pendant le tour (cible : la marque de l'étape en cours), « pause » et « repli » (cible : la place du
+ * badge, en haut du bloc des étapes : le symbole y monte pendant la respiration, la dernière coche apparaît sous lui, puis
+ * les étapes se replient sous lui), « montre » (cible : l'image du badge, puis le symbole disparaît).
  */
 const TAILLE = 26
 const ECHELLE_BADGE = 24 / 26
@@ -68,7 +69,7 @@ export function SymboleVoyageur({ enCours, arrivee }: { enCours: boolean; arrive
       if (arrivee === null) {
         const m = fil.querySelector(".etape.cours .place-symbole")
         if (m) cible = position(fil, m)
-      } else if (arrivee === "repli") {
+      } else if (arrivee === "pause" || arrivee === "repli") {
         const bloc = fil.querySelector(".etapes")?.parentElement
         if (bloc) {
           const p = position(fil, bloc)

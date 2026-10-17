@@ -5,7 +5,9 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { useConversations } from "@/contexts/conversations-context"
 import type { Formations } from "@/lib/api/forme-schemas"
 import type { ApiError, Source } from "@/lib/api/schemas"
+import { lent, RYTHME } from "@/lib/clairiere/mouvement"
 import { DoneClairiereSchema, modeleReponse } from "@/lib/clairiere/reponse"
+import { RythmeEtapes } from "@/lib/clairiere/rythme-etapes"
 import { deriveTitle } from "@/lib/storage/conversations"
 import { askOrientiaStream } from "@/lib/orientia-stream-client"
 
@@ -53,11 +55,13 @@ async function demanderTitre(question: string): Promise<string | null> {
 export type Panne = { genre: GenrePanne; question: string; erreur?: ApiError }
 
 /**
- * Arrivée de la réponse (charte du prototype, l. 1404-1410 et tableau l. 996) : les étapes se replient (« repli »,
- * 240 ms), puis la réponse arrive en cascade (« montre ») 80 ms plus tard. Seulement pour un tour joué en direct ; en
- * mouvement réduit, directement « montre » (fondu). Une conversation relue depuis le stockage n'a pas de phase.
+ * Arrivée de la réponse (charte du prototype, l. 1404-1410 et tableau l. 996). Ordre 2026-10-17-1610 (« trop
+ * rapide ») : d'abord une respiration (« pause », RYTHME.respiration) où toutes les étapes sont cochées et le symbole
+ * part vers la place de Vérifié ; puis les étapes se replient (« repli », 240 ms), et la réponse arrive en cascade
+ * (« montre ») 80 ms plus tard. Seulement pour un tour joué en direct ; en mouvement réduit, directement « montre »
+ * (fondu). Une conversation relue depuis le stockage n'a pas de phase. --lent ralentit ces minuteries comme le CSS.
  */
-export type Arrivee = "repli" | "montre" | null
+export type Arrivee = "pause" | "repli" | "montre" | null
 const REPLI_MS = 240 + 80
 const reduit = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
 
@@ -70,10 +74,13 @@ export function useTour(conversationId: string) {
   const [arrivee, setArrivee] = useState<Arrivee>(null)
   const abort = useRef<AbortController | null>(null)
   const minuterie = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // Étapes du moteur montrées une à une (rythme-etapes.ts) : elles arrivent d'un bloc, avec leur fin.
+  const rythme = useRef<RythmeEtapes<EtapeAffichee> | null>(null)
 
   useEffect(
     () => () => {
       abort.current?.abort()
+      rythme.current?.arreter()
       if (minuterie.current) clearTimeout(minuterie.current)
     },
     [],
@@ -98,6 +105,12 @@ export function useTour(conversationId: string) {
       const controller = new AbortController()
       abort.current = controller
       registerInflightAbort(controller)
+      rythme.current?.arreter()
+      const k = lent()
+      const r = new RythmeEtapes<EtapeAffichee>({ pas: RYTHME.pasEtape * k, pasPresse: RYTHME.pasEtapePresse * k, poser: () => setEtapes(r.visibles) })
+      rythme.current = r
+      // Arrêt de l'élève pendant que les dernières étapes défilent : tout est montré d'un coup.
+      controller.signal.addEventListener("abort", () => r.arreter())
 
       let contenu = ""
       let fini = false
@@ -108,17 +121,22 @@ export function useTour(conversationId: string) {
           { question, conversation_id: conversationId, ...(history.length ? { history } : {}) },
           { endpointUrl: STREAM_ENDPOINT, signal: controller.signal, timeoutMs: STREAM_TIMEOUT_MS },
         )) {
-          if (e.type === "etape") setEtapes((l) => [...l, { n: e.n ?? l.length + 1, texte: e.texte, fin: null }])
-          else if (e.type === "etape_fin") setEtapes((l) => l.map((x) => (x.n === e.n ? { ...x, fin: e.texte || null } : x)))
+          if (e.type === "etape") r.ajouter({ n: e.n ?? r.recues.length + 1, texte: e.texte, fin: null })
+          else if (e.type === "etape_fin") {
+            if (typeof e.n === "number") r.finir(e.n, e.texte || null)
+          }
           else if (e.type === "sources") sources = [...e.sources]
           else if (e.type === "formations") formations = { blocs: e.blocs, tableaux_remplaces: e.tableaux_remplaces }
           else if (e.type === "token") contenu += e.content
           else if (e.type === "done") {
             fini = true
             if (!contenu.trim()) {
+              r.arreter()
               setPanne({ genre: "vide", question })
               break
             }
+            // Les étapes encore en file passent au pas pressé, et la dernière est vue avant la réponse.
+            await r.vider()
             const lu = DoneClairiereSchema.safeParse(e)
             appendAssistantMessage({
               content: contenu,
@@ -129,8 +147,11 @@ export function useTour(conversationId: string) {
             })
             if (reduit()) setArrivee("montre")
             else {
-              setArrivee("repli")
-              minuterie.current = setTimeout(() => setArrivee("montre"), REPLI_MS)
+              setArrivee("pause")
+              minuterie.current = setTimeout(() => {
+                setArrivee("repli")
+                minuterie.current = setTimeout(() => setArrivee("montre"), REPLI_MS * k)
+              }, RYTHME.respiration * k)
             }
             // Titre posé à la fin du tour, jamais après une crise ni un court-circuit du moteur de prod (titre neutre).
             setEnCours(false)
@@ -142,6 +163,7 @@ export function useTour(conversationId: string) {
             }
           } else if (e.type === "error") {
             fini = true
+            r.arreter()
             // Erreur du moteur (ORIENTIA_TIMEOUT, MODELE_EN_PANNE, INTERNAL, REPONSE_VIDE), du relais (HTTP) ou délai du
             // client : écran 4.3. Le message et l'identifiant ne sont pas montrés (README de l'atelier, Pannes) ; ils
             // restent dans l'état pour le journal du navigateur.
@@ -150,8 +172,12 @@ export function useTour(conversationId: string) {
         }
         // Flux fermé sans `done` ni `error` (coupure côté serveur, par exemple la durée maximale d'une fonction Vercel) :
         // sans cette ligne, la question restait sans réponse et sans rien dessous.
-        if (!fini) setPanne({ genre: "indisponible", question })
+        if (!fini) {
+          r.arreter()
+          setPanne({ genre: "indisponible", question })
+        }
       } catch (err) {
+        r.arreter()
         // Arrêt de l'élève (bouton Arrêter) : 4.4. Échec du réseau côté élève (fetch rejeté, lecture coupée) : 4.2.
         if (err instanceof DOMException && err.name === "AbortError") setPanne({ genre: "arretee", question })
         else setPanne({ genre: "reseau", question })

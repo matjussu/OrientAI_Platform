@@ -37,6 +37,7 @@ def claire(fichiers):
             print(f"    {e['t']:>6} ms  {str(e['duree']) + ' ms' if e['duree'] is not None else 'repos':>8}  bulle={int(bool(e.get('bulle')))} réponse={e['reponse']} symbole={int(e['symVisible'])}  {et}")
         sauts = d["symbole"]
         grands = [s for s in sauts if s.get("d", 0) >= 20]
+        print(f"  ligne de lecture -> première étape : {d.get('lecture_vers_etape')}")
         print(f"  symbole : {len(grands)} images où il avance de 20 px ou plus ({[(s['t'], s['d']) for s in grands]})")
         apres = [x for x in d["images_longues"] if not tr or x["t"] > tr["fin"]]
         print(f"  images > 20 ms après le passage : {[(x['t'], x['d']) for x in apres]} ; tâches longues : {d['longues']}")
