@@ -77,6 +77,12 @@ Mesures du 17/10 :
   injecté pour le tournage et posé à côté de l'icône, pas dessus. Hors dépôt :
   `~/projets/_orientai-ref/icones-survol-2026-10-17/icones-survol-demo.mp4`.
 
+- Aperçu Vercel de la branche, ouvert dans Chromium par le lien de partage (17/10) : 18 variantes, liens à leur vraie
+  adresse, `noindex`, survol d'Envoyer C actif (`translateY(-2px)`). Une erreur console, qui ne vient pas de la page :
+  le script `vercel.live/_next-live/feedback/feedback.js`, injecté par Vercel sur les aperçus, est bloqué par notre
+  CSP (`script-src 'self'`). En local, sur le même build, 0 erreur. `curl` sur l'adresse de prod rend 429 (contrôle
+  anti-robot de Vercel) : instrument aveugle, rien de mesuré par là ; la prod sert main, qui n'a pas cette route.
+
 Non fait, par décision : aucune passe WebKit, aucune vérification au téléphone (17/10).
 
 ## Oracle vision
