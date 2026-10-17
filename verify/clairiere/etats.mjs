@@ -89,6 +89,16 @@ export const finAnimations = async (page) => {
   await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => null))))
   await finTransition(page)
 }
+// Souris rangée dans le coin et focus retiré, PUIS fin des animations : le départ de la souris lance lui-même des
+// transitions (retour au repos du survol d'Envoyer, survol-icones.css, sortie en 180 ms). Mesure du 17/10 sur main
+// 1edb1b4 : rangée après finAnimations, la souris laissait Envoyer redescendre pendant les deux relevés du gardien de
+// figerDefilement (752 -> 752,75 -> 753,3 px), 9 à 11 écrans 3.x et 4.x rouges ; même harnais avec la transition
+// d'Envoyer coupée : 22 sur 22 verts.
+export const ecarterSouris = async (page) => {
+  await page.mouse.move(0, 0)
+  await page.evaluate(() => document.activeElement?.blur())
+  await finAnimations(page)
+}
 export const ouvrirMenu = async (page) => {
   await page.locator(".cq-tel").getByRole("button", { name: "Menu" }).click()
   await finAnimations(page)
