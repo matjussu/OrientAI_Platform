@@ -870,6 +870,9 @@ moins un appel du modèle qui écrit la réponse ; sa durée n'est pas mesurée,
   sur 3 sur la branche et **2 sur 3 sur main 1edb1b4** : antérieur, BACKLOG. Chemin : références absentes du worktree neuf (77 rouges « référence absente »),
   reprises du worktree wt-fluidite2 après contrôle des manifestes (identiques) ; 6 captures du survol écrites par erreur dans
   `verify/clairiere/__baselines__` au premier passage, supprimées.
+- Après le merge de main 866acc4 (#112, souris écartée par le harnais, qui corrige les 11 rouges du gardien) dans la
+  branche : conformité **70 sur 71**, seul rouge 2.1 téléphone, le même écart de 0,0075 px sur le soleil (intermittent,
+  aussi sur main, BACKLOG).
 - Oracle vision (planches `captures-rythme/`, ralenti x4, une vignette toutes les 40 à 130 ms réelles) :
 
 ```json
