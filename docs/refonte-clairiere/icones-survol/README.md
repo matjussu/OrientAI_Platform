@@ -63,6 +63,14 @@ pastille qui apparaît sans grandir).
   pour le tournage, posé à côté de l'icône. Hors dépôt :
   `~/projets/_orientai-ref/icones-survol-2026-10-17/survol-icones-site.mp4`.
 
+- **Après le merge de 2b** (bbd4a96, Coquille.tsx et fichiers de vérification seulement, aucun chevauchement) : gate
+  4 sur 4 (314 tests, build), harnais 77 verts, régression visuelle 6 sur 6, sur d95421f.
+- **Aperçu Vercel** ouvert dans Chromium par le lien de partage (17/10) : une pastille `.ico-jour`, Envoyer survolé
+  levé de 2 px, pastille d'Échéances allumée au survol. Une erreur console, qui ne vient pas du lot : le script
+  `vercel.live` injecté par Vercel sur les aperçus est bloqué par notre CSP (même constat sur la démo #110).
+- La CI GitHub (lint jsx-a11y, Playwright) ne tourne pas sur cette PR tant que sa base est `feat/clairiere-fluidite-2b`
+  (seul Vercel est rapporté) : elle tournera au reciblage sur main.
+
 Non fait, par décision : aucune passe WebKit, aucune vérification au téléphone (17/10). Recette de Matteo à faire.
 
 ## Oracle vision
