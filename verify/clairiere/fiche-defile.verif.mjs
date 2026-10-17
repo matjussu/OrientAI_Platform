@@ -15,6 +15,8 @@ import { readFileSync } from "node:fs"
 
 import { launchPage, makeCheck } from "/home/matteo_linux/projets/.claude/verify-kit/harness.mjs"
 
+import { finAnimations } from "./etats.mjs"
+
 const BASE = process.env.BASE || "http://localhost:4410"
 const { check, done } = makeCheck()
 const C5 = JSON.parse(readFileSync(new URL("../../docs/refonte-clairiere/contrats/vecteurs/C5-fiche.json", import.meta.url), "utf8"))
@@ -32,6 +34,9 @@ async function ouvrir(p, vue, f) {
   await p.locator(`${mise} .fiche .fiche-pied`).waitFor()
   await p.locator(`${mise} .fiche .note-chiffres, ${mise} .fiche .f-vide`).first().waitFor({ state: "attached" })
   await p.evaluate(() => document.fonts.ready)
+  // Ordinateur : la fiche entre depuis la droite (fiche-ouverture.css) ; mesurée avant la fin, son en-tête « bougeait »
+  // pendant le défilement parce que toute la fiche glissait encore (17/10).
+  await finAnimations(p)
   if (process.env.VK_FICHE_DEFILE === "hidden") await p.addStyleTag({ content: ".fiche-corps2{overflow:hidden!important}" })
   await p.unroute("**/api/v2/fiches**")
   return p.locator(`${mise} .fiche`)
