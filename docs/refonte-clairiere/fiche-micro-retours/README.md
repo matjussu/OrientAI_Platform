@@ -52,9 +52,10 @@ remplis, aucune échelle à l'appui, aucun rebond. Le fondu de la charte est ram
   sont en remplissage `backwards` (en `both`, la transformation finie restait appliquée et l'anticrénelage des barres
   changeait : 2.4 ordinateur à 18 pixels).
 - **Harnais existants**, A/B contre main servi à part : `fiche-defile` vert (il attend désormais la fin de l'entrée ;
-  levier `hidden` toujours rouge, 7), `survol-icones` vert, `barre` mêmes résultats que main sous la même charge. Trois
-  rouges existent déjà sur main, identiques sur la branche (BACKLOG : écart de la pastille d'Échéances dans `barre`,
-  axe « region » dans `carte-agrandie`, contrôle périmé de la barre dans `possibilites`).
+  levier `hidden` toujours rouge, 7), `survol-icones` et `barre` verts. Le contrôle C de `barre`, rouge sur main
+  (pastille d'Échéances de #111, boîte différente en mouvement réduit), est corrigé ici dans `survol-icones.css`. Deux
+  rouges existent déjà sur main, identiques sur la branche (BACKLOG : axe « region » dans `carte-agrandie`, contrôle
+  périmé de la barre dans `possibilites`).
 - **Régression visuelle** `verify/clairiere/fiche-micro-retours.spec.mjs` : fiche d'ordinateur ouverte depuis Mes
   possibilités, gardée et retirée (`verify/__baselines__/fiche-micro-retours-*.png`, relues à l'œil : graphiques
   pleins, signet rempli puis vide), 2 sur 2 au second passage.
