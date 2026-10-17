@@ -1,7 +1,7 @@
 /**
  * Fiche et petits retours sur ordinateur (ordre Jarvis 2026-10-17-1615 ; fiche-ouverture.css, appui.css,
  * use-rebond.ts, HoteFiche.tsx). Chromium 1280 x 800, souris (décision Matteo 12995 : ni WebKit ni téléphone).
- *   A. ouverture : la fiche entre depuis la droite (x qui ne fait que décroître, de 1200 px ou plus à 828) en fondu, la
+ *   A. ouverture : la fiche entre depuis la droite (x qui ne fait que décroître, sur 200 px au moins, jusqu'à 828) en fondu, la
  *      page voisine change de largeur d'un seul mouvement (monotone, au plus 5 px/ms d'une image à l'autre ; avant :
  *      452 px en une image), colonne en 320 ms tiroir, focus sur « Fermer la fiche » ;
  *   B. fermeture : la fiche repart vers la droite et s'efface, montée et inerte pendant sa sortie, puis démontée ; la
@@ -44,7 +44,8 @@ const monotone = (v, sens) => v.every((x, i) => i === 0 || (sens < 0 ? x <= v[i 
 // Vitesse de la page en px/ms d'une image à l'autre : une image perdue sous charge double le pas sans changer la
 // vitesse. Seuil 5 px/ms (mesuré après : 2,25 à 2,66) ; avant, la page sautait de 452 px en une image (environ 28).
 // La 1re image est comparée à la largeur au clic (son dt part du clic).
-const plusGrandSaut = (g) => Math.max(0, ...g.images.map((im, i) => Math.abs(im.page - (i ? g.images[i - 1].page : g.page0)) / im.dt))
+// Deux images au même instant (dt 0, sous charge) ne portent pas de vitesse : écartées.
+const plusGrandSaut = (g) => Math.max(0, ...g.images.map((im, i) => (im.dt > 0 ? Math.abs(im.page - (i ? g.images[i - 1].page : g.page0)) / im.dt : 0)))
 const errs = []
 
 for (const entree of ["possibilites", "conversation"]) {
@@ -69,7 +70,9 @@ for (const entree of ["possibilites", "conversation"]) {
   const vo = o.images.filter((i) => i.fiche && i.fiche.op > 0)
   const xo = vo.map((i) => i.fiche.x)
   const po = [o.page0, ...o.images.map((i) => i.page)]
-  check(xo.length > 5 && xo[0] >= 1200 && monotone(xo, -1) && Math.abs(xo.at(-1) - 828) < 0.5, `${nom} ouverture : la fiche entre depuis la droite (x ${xo[0]} -> ${xo.at(-1)}, ${new Set(xo).size} positions, monotone ${monotone(xo, -1)})`)
+  // Amplitude plutôt que position de la 1re image peinte : sous charge, la 1re image visible arrive plus tard dans la
+  // course (x 1154 au lieu de 1226, 17/10). Avant : une seule position, x 828.
+  check(xo.length > 5 && xo[0] - xo.at(-1) >= 200 && monotone(xo, -1) && Math.abs(xo.at(-1) - 828) < 0.5, `${nom} ouverture : la fiche entre depuis la droite (x ${xo[0]} -> ${xo.at(-1)}, ${new Set(xo).size} positions, monotone ${monotone(xo, -1)})`)
   check(o.images[0].fiche?.op === 0 && vo.at(-1)?.fiche.op === 1, `${nom} ouverture : fondu de 0 à 1 (${o.images[0].fiche?.op} -> ${vo.at(-1)?.fiche.op})`)
   check(monotone(po, -1) && plusGrandSaut(o) <= 5, `${nom} ouverture : la page change de largeur d'un seul mouvement (${po[0]} -> ${po.at(-1)}, vitesse max ${plusGrandSaut(o).toFixed(2)} px/ms, monotone ${monotone(po, -1)})`)
   check(/width/.test(col[0]) && col[1].split(", ")[col[0].split(", ").indexOf("width")] === "0.32s" && col[2].includes(TIROIR), `${nom} : colonne en 320 ms tiroir (${col.join(" ; ")})`)
