@@ -45,7 +45,9 @@ remplis, aucune échelle à l'appui, aucun rebond. Le fondu de la charte est ram
   18 ms, graphiques de 0 à leur valeur avec leurs durées et délais, appui 0,97 en 100 ms, rebond de 240 ms au clic et
   aucun au montage, mouvement réduit, 0 erreur console. Leviers, chacun rougit sa famille : `saut` (14 rouges,
   vitesse 32 à 60 px/ms), `fige` (5), `appui` (1), `rebond` (2), `charge` (régime p95 33 à 55 ms).
-- **Conformité à l'atelier** (`conformite.spec.mjs`, 71 écrans, seuil par pixel 0) : 71 sur 71 après fusion de #112.
+- **Conformité à l'atelier** (`conformite.spec.mjs`, 71 écrans, seuil par pixel 0) : 71 sur 71 après fusion de #112 ;
+  après fusion de #113, 70 sur 71, le rouge étant 2.1 téléphone, intermittent connu sur main (BACKLOG), puis 3 passes
+  vertes sur 3 de cet écran.
   Deux corrections dans ce lot : l'état 2.4 attend la fin des animations de la fiche avant le gardien ; les graphiques
   sont en remplissage `backwards` (en `both`, la transformation finie restait appliquée et l'anticrénelage des barres
   changeait : 2.4 ordinateur à 18 pixels).

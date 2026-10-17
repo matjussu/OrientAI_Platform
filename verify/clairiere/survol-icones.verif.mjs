@@ -178,15 +178,16 @@ async function survoler(p, ecran, noms, reduit = false) {
   await p.waitForTimeout(300)
   check((await c.poss.locator("path").evaluate((e) => getComputedStyle(e).fill)) === "rgb(232, 176, 75)", "réduit : le signet se remplit encore (fondu gardé)")
   await repos(p)
-  // Sans grandir : même échelle au repos et au survol (identité, « none » ou matrix(1, 0, 0, 1, 0, 0) selon la règle
-  // qui la pose). En mouvement normal, le repos est scale(0).
+  // Sans grandir : au repos scale(0) comme en mouvement normal (invisible : même boîte dans les deux réglages,
+  // barre.verif.mjs C), au survol l'échelle 1 d'un coup, sans transition de transform ; seule l'opacité est en fondu.
   const echelle = () => c.ech.locator(".ico-jour").evaluate((e) => new DOMMatrix(getComputedStyle(e).transform === "none" ? undefined : getComputedStyle(e).transform).a)
   const auRepos = await echelle()
   await c.ech.hover()
+  const transition = await c.ech.locator(".ico-jour").evaluate((e) => getComputedStyle(e).transitionProperty)
   await p.waitForTimeout(400)
   const opacite = await c.ech.locator(".ico-jour").evaluate((e) => getComputedStyle(e).opacity)
   const auSurvol = await echelle()
-  check(opacite === "1" && auRepos === 1 && auSurvol === 1, `réduit : le jour s'allume en fondu, sans grandir (opacité ${opacite}, échelle ${auRepos} puis ${auSurvol})`)
+  check(opacite === "1" && auRepos === 0 && auSurvol === 1 && !/transform|all/.test(transition), `réduit : le jour s'allume en fondu, sans grandir (opacité ${opacite}, échelle ${auRepos} puis ${auSurvol}, transition sur ${transition})`)
   await s.close()
 }
 
