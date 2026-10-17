@@ -864,7 +864,10 @@ moins un appel du modèle qui écrit la réponse ; sa durée n'est pas mesurée,
   1edb1b4** (3.1 à 3.5 téléphone, 4.1 téléphone, 4.2 et 4.3 ordinateur et téléphone, 4.4 téléphone ; même résultat sur main
   construit à part, 11 sur 13 joués). Gardien du défilement : le bouton Envoyer bouge de 1 à 2,6 px entre deux relevés
   (survol animé sous la souris restée après le geste, cause probable non établie). Signalé à Jarvis, traité par
-  Claudette 2 ; ni masqués ni acceptés ici. Chemin : références absentes du worktree neuf (77 rouges « référence absente »),
+  Claudette 2 ; ni masqués ni acceptés ici. 2.1 téléphone, intermittent : (a) de mon lot, la dernière étape et le symbole
+  encore en mouvement au moment de figer (étape à 1,4 px, symbole en vol) : le geste (`etats-lot1.mjs`) attend désormais la
+  fin des animations finies ; (b) ensuite, un seul écart de 0,0075 px sur le soleil du symbole (pulsation infinie), 2 passes
+  sur 3 sur la branche et **2 sur 3 sur main 1edb1b4** : antérieur, BACKLOG. Chemin : références absentes du worktree neuf (77 rouges « référence absente »),
   reprises du worktree wt-fluidite2 après contrôle des manifestes (identiques) ; 6 captures du survol écrites par erreur dans
   `verify/clairiere/__baselines__` au premier passage, supprimées.
 - Oracle vision (planches `captures-rythme/`, ralenti x4, une vignette toutes les 40 à 130 ms réelles) :
