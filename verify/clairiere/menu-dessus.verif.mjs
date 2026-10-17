@@ -93,6 +93,9 @@ function rapporter(lieu, m) {
 const immobile = (p) => p.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"), null, { timeout: 10000 })
 
 async function preparer(p, etat) {
+  // Mes possibilités rafraîchit ses fiches au moteur, absent en local (500 sur les ids de l'atelier, mesuré le 17/10) :
+  // réponse vide, comme ecran-fixe.verif.mjs. Posée avant l'état, dont les routes propres (fiche) passent devant.
+  await p.route("**/api/v2/fiches**", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ fiches: [], inconnus: [] }) }))
   if (etat.jour) await p.clock.setFixedTime(new Date(etat.jour))
   if (etat.stockage) {
     const stockage = await etat.stockage(p)

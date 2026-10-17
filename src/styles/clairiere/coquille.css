@@ -37,6 +37,14 @@
   html:not([data-cadre-atelier]) .cq-tel #main-tel, html:not([data-cadre-atelier]) .cq-u-main { border-radius: 0 !important; border: 0 !important; }
   html:not([data-cadre-atelier]) .cq-u { padding: 0; gap: 0; }
 }
+/* Les feuilles du téléphone (menu, fiche, posés après la page dans .cq-tel ou .cq-u) passent au-dessus de toute la page.
+   La page est son propre contexte d'empilement : ses z-index (barre « Réserver » de Rendez-vous à 4, Prochaine étape
+   d'Échéances et en-têtes à 1) se rangent dedans et ne rivalisent plus avec les feuilles, peintes après elle. Jusqu'au
+   16/10, le recul de la page (transform) créait ce contexte par effet de bord ; son retrait (ordre 2026-10-16-2115, main
+   586f68b) a laissé ces éléments passer au-dessus du menu (recette de Matteo du 17/10, iphone-2a-1 et 2a-2 ; mesure :
+   verify/clairiere/menu-dessus.verif.mjs, 9 échecs sur 7ca5963 sous WebKit). isolation ne crée aucun bloc conteneur
+   pour les éléments fixes, contrairement à transform. */
+[data-page-tel] { isolation: isolate; }
 .cq-u-page { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 @media (min-width: 768px) {
   .cq-u-page { display: contents; }
