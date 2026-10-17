@@ -1,6 +1,6 @@
 "use client"
 
-import type { ReactNode } from "react"
+import { useEffect, type ReactNode } from "react"
 
 import { Grain } from "@/components/clairiere/Decor"
 import { IcoEnvoyer, IcoLoupe, IcoMicro, IcoPersonne, IcoSignet } from "@/components/clairiere/icones"
@@ -92,10 +92,10 @@ function Carte({ v, fond, children }: { v: Variante; fond: "champ" | "side"; chi
   )
 }
 
-function LienNav({ icone, libelle, compte }: { icone: ReactNode; libelle: string; compte?: number }) {
+function LienNav({ href, icone, libelle, compte }: { href: string; icone: ReactNode; libelle: string; compte?: number }) {
   return (
     <div className="nav">
-      <a href="#" data-demo="">
+      <a href={href} data-demo="">
         <i>{icone}</i>
         {libelle}
         {compte !== undefined && <span className="compte">{compte}</span>}
@@ -117,15 +117,17 @@ function Groupe({ id, titre, sous, children }: { id: string; titre: string; sous
 }
 
 export function DemoIcones() {
+  // Les liens de la barre latérale portent leur vraie adresse, mais un clic ne quitte pas la démo.
+  useEffect(() => {
+    const retenir = (e: MouseEvent) => {
+      if ((e.target as Element | null)?.closest?.("a[data-demo]")) e.preventDefault()
+    }
+    document.addEventListener("click", retenir)
+    return () => document.removeEventListener("click", retenir)
+  }, [])
+
   return (
-    <main
-      id="main"
-      className="demo-icones"
-      // Les liens de la barre latérale sont factices ici : un clic ne quitte pas la démo.
-      onClick={(e) => {
-        if ((e.target as Element).closest("a[data-demo]")) e.preventDefault()
-      }}
-    >
+    <main id="main" className="demo-icones">
       <header className="di-tete">
         <p className="di-surtitre">Démo interne, jamais en production</p>
         <h1>Survol des icônes : une animation par bouton</h1>
@@ -177,7 +179,7 @@ export function DemoIcones() {
       <Groupe id="g-possibilites" titre="Mes possibilités" sous="Barre latérale">
         {POSSIBILITES.map((v) => (
           <Carte key={v.cle} v={v} fond="side">
-            <LienNav icone={<IcoSignet />} libelle="Mes possibilités" compte={3} />
+            <LienNav href="/mes-possibilites" icone={<IcoSignet />} libelle="Mes possibilités" compte={3} />
           </Carte>
         ))}
       </Groupe>
@@ -185,7 +187,7 @@ export function DemoIcones() {
       <Groupe id="g-echeances" titre="Échéances" sous="Barre latérale">
         {ECHEANCES.map((v) => (
           <Carte key={v.cle} v={v} fond="side">
-            <LienNav icone={<IcoCalendrierDecoupe />} libelle="Échéances" />
+            <LienNav href="/echeances" icone={<IcoCalendrierDecoupe />} libelle="Échéances" />
           </Carte>
         ))}
       </Groupe>
@@ -193,7 +195,7 @@ export function DemoIcones() {
       <Groupe id="g-rdv" titre="Rendez-vous" sous="Barre latérale">
         {RENDEZ_VOUS.map((v) => (
           <Carte key={v.cle} v={v} fond="side">
-            <LienNav icone={v.cle === "rdv-b" ? <IcoPersonnePresence /> : <IcoPersonne />} libelle="Rendez-vous" />
+            <LienNav href="/rendez-vous" icone={v.cle === "rdv-b" ? <IcoPersonnePresence /> : <IcoPersonne />} libelle="Rendez-vous" />
           </Carte>
         ))}
       </Groupe>
