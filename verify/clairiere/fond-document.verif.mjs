@@ -13,6 +13,8 @@
  * Lancer depuis la racine du projet, après `next build`, serveur sur BASE (par défaut http://localhost:4410) :
  *   node verify/clairiere/fond-document.verif.mjs
  */
+import { readFileSync } from "node:fs"
+
 import { launchPage, makeCheck, settle } from "/home/matteo_linux/projets/.claude/verify-kit/harness.mjs"
 
 const BASE = process.env.BASE || "http://localhost:4410"
@@ -78,6 +80,66 @@ check((await canevas(p)).couleur === VERT, `Échéances -> accueil par le menu :
 check(await p.evaluate(() => window.__sansRechargement === true), "les deux navigations se sont faites sans rechargement")
 check(s.consoleErrors.length === 0, `tél : 0 erreur console${s.consoleErrors.length ? " : " + s.consoleErrors.slice(0, 2).join(" | ") : ""}`)
 await s.close()
+
+// Parcours de la précision de Matteo (Telegram 12980, 17/10) : accueil, question posée (accueil -> conversation, avec
+// sa transition de page), menu sur la conversation crème, retour à l'accueil par « Nouvelle question », menu sur l'accueil.
+// Relevé à chaque image pendant le passage : couleur du canevas, accueil encore dans le DOM, transition de page active.
+// Le canevas doit suivre le DOM à chaque image (vert tant que l'accueil y est, crème dès qu'il n'y est plus).
+{
+  const tour = readFileSync(new URL("../../src/lib/api/__fixtures__/trames_palier0_v2f.jsonl", import.meta.url), "utf8")
+    .split("\n").filter(Boolean).map((l) => JSON.parse(l)).find((t) => t.id === "F-R16" && t.turn === 0)
+  const sse = tour.trames.map((t) => `data: ${JSON.stringify(t)}\n\n`).join("")
+  const s = await launchPage({ navigateur: NAVIGATEUR, device: { width: 390, height: 844 }, hasTouch: true })
+  const p = s.page
+  await p.route("**/api/v2/fiches**", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ fiches: [], inconnus: [] }) }))
+  await p.route("**/api/v1/titre", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ titre: "Titre simulé" }) }))
+  await p.route("**/api/v1/ask/stream**", (r) => r.fulfill({ status: 200, contentType: "text/event-stream", body: sse }))
+  await p.addInitScript(() => {
+    window.__trace = []
+    const releve = () => {
+      const h = getComputedStyle(document.documentElement).backgroundColor
+      window.__trace.push({
+        t: performance.now(),
+        c: h === "rgba(0, 0, 0, 0)" ? getComputedStyle(document.body).backgroundColor : h,
+        heros: Boolean(document.querySelector(".cq-tel .heros")),
+        vt: document.documentElement.matches(":active-view-transition"),
+      })
+      if (window.__trace.length < 3000) requestAnimationFrame(releve)
+    }
+    window.__releve = () => { window.__trace = []; requestAnimationFrame(releve) }
+  })
+  await p.goto(BASE + "/")
+  await p.waitForSelector('html[data-coquille="prete"]')
+  await settle(p)
+  check((await canevas(p)).couleur === VERT, "parcours, accueil : canevas vert")
+  await p.evaluate(() => window.__releve())
+  await p.locator(".cq-tel").getByLabel("Votre question").fill(tour.question ?? "Quelles licences d'informatique près de Lyon ?")
+  await p.locator(".cq-tel").getByRole("button", { name: "Envoyer" }).click()
+  await p.waitForURL(/\/conversation\//)
+  await p.waitForFunction(() => !document.documentElement.matches(":active-view-transition"), null, { timeout: 15000 })
+  await p.waitForTimeout(300)
+  const trace = await p.evaluate(() => window.__trace)
+  const incoherentes = trace.filter((r) => r.c !== (r.heros ? VERT : CREME))
+  check(trace.length > 10, `parcours, accueil -> conversation : ${trace.length} images relevées`)
+  check(trace.some((r) => r.heros) && trace.some((r) => !r.heros), "parcours : le relevé couvre l'accueil puis la conversation")
+  check(incoherentes.length === 0, `parcours, accueil -> conversation : canevas conforme à la page dans le DOM à chaque image (${trace.length - incoherentes.length} sur ${trace.length})`)
+  const bascule = trace.findIndex((r) => !r.heros)
+  const debutVt = trace.findIndex((r) => r.vt), finVt = trace.findLastIndex((r) => r.vt)
+  const ms = (i) => (i < 0 ? "jamais" : `${Math.round(trace[i].t - trace[0].t)} ms`)
+  console.log(`  relevé : canevas crème à ${ms(bascule)} après l'envoi ; transition de page de ${ms(debutVt)} à ${ms(finVt)}`)
+  check((await canevas(p)).couleur === CREME, `parcours, conversation : canevas crème (${(await canevas(p)).couleur})`)
+  await menu(p)
+  check((await canevas(p)).couleur === CREME_VOILE, `parcours, conversation, menu ouvert : canevas crème voilé (${(await canevas(p)).couleur})`)
+  await p.getByRole("navigation", { name: "Menu" }).getByRole("link", { name: "Nouvelle question" }).click()
+  await p.waitForURL((u) => new URL(u).pathname === "/")
+  await p.getByRole("navigation", { name: "Menu" }).waitFor({ state: "detached" })
+  await immobile(p)
+  check((await canevas(p)).couleur === VERT, `parcours, retour à l'accueil : canevas vert (${(await canevas(p)).couleur})`)
+  await menu(p)
+  check((await canevas(p)).couleur === VERT_VOILE, `parcours, accueil, menu ouvert : canevas vert voilé (${(await canevas(p)).couleur})`)
+  check(s.consoleErrors.length === 0, `parcours : 0 erreur console${s.consoleErrors.length ? " : " + s.consoleErrors.slice(0, 2).join(" | ") : ""}`)
+  await s.close()
+}
 
 // Ordinateur : rien ne change (html transparent, body crème de l'atelier).
 const o = await launchPage({ navigateur: NAVIGATEUR, device: { width: 1280, height: 800 } })
