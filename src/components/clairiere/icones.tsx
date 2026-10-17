@@ -40,10 +40,13 @@ export const IcoSignet = (p: Props) => (
     <path d="M6 4h12v16l-6-4-6 4z" />
   </Svg>
 )
+// La pastille du jour (.ico-jour) est invisible au repos ; elle s'allume au survol de « Échéances » dans la barre
+// latérale (survol-icones.css, choix de Matteo 13011 : Échéances B).
 export const IcoCalendrier = (p: Props) => (
   <Svg {...p} epaisseur="2">
     <rect x="3" y="5" width="18" height="16" rx="2" />
     <path d="M3 10h18M8 3v4M16 3v4" />
+    <circle className="ico-jour" cx="8.5" cy="15.5" r="2.3" stroke="none" opacity="0" />
   </Svg>
 )
 export const IcoReglages = (p: Props) => (
