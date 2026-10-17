@@ -1,0 +1,34 @@
+FAIL / replier : colonne en 320 ms tiroir (largeur undefined, gouttière undefined)
+FAIL / replier : contenu de la barre en fondu 240 ms sortie (undefined)
+OK   / replier : aucune image au-delà de 20 ms (pire 16.8 ms sur 23)
+OK   / replier : barre masquée au repos
+OK   / : barre repliée hors d'atteinte au clavier
+FAIL / deplier : colonne en 320 ms tiroir (largeur undefined, gouttière undefined)
+FAIL / deplier : contenu de la barre en fondu 240 ms sortie (undefined)
+OK   / deplier : aucune image au-delà de 20 ms (pire 16.8 ms sur 23)
+OK   / deplier : barre visible au repos
+OK   / : 0 erreur console ()
+OK   / réduit replier : largeur d'un coup (0, 0)
+OK   / réduit replier : barre masquée au repos
+OK   / réduit : barre repliée hors d'atteinte au clavier
+OK   / réduit deplier : largeur d'un coup (252, 252)
+OK   / réduit deplier : barre visible au repos
+OK   / réduit : 0 erreur console ()
+FAIL /echeances replier : colonne en 320 ms tiroir (largeur undefined, gouttière undefined)
+FAIL /echeances replier : contenu de la barre en fondu 240 ms sortie (undefined)
+OK   /echeances replier : aucune image au-delà de 20 ms (pire 16.8 ms sur 24)
+OK   /echeances replier : barre masquée au repos
+OK   /echeances : barre repliée hors d'atteinte au clavier
+FAIL /echeances deplier : colonne en 320 ms tiroir (largeur undefined, gouttière undefined)
+FAIL /echeances deplier : contenu de la barre en fondu 240 ms sortie (undefined)
+OK   /echeances deplier : aucune image au-delà de 20 ms (pire 16.8 ms sur 23)
+OK   /echeances deplier : barre visible au repos
+OK   /echeances : 0 erreur console ()
+OK   /echeances réduit replier : largeur d'un coup (0, 0)
+OK   /echeances réduit replier : barre masquée au repos
+OK   /echeances réduit : barre repliée hors d'atteinte au clavier
+OK   /echeances réduit deplier : largeur d'un coup (252, 252)
+OK   /echeances réduit deplier : barre visible au repos
+OK   /echeances réduit : 0 erreur console ()
+
+VERIF : 8 echec(s)
