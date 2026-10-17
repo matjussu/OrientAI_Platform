@@ -108,11 +108,28 @@ html[data-scene-barre] .mini-barre, html[data-scene-barre] .titre-bouton { view-
 
 /* Fond crème : la page n'en a pas (main transparent), et la barre qui glisse dessous transparaissait dans l'interstice de
    12 px entre l'accueil et « Vos dates » (sonde figée à 25 % du repli, 17/10). */
-::view-transition-group(contenu-barre), ::view-transition-group(contenu-centre) { animation-duration: var(--d-ample); animation-timing-function: var(--c-tiroir); overflow: clip; border-radius: 22px; }
+/* Empilement : le contenu passe au-dessus de la barre dans les deux sens. Sans z-index, la barre, absente de l'état de
+   départ au dépli, était empilée en dernier et passait sur le contenu (vidéo Chromium du 17/10, images 72 à 75). */
+::view-transition-group(contenu-barre), ::view-transition-group(contenu-centre) { z-index: 1; animation-duration: var(--d-ample); animation-timing-function: var(--c-tiroir); overflow: clip; border-radius: 22px; }
 ::view-transition-group(contenu-barre) { background: #F4F1E8; }
 ::view-transition-old(contenu-barre), ::view-transition-old(contenu-centre) { display: none; }
 ::view-transition-new(contenu-barre), ::view-transition-new(contenu-centre) { animation: none; inset: 0; width: 100%; height: 100%; object-fit: none; object-position: left top; }
 ::view-transition-new(contenu-centre) { object-position: center center; }
+/* Dépli : l'image nouvelle (mise en page étroite) dans une boîte encore large laissait le bord droit des panneaux sauter
+   de 264 px vers la gauche à la première image (même vidéo, image 72). On montre l'image de départ, large, qui glisse
+   vers la droite avec le bord gauche de la boîte et passe sous son bord droit, fixe : le chemin inverse du repli, où
+   l'image d'arrivée, large, glisse vers la gauche. La mise en page étroite arrive par un fondu de 100 ms en fin de course (160 ms dédoublait
+   le texte de la frise sur deux images de la vidéo). */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-scene-barre="deplier"]::view-transition-old(contenu-barre), html[data-scene-barre="deplier"]::view-transition-old(contenu-centre) {
+    display: block; inset: 0; width: 100%; height: 100%; object-fit: none; object-position: left top;
+    animation: scene-fondu-sort var(--d-instant) var(--c-sortie) calc(var(--d-ample) - var(--d-instant)) forwards;
+  }
+  html[data-scene-barre="deplier"]::view-transition-old(contenu-centre) { object-position: center center; }
+  html[data-scene-barre="deplier"]::view-transition-new(contenu-barre), html[data-scene-barre="deplier"]::view-transition-new(contenu-centre) {
+    animation: scene-fondu-entre var(--d-instant) var(--c-sortie) calc(var(--d-ample) - var(--d-instant)) backwards;
+  }
+}
 
 ::view-transition-group(barre) { animation: none; }
 ::view-transition-old(barre) { animation: barre-glisse-sort var(--d-ample) var(--c-tiroir) forwards, scene-fondu-sort var(--d-moyen) var(--c-sortie) forwards; }
