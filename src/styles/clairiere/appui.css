@@ -1,0 +1,26 @@
+/* Appui (charte du mouvement du prototype, ligne « Appui sur un bouton, une puce, une carte » : échelle 0,97 puis
+   retour, 100 ms, courbe de sortie ; prototype l. 68-69, classe .pressable). Ordre Jarvis 2026-10-17-1615.
+
+   Les éléments sont ceux que le prototype marque .pressable, sous leurs classes de la prod : envoyer, micro, arrêter,
+   boutons-icônes, puces d'exemple, raccourcis, boutons de la fiche, vignette de la carte, « Nouvelle conversation »,
+   et le marque-page des cartes. Souris et pavé seulement (pointer: fine) : la décision Matteo 12995 exclut le téléphone
+   de toute vérification, il est noté « à décider » au BACKLOG. Mouvement réduit : aucune échelle (charte). */
+
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :is(.micro, .arreter, .ico, .puce, .raccourci, .btn-f, .f-carte, .btn-nouvelle, .garder) {
+    transition: transform var(--d-instant) var(--c-sortie);
+  }
+  :is(.envoyer, .micro, .arreter, .ico, .puce, .raccourci, .btn-f, .f-carte, .btn-nouvelle, .garder):active:not(:disabled) {
+    transform: scale(.97);
+  }
+  /* Envoyer garde sa transition et son survol (survol-icones.css) : l'appui s'ajoute à l'avancée de 2 px. */
+  .envoyer:active:not(:disabled) { transition-duration: var(--d-instant); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .envoyer:hover:active:not(:disabled) { transform: translateY(-2px) scale(.97); }
+}
+
+/* Marque-page : il se remplit en fondu (prototype l. 311, 160 ms doux) ; le rebond est joué par use-rebond.ts. */
+@media (pointer: fine) {
+  :is(.garder, .btn-f.plein) svg { transition: fill var(--d-court) var(--c-doux); }
+}

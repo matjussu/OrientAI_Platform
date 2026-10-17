@@ -10,6 +10,7 @@ import {
   promo, vignette,
 } from "@/lib/clairiere/fiche"
 
+import { useRebond } from "../use-rebond"
 import { CarteAgrandie } from "./CarteAgrandie"
 
 /**
@@ -54,6 +55,7 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer }: Prop
   const [carte, setCarte] = useState<{ x: number; y: number } | null>(null)
   const carteOuverte = useRef(false)
   const vignetteRef = useRef<HTMLButtonElement>(null)
+  const signet = useRebond<HTMLButtonElement>(sauvegardee)
   useEffect(() => {
     carteOuverte.current = Boolean(carte)
   })
@@ -193,7 +195,8 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer }: Prop
             <h4>{adm.titre}</h4>
             <div className="f-acces">
               {adm.taux !== null && (
-                <div className="anneau" style={{ background: `conic-gradient(#E8B04B 0 ${adm.taux}%, #E4DFD1 ${adm.taux}% 100%)` }} role="img" aria-label={`${adm.taux} % des candidats ont reçu une proposition`}>
+                // Dégradé dans fiche-mouvement.css : l'anneau s'y remplit jusqu'à --taux à l'ouverture (ordinateur).
+                <div className="anneau" style={{ "--taux": `${adm.taux}%` } as CSSProperties} role="img" aria-label={`${adm.taux} % des candidats ont reçu une proposition`}>
                   <b>{adm.taux} %</b>
                 </div>
               )}
@@ -297,7 +300,7 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer }: Prop
         {note && <p className="note-chiffres">{note}</p>}
       </div>
       <div className="fiche-pied" inert={inerte} style={tel ? { paddingBottom: "26px" } : undefined}>
-        <button className="btn-f plein" type="button" aria-pressed={sauvegardee} style={BOUTON_NEUTRE} onClick={basculer}>
+        <button ref={signet} className="btn-f plein" type="button" aria-pressed={sauvegardee} style={BOUTON_NEUTRE} onClick={basculer}>
           <svg viewBox="0 0 24 24" fill={sauvegardee ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M6 4h12v16l-6-4-6 4z" />
           </svg>

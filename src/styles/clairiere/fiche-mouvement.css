@@ -1,0 +1,88 @@
+/* Fiche formation sur ordinateur : entrée, sortie et graphiques (morceau 4 de la fluidité, ordre Jarvis
+   2026-10-17-1615 ; charte du mouvement du prototype, lignes « Fiche formation ouverte » et « Graphiques de la fiche »,
+   CSS du prototype l. 229-230, 330, 350-368).
+
+   Mesure avant (main 1edb1b4, 17/10, verify/clairiere/fiche-mouvement.mesure.mjs) : la fiche était entière dès la
+   première image, et la page voisine sautait de 264 px avant de revenir en glissant (ouverture 540 puis 804 px,
+   fermeture 1256 puis 992 px) : la colonne de la fiche apparaissait d'un coup pendant que la barre latérale glissait.
+
+   La colonne (.fiche-col, HoteFiche) s'ouvre en largeur, de 0 à 440 px plus la gouttière de 12 px (marge négative au
+   départ, comme la colonne de la barre dans coquille.css), en 320 ms tiroir : la même durée et la même courbe que le
+   repli de la barre, qui joue en même temps ; la page voisine change donc de largeur d'un seul mouvement. La fiche est
+   posée au bord gauche de la colonne et la dépasse à droite pendant l'ouverture : elle entre depuis la droite, et
+   arrive en plus de 16 px avec un fondu (prototype). La colonne coupe ce qui dépasse pendant le mouvement seulement,
+   pas au repos, où l'ombre de la fiche reste entière. Par overflow-x: clip, pas par clip-path : une fiche qui dépasse
+   sans être coupée par overflow agrandit la zone défilable de la coquille, et le focus posé sur « Fermer » à
+   l'ouverture faisait défiler la page de 444 px vers la gauche (mesure du 17/10 : main en x -168 à la 1re image).
+
+   Sortie : la fiche repart en 240 ms (charte : sortie = entrée x 0,75) ; la colonne se referme en 320 ms, en phase avec
+   la barre qui se rouvre (même durée qu'elle, pour que la page ne fasse pas d'aller-retour).
+   Mouvement réduit (charte : « Fondu ») : la colonne change de largeur d'un coup, la fiche ne se déplace pas, les
+   graphiques sont déjà remplis. Le fondu écrit ici est ramené à 0,001 ms par la règle globale de globals.css (« Reduced
+   motion », transition-duration !important), comme tous les fondus du site en mouvement réduit, barre latérale
+   comprise (mesure du 17/10 : opacité 1 dès la 1re image) ; écart noté au BACKLOG, pas contourné ici. */
+
+.fiche-col {
+  display: flex;
+  flex: none;
+  width: 440px;
+  margin-left: 0;
+  transition: width var(--d-ample) var(--c-tiroir), margin-left var(--d-ample) var(--c-tiroir);
+}
+.fiche-col > .fiche {
+  transition: opacity var(--d-moyen) var(--c-sortie), transform var(--d-ample) var(--c-tiroir);
+}
+@starting-style {
+  .fiche-col { width: 0; margin-left: -12px; }
+  .fiche-col > .fiche { opacity: 0; transform: translateX(16px); }
+}
+.fiche-col:not([data-repos]) { overflow-x: clip; }
+.fiche-col[data-etat="sortie"] { width: 0; margin-left: -12px; }
+.fiche-col[data-etat="sortie"] > .fiche {
+  opacity: 0;
+  transform: translateX(16px);
+  transition-duration: calc(var(--d-moyen) * .75), calc(var(--d-ample) * .75);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fiche-col { transition: none; }
+  .fiche-col > .fiche { transform: none; transition: opacity var(--d-moyen) var(--c-doux); }
+  .fiche-col[data-etat="sortie"] { width: 440px; margin-left: 0; }
+  .fiche-col[data-etat="sortie"] > .fiche { transform: none; transition: opacity calc(var(--d-moyen) * .75) var(--c-doux); }
+  @starting-style {
+    .fiche-col { width: 440px; margin-left: 0; }
+    .fiche-col > .fiche { transform: none; }
+  }
+}
+
+/* Graphiques : l'anneau se remplit jusqu'au taux (670 ms = --d-scene x 1,6, comme le prototype), les barres des trois
+   années montent (420 ms), la barre des mentions se remplit de gauche à droite (240 ms), en cascade. Joué à l'arrivée
+   des graphiques dans la fiche, c'est-à-dire à l'ouverture, ou à l'arrivée de la fiche quand elle se charge. Ordinateur
+   seulement (décision Matteo 12995 : pas de vérification au téléphone). */
+@property --taux {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+@keyframes fiche-anneau { from { --taux: 0%; } }
+@keyframes fiche-monte { from { transform: scaleY(0); } }
+@keyframes fiche-remplit { from { transform: scaleX(0); } }
+
+/* Le taux est posé par Fiche.tsx (--taux en ligne) ; au repos, le même dégradé qu'avant, au pixel. */
+.anneau { background: conic-gradient(#E8B04B 0 var(--taux), #E4DFD1 var(--taux) 100%); }
+.fiche-col .anneau { animation: fiche-anneau calc(var(--d-scene) * 1.6) var(--c-sortie) both; }
+.fiche-col .tendance i {
+  transform-origin: bottom;
+  animation: fiche-monte var(--d-scene) var(--c-sortie) both;
+}
+.fiche-col .barre-empilee i {
+  transform-origin: left;
+  animation: fiche-remplit var(--d-moyen) var(--c-sortie) both;
+}
+.fiche-col .tendance i:nth-child(2), .fiche-col .barre-empilee i:nth-child(2) { animation-delay: calc(var(--cascade) * 1.5); }
+.fiche-col .tendance i:nth-child(3), .fiche-col .barre-empilee i:nth-child(3) { animation-delay: calc(var(--cascade) * 3); }
+.fiche-col .barre-empilee i:nth-child(4) { animation-delay: calc(var(--cascade) * 4.5); }
+
+@media (prefers-reduced-motion: reduce) {
+  .fiche-col .anneau, .fiche-col .tendance i, .fiche-col .barre-empilee i { animation: none; }
+}

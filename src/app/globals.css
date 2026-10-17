@@ -17,6 +17,9 @@
 @import "../styles/clairiere/lot2.css" layer(clairiere);
 @import "../styles/clairiere/carte-grande.css" layer(clairiere);
 @import "../styles/clairiere/survol-icones.css" layer(clairiere);
+/* Fiche + appui (Claudette 2, ordre 2026-10-17-1615) */
+@import "../styles/clairiere/fiche-mouvement.css" layer(clairiere);
+@import "../styles/clairiere/appui.css" layer(clairiere);
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
