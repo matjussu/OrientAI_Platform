@@ -1,16 +1,18 @@
 "use client"
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react"
-import { flushSync } from "react-dom"
 
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 
+import { DUREES } from "@/lib/clairiere/mouvement"
 import { auPartageDuContenu } from "@/lib/clairiere/scene"
 import "@/styles/clairiere/reglages.css"
 
 import { BarreLaterale } from "./BarreLaterale"
 import { MenuTelephone } from "./MenuTelephone"
-import { IcoMenu, IcoReplier } from "./icones"
+import { PlaceRepli } from "./PlaceRepli"
+import { IcoMenu } from "./icones"
 import { ViewTransition } from "./ViewTransition"
 
 /**
@@ -92,30 +94,22 @@ function Fournisseur({ children }: { children: ReactNode }) {
     setMenuSortie(false)
     setMenuOuvert(false)
   }, [])
-  // Barre latérale de l'ordinateur repliée ou dépliée (étape 2b) : par une transition de vue (scène « barre »,
-  // coquille.css) quand le navigateur en a l'API ; sinon d'un coup, comme avant.
+  // Barre latérale de l'ordinateur repliée ou dépliée (étape 2b-a) : la colonne s'anime en largeur et la page se remet
+  // en page à chaque image, sans rien basculer à la fin (coquille.css, « Barre latérale de l'ordinateur »).
+  // html[data-scene-barre] dure le temps du mouvement : les entrées de la mini-barre ne jouent que sur un geste, jamais
+  // au montage d'une page, et les harnais y lisent la fin du mouvement.
   const repliCourant = useRef(false)
+  const finScene = useRef(0)
   const basculerRepli = useCallback(() => {
     const suivant = !repliCourant.current
-    const appliquer = () => {
-      repliCourant.current = suivant
-      setRepliee(suivant)
-    }
+    repliCourant.current = suivant
     const html = document.documentElement
-    if (typeof document.startViewTransition !== "function" || html.dataset.sceneBarre) {
-      appliquer()
-      return
-    }
     html.dataset.sceneBarre = suivant ? "replier" : "deplier"
-    const page = document.querySelector<HTMLElement>(".cq-ordi > main, main.cq-u-main")
-    // Page dont la mini-barre porte le symbole (accueil, conversation) : le lockup de la barre fait la paire avec lui.
-    if (page?.dataset.vtLogo !== undefined) html.dataset.vtLogo = ""
-    const t = document.startViewTransition(() => flushSync(appliquer))
-    // La promesse rejette si la transition est abandonnée (une navigation qui démarre) ; le nettoyage passe quand même.
-    t.finished.catch(() => null).finally(() => {
-      delete html.dataset.sceneBarre
-      delete html.dataset.vtLogo
-    })
+    window.clearTimeout(finScene.current)
+    // --lent (mouvement.css) ralentit tout le mouvement : la scène dure d'autant.
+    const lent = Number.parseFloat(getComputedStyle(html).getPropertyValue("--lent")) || 1
+    finScene.current = window.setTimeout(() => delete html.dataset.sceneBarre, DUREES.ample * lent)
+    setRepliee(suivant)
   }, [])
   const router = useRouter()
   const ouvrirReglages = useCallback(() => {
@@ -150,6 +144,7 @@ function CoquilleAtelier({ ordi, tel, styleTel = { background: "#F4F1E8", paddin
     <>
       <div className="cq-ordi" style={{ width: "100%", height: "100dvh", background: "#F4F1E8", padding: "12px", display: "flex", gap: "12px", fontFamily: POLICE, color: "#1F3D2B" }}>
         <ColonneBarre repliee={repliee} />
+        <SymboleReplie repliee={repliee} />
         {/* Zone de contenu nommée : transitions entre pages (src/lib/clairiere/scene.ts). Aucun élément ajouté ; seule une
             navigation (paire de part et d'autre) l'anime, jamais une mise à jour dans la page (default « none »). */}
         <ViewTransition name="contenu-ordi" share="vt-contenu" default="none" onShare={auPartageDuContenu}>{ordi}</ViewTransition>
@@ -166,15 +161,32 @@ function CoquilleAtelier({ ordi, tel, styleTel = { background: "#F4F1E8", paddin
 }
 
 /**
- * Colonne de la barre latérale (étape 2b) : montée en permanence, masquée quand la barre est repliée (même rendu
- * qu'avant, où elle était démontée), pour que la scène « barre » ait ses deux états et que la barre garde le sien
- * (défilement, recherche) d'un repli à l'autre.
+ * Colonne de la barre latérale (étape 2b-a) : montée en permanence, refermée en largeur quand la barre est repliée puis
+ * masquée (visibility : rien n'y reste atteignable au clavier), pour que le mouvement ait ses deux états et que la barre
+ * garde le sien (défilement, recherche) d'un repli à l'autre.
  */
 function ColonneBarre({ repliee, classe }: { repliee: boolean; classe?: string }) {
   return (
     <div className={classe ? `cq-barre ${classe}` : "cq-barre"} data-repliee={repliee || undefined}>
       <BarreLaterale />
     </div>
+  )
+}
+
+/**
+ * Symbole de Clairière barre repliée (retour de Matteo du 17/10, 13002) : un seul, posé par la coquille au pixel du
+ * symbole du lockup de la barre ouverte, pour qu'il ne bouge ni au repli ni d'une page à l'autre. Il ne voyage pas avec
+ * la page qui glisse ; il passe en fondu avec celui de la barre, au même endroit (coquille.css, « Symbole commun »).
+ * Les mini-barres des pages lui gardent sa place (.logo-place). Deux teintes : sombre sur le héros de l'accueil.
+ */
+function SymboleReplie({ repliee }: { repliee: boolean }) {
+  return (
+    <Link className="logo-coin" href="/" aria-label="Clairière, accueil" data-visible={repliee || undefined}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- logo officiel servi tel quel, tailles de l'atelier */}
+      <img className="logo-coin-sombre" src="/clairiere/symbole-sombre.svg" alt="" width={27} height={27} />
+      {/* eslint-disable-next-line @next/next/no-img-element -- logo officiel servi tel quel, tailles de l'atelier */}
+      <img className="logo-coin-clair" src="/clairiere/symbole-clair.svg" alt="" width={27} height={27} />
+    </Link>
   )
 }
 
@@ -211,17 +223,14 @@ function CoquilleAncienneCorps({ titre, children }: { titre: string; children: R
   return (
     <div className={menuOuvert ? "cq-u cq-menu-ouvert" : "cq-u"}>
       <ColonneBarre repliee={repliee} classe="cq-u-barre" />
+      <SymboleReplie repliee={repliee} />
       <div className="cq-u-page" data-page-tel="" aria-hidden={menuOuvert || undefined} inert={menuOuvert}>
         {/* Contenu nommé comme celui de la coquille neuve (scene.ts) : la transition joue aussi vers et depuis ces pages.
             Une seule arborescence aux deux tailles : le nom suit la largeur, pour s'apparier à contenu-ordi ou contenu-tel. */}
         <ViewTransition name={telephone ? "contenu-tel" : "contenu-ordi"} share="vt-contenu" default="none" onShare={auPartageDuContenu}>
         <main id="main" tabIndex={-1} className="lecture cq-u-main" style={{ outline: "none" }}>
           <div className="lecture-tete cq-u-ordi-tete">
-            {repliee && (
-              <button className="ico" type="button" aria-label="Afficher le menu" onClick={basculerRepli}>
-                <IcoReplier />
-              </button>
-            )}
+            <PlaceRepli repliee={repliee} onAfficher={basculerRepli} variante="docs" />
             <h2>{titre}</h2>
           </div>
           <div className="cq-u-tete-tel">

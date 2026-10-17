@@ -125,17 +125,15 @@ export function AccueilOrdi({ onSubmit }: Props) {
         <Halo nom="accueil-ordi-vert" />
         <Halo nom="accueil-ordi-or" />
         <Grain style={{ opacity: ".16" }} />
-        {repliee && (
-          <div className="mini-barre" style={{ position: "absolute", left: "16px", top: "17px", display: "flex", alignItems: "center", gap: "6px", padding: "4px", borderRadius: "14px", background: "rgba(244,241,232,.07)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.08)" }}>
-            <Link href="/" aria-label="Clairière, accueil" style={{ display: "flex", padding: "0 6px" }}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- logo officiel servi tel quel, tailles de l'atelier */}
-              <img className="mini-logo" src="/clairiere/symbole-sombre.svg" alt="" style={{ width: "26px", height: "26px" }} />
-            </Link>
-            <button className="ico" type="button" aria-label="Afficher le menu" style={{ color: "#F4F1E8" }} onClick={basculerRepli}>
-              <IcoReplier />
-            </button>
-          </div>
-        )}
+        {/* Mini-barre barre repliée, toujours rendue et passée en fondu (coquille.css, « Symbole commun ») : elle garde la
+            place du symbole commun, posé par la coquille en (32 ; 36,5), 27 px, au pixel du lockup de la barre ouverte ;
+            l'atelier la posait en 16 et 17 avec un symbole de 26 px, 6 et 3 px plus loin. */}
+        <div className="mini-barre repli-fondu" data-visible={repliee || undefined} style={{ position: "absolute", left: "10px", top: "14px", display: "flex", alignItems: "center", gap: "6px", padding: "4px", borderRadius: "14px", background: "rgba(244,241,232,.07)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.08)" }}>
+          <span className="logo-place" aria-hidden="true" style={{ margin: "0 6px" }} />
+          <button className="ico" type="button" aria-label="Afficher le menu" style={{ color: "#F4F1E8" }} onClick={basculerRepli}>
+            <IcoReplier />
+          </button>
+        </div>
         <Salut taille={repliee ? "62px" : "58px"} centre />
         {/* Largeur de l'atelier (680 px, 720 px barre repliée) ; max-width ajouté pour les écrans plus étroits que
             l'artboard, sans effet à 1280 px. */}

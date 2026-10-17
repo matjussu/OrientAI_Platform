@@ -25,7 +25,8 @@ import {
 } from "@/lib/clairiere/echeances"
 
 import { Coquille, useCoquille } from "../Coquille"
-import { IcoMenu, IcoReplier } from "../icones"
+import { TitrePage } from "../TitrePage"
+import { IcoMenu } from "../icones"
 import { useGlisser } from "../use-glisser"
 
 /**
@@ -301,23 +302,15 @@ function LigneOrdi({ page, etape }: { page: Page; etape: Etape }) {
 }
 
 function PageOrdi({ page }: { page: Page }) {
-  const { repliee, basculerRepli } = useCoquille()
   const ref = useRef<HTMLDivElement>(null)
   const fondus = useFondus(ref)
   const t = page.tete
   return (
-    <main id="main" tabIndex={-1} style={{ position: "relative", outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: "column" }}>
+    <main id="main" tabIndex={-1} data-vt-logo="" style={{ position: "relative", outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: "column" }}>
       <section className="poss" aria-labelledby="ech-titre" style={{ gap: "22px" }}>
         <div ref={ref} className="ech-page ech-defile" style={{ position: "absolute", inset: "0", overflowY: "auto", scrollbarWidth: "none", padding: "30px 30px 24px", display: "flex", flexDirection: "column", gap: "22px" }}>
           <div className="ech-tete">
-            <h1 id="ech-titre">
-              {repliee && (
-                <button className="ico titre-bouton" type="button" aria-label="Afficher le menu" onClick={basculerRepli} style={{ marginRight: "8px", verticalAlign: "middle" }}>
-                  <IcoReplier />
-                </button>
-              )}
-              Échéances
-            </h1>
+            <TitrePage id="ech-titre">Échéances</TitrePage>
             <Filtres page={page} tel={false} />
           </div>
           {t && (

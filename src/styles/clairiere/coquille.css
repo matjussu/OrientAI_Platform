@@ -79,74 +79,77 @@
   .cq-tel .champ-r input, .cq-tel .prenom-r, .cq-tel .signal-champ, .cq-tel textarea.resume-r, .cq-tel select { font-size: 16px !important; }
 }
 
-/* Barre latérale de l'ordinateur (étape 2b, ordre Jarvis 2026-10-16-2355 ; charte du prototype, tableau l. 987 :
-   « la barre glisse de 24 px vers son bord et s'efface, la colonne se referme ; la mini-barre apparaît à mi-course »,
-   320 ms, tiroir). Colonne masquée quand la barre est repliée : même rendu que la barre démontée d'avant.
-   Mesure du 17/10 (WebKit, fluidite.mesure.mjs, scène barre) : la colonne animée en largeur, comme le prototype,
-   recalcule et repeint la page à chaque image, 22 à 33 images/s et p95 de 135 à 253 ms, pire que le saut de main ;
-   d'où une transition de vue (Coquille.tsx, basculerRepli), où seule la première image coûte :
-   - contenu : la page nouvelle, dans une boîte arrondie qui va de l'ancienne place à la nouvelle, ancrée à gauche ; un
-     bloc centré (data-vt-centre : le héros de l'accueil) a sa propre boîte, ancrée au centre (ancrer toute la page au
-     centre rognait la frise « Vos dates » des deux côtés, vidéo WebKit du 17/10) ;
-   - barre : glisse de 24 px et s'efface (320 ms tiroir, opacité 240 ms sortie), sous le contenu ; l'inverse au dépli ;
-   - symbole : le lockup de la barre et le symbole de la mini-barre forment une paire, le mot se replie dans le symbole ;
-   - mini-barre et bouton « Afficher le menu » d'un titre : arrivent à mi-course (240 ms, retard 320 x 0,45).
-   Mouvement réduit : fondus seuls (charte : « Fondu »), la boîte du contenu change d'un coup. */
-.cq-barre { display: flex; flex: none; }
-.cq-barre[data-repliee] { display: none; }
-html[data-scene-barre] .cq-ordi > main, html[data-scene-barre] main.cq-u-main { view-transition-name: contenu-barre; }
-html[data-scene-barre] .cq-ordi [data-vt-centre] { view-transition-name: contenu-centre; }
-html[data-scene-barre] .cq-barre > .side { view-transition-name: barre; }
-html[data-scene-barre][data-vt-logo] .cq-barre .side-haut img, html[data-scene-barre] .mini-logo { view-transition-name: logo; }
-html[data-scene-barre] .mini-barre, html[data-scene-barre] .titre-bouton { view-transition-name: mini; }
+/* Barre latérale de l'ordinateur (étape 2b-a, ordre Jarvis 2026-10-17-1325 ; charte du prototype, tableau l. 987 :
+   « la barre glisse vers son bord et s'efface, la colonne se referme ; la mini-barre apparaît à mi-course », 320 ms,
+   tiroir). La colonne s'anime en largeur et la page se remet en page à chaque image : rien ne bascule à la fin.
+   Retour de Matteo du 17/10 (13002) sur la transition de vue d'avant : « la page principale glitch un peu pour se
+   réajuster » ; une transition de vue fige deux images, et la mise en page étroite (colonnes de la frise, cartes) ne
+   pouvait arriver que d'un coup ou par un fondu. Mesure du 17/10, Chromium, accueil et Échéances, intervalles entre
+   images pendant le geste : transition de vue 7 à 10 images sur 40 au-delà de 20 ms (pire 33 à 67 ms), colonne en
+   largeur 0 sur 40 (pire 16,8 ms) ; sous WebKit, la largeur avait été mesurée à 22-33 i/s le même jour (WebKit hors
+   périmètre, décision Matteo 12995 ; BACKLOG). La barre ne glisse pas de 24 px : son symbole reste en place (13002),
+   le reste est coupé par le bord de la colonne qui se referme et s'efface. */
+.cq-barre { display: flex; flex: none; width: 252px; clip-path: inset(-48px 0 -48px -48px); transition: width var(--d-ample) var(--c-tiroir), margin-right var(--d-ample) var(--c-tiroir); }
+.cq-barre > .side { transition: opacity var(--d-moyen) var(--c-sortie); }
+/* Repliée : largeur nulle, gouttière de 12 px rendue (gap de .cq-ordi et .cq-u), puis masquée en fin de course. */
+.cq-barre[data-repliee] { width: 0; margin-right: -12px; visibility: hidden; transition: width var(--d-ample) var(--c-tiroir), margin-right var(--d-ample) var(--c-tiroir), visibility 0s var(--d-ample); }
+.cq-barre[data-repliee] > .side { opacity: 0; }
 
-@keyframes barre-glisse-sort { to { transform: translateX(-24px) } }
-@keyframes barre-glisse-entre { from { transform: translateX(-24px) } }
-@keyframes scene-fondu-sort { to { opacity: 0 } }
-@keyframes scene-fondu-entre { from { opacity: 0 } }
-@keyframes mini-entre { from { opacity: 0; transform: translateX(-8px) scale(.96) } }
+/* Symbole commun (SymboleReplie, Coquille.tsx) : au pixel du symbole du lockup de la barre ouverte, mesuré le 17/10
+   sous Chromium à 1280 x 800 en (32 ; 36,5), 27 px (les 27 premiers pixels du lockup de 117 x 27). Fixe : il ne
+   voyage pas avec la page qui glisse, et passe en fondu (100 ms) avec celui de la barre, au même endroit. */
+.logo-coin { position: fixed; left: 32px; top: 36.5px; width: 27px; height: 27px; z-index: 2; display: block; opacity: 0; visibility: hidden; transition: opacity var(--d-instant) var(--c-sortie), visibility 0s var(--d-instant); }
+.logo-coin[data-visible] { opacity: 1; visibility: visible; transition: opacity var(--d-instant) var(--c-sortie); }
+.logo-coin img { display: block; width: 27px; height: 27px; }
+.logo-coin-sombre, .cq-ordi:has(.heros) .logo-coin-clair { display: none !important; }
+.cq-ordi:has(.heros) .logo-coin-sombre { display: block !important; }
+@media (max-width: 767.98px) { .logo-coin { display: none !important; } }
 
-/* Fond crème : la page n'en a pas (main transparent), et la barre qui glisse dessous transparaissait dans l'interstice de
-   12 px entre l'accueil et « Vos dates » (sonde figée à 25 % du repli, 17/10). */
-/* Empilement : le contenu passe au-dessus de la barre dans les deux sens. Sans z-index, la barre, absente de l'état de
-   départ au dépli, était empilée en dernier et passait sur le contenu (vidéo Chromium du 17/10, images 72 à 75). */
-::view-transition-group(contenu-barre), ::view-transition-group(contenu-centre) { z-index: 1; animation-duration: var(--d-ample); animation-timing-function: var(--c-tiroir); overflow: clip; border-radius: 22px; }
-::view-transition-group(contenu-barre) { background: #F4F1E8; }
-::view-transition-old(contenu-barre), ::view-transition-old(contenu-centre) { display: none; }
-::view-transition-new(contenu-barre), ::view-transition-new(contenu-centre) { animation: none; inset: 0; width: 100%; height: 100%; object-fit: none; object-position: left top; }
-::view-transition-new(contenu-centre) { object-position: center center; }
-/* Dépli : l'image nouvelle (mise en page étroite) dans une boîte encore large laissait le bord droit des panneaux sauter
-   de 264 px vers la gauche à la première image (même vidéo, image 72). On montre l'image de départ, large, qui glisse
-   vers la droite avec le bord gauche de la boîte et passe sous son bord droit, fixe : le chemin inverse du repli, où
-   l'image d'arrivée, large, glisse vers la gauche. La mise en page étroite arrive par un fondu de 100 ms en fin de course (160 ms dédoublait
-   le texte de la frise sur deux images de la vidéo). */
-@media (prefers-reduced-motion: no-preference) {
-  html[data-scene-barre="deplier"]::view-transition-old(contenu-barre), html[data-scene-barre="deplier"]::view-transition-old(contenu-centre) {
-    display: block; inset: 0; width: 100%; height: 100%; object-fit: none; object-position: left top;
-    animation: scene-fondu-sort var(--d-instant) var(--c-sortie) calc(var(--d-ample) - var(--d-instant)) forwards;
-  }
-  html[data-scene-barre="deplier"]::view-transition-old(contenu-centre) { object-position: center center; }
-  html[data-scene-barre="deplier"]::view-transition-new(contenu-barre), html[data-scene-barre="deplier"]::view-transition-new(contenu-centre) {
-    animation: scene-fondu-entre var(--d-instant) var(--c-sortie) calc(var(--d-ample) - var(--d-instant)) backwards;
-  }
-}
+/* Mini-barre de l'accueil (pastille posée sur le héros, hors du flux) : fondu, à 60 % de la course au repli. */
+.repli-fondu { opacity: 0; visibility: hidden; transition: opacity var(--d-instant) var(--c-sortie), visibility 0s var(--d-instant); }
+.repli-fondu[data-visible] { opacity: 1; visibility: visible; transition: opacity var(--d-instant) var(--c-sortie) calc(var(--d-ample) * .6); }
 
-::view-transition-group(barre) { animation: none; }
-::view-transition-old(barre) { animation: barre-glisse-sort var(--d-ample) var(--c-tiroir) forwards, scene-fondu-sort var(--d-moyen) var(--c-sortie) forwards; }
-::view-transition-new(barre) { animation: barre-glisse-entre var(--d-ample) var(--c-tiroir) backwards, scene-fondu-entre var(--d-moyen) var(--c-sortie) backwards; }
+/* Place du symbole (PlaceRepli.tsx) devant un titre : sa place et le bouton « Afficher le menu ». Barre ouverte, taille
+   nulle (la mise en page est celle d'avant, au pixel) ; au repli et au dépli, taille, marges et padding de l'en-tête
+   suivent la colonne (même durée, même courbe) : le titre glisse au lieu de sauter. Géométrie repliée, mesurée par
+   verify/clairiere/logo-alignement.verif.mjs : symbole commun en (32 ; 36,5), bouton en (71 ; 30), 40 px, ligne du titre
+   centrée en y 50 (celle du bouton « Replier le menu » de la barre ouverte).
+   - page (Échéances, Mes possibilités, Rendez-vous, Réglages) : contenu de .ech-page en (43 ; 43) (main en 12, bord de
+     1 px, padding de 30) ; repliée, padding haut 17 (le style en ligne de la page passe par !important), place tirée
+     de 11 px (32), 27 + 12 + 40 = 79 px de large, 8 px avant le titre ;
+   - conv (en-tête de la conversation, pastille de l'atelier 2.4) : bord 1, padding 3, symbole 6 + 27 + 6, écart 6,
+     bouton 40, soit 93 x 48, 12 px avant le titre ; padding de l'en-tête 13 18 9 9 (70 px de haut, comme l'atelier) ;
+   - docs (ancienne coquille) : contenu en 37 (main en 12, bord 1, padding 24), place tirée de 5 px, padding haut 17. */
+.repli-place { box-sizing: border-box; display: flex; align-items: center; flex: none; overflow: hidden; width: 0; height: 0; margin: 0; padding: 0; border: 0 solid transparent; opacity: 0; visibility: hidden;
+  transition: width var(--d-ample) var(--c-tiroir), height var(--d-ample) var(--c-tiroir), margin var(--d-ample) var(--c-tiroir), padding var(--d-ample) var(--c-tiroir), border-width var(--d-ample) var(--c-tiroir), opacity var(--d-instant) var(--c-sortie), visibility 0s var(--d-ample); }
+.repli-place[data-visible] { opacity: 1; visibility: visible;
+  transition: width var(--d-ample) var(--c-tiroir), height var(--d-ample) var(--c-tiroir), margin var(--d-ample) var(--c-tiroir), padding var(--d-ample) var(--c-tiroir), border-width var(--d-ample) var(--c-tiroir), opacity var(--d-instant) var(--c-sortie) calc(var(--d-ample) * .6); }
+.repli-place > * { flex: none; }
+.logo-place { display: block; width: 27px; height: 27px; }
+.repli-page, .repli-docs { gap: 12px; }
+.repli-page[data-visible] { width: 79px; height: 40px; margin: 0 8px 0 -11px; }
+.repli-docs[data-visible] { width: 79px; height: 40px; margin: 0 8px 0 -5px; }
+.repli-conv { gap: 6px; border-radius: 12px; background: #F4F1E8; border-color: #EDE8DC; }
+.repli-conv .logo-place { margin: 0 6px; }
+.repli-conv .ico { width: 40px; height: 40px; color: #1F3D2B; }
+.repli-conv[data-visible] { width: 93px; height: 48px; margin: 0 12px 0 0; padding: 3px; border-width: 1px; }
 
-::view-transition-group(logo) { z-index: 3; animation-duration: var(--d-ample); animation-timing-function: var(--c-tiroir); overflow: clip; }
-::view-transition-old(logo), ::view-transition-new(logo) { inset: 0; width: 100%; height: 100%; object-fit: none; object-position: left center; animation-duration: var(--d-ample); animation-timing-function: var(--c-tiroir); }
+.titre-ligne { display: flex; align-items: center; min-width: 0; }
+.ech-page { transition: padding-top var(--d-ample) var(--c-tiroir); }
+.ech-page:has(.repli-place[data-visible]) { padding-top: 17px !important; }
+.tete-conv, .cq-u-ordi-tete { transition: padding var(--d-ample) var(--c-tiroir); }
+.tete-conv[data-repliee] { padding: 13px 18px 9px 9px; }
+.cq-u-ordi-tete:has(.repli-place[data-visible]) { padding-top: 17px; padding-bottom: 9px; }
+/* Sous-titre d'en-tête (Rendez-vous) aligné sous le titre décalé : -11 + 79 + 8 = 76 px (planche du 17/10). */
+.poss-tete > div > p { transition: padding-left var(--d-ample) var(--c-tiroir); }
+.poss-tete > div:has(.repli-place[data-visible]) > p { padding-left: 76px; }
 
-::view-transition-group(mini) { z-index: 2; animation: none; }
-::view-transition-new(mini) { animation: mini-entre var(--d-moyen) var(--c-sortie) calc(var(--d-ample) * .45) backwards; }
-::view-transition-old(mini) { animation: scene-fondu-sort calc(var(--d-moyen) * .75) var(--c-sortie) forwards; }
+/* Accueil : salutation et champ plus grands barre repliée (atelier 1.2), à la même course que la colonne. */
+.cq-ordi .heros h1.salut { transition: font-size var(--d-ample) var(--c-tiroir); }
+.cq-ordi .heros form.champ { transition: width var(--d-ample) var(--c-tiroir); }
 
+/* Mouvement réduit (charte : « Fondu ») : la mise en page change d'un coup, les fondus restent. */
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(contenu-barre), ::view-transition-group(contenu-centre), ::view-transition-group(logo) { animation: none; }
-  ::view-transition-old(barre) { animation: scene-fondu-sort var(--d-moyen) var(--c-doux) forwards; }
-  ::view-transition-new(barre) { animation: scene-fondu-entre var(--d-moyen) var(--c-doux) backwards; }
-  ::view-transition-old(logo) { animation: scene-fondu-sort var(--d-moyen) var(--c-doux) forwards; }
-  ::view-transition-new(logo) { animation: scene-fondu-entre var(--d-moyen) var(--c-doux) backwards; }
-  ::view-transition-new(mini) { animation: scene-fondu-entre var(--d-moyen) var(--c-doux) backwards; }
+  .cq-barre, .cq-barre[data-repliee], .repli-place, .repli-place[data-visible], .ech-page, .tete-conv, .cq-u-ordi-tete, .poss-tete > div > p, .cq-ordi .heros h1.salut, .cq-ordi .heros form.champ { transition-property: opacity, visibility; }
+  .cq-barre > .side { transition: opacity var(--d-moyen) var(--c-doux); }
 }
