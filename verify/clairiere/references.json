@@ -116,6 +116,17 @@
         "div[style*=\"left: 16px; top: 17px\"] { left: 10px; top: 14px }": 1
       },
       "sha256": "11a003410d239386fc785a5fa96cb4a8e74e0caad801bf3d3824e5909068e72e"
+    },
+    "masque": {
+      "zones": [
+        {
+          "x": 32,
+          "y": 36,
+          "width": 27,
+          "height": 28
+        }
+      ],
+      "sha256": "90b09f7fe8d19ea7b14d6af6b2888be469e80815531cb300703ba544dc37b9bc"
     }
   },
   "Home-2-menu-tel-retour.png": {

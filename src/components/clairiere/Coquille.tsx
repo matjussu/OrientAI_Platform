@@ -99,16 +99,33 @@ function Fournisseur({ children }: { children: ReactNode }) {
   // html[data-scene-barre] dure le temps du mouvement : les entrées de la mini-barre ne jouent que sur un geste, jamais
   // au montage d'une page, et les harnais y lisent la fin du mouvement.
   const repliCourant = useRef(false)
-  const finScene = useRef(0)
+  const finScene = useRef<() => void>(() => {})
   const basculerRepli = useCallback(() => {
     const suivant = !repliCourant.current
     repliCourant.current = suivant
     const html = document.documentElement
     html.dataset.sceneBarre = suivant ? "replier" : "deplier"
-    window.clearTimeout(finScene.current)
-    // --lent (mouvement.css) ralentit tout le mouvement : la scène dure d'autant.
+    // Fin de la scène : à la fin de la transition de largeur de la colonne (un minuteur partait au clic, une image avant
+    // la transition, et la colonne mesurait encore 0,09 px à la fin annoncée : conformité 2.4 du 17/10). Minuteur de
+    // secours (mouvement réduit : pas de transition), --lent compris (mouvement.css).
+    finScene.current()
+    const colonne = document.querySelector<HTMLElement>(".cq-barre")
     const lent = Number.parseFloat(getComputedStyle(html).getPropertyValue("--lent")) || 1
-    finScene.current = window.setTimeout(() => delete html.dataset.sceneBarre, DUREES.ample * lent)
+    const fin = () => {
+      window.clearTimeout(secours)
+      colonne?.removeEventListener("transitionend", surFin)
+      finScene.current = () => {}
+      delete html.dataset.sceneBarre
+    }
+    const surFin = (e: TransitionEvent) => {
+      if (e.target === colonne && e.propertyName === "width") fin()
+    }
+    colonne?.addEventListener("transitionend", surFin)
+    const secours = window.setTimeout(fin, DUREES.ample * lent + 200)
+    finScene.current = () => {
+      window.clearTimeout(secours)
+      colonne?.removeEventListener("transitionend", surFin)
+    }
     setRepliee(suivant)
   }, [])
   const router = useRouter()
