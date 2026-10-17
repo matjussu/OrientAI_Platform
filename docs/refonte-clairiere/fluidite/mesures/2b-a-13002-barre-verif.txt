@@ -1,0 +1,36 @@
+OK   / replier : colonne en 320 ms tiroir (largeur 320,cubic-bezier(0.32, 0.72, 0, 1), gouttière 320,cubic-bezier(0.32, 0.72, 0, 1))
+OK   / replier : contenu de la barre en fondu 240 ms sortie (240,cubic-bezier(0.23, 1, 0.32, 1))
+FAIL / replier : aucune image au-delà de 20 ms (pire 33.3 ms sur 20 ; charge 3.85)
+OK   / replier : barre masquée au repos
+OK   / : barre repliée hors d'atteinte au clavier
+OK   / deplier : colonne en 320 ms tiroir (largeur 320,cubic-bezier(0.32, 0.72, 0, 1), gouttière 320,cubic-bezier(0.32, 0.72, 0, 1))
+OK   / deplier : contenu de la barre en fondu 240 ms sortie (240,cubic-bezier(0.23, 1, 0.32, 1))
+OK   / deplier : aucune image au-delà de 20 ms (pire 16.7 ms sur 23 ; charge 3.85)
+OK   / deplier : barre visible au repos
+OK   / : 0 erreur console ()
+OK   / réduit replier : largeur d'un coup (0, 0)
+OK   / réduit replier : barre masquée au repos
+OK   / réduit : barre repliée hors d'atteinte au clavier
+OK   / réduit deplier : largeur d'un coup (252, 252)
+OK   / réduit deplier : barre visible au repos
+OK   / réduit : 0 erreur console ()
+OK   /echeances replier : colonne en 320 ms tiroir (largeur 320,cubic-bezier(0.32, 0.72, 0, 1), gouttière 320,cubic-bezier(0.32, 0.72, 0, 1))
+OK   /echeances replier : contenu de la barre en fondu 240 ms sortie (240,cubic-bezier(0.23, 1, 0.32, 1))
+OK   /echeances replier : aucune image au-delà de 20 ms (pire 16.8 ms sur 23 ; charge 3.54)
+OK   /echeances replier : barre masquée au repos
+OK   /echeances : barre repliée hors d'atteinte au clavier
+OK   /echeances deplier : colonne en 320 ms tiroir (largeur 320,cubic-bezier(0.32, 0.72, 0, 1), gouttière 320,cubic-bezier(0.32, 0.72, 0, 1))
+OK   /echeances deplier : contenu de la barre en fondu 240 ms sortie (240,cubic-bezier(0.23, 1, 0.32, 1))
+OK   /echeances deplier : aucune image au-delà de 20 ms (pire 16.8 ms sur 23 ; charge 3.54)
+OK   /echeances deplier : barre visible au repos
+OK   /echeances : 0 erreur console ()
+OK   /echeances réduit replier : largeur d'un coup (0, 0)
+OK   /echeances réduit replier : barre masquée au repos
+OK   /echeances réduit : barre repliée hors d'atteinte au clavier
+OK   /echeances réduit deplier : largeur d'un coup (252, 252)
+OK   /echeances réduit deplier : barre visible au repos
+OK   /echeances réduit : 0 erreur console ()
+OK   / : page repliée par le mouvement à la même place que sans mouvement (98 éléments, 0 écarts)
+OK   /echeances : page repliée par le mouvement à la même place que sans mouvement (270 éléments, 0 écarts)
+
+VERIF : 1 echec(s)

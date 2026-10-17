@@ -10,7 +10,8 @@ import { useA11yPrefs, type TailleTexte } from "@/hooks/use-a11y-prefs"
 import { effacerTout, phraseEffacement } from "@/lib/clairiere/effacement"
 
 import { Coquille, useCoquille } from "../Coquille"
-import { IcoMenu, IcoReplier } from "../icones"
+import { TitrePage } from "../TitrePage"
+import { IcoMenu } from "../icones"
 
 /**
  * Page Réglages de la refonte Clairière (atelier : 9.1 Reg-1-page ordinateur et téléphone haut et bas, 9.2
@@ -367,24 +368,16 @@ function Toast({ page, style }: { page: Page; style: React.CSSProperties }) {
 // ---------- Ordinateur ----------
 
 function PageOrdi({ page }: { page: Page }) {
-  const { repliee, basculerRepli } = useCoquille()
   const ref = useRef<HTMLDivElement>(null)
   const fondus = useFondus(ref)
   return (
     <>
-      <main id="main" tabIndex={-1} inert={page.confirmer} style={{ position: "relative", outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: "column" }}>
+      <main id="main" tabIndex={-1} data-vt-logo="" inert={page.confirmer} style={{ position: "relative", outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: "column" }}>
         <section className="poss" aria-labelledby="regl-titre" style={{ gap: "24px" }}>
           <div ref={ref} className="ech-page regl-defile" style={{ position: "absolute", inset: "0", overflowY: "auto", scrollbarWidth: "none", padding: "30px 30px 24px", display: "flex", flexDirection: "column", gap: "24px" }}>
             <div className="poss-tete">
               <div>
-                <h1 id="regl-titre">
-                  {repliee && (
-                    <button className="ico" type="button" aria-label="Afficher le menu" onClick={basculerRepli} style={{ marginRight: "8px", verticalAlign: "middle" }}>
-                      <IcoReplier />
-                    </button>
-                  )}
-                  Réglages
-                </h1>
+                <TitrePage id="regl-titre">Réglages</TitrePage>
               </div>
             </div>
             <div className="regl-grille">

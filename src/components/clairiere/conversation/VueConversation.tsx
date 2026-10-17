@@ -8,10 +8,12 @@ import { majuscule } from "@/lib/clairiere/reponse"
 import { useCoquille } from "../Coquille"
 import { Halo } from "../Decor"
 import { HoteFiche, useFicheOuverte } from "../fiche/HoteFiche"
+import { PlaceRepli } from "../PlaceRepli"
 import { useDictee } from "../use-dictee"
-import { IcoMenu, IcoReplier } from "../icones"
+import { IcoMenu } from "../icones"
 import type { Variante } from "./Reponse"
 import { ViewTransition } from "../ViewTransition"
+import { COURBES, DUREES } from "@/lib/clairiere/mouvement"
 
 /**
  * Lecture d'une conversation (atelier : 2.1 Conv-1-attente, 2.2 Conv-2C-reponse, ordinateur et téléphone). Balisage
@@ -32,8 +34,8 @@ function useRepli(plie: boolean) {
     if (!plie || !el) return
     el.style.overflow = "hidden"
     el.animate([{ height: `${el.offsetHeight}px`, opacity: 1 }, { height: "0px", opacity: 0, paddingTop: "0px", paddingBottom: "0px" }], {
-      duration: 240,
-      easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+      duration: DUREES.moyen,
+      easing: COURBES.sortie,
       fill: "forwards",
     })
   }, [plie])
@@ -174,30 +176,20 @@ export function VueConversationOrdi({ titre, fil, champ, symbole, confirmation, 
   const tresGrand = useA11yPrefs().prefs.tailleTexte === "tres-grand"
   return (
     <>
-      <main id="main" tabIndex={-1} inert={Boolean(calque)} style={{ outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: fiche ? "row" : "column", gap: "12px" }}>
+      <main id="main" tabIndex={-1} data-vt-logo="" inert={Boolean(calque)} style={{ outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: fiche ? "row" : "column", gap: "12px" }}>
         {/* Titre de page pour les lecteurs d'écran (axe page-has-heading-one) ; l'atelier n'en a pas : masqué (.vh). */}
         <h1 className="vh">Conversation avec Claire</h1>
         <section className={tresGrand ? "lecture tg-o" : "lecture"} aria-label="Conversation">
           {/* Barre repliée : l'en-tête de l'atelier 2.4 (seul écran qui dessine la conversation repliée), une pastille
-              avec le symbole et « Afficher le menu ». */}
-          {repliee ? (
-            <div className="lecture-tete" style={{ paddingLeft: "12px" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: "12px", minWidth: "0" }}>
-                <span style={{ display: "flex", alignItems: "center", gap: "2px", padding: "3px", borderRadius: "12px", background: "#F4F1E8", border: "1px solid #EDE8DC" }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- logo officiel servi tel quel, tailles de l'atelier */}
-                  <img src="/clairiere/symbole-clair.svg" alt="" style={{ width: "24px", height: "24px", margin: "0 6px" }} />
-                  <button className="ico" type="button" aria-label="Afficher le menu" style={{ width: "36px", height: "36px", color: "#1F3D2B" }} onClick={basculerRepli}>
-                    <IcoReplier />
-                  </button>
-                </span>
-                <h2>{titre}</h2>
-              </div>
-            </div>
-          ) : (
-            <div className="lecture-tete">
+              avec le symbole et « Afficher le menu ». Toujours rendue (PlaceRepli) : sa taille et le padding de l'en-tête suivent la
+              colonne de la barre (coquille.css, « Place du symbole ») ; repliée, symbole commun en (32 ; 36,5), bouton en
+              (71 ; 30), en-tête de 70 px comme l'atelier. */}
+          <div className="lecture-tete" data-tete="conv" data-repliee={repliee || undefined}>
+            <div style={{ display: "flex", alignItems: "center", minWidth: "0" }}>
+              <PlaceRepli repliee={repliee} onAfficher={basculerRepli} variante="conv" />
               <h2>{titre}</h2>
             </div>
-          )}
+          </div>
           {/* Marge basse de 118 px : celle des écrans 6.x, 3.x et 4.x ordinateur (2.x n'en met pas ; invisible tant que le
               fil est en haut) ; le dernier contenu ne passe pas sous le champ flottant quand le fil est défilé en bas. */}
           {/* Fil en région live (RGAA / WCAG 4.1.3), comme #conversation de fb1ca08 (Conversation.tsx:173-177) : la

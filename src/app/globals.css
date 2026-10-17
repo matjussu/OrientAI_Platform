@@ -12,6 +12,7 @@
 @import "../styles/clairiere/clairiere.css" layer(clairiere);
 @import "../styles/clairiere/atelier-tete.css" layer(clairiere);
 @import "../styles/clairiere/coquille.css" layer(clairiere);
+@import "../styles/clairiere/mouvement.css" layer(clairiere);
 @import "../styles/clairiere/lot1.css" layer(clairiere);
 @import "../styles/clairiere/lot2.css" layer(clairiere);
 @import "../styles/clairiere/carte-grande.css" layer(clairiere);

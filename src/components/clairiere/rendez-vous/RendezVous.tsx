@@ -32,7 +32,8 @@ import {
 } from "@/lib/clairiere/rendez-vous-textes"
 
 import { Coquille, useCoquille } from "../Coquille"
-import { IcoMenu, IcoReplier } from "../icones"
+import { TitrePage } from "../TitrePage"
+import { IcoMenu } from "../icones"
 
 /**
  * Page Rendez-vous, version équipe (atelier : 8.4 Rdv-4-equipe ordinateur, téléphone haut et bas ; 8.5
@@ -701,24 +702,16 @@ function Confirme({ page, tel }: { page: Page; tel: boolean }) {
 
 function PageOrdi() {
   const page = usePageRdv()
-  const { repliee, basculerRepli } = useCoquille()
   const ref = useRef<HTMLDivElement>(null)
   const fondus = useFondus(ref)
   const confirme = page.mode === "confirme" && page.rdv
   return (
-    <main id="main" tabIndex={-1} style={{ outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: "column" }}>
+    <main id="main" tabIndex={-1} data-vt-logo="" style={{ outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: "column" }}>
       <section className="poss" aria-labelledby="rdv-titre" style={{ gap: "22px" }}>
         <div ref={ref} className="ech-page rdv-defile" style={{ position: "absolute", inset: "0", overflowY: "auto", scrollbarWidth: "none", padding: "30px 30px 24px", display: "flex", flexDirection: "column", gap: "22px" }}>
           <div className="poss-tete">
             <div>
-              <h1 id="rdv-titre">
-                {repliee && (
-                  <button className="ico" type="button" aria-label="Afficher le menu" onClick={basculerRepli} style={{ marginRight: "8px", verticalAlign: "middle" }}>
-                    <IcoReplier />
-                  </button>
-                )}
-                Rendez-vous
-              </h1>
+              <TitrePage id="rdv-titre">Rendez-vous</TitrePage>
               <p>{T.intro}</p>
             </div>
           </div>

@@ -51,9 +51,12 @@ const titreSimule = (page) => page.route("**/api/v1/titre", (r) => r.fulfill({ s
   check(v1.length === 0, `ordi : axe sur l'accueil : ${v1.length ? v1.join(" | ") : "0 violation"}`)
 
   await ordi.getByRole("button", { name: "Replier le menu" }).click()
+  // Repli par une transition de vue depuis l'étape 2b : l'état se lit à la fin de la scène « barre ».
+  await p.waitForSelector("html:not([data-scene-barre])", { state: "attached" })
   check(!(await ordi.locator('nav[aria-label="Navigation principale"]').isVisible()), "ordi : « Replier le menu » masque la barre (écran 1.2)")
   check(Number((await ordi.locator("h1.salut").evaluate((h) => getComputedStyle(h).fontSize)).replace("px", "")) === 62, "ordi : salutation à 62 px barre repliée")
   await ordi.getByRole("button", { name: "Afficher le menu" }).click()
+  await p.waitForSelector("html:not([data-scene-barre])", { state: "attached" })
   check(await ordi.locator('nav[aria-label="Navigation principale"]').isVisible(), "ordi : « Afficher le menu » la rétablit")
 
   await ordi.getByRole("link", { name: "Devenir kiné : le parcours" }).click()

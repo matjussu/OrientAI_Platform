@@ -34,10 +34,10 @@
 .symbole .soleil { fill: #E8B04B; }
 .symbole circle { transform-box: fill-box; transform-origin: center; }
 .anim-eclosion circle:not(.soleil) {
-  animation: eclot 2s cubic-bezier(.23, 1, .32, 1) infinite;
+  animation: eclot 2s var(--c-sortie) infinite;
   animation-delay: calc((var(--d) * .9 - 2) * 1s);
 }
-.anim-eclosion .soleil { animation: soleil-pulse 2s cubic-bezier(.23, 1, .32, 1) infinite; }
+.anim-eclosion .soleil { animation: soleil-pulse 2s var(--c-sortie) infinite; }
 @keyframes eclot { 0% { opacity: .25 } 12% { opacity: 1 } 55% { opacity: .25 } 100% { opacity: .25 } }
 @keyframes soleil-pulse { 0% { transform: scale(1.15) } 30%, 100% { transform: scale(1) } }
 .etape.cours .reflet { animation: reflet 1.8s linear infinite; }
@@ -61,31 +61,31 @@
    (conversation-mouvement.verif.mjs, 15/10). */
 @keyframes apparait { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
 @keyframes fondu { from { opacity: 0 } to { opacity: 1 } }
-.etapes .etape { animation: apparait 240ms cubic-bezier(.23, 1, .32, 1) backwards; }
-.etapes .etape.faite .marque { animation: apparait 240ms cubic-bezier(.23, 1, .32, 1); }
-.claire.montre > *, .claire.montre .carte-f { animation: apparait 240ms cubic-bezier(.23, 1, .32, 1) backwards; }
-.claire.montre > *:nth-child(2) { animation-delay: 80ms; }
-.claire.montre > *:nth-child(3) { animation-delay: 120ms; }
-.claire.montre > *:nth-child(n+4) { animation-delay: 320ms; }
-.claire.montre .carte-f:nth-child(2) { animation-delay: 160ms; }
-.claire.montre .carte-f:nth-child(3) { animation-delay: 200ms; }
-.claire.montre .carte-f:nth-child(4) { animation-delay: 240ms; }
+.etapes .etape { animation: apparait var(--d-moyen) var(--c-sortie) backwards; }
+.etapes .etape.faite .marque { animation: apparait var(--d-moyen) var(--c-sortie); }
+.claire.montre > *, .claire.montre .carte-f { animation: apparait var(--d-moyen) var(--c-sortie) backwards; }
+.claire.montre > *:nth-child(2) { animation-delay: calc(var(--cascade) * 2); }
+.claire.montre > *:nth-child(3) { animation-delay: calc(var(--cascade) * 3); }
+.claire.montre > *:nth-child(n+4) { animation-delay: calc(var(--cascade) * 8); }
+.claire.montre .carte-f:nth-child(2) { animation-delay: calc(var(--cascade) * 4); }
+.claire.montre .carte-f:nth-child(3) { animation-delay: calc(var(--cascade) * 5); }
+.claire.montre .carte-f:nth-child(4) { animation-delay: calc(var(--cascade) * 6); }
 /* Encart d'aide, hors du bloc de Claire (1c, 3.2 et 3.3) : il entre avec la réponse, en tête pour un mal-être fort,
    après la cascade pour un léger. */
-.aide.montre { animation: apparait 240ms cubic-bezier(.23, 1, .32, 1) backwards; }
-.aide.montre.apres { animation-delay: 400ms; }
+.aide.montre { animation: apparait var(--d-moyen) var(--c-sortie) backwards; }
+.aide.montre.apres { animation-delay: calc(var(--cascade) * 10); }
 /* globals.css (fb1ca08, l. 653) ramène toute animation à 0,001 ms en mouvement réduit ; la charte y prévoit un fondu
    pour ces mouvements (tableau l. 994-996) : durée rendue ici, plus spécifique, `!important` contre `!important`. */
 @media (prefers-reduced-motion: reduce) {
-  .etapes .etape, .etapes .etape.faite .marque { animation: fondu 240ms ease backwards; animation-duration: 240ms !important; }
-  .claire.montre > *, .claire.montre .carte-f, .aide.montre { animation: fondu 240ms ease backwards; animation-duration: 240ms !important; animation-delay: 0s !important; }
+  .etapes .etape, .etapes .etape.faite .marque { animation: fondu var(--d-moyen) var(--c-doux) backwards; animation-duration: var(--d-moyen) !important; }
+  .claire.montre > *, .claire.montre .carte-f, .aide.montre { animation: fondu var(--d-moyen) var(--c-doux) backwards; animation-duration: var(--d-moyen) !important; animation-delay: 0s !important; }
 }
 
 /* Symbole qui voyage d'étape en étape puis se pose sur Vérifié (SymboleVoyageur.tsx ; prototype l. 264, .c-logo :
    translation 240 ms, courbe « déplacement », jouée par FLIP dans le composant). Le conteneur défilant du fil est son
    repère : il défile avec le contenu. Mouvement réduit : posé sans trajet. */
 .fil[data-defilant] { position: relative; }
-.symbole-voyageur { position: absolute; left: 0; top: 0; display: block; transform-origin: 0 0; pointer-events: none; transition: opacity 160ms ease; }
+.symbole-voyageur { position: absolute; left: 0; top: 0; display: block; transform-origin: 0 0; pointer-events: none; transition: opacity var(--d-court) var(--c-doux); }
 
 /* Transitions de navigation (sous-lot « mouvement », src/lib/clairiere/scene.ts). Classes posées par les
    <ViewTransition> de React pour une navigation seulement (share ; default « none » : aucune mise à jour dans une page)
@@ -94,16 +94,17 @@
    passage sur la première bulle. La racine (barre latérale comprise) n'est jamais animée : elle bascule d'un coup, et
    elle est identique d'une page à l'autre.
 
-   Entre deux pages (Matteo 12825) : le contenu sortant s'efface (100 ms : ce qui sort repart plus vite qu'il n'est entré,
-   principe de la charte), l'entrant apparaît en montant de 6 px (150 ms, sortie). Les groupes ne se déplacent pas
-   (durée 0). Mouvement réduit : rien. */
+   Entre deux pages : le contenu sortant s'efface (180 ms, doux : ce qui sort repart plus vite qu'il n'est entré, sortie
+   = entrée x 0,75), l'entrant apparaît en montant de 6 px (240 ms, sortie). Étape 2b (ordre Jarvis 2026-10-16-2355,
+   retour de Matteo du 16/10 au soir : « transitions entre pages assez brusques ») : remplace les 100 et 150 ms de la
+   décision 12825, prises plus courtes que la charte. Les groupes ne se déplacent pas (durée 0). Mouvement réduit : rien. */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 @keyframes vt-sortie-page { to { opacity: 0 } }
 @keyframes vt-entree-page { from { opacity: 0; transform: translateY(6px) } }
 ::view-transition-group(.vt-contenu), ::view-transition-group(.vt-champ) { animation-duration: 0s; }
 ::view-transition-group(.vt-champ) { z-index: 2; }
-::view-transition-old(.vt-contenu), ::view-transition-old(.vt-champ) { animation: vt-sortie-page 100ms ease-out forwards; }
-::view-transition-new(.vt-contenu), ::view-transition-new(.vt-champ) { animation: vt-entree-page 150ms cubic-bezier(.23, 1, .32, 1) backwards; }
+::view-transition-old(.vt-contenu), ::view-transition-old(.vt-champ) { animation: vt-sortie-page calc(var(--d-moyen) * .75) var(--c-doux) forwards; }
+::view-transition-new(.vt-contenu), ::view-transition-new(.vt-champ) { animation: vt-entree-page var(--d-moyen) var(--c-sortie) backwards; }
 
 /* Question posée à l'accueil (charte du prototype, tableau l. 993 ; code l. 1353-1372). Attribut posé au geste d'envoi
    (scene.ts). L'accueil s'efface avec un léger flou (240 ms, sortie) pendant que la conversation apparaît (240 ms) ; le
@@ -112,12 +113,12 @@
 @keyframes vt-sortie-accueil { to { opacity: 0; filter: blur(4px); transform: scale(.985) } }
 @keyframes vt-fondu-sortie { to { opacity: 0 } }
 @keyframes vt-fondu-entree { from { opacity: 0 } }
-html[data-passage="question"]::view-transition-old(.vt-contenu) { animation: vt-sortie-accueil 240ms cubic-bezier(.23, 1, .32, 1) forwards; }
-html[data-passage="question"]::view-transition-new(.vt-contenu) { animation: vt-fondu-entree 240ms cubic-bezier(.23, 1, .32, 1) backwards; }
-html[data-passage="question"]::view-transition-group(.vt-champ) { animation-duration: 420ms; animation-timing-function: cubic-bezier(.77, 0, .175, 1); }
-html[data-passage="question"]::view-transition-old(.vt-champ) { animation: vt-fondu-sortie 240ms cubic-bezier(.23, 1, .32, 1) forwards; }
-html[data-passage="question"]::view-transition-new(.vt-champ) { animation: vt-fondu-entree 240ms cubic-bezier(.23, 1, .32, 1) backwards; }
-::view-transition-group(.vt-bulle) { z-index: 3; animation: vt-fondu-entree 240ms cubic-bezier(.23, 1, .32, 1) backwards; }
+html[data-passage="question"]::view-transition-old(.vt-contenu) { animation: vt-sortie-accueil var(--d-moyen) var(--c-sortie) forwards; }
+html[data-passage="question"]::view-transition-new(.vt-contenu) { animation: vt-fondu-entree var(--d-moyen) var(--c-sortie) backwards; }
+html[data-passage="question"]::view-transition-group(.vt-champ) { animation-duration: var(--d-scene); animation-timing-function: var(--c-deplacement); }
+html[data-passage="question"]::view-transition-old(.vt-champ) { animation: vt-fondu-sortie var(--d-moyen) var(--c-sortie) forwards; }
+html[data-passage="question"]::view-transition-new(.vt-champ) { animation: vt-fondu-entree var(--d-moyen) var(--c-sortie) backwards; }
+::view-transition-group(.vt-bulle) { z-index: 3; animation: vt-fondu-entree var(--d-moyen) var(--c-sortie) backwards; }
 ::view-transition-new(.vt-bulle) { animation: none; }
 
 /* Avis de Clairière (avis.tsx, hôte fixe hors de la zone de contenu, donc dans la racine) : nommé le temps d'une
@@ -131,7 +132,7 @@ html:active-view-transition .toast:not(.cq-ordi .toast, .cq-tel .toast) { view-t
 ::view-transition-new(avis) { animation: none; }
 
 /* Navigateur sans l'API, après une question (page-conversation.tsx) : la conversation apparaît en fondu. */
-html[data-repli] #main, html[data-repli] #main-tel { animation: vt-fondu-entree 240ms cubic-bezier(.23, 1, .32, 1) backwards; }
+html[data-repli] #main, html[data-repli] #main-tel { animation: vt-fondu-entree var(--d-moyen) var(--c-sortie) backwards; }
 
 /* Mouvement réduit. Entre pages : rien. Question : fondu enchaîné (charte, « Animations réduites »), sans flou ni
    trajet ; le champ est déjà à sa place (groupe en durée 0), l'ancien disparaît. globals.css ramène les animations
@@ -139,12 +140,12 @@ html[data-repli] #main, html[data-repli] #main-tel { animation: vt-fondu-entree 
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(.vt-contenu), ::view-transition-old(.vt-champ),
   ::view-transition-new(.vt-contenu), ::view-transition-new(.vt-champ) { animation: none; }
-  html[data-passage="question"]::view-transition-old(.vt-contenu) { animation: vt-fondu-sortie 240ms ease forwards; }
+  html[data-passage="question"]::view-transition-old(.vt-contenu) { animation: vt-fondu-sortie var(--d-moyen) var(--c-doux) forwards; }
   html[data-passage="question"]::view-transition-new(.vt-contenu),
-  html[data-passage="question"]::view-transition-new(.vt-champ) { animation: vt-fondu-entree 240ms ease backwards; }
+  html[data-passage="question"]::view-transition-new(.vt-champ) { animation: vt-fondu-entree var(--d-moyen) var(--c-doux) backwards; }
   html[data-passage="question"]::view-transition-group(.vt-champ) { animation-duration: 0s; }
   html[data-passage="question"]::view-transition-old(.vt-champ) { animation: none; opacity: 0; }
-  html[data-repli] #main, html[data-repli] #main-tel { animation-duration: 240ms !important; }
+  html[data-repli] #main, html[data-repli] #main-tel { animation-duration: var(--d-moyen) !important; }
 }
 
 /* « Vos questions » et ses résultats de recherche défilent dans la barre latérale (molette, tactile, clavier).

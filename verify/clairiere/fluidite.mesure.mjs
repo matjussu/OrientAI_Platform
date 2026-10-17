@@ -50,6 +50,11 @@ const VARIANTE_CSS = {
   "sans-anim": "*, *::before, *::after { animation: none !important; }",
   "sans-champ": ".lecture form.champ { display: none !important; }",
   "sans-degrade": "* { background-image: none !important; }",
+  // Scène « barre » (étape 2b) : coût du découpage arrondi des groupes du contenu, puis de tout découpage.
+  "vt-sans-arrondi": "::view-transition-group(*) { border-radius: 0 !important; }",
+  "vt-sans-decoupe": "::view-transition-group(*) { border-radius: 0 !important; overflow: visible !important; }",
+  "vt-sans-fond": "::view-transition-group(*) { background: none !important; }",
+  "vt-sans-taille": "::view-transition-group(contenu-barre), ::view-transition-group(contenu-centre), ::view-transition-group(logo) { animation: none !important; }",
   "sans-melange": "* { mix-blend-mode: normal !important; }",
   "sans-ombre-feuille": "nav[aria-label='Menu'] { box-shadow: none !important; }",
   "sans-ombre-page": ".heros, .heros * { box-shadow: none !important; }",
@@ -103,7 +108,7 @@ const finAnimations = (page) =>
 
 /** Instrumentation dans la page : images, tâches longues, décalages, dérive des éléments du conteneur. */
 function demarrer(selDefilant) {
-  const m = { images: [], longues: [], cls: 0, derive: 0, deriveX: 0, pire: null, suivis: 0, defileMax: 0 }
+  const m = { images: [], longues: [], cls: 0, clsHorsGeste: 0, derive: 0, deriveX: 0, pire: null, suivis: 0, defileMax: 0 }
   window.__m = m
   window.__run = true
   const c = selDefilant ? document.querySelector(selDefilant) : null
@@ -153,7 +158,9 @@ function demarrer(selDefilant) {
   // WebKit n'a ni longtask ni layout-shift : comptes à 0, signalés comme non mesurés dans le rapport.
   try {
     new PerformanceObserver((l) => l.getEntries().forEach((e) => m.longues.push(e.duration))).observe({ type: "longtask" })
-    new PerformanceObserver((l) => l.getEntries().forEach((e) => (m.cls += e.value))).observe({ type: "layout-shift" })
+    // cls : tous les décalages ; cls_hors_geste : sans ceux qui suivent un geste de moins de 500 ms (hadRecentInput), la
+    // définition du CLS des navigateurs (étape 2b : la barre latérale se referme en 320 ms après le clic).
+    new PerformanceObserver((l) => l.getEntries().forEach((e) => { m.cls += e.value; if (!e.hadRecentInput) m.clsHorsGeste += e.value })).observe({ type: "layout-shift" })
   } catch {}
 }
 
@@ -202,6 +209,7 @@ async function mesurer(s, cdp, selDefilant, geste) {
     longues: m.longues.length,
     longues_ms: Math.round(m.longues.reduce((a, b) => a + b, 0)),
     cls: +m.cls.toFixed(4),
+    cls_hors_geste: +m.clsHorsGeste.toFixed(4),
     derive_px: +m.derive.toFixed(2),
     derive_x_px: +m.deriveX.toFixed(2),
     pire: m.pire,
@@ -339,7 +347,7 @@ for (const app of APPAREILS) {
         })
         const ligne = { navigateur: NAVIGATEUR, appareil: app, scene: nom, variante, hauteur_defilable: hauteur, ...r }
         resultats.push(ligne)
-        console.log(`${app.padEnd(4)} ${nom.padEnd(12)} ${variante.padEnd(10)} h=${hauteur} ev=${r.evenements_trace} ips=${r.ips} p95=${r.p95} max=${r.max} >20ms=${(r.part_20ms * 100).toFixed(0)}% longues=${r.longues}/${r.longues_ms}ms cls=${r.cls} defile=${r.defile_max}/${r.suivis}el derive=${r.derive_px}px(${r.pire}) x=${r.derive_x_px} peint=${r.trace.Paint}ms/${r.peintures} raster=${r.trace.RasterTask}ms layout=${r.trace.Layout}ms style=${r.trace.UpdateLayoutTree}ms`)
+        console.log(`${app.padEnd(4)} ${nom.padEnd(12)} ${variante.padEnd(10)} h=${hauteur} ev=${r.evenements_trace} ips=${r.ips} p95=${r.p95} max=${r.max} >20ms=${(r.part_20ms * 100).toFixed(0)}% longues=${r.longues}/${r.longues_ms}ms cls=${r.cls}/${r.cls_hors_geste} defile=${r.defile_max}/${r.suivis}el derive=${r.derive_px}px(${r.pire}) x=${r.derive_x_px} peint=${r.trace.Paint}ms/${r.peintures} raster=${r.trace.RasterTask}ms layout=${r.trace.Layout}ms style=${r.trace.UpdateLayoutTree}ms`)
       } catch (e) {
         console.log(`${app} ${nom} ${variante} ERREUR ${String(e).slice(0, 300)}`)
         resultats.push({ appareil: app, scene: nom, variante, erreur: String(e).slice(0, 300) })

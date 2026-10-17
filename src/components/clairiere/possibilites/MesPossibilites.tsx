@@ -13,8 +13,9 @@ import { lieuLisible } from "@/lib/panneau/noms"
 import type { Item } from "@/lib/storage/possibilites"
 
 import { Coquille, useCoquille } from "../Coquille"
+import { TitrePage } from "../TitrePage"
 import { HoteFiche, useFicheOuverte } from "../fiche/HoteFiche"
-import { IcoMenu, IcoReplier } from "../icones"
+import { IcoMenu } from "../icones"
 
 /**
  * Mes possibilités de la refonte Clairière (atelier : 5.1 Pos-1-parcours, 5.2 Pos-2-vide, 5.3 Pos-3-une, ordinateur et
@@ -314,26 +315,18 @@ function Legende({ page }: { page: Page }) {
 }
 
 function PageOrdi({ page }: { page: Page }) {
-  const { repliee, basculerRepli } = useCoquille()
   const ref = useRef<HTMLDivElement>(null)
   const fondus = useFondus(ref)
   const n = page.items.length
   // Fiche ouverte : la même colonne qu'en 2.4, à droite de la frise (état sans maquette, accord Jarvis 16/10).
   const fiche = useFicheOuverte()
   return (
-    <main id="main" tabIndex={-1} style={{ position: "relative", outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: fiche ? "row" : "column", gap: fiche ? "12px" : undefined }}>
+    <main id="main" tabIndex={-1} data-vt-logo="" style={{ position: "relative", outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: fiche ? "row" : "column", gap: fiche ? "12px" : undefined }}>
       <section className="poss" aria-labelledby="poss-titre">
         <div ref={ref} className="ech-page poss-defile" style={{ position: "absolute", inset: "0", overflowY: "auto", scrollbarWidth: "none", padding: "30px 30px 24px", display: "flex", flexDirection: "column", gap: "24px" }}>
           <div className="poss-tete">
             <div>
-              <h1 id="poss-titre">
-                {repliee && (
-                  <button className="ico" type="button" aria-label="Afficher le menu" onClick={basculerRepli} style={{ marginRight: "8px", verticalAlign: "middle" }}>
-                    <IcoReplier />
-                  </button>
-                )}
-                Mes possibilités
-              </h1>
+              <TitrePage id="poss-titre">Mes possibilités</TitrePage>
             </div>
           </div>
           {!page.pret ? null : n === 0 ? (

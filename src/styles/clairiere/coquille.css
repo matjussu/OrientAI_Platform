@@ -78,3 +78,83 @@
 @media (max-width: 767.98px) {
   .cq-tel .champ-r input, .cq-tel .prenom-r, .cq-tel .signal-champ, .cq-tel textarea.resume-r, .cq-tel select { font-size: 16px !important; }
 }
+
+/* Barre latérale de l'ordinateur (étape 2b-a, ordre Jarvis 2026-10-17-1325 ; charte du prototype, tableau l. 987 :
+   « la barre glisse vers son bord et s'efface, la colonne se referme ; la mini-barre apparaît à mi-course », 320 ms,
+   tiroir). La colonne s'anime en largeur et la page se remet en page à chaque image : rien ne bascule à la fin.
+   Retour de Matteo du 17/10 (13002) sur la transition de vue d'avant : « la page principale glitch un peu pour se
+   réajuster » ; une transition de vue fige deux images, et la mise en page étroite (colonnes de la frise, cartes) ne
+   pouvait arriver que d'un coup ou par un fondu. Mesure du 17/10, Chromium, accueil et Échéances, intervalles entre
+   images pendant le geste : transition de vue 7 à 10 images sur 40 au-delà de 20 ms (pire 33 à 67 ms), colonne en
+   largeur 0 sur 40 (pire 16,8 ms) ; sous WebKit, la largeur avait été mesurée à 22-33 i/s le même jour (WebKit hors
+   périmètre, décision Matteo 12995 ; BACKLOG). La barre ne glisse pas de 24 px : son symbole reste en place (13002),
+   le reste est coupé par le bord de la colonne qui se referme et s'efface. */
+/* Découpe : au repos barre ouverte, aucune (rendu de l'atelier au pixel : une découpe coupait l'ombre de la barre,
+   0 18px 40px -18px, qui déborde jusqu'à 22 px à droite, et sa couche composée changeait l'anticrénelage du contour ;
+   conformité du 17/10, 1.1, 56 393 puis 26 531 pixels). Pendant le mouvement et repliée, au bord droit de la colonne,
+   gouttière de 12 px comprise ; la découpe tombe en fin de dépli (allow-discrete). */
+.cq-barre { display: flex; flex: none; width: 252px; clip-path: none; transition: width var(--d-ample) var(--c-tiroir), margin-right var(--d-ample) var(--c-tiroir), clip-path 0s var(--d-ample); transition-behavior: allow-discrete; }
+html[data-scene-barre="deplier"] .cq-barre { clip-path: inset(-48px -12px -48px -48px); }
+.cq-barre > .side { transition: opacity var(--d-moyen) var(--c-sortie); }
+/* Repliée : largeur nulle, gouttière de 12 px rendue (gap de .cq-ordi et .cq-u), puis masquée en fin de course. */
+.cq-barre[data-repliee] { width: 0; margin-right: -12px; visibility: hidden; clip-path: inset(-48px -12px -48px -48px); transition: width var(--d-ample) var(--c-tiroir), margin-right var(--d-ample) var(--c-tiroir), visibility 0s var(--d-ample), clip-path 0s; transition-behavior: allow-discrete; }
+.cq-barre[data-repliee] > .side { opacity: 0; }
+
+/* Symbole commun (SymboleReplie, Coquille.tsx) : au pixel du symbole du lockup de la barre ouverte, mesuré le 17/10
+   sous Chromium à 1280 x 800 en (32 ; 36,5), 27 px (les 27 premiers pixels du lockup de 117 x 27). Fixe : il ne
+   voyage pas avec la page qui glisse, et passe en fondu (100 ms) avec celui de la barre, au même endroit. */
+.logo-coin { position: fixed; left: 32px; top: 36.5px; width: 27px; height: 27px; z-index: 2; display: block; opacity: 0; visibility: hidden; transition: opacity var(--d-instant) var(--c-sortie), visibility 0s var(--d-instant); }
+.logo-coin[data-visible] { opacity: 1; visibility: visible; transition: opacity var(--d-instant) var(--c-sortie); }
+.logo-coin img { display: block; width: 27px; height: 27px; }
+.logo-coin-sombre, .cq-ordi:has(.heros) .logo-coin-clair { display: none !important; }
+.cq-ordi:has(.heros) .logo-coin-sombre { display: block !important; }
+@media (max-width: 767.98px) { .logo-coin { display: none !important; } }
+
+/* Mini-barre de l'accueil (pastille posée sur le héros, hors du flux) : fondu, à 60 % de la course au repli. */
+.repli-fondu { opacity: 0; visibility: hidden; transition: opacity var(--d-instant) var(--c-sortie), visibility 0s var(--d-instant); }
+.repli-fondu[data-visible] { opacity: 1; visibility: visible; transition: opacity var(--d-instant) var(--c-sortie) calc(var(--d-ample) * .6); }
+
+/* Place du symbole (PlaceRepli.tsx) devant un titre : sa place et le bouton « Afficher le menu ». Barre ouverte, taille
+   nulle (la mise en page est celle d'avant, au pixel) ; au repli et au dépli, taille, marges et padding de l'en-tête
+   suivent la colonne (même durée, même courbe) : le titre glisse au lieu de sauter. Géométrie repliée, mesurée par
+   verify/clairiere/logo-alignement.verif.mjs : symbole commun en (32 ; 36,5), bouton en (71 ; 30), 40 px, ligne du titre
+   centrée en y 50 (celle du bouton « Replier le menu » de la barre ouverte).
+   - page (Échéances, Mes possibilités, Rendez-vous, Réglages) : contenu de .ech-page en (43 ; 43) (main en 12, bord de
+     1 px, padding de 30) ; repliée, padding haut 17 (le style en ligne de la page passe par !important), place tirée
+     de 11 px (32), 27 + 12 + 40 = 79 px de large, 8 px avant le titre ;
+   - conv (en-tête de la conversation, pastille de l'atelier 2.4) : bord 1, padding 3, symbole 6 + 27 + 6, écart 6,
+     bouton 40, soit 93 x 48, 12 px avant le titre ; padding de l'en-tête 13 18 9 9 (70 px de haut, comme l'atelier) ;
+   - docs (ancienne coquille) : contenu en 37 (main en 12, bord 1, padding 24), place tirée de 5 px, padding haut 17. */
+.repli-place { box-sizing: border-box; display: flex; align-items: center; flex: none; overflow: hidden; width: 0; height: 0; margin: 0; padding: 0; border: 0 solid transparent; opacity: 0; visibility: hidden;
+  transition: width var(--d-ample) var(--c-tiroir), height var(--d-ample) var(--c-tiroir), margin var(--d-ample) var(--c-tiroir), padding var(--d-ample) var(--c-tiroir), border-width var(--d-ample) var(--c-tiroir), opacity var(--d-instant) var(--c-sortie), visibility 0s var(--d-ample); }
+.repli-place[data-visible] { opacity: 1; visibility: visible;
+  transition: width var(--d-ample) var(--c-tiroir), height var(--d-ample) var(--c-tiroir), margin var(--d-ample) var(--c-tiroir), padding var(--d-ample) var(--c-tiroir), border-width var(--d-ample) var(--c-tiroir), opacity var(--d-instant) var(--c-sortie) calc(var(--d-ample) * .6); }
+.repli-place > * { flex: none; }
+.logo-place { display: block; width: 27px; height: 27px; }
+.repli-page, .repli-docs { gap: 12px; }
+.repli-page[data-visible] { width: 79px; height: 40px; margin: 0 8px 0 -11px; }
+.repli-docs[data-visible] { width: 79px; height: 40px; margin: 0 8px 0 -5px; }
+.repli-conv { gap: 6px; border-radius: 12px; background: #F4F1E8; border-color: #EDE8DC; }
+.repli-conv .logo-place { margin: 0 6px; }
+.repli-conv .ico { width: 40px; height: 40px; color: #1F3D2B; }
+.repli-conv[data-visible] { width: 93px; height: 48px; margin: 0 12px 0 0; padding: 3px; border-width: 1px; }
+
+.titre-ligne { display: flex; align-items: center; min-width: 0; }
+.ech-page { transition: padding-top var(--d-ample) var(--c-tiroir); }
+.ech-page:has(.repli-place[data-visible]) { padding-top: 17px !important; }
+.lecture-tete[data-tete="conv"], .cq-u-ordi-tete { transition: padding var(--d-ample) var(--c-tiroir); }
+.lecture-tete[data-tete="conv"][data-repliee] { padding: 13px 18px 9px 9px; }
+.cq-u-ordi-tete:has(.repli-place[data-visible]) { padding-top: 17px; padding-bottom: 9px; }
+/* Sous-titre d'en-tête (Rendez-vous) aligné sous le titre décalé : -11 + 79 + 8 = 76 px (planche du 17/10). */
+.poss-tete > div > p { transition: padding-left var(--d-ample) var(--c-tiroir); }
+.poss-tete > div:has(.repli-place[data-visible]) > p { padding-left: 76px; }
+
+/* Accueil : salutation et champ plus grands barre repliée (atelier 1.2), à la même course que la colonne. */
+.cq-ordi .heros h1.salut { transition: font-size var(--d-ample) var(--c-tiroir); }
+.cq-ordi .heros form.champ { transition: width var(--d-ample) var(--c-tiroir); }
+
+/* Mouvement réduit (charte : « Fondu ») : la mise en page change d'un coup, les fondus restent. */
+@media (prefers-reduced-motion: reduce) {
+  .cq-barre, .cq-barre[data-repliee], .repli-place, .repli-place[data-visible], .ech-page, .lecture-tete[data-tete="conv"], .cq-u-ordi-tete, .poss-tete > div > p, .cq-ordi .heros h1.salut, .cq-ordi .heros form.champ { transition-property: opacity, visibility; }
+  .cq-barre > .side { transition: opacity var(--d-moyen) var(--c-doux); }
+}

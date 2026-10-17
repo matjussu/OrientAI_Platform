@@ -100,7 +100,11 @@ export const ETATS = {
   "Home-1b-sans-menu-ordi.dc.html": {
     route: "/",
     jour: JOUR_ACCUEIL,
-    geste: async (page) => page.locator(".cq-ordi").getByRole("button", { name: "Replier le menu" }).click(),
+    // Repli par une transition de vue depuis l'étape 2b : on attend la fin de la scène « barre » (Coquille.tsx).
+    geste: async (page) => {
+      await page.locator(".cq-ordi").getByRole("button", { name: "Replier le menu" }).click()
+      await page.waitForSelector("html:not([data-scene-barre])", { state: "attached" })
+    },
   },
   "Home-1d-menu-tel-feuille-verte.dc.html": { route: "/", jour: JOUR_ACCUEIL, geste: ouvrirMenu },
   "Home-2-menu-tel-retour.dc.html": {

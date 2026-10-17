@@ -15,8 +15,9 @@
  * B. Même geste en mouvement réduit : fondu enchaîné, ni flou ni trajet.
  * C. Navigateur sans l'API (levier : document.startViewTransition retiré avant les scripts de la page) : aucune
  *    transition, la conversation apparaît en fondu (html[data-repli], 240 ms), la navigation aboutit.
- * D. Entre pages (Matteo 12825) : Échéances, Réglages, Mes possibilités ; contenu sortant 100 ms,
- *    entrant 150 ms en montant de 6 px ; racine et groupes immobiles ; mouvement réduit : aucune animation.
+ * D. Entre pages (charte, étape 2b ; la décision 12825 posait 100 et 150 ms) : Échéances, Réglages, Mes possibilités ;
+ *    contenu sortant 180 ms (240 x 0,75), entrant 240 ms en montant de 6 px ; racine et groupes immobiles ; mouvement
+ *    réduit : aucune animation.
  * F. Avis de Clairière (avis.tsx, hors de la zone de contenu) affiché pendant une navigation : il reste visible et
  *    immobile au milieu de la transition (capture au milieu, animations figées à mi-durée, comparée à celle d'avant).
  *    Levier VK_TEMOIN=avis_sans_nom : une règle injectée lui retire son nom de transition. Mesure du 16/10 : Chromium
@@ -242,9 +243,10 @@ async function pages(nav, taille, reduit) {
     const ent = anim(vt, `::view-transition-new(${contenu})`) ?? anim(vt, `::view-transition-new(contenu-${taille})`)
     check(r.n === avant + 1 && vt.passage === null, `${nom} vers ${href} : une transition, sans passage de question`)
     if (!reduit) {
-      check(ent?.nom === "vt-entree-page" && ent?.duree === 150 && ent?.courbe === SORTIE, `${nom} vers ${href} : contenu entrant, 150 ms, sortie (${ent?.nom}, ${ent?.duree})`)
+      check(ent?.nom === "vt-entree-page" && ent?.duree === 240 && ent?.courbe === SORTIE, `${nom} vers ${href} : contenu entrant, 240 ms, sortie (${ent?.nom}, ${ent?.duree})`)
       check(/translateY\(6px\)|matrix\(1, 0, 0, 1, 0, 6\)/.test(ent?.debut?.transform ?? "") && Number(ent?.debut?.opacity) === 0, `${nom} vers ${href} : entre en montant de 6 px depuis l'opacité 0 (${ent?.debut?.transform})`)
-      check(!sort || (sort.nom === "vt-sortie-page" && sort.duree === 100), `${nom} vers ${href} : contenu sortant, 100 ms (${sort?.nom}, ${sort?.duree})`)
+      // Arrondi à la milliseconde : Firefox rend calc(240ms * .75) à 179,999984 (mesure du 17/10, 6 échecs sur 6 sans).
+      check(!sort || (sort.nom === "vt-sortie-page" && Math.round(sort.duree) === 180), `${nom} vers ${href} : contenu sortant, 180 ms (${sort?.nom}, ${sort?.duree})`)
     } else {
       check(!ent && !sort, `${nom} vers ${href} : aucune animation du contenu (${ent?.nom ?? "-"}, ${sort?.nom ?? "-"})`)
     }
