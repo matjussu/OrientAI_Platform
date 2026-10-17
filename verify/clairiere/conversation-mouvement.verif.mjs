@@ -5,6 +5,8 @@
  *
  * Tour : F-R16 du palier 0 (trames réelles rejouées, src/lib/api/__fixtures__/trames_palier0_v2f.jsonl), précédé de
  * deux étapes ajoutées pour voir la cascade des étapes. Le flux est piloté depuis le script (window.__pousser).
+ * Depuis l'ordre 2026-10-17-1610, le site montre les étapes à son pas (rythme-etapes.ts) : les contrôles s'ancrent sur
+ * l'apparition de chaque étape (première image où elle existe), pas sur l'instant où le script la pousse.
  *
  * Symbole qui voyage (SymboleVoyageur.tsx, arbitrage Jarvis 15/10 22h14) : trajet d'étape en étape, repos exact sur la
  * place de l'étape en cours, pose sur l'image du badge Vérifié, puis disparition ; éclosion jusqu'à la pose.
@@ -122,12 +124,15 @@ async function jouer(reducedMotion) {
 }
 
 const translateY = (t) => (t === "none" ? 0 : Number(t.match(/matrix\(([^)]+)\)/)?.[1].split(",")[5] ?? 0))
+/** Instant d'apparition de la k-ième étape (première image où la liste en compte k + 1). */
+const apparitions = (trace) => [0, 1, 2].map((k) => trace.find((f) => f.etapes.length >= k + 1 && f.place)?.t ?? Infinity)
 
 // ── Mouvement normal ──────────────────────────────────────────────────────────────────────────────
 {
-  const { trace, t0, tDone } = await jouer("no-preference")
+  const { trace, tDone } = await jouer("no-preference")
+  const t0 = apparitions(trace)
   // Apparition d'une étape : la première image où elle existe est en dessous de son état final, puis elle y arrive.
-  const premiere = trace.find((f) => f.t > t0[1] && f.etapes.length >= 2)
+  const premiere = trace.find((f) => f.t >= t0[1] && f.etapes.length >= 2)
   const e2 = premiere?.etapes[1]
   check(Boolean(e2) && e2.o < 0.9 && translateY(e2.t) > 0.5, `étape qui arrive : première image opacité ${e2?.o.toFixed(2)}, décalage ${translateY(e2?.t ?? "none").toFixed(2)} px (attendu < 0,9 et > 0,5)`)
   const tard = trace.find((f) => f.t > t0[1] + 300 && f.etapes.length >= 2)?.etapes[1]
@@ -152,6 +157,9 @@ const translateY = (t) => (t === "none" ? 0 : Number(t.match(/matrix\(([^)]+)\)/
   // Symbole : un seul ; il voyage de la place de l'étape 1 à celle de l'étape 2, en passant entre les deux.
   check(trace.every((f) => f.nsym <= 1), "symbole : jamais plus d'un")
   const p1 = trace.find((f) => f.t > t0[0] + 300 && f.t < t0[1] && f.place)?.place
+  // Pas des étapes (rythme-etapes.ts, RYTHME.pasEtape) : la 2e étape vient au moins 1 500 ms après la 1re, même poussée
+  // 400 ms après elle par le script.
+  check(t0[1] - t0[0] >= 1490, `pas : la 2e étape apparaît ${(t0[1] - t0[0]).toFixed(0)} ms après la 1re (attendu au moins 1 500 ms)`)
   const p2 = trace.find((f) => f.t > t0[1] + 350 && f.place)?.place
   const entre = trace.filter((f) => f.t > t0[1] && f.t < t0[1] + 300 && f.sym && p1 && p2 && f.sym.y > p1.y + 1 && f.sym.y < p2.y - 1)
   check(entre.length >= 3, `symbole : trajet de l'étape 1 à l'étape 2, ${entre.length} images entre les deux places (attendu au moins 3)`)
@@ -166,13 +174,16 @@ const translateY = (t) => (t === "none" ? 0 : Number(t.match(/matrix\(([^)]+)\)/
 
 // ── Mouvement réduit ──────────────────────────────────────────────────────────────────────────────
 if (!TEMOIN) {
-  const { trace, t0, tDone } = await jouer("reduce")
-  const e2 = trace.find((f) => f.t > t0[1] && f.etapes.length >= 2)?.etapes[1]
+  const { trace, tDone } = await jouer("reduce")
+  const t0 = apparitions(trace)
+  const e2 = trace.find((f) => f.t >= t0[1] && f.etapes.length >= 2)?.etapes[1]
   check(Boolean(e2) && translateY(e2.t) === 0, `réduit : étape qui arrive sans décalage (${translateY(e2?.t ?? "none")} px)`)
   const apresDone = trace.filter((f) => f.t > tDone)
   const m = apresDone.filter((f) => f.montre)
+  // Après le done, les étapes encore en file arrivent au pas pressé : la liste peut grandir, jamais rétrécir.
   const avantMontre = apresDone.filter((f) => f.t < (m[0]?.t ?? Infinity) && f.ol !== null).map((f) => f.ol)
-  check(m.length > 0 && new Set(avantMontre).size <= 1 && m.every((f) => f.ol === null), `réduit : pas de repli des étapes (hauteurs avant la réponse : ${[...new Set(avantMontre)].join(", ") || "aucune"})`)
+  const retrecit = avantMontre.some((h, i) => i > 0 && h < avantMontre[i - 1] - 0.5)
+  check(m.length > 0 && avantMontre.length > 0 && !retrecit && m.every((f) => f.ol === null), `réduit : pas de repli des étapes (hauteurs avant la réponse : ${[...new Set(avantMontre)].join(", ") || "aucune"})`)
   check(m.length > 0 && m.every((f) => f.montre.every((b) => b.t === "none")), "réduit : aucun bloc décalé")
   check(Boolean(m[0]) && m[0].montre[0].o < 0.9 && m.at(-1).montre.every((b) => b.o === 1), `réduit : la réponse arrive en fondu (1re image ${m[0]?.montre[0].o.toFixed(2)}, attendu < 0,9 ; puis 1)`)
   const m0 = m[0]
