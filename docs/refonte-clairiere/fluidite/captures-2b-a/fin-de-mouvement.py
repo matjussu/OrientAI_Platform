@@ -1,8 +1,8 @@
 """Réajustement en fin de mouvement de la barre (retour de Matteo du 17/10, 13002 : « la page principale glitch un peu
 pour se réajuster »), mesuré image par image sur les vidéos ralenties x4 de videos-fluidite.mjs (une image = 10 ms
 réelles). Pour chaque geste : différence moyenne entre images successives dans la zone du contenu (x >= 280 px sur
-1280), pendant le geste ; « pic tardif » = maximum des 40 % finaux du geste rapporté à celui des 60 % initiaux : un mouvement qui
-s'amortit reste sous 1, un réajustement d'un coup en fin de course y fait un pic au-dessus. Écrit aussi une planche des 8 dernières
+1280), pendant le geste ; « rebond » = la plus forte image rapportée à la médiane des 4 images qui la précèdent (première version,
+maximum des 40 % finaux contre les 60 % initiaux : un pic à 53 % de la fenêtre lui échappait, passe du 17/10). Écrit aussi une planche des 8 dernières
 images de chaque geste, côté avant au-dessus, côté après en dessous.
 Usage : python3 fin-de-mouvement.py <dossier des vidéos> <dossier de sortie>"""
 import os, statistics, subprocess, sys, tempfile
@@ -38,10 +38,14 @@ for scene in ["barre-ordi", "barre-ordi-echeances"]:
             d, fen = gestes(ims)
             for geste, (a, b) in zip(["repli", "depli"], fen):
                 serie = d[a:b]
-                k = round(len(serie) * 0.6)
-                tardif = max(serie[k:]) / max(serie[:k])
-                print(f"{scene:22} {cote:5} {geste:5} images={len(serie):3} (= {len(serie) * 10} ms reels)  max debut={max(serie[:k]):5.1f}  "
-                      f"max fin={max(serie[k:]):5.1f}  pic tardif={tardif:4.2f}  serie={' '.join(f'{x:.1f}' for x in serie)}")
+                # Rebond : chaque image rapportée à la médiane des 4 images non nulles qui la précèdent (une image nulle est une
+                # image dupliquée par la capture, sautée), à partir de la 5e. Un mouvement qui s'amortit reste vers 1 ;
+                # un réajustement d'un coup après la décroissance fait un saut.
+                nz = [x for x in serie if x > 0.05]
+                rebonds = [(nz[k] / statistics.median(nz[k - 4 : k]), k) for k in range(4, len(nz))]
+                r, k = max(rebonds) if rebonds else (0, -1)
+                print(f"{scene:22} {cote:5} {geste:5} images={len(serie):3} (= {len(serie) * 10} ms reels)  rebond={r:4.2f} (image non nulle {k}/{len(nz)})  "
+                      f"serie={' '.join(f'{x:.1f}' for x in serie)}")
                 ligne.setdefault(geste, {})[cote] = ims[b - 7 : b + 1]
     for geste, cotes in ligne.items():
         w, h = cotes["avant"][0].size
