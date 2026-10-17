@@ -111,9 +111,11 @@
         "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
         "svg.grain > rect { display: none }": 1,
         "div[style*=\"width: 620px\"][style*=\"filter: blur(30px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-accueil-ordi-or.png) 0 0 / 100% 100% no-repeat; width: 800px; height: 480px; left: 50%; margin-left: -400px; top: 310px }": 1,
-        "div[style*=\"width: 520px\"][style*=\"filter: blur(90px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-accueil-ordi-vert.png) 0 0 / 100% 100% no-repeat; width: 1060px; height: 1060px; left: -430px; top: -490px }": 1
+        "div[style*=\"width: 520px\"][style*=\"filter: blur(90px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-accueil-ordi-vert.png) 0 0 / 100% 100% no-repeat; width: 1060px; height: 1060px; left: -430px; top: -490px }": 1,
+        "a[aria-label=\"Clairière, accueil\"] > img[style*=\"width: 26px\"] { width: 27px; height: 27px }": 1,
+        "div[style*=\"left: 16px; top: 17px\"] { left: 10px; top: 14px }": 1
       },
-      "sha256": "8a846f4e95b7aa67375248eb39f3c43024ecd4c27aa583f91cefe1ab490d47d6"
+      "sha256": "11a003410d239386fc785a5fa96cb4a8e74e0caad801bf3d3824e5909068e72e"
     }
   },
   "Home-2-menu-tel-retour.png": {

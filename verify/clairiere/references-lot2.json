@@ -105,9 +105,14 @@
         ".carte-f .lieu « IUT de Toulouse, Toulouse » -> « IUT de Toulouse »": 1,
         ".carte-f .lieu « IUT de Blagnac, Blagnac » -> « IUT de Blagnac »": 1,
         ".carte-f .lieu « INSA Toulouse, Toulouse » -> « INSA Toulouse »": 1,
-        "div[style*=\"width: 760px\"][style*=\"filter: blur(18px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-ordi.png) 0 0 / 100% 100% no-repeat; width: 868px; height: 278px; left: 50%; margin-left: -434px; bottom: -124px }": 1
+        "div[style*=\"width: 760px\"][style*=\"filter: blur(18px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-ordi.png) 0 0 / 100% 100% no-repeat; width: 868px; height: 278px; left: 50%; margin-left: -434px; bottom: -124px }": 1,
+        "div.lecture-tete[style*=\"padding-left: 12px\"] { padding: 13px 18px 9px 9px }": 1,
+        "div.lecture-tete > div[style*=\"gap: 12px\"] > span[style*=\"border: 1px solid\"] { gap: 6px; margin-right: 12px }": 1,
+        "div.lecture-tete > div[style*=\"gap: 12px\"] { gap: 0px }": 1,
+        "div.lecture-tete span > img[style*=\"width: 24px\"] { width: 27px; height: 27px }": 1,
+        "div.lecture-tete span > button[aria-label=\"Afficher le menu\"] { width: 40px; height: 40px }": 1
       },
-      "sha256": "37c6780aeaf539f177f0034cacbf2745de80fce3af2bf2faeac7e08020562bdb"
+      "sha256": "43439f8e2d4fccc5a5a5351f6d8b529e27a98d5831dad6d17b5b7387e8e97905"
     }
   },
   "Conv-5-fiche-tel.png": {

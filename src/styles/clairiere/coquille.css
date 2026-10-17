@@ -89,10 +89,15 @@
    largeur 0 sur 40 (pire 16,8 ms) ; sous WebKit, la largeur avait été mesurée à 22-33 i/s le même jour (WebKit hors
    périmètre, décision Matteo 12995 ; BACKLOG). La barre ne glisse pas de 24 px : son symbole reste en place (13002),
    le reste est coupé par le bord de la colonne qui se referme et s'efface. */
-.cq-barre { display: flex; flex: none; width: 252px; clip-path: inset(-48px 0 -48px -48px); transition: width var(--d-ample) var(--c-tiroir), margin-right var(--d-ample) var(--c-tiroir); }
+/* Découpe : au repos barre ouverte, aucune (rendu de l'atelier au pixel : une découpe coupait l'ombre de la barre,
+   0 18px 40px -18px, qui déborde jusqu'à 22 px à droite, et sa couche composée changeait l'anticrénelage du contour ;
+   conformité du 17/10, 1.1, 56 393 puis 26 531 pixels). Pendant le mouvement et repliée, au bord droit de la colonne,
+   gouttière de 12 px comprise ; la découpe tombe en fin de dépli (allow-discrete). */
+.cq-barre { display: flex; flex: none; width: 252px; clip-path: none; transition: width var(--d-ample) var(--c-tiroir), margin-right var(--d-ample) var(--c-tiroir), clip-path 0s var(--d-ample); transition-behavior: allow-discrete; }
+html[data-scene-barre="deplier"] .cq-barre { clip-path: inset(-48px -12px -48px -48px); }
 .cq-barre > .side { transition: opacity var(--d-moyen) var(--c-sortie); }
 /* Repliée : largeur nulle, gouttière de 12 px rendue (gap de .cq-ordi et .cq-u), puis masquée en fin de course. */
-.cq-barre[data-repliee] { width: 0; margin-right: -12px; visibility: hidden; transition: width var(--d-ample) var(--c-tiroir), margin-right var(--d-ample) var(--c-tiroir), visibility 0s var(--d-ample); }
+.cq-barre[data-repliee] { width: 0; margin-right: -12px; visibility: hidden; clip-path: inset(-48px -12px -48px -48px); transition: width var(--d-ample) var(--c-tiroir), margin-right var(--d-ample) var(--c-tiroir), visibility 0s var(--d-ample), clip-path 0s; transition-behavior: allow-discrete; }
 .cq-barre[data-repliee] > .side { opacity: 0; }
 
 /* Symbole commun (SymboleReplie, Coquille.tsx) : au pixel du symbole du lockup de la barre ouverte, mesuré le 17/10
@@ -137,8 +142,8 @@
 .titre-ligne { display: flex; align-items: center; min-width: 0; }
 .ech-page { transition: padding-top var(--d-ample) var(--c-tiroir); }
 .ech-page:has(.repli-place[data-visible]) { padding-top: 17px !important; }
-.tete-conv, .cq-u-ordi-tete { transition: padding var(--d-ample) var(--c-tiroir); }
-.tete-conv[data-repliee] { padding: 13px 18px 9px 9px; }
+.lecture-tete[data-tete="conv"], .cq-u-ordi-tete { transition: padding var(--d-ample) var(--c-tiroir); }
+.lecture-tete[data-tete="conv"][data-repliee] { padding: 13px 18px 9px 9px; }
 .cq-u-ordi-tete:has(.repli-place[data-visible]) { padding-top: 17px; padding-bottom: 9px; }
 /* Sous-titre d'en-tête (Rendez-vous) aligné sous le titre décalé : -11 + 79 + 8 = 76 px (planche du 17/10). */
 .poss-tete > div > p { transition: padding-left var(--d-ample) var(--c-tiroir); }
@@ -150,6 +155,6 @@
 
 /* Mouvement réduit (charte : « Fondu ») : la mise en page change d'un coup, les fondus restent. */
 @media (prefers-reduced-motion: reduce) {
-  .cq-barre, .cq-barre[data-repliee], .repli-place, .repli-place[data-visible], .ech-page, .tete-conv, .cq-u-ordi-tete, .poss-tete > div > p, .cq-ordi .heros h1.salut, .cq-ordi .heros form.champ { transition-property: opacity, visibility; }
+  .cq-barre, .cq-barre[data-repliee], .repli-place, .repli-place[data-visible], .ech-page, .lecture-tete[data-tete="conv"], .cq-u-ordi-tete, .poss-tete > div > p, .cq-ordi .heros h1.salut, .cq-ordi .heros form.champ { transition-property: opacity, visibility; }
   .cq-barre > .side { transition: opacity var(--d-moyen) var(--c-doux); }
 }

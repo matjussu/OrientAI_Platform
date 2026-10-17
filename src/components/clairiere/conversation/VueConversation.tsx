@@ -184,7 +184,7 @@ export function VueConversationOrdi({ titre, fil, champ, symbole, confirmation, 
               avec le symbole et « Afficher le menu ». Toujours rendue (PlaceRepli) : sa taille et le padding de l'en-tête suivent la
               colonne de la barre (coquille.css, « Place du symbole ») ; repliée, symbole commun en (32 ; 36,5), bouton en
               (71 ; 30), en-tête de 70 px comme l'atelier. */}
-          <div className="lecture-tete tete-conv" data-repliee={repliee || undefined}>
+          <div className="lecture-tete" data-tete="conv" data-repliee={repliee || undefined}>
             <div style={{ display: "flex", alignItems: "center", minWidth: "0" }}>
               <PlaceRepli repliee={repliee} onAfficher={basculerRepli} variante="conv" />
               <h2>{titre}</h2>

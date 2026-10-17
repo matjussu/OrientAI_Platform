@@ -177,6 +177,8 @@ function etatFiche({ ordi, fichier }) {
       await base.geste(page)
       await page.locator(`${mise} .cartes-f .carte-f a`, { hasText: nom }).first().click()
       await page.locator(`${mise} .fiche .f-acces`).waitFor()
+      // Ordinateur : la fiche replie la barre (HoteFiche), en largeur animée depuis l'étape 2b-a : fin du mouvement.
+      await page.waitForSelector("html:not([data-scene-barre])", { state: "attached" })
       await page.evaluate(() => document.activeElement?.blur())
     },
   }

@@ -31,5 +31,70 @@
       ],
       "temoin_trop": "aside.fiche"
     }
+  },
+  "logo-replie-aligne-accueil": {
+    "motif": "^Home-1b-sans-menu-ordi\\.dc\\.html$",
+    "accord": "Matteo, retour du 17/10/2026 sur #109 (Telegram 13002, relayé par Jarvis) : « réaligner bien comme il faut pour que ça soit clean, vraiment c'est important » ; ordre Jarvis 2026-10-17-1325 rouvert",
+    "raison": "Barre repliée, le symbole de Clairière est posé au pixel du symbole du lockup de la barre ouverte, (32 ; 36,5), 27 px, et le bouton « Afficher le menu » en (71 ; 30), 40 px, sur toutes les pages (coquille.css, « Place du symbole » ; verify/clairiere/logo-alignement.verif.mjs). L'atelier posait la pastille de l'accueil en 16 et 17 avec un symbole de 26 px, et celle de la conversation avec un symbole de 24 px et un bouton de 36 px : la référence dérivée pose la même géométrie dans l'atelier, le reste de l'écran est comparé tel quel.",
+    "derivation": {
+      "styler": [
+        {
+          "selecteur": "a[aria-label=\"Clairière, accueil\"] > img[style*=\"width: 26px\"]",
+          "proprietes": {
+            "width": "27px",
+            "height": "27px"
+          }
+        },
+        {
+          "selecteur": "div[style*=\"left: 16px; top: 17px\"]",
+          "proprietes": {
+            "left": "10px",
+            "top": "14px"
+          }
+        }
+      ]
+    }
+  },
+  "logo-replie-aligne-conversation": {
+    "motif": "^Conv-5-fiche-ordi\\.dc\\.html$",
+    "accord": "Matteo, retour du 17/10/2026 sur #109 (Telegram 13002, relayé par Jarvis) : « réaligner bien comme il faut pour que ça soit clean, vraiment c'est important » ; ordre Jarvis 2026-10-17-1325 rouvert",
+    "raison": "Barre repliée, le symbole de Clairière est posé au pixel du symbole du lockup de la barre ouverte, (32 ; 36,5), 27 px, et le bouton « Afficher le menu » en (71 ; 30), 40 px, sur toutes les pages (coquille.css, « Place du symbole » ; verify/clairiere/logo-alignement.verif.mjs). L'atelier posait la pastille de l'accueil en 16 et 17 avec un symbole de 26 px, et celle de la conversation avec un symbole de 24 px et un bouton de 36 px : la référence dérivée pose la même géométrie dans l'atelier, le reste de l'écran est comparé tel quel.",
+    "derivation": {
+      "styler": [
+        {
+          "selecteur": "div.lecture-tete[style*=\"padding-left: 12px\"]",
+          "proprietes": {
+            "padding": "13px 18px 9px 9px"
+          }
+        },
+        {
+          "selecteur": "div.lecture-tete > div[style*=\"gap: 12px\"] > span[style*=\"border: 1px solid\"]",
+          "proprietes": {
+            "gap": "6px",
+            "margin-right": "12px"
+          }
+        },
+        {
+          "selecteur": "div.lecture-tete > div[style*=\"gap: 12px\"]",
+          "proprietes": {
+            "gap": "0px"
+          }
+        },
+        {
+          "selecteur": "div.lecture-tete span > img[style*=\"width: 24px\"]",
+          "proprietes": {
+            "width": "27px",
+            "height": "27px"
+          }
+        },
+        {
+          "selecteur": "div.lecture-tete span > button[aria-label=\"Afficher le menu\"]",
+          "proprietes": {
+            "width": "40px",
+            "height": "40px"
+          }
+        }
+      ]
+    }
   }
 }
