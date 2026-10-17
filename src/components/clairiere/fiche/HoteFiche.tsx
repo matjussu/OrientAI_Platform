@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react"
 import { createPortal } from "react-dom"
 
 import { usePossibilites } from "@/contexts/possibilites-context"
@@ -9,10 +9,25 @@ import { useCoquille } from "../Coquille"
 import { Fiche } from "./Fiche"
 import { useEstTelephone } from "./largeur"
 
-/** Vrai quand une fiche est ouverte : la vue d'ordinateur passe sa page en ligne pour lui faire place (atelier 2.4). */
+// Fiche d'ordinateur en train de sortir (fiche-ouverture.css) : elle reste montée, inerte, le temps de sa sortie, et la
+// page voisine reste en ligne jusqu'au bout, sinon elle reprendrait toute la largeur d'un coup.
+let sortante = false
+const abonnes = new Set<() => void>()
+const poserSortante = (v: boolean) => {
+  if (sortante === v) return
+  sortante = v
+  abonnes.forEach((a) => a())
+}
+const abonnerSortante = (a: () => void) => {
+  abonnes.add(a)
+  return () => abonnes.delete(a)
+}
+
+/** Vrai quand une fiche est ouverte, ou sort : la vue d'ordinateur passe sa page en ligne pour lui faire place (atelier 2.4). */
 export function useFicheOuverte(): boolean {
   const telephone = useEstTelephone()
-  return Boolean(usePossibilites()?.ficheOuverte) && !telephone
+  const enSortie = useSyncExternalStore(abonnerSortante, () => sortante, () => false)
+  return (Boolean(usePossibilites()?.ficheOuverte) || enSortie) && !telephone
 }
 
 const sansAbonnement = () => () => {}
@@ -39,7 +54,10 @@ export function HoteFiche({ vue }: { vue: "ordi" | "tel" }) {
   })
 
   const estOuverte = Boolean(ouverte)
-  useEffect(() => {
+  // Avant la peinture (useLayoutEffect) : la barre commence son repli à la même image que la colonne de la fiche
+  // (fiche-ouverture.css). En useEffect, elle partait une image plus tard, et la page voisine faisait un aller-retour
+  // de quelques pixels (mesure du 17/10 : barre encore à 252 px à la 2e image, largeur de la page non monotone).
+  useLayoutEffect(() => {
     if (vue !== "ordi") return
     if (estOuverte && !etat.current.repliee) {
       cachee.current = true
@@ -61,18 +79,69 @@ export function HoteFiche({ vue }: { vue: "ordi" | "tel" }) {
 
   const cible = useSyncExternalStore(sansAbonnement, () => (vue === "tel" ? conteneurTel() : null), () => null)
 
-  if (!possibilites || !ouverte) return null
+  // Ordinateur : la dernière fiche ouverte, gardée pour sa sortie (fermée par son bouton ou Échap, seul chemin de
+  // fermeture à l'ordinateur ; un autre chemin la retire d'un coup, comme avant).
+  const [precedente, setPrecedente] = useState(ouverte)
+  const [retenue, setRetenue] = useState<typeof ouverte>(null)
+  if (ouverte !== precedente) {
+    setPrecedente(ouverte)
+    setRetenue(ouverte ? null : precedente)
+  }
+  const enSortie = useSyncExternalStore(abonnerSortante, () => sortante, () => false)
+  const sortie = vue === "ordi" && !ouverte && enSortie ? retenue : null
+  const montree = ouverte ?? sortie
+  const colonne = useRef<HTMLDivElement>(null)
+  const [mouvement, setMouvement] = useState(true)
+  const phase = ouverte ? "ouverte" : "sortie"
+  // Pendant le mouvement, la colonne coupe la fiche qui la dépasse ; à la fin de la sortie, la fiche est démontée.
+  // La fin est lue sur les transitions elles-mêmes (getAnimations), ce qui suit --lent et le mouvement réduit.
+  const aMontrer = Boolean(montree)
+  useLayoutEffect(() => {
+    if (vue !== "ordi" || !aMontrer || !colonne.current) return
+    if (phase === "ouverte") poserSortante(false)
+    let vivant = true
+    setMouvement(true)
+    Promise.all(colonne.current.getAnimations({ subtree: true }).map((a) => a.finished))
+      .then(() => {
+        if (!vivant) return
+        // Après une sortie, la colonne reste « en mouvement » : la prochaine ouverture part coupée dès son 1er rendu.
+        if (phase === "ouverte") setMouvement(false)
+        else poserSortante(false)
+      })
+      .catch(() => {})
+    return () => {
+      vivant = false
+    }
+  }, [phase, aMontrer, vue])
+  // Page quittée pendant une sortie : la page suivante ne doit pas croire une fiche encore là.
+  useEffect(() => () => {
+    if (vue === "ordi") poserSortante(false)
+  }, [vue])
+
+  // Stable : Fiche redonne le focus à son bouton Fermer à chaque changement de `fermer`.
+  const fermerFiche = possibilites?.fermerFiche
+  const fermerOrdi = useCallback(() => {
+    poserSortante(true)
+    fermerFiche?.()
+  }, [fermerFiche])
+
+  if (!possibilites || !montree) return null
   const fiche = (
     <Fiche
       vue={vue}
-      entree={ouverte.entree}
-      etat={ouverte.etat}
-      sauvegardee={possibilites.estEnregistree(ouverte.entree.id)}
-      basculer={() => possibilites.basculer(ouverte.entree.id, ouverte.entree.instantane)}
-      fermer={possibilites.fermerFiche}
+      entree={montree.entree}
+      etat={montree.etat}
+      sauvegardee={possibilites.estEnregistree(montree.entree.id)}
+      basculer={() => possibilites.basculer(montree.entree.id, montree.entree.instantane)}
+      fermer={vue === "ordi" ? fermerOrdi : possibilites.fermerFiche}
     />
   )
-  if (vue === "ordi") return fiche
+  if (vue === "ordi")
+    return (
+      <div ref={colonne} className="fiche-col" data-etat={phase} data-repos={!mouvement || undefined} inert={phase === "sortie" || undefined}>
+        {fiche}
+      </div>
+    )
   if (!cible) return null
   return createPortal(
     <>

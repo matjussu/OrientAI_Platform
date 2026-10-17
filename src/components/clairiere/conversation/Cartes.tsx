@@ -9,6 +9,7 @@ import { compacte, faits } from "@/lib/clairiere/cartes"
 import { placer, texteDuree } from "@/lib/panneau/durees"
 import { instantaneDuBloc } from "@/lib/storage/possibilites"
 
+import { useRebond } from "../use-rebond"
 import type { Variante } from "./Reponse"
 
 /**
@@ -37,6 +38,7 @@ const Signet = () => (
 function Carte({ f, bloc, plateforme, tel }: { f: FormationBloc; bloc: FormationBloc[]; plateforme: keyof typeof PLATEFORME; tel: boolean }) {
   const possibilites = usePossibilites()
   const garde = possibilites?.estEnregistree(f.id) ?? false
+  const signet = useRebond<HTMLButtonElement>(garde)
   // Carte dont la fiche est ouverte : contour de l'atelier 2.4 (.carte-f.ouverte), et annonce juste de ce que fait le nom.
   const ouverte = possibilites?.ficheOuverte?.entree.id === f.id
   // Nom et lieu par la règle unique (lib/panneau/noms.ts, voie b de Matteo 11169, étendue le 16/10) ; la donnée reste brute.
@@ -99,6 +101,7 @@ function Carte({ f, bloc, plateforme, tel }: { f: FormationBloc; bloc: Formation
   )
   const garder = (
     <button
+      ref={signet}
       className="garder"
       type="button"
       aria-pressed={garde}

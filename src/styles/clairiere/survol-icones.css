@@ -159,8 +159,10 @@
     animation: none !important;
   }
   /* La lueur d'Envoyer, le remplissage du signet et le jour d'Échéances restent des fondus ; le jour apparaît sans
-     grandir. */
-  .ico-jour {
-    transform: none;
+     grandir : au repos il garde scale(0) comme en mouvement normal (invisible, opacité 0) et passe à 1 d'un coup, seule
+     l'opacité est en transition. Avec transform: none au repos, sa boîte (3 px) différait entre mouvement normal et
+     réduit, et barre.verif.mjs C rougissait sur main (17/10). */
+  .side .nav a[href="/echeances"] .ico-jour {
+    transition-property: opacity;
   }
 }
