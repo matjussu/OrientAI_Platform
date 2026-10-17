@@ -53,6 +53,9 @@ remplis, aucune échelle à l'appui, aucun rebond. Le fondu de la charte est ram
   levier `hidden` toujours rouge, 7), `survol-icones` vert, `barre` mêmes résultats que main sous la même charge. Trois
   rouges existent déjà sur main, identiques sur la branche (BACKLOG : écart de la pastille d'Échéances dans `barre`,
   axe « region » dans `carte-agrandie`, contrôle périmé de la barre dans `possibilites`).
+- **Régression visuelle** `verify/clairiere/fiche-micro-retours.spec.mjs` : fiche d'ordinateur ouverte depuis Mes
+  possibilités, gardée et retirée (`verify/__baselines__/fiche-micro-retours-*.png`, relues à l'œil : graphiques
+  pleins, signet rempli puis vide), 2 sur 2 au second passage.
 - **Vidéos** (hors dépôt, `~/projets/_orientai-ref/clairiere-fiche-2026-10-17/films/`) : avant et après, vitesse
   réelle et ralenti x4 (`--lent: 4`), même scénario : ouvrir la fiche depuis la conversation, la sauvegarder, appuyer,
   la fermer, garder une carte. Script : `verify/clairiere/fiche-mouvement.film.mjs`.
