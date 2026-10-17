@@ -103,6 +103,13 @@ async function premierTour(page, mise, question, trames, titre = "Titre de test"
   await page.locator(`${mise} .claire .actions-rep`).last().waitFor()
 }
 const nb = (page, sel) => page.locator(sel).count()
+/**
+ * Attend que la page compte `n` réponses finies, au plus 15 s. Avant l'ordre 2026-10-17-1610, une attente fixe de
+ * 1,5 s suffisait ; le site montre désormais les étapes à leur pas (rythme-etapes.ts : 1,5 s par étape, puis une
+ * respiration et le repli), et F-R16 compte plusieurs étapes. Le contrôle qui suit juge l'état, l'attente ne le décide pas.
+ */
+const reponses = (page, mise, n) =>
+  page.waitForFunction(([m, k]) => document.querySelectorAll(`${m} .claire .actions-rep`).length >= k, [mise, n], { timeout: 15000 }).catch(() => {})
 const texteDe = (page, sel) => page.locator(sel).first().innerText()
 
 for (const [nom, device, mise] of [
@@ -116,7 +123,7 @@ for (const [nom, device, mise] of [
   await premierTour(p, mise, fr16.question, REPONSE)
   await prevoir(p, "/api/v1/ask/stream", { sse: avecM1(fr16.trames, "tour-2") })
   await poser(p, mise, "Et en alternance ?")
-  await p.waitForTimeout(1500)
+  await reponses(p, mise, 2)
   check((await nb(p, `${mise} .claire .actions-rep`)) === 2 && (await nb(p, `${mise} .panne`)) === 0, `${nom} : une 2e question posée dans la conversation reçoit sa réponse, sans ligne de panne`)
 
   // ───── 4.2 réseau coupé, puis Réessayer ─────
@@ -131,7 +138,7 @@ for (const [nom, device, mise] of [
   const bulles = await nb(p, `${mise} .bulle-moi`)
   await prevoir(p, "/api/v1/ask/stream", { sse: avecM1(fr16.trames, "tour-3") })
   await p.locator(`${mise} .panne`).getByRole("button", { name: "Réessayer" }).click()
-  await p.waitForTimeout(1500)
+  await reponses(p, mise, 3)
   check((await nb(p, `${mise} .panne`)) === 0 && (await nb(p, `${mise} .claire .actions-rep`)) === 3, `${nom}, 4.2 : Réessayer rejoue la question et la réponse arrive`)
   check((await nb(p, `${mise} .bulle-moi`)) === bulles, `${nom}, 4.2 : Réessayer ne redouble pas la bulle (${bulles})`)
   const derniere = (await appels(p, "/api/v1/ask/stream")).at(-1)?.corps
@@ -194,7 +201,7 @@ for (const [nom, device, mise] of [
     check((await nb(t.page, `${mise} .claire .liste`)) === 0, `${nom}, secours ${genre} : la liste du texte n'est pas affichée`)
     await prevoir(t.page, "/api/v1/ask/stream", { sse: avecM1(fr16.trames, "tour-r") })
     await t.page.locator(mise).getByRole("button", { name: "Reprendre la question" }).click()
-    await t.page.waitForTimeout(1500)
+    await reponses(t.page, mise, 2)
     const bulles = await t.page.locator(`${mise} .bulle-moi`).allInnerTexts()
     check(bulles.length === 2 && bulles[1] === q && (await nb(t.page, `${mise} .claire .actions-rep`)) === 2, `${nom}, secours ${genre} : Reprendre repose la même question en nouveau tour, la réponse de secours reste`)
     await t.close()

@@ -3,7 +3,7 @@ import { join } from "node:path"
 
 import { describe, expect, it } from "vitest"
 
-import { CASCADE, COURBES, DUREES } from "./mouvement"
+import { CASCADE, COURBES, DUREES, RELAIS } from "./mouvement"
 
 // Jetons de :root du prototype (charte du mouvement), lus dans le fichier, jamais retapés ici.
 const prototype = readFileSync(join(__dirname, "../../../docs/refonte-clairiere/prototype/prototype-clairiere.html"), "utf8")
@@ -50,6 +50,11 @@ export function valeursBrutes(source: string, css: boolean): string[] {
   return lignes.filter((l) => (css ? BRUT_CSS : BRUT_TS).test(l) && ((css ? BRUT_CSS : BRUT_TS).lastIndex = 0, true)).map((l) => l.trim())
 }
 
+// Fichiers écartés du contrôle : la copie de l'atelier et la source, par leur NOM. Motif ancré au nom (signalé par
+// Claudette 2 le 17/10, mesuré sur copie jetable : sans ancrage, une ligne en dur dans « fiche-mouvement.css » laissait
+// le test vert, la même dans appui.css le rougissait).
+export const ecarte = (f: string) => /(^|\/)(clairiere|mouvement)\.css$/.test(f)
+
 // [fichier, fragment de la ligne permise, raison]
 const EXCEPTIONS: [string, string, string][] = [
   ["src/styles/clairiere/lot1.css", "animation: eclot 2s", "éclosion du symbole : « 2 s par vague » (tableau de la charte), durée propre hors jetons"],
@@ -75,6 +80,18 @@ describe("source unique du mouvement", () => {
     }
   })
 
+  it("les jetons du site ont la même valeur en CSS et en TypeScript", () => {
+    const css = lire("src/styles/clairiere/mouvement.css")
+    expect(css.match(/--d-relais:\s*([^;]+);/)?.[1].trim()).toBe(`calc(${sabote ? RELAIS + 1 : RELAIS}ms * var(--lent))`)
+  })
+
+  it("n'écarte que la copie de l'atelier et la source, par leur nom exact", () => {
+    expect(ecarte("src/styles/clairiere/mouvement.css")).toBe(true)
+    expect(ecarte("src/styles/clairiere/clairiere.css")).toBe(true)
+    expect(ecarte("src/styles/clairiere/fiche-mouvement.css")).toBe(false)
+    expect(ecarte("src/styles/clairiere/ma-clairiere.css")).toBe(false)
+  })
+
   it("le détecteur voit une valeur brute (témoin positif)", () => {
     expect(valeursBrutes(".x{transition:opacity 150ms ease-out}", true)).toHaveLength(1)
     expect(valeursBrutes(".x{animation:a var(--d-moyen) var(--c-sortie);background:linear-gradient(0deg,#000,#fff);animation-duration:0s}", true)).toHaveLength(0)
@@ -84,7 +101,7 @@ describe("source unique du mouvement", () => {
 
   it("aucune durée ni courbe en dur dans les styles et les composants de Clairière", () => {
     // clairiere.css est la copie à l'octet de l'atelier (carrousel 12 s) ; mouvement.css et mouvement.ts sont la source.
-    const css = fichiers("src/styles/clairiere", /\.css$/).filter((f) => !/(clairiere|mouvement)\.css$/.test(f))
+    const css = fichiers("src/styles/clairiere", /\.css$/).filter((f) => !ecarte(f))
     const ts = [...fichiers("src/components/clairiere", /\.tsx?$/), ...fichiers("src/lib/clairiere", /\.ts$/), ...fichiers("src/app", /\.tsx?$/)].filter((f) => !f.endsWith("mouvement.ts"))
     expect(css.length + ts.length).toBeGreaterThan(20)
     const trouvees: string[] = []

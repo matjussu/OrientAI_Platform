@@ -6,7 +6,7 @@
 // Usage : AVANT=http://localhost:4411 APRES=http://localhost:4410 SORTIE=<dossier> [ETIQUETTE="apres (2b)"] [NAVIGATEUR=firefox] [LENT=4] [SCENES=menu-tel,barre-ordi,accueil-tel,accueil-ordi] \
 //   node scripts/refonte-clairiere/videos-fluidite.mjs
 import { execFileSync } from "node:child_process"
-import { mkdirSync, renameSync } from "node:fs"
+import { mkdirSync, readFileSync, renameSync } from "node:fs"
 import { join } from "node:path"
 
 import { launchPage } from "/home/matteo_linux/projets/.claude/verify-kit/harness.mjs"
@@ -26,6 +26,29 @@ const TMP = join(SORTIE, ".brut")
 mkdirSync(TMP, { recursive: true })
 const POLICE = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 const STOCKAGE = { orientai_profile_v1: JSON.stringify({ version: 1, profile: { firstName: "Camille", audience: "lyceen" } }) }
+
+const TRAMES_FICHE = JSON.parse(readFileSync(new URL("../../verify/clairiere/fixtures/trames-L-fiche.json", import.meta.url), "utf8"))
+
+/** Moteur doublé de la scène de Claire : étapes 1-2 à 3 s, 3-4 à 6,5 s, réponse à 11 s (fois `facteur`). */
+function doublureClaire({ trames, facteur }) {
+  const etapes = (ns) => trames.filter((x) => (x.type === "etape" || x.type === "etape_fin") && ns.includes(x.n))
+  const lots = [[3000, etapes([1, 2])], [6500, etapes([3, 4])], [11000, trames.filter((x) => x.type !== "etape" && x.type !== "etape_fin")]]
+  const vrai = window.fetch.bind(window)
+  window.fetch = (entree, init) => {
+    const url = String(entree instanceof Request ? entree.url : entree)
+    if (url.includes("/api/v1/titre")) return Promise.resolve(new Response(JSON.stringify({ titre: "BUT Informatique à Blagnac" }), { status: 200, headers: { "content-type": "application/json" } }))
+    if (!url.includes("/api/v1/ask/stream")) return vrai(entree, init)
+    const enc = new TextEncoder()
+    return Promise.resolve(new Response(new ReadableStream({
+      start(c) {
+        lots.forEach(([t, l], i) => setTimeout(() => {
+          l.forEach((x) => c.enqueue(enc.encode(`data: ${JSON.stringify(x)}\n\n`)))
+          if (i === lots.length - 1) c.close()
+        }, t * facteur))
+      },
+    }), { status: 200, headers: { "content-type": "text/event-stream" } }))
+  }
+}
 
 const SCENES = {
   "menu-tel": {
@@ -57,12 +80,39 @@ const SCENES = {
       await p.waitForTimeout(ATTENTE_BARRE)
     },
   },
+  // Transitions entre pages (ordre 2026-10-17-1610) : quatre navigations par la barre latérale, une seconde chacune.
+  "pages-ordi": {
+    taille: { width: 1280, height: 800 },
+    jouer: async (p) => {
+      const barre = p.locator(".cq-ordi .side")
+      for (const lien of ['a[href="/echeances"]', 'a[href="/mes-possibilites"]', 'a[href="/rendez-vous"]', "a.btn-nouvelle"]) {
+        await barre.locator(lien).first().click()
+        await p.waitForTimeout(1000 * Math.max(1, Number(LENT) || 1))
+      }
+    },
+  },
+  // Scène de Claire (ordre 2026-10-17-1610) : question posée à l'accueil, moteur doublé avec les trames réelles de
+  // L-fiche à la cadence de verify/clairiere/rythme.mesure.mjs (deux tours de deux outils), ralentie par LENT comme le
+  // reste. Côté main, les minuteries de use-tour.ts ne lisent pas --lent : au ralenti, son repli et sa cascade ne sont
+  // ralentis que pour leur part CSS.
+  "claire-ordi": {
+    taille: { width: 1280, height: 800 },
+    init: { fn: doublureClaire, arg: { trames: TRAMES_FICHE.trames, facteur: Math.max(1, Number(LENT) || 1) } },
+    jouer: async (p) => {
+      const champ = p.locator(".cq-ordi form.champ").first()
+      await champ.locator("textarea").fill(TRAMES_FICHE.question)
+      await champ.locator("textarea").press("Enter")
+      await p.waitForFunction(() => document.querySelector(".cq-ordi .claire.montre .actions-rep"), null, { timeout: 120000 })
+      await p.waitForTimeout(1500 * Math.max(1, Number(LENT) || 1))
+    },
+  },
   "accueil-tel": { taille: { width: 390, height: 844 }, jouer: (p) => p.waitForTimeout(1500) },
   "accueil-ordi": { taille: { width: 1280, height: 800 }, jouer: (p) => p.waitForTimeout(1500) },
 }
 
 async function filmer(base, scene) {
   const s = await launchPage({ device: scene.taille, navigateur: NAVIGATEUR, hasTouch: scene.taille.width < 500, initStorage: STOCKAGE, video: TMP })
+  if (scene.init) await s.page.addInitScript(scene.init.fn, scene.init.arg)
   if (LENT) await s.page.addInitScript((l) => document.addEventListener("DOMContentLoaded", () => document.documentElement.style.setProperty("--lent", l)), LENT)
   await s.page.goto(base + (scene.route || "/"), { waitUntil: "networkidle" })
   await s.page.waitForTimeout(800)

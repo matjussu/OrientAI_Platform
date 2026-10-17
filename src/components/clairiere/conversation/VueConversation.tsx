@@ -48,18 +48,22 @@ export function Etapes({ etapes, enCours, plie = false }: { etapes: EtapeAffiche
     <ol className="etapes" ref={ref}>
       {etapes.map((e, i) => {
         const cours = enCours && i === etapes.length - 1
+        // Clé par position, pas par numéro d'étape (ordre 2026-10-17-1610) : la ligne « Claire lit votre question »
+        // (page-conversation.tsx) devient la première étape du moteur sans être démontée ; avec la clé `n`, elle
+        // disparaissait d'un coup et l'étape revenait en fondu à la même place (un clignement, mesure du 17/10). Seul
+        // son texte change, en fondu (clé du texte, lot1.css).
         return cours ? (
-          <li key={e.n} className="etape cours">
+          <li key={i} className="etape cours">
             <span className="marque" aria-hidden="true" style={{ background: "none", width: "26px", height: "26px", margin: "-2px -2px 0" }}>
               {/* Place du symbole, vide : le symbole voyage d'étape en étape au-dessus du fil (SymboleVoyageur) et se pose
                   ici. Elle garde la mise en page de l'atelier, où l'image et le point ::after se partagent la marque
                   (le symbole y est décalé de 4,5 px vers la gauche ; sans cette place, le point se recentre). */}
               <span className="place-symbole" style={{ width: "26px", height: "26px", display: "block", flex: "none" }} />
             </span>
-            <span className="reflet">{majuscule(e.texte)}</span>
+            <span key={e.texte} className="reflet">{majuscule(e.texte)}</span>
           </li>
         ) : (
-          <li key={e.n} className="etape faite">
+          <li key={i} className="etape faite">
             <span className="marque">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M5 12l5 5 9-10" />

@@ -1,0 +1,55 @@
+
+## main
+
+| Navigation | appui -> ready (ms) | à-coup de départ (ms) | images > 20 ms pendant | pire image pendant (ms) | appui -> fin (ms) |
+|---|---|---|---|---|---|
+| vers /echeances | 50-55 | 33-50 | 3-4 sur 14 | 33-50 | 318-341 |
+| vers /mes-possibilites | 38-43 | 33-33 | 1-2 sur 17 | 33-33 | 314-330 |
+| vers /rendez-vous | 37-39 | 33-33 | 1-1 sur 17 | 33-33 | 312-312 |
+| vers /reglages | 36-42 | 33-33 | 2-2 sur 16 | 33-33 | 313-324 |
+| vers / | 38-42 | 33-33 | 2-3 sur 15 | 33-33 | 311-332 |
+
+main-claire-1.json (charge 0.42, cadence 3000:1,2;6500:3,4;11000:fin)
+  passage : début 54 ms, ready 87, fin 543 ; images > 20 ms pendant : 8 ([50, 33, 33, 33, 33, 33, 33, 33])
+  trames du moteur : [(3097, ['etape1', 'etape_fin1', 'etape2', 'etape_fin2']), (6597, ['etape3', 'etape_fin3', 'etape4', 'etape_fin4']), (11097, ['sources', 'formations', 'token', 'done'])]
+  états (début, durée à l'écran) :
+         8 ms    100 ms  bulle=0 réponse=0 symbole=0  -
+       108 ms    417 ms  bulle=1 réponse=0 symbole=0  -
+       524 ms   2583 ms  bulle=1 réponse=0 symbole=1  C Claire lit votre question
+      3108 ms   3500 ms  bulle=1 réponse=0 symbole=1  F Je retrouve « BUT Informatique »10 formations pr | C Je lis la fiche BUT - Informatique, I.U.T de Bla
+      6607 ms   4500 ms  bulle=1 réponse=0 symbole=1  F Je retrouve « BUT Informatique »10 formations pr | F Je lis la fiche BUT - Informatique, I.U.T de Bla | F Je cherche les formations BUT Informatique à Bla | C Je cherche les formations BUT Informatique dans 
+     11107 ms    317 ms  bulle=1 réponse=0 symbole=1  F Je retrouve « BUT Informatique »10 formations pr | F Je lis la fiche BUT - Informatique, I.U.T de Bla | F Je cherche les formations BUT Informatique à Bla | F Je cherche les formations BUT Informatique dans 
+     11424 ms    317 ms  bulle=1 réponse=1 symbole=1  -
+     11741 ms     repos  bulle=1 réponse=1 symbole=0  -
+  symbole : 5 images où il avance de 20 px ou plus ([(6741, 31), (6757, 25), (11224, 20), (11241, 45), (11257, 37)])
+  images > 20 ms après le passage : [] ; tâches longues : []
+
+main-claire-2.json (charge 0.51, cadence 3000:1,2;6500:3,4;11000:fin)
+  passage : début 49 ms, ready 76, fin 551 ; images > 20 ms pendant : 8 ([50, 33, 33, 33, 33, 33, 33, 33])
+  trames du moteur : [(3085, ['etape1', 'etape_fin1', 'etape2', 'etape_fin2']), (6585, ['etape3', 'etape_fin3', 'etape4', 'etape_fin4']), (11085, ['sources', 'formations', 'token', 'done'])]
+  états (début, durée à l'écran) :
+        11 ms     83 ms  bulle=0 réponse=0 symbole=0  -
+        94 ms    417 ms  bulle=1 réponse=0 symbole=0  -
+       511 ms   2583 ms  bulle=1 réponse=0 symbole=1  C Claire lit votre question
+      3094 ms   3500 ms  bulle=1 réponse=0 symbole=1  F Je retrouve « BUT Informatique »10 formations pr | C Je lis la fiche BUT - Informatique, I.U.T de Bla
+      6594 ms   4500 ms  bulle=1 réponse=0 symbole=1  F Je retrouve « BUT Informatique »10 formations pr | F Je lis la fiche BUT - Informatique, I.U.T de Bla | F Je cherche les formations BUT Informatique à Bla | C Je cherche les formations BUT Informatique dans 
+     11094 ms    317 ms  bulle=1 réponse=0 symbole=1  F Je retrouve « BUT Informatique »10 formations pr | F Je lis la fiche BUT - Informatique, I.U.T de Bla | F Je cherche les formations BUT Informatique à Bla | F Je cherche les formations BUT Informatique dans 
+     11410 ms    333 ms  bulle=1 réponse=1 symbole=1  -
+     11744 ms     repos  bulle=1 réponse=1 symbole=0  -
+  symbole : 5 images où il avance de 20 px ou plus ([(6727, 31), (6744, 25), (11211, 20), (11227, 44), (11244, 38)])
+  images > 20 ms après le passage : [] ; tâches longues : []
+
+main-claire-3.json (charge 0.60, cadence 3000:1,2;6500:3,4;11000:fin)
+  passage : début 51 ms, ready 88, fin 547 ; images > 20 ms pendant : 9 ([50, 33, 33, 33, 33, 33, 33, 33, 33])
+  trames du moteur : [(3097, ['etape1', 'etape_fin1', 'etape2', 'etape_fin2']), (6597, ['etape3', 'etape_fin3', 'etape4', 'etape_fin4']), (11097, ['sources', 'formations', 'token', 'done'])]
+  états (début, durée à l'écran) :
+        10 ms    100 ms  bulle=0 réponse=0 symbole=0  -
+       110 ms    417 ms  bulle=1 réponse=0 symbole=0  -
+       526 ms   2583 ms  bulle=1 réponse=0 symbole=1  C Claire lit votre question
+      3110 ms   3500 ms  bulle=1 réponse=0 symbole=1  F Je retrouve « BUT Informatique »10 formations pr | C Je lis la fiche BUT - Informatique, I.U.T de Bla
+      6609 ms   4500 ms  bulle=1 réponse=0 symbole=1  F Je retrouve « BUT Informatique »10 formations pr | F Je lis la fiche BUT - Informatique, I.U.T de Bla | F Je cherche les formations BUT Informatique à Bla | C Je cherche les formations BUT Informatique dans 
+     11109 ms    317 ms  bulle=1 réponse=0 symbole=1  F Je retrouve « BUT Informatique »10 formations pr | F Je lis la fiche BUT - Informatique, I.U.T de Bla | F Je cherche les formations BUT Informatique à Bla | F Je cherche les formations BUT Informatique dans 
+     11426 ms    317 ms  bulle=1 réponse=1 symbole=1  -
+     11743 ms     repos  bulle=1 réponse=1 symbole=0  -
+  symbole : 5 images où il avance de 20 px ou plus ([(6743, 30), (6759, 25), (11226, 20), (11243, 44), (11259, 38)])
+  images > 20 ms après le passage : [] ; tâches longues : []
