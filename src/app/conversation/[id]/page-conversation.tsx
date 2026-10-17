@@ -160,14 +160,16 @@ export function PageConversation() {
     [signal, conversation, marquerSignale],
   )
 
-  // Dernière réponse du tour joué en direct : cachée pendant le repli des étapes, puis montrée en cascade.
+  // Dernière réponse du tour joué en direct : cachée pendant la respiration et le repli des étapes, puis montrée en
+  // cascade (use-tour.ts, Arrivee).
   const derniere = tour.arrivee ? messages.findLast((m) => m.role === "assistant")?.id : undefined
+  const reponseCachee = tour.arrivee === "pause" || tour.arrivee === "repli"
   const tours = messages.filter((m) => m.role === "user").length
   const ancreBas = tours >= 2
   const fil = (variante: Variante) => (
     <>
       {messages.map((m, i) =>
-        (m.id === derniere && tour.arrivee === "repli") || (scene && m.role !== "user") ? null : m.role === "user" ? (
+        (m.id === derniere && reponseCachee) || (scene && m.role !== "user") ? null : m.role === "user" ? (
           // Article atomique comme la question de fb1ca08 (Message.tsx:110-112), par le rôle : la balise reste le <p> de
           // l'atelier (decalage.mjs:31 apparie les éléments par balise). « Votre message » et non « Votre question » :
           // getByLabel cherche par sous-chaîne, et le champ s'appelle déjà « Votre question » (etats-lot1.mjs).
@@ -205,7 +207,7 @@ export function PageConversation() {
           </Fragment>
         ),
       )}
-      {!scene && (tour.enCours || tour.arrivee === "repli") && (
+      {!scene && (tour.enCours || reponseCachee) && (
         <div className="claire" aria-live="polite">
           <Etapes etapes={tour.enCours && tour.etapes.length === 0 ? [LECTURE] : tour.etapes} enCours={tour.enCours} plie={tour.arrivee === "repli"} />
         </div>

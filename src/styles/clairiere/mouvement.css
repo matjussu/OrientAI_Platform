@@ -15,4 +15,8 @@
   --c-deplacement: cubic-bezier(0.77,0,0.175,1);
   --c-doux:        ease;
   --cascade: calc(40ms * var(--lent));
+  /* Jeton du site (ordre Jarvis 2026-10-17-1610), absent de la charte : écart entre ce qui part et ce qui arrive dans
+     un fondu enchaîné (transitions entre pages, lot1.css). 80 ms : l'écart du prototype entre le repli des étapes et
+     l'arrivée de la réponse (reflechir(), `D('--d-moyen')+80*L`, l. 1409). Le même nombre dans mouvement.ts (RELAIS). */
+  --d-relais: calc(80ms * var(--lent));
 }

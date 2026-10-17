@@ -1,0 +1,427 @@
+{
+ "scene": "claire",
+ "passe": 1,
+ "charge": 3.4,
+ "cadence": "3000:1,2;6500:3,4;11000:fin",
+ "flux_ouvert": 95,
+ "trames": [
+  {
+   "t": 3095,
+   "types": [
+    "etape1",
+    "etape_fin1",
+    "etape2",
+    "etape_fin2"
+   ]
+  },
+  {
+   "t": 6595,
+   "types": [
+    "etape3",
+    "etape_fin3",
+    "etape4",
+    "etape_fin4"
+   ]
+  },
+  {
+   "t": 11095,
+   "types": [
+    "sources",
+    "formations",
+    "token",
+    "done"
+   ]
+  }
+ ],
+ "minuteries": [
+  {
+   "t": 94,
+   "ms": 420
+  },
+  {
+   "t": 11340,
+   "ms": 320
+  }
+ ],
+ "transition": [
+  {
+   "debut": 57,
+   "ready": 87,
+   "fin": 563
+  }
+ ],
+ "etats": [
+  {
+   "t": 7,
+   "duree": 100,
+   "bulle": false,
+   "etapes": [],
+   "reponse": 0,
+   "verifie": false,
+   "symVisible": false
+  },
+  {
+   "t": 107,
+   "duree": 417,
+   "bulle": true,
+   "etapes": [],
+   "reponse": 0,
+   "verifie": false,
+   "symVisible": false
+  },
+  {
+   "t": 524,
+   "duree": 2583,
+   "bulle": true,
+   "etapes": [
+    "C Claire lit votre question"
+   ],
+   "reponse": 0,
+   "verifie": false,
+   "symVisible": true
+  },
+  {
+   "t": 3107,
+   "duree": 1500,
+   "bulle": true,
+   "etapes": [
+    "C Je retrouve « BUT Informatique »"
+   ],
+   "reponse": 0,
+   "verifie": false,
+   "symVisible": true
+  },
+  {
+   "t": 4607,
+   "duree": 2000,
+   "bulle": true,
+   "etapes": [
+    "F Je retrouve « BUT Informatique »10 formations pr",
+    "C Je lis la fiche BUT - Informatique, I.U.T de Bla"
+   ],
+   "reponse": 0,
+   "verifie": false,
+   "symVisible": true
+  },
+  {
+   "t": 6607,
+   "duree": 1500,
+   "bulle": true,
+   "etapes": [
+    "F Je retrouve « BUT Informatique »10 formations pr",
+    "F Je lis la fiche BUT - Informatique, I.U.T de Bla",
+    "C Je cherche les formations BUT Informatique à Bla"
+   ],
+   "reponse": 0,
+   "verifie": false,
+   "symVisible": true
+  },
+  {
+   "t": 8107,
+   "duree": 3000,
+   "bulle": true,
+   "etapes": [
+    "F Je retrouve « BUT Informatique »10 formations pr",
+    "F Je lis la fiche BUT - Informatique, I.U.T de Bla",
+    "F Je cherche les formations BUT Informatique à Bla",
+    "C Je cherche les formations BUT Informatique dans "
+   ],
+   "reponse": 0,
+   "verifie": false,
+   "symVisible": true
+  },
+  {
+   "t": 11107,
+   "duree": 567,
+   "bulle": true,
+   "etapes": [
+    "F Je retrouve « BUT Informatique »10 formations pr",
+    "F Je lis la fiche BUT - Informatique, I.U.T de Bla",
+    "F Je cherche les formations BUT Informatique à Bla",
+    "F Je cherche les formations BUT Informatique dans "
+   ],
+   "reponse": 0,
+   "verifie": false,
+   "symVisible": true
+  },
+  {
+   "t": 11674,
+   "duree": 317,
+   "bulle": true,
+   "etapes": [],
+   "reponse": 1,
+   "verifie": true,
+   "symVisible": true
+  },
+  {
+   "t": 11990,
+   "duree": null,
+   "bulle": true,
+   "etapes": [],
+   "reponse": 1,
+   "verifie": true,
+   "symVisible": false
+  }
+ ],
+ "symbole": [
+  {
+   "t": 4657,
+   "d": 1
+  },
+  {
+   "t": 4674,
+   "d": 1
+  },
+  {
+   "t": 4691,
+   "d": 2
+  },
+  {
+   "t": 4707,
+   "d": 3
+  },
+  {
+   "t": 4724,
+   "d": 7
+  },
+  {
+   "t": 4741,
+   "d": 15
+  },
+  {
+   "t": 4757,
+   "d": 13
+  },
+  {
+   "t": 4774,
+   "d": 5
+  },
+  {
+   "t": 4791,
+   "d": 4
+  },
+  {
+   "t": 4807,
+   "d": 2
+  },
+  {
+   "t": 4824,
+   "d": 1
+  },
+  {
+   "t": 4857,
+   "d": 1
+  },
+  {
+   "t": 6674,
+   "d": 1
+  },
+  {
+   "t": 6691,
+   "d": 2
+  },
+  {
+   "t": 6707,
+   "d": 4
+  },
+  {
+   "t": 6724,
+   "d": 7
+  },
+  {
+   "t": 6740,
+   "d": 15
+  },
+  {
+   "t": 6757,
+   "d": 12
+  },
+  {
+   "t": 6774,
+   "d": 6
+  },
+  {
+   "t": 6790,
+   "d": 3
+  },
+  {
+   "t": 6807,
+   "d": 2
+  },
+  {
+   "t": 6824,
+   "d": 1
+  },
+  {
+   "t": 6840,
+   "d": 1
+  },
+  {
+   "t": 8157,
+   "d": 1
+  },
+  {
+   "t": 8174,
+   "d": 1
+  },
+  {
+   "t": 8190,
+   "d": 2
+  },
+  {
+   "t": 8207,
+   "d": 3
+  },
+  {
+   "t": 8224,
+   "d": 7
+  },
+  {
+   "t": 8240,
+   "d": 15
+  },
+  {
+   "t": 8257,
+   "d": 13
+  },
+  {
+   "t": 8274,
+   "d": 6
+  },
+  {
+   "t": 8290,
+   "d": 3
+  },
+  {
+   "t": 8307,
+   "d": 2
+  },
+  {
+   "t": 8324,
+   "d": 1
+  },
+  {
+   "t": 8357,
+   "d": 1
+  },
+  {
+   "t": 11140,
+   "d": 1
+  },
+  {
+   "t": 11157,
+   "d": 1
+  },
+  {
+   "t": 11174,
+   "d": 4
+  },
+  {
+   "t": 11190,
+   "d": 6
+  },
+  {
+   "t": 11207,
+   "d": 10
+  },
+  {
+   "t": 11224,
+   "d": 20
+  },
+  {
+   "t": 11240,
+   "d": 45
+  },
+  {
+   "t": 11257,
+   "d": 37
+  },
+  {
+   "t": 11274,
+   "d": 17
+  },
+  {
+   "t": 11290,
+   "d": 9
+  },
+  {
+   "t": 11307,
+   "d": 6
+  },
+  {
+   "t": 11324,
+   "d": 3
+  },
+  {
+   "t": 11340,
+   "d": 2
+  },
+  {
+   "t": 11357,
+   "d": 1
+  }
+ ],
+ "lecture_vers_etape": {
+  "t": 3107,
+  "opacite_min_ligne": 1,
+  "opacite_min_texte": 0,
+  "avant": 1
+ },
+ "images": {
+  "n": 781,
+  "med": 16.7,
+  "p95": 16.8,
+  "max": 50,
+  "plus20": 8
+ },
+ "images_longues": [
+  {
+   "t": 57,
+   "d": 50
+  },
+  {
+   "t": 157,
+   "d": 33
+  },
+  {
+   "t": 191,
+   "d": 33
+  },
+  {
+   "t": 224,
+   "d": 33
+  },
+  {
+   "t": 257,
+   "d": 50
+  },
+  {
+   "t": 307,
+   "d": 33
+  },
+  {
+   "t": 341,
+   "d": 33
+  },
+  {
+   "t": 374,
+   "d": 33
+  }
+ ],
+ "longues": [],
+ "loaf": [
+  {
+   "t": 61,
+   "d": 53,
+   "bloquant": 0,
+   "scripts": [
+    {
+     "d": 10,
+     "source": "update 0qj9mf4fk95r4.js:151792",
+     "invoker": "ViewTransitionCallback"
+    }
+   ]
+  }
+ ],
+ "erreurs": []
+}

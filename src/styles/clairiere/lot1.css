@@ -40,7 +40,9 @@
 .anim-eclosion .soleil { animation: soleil-pulse 2s var(--c-sortie) infinite; }
 @keyframes eclot { 0% { opacity: .25 } 12% { opacity: 1 } 55% { opacity: .25 } 100% { opacity: .25 } }
 @keyframes soleil-pulse { 0% { transform: scale(1.15) } 30%, 100% { transform: scale(1) } }
-.etape.cours .reflet { animation: reflet 1.8s linear infinite; }
+/* Texte de l'étape en cours : fondu à chaque changement (la ligne de lecture qui devient la première étape du moteur,
+   VueConversation.tsx), en plus du balayage. */
+.etape.cours .reflet { animation: reflet 1.8s linear infinite, fondu var(--d-court) var(--c-sortie) backwards; }
 @keyframes reflet { from { background-position: 100% 0 } to { background-position: -50% 0 } }
 @media (prefers-reduced-motion: reduce) {
   .anim-eclosion circle, .anim-eclosion .soleil { animation: none; }
@@ -94,17 +96,21 @@
    passage sur la première bulle. La racine (barre latérale comprise) n'est jamais animée : elle bascule d'un coup, et
    elle est identique d'une page à l'autre.
 
-   Entre deux pages : le contenu sortant s'efface (180 ms, doux : ce qui sort repart plus vite qu'il n'est entré, sortie
-   = entrée x 0,75), l'entrant apparaît en montant de 6 px (240 ms, sortie). Étape 2b (ordre Jarvis 2026-10-16-2355,
-   retour de Matteo du 16/10 au soir : « transitions entre pages assez brusques ») : remplace les 100 et 150 ms de la
-   décision 12825, prises plus courtes que la charte. Les groupes ne se déplacent pas (durée 0). Mouvement réduit : rien. */
+   Entre deux pages, en fondu enchaîné (ordre Jarvis 2026-10-17-1610 ; retour de Matteo du 16/10 : « transitions entre
+   pages assez brusques ») : le contenu sortant s'efface (240 ms, sortie : ce qui sort repart plus vite qu'il n'est
+   entré, sortie = entrée x 0,75), l'entrant part 80 ms après (--d-relais) et apparaît en montant de 8 px (320 ms,
+   sortie ; 8 px : distance d'entrée de la charte) ; fini en 400 ms, sous les 420 ms d'un changement d'écran.
+   Mesure de l'ancien réglage (sortant 180 ms doux, entrant 240 ms sortie en même temps, main 1edb1b4, 17/10,
+   docs/refonte-clairiere/fluidite/README.md section 12) : la courbe doux du sortant part lentement et celle de sortie de
+   l'entrant vite, les deux pages se superposaient une centaine de millisecondes, et tout était joué 310 à 340 ms après
+   l'appui. Les groupes ne se déplacent pas (durée 0). Mouvement réduit : rien. */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 @keyframes vt-sortie-page { to { opacity: 0 } }
-@keyframes vt-entree-page { from { opacity: 0; transform: translateY(6px) } }
+@keyframes vt-entree-page { from { opacity: 0; transform: translateY(8px) } }
 ::view-transition-group(.vt-contenu), ::view-transition-group(.vt-champ) { animation-duration: 0s; }
 ::view-transition-group(.vt-champ) { z-index: 2; }
-::view-transition-old(.vt-contenu), ::view-transition-old(.vt-champ) { animation: vt-sortie-page calc(var(--d-moyen) * .75) var(--c-doux) forwards; }
-::view-transition-new(.vt-contenu), ::view-transition-new(.vt-champ) { animation: vt-entree-page var(--d-moyen) var(--c-sortie) backwards; }
+::view-transition-old(.vt-contenu), ::view-transition-old(.vt-champ) { animation: vt-sortie-page calc(var(--d-ample) * .75) var(--c-sortie) forwards; }
+::view-transition-new(.vt-contenu), ::view-transition-new(.vt-champ) { animation: vt-entree-page var(--d-ample) var(--c-sortie) var(--d-relais) backwards; }
 
 /* Question posée à l'accueil (charte du prototype, tableau l. 993 ; code l. 1353-1372). Attribut posé au geste d'envoi
    (scene.ts). L'accueil s'efface avec un léger flou (240 ms, sortie) pendant que la conversation apparaît (240 ms) ; le

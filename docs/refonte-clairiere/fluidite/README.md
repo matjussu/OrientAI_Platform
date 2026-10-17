@@ -737,3 +737,175 @@ Rejouer : `node verify/clairiere/logo-alignement.verif.mjs [SORTIE=<dossier>] [V
 `node verify/clairiere/barre.verif.mjs [VK_TEMOIN=saut|fin-decalee]` ; vidéos `LENT=4 AVANT=<transition de vue>
 APRES=<branche> node scripts/refonte-clairiere/videos-fluidite.mjs` puis
 `python3 docs/refonte-clairiere/fluidite/captures-2b-a/fin-de-mouvement.py <vidéos> <sortie>`.
+
+## 12. Morceau 2 : transitions entre pages et rythme de Claire (17/10, ordinateur)
+
+Ordre Jarvis 2026-10-17-1610. Retours de Matteo du 16/10 : « l'animation quand on pose une question ou que Claire
+réfléchit est bien mais tout est un peu saccadé ou trop rapide » ; « les transitions entre pages sont aussi assez
+brusques ». Chromium seul, ordinateur 1280 x 800 (décision 12995). Branche `feat/clairiere-rythme-claire`, partie de main
+1edb1b4.
+
+### 12.1 Instrument
+
+`verify/clairiere/rythme.mesure.mjs` (relevé, pas verdict), résumé par `verify/clairiere/rythme.resume.py`.
+- **Pages** : cinq navigations par la barre (Échéances, Mes possibilités, Rendez-vous, Réglages, accueil), après une
+  première visite de chaque page. Depuis l'appui : début de la transition de vue, `ready`, fin ; intervalles entre images ;
+  progression des images sortante et entrante à chaque image.
+- **Claire** : question posée à l'accueil, moteur doublé avec les trames réelles de L-fiche (`fixtures/trames-L-fiche.json`,
+  moteur de prod du 16/10) selon une cadence. À chaque image : étapes affichées (texte, en cours ou faite), symbole
+  (position, opacité), réponse montrée, opacité de la première ligne.
+- **Cadence du moteur, mesurée sans dépense** (traces v2f du 01/10, `~/projets/OrientIA/results/multiversion/
+  2026-10-01_v2f_juge/v2f__gatef.jsonl`, 10 premiers tours) : un outil dure 0 à 48 ms. Le moteur envoie donc chaque étape
+  avec sa fin, et les outils d'un même appel du modèle s'enchaînent sans attente (`src/v2/pipeline.py`, boucle sur
+  `m.tool_calls`) ; filtre 0,52 à 1,08 s ; modèle et vérification 2,6 à 22 s. **Non mesuré** : comment un tour se découpe
+  en appels du modèle. Cadence par défaut, un modèle : étapes 1 et 2 à 3 s, 3 et 4 à 6,5 s, réponse à 11 s.
+- **Témoin sur le vrai Chrome de Matteo** (Windows, GPU Intel UHD, prod) : tenté, **inutilisable**. La fenêtre n'était pas
+  à l'écran, Chrome bridait les images à une par seconde (intervalles de 1 017 ms), et la page s'est rechargée deux fois
+  en cours de relevé. Rien n'en est tiré.
+- Limite habituelle : Chromium sans écran, tramage logiciel. Les images par seconde comparent des versions entre elles ;
+  la fluidité réelle se juge sur l'ordinateur de Matteo.
+
+### 12.2 Diagnostic de l'existant (main 1edb1b4, 3 passes, charge 0,4 à 0,6)
+
+Relevés : `mesures/rythme/main/` (`resume-main.txt`).
+
+| Navigation | appui -> ready | à-coup de départ | images > 20 ms pendant | appui -> fin |
+|---|---|---|---|---|
+| vers Échéances | 50-55 ms | 33-50 ms | 3-4 sur 14 | 318-341 ms |
+| vers Mes possibilités | 38-43 ms | 33 ms | 1-2 sur 17 | 314-330 ms |
+| vers Rendez-vous | 37-39 ms | 33 ms | 1 sur 17 | 312 ms |
+| vers Réglages | 36-42 ms | 33 ms | 2 sur 16 | 313-324 ms |
+| vers l'accueil | 38-42 ms | 33 ms | 2-3 sur 15 | 311-332 ms |
+
+**Saccadé**
+1. Étapes en rafale : les étapes 1 et 2 apparaissent dans la même image ; la 1re n'est jamais vue en cours (elle arrive
+   cochée), et le symbole traverse deux étapes en 240 ms (30 et 25 px par image, 3 passes sur 3).
+2. « Claire lit votre question » remplacée par la 1re étape par démontage : la ligne tombe à l'opacité 0 puis revient en
+   fondu (clignement ; opacité minimale 0 dans les 300 ms, 2 passes sur 2).
+3. Passage accueil -> conversation : 8 à 9 images de 33 à 50 ms sur environ 460 ms (environ 30 i/s). Attribution
+   (variantes, `mesures/rythme/variantes*`) : sans le flou 8-9, sans l'échelle 7-8, sans les deux 3-5, sans animer
+   l'accueil sortant 2-3. Le coût est l'image entière de l'accueil animée avec un filtre ou une transformation, en tramage
+   logiciel. **Non transposé** à l'ordinateur de Matteo (témoin réel inutilisable) : le flou de la charte n'est pas touché.
+4. Entre pages : une image de 33 à 50 ms entre l'appui et la première image animée (capture des deux états), puis 1 à 4
+   images de 33 ms pendant.
+
+**Trop rapide**
+5. Entre pages : sortant 180 ms en courbe douce (départ lent) et entrant 240 ms en courbe de sortie (départ vif), en même
+   temps. Planche `captures-rythme/planche-pages-ordi-vers-mes-possibilites.png`, rangée du haut, 40 ms : les deux pages se
+   superposent (titres « Échéances » et « Mes possibilités » l'un sur l'autre, « Rien de sauvegardé » sur le calendrier).
+6. Arrivée : la dernière coche et le repli partent dans la même image (on ne voit jamais toutes les étapes cochées) ;
+   650 ms entre le done et la réponse posée, après 4,5 s d'immobilité.
+
+Observé une fois par lancement de serveur, cause non établie : la toute première navigation vers une conversation après
+`next start` met la ligne de lecture à environ 1 s au lieu de 520 ms (main et branche). BACKLOG.
+
+### 12.3 Corrections
+
+- **Étapes une par une** (`src/lib/clairiere/rythme-etapes.ts`, branché dans `use-tour.ts`) : chaque étape du moteur reste
+  au moins `RYTHME.pasEtape` (1 500 ms, le pas du prototype, `reflechir()`, l. 1395) seule en cours ; la suivante arrive
+  et la précédente reçoit sa coche. La ligne de lecture compte comme la première étape montrée. Quand la réponse est là et
+  qu'il reste des étapes, le pas passe à `RYTHME.pasEtapePresse` (240 ms, « 240 ms par étape » du tableau de la charte,
+  l. 995), et la dernière est vue ce temps-là avant la réponse. Arrêt, panne, page quittée : tout est montré d'un coup.
+- **Ligne de lecture qui devient la 1re étape sans démontage** : clé des lignes par position (`VueConversation.tsx`) ; seul
+  le texte change, en fondu de 160 ms (`lot1.css`).
+- **Respiration avant le repli** : phase `pause` (`RYTHME.respiration`, 240 ms) où toutes les étapes sont cochées et le
+  symbole monte vers la place de Vérifié (`SymboleVoyageur.tsx`) ; puis le repli (240 ms) et la cascade, inchangés. Écart
+  à la charte : le prototype repliait dans la même image que la dernière coche (l. 1406-1407).
+- **Entre pages, fondu enchaîné** (`lot1.css`) : sortant 240 ms (320 x 0,75), courbe de sortie ; entrant 320 ms, courbe de
+  sortie, 80 ms après (`--d-relais`, jeton neuf : l'écart du prototype entre repli et réponse, l. 1409), en montant de
+  8 px (distance d'entrée de la charte). 400 ms d'animation, sous les 420 ms d'un changement d'écran.
+- Jetons neufs dans la source unique : `--d-relais` (mouvement.css) et `RELAIS`, `RYTHME`, `lent()` (mouvement.ts) ; aucun
+  jeton existant modifié. Les minuteries TypeScript du tour suivent `--lent` comme le CSS (ralenti filmable).
+- En passant : la garde anti-durée en dur de `mouvement.test.ts` écartait tout fichier dont le nom finit par
+  « mouvement.css » (signalé par Claudette 2) ; motif ancré au nom, témoin qui rougit sur l'ancien motif.
+
+### 12.4 Avant / après (même session, passes alternées, charge 3,4 à 4,1)
+
+Relevés : `mesures/rythme/ab/`. La charge élevée (une autre session tournait) fait que les chiffres comparent les deux
+versions entre elles, pas à la section 12.2.
+
+| | main | branche |
+|---|---|---|
+| Étape 1 vue en cours avant l'étape 2 | 0 ms (même image) | 1 500 ms |
+| Écart entre deux étapes d'une même rafale | 0 ms (même image) | 1 500 à 1 528 ms |
+| Ligne de lecture -> 1re étape, opacité minimale de la ligne | 0 | 1 (seul le texte se fond) |
+| Symbole, images à 20 px ou plus pendant les étapes | 2 (31 et 25 px, 2e rafale : deux étapes d'un coup) | 0 |
+| Toutes les étapes cochées à l'écran avant le repli | 0 ms | 240 ms (puis 320 ms de repli) |
+| Done -> réponse montrée (cadence par défaut) | 326-330 ms | 568-579 ms |
+| Pages : appui -> fin | 313-378 ms | 461-531 ms |
+| Pages : images > 20 ms pendant | 1-6 sur 14-17 | 1-7 sur 22-28 |
+| Passage accueil -> conversation : images > 20 ms | 9-10 | 8-9 |
+
+Lecture : le rythme et la superposition sont corrigés ; le rendu ne l'est pas. Les pages perdent autant d'images qu'avant,
+sur une animation plus longue, et le passage reste à environ 30 i/s sans GPU (point 3, non touché).
+
+**Pire cas du rythme** (`mesures/rythme/pire-cas/`, `CADENCE="3000:1,2,3,4;3100:fin"` : quatre étapes puis la réponse
+100 ms après) : réponse montrée 428 ms après la rafale sur main, 1 550 ms sur la branche avec le pas pressé de 240 ms
+(2 500 ms avec un premier réglage à 480 ms, abandonné pour cette raison). En prod, la réponse suit les derniers outils d'au
+moins un appel du modèle qui écrit la réponse ; sa durée n'est pas mesurée, le pire cas réel n'est donc pas établi.
+
+### 12.5 Vérification (verify-kit v2, 17/10)
+
+- Porte statique : tsc 0 erreur ; lint 0 erreur (5 avertissements antérieurs, hors des fichiers du lot) ; vitest
+  39 fichiers, 322 tests ; build.
+- `rythme-etapes.test.ts` (6 cas, horloge à la main) ; `mouvement.test.ts` 8 sur 8 (jetons du site CSS = TS, exclusion par
+  nom exact, levier `CLAIRIERE_SABOTAGE=mouvement` inchangé).
+- `conversation-mouvement.verif.mjs` : 21 sur 21, 3 passes. Contrôle neuf « pas » : rouge sur main (837 et 897 ms entre les
+  deux premières étapes), vert sur la branche. Témoin `CLAIRIERE_TEMOIN=sans_mouvement` : 6 rouges, dont le trajet du
+  symbole. Chemin : le harnais poussait la réponse 400 ms après les dernières étapes, donc en plein pas pressé ; ses
+  contrôles du symbole avaient perdu leur témoin (trajet resté vert sous le levier). Il attend désormais que toutes les
+  étapes soient montrées.
+- `transitions.verif.mjs` : Chromium et Firefox 126 sur 126 chacun (contrôle D réécrit : 240 ms sortie, 320 ms sortie, 80 ms
+  de retard, 8 px). Intermittent du harnais, antérieur au lot : sous Firefox, le contrôle F attend parfois les cartes de
+  Conv-3 sans les voir (1 passe sur 2 sur la branche, 1 sur 1 sur main) ; BACKLOG.
+- `attente.verif.mjs` 12 sur 12 ; `conversation-suite` 10 sur 10 ; `conversation-a11y` 20 sur 20 ; `coquille` 32 sur 32 ;
+  `pannes.verif.mjs` 97 sur 97 après remplacement de ses attentes fixes de 1,5 s par l'attente de la réponse.
+- Régression visuelle : survol des icônes 6 sur 6 ; conformité 60 sur 71. **Les 11 rouges sont déjà rouges sur main
+  1edb1b4** (3.1 à 3.5 téléphone, 4.1 téléphone, 4.2 et 4.3 ordinateur et téléphone, 4.4 téléphone ; même résultat sur main
+  construit à part, 11 sur 13 joués). Gardien du défilement : le bouton Envoyer bouge de 1 à 2,6 px entre deux relevés
+  (survol animé sous la souris restée après le geste, cause probable non établie). Signalé à Jarvis, traité par
+  Claudette 2 ; ni masqués ni acceptés ici. 2.1 téléphone, intermittent : (a) de mon lot, la dernière étape et le symbole
+  encore en mouvement au moment de figer (étape à 1,4 px, symbole en vol) : le geste (`etats-lot1.mjs`) attend désormais la
+  fin des animations finies ; (b) ensuite, un seul écart de 0,0075 px sur le soleil du symbole (pulsation infinie), 2 passes
+  sur 3 sur la branche et **2 sur 3 sur main 1edb1b4** : antérieur, BACKLOG. Chemin : références absentes du worktree neuf (77 rouges « référence absente »),
+  reprises du worktree wt-fluidite2 après contrôle des manifestes (identiques) ; 6 captures du survol écrites par erreur dans
+  `verify/clairiere/__baselines__` au premier passage, supprimées.
+- Après le merge de main 866acc4 (#112, souris écartée par le harnais, qui corrige les 11 rouges du gardien) dans la
+  branche : conformité **70 sur 71**, seul rouge 2.1 téléphone, le même écart de 0,0075 px sur le soleil (intermittent,
+  aussi sur main, BACKLOG).
+- Oracle vision (planches `captures-rythme/`, ralenti x4, une vignette toutes les 40 à 130 ms réelles) :
+
+```json
+{
+  "captures": ["captures-rythme/planche-pages-ordi-vers-mes-possibilites.png", "captures-rythme/planche-pages-ordi-vers-rendez-vous.png",
+               "captures-rythme/planche-pages-ordi-vers-accueil.png", "captures-rythme/planche-claire-ordi-lecture-etapes.png",
+               "captures-rythme/planche-claire-ordi-rafale-2.png", "captures-rythme/planche-claire-ordi-arrivee.png"],
+  "reference": "charte du prototype, tableau l. 970-1006 ; retours de Matteo du 16/10",
+  "score": 0.8,
+  "verdict": "pass",
+  "differences": [
+    { "zone": "entre pages, vers 130 ms", "attendu": "une page qui laisse la place à l'autre", "constate": "les deux pages très pâles une image ou deux (fin du sortant, début de l'entrant)", "gravite": "mineur" },
+    { "zone": "arrivée de la réponse", "attendu": "les étapes se replient, la réponse arrive", "constate": "une ou deux images avec le seul symbole entre le repli et la réponse, comme sur main", "gravite": "mineur" },
+    { "zone": "texte de la ligne de lecture", "attendu": "fondu enchaîné", "constate": "le texte s'efface d'un coup puis le nouveau se fond (160 ms) ; la ligne et son symbole restent", "gravite": "mineur" }
+  ]
+}
+```
+
+- Vidéos avant / après, Chromium, vitesse réelle et ralenti x4 (pages et scène de Claire) :
+  `~/projets/_orientai-ref/clairiere-rythme-2026-10-17/videos/`. Côté main, au ralenti, les minuteries du tour ne lisent
+  pas `--lent` : son repli et sa cascade ne sont ralentis que pour leur part CSS.
+- Non vérifié : téléphone et Safari (décision 12995) ; fluidité sur une vraie machine (l'ordinateur de Matteo fait foi) ;
+  pire cas réel du rythme (durée du dernier appel du modèle).
+
+### 12.6 Rejouer
+
+```
+next build && next start -p 4410          # main 1edb1b4 construit à part sur 4411 (git archive)
+BASE=http://localhost:4410 SORTIE=<dossier> [ETIQUETTE=x] [SCENES=pages,claire] [PASSES=2] [VARIANTE=sans-flou]
+  [CADENCE="3000:1,2;6500:3,4;11000:fin"] node verify/clairiere/rythme.mesure.mjs
+python3 verify/clairiere/rythme.resume.py <dossier> <etiquette>...
+BASE=http://localhost:4410 [CLAIRIERE_TEMOIN=sans_mouvement] node verify/clairiere/conversation-mouvement.verif.mjs
+AVANT=http://localhost:4411 APRES=http://localhost:4410 SORTIE=<dossier> [LENT=4] SCENES=pages-ordi,claire-ordi \
+  node scripts/refonte-clairiere/videos-fluidite.mjs
+python3 docs/refonte-clairiere/fluidite/captures-rythme/planches.py <vidéos> docs/refonte-clairiere/fluidite/captures-rythme 4
+```

@@ -132,6 +132,11 @@ async function poserQuestion(page, mise, { question, etapes }) {
     ([m, attendu]) => [...document.querySelectorAll(`${m} .etape`)].map((li) => li.classList.contains("cours")).join() === attendu,
     [mise, etapes.map((e) => e.cours).join()],
   )
+  // Le site montre les étapes à leur pas (rythme-etapes.ts, ordre 2026-10-17-1610) : la dernière vient d'apparaître quand
+  // l'état final est atteint, son entrée (240 ms) et le trajet du symbole jouent encore. Attendre la fin des animations
+  // finies ; les boucles (éclosion, reflet) sont figées plus bas. Sans cette attente : 2.1 téléphone rouge 1 passe sur 2
+  // le 17/10 (étape à 1,4 px de sa place, symbole en vol, gardien du défilement).
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.effect?.getTiming().iterations === Infinity || a.playState !== "running"), null, { timeout: 5000 })
   await page.evaluate(() => document.activeElement?.blur())
   // L'écran au repos est celui d'après le passage de l'accueil à la conversation (etats.mjs, finTransition).
   await finTransition(page)
