@@ -50,6 +50,11 @@ const VARIANTE_CSS = {
   "sans-anim": "*, *::before, *::after { animation: none !important; }",
   "sans-champ": ".lecture form.champ { display: none !important; }",
   "sans-degrade": "* { background-image: none !important; }",
+  // Scène « barre » (étape 2b) : coût du découpage arrondi des groupes du contenu, puis de tout découpage.
+  "vt-sans-arrondi": "::view-transition-group(*) { border-radius: 0 !important; }",
+  "vt-sans-decoupe": "::view-transition-group(*) { border-radius: 0 !important; overflow: visible !important; }",
+  "vt-sans-fond": "::view-transition-group(*) { background: none !important; }",
+  "vt-sans-taille": "::view-transition-group(contenu-barre), ::view-transition-group(contenu-centre), ::view-transition-group(logo) { animation: none !important; }",
   "sans-melange": "* { mix-blend-mode: normal !important; }",
   "sans-ombre-feuille": "nav[aria-label='Menu'] { box-shadow: none !important; }",
   "sans-ombre-page": ".heros, .heros * { box-shadow: none !important; }",
