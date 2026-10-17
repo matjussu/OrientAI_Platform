@@ -37,6 +37,25 @@
   html:not([data-cadre-atelier]) .cq-tel #main-tel, html:not([data-cadre-atelier]) .cq-u-main { border-radius: 0 !important; border: 0 !important; }
   html:not([data-cadre-atelier]) .cq-u { padding: 0; gap: 0; }
 }
+/* Fond du document vert sous l'accueil du téléphone (recette de Matteo du 17/10, iphone-2a-3 et 2a-4 : bandes crème
+   dans la zone de l'heure et autour de la barre flottante de Safari). Safari 26 sur iPhone ne suit plus theme-color
+   (caniuse : « Not supported » de 26.0 à 26.6 ; aucun texte d'Apple ne l'écrit) et peint ces zones, hors de la page,
+   d'après un élément fixed ou sticky collé au bord, sinon d'après le fond du document (WebKit, bug 301756, commentaire
+   de W. Hsieh du 07/11/2025). viewport-fit=cover n'y change rien en portrait (bug 306465, T. Horton, 19/08/2026).
+   Mesure du 17/10 sous WebKit : html transparent, body crème (clairiere.css, copie de l'atelier), aucun élément fixe
+   aux bords, donc un canevas crème. Une seule couleur pour les deux bords : moyenne des bords de l'accueil relevés sur
+   la capture (haut #34573F, bas #203524). :has suit la page affichée sans script, rendu serveur compris. Ce que Safari
+   en fait réellement ne se vérifie que sur un iPhone : Playwright WebKit n'a pas l'habillage de Safari. */
+@media (max-width: 767.98px) {
+  html:has(.cq-tel .heros), html:has(.cq-tel .heros) body { background-color: #2A4631; }
+  /* Feuille ouverte (menu, fiche : la page est inerte) : le voile rgba(15,31,22,.42) assombrit la page, pas le canevas ;
+     même voile composé sur le canevas, sinon une bande claire au-dessus d'une page assombrie (iphone-2a-4). Calcul :
+     .58 x fond + .42 x (15,31,22) ; crème #F4F1E8 -> #949990, vert #2A4631 -> #1F3626. */
+  html:has(.cq-tel > [data-page-tel][inert]), html:has(.cq-tel > [data-page-tel][inert]) body { background-color: #949990; }
+  html:has(.cq-tel .heros):has(.cq-tel > [data-page-tel][inert]),
+  html:has(.cq-tel .heros):has(.cq-tel > [data-page-tel][inert]) body { background-color: #1F3626; }
+}
+
 /* Les feuilles du téléphone (menu, fiche, posés après la page dans .cq-tel ou .cq-u) passent au-dessus de toute la page.
    La page est son propre contexte d'empilement : ses z-index (barre « Réserver » de Rendez-vous à 4, Prochaine étape
    d'Échéances et en-têtes à 1) se rangent dedans et ne rivalisent plus avec les feuilles, peintes après elle. Jusqu'au

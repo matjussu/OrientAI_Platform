@@ -90,7 +90,7 @@ function rapporter(lieu, m) {
   }
 }
 
-const immobile = (p) => p.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"), null, { timeout: 10000 })
+const immobile = (p) => p.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getTiming().iterations === Infinity), null, { timeout: 10000 })
 
 async function preparer(p, etat) {
   // Mes possibilités rafraîchit ses fiches au moteur, absent en local (500 sur les ids de l'atelier, mesuré le 17/10) :
