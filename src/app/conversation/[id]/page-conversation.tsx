@@ -216,6 +216,7 @@ export function PageConversation() {
     </>
   )
 
+  const suivi = { enCours: tour.enCours, arrivee: tour.arrivee }
   const symbole = scene ? null : <SymboleVoyageur key={tours} enCours={tour.enCours} arrivee={tour.arrivee} />
   const derniereReponse = messages.findLast((m) => m.role === "assistant")
   const apresCrise = Boolean(derniereReponse && messages.at(-1) === derniereReponse && donneesDone(derniereReponse).crise)
@@ -228,8 +229,8 @@ export function PageConversation() {
 
   return (
     <Coquille
-      ordi={<VueConversationOrdi titre={titre} fil={fil("ordi")} champ={champ("ordi")} symbole={symbole} confirmation={confirmation("ordi")} calque={calque("ordi")} ancreBas={ancreBas} />}
-      tel={<VueConversationTel titre={titre} fil={fil("tel")} champ={champ("tel")} symbole={symbole} confirmation={confirmation("tel")} calque={calque("tel")} confirmationVisible={confirme} />}
+      ordi={<VueConversationOrdi titre={titre} fil={fil("ordi")} champ={champ("ordi")} symbole={symbole} confirmation={confirmation("ordi")} calque={calque("ordi")} ancreBas={ancreBas} suivi={suivi} />}
+      tel={<VueConversationTel titre={titre} fil={fil("tel")} champ={champ("tel")} symbole={symbole} confirmation={confirmation("tel")} calque={calque("tel")} confirmationVisible={confirme} suivi={suivi} />}
       styleTel={{ background: "#F4F1E8", padding: "8px", display: "flex", flexDirection: "column", gap: "8px" }}
     />
   )
