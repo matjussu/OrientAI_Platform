@@ -88,6 +88,8 @@ function appliquerCommuns(ecarts, manifeste, dossier) {
         fusion.derivation = derivation
       }
       if (commun.cadre_atelier) fusion.cadre_atelier = { cle, garde: commun.garde }
+      // `retrait_site` (mention IA, 20/10) : élément du site absent de l'atelier, mesuré puis retiré par la spec.
+      if (commun.retrait_site) fusion.retrait_site = [...(propre.retrait_site ?? []), { cle, ...commun.retrait_site }]
       ecarts[e] = fusion
     }
   }

@@ -1,5 +1,5 @@
 {
-  "_lire": "Écarts acceptés communs à une famille d'écrans (lots.mjs, lireEcartsAcceptes ; conformite.spec.mjs) : chaque entrée s'applique à tous les écrans des manifestes dont le fichier correspond à `motif`. `derivation` est fusionnée avec celle que l'écran déclare déjà (styles communs d'abord ; `temoin_trop`, élément retiré en trop par derivation.verif.mjs, seulement si l'écran n'en déclare pas). `cadre_atelier` : la spec vérifie d'abord la règle sur la page servie (`garde`), puis pose html[data-cadre-atelier], qui rend au site le cadre de l'atelier, et compare le reste de l'écran à 0 pixel. Une entrée par décision, avec son accord.",
+  "_lire": "Écarts acceptés communs à une famille d'écrans (lots.mjs, lireEcartsAcceptes ; conformite.spec.mjs) : chaque entrée s'applique à tous les écrans des manifestes dont le fichier correspond à `motif`. `derivation` est fusionnée avec celle que l'écran déclare déjà (styles communs d'abord ; `temoin_trop`, élément retiré en trop par derivation.verif.mjs, seulement si l'écran n'en déclare pas). `cadre_atelier` : la spec vérifie d'abord la règle sur la page servie (`garde`), puis pose html[data-cadre-atelier], qui rend au site le cadre de l'atelier, et compare le reste de l'écran à 0 pixel. `retrait_site` : élément du site que l'atelier ne dessine pas ; la spec le mesure sur la page servie (une seule occurrence visible, premier élément du fil, texte exact, entière dans la fenêtre), puis le retire du document et compare le reste à 0 pixel. Une entrée par décision, avec son accord.",
   "bord-a-bord-tel": {
     "motif": "-tel[-.]",
     "accord": "Matteo, retours du 16/10/2026 (Telegram 12936, mobile n° 2 : « les bordures blanches autour font bizarre », iphone-1.jpg, iphone-2.jpg), ordre Jarvis 2026-10-16-2115",
@@ -95,6 +95,16 @@
           }
         }
       ]
+    }
+  },
+  "mention-ia": {
+    "motif": "^(Conv|Ver|Cas|Pan)-|^Reg-3-tres-grand-",
+    "accord": "Matteo 13166 (20/10/2026, option C de la phase 1, phrase au vouvoiement), relayé par Jarvis ; ordre 2026-10-20-1505 (AI Act, article 50)",
+    "raison": "Mention « Claire est une IA » en tête de chaque conversation, premier élément du fil (MentionIA.tsx). L'atelier ne la dessine pas. L'insérer dans les références décalait de 33 à 48 px tout le fil et rendait fausses les déclarations en pixels absolus des lots précédents (12 écrans rouges sans défaut, essai du 20/10). La spec la mesure donc d'abord sur la page servie (une seule visible, premier élément du fil, phrase exacte, entière dans la fenêtre fil en haut), puis la retire du document et compare le reste de l'écran à 0 pixel.",
+    "retrait_site": {
+      "selecteur": ".mention-ia",
+      "fil": ".cq-ordi .fil, .cq-tel .fil",
+      "texte": "Claire est une intelligence artificielle. Elle peut se tromper : vérifiez les sources, ou demandez à un conseiller."
     }
   }
 }
