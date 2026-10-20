@@ -12,6 +12,7 @@ import { PlaceRepli } from "../PlaceRepli"
 import { useDictee } from "../use-dictee"
 import { IcoMenu } from "../icones"
 import { MentionIA } from "./MentionIA"
+import { useSuiviFil, type Suivi } from "./use-suivi-fil"
 import type { Variante } from "./Reponse"
 import { ViewTransition } from "../ViewTransition"
 import { COURBES, DUREES } from "@/lib/clairiere/mouvement"
@@ -171,9 +172,15 @@ interface VueProps {
   ancreBas?: boolean
   /** Confirmation 4.6 affichée : au téléphone, le fil garde 176 px sous lui (Pan-6-signale-tel) pour ne rien cacher. */
   confirmationVisible?: boolean
+  /** État du tour en cours : le fil suit la réflexion puis l'arrivée de la réponse (use-suivi-fil.ts). */
+  suivi?: Suivi
 }
 
-export function VueConversationOrdi({ titre, fil, champ, symbole, confirmation, calque, ancreBas = false }: VueProps) {
+const SANS_TOUR: Suivi = { enCours: false, arrivee: null }
+
+export function VueConversationOrdi({ titre, fil, champ, symbole, confirmation, calque, ancreBas = false, suivi = SANS_TOUR }: VueProps) {
+  const filRef = useRef<HTMLDivElement>(null)
+  useSuiviFil(filRef, suivi)
   const { repliee, basculerRepli } = useCoquille()
   // Fiche ouverte (2.4) : la page passe en ligne, la fiche en colonne de 440 px à droite (atelier : main > lecture + fiche).
   const fiche = useFicheOuverte()
@@ -200,7 +207,7 @@ export function VueConversationOrdi({ titre, fil, champ, symbole, confirmation, 
           {/* Fil en région live (RGAA / WCAG 4.1.3), comme #conversation de fb1ca08 (Conversation.tsx:173-177) : la
               refonte l'avait perdu, et la réponse de Claire n'était annoncée nulle part (tests/e2e/screen-reader-cues,
               rouges sur #102, 16/10). Ajouts seulement : un bloc arrivé en cascade (lot1.css) est déjà entier. */}
-          <div className="fil" data-defilant="" role="log" aria-label="Conversation avec Claire" aria-live="polite" aria-relevant="additions" style={{ paddingBottom: "118px" }}>
+          <div ref={filRef} className="fil" data-defilant="" role="log" aria-label="Conversation avec Claire" aria-live="polite" aria-relevant="additions" style={{ paddingBottom: "118px" }}>
             <MentionIA variante="ordi" />
             <div className="fil-col" style={ancreBas ? { marginTop: "auto" } : undefined}>
               {fil}
@@ -219,7 +226,9 @@ export function VueConversationOrdi({ titre, fil, champ, symbole, confirmation, 
   )
 }
 
-export function VueConversationTel({ titre, fil, champ, symbole, confirmation, calque, confirmationVisible = false }: VueProps) {
+export function VueConversationTel({ titre, fil, champ, symbole, confirmation, calque, confirmationVisible = false, suivi = SANS_TOUR }: VueProps) {
+  const filRef = useRef<HTMLDivElement>(null)
+  useSuiviFil(filRef, suivi)
   const { ouvrirMenu } = useCoquille()
   // Texte très grand (réglage 3b, écran 9.3) : classes de l'atelier, seules la question et la réponse grossissent.
   const tresGrand = useA11yPrefs().prefs.tailleTexte === "tres-grand"
@@ -236,7 +245,7 @@ export function VueConversationTel({ titre, fil, champ, symbole, confirmation, c
         </div>
         {/* Marge basse de 116 px : celle des écrans 6.1 et 6.2 téléphone (2.x n'en met pas ; invisible tant que le fil est
             en haut) ; en vrai, le dernier contenu ne passe pas sous le champ flottant. */}
-        <div className="fil" data-defilant="" role="log" aria-label="Conversation avec Claire" aria-live="polite" aria-relevant="additions" style={{ padding: `22px 18px ${confirmationVisible ? 176 : 116}px`, gap: "22px" }}>
+        <div ref={filRef} className="fil" data-defilant="" role="log" aria-label="Conversation avec Claire" aria-live="polite" aria-relevant="additions" style={{ padding: `22px 18px ${confirmationVisible ? 176 : 116}px`, gap: "22px" }}>
           <MentionIA variante="tel" />
           {fil}
           {symbole}
