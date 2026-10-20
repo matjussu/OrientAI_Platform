@@ -11,6 +11,7 @@ import { HoteFiche, useFicheOuverte } from "../fiche/HoteFiche"
 import { PlaceRepli } from "../PlaceRepli"
 import { useDictee } from "../use-dictee"
 import { IcoMenu } from "../icones"
+import { MentionIA } from "./MentionIA"
 import type { Variante } from "./Reponse"
 import { ViewTransition } from "../ViewTransition"
 import { COURBES, DUREES } from "@/lib/clairiere/mouvement"
@@ -200,6 +201,7 @@ export function VueConversationOrdi({ titre, fil, champ, symbole, confirmation, 
               refonte l'avait perdu, et la réponse de Claire n'était annoncée nulle part (tests/e2e/screen-reader-cues,
               rouges sur #102, 16/10). Ajouts seulement : un bloc arrivé en cascade (lot1.css) est déjà entier. */}
           <div className="fil" data-defilant="" role="log" aria-label="Conversation avec Claire" aria-live="polite" aria-relevant="additions" style={{ paddingBottom: "118px" }}>
+            <MentionIA variante="ordi" />
             <div className="fil-col" style={ancreBas ? { marginTop: "auto" } : undefined}>
               {fil}
             </div>
@@ -235,6 +237,7 @@ export function VueConversationTel({ titre, fil, champ, symbole, confirmation, c
         {/* Marge basse de 116 px : celle des écrans 6.1 et 6.2 téléphone (2.x n'en met pas ; invisible tant que le fil est
             en haut) ; en vrai, le dernier contenu ne passe pas sous le champ flottant. */}
         <div className="fil" data-defilant="" role="log" aria-label="Conversation avec Claire" aria-live="polite" aria-relevant="additions" style={{ padding: `22px 18px ${confirmationVisible ? 176 : 116}px`, gap: "22px" }}>
+          <MentionIA variante="tel" />
           {fil}
           {symbole}
         </div>

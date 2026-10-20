@@ -20,6 +20,8 @@
  * sous_pixel_intrus (un élément ajouté dans la zone, sans paire dans l'atelier) ; et
  * VK_ECART=couleur_texte (couleur de .note-e, .donnees-r ou .resume-r décalée d'un niveau, écrans Échéances, Réglages et Rendez-vous) ; VK_ECART=titres_lot1 (h1 à 99,6 %
  * d'opacité, écrans du lot 1).
+ * Leviers de la garde de la mention IA (écrans de conversation, ecarts-communs.json « mention-ia ») :
+ * VK_ECART=mention_absente | mention_deplacee | mention_double | mention_texte | mention_hors_fil ; la garde doit rougir.
  *
  * Fichiers par lot (lots.mjs) : manifestes references*.json, états etats*.mjs, écarts ecarts-acceptes*.json.
  * VK_ECRANS=<motif> : ne joue que les écrans dont le fichier contient le motif (un lot à la fois).
@@ -97,6 +99,12 @@ const ECARTS = {
     css: 'body{--temoin-zone:1}body::after{content:"";position:fixed;left:363px;top:832px;width:3px;height:3px;background:#000;z-index:2147483646}',
     sonde: ["body", "--temoin-zone"],
   },
+  // Garde de la mention IA (retrait_site, ecarts-communs.json) : sabotages posés sur la page servie, dans la spec.
+  mention_absente: { mention: true },
+  mention_deplacee: { mention: true },
+  mention_double: { mention: true },
+  mention_texte: { mention: true },
+  mention_hors_fil: { mention: true },
 }
 const ecart = process.env.VK_ECART || "aucun"
 if (!(ecart in ECARTS)) throw new Error(`VK_ECART inconnu : ${ecart}`)
@@ -161,7 +169,76 @@ for (const [ref, m] of Object.entries(manifeste)) {
         expect(rendu.pages, "cadre de l'atelier rendu : 8 px autour de la page").toEqual(["8px"])
         expect(rendu.surfaces.length === 1 && rendu.surfaces[0].rayon !== "0px" && rendu.surfaces[0].x === 8, `cadre de l'atelier rendu : surface arrondie, à 8 px (${JSON.stringify(rendu.surfaces)})`).toBe(true)
       }
+      // Élément du site que l'atelier ne dessine pas (ecarts-communs.json, `retrait_site` : mention IA, Matteo 13166) :
+      // mesuré sur la page servie dès qu'il existe, fil remis en haut le temps de la mesure (une seule occurrence
+      // visible, premier élément du fil, texte exact, entière dans la boîte du fil), puis retiré du document : le reste
+      // est comparé à 0 pixel. Dès qu'il existe : avant le geste quand l'état ouvre une conversation, sinon après (la
+      // question est posée par le geste) ; un geste qui fait défiler le fil le fait alors sans la mention, comme sur
+      // l'atelier (4.5 et 4.6 téléphone, 20/10). Retiré et pas masqué : le texte d'un élément masqué reste dans le
+      // textContent du fil, que decalage.mjs apparie (4.2 à 4.6 téléphone, 20/10).
+      // Leviers VK_ECART=mention_absente | mention_deplacee | mention_double | mention_texte | mention_hors_fil : la garde
+      // doit rougir.
+      const retraits = ECARTS_ACCEPTES[m.ecran]?.retrait_site ?? []
+      if (ECARTS[ecart]?.mention && !retraits.length) throw new Error(`levier ${ecart} sur un écran sans retrait_site (${m.ecran})`)
+      const present = (r) => page.evaluate((sel) => [...document.querySelectorAll(sel)].some((e) => e.getClientRects().length), r.selecteur)
+      const garderEtRetirer = async (r) => {
+        if (ECARTS[ecart]?.mention) {
+          await page.evaluate(([sel, levier]) => {
+            const el = [...document.querySelectorAll(sel)].find((e) => e.getClientRects().length)
+            if (!el) throw new Error(`levier ${levier} : rien à saboter pour ${sel}`)
+            if (levier === "mention_absente") el.remove()
+            else if (levier === "mention_deplacee") el.nextElementSibling.after(el)
+            else if (levier === "mention_double") el.after(el.cloneNode(true))
+            else if (levier === "mention_texte") el.textContent = el.textContent.replace("vérifiez", "vérifie")
+            else if (levier === "mention_hors_fil") el.style.transform = "translateY(-200px)"
+            else throw new Error(`levier inconnu : ${levier}`)
+          }, [r.selecteur, ecart])
+        }
+        const mesure = await page.evaluate((r) => {
+          const visibles = [...document.querySelectorAll(r.selecteur)].filter((e) => e.getClientRects().length)
+          const fils = [...document.querySelectorAll(r.fil)].filter((e) => e.getClientRects().length)
+          const e = visibles[0]
+          const fil = fils.length === 1 ? fils[0] : null
+          const avant = fil?.scrollTop ?? 0
+          if (fil) fil.scrollTop = 0
+          const b = e?.getBoundingClientRect()
+          // Dans la boîte du fil, pas de la fenêtre : sous la feuille du bas (4.5, 4.6 téléphone), toute la page est
+          // décalée avec son fil, et la mention reste en tête du fil.
+          const f = fil?.getBoundingClientRect()
+          const res = {
+            visibles: visibles.length,
+            fils: fils.length,
+            premier: Boolean(e) && fil?.firstElementChild === e,
+            texte: e?.textContent ?? null,
+            entiere: Boolean(b && f) && b.height > 0 && b.top >= f.top && b.bottom <= f.bottom,
+            boite: b && f ? `${Math.round(b.top)} à ${Math.round(b.bottom)}, fil ${Math.round(f.top)} à ${Math.round(f.bottom)}, défilé de ${avant}` : null,
+          }
+          if (fil) fil.scrollTop = avant
+          return res
+        }, r)
+        expect(mesure.fils, `${r.cle} : un seul fil visible (${r.fil})`).toBe(1)
+        expect(mesure.visibles, `${r.cle} : une seule occurrence visible de ${r.selecteur}`).toBe(1)
+        expect(mesure.premier, `${r.cle} : ${r.selecteur} est le premier élément du fil`).toBe(true)
+        expect(mesure.texte, `${r.cle} : texte de ${r.selecteur}`).toBe(r.texte)
+        expect(mesure.entiere, `${r.cle} : ${r.selecteur} entière dans le fil remis en haut (${mesure.boite})`).toBe(true)
+        const retires = await page.evaluate((sel) => {
+          const l = [...document.querySelectorAll(sel)]
+          l.forEach((e) => e.remove())
+          return l.length
+        }, r.selecteur)
+        expect(retires, `${r.cle} : retrait de ${r.selecteur}`).toBeGreaterThan(0)
+        // Le symbole qui voyage (SymboleVoyageur) rejoint en transition sa place remontée : attendre ses animations
+        // finies (2.1, 20/10 : 0,6 px d'écart entre page figée et page qui défile sans cette attente).
+        await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))))
+        await page.evaluate(() => Promise.race([Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => null))), new Promise((ok) => setTimeout(ok, 3000))]))
+      }
+      const restants = []
+      for (const r of retraits) {
+        if (await present(r)) await garderEtRetirer(r)
+        else restants.push(r)
+      }
       if (etat.geste) await etat.geste(page)
+      for (const r of restants) await garderEtRetirer(r)
       // Défilement natif en prod, figé en hidden pour la comparaison (accord Jarvis 15/10 18h48) : seulement si
       // l'écart est déclaré pour cet écran, et le gardien exige des boîtes identiques entre les deux modes.
       const accord = natures(m.ecran).includes(TRAMAGE)
