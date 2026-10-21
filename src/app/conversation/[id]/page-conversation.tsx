@@ -11,6 +11,7 @@ import { SymboleVoyageur } from "@/components/clairiere/conversation/SymboleVoya
 import { ChampConversation, Etapes, VueConversationOrdi, VueConversationTel, type EtapeAffichee } from "@/components/clairiere/conversation/VueConversation"
 import { prendreEnAttente, useTour } from "@/components/clairiere/conversation/use-tour"
 import { useConversations } from "@/contexts/conversations-context"
+import { espacesFines } from "@/lib/clairiere/corps"
 import { modeleReponse } from "@/lib/clairiere/reponse"
 import { envoyerSignalement, type Motif } from "@/lib/clairiere/signalement"
 import { arriveeEnCours, DUREE_SCENE } from "@/lib/clairiere/scene"
@@ -186,7 +187,7 @@ export function PageConversation() {
               ...(bulleNommee && i === 0 ? { viewTransitionName: `bulle-${variante}`, viewTransitionClass: "vt-bulle" } : {}),
             }}
           >
-            {m.content}
+            {espacesFines(m.content)}
           </p>
         ) : (
           <Fragment key={m.id}>

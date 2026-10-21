@@ -100,19 +100,20 @@
         ".carte-f .faits .fait:nth-child(3)": 3,
         ".carte-f .etiq = « Non sélective »": 1,
         ".carte-f .etiq = « Prépa intégrée »": 1,
+        "p.bulle-moi «  ? » -> «  ? »": 1,
         ".fiche .note-chiffres « Parcoursup 2025, Service-public.fr » -> « Parcoursup 2023 à 2025, Ministère de l'Enseignement supérieur, Service-public.fr »": 1,
         ".carte-f .lieu « Université Toulouse III, Toulouse » -> « Université Toulouse III »": 1,
         ".carte-f .lieu « IUT de Toulouse, Toulouse » -> « IUT de Toulouse »": 1,
         ".carte-f .lieu « IUT de Blagnac, Blagnac » -> « IUT de Blagnac »": 1,
         ".carte-f .lieu « INSA Toulouse, Toulouse » -> « INSA Toulouse »": 1,
-        "div[style*=\"width: 760px\"][style*=\"filter: blur(18px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-ordi.png) 0 0 / 100% 100% no-repeat; width: 868px; height: 278px; left: 50%; margin-left: -434px; bottom: -124px }": 1,
+        "div[style*=\"width: 760px\"][style*=\"filter: blur(18px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-telephone-a/public/clairiere/decor/halo-conversation-ordi.png) 0 0 / 100% 100% no-repeat; width: 868px; height: 278px; left: 50%; margin-left: -434px; bottom: -124px }": 1,
         "div.lecture-tete[style*=\"padding-left: 12px\"] { padding: 13px 18px 9px 9px }": 1,
         "div.lecture-tete > div[style*=\"gap: 12px\"] > span[style*=\"border: 1px solid\"] { gap: 6px; margin-right: 12px }": 1,
         "div.lecture-tete > div[style*=\"gap: 12px\"] { gap: 0px }": 1,
         "div.lecture-tete span > img[style*=\"width: 24px\"] { width: 27px; height: 27px }": 1,
         "div.lecture-tete span > button[aria-label=\"Afficher le menu\"] { width: 40px; height: 40px }": 1
       },
-      "sha256": "43439f8e2d4fccc5a5a5351f6d8b529e27a98d5831dad6d17b5b7387e8e97905"
+      "sha256": "b1ff6cfc3d2f32d2f999ebc4d204a828d0e1fcb22011d453bf80c85a4dbd471f"
     },
     "masque": {
       "zones": [
@@ -123,7 +124,7 @@
           "height": 28
         }
       ],
-      "sha256": "39b6563c212c5424a0c3c5000db0fccd1672f24d5ff90708ebac95836eb5a309"
+      "sha256": "6e73e4bde4478c1e755df92cc5f437a309552f0eaf9274b8fe039f14e4ec6973"
     }
   },
   "Conv-5-fiche-tel.png": {

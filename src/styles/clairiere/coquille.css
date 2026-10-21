@@ -45,15 +45,43 @@
    Mesure du 17/10 sous WebKit : html transparent, body crème (clairiere.css, copie de l'atelier), aucun élément fixe
    aux bords, donc un canevas crème. Une seule couleur pour les deux bords : moyenne des bords de l'accueil relevés sur
    la capture (haut #34573F, bas #203524). :has suit la page affichée sans script, rendu serveur compris. Ce que Safari
-   en fait réellement ne se vérifie que sur un iPhone : Playwright WebKit n'a pas l'habillage de Safari. */
+   en fait réellement ne se vérifie que sur un iPhone : Playwright WebKit n'a pas l'habillage de Safari.
+   Mesuré sur l'iPhone de Matteo le 21/10 (captures Safari 1 et 3, ordre 2026-10-21-0826) : les deux bandes ont la
+   couleur du canevas au relevé près (accueil #2A4630 pour #2A4631, Échéances #F5F1E8 pour le body #F4F1E8), alors que la
+   page est #FBF9F3 sur ses deux bords hors de l'accueil (papier de .lecture, relevé Chromium à 390 x 701 sur 6 pages).
+   Le crème du body faisait donc la bande de toutes les pages autres que l'accueil : le canevas prend le papier. */
 @media (max-width: 767.98px) {
+  html, html body { background-color: #FBF9F3; }
   html:has(.cq-tel .heros), html:has(.cq-tel .heros) body { background-color: #2A4631; }
   /* Feuille ouverte (menu, fiche : la page est inerte) : le voile rgba(15,31,22,.42) assombrit la page, pas le canevas ;
      même voile composé sur le canevas, sinon une bande claire au-dessus d'une page assombrie (iphone-2a-4). Calcul :
-     .58 x fond + .42 x (15,31,22) ; crème #F4F1E8 -> #949990, vert #2A4631 -> #1F3626. */
-  html:has(.cq-tel > [data-page-tel][inert]), html:has(.cq-tel > [data-page-tel][inert]) body { background-color: #949990; }
+     .58 x fond + .42 x (15,31,22) ; papier #FBF9F3 -> #989D96, vert #2A4631 -> #1F3626. */
+  html:has(.cq-tel > [data-page-tel][inert]), html:has(.cq-tel > [data-page-tel][inert]) body { background-color: #989D96; }
   html:has(.cq-tel .heros):has(.cq-tel > [data-page-tel][inert]),
   html:has(.cq-tel .heros):has(.cq-tel > [data-page-tel][inert]) body { background-color: #1F3626; }
+}
+/* Bords de l'accueil du téléphone, sous les barres de Safari. Ce que Safari 26 y peint, mesuré sur l'iPhone de Matteo le
+   21/10 (photo 1 de la recette de 14h42, ordre 2026-10-21-1845) : un aplat, #2A4630 sur toute la largeur en haut (x 10,
+   295, 580) et derrière la barre du bas, soit la couleur du canevas (#2A4631) ; la page commence et finit net contre cet
+   aplat (haut #3E6047 à gauche, #284934 à droite ; bas #1C3424). Les bandes fixes de 2 px de la première version n'y ont
+   rien fait. Règle d'échantillonnage d'après le code de WebKit (LocalFrameView::fixedContainerEdges, relu par J. Bell,
+   skills apple-web-app, theme-color-and-status-bar.md, simulateur iOS 26.5 et 27.0, non vérifié par nous) : seul un
+   élément fixed ou sticky touché à 4 px du bord, large d'au moins 90 % de l'écran, donne sa couleur ; plus de 10 px de
+   haut : son background-color ; sinon une bande 4 à 6 px sous le bord, d'où l'échec des 2 px. Sans lui, le fond du body.
+   Un dégradé n'est jamais prolongé : la barre est d'une seule couleur, la jonction se règle côté page.
+   La page se fond aux deux bords dans la couleur du canevas : variante 1 des trois essayées, choisie par Matteo sur son
+   iPhone (« essai-bord/1 est parfait », Telegram 13316 du 21/10 ; les deux autres, bandes fixes de 12 px aux couleurs
+   des bords et viewport-fit=cover, retirées). Fondu du bas au-dessus du contenu (l'ombre du champ descend jusqu'au
+   bord : rangée du bas #26412D sous un fondu placé dessous, garde du 21/10), sur 24 px pour ne pas toucher le champ,
+   qui finit à 28 px du bord. Masqué sous le cadre de l'atelier (suite de conformité). Le liseré clair du haut (ombre
+   intérieure de 1 px de l'atelier) faisait un trait sous la barre : retiré au téléphone bord à bord, comme les coins et
+   la bordure. */
+.bord-fondu { display: none; }
+@media (max-width: 767.98px) {
+  html:not([data-cadre-atelier]) .cq-tel #main-tel.heros { box-shadow: none !important; }
+  html:not([data-cadre-atelier]) .bord-fondu { display: block; position: absolute; left: 0; right: 0; pointer-events: none; }
+  html:not([data-cadre-atelier]) .bord-fondu.haut { top: 0; height: 64px; background: linear-gradient(#2A4631, rgba(42,70,49,0)); }
+  html:not([data-cadre-atelier]) .bord-fondu.bas { bottom: 0; height: 24px; z-index: 1; background: linear-gradient(rgba(42,70,49,0), #2A4631); }
 }
 
 /* Les feuilles du téléphone (menu, fiche, posés après la page dans .cq-tel ou .cq-u) passent au-dessus de toute la page.
@@ -77,6 +105,22 @@
    résumé modifiable de Rendez-vous porte font: inherit en style en ligne. */
 @media (max-width: 767.98px) {
   .cq-tel .champ-r input, .cq-tel .prenom-r, .cq-tel .signal-champ, .cq-tel textarea.resume-r, .cq-tel select { font-size: 16px !important; }
+}
+
+/* La page du téléphone ne défile qu'en hauteur (retour de Matteo du 21/10, capture Safari 4 : sur Échéances, tout le
+   contenu sous l'en-tête décalé vers la gauche, l'en-tête en place). Relevé sur ses captures 3 et 4 : la carte Prochaine
+   étape passe de x 16,5 à x -79,5 (bord droit 372,8 -> 278,5 px), soit 95,5 px de défilement horizontal du conteneur
+   .ech-defile, et la rangée de filtres 38 px de plus (son propre glissé, voulu). Ces conteneurs posent overflowY: auto,
+   ce qui met aussi overflow-x à auto (règle CSS des deux axes) : dès que Safari leur compte un contenu plus large,
+   le doigt les fait glisser de côté. Sous Chromium, aucun ne déborde (relevé du 21/10, 8 pages) ; ce que Safari compte
+   en trop n'est pas établi (candidats mesurés sous Chromium : rangée de filtres 430 px pour 374, halo de la carte 478
+   pour 358, tous deux en overflow hidden). overflow-x hidden : plus de glissé au doigt, quelle que soit la cause. La
+   rangée de filtres garde le sien (use-glisser.ts). !important : Vos questions pose overflow en style en ligne. Le fil
+   de la conversation est déjà en overflow-x hidden (clairiere.css puis lot1.css, overflow-y seul rouvert).
+   Pas d'overscroll-behavior-x : mesuré le 21/10 sur Vos questions (Chromium, DPR 2, contre main 36c6319), il change le
+   lissage de tout le texte de la page (9 486 pixels), overflow-x hidden seul n'en change aucun. */
+@media (max-width: 767.98px) {
+  .cq-tel .ech-page { overflow-x: hidden !important; }
 }
 
 /* Barre latérale de l'ordinateur (étape 2b-a, ordre Jarvis 2026-10-17-1325 ; charte du prototype, tableau l. 987 :
@@ -158,3 +202,30 @@ html[data-scene-barre="deplier"] .cq-barre { clip-path: inset(-48px -12px -48px 
   .cq-barre, .cq-barre[data-repliee], .repli-place, .repli-place[data-visible], .ech-page, .lecture-tete[data-tete="conv"], .cq-u-ordi-tete, .poss-tete > div > p, .cq-ordi .heros h1.salut, .cq-ordi .heros form.champ { transition-property: opacity, visibility; }
   .cq-barre > .side { transition: opacity var(--d-moyen) var(--c-doux); }
 }
+
+/* Rangée de filtres bord à bord (Echeances.tsx, Filtres ; recette de Matteo du 21/10, photo 2 : « coupure sur les
+   bordures latérales », rangée rognée net à la gouttière de 16 px, « Parcoursup » coupé). La rangée déborde la gouttière
+   des deux côtés et sa marge intérieure gauche garde le premier filtre à sa place au repos ; en fin de course, le
+   dernier finit à 16 px du bord : un élément après lui plutôt qu'une marge intérieure droite, que toutes les versions de
+   Safari ne comptent pas dans la course d'une rangée flex (supposé, repris du lot B, .cq-rangee de lot1.css, non
+   vérifié : WebKit exclu des vérifications ; 8 px plus l'écart de 8 px). Hors du cadre de l'atelier, comme les autres
+   règles bord à bord (ecarts-communs.json, « bord-a-bord-tel ») : sous le cadre, la rangée de l'atelier, rognée à sa
+   gouttière (au repos, un pixel du coin arrondi du premier filtre change sinon, écrans 7.1 et 7.2 téléphone, 21/10).
+   !important : marges posées en style en ligne, copie de l'atelier. */
+@media (max-width: 767.98px) {
+  html:not([data-cadre-atelier]) .cq-tel .filtres { margin-left: -16px !important; padding-left: 16px !important; padding-right: 0 !important; }
+  html:not([data-cadre-atelier]) .cq-tel .filtres::after { content: ""; flex: none; width: 8px; }
+}
+
+/* Clavier qui couvre le champ de l'accueil (use-clavier.ts) : la page monte de l'écart mesuré, posé en --clavier. Sans
+   data-clavier, aucune transformation (le rendu de l'accueil ne change pas). Jetons de mouvement.css (la page suit le
+   clavier comme un tiroir). Mouvement réduit : la remise à zéro des durées de globals.css s'applique. La transition ne
+   vaut qu'à la montée : à la fermeture du clavier, la page revient d'un coup (vidéo Chrome iOS de Matteo du 21/10, fin :
+   une bande vide sous la page pendant le retour). Derrière la page, le conteneur était crème (#F4F1E8, styleTel de
+   Coquille) : c'est le vide crème de la vidéo quand la page montait trop haut ; vert du bas de l'accueil à la place,
+   invisible au repos puisque la page le couvre bord à bord (sous le cadre de l'atelier, le crème de la marge de 8 px
+   reste : suite de conformité). */
+@media (max-width: 767.98px) {
+  html:not([data-cadre-atelier]) .cq-tel > [data-page-tel]:has(> #main-tel.heros) { background: #182F21 !important; }
+}
+#main-tel.heros[data-clavier] { transform: translateY(calc(-1 * var(--clavier))); transition: transform var(--d-moyen) var(--c-tiroir); }

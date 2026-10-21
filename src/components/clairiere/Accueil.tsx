@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useId, useMemo, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent } from "react"
+import { useId, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent } from "react"
 
 import { useProfile } from "@/contexts/profile-context"
 import donnees from "@/lib/clairiere/donnees-atelier.json"
@@ -15,6 +15,7 @@ import { Grain, Halo } from "./Decor"
 import { IcoChevron, IcoEnvoyer, IcoMenu, IcoMicro, IcoReplier, IcoVerifie } from "./icones"
 import { Raccourcis } from "./Raccourcis"
 import { useApresHydratation } from "./use-apres-hydratation"
+import { useClavierCouvrant } from "./use-clavier"
 import { useDictee } from "./use-dictee"
 import { ViewTransition } from "./ViewTransition"
 
@@ -208,13 +209,20 @@ export function AccueilTel({ onSubmit }: Props) {
   const hydrate = useApresHydratation()
   const prochaine = hydrate ? prochainesDates(aujourdhui, 1, rdv)[0] : undefined
   const estRdv = prochaine?.demarche === "rendez-vous" && rdv
+  const page = useRef<HTMLElement>(null)
+  const formulaire = useRef<HTMLFormElement>(null)
+  useClavierCouvrant(formulaire, page)
 
   return (
     // <main> à la place du <div class="heros"> de l'atelier : tout l'écran est dans un repère (axe region), même rendu.
-    <main id="main-tel" tabIndex={-1} className="heros" style={{ outline: "none", flex: "1", display: "flex", flexDirection: "column", background: "linear-gradient(165deg, #2A4C37 0%, #1F3D2B 40%, #182F21 100%)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.09), 0 18px 40px -18px rgba(31,61,43,.45)" }}>
+    <main ref={page} id="main-tel" tabIndex={-1} className="heros" style={{ outline: "none", flex: "1", display: "flex", flexDirection: "column", background: "linear-gradient(165deg, #2A4C37 0%, #1F3D2B 40%, #182F21 100%)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.09), 0 18px 40px -18px rgba(31,61,43,.45)" }}>
       <Halo nom="accueil-tel-vert" />
       <Halo nom="accueil-tel-or" />
       <Grain style={{ opacity: ".16" }} />
+      {/* Jonction avec les barres de Safari : la page se fond à ses deux bords dans leur couleur (coquille.css, « Bords de
+          l'accueil »). */}
+      <div aria-hidden="true" className="bord-fondu haut" />
+      <div aria-hidden="true" className="bord-fondu bas" />
 
       <div style={{ position: "relative", height: "60px", flex: "none", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 6px" }}>
         <button className="ico" type="button" aria-label="Menu" style={{ width: "44px", height: "44px", color: "#F4F1E8" }} onClick={ouvrirMenu}>
@@ -253,7 +261,7 @@ export function AccueilTel({ onSubmit }: Props) {
           ))}
         </div>
         <ViewTransition name="champ-tel" share="vt-champ" default="none">
-        <form className="champ" action="#" onSubmit={champ.envoyer} style={{ padding: "14px 12px 10px 16px", gap: "10px", boxShadow: "0 0 0 1px rgba(255,255,255,.5) inset, 0 0 0 6px rgba(244,241,232,.10), 0 24px 50px -20px rgba(8,20,13,.6)" }}>
+        <form ref={formulaire} className="champ" action="#" onSubmit={champ.envoyer} style={{ padding: "14px 12px 10px 16px", gap: "10px", boxShadow: "0 0 0 1px rgba(255,255,255,.5) inset, 0 0 0 6px rgba(244,241,232,.10), 0 24px 50px -20px rgba(8,20,13,.6)" }}>
           <label className="vh" htmlFor={`q-${id}`}>
             Votre question
           </label>

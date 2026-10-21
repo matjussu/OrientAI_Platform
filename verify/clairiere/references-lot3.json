@@ -209,11 +209,12 @@
     "derivee": {
       "retires": {
         "sup.src": 3,
-        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "p.bulle-moi «  ? » -> «  ? »": 1,
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-telephone-a/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
         "svg.grain > rect { display: none }": 1,
-        "div[style*=\"width: 760px\"][style*=\"filter: blur(18px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-ordi.png) 0 0 / 100% 100% no-repeat; width: 868px; height: 278px; left: 50%; margin-left: -434px; bottom: -124px }": 1
+        "div[style*=\"width: 760px\"][style*=\"filter: blur(18px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-telephone-a/public/clairiere/decor/halo-conversation-ordi.png) 0 0 / 100% 100% no-repeat; width: 868px; height: 278px; left: 50%; margin-left: -434px; bottom: -124px }": 1
       },
-      "sha256": "fa977316f96b41e9b345d741c90e4a0d72bd78ff629bb7d74aed84465540e8bb"
+      "sha256": "4d4095b1d75b23f5f7f4b6d1d4e6bdc8b9520e4fc9a68936ed08a7e5063ea3aa"
     }
   },
   "Reg-3-tres-grand-tel.png": {
@@ -225,9 +226,10 @@
     "derivee": {
       "retires": {
         "sup.src": 3,
-        "div[style*=\"width: 440px\"][style*=\"filter: blur(16px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-conversation-tel.png) 0 0 / 100% 100% no-repeat; width: 536px; height: 246px; left: 50%; margin-left: -268px; bottom: -108px }": 1
+        "p.bulle-moi «  ? » -> «  ? »": 1,
+        "div[style*=\"width: 440px\"][style*=\"filter: blur(16px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-telephone-a/public/clairiere/decor/halo-conversation-tel.png) 0 0 / 100% 100% no-repeat; width: 536px; height: 246px; left: 50%; margin-left: -268px; bottom: -108px }": 1
       },
-      "sha256": "a007bfa38ac5ab3fc99687fd2f43f06f5b06f2cca802ebfba0a690869c248115"
+      "sha256": "ea2620e77ec2408020167bdaa41d1904024ebfaf58f2c7945c78b65a7b4b48af"
     }
   }
 }

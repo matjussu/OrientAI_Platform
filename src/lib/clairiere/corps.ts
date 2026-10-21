@@ -122,6 +122,16 @@ export function typographie(t: string): string {
     .replace(/(\d) (€|%|km|ans?|mois|places?|h)(?=[\s,.;:)]|$)/g, `$1${NBSP}$2`)
 }
 
+/**
+ * Question de l'élève, à l'affichage seulement (retour de Matteo du 21/10 : « quoi ? » saisi avec une espace simple, le
+ * « ? » part seul à la ligne dans la bulle). Les espaces avant ? ! : ; deviennent une espace fine insécable (U+202F),
+ * couverte par la police (police.css, plage U+2000-206F). Le texte enregistré et envoyé au moteur ne change pas. Une
+ * ponctuation collée au mot (« quoi? », « 10:30 », une adresse) est laissée telle quelle.
+ */
+export function espacesFines(t: string): string {
+  return t.replace(/[ \t\u00a0\u202f]+([?!:;])/g, "\u202f$1")
+}
+
 export type Segment = { texte: string; gras?: boolean; lien?: string }
 
 /** Gras **x** et liens [texte](url) en segments ; tout autre balisage reste du texte. */

@@ -159,8 +159,11 @@ const fonduBas = (hauteur: string) => ({ position: "absolute", left: "0", right:
 function Filtres({ page, tel }: { page: Page; tel: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
   useGlisser(ref)
+  // touchAction pan-y au téléphone : le geste horizontal est à la rangée (useGlisser), le vertical à la page ; sans lui,
+  // le navigateur peut prendre le glissé horizontal pour la page entière (coquille.css, « ne défile qu'en hauteur »).
+  // Bord à bord au téléphone hors du cadre de l'atelier : coquille.css (« Rangée de filtres bord à bord »).
   return (
-    <div ref={ref} className="filtres" role="group" aria-label="Démarches affichées" style={tel ? { flexWrap: "nowrap", marginRight: "-16px", paddingRight: "16px", overflow: "hidden" } : undefined}>
+    <div ref={ref} className="filtres" role="group" aria-label="Démarches affichées" style={tel ? { flexWrap: "nowrap", marginRight: "-16px", paddingRight: "16px", overflow: "hidden", touchAction: "pan-y" } : undefined}>
       {FILTRES.map((f) => (
         <button key={f.cle} className="filtre" type="button" aria-pressed={page.filtres[f.cle]} style={tel ? { minHeight: "44px" } : undefined} onClick={() => page.basculer(f.cle)}>
           <i style={{ background: page.filtres[f.cle] ? f.couleur : "transparent" }} />
