@@ -200,6 +200,7 @@ export function CarteAgrandie({ lieu, origine, fermer, url = FOND_DE_CARTE.url }
   return (
     <div
       className="carte-grande"
+      data-sans-glisser=""
       role="group"
       aria-label={`Carte : ${lieu.titre}`}
       style={{ "--ox": `${origine.x}%`, "--oy": `${origine.y}%` } as CSSProperties}

@@ -122,5 +122,8 @@ export const ETATS = {
     jour: JOUR_ACCUEIL,
     stockage: (page) => stockageRetour(page, "Home-2-menu-tel-retour.dc.html", JOUR_ACCUEIL),
     geste: ouvrirMenu,
+    // Rangée « Vos questions » en défilement natif (ordre 2026-10-21-0827), figée au début pour la comparaison
+    // (defilement.mjs, position « gauche ») ; écran déclaré « tramage du conteneur défilant » (ecarts-acceptes.json).
+    defilants: [{ selecteur: '.cq-tel nav[aria-label="Menu"] [role="list"]', position: "gauche" }],
   },
 }

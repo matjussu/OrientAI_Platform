@@ -17,9 +17,14 @@
  *   taille   : padding-bottom du dernier enfant du conteneur dans le flux + 1 px (il grandit sans bouger, rien
  *              d'autre ne change ; sa sonde est sa hauteur mesurée : un padding qui change sans agrandir la boîte, cas
  *              d'un enfant en position absolue de hauteur fixe, a été vu le 15/10 et ne prouverait rien)
+ *
+ * Défilement horizontal (position « gauche », 21/10 : rangée « Vos questions » du menu du téléphone, écran 1.5, passée
+ * en défilement natif par l'ordre 2026-10-21-0827) : même gardien sur l'axe x, contrôle sur overflow-x, conteneur mis
+ * au début ; leviers transposés, padding-left du conteneur (decalage, sonde : x du premier enfant) et dernier enfant élargi
+ * d'1 px (taille, sonde : sa largeur).
  */
 
-/** @typedef {{ selecteur: string, position: "haut" | "bas" }} Defilant */
+/** @typedef {{ selecteur: string, position: "haut" | "bas" | "gauche" }} Defilant */
 
 const boites = (page) =>
   page.evaluate(() =>
@@ -45,9 +50,11 @@ export async function figerDefilement(page, defilants, levier = null) {
       const els = document.querySelectorAll(selecteur)
       if (els.length !== 1) return { erreur: `${els.length} élément(s) pour ${selecteur}, 1 attendu` }
       const el = els[0]
-      const oy = getComputedStyle(el).overflowY
-      if (oy !== "auto" && oy !== "scroll") return { erreur: `${selecteur} n'est pas défilant (overflow-y: ${oy})` }
-      el.scrollTop = position === "bas" ? el.scrollHeight : 0
+      const axe = position === "gauche" ? "overflowX" : "overflowY"
+      const oy = getComputedStyle(el)[axe]
+      if (oy !== "auto" && oy !== "scroll") return { erreur: `${selecteur} n'est pas défilant (${axe} : ${oy})` }
+      if (position === "gauche") el.scrollLeft = 0
+      else el.scrollTop = position === "bas" ? el.scrollHeight : 0
       return { overflowY: oy, scrollTop: el.scrollTop, depasse: el.scrollHeight > el.clientHeight }
     }, d)
     if (etat.erreur) throw new Error(`figerDefilement : ${etat.erreur}`)
@@ -57,26 +64,37 @@ export async function figerDefilement(page, defilants, levier = null) {
 
   for (const d of defilants) {
     const sonde = await page.evaluate(
-      ({ selecteur, levier }) => {
+      ({ selecteur, levier, horizontal }) => {
         const el = document.querySelector(selecteur)
         const haut = el.scrollTop
+        const gauche = el.scrollLeft
         el.style.setProperty("overflow", "hidden", "important")
         el.scrollTop = haut
-        if (el.scrollTop !== haut) return { erreur: `${selecteur} : position perdue au passage en hidden (${haut} -> ${el.scrollTop})` }
+        el.scrollLeft = gauche
+        if (el.scrollTop !== haut || el.scrollLeft !== gauche)
+          return { erreur: `${selecteur} : position perdue au passage en hidden (${haut}, ${gauche} -> ${el.scrollTop}, ${el.scrollLeft})` }
         // Sonde : une boîte mesurée doit avoir changé (le premier enfant dans le flux descend pour decalage, le
         // dernier grandit pour taille).
-        const dansLeFlux = [...el.children].filter((c) => !["absolute", "fixed"].includes(getComputedStyle(c).position))
+        // Un enfant sans boîte (display: contents, éléments de liste de la rangée du menu) est remplacé par son premier
+        // enfant : sa propre boîte est nulle, un levier posé sur lui ne déplacerait rien.
+        const boite = (c) => (getComputedStyle(c).display === "contents" ? (c.firstElementChild ?? c) : c)
+        const dansLeFlux = [...el.children].map(boite).filter((c) => !["absolute", "fixed"].includes(getComputedStyle(c).position))
         const viser = (cible, prop, temoin, mesure) => {
           if (!cible || !temoin) return { erreur: `${selecteur} : aucune cible pour le levier ${levier}` }
           const avantV = mesure(temoin.getBoundingClientRect())
           cible.style.setProperty(prop, `${parseFloat(getComputedStyle(cible).getPropertyValue(prop)) + 1}px`, "important")
           return { avant: avantV, apres: mesure(temoin.getBoundingClientRect()) }
         }
-        if (levier === "decalage") return viser(el, "padding-top", dansLeFlux[0], (r) => r.y)
-        if (levier === "taille") return viser(dansLeFlux.at(-1), "padding-bottom", dansLeFlux.at(-1), (r) => r.height)
+        if (levier === "decalage") return horizontal ? viser(el, "padding-left", dansLeFlux[0], (r) => r.x) : viser(el, "padding-top", dansLeFlux[0], (r) => r.y)
+        if (levier === "taille")
+          return horizontal
+            ? // Largeur, pas padding-right : les cartes de la rangée ont une largeur fixe en border-box, un retrait ne les
+              // agrandirait pas (levier sans effet, mesuré le 21/10).
+              viser(dansLeFlux.at(-1), "width", dansLeFlux.at(-1), (r) => r.width)
+            : viser(dansLeFlux.at(-1), "padding-bottom", dansLeFlux.at(-1), (r) => r.height)
         return {}
       },
-      { selecteur: d.selecteur, levier },
+      { selecteur: d.selecteur, levier, horizontal: d.position === "gauche" },
     )
     if (sonde.erreur) throw new Error(`figerDefilement : ${sonde.erreur}`)
     if (levier && sonde.avant === sonde.apres) throw new Error(`figerDefilement : levier ${levier} sans effet sur ${d.selecteur}`)

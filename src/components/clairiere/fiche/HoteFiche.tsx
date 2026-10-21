@@ -1,11 +1,12 @@
 "use client"
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactElement, type RefObject } from "react"
 import { createPortal } from "react-dom"
 
 import { usePossibilites } from "@/contexts/possibilites-context"
 
 import { useCoquille } from "../Coquille"
+import { useGlisserFeuille, useMouvementFeuille } from "../use-mouvement-menu"
 import { Fiche } from "./Fiche"
 import { useEstTelephone } from "./largeur"
 
@@ -126,29 +127,46 @@ export function HoteFiche({ vue }: { vue: "ordi" | "tel" }) {
   }, [fermerFiche])
 
   if (!possibilites || !montree) return null
-  const fiche = (
+  const fiche = (racine?: RefObject<HTMLElement | null>, fermer?: () => void) => (
     <Fiche
+      racineRef={racine}
       vue={vue}
       entree={montree.entree}
       etat={montree.etat}
       sauvegardee={possibilites.estEnregistree(montree.entree.id)}
       basculer={() => possibilites.basculer(montree.entree.id, montree.entree.instantane)}
-      fermer={vue === "ordi" ? fermerOrdi : possibilites.fermerFiche}
+      fermer={vue === "ordi" ? fermerOrdi : (fermer ?? possibilites.fermerFiche)}
     />
   )
   if (vue === "ordi")
     return (
       <div ref={colonne} className="fiche-col" data-etat={phase} data-repos={!mouvement || undefined} inert={phase === "sortie" || undefined}>
-        {fiche}
+        {fiche()}
       </div>
     )
   if (!cible) return null
-  return createPortal(
+  return createPortal(<FeuilleTel fermerFiche={possibilites.fermerFiche}>{fiche}</FeuilleTel>, cible)
+}
+
+/**
+ * Fiche du téléphone : même comportement que le menu (Matteo, 21/10 : « elles doivent avoir le même comportement que le
+ * menu »), par le même mécanisme (use-mouvement-menu.ts) : elle monte à l'ouverture, se range en glissant vers le bas,
+ * et toute fermeture (glissé, voile, bouton Fermer, Échap) passe par la même sortie avant le démontage. Montée seulement
+ * pendant que la fiche est ouverte : une nouvelle fiche repart d'un état de sortie neuf.
+ */
+function FeuilleTel({ fermerFiche, children }: { fermerFiche: () => void; children: (racine: RefObject<HTMLElement | null>, fermer: () => void) => ReactElement }) {
+  const feuille = useRef<HTMLElement>(null)
+  const voile = useRef<HTMLDivElement>(null)
+  const [sortie, setSortie] = useState(false)
+  // Stable : Fiche redonne le focus à son bouton Fermer à chaque changement de `fermer`.
+  const fermer = useCallback(() => setSortie(true), [])
+  useMouvementFeuille(feuille, voile, sortie, fermerFiche)
+  useGlisserFeuille(feuille, voile, fermer)
+  return (
     <>
       {/* Voile de l'atelier : un toucher à côté de la feuille la ferme (au clavier, Échap et le bouton Fermer). */}
-      <div aria-hidden="true" onClick={possibilites.fermerFiche} style={{ position: "absolute", inset: "0", background: "rgba(15,31,22,.42)" }} />
-      {fiche}
-    </>,
-    cible,
+      <div ref={voile} aria-hidden="true" onClick={fermer} style={{ position: "absolute", inset: "0", background: "rgba(15,31,22,.42)" }} />
+      {children(feuille, fermer)}
+    </>
   )
 }
