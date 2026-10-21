@@ -197,3 +197,8 @@ html[data-scene-barre="deplier"] .cq-barre { clip-path: inset(-48px -12px -48px 
   .cq-barre > .side { transition: opacity var(--d-moyen) var(--c-doux); }
 }
 
+/* Clavier qui couvre le champ de l'accueil (use-clavier.ts) : la page monte de l'écart mesuré, posé en --clavier. Sans
+   data-clavier, aucune transformation (le rendu de l'accueil ne change pas). Jetons de mouvement.css (la page suit le
+   clavier comme un tiroir). Mouvement réduit : la remise à zéro des durées de globals.css s'applique. */
+#main-tel.heros { transition: transform var(--d-moyen) var(--c-tiroir); }
+#main-tel.heros[data-clavier] { transform: translateY(calc(-1 * var(--clavier))); }
