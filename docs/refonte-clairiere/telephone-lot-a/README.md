@@ -146,3 +146,99 @@ Safari ni le clavier de Chrome iOS.
 - **R5, Vos questions (A5)** : dans un onglet de navigation privée (appareil neuf), ouvrir l'adresse de l'aperçu suivie de
   /questions : sous le champ de recherche, la page dit « Elles s'afficheront ici. ». Poser une question, revenir sur
   /questions : la question est listée et la phrase a disparu.
+
+## 8. Itération 2 (recette iPhone de Matteo du 21/10, 14h42 ; ordre 2026-10-21-1845)
+
+R1, R2 et R3 refusés ; R4 et R5 non signalés. Pièces lues : photo Safari de l'accueil, photo Safari d'Échéances, vidéo
+Chrome iOS de 25 s (planches à une image par seconde). Précision de Matteo relayée par Jarvis : l'écran crème vide est
+l'état juste après le toucher du champ ; la page qui saute ensuite, c'est lui qui fait défiler.
+
+### R1. Bords de l'accueil sous les barres de Safari
+
+- Mesure (photo 1, colonnes x 10, 295 et 580) : de 0 à 70 px de la photo, aplat #2A4630 sur toute la largeur, la
+  couleur du canevas (#2A4631) ; la page commence net dessous (#3E6047 à gauche, #35573F au centre, #284934 à droite) ;
+  en bas, la page finit sur #1C3424 et la zone de la barre est de nouveau #2A4630. Les bandes de 2 px de la première
+  version n'ont rien fait : la barre du haut n'a pas leur couleur (#34563E).
+- Règle (code de WebKit, `LocalFrameView::fixedContainerEdges`, relu par J. Bell, skills apple-web-app,
+  theme-color-and-status-bar.md, simulateur iOS 26.5 et 27.0 ; **non vérifié par nous**) : Safari teste un point à 4 px
+  du bord ; seul un élément fixed ou sticky large d'au moins 90 % y donne sa couleur, son background-color s'il fait
+  plus de 10 px de haut, sinon une bande 4 à 6 px sous le bord, d'où l'échec des 2 px ; sinon le fond du body. Une barre
+  est donc toujours d'une seule couleur : un dégradé n'est jamais prolongé dessous, et la jonction se règle côté page.
+  viewport-fit=cover : sources en désaccord (J. Bell et T. Horton, bug WebKit 306465 : sans effet en portrait ;
+  P. Larionov : nécessaire), d'où la variante 3.
+- Bandes de 2 px retirées. Trois variantes servies sur l'aperçu, même page que l'accueil, pour une seule visite :
+  1. `/essai-bord/1` : la page se fond dans la couleur des barres, sur 64 px en haut et 24 px en bas (au-dessus de
+     l'ombre du champ, qui finit à 28 px du bord) ;
+  2. `/essai-bord/2` : deux bandes fixes de 12 px aux couleurs des bords de la page (#34563E, #1F3423 : relevé Chromium
+     à 390 x 701), voilées sous le menu, et la page se fond dans ces couleurs ;
+  3. `/essai-bord/3` : viewport-fit=cover et marges env(safe-area-inset-*) ; si Safari laisse le fond passer sous ses
+     barres, le dégradé continue, sinon c'est l'accueil d'aujourd'hui (non simulable ici).
+  La variante choisie passe sur l'accueil, la route `/essai-bord` est retirée avant la fusion.
+- Planche simulée : `verify/captures/telephone-lot-a/planche-r1-variantes-iter2.png` (barres peintes d'après la règle
+  ci-dessus, ce n'est pas Safari).
+
+### R2. Filtres d'Échéances rognés à la gouttière
+
+- Mesure (photo 2) : la carte Prochaine étape va de 16,5 à 372,8 px (CSS), la rangée de filtres est coupée net au même
+  bord gauche, « Parcoursup » rogné.
+- Correctif (coquille.css, « Rangée de filtres bord à bord ») : la rangée déborde la gouttière des deux côtés, le
+  premier filtre reste à 16 px au repos, le dernier finit à 16 px du bord en fin de course (élément après lui, comme la
+  rangée du menu du lot B, `.cq-rangee`). Hors du cadre de l'atelier, comme les autres règles bord à bord : sous le
+  cadre, le coin arrondi du premier filtre changeait d'un pixel (écrans 7.1 et 7.2 téléphone).
+- Relevé Chromium à 390 px : rangée de 0 à 390 px, premier filtre x 16, dernier bord droit 374 en fin de course,
+  scrollWidth du document 390.
+
+### R3. Clavier de Chrome iOS : écran crème vide au toucher du champ
+
+- Lecture de la vidéo : au toucher, plusieurs secondes d'une zone crème vide au-dessus du clavier, sans le champ ; le
+  champ revient au premier défilement de Matteo ; à la fermeture, une bande vide sous la page pendant le retour.
+- Cause, établie sous Chromium (doublure de visualViewport, 390 x 701, clavier de 336 px) : use-clavier.ts retirait du
+  bas du champ le décalage visé, pas celui que la page porte pendant sa transition de 240 ms. Chaque événement reçu
+  pendant la montée ajoutait l'écart encore à parcourir, et la page restait trop haute jusqu'à l'événement suivant (ici,
+  le défilement). Un événement : 320 px, juste ; 8 événements en 240 ms : 362 px ; 16 événements : 398 px. Le crème est
+  le fond du conteneur de la page (#F4F1E8, styleTel par défaut de Coquille), découvert sous la page montée.
+- Correctif : décalage en cours lu sur la transformation calculée ; retour sans transition ; vert du bas de l'accueil
+  (#182F21) derrière la page au lieu du crème. Après : 320, 320, 321 ; avec un défilement natif de 120 px, 200, juste.
+- Ce que la sonde ne reproduit pas : le nombre et le rythme réels des événements de Chrome iOS, ni son propre
+  défilement à l'ouverture du clavier. La recette sur l'iPhone reste le seul témoin.
+
+### Vérification de l'itération 2 (Chromium seulement)
+
+- Gate statique : tsc 0 erreur, eslint 0 sur les fichiers touchés, vitest 328 sur 328, next build vert (routes
+  `/essai-bord/1` à `3` prérendues).
+- `telephone-lot-a.verif.mjs` : tout vert sur la branche ; contre 5b27d8c (avant l'itération), 9 échecs, un par
+  propriété : bandes fixes sur l'accueil, routes d'essai absentes (3), erreur console de ces routes, rangée de 16 à 390
+  px, retour du clavier encore transformé trois images après, 352 px pour 320 en 16 pas, crème derrière la page.
+- Conformité à l'atelier : 71 sur 71.
+- Gardes voisines, toutes vertes sous Chromium : fond-document (accueil sans élément fixe au bord), ecran-fixe,
+  accueil, menu-dessus, menu-tel, menu-glisse, coquille, vos-questions, echeances, fil-suivi, conversation-suite,
+  conversation-a11y, attente. fil-suivi a rougi une fois sur un contrôle de l'ordinateur (reprise du suivi, 10 sur 16),
+  puis 3 sur 3 vert rejoué seul : ordinateur, hors des règles du lot (toutes sous max-width 767,98 px).
+- Captures : `verify/captures/telephone-lot-a/*-iter2.png`.
+
+Oracle vision (planche R1, Échéances en fin de course, accueil avec clavier simulé) :
+
+```json
+{
+  "captures": ["verify/captures/telephone-lot-a/planche-r1-variantes-iter2.png", "a2-echeances-fin-de-course-iter2.png", "a3-clavier-chrome-ios-iter2.png"],
+  "reference": "photos 1 et 2 et vidéo Chrome iOS de la recette du 21/10, ordre 2026-10-21-1845",
+  "score": 0.8,
+  "verdict": "pass",
+  "differences": [
+    { "zone": "R1", "attendu": "aucune jonction visible sous les barres", "constate": "variantes 1 et 2 raccordées sur la planche simulée ; variante 3 non simulable ; tout dépend de Safari", "gravite": "majeur si aucune variante ne tient sur l'iPhone" },
+    { "zone": "R2", "attendu": "rangée bord à bord, premier filtre à la gouttière au repos", "constate": "conforme ; le dernier filtre finit à 16 px du bord", "gravite": "aucune" },
+    { "zone": "R3", "attendu": "champ au-dessus du clavier dès le toucher", "constate": "champ à 12 px au-dessus de la zone visible, vert dessous ; prouvé sur la doublure seulement", "gravite": "majeur si Chrome iOS se comporte autrement que la doublure" }
+  ]
+}
+```
+
+### Recette de l'itération 2 (supposé, à confirmer par Matteo sur l'iPhone)
+
+- **R1** : dans Safari, ouvrir tour à tour l'aperçu suivi de `/essai-bord/1`, `/essai-bord/2` et `/essai-bord/3`. Pour
+  chacune, regarder la jonction sous l'heure et autour de la barre d'adresse : choisir celle où on ne voit plus de
+  coupure. Si aucune ne va, le dire avec une photo de la meilleure.
+- **R2** : Échéances, faire glisser la rangée de filtres jusqu'au bout : elle doit aller jusqu'au bord de l'écran à
+  gauche, sans coupure à la marge ; au repos, le premier filtre est aligné sur la carte du dessous.
+- **R3** : Chrome iOS, accueil, toucher le champ et ne rien faire d'autre : le champ doit apparaître tout de suite
+  au-dessus du clavier, sans écran crème ; fermer le clavier : la page revient sans bande vide. Même geste dans Safari :
+  le champ au-dessus du clavier, comme avant.
