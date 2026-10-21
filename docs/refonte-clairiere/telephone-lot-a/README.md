@@ -215,6 +215,10 @@ l'état juste après le toucher du champ ; la page qui saute ensuite, c'est lui 
   conversation-a11y, attente. fil-suivi a rougi une fois sur un contrôle de l'ordinateur (reprise du suivi, 10 sur 16),
   puis 3 sur 3 vert rejoué seul : ordinateur, hors des règles du lot (toutes sous max-width 767,98 px).
 - Captures : `verify/captures/telephone-lot-a/*-iter2.png`.
+- Après fusion de main 530c06c (lot B) dans la branche, sous Chromium explicite (NAVIGATEUR et NAVIGATEURS) : garde du
+  lot A et telephone-gestes (lot B) vertes ; conformité 71 sur 71 (premier passage 70 : la référence masquée locale de
+  1.5 menu ouvert datait d'avant le lot B ; régénérée seule, empreinte du manifeste inchangée) ; gardes voisines vertes
+  sauf ecran-fixe, rouge sur la rangée du menu, même rouge sur main 530c06c (BACKLOG).
 
 Oracle vision (planche R1, Échéances en fin de course, accueil avec clavier simulé) :
 
