@@ -5,8 +5,8 @@
  *
  * Mesuré : couleur du canevas (fond de html, sinon celui de body, règle de propagation CSS) sur chaque page, menu fermé
  * puis ouvert ; navigation sans rechargement accueil -> Échéances -> accueil par le menu (le fond suit la page) ; aucun
- * élément fixed ou sticky collé aux bords (il prendrait la main sur le fond), sauf sur l'accueil les deux bandes du lot A
- * (une par bord, chacune de la couleur de son bord) ; ordinateur inchangé. Ce que Safari fait de
+ * élément fixed ou sticky collé aux bords (il prendrait la main sur le fond ; les bandes de 2 px du lot A sont retirées à
+ * l'itération 2, leurs variantes vivent sur /essai-bord/<n>, garde telephone-lot-a) ; ordinateur inchangé. Ce que Safari fait de
  * ce fond ne se mesure pas ici : Playwright WebKit n'a pas l'habillage de Safari. Recette sur iPhone.
  *
  * Témoin rouge : 7ca5963 (avant correctif), canevas crème sur l'accueil. Lot A du téléphone (21/10) : main 36c6319,
@@ -59,8 +59,8 @@ for (const [route, attendu, voile] of [["/", VERT, VERT_VOILE], ["/echeances", P
   await settle(p)
   const c = await canevas(p)
   check(c.couleur === attendu, `tél ${route} : canevas ${c.couleur} (attendu ${attendu})`)
-  // Accueil : les deux bandes fixes du lot A (coquille.css, « Bords de l'accueil »), aucune autre ; ailleurs, aucune.
-  const bordsAttendus = route === "/" ? ["div.bord-safari.haut", "div.bord-safari.bas"] : []
+  // Aucune page n'a d'élément fixe collé au bord (accueil compris depuis l'itération 2 du lot A).
+  const bordsAttendus = []
   check(JSON.stringify(c.bords) === JSON.stringify(bordsAttendus), `tél ${route} : éléments fixes collés au bord ${c.bords.join(", ") || "aucun"} (attendu ${bordsAttendus.join(", ") || "aucun"})`)
   await menu(p)
   const m = await canevas(p)

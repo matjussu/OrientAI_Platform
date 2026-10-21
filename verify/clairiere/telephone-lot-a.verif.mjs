@@ -5,14 +5,20 @@
  * A1 Bandes de Safari. Mesuré sur ses captures Safari 1 et 3 : chaque bande a la couleur du canevas (fond de html, sinon
  *    de body). Contrôle : sur 7 pages, la couleur du canevas égale celle des bords de la page peinte (rangées du haut et du
  *    bas d'une capture à 390 x 701, hauteur laissée à la page par Safari sur ses captures), menu fermé puis ouvert (voile
- *    composé). Accueil : deux bandes fixes de 2 px aux couleurs de ses deux bords. Ce que Safari en fait : iPhone.
- * A2 Échéances qui glisse de côté. Contrôle de structure (overflow-x des conteneurs de page, touch-action de la rangée)
- *    et de geste : un contenu de 600 px est posé dans le conteneur par la sonde (ce que Safari compte en trop sous ce
+ *    composé). Accueil : aucune bande ; les trois variantes d'essai de l'itération 2 (route /essai-bord/<n>, coquille.css,
+ *    « Bords de l'accueil ») : 1, bords de la page à la couleur du canevas ; 2, deux bandes fixes de 12 px (plus de 10 px :
+ *    Safari prend leur background-color, règle de WebKit relue par J. Bell) à la couleur du bord de page qui les jouxte,
+ *    voilées sous le menu ; 3, viewport-fit=cover dans le viewport servi. Ce que Safari en fait : iPhone.
+ * A2 Échéances qui glisse de côté. Contrôle de structure (overflow-x des conteneurs de page, touch-action de la rangée,
+ *    rangée de filtres bord à bord : premier filtre à la gouttière au repos, dernier à 16 px du bord en fin de course) et
+ *    de geste : un contenu de 600 px est posé dans le conteneur par la sonde (ce que Safari compte en trop sous ce
  *    conteneur n'est pas établi, voir coquille.css), puis glissés horizontaux au doigt (événements tactiles de Chromium,
  *    CDP) sur la page et sur la rangée de filtres : la page ne bouge pas, la rangée glisse seule.
  * A3 Clavier de Chrome iOS. Doublure de visualViewport (Chromium sans écran n'a pas de clavier) : zone visible réduite
  *    sans décalage (Chrome iOS, la capture 8) -> la page monte jusqu'à montrer le champ ; zone réduite et décalée sur le
- *    champ (Safari) -> rien ne bouge ; sortie du champ -> retour. La garantie ne porte que sur cette doublure.
+ *    champ (Safari) -> rien ne bouge ; sortie du champ -> retour immédiat. Itération 2 : clavier qui s'ouvre en 16 pas
+ *    (un événement par image pendant la montée, supposé pour Chrome iOS) -> la page monte de l'écart juste, à 2 px près
+ *    (avant le correctif : 398 px pour 320). La garantie ne porte que sur cette doublure.
  * A4 « ? » orphelin. Bulle de l'élève (« ... quoi ? » saisi avec une espace simple) rendue à toutes les largeurs de 120 à
  *    340 px : le « ? » n'est jamais seul sur sa ligne ; texte de la bulle sans espace sécable devant ? ! : ;.
  * A5 Vos questions sur un appareil neuf : la phrase du menu ; avec une question enregistrée : la carte, pas la phrase.
@@ -108,7 +114,7 @@ const bords = (p) => p.evaluate(() => [...document.querySelectorAll("*")].filter
   if (!["fixed", "sticky"].includes(getComputedStyle(e).position)) return false
   const r = e.getBoundingClientRect()
   return r.height > 0 && r.width > innerWidth * 0.5 && (r.top <= 8 || r.bottom >= innerHeight - 8)
-}).map((e) => ({ classe: String(e.className), haut: e.getBoundingClientRect().top <= 8, fond: getComputedStyle(e).backgroundColor })))
+}).map((e) => ({ classe: String(e.className), haut: e.getBoundingClientRect().top <= 8, fond: getComputedStyle(e).backgroundColor, h: Math.round(e.getBoundingClientRect().height), l: Math.round(e.getBoundingClientRect().width) })))
 const menu = async (p) => {
   await p.locator('.cq-tel button[aria-label="Menu"]').filter({ visible: true }).first().click()
   await p.getByRole("navigation", { name: "Menu" }).waitFor()
@@ -140,29 +146,58 @@ const menu = async (p) => {
     check(ecart(m, voile(haut)) <= 1, `A1 ${route}, menu ouvert : canevas ${hex(m)} (bord voilé ${hex(voile(haut))})`)
   }
 
-  // Accueil : deux bords de couleurs différentes, une bande fixe par bord. Les 2 premières et dernières rangées sont
-  // celles des bandes : le bord de la page se lit juste dessous (rangées 3 et H - 4).
+  // Accueil : plus aucune bande fixe ; pas de liseré clair au bord haut (rangée 0 contre rangée 3).
   await prete(p, "/")
-  const rangee = await lire(await p.screenshot())
-  const haut = rangee(3), bas = rangee(H - 4)
-  const b = await bords(p)
-  const bh = b.find((x) => x.haut), bb = b.find((x) => !x.haut)
-  check(b.length === 2 && bh && bb, `A1 accueil : une bande fixe en haut et une en bas (${b.map((x) => x.classe).join(", ") || "aucune"})`)
-  check(Boolean(bh) && ecart(rgb(bh.fond), haut) <= 3, `A1 accueil : bande du haut ${bh ? hex(rgb(bh.fond)) : "absente"}, bord de la page ${hex(haut)}`)
-  check(Boolean(bb) && ecart(rgb(bb.fond), bas) <= 3, `A1 accueil : bande du bas ${bb ? hex(rgb(bb.fond)) : "absente"}, bord de la page ${hex(bas)}`)
-  // Liseré : rangée 0 de la page elle-même, bandes masquées le temps de la capture.
-  await p.addStyleTag({ content: ".bord-safari{visibility:hidden !important}" })
   const nue = await lire(await p.screenshot())
+  const b0 = await bords(p)
+  check(b0.length === 0, `A1 accueil : aucun élément fixe collé au bord${b0.length ? " : " + b0.map((x) => x.classe).join(", ") : ""}`)
   check(ecart(nue(0), nue(3)) <= 3, `A1 accueil : pas de liseré clair au bord haut de la page (rangée 0 ${hex(nue(0))}, rangée 3 ${hex(nue(3))})`)
-  await p.reload()
-  await p.waitForSelector('html[data-coquille="prete"]')
-  await settle(p)
   await capture(p, "a1-accueil")
+  const c0 = rgb(await canevas(p))
+
+  // Route d'essai servie, sinon un rouge et la variante sautée (le témoin d'avant l'itération 2 n'a pas la route).
+  const essai = async (n) => {
+    const r = await p.goto(`${BASE}/essai-bord/${n}`)
+    check(r?.status() === 200, `A1 essai ${n} : route /essai-bord/${n} servie (HTTP ${r?.status()})`)
+    if (r?.status() !== 200) return false
+    await prete(p, `/essai-bord/${n}`)
+    return true
+  }
+  // Variante 1 : les bords de la page prennent la couleur du canevas (celle des barres de Safari, photo 1 du 21/10).
+  if (await essai(1)) {
+  const v1 = await lire(await p.screenshot())
+  check(ecart(c0, v1(0)) <= 3 && ecart(c0, v1(H - 1)) <= 3, `A1 essai 1 : bords de la page ${hex(v1(0))} / ${hex(v1(H - 1))}, canevas ${hex(c0)}`)
+  check((await bords(p)).length === 0, "A1 essai 1 : aucun élément fixe collé au bord")
+  await capture(p, "a1-essai-1")
+  }
+
+  // Variante 2 : deux bandes fixes de plus de 10 px sur toute la largeur, à la couleur du bord de page qui les jouxte.
+  if (await essai(2)) {
+  const v2 = await lire(await p.screenshot())
+  const b2 = await bords(p)
+  const bh = b2.find((x) => x.haut), bb = b2.find((x) => !x.haut)
+  check(b2.length === 2 && bh && bb && bh.h > 10 && bb.h > 10 && bh.l >= 390 * 0.9 && bb.l >= 390 * 0.9,
+    `A1 essai 2 : une bande fixe en haut et une en bas, plus de 10 px de haut, 90 % de large au moins (${b2.map((x) => `${x.classe} ${x.l}x${x.h}`).join(", ") || "aucune"})`)
+  check(Boolean(bh) && ecart(rgb(bh.fond), v2(bh.h)) <= 3, `A1 essai 2 : bande du haut ${bh ? hex(rgb(bh.fond)) : "absente"}, page dessous ${hex(v2(bh ? bh.h : 0))}`)
+  check(Boolean(bb) && ecart(rgb(bb.fond), v2(H - 1 - bb.h)) <= 3, `A1 essai 2 : bande du bas ${bb ? hex(rgb(bb.fond)) : "absente"}, page dessus ${hex(v2(H - 1 - (bb ? bb.h : 0)))}`)
+  await capture(p, "a1-essai-2")
   await menu(p)
   const bm = await bords(p)
   const bmh = bm.find((x) => x.haut), bmb = bm.find((x) => !x.haut)
-  check(Boolean(bmh && bmb) && ecart(rgb(bmh.fond), voile(haut)) <= 2 && ecart(rgb(bmb.fond), voile(bas)) <= 2,
-    `A1 accueil, menu ouvert : bandes voilées ${bmh ? hex(rgb(bmh.fond)) : "-"} / ${bmb ? hex(rgb(bmb.fond)) : "-"} (attendu ${hex(voile(haut))} / ${hex(voile(bas))})`)
+  check(Boolean(bmh && bmb && bh && bb) && ecart(rgb(bmh.fond), voile(rgb(bh.fond))) <= 2 && ecart(rgb(bmb.fond), voile(rgb(bb.fond))) <= 2,
+    `A1 essai 2, menu ouvert : bandes voilées ${bmh ? hex(rgb(bmh.fond)) : "-"} / ${bmb ? hex(rgb(bmb.fond)) : "-"}`)
+  }
+
+  // Variante 3 : viewport-fit=cover servi (ce que Safari en fait ne se mesure que sur l'iPhone).
+  if (await essai(3)) {
+  const vp = await p.evaluate(() => document.querySelector('meta[name="viewport"]')?.content ?? "")
+  check(vp.includes("viewport-fit=cover"), `A1 essai 3 : viewport « ${vp} »`)
+  check((await bords(p)).length === 0, "A1 essai 3 : aucun élément fixe collé au bord")
+  }
+  // Accueil sans variante : viewport sans cover (témoin que la variante ne fuit pas sur l'accueil).
+  await prete(p, "/")
+  const vp0 = await p.evaluate(() => document.querySelector('meta[name="viewport"]')?.content ?? "")
+  check(!vp0.includes("viewport-fit"), `A1 accueil : viewport « ${vp0} » sans viewport-fit`)
   check(s.consoleErrors.length === 0, `A1 : 0 erreur console${s.consoleErrors.length ? " : " + s.consoleErrors.slice(0, 2).join(" | ") : ""}`)
   await s.close()
 }
@@ -185,6 +220,24 @@ const menu = async (p) => {
   }))
   check(structure.pages.length > 0 && structure.pages.every((o) => o === "hidden"), `A2 : conteneur de la page en overflow-x hidden (${structure.pages.join(", ")})`)
   check(structure.filtres === "pan-y", `A2 : rangée de filtres en touch-action pan-y (${structure.filtres})`)
+  // Bord à bord (itération 2, photo 2 de Matteo : rangée rognée à la gouttière) : la rangée couvre l'écran, le premier
+  // filtre reste à la gouttière (16 px) au repos, le dernier finit à 16 px du bord en fin de course, et la page ne
+  // déborde pas en largeur.
+  const rangee = (fin) => p.evaluate((f) => {
+    const r = document.querySelector(".cq-tel .filtres")
+    if (f) r.scrollLeft = r.scrollWidth
+    const bs = [...r.querySelectorAll(".filtre")], b = r.getBoundingClientRect()
+    return { g: Math.round(b.left), d: Math.round(b.right), premier: Math.round(bs[0].getBoundingClientRect().left), dernier: Math.round(bs.at(-1).getBoundingClientRect().right), sw: document.documentElement.scrollWidth }
+  }, fin)
+  const r0 = await rangee(false)
+  check(r0.g === 0 && r0.d === 390, `A2 : rangée de filtres bord à bord (de ${r0.g} à ${r0.d} px)`)
+  check(r0.premier === 16, `A2 : premier filtre à la gouttière au repos (x ${r0.premier})`)
+  check(r0.sw === 390, `A2 : la page ne déborde pas en largeur (scrollWidth ${r0.sw})`)
+  await capture(p, "a2-echeances-repos")
+  const r1 = await rangee(true)
+  check(r1.dernier === 374, `A2 : dernier filtre à 16 px du bord en fin de course (bord droit ${r1.dernier})`)
+  await capture(p, "a2-echeances-fin-de-course")
+  await p.evaluate(() => { document.querySelector(".cq-tel .filtres").scrollLeft = 0 })
   // Contenu plus large que l'écran posé par la sonde dans le conteneur de la page.
   await p.evaluate(() => {
     const d = document.createElement("div")
@@ -258,11 +311,15 @@ const menu = async (p) => {
   check(chrome !== null && basChrome <= visible - 11, `A3 Chrome iOS : la page monte de ${chrome ?? "0"} px, bas du champ ${Math.round(basChrome)} sous ${visible}`)
   await capture(p, "a3-clavier-chrome-ios")
   // Sortie du champ, clavier fermé : la page revient.
+  // Retour immédiat, sans transition (itération 2, fin de la vidéo de Matteo : bande vide sous la page pendant le retour) :
+  // transformation lue deux images après la fermeture.
   await champ.blur()
-  await p.evaluate(() => window.__clavier(innerHeight, 0))
-  await p.waitForTimeout(400)
-  const retour = await p.evaluate(() => ({ a: document.querySelector(".cq-tel #main-tel").getAttribute("data-clavier"), t: getComputedStyle(document.querySelector(".cq-tel #main-tel")).transform }))
-  check(retour.a === null && retour.t === "none", `A3 : clavier fermé, la page revient (data-clavier ${retour.a}, transform ${retour.t})`)
+  const retour = await p.evaluate(async () => {
+    window.__clavier(innerHeight, 0)
+    for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(r))
+    return { a: document.querySelector(".cq-tel #main-tel").getAttribute("data-clavier"), t: getComputedStyle(document.querySelector(".cq-tel #main-tel")).transform }
+  })
+  check(retour.a === null && retour.t === "none", `A3 : clavier fermé, la page revient d'un coup (data-clavier ${retour.a}, transform ${retour.t} trois images après)`)
   // Safari : zone visible réduite et déjà décalée sur le champ.
   await champ.focus()
   const decalageSafari = Math.ceil(repos + 12 - visible)
@@ -270,6 +327,22 @@ const menu = async (p) => {
   await p.waitForTimeout(400)
   const safari = await p.evaluate(() => document.querySelector(".cq-tel #main-tel").getAttribute("data-clavier"))
   check(safari === null, `A3 Safari (zone visible décalée de ${decalageSafari} px sur le champ) : la page ne bouge pas (data-clavier ${safari})`)
+  // Clavier qui s'ouvre en 16 pas, un événement toutes les 16 ms pendant la montée de la page (itération 2, vidéo Chrome
+  // iOS de Matteo : au toucher du champ, page montée trop haut, vide crème). Écart juste : celui d'un seul événement.
+  await champ.blur()
+  await p.evaluate(() => window.__clavier(innerHeight, 0))
+  await p.waitForTimeout(400)
+  await champ.focus()
+  for (let i = 1; i <= 16; i++) {
+    await p.evaluate((h) => window.__clavier(h, 0), 844 - Math.round((CLAVIER * i) / 16))
+    await p.waitForTimeout(16)
+  }
+  await p.waitForTimeout(600)
+  const pas = Number(await p.evaluate(() => document.querySelector(".cq-tel #main-tel").getAttribute("data-clavier")))
+  const juste = Math.ceil(repos + 12 - visible)
+  check(Math.abs(pas - juste) <= 2, `A3 Chrome iOS, clavier en 16 pas : la page monte de ${pas} px (juste : ${juste})`)
+  const fond = await p.evaluate(() => getComputedStyle(document.querySelector(".cq-tel #main-tel").parentElement).backgroundColor)
+  check(fond === "rgb(24, 47, 33)", `A3 : derrière la page de l'accueil, le vert du bas de l'accueil, pas le crème (${fond})`)
   check(s.consoleErrors.length === 0, `A3 : 0 erreur console${s.consoleErrors.length ? " : " + s.consoleErrors.slice(0, 2).join(" | ") : ""}`)
   await s.close()
 }
