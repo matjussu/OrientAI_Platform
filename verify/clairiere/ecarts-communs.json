@@ -106,5 +106,14 @@
       "fil": ".cq-ordi .fil, .cq-tel .fil",
       "texte": "Claire est une intelligence artificielle. Elle peut se tromper : vérifiez les sources, ou demandez à un conseiller."
     }
+  },
+  "espace-fine-bulle": {
+    "motif": "^(Cas-[25]|Conv-[123]|Conv-5-fiche-ordi|Pan-|Reg-3|Ver-)",
+    "accord": "Matteo, retour du 21/10/2026 sur iPhone (« ? » seul à la ligne dans la bulle), ordre Jarvis 2026-10-21-0826 (A4 : espace insécable fine avant ? ! : ; à l'affichage)",
+    "raison": "Bulle de l'élève : le site remplace à l'affichage l'espace simple avant ? ! : ; par une espace fine insécable (U+202F, espacesFines, corps.ts), plus étroite que l'espace de l'atelier ; le « ? » se rapproche du mot de quelques pixels. La référence dérivée fait le même remplacement dans la bulle de l'atelier ; le reste de l'écran est comparé à 0 pixel. Écrans : ceux dont la bulle de l'atelier porte « ? » après une espace (relevé dans l'atelier le 21/10 : tous les écrans à bulle sauf la crise 3.1 ; retirés ensuite ceux où la bulle n'est pas dans la capture et où le remplacement ne change aucun pixel : 3.3 et 3.4, ordinateur et téléphone, bas de réponse, et 2.4 téléphone, sous la fiche ; derivation.verif.mjs refuse une opération sans effet) ; le deuxième « ? » d'une même bulle est déclaré par l'écran (Pan-1, Ver-1, ecarts-acceptes-lot1.json). Mesure du « ? » orphelin : telephone-lot-a.verif.mjs (A4). Témoin du retrait de trop (derivation.verif.mjs) : le champ, présent sur tous ces écrans ; pas la bulle, dont le retrait passerait avant le remplacement. derivation.verif.mjs sur ces 29 écrans le 21/10 : 196 sur 196 (joué sur ces seuls écrans : sur main 36c6319, il s'arrête avant à l'écran 1.2, témoin .essentiel absent de l'accueil).",
+    "derivation": {
+      "remplacer_texte": [{ "selecteur": "p.bulle-moi", "texte": " ?", "par": "\u202f?" }],
+      "temoin_trop": ".champ"
+    }
   }
 }

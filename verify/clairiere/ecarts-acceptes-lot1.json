@@ -135,14 +135,32 @@
       "tramage du conteneur défilant"
     ],
     "mesure": "fil en défilement natif, comme 2.1 ; exposants : retirés puis rendus à la référence, leur retrait ne change aucun pixel visible de cet écran (témoin de dérivation.verif.mjs, 15/10 : 0 pixel), donc la dérivation n'est pas minimale et n'est pas déclarée",
-    "accord": "défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+    "accord": "défilement natif du fil, tramage : accord Jarvis 15/10 18h48",
+    "derivation": {
+      "remplacer_texte": [
+        {
+          "selecteur": "p.bulle-moi",
+          "texte": " ?",
+          "par": "\u202f?"
+        }
+      ]
+    }
   },
   "Ver-1-ouvert-tel.dc.html": {
     "nature": [
       "tramage du conteneur défilant"
     ],
     "mesure": "fil en défilement natif, comme 2.1 ; exposants : retirés puis rendus à la référence, leur retrait ne change aucun pixel visible de cet écran (témoin de dérivation.verif.mjs, 15/10 : 0 pixel), donc la dérivation n'est pas minimale et n'est pas déclarée",
-    "accord": "défilement natif du fil, tramage : accord Jarvis 15/10 18h48"
+    "accord": "défilement natif du fil, tramage : accord Jarvis 15/10 18h48",
+    "derivation": {
+      "remplacer_texte": [
+        {
+          "selecteur": "p.bulle-moi",
+          "texte": " ?",
+          "par": "\u202f?"
+        }
+      ]
+    }
   },
   "Ver-2-absence-ordi.dc.html": {
     "nature": [
@@ -651,6 +669,11 @@
           "selecteur": ".carte-f .lieu",
           "texte": "Université d'Angers, Angers",
           "par": "Université d'Angers"
+        },
+        {
+          "selecteur": "p.bulle-moi",
+          "texte": " ?",
+          "par": "\u202f?"
         }
       ]
     },
@@ -672,6 +695,11 @@
           "selecteur": ".carte-f .lieu",
           "texte": "Université d'Angers, Angers",
           "par": "Université d'Angers"
+        },
+        {
+          "selecteur": "p.bulle-moi",
+          "texte": " ?",
+          "par": "\u202f?"
         }
       ]
     },

@@ -3,7 +3,7 @@ import { join } from "node:path"
 
 import { describe, expect, it } from "vitest"
 
-import { blocs, sansIdentifiants, segments, source, texteLisible, typographie } from "./corps"
+import { blocs, espacesFines, sansIdentifiants, segments, source, texteLisible, typographie } from "./corps"
 
 describe("blocs", () => {
   it("premier paragraphe essentiel, gras seul en intertitre, puces en liste, le reste en texte", () => {
@@ -121,5 +121,22 @@ describe("phrase d'accueil (3.2, 3.3)", () => {
 describe("texte fixe d'un court-circuit (3.5)", () => {
   it("aucun essentiel", () => {
     expect(blocs("Je ne peux pas t'aider.\n\nTu as une question ?", "texte").map((b) => b.type)).toEqual(["texte", "texte"])
+  })
+})
+
+describe("espacesFines", () => {
+  it("espace simple, double ou insécable avant ? ! : ; -> une espace fine insécable", () => {
+    expect(espacesFines("c'est quoi ?")).toBe("c'est quoi\u202f?")
+    expect(espacesFines("vraiment  !")).toBe("vraiment\u202f!")
+    expect(espacesFines("deux choses : la licence ; le BUT")).toBe("deux choses\u202f: la licence\u202f; le BUT")
+    expect(espacesFines("et alors\u00a0?")).toBe("et alors\u202f?")
+  })
+
+  it("ponctuation collée au mot, heure, adresse : rien ne change", () => {
+    for (const t of ["quoi?", "à 10:30", "https://www.parcoursup.fr", "Licence ou BUT"]) expect(espacesFines(t)).toBe(t)
+  })
+
+  it("le « ? » ne peut plus partir seul : plus aucune espace sécable devant lui", () => {
+    expect(/\s\?/.test(espacesFines("Licence ou BUT en informatique ?").replace(/\u202f/g, ""))).toBe(false)
   })
 })
