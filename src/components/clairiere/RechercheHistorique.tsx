@@ -8,7 +8,7 @@ import { libelleJour } from "@/lib/clairiere/historique"
 import { compteResultats, rechercher, type Morceaux, type Resultat } from "@/lib/clairiere/recherche-historique"
 
 import { useCoquille } from "./Coquille"
-import { IcoMenu } from "./icones"
+import { IcoHorloge, IcoMenu } from "./icones"
 import { useDebordement } from "./use-debordement"
 
 /**
@@ -125,10 +125,13 @@ export function RechercheBarre({ fermer }: { fermer: () => void }) {
  */
 export function PageQuestions() {
   const { ouvrirMenu, aujourdhui } = useCoquille()
-  const { conversations, setActiveId } = useConversations()
+  const { conversations, setActiveId, hydrated } = useConversations()
   const [terme, setTerme] = useState("")
   const resultats = useResultats(terme)
   const cherche = terme.trim().length > 0
+  // Appareil neuf (retour de Matteo du 21/10 : la page n'affichait que le champ de recherche) : même phrase que le menu
+  // et la barre latérale, une fois l'historique lu (hydrated), pour ne pas l'afficher un instant à qui a des questions.
+  const vide = hydrated && !cherche && conversations.length === 0
   const cartes = cherche
     ? resultats
     : conversations.map((c) => ({ id: c.id, quand: c.updatedAt, titre: [{ texte: c.title, vu: false }], extrait: undefined }))
@@ -162,6 +165,12 @@ export function PageQuestions() {
         {cherche && (
           <p role="status" style={{ margin: "-8px 0 -6px", fontSize: "12.5px", fontWeight: "700", letterSpacing: ".06em", color: "#4D5C51" }}>
             {compteResultats(resultats.length)}
+          </p>
+        )}
+        {vide && (
+          <p style={{ margin: "0", display: "flex", alignItems: "center", gap: "10px", padding: "12px 14px", borderRadius: "14px", border: "1.5px dashed #DAD5C6", fontSize: "14px", color: "#4D5C51" }}>
+            <IcoHorloge taille={18} style={{ flex: "none" }} />
+            Elles s&apos;afficheront ici.
           </p>
         )}
         <ul className="res-cartes" aria-label={cherche ? "Résultats de la recherche" : "Vos questions"}>
