@@ -174,6 +174,12 @@ l'état juste après le toucher du champ ; la page qui saute ensuite, c'est lui 
   3. `/essai-bord/3` : viewport-fit=cover et marges env(safe-area-inset-*) ; si Safari laisse le fond passer sous ses
      barres, le dégradé continue, sinon c'est l'accueil d'aujourd'hui (non simulable ici).
   La variante choisie passe sur l'accueil, la route `/essai-bord` est retirée avant la fusion.
+- **Choix de Matteo sur l'iPhone** (Telegram 13316 du 21/10, relayé par Jarvis) : « essai-bord/1 est parfait ». La
+  variante 1 est sur l'accueil ; la route `/essai-bord`, les bandes fixes et viewport-fit=cover sont retirés. Garde :
+  bords de l'accueil à la couleur du canevas (#2A4631 en haut et en bas), aucun élément fixe au bord, viewport sans
+  viewport-fit ; menu ouvert, bord du haut voilé à 1 près, bord du bas assombri de 4 par l'ombre de la feuille du menu
+  (#1B3222 avec, #1E3525 sans). Conformité 71 sur 71, gardes voisines et telephone-gestes vertes sous Chromium, sauf
+  ecran-fixe (rangée du menu du lot B, BACKLOG). Capture : `a1-accueil-final.png`.
 - Planche simulée : `verify/captures/telephone-lot-a/planche-r1-variantes-iter2.png` (barres peintes d'après la règle
   ci-dessus, ce n'est pas Safari).
 

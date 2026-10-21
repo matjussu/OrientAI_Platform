@@ -5,10 +5,9 @@
  * A1 Bandes de Safari. Mesuré sur ses captures Safari 1 et 3 : chaque bande a la couleur du canevas (fond de html, sinon
  *    de body). Contrôle : sur 7 pages, la couleur du canevas égale celle des bords de la page peinte (rangées du haut et du
  *    bas d'une capture à 390 x 701, hauteur laissée à la page par Safari sur ses captures), menu fermé puis ouvert (voile
- *    composé). Accueil : aucune bande ; les trois variantes d'essai de l'itération 2 (route /essai-bord/<n>, coquille.css,
- *    « Bords de l'accueil ») : 1, bords de la page à la couleur du canevas ; 2, deux bandes fixes de 12 px (plus de 10 px :
- *    Safari prend leur background-color, règle de WebKit relue par J. Bell) à la couleur du bord de page qui les jouxte,
- *    voilées sous le menu ; 3, viewport-fit=cover dans le viewport servi. Ce que Safari en fait : iPhone.
+ *    composé). Accueil (itération 2, variante 1 choisie par Matteo, Telegram 13316) : aucun élément fixe au bord, et ses
+ *    deux bords à la couleur du canevas, menu fermé puis ouvert ; viewport sans viewport-fit. Ce que Safari en fait :
+ *    iPhone.
  * A2 Échéances qui glisse de côté. Contrôle de structure (overflow-x des conteneurs de page, touch-action de la rangée,
  *    rangée de filtres bord à bord : premier filtre à la gouttière au repos, dernier à 16 px du bord en fin de course) et
  *    de geste : un contenu de 600 px est posé dans le conteneur par la sonde (ce que Safari compte en trop sous ce
@@ -146,58 +145,26 @@ const menu = async (p) => {
     check(ecart(m, voile(haut)) <= 1, `A1 ${route}, menu ouvert : canevas ${hex(m)} (bord voilé ${hex(voile(haut))})`)
   }
 
-  // Accueil : plus aucune bande fixe ; pas de liseré clair au bord haut (rangée 0 contre rangée 3).
+  // Accueil : aucun élément fixe au bord ; la page se fond à ses deux bords dans la couleur du canevas (celle des
+  // barres de Safari, photo 1 du 21/10), menu fermé puis ouvert (voile composé) ; pas de liseré clair en haut.
   await prete(p, "/")
-  const nue = await lire(await p.screenshot())
+  const acc = await lire(await p.screenshot())
+  const c0 = rgb(await canevas(p))
   const b0 = await bords(p)
   check(b0.length === 0, `A1 accueil : aucun élément fixe collé au bord${b0.length ? " : " + b0.map((x) => x.classe).join(", ") : ""}`)
-  check(ecart(nue(0), nue(3)) <= 3, `A1 accueil : pas de liseré clair au bord haut de la page (rangée 0 ${hex(nue(0))}, rangée 3 ${hex(nue(3))})`)
-  await capture(p, "a1-accueil")
-  const c0 = rgb(await canevas(p))
-
-  // Route d'essai servie, sinon un rouge et la variante sautée (le témoin d'avant l'itération 2 n'a pas la route).
-  const essai = async (n) => {
-    const r = await p.goto(`${BASE}/essai-bord/${n}`)
-    check(r?.status() === 200, `A1 essai ${n} : route /essai-bord/${n} servie (HTTP ${r?.status()})`)
-    if (r?.status() !== 200) return false
-    await prete(p, `/essai-bord/${n}`)
-    return true
-  }
-  // Variante 1 : les bords de la page prennent la couleur du canevas (celle des barres de Safari, photo 1 du 21/10).
-  if (await essai(1)) {
-  const v1 = await lire(await p.screenshot())
-  check(ecart(c0, v1(0)) <= 3 && ecart(c0, v1(H - 1)) <= 3, `A1 essai 1 : bords de la page ${hex(v1(0))} / ${hex(v1(H - 1))}, canevas ${hex(c0)}`)
-  check((await bords(p)).length === 0, "A1 essai 1 : aucun élément fixe collé au bord")
-  await capture(p, "a1-essai-1")
-  }
-
-  // Variante 2 : deux bandes fixes de plus de 10 px sur toute la largeur, à la couleur du bord de page qui les jouxte.
-  if (await essai(2)) {
-  const v2 = await lire(await p.screenshot())
-  const b2 = await bords(p)
-  const bh = b2.find((x) => x.haut), bb = b2.find((x) => !x.haut)
-  check(b2.length === 2 && bh && bb && bh.h > 10 && bb.h > 10 && bh.l >= 390 * 0.9 && bb.l >= 390 * 0.9,
-    `A1 essai 2 : une bande fixe en haut et une en bas, plus de 10 px de haut, 90 % de large au moins (${b2.map((x) => `${x.classe} ${x.l}x${x.h}`).join(", ") || "aucune"})`)
-  check(Boolean(bh) && ecart(rgb(bh.fond), v2(bh.h)) <= 3, `A1 essai 2 : bande du haut ${bh ? hex(rgb(bh.fond)) : "absente"}, page dessous ${hex(v2(bh ? bh.h : 0))}`)
-  check(Boolean(bb) && ecart(rgb(bb.fond), v2(H - 1 - bb.h)) <= 3, `A1 essai 2 : bande du bas ${bb ? hex(rgb(bb.fond)) : "absente"}, page dessus ${hex(v2(H - 1 - (bb ? bb.h : 0)))}`)
-  await capture(p, "a1-essai-2")
-  await menu(p)
-  const bm = await bords(p)
-  const bmh = bm.find((x) => x.haut), bmb = bm.find((x) => !x.haut)
-  check(Boolean(bmh && bmb && bh && bb) && ecart(rgb(bmh.fond), voile(rgb(bh.fond))) <= 2 && ecart(rgb(bmb.fond), voile(rgb(bb.fond))) <= 2,
-    `A1 essai 2, menu ouvert : bandes voilées ${bmh ? hex(rgb(bmh.fond)) : "-"} / ${bmb ? hex(rgb(bmb.fond)) : "-"}`)
-  }
-
-  // Variante 3 : viewport-fit=cover servi (ce que Safari en fait ne se mesure que sur l'iPhone).
-  if (await essai(3)) {
-  const vp = await p.evaluate(() => document.querySelector('meta[name="viewport"]')?.content ?? "")
-  check(vp.includes("viewport-fit=cover"), `A1 essai 3 : viewport « ${vp} »`)
-  check((await bords(p)).length === 0, "A1 essai 3 : aucun élément fixe collé au bord")
-  }
-  // Accueil sans variante : viewport sans cover (témoin que la variante ne fuit pas sur l'accueil).
-  await prete(p, "/")
+  check(ecart(c0, acc(0)) <= 3 && ecart(c0, acc(H - 1)) <= 3, `A1 accueil : bords de la page ${hex(acc(0))} / ${hex(acc(H - 1))}, canevas ${hex(c0)}`)
+  check(ecart(acc(0), acc(3)) <= 3, `A1 accueil : pas de liseré clair au bord haut de la page (rangée 0 ${hex(acc(0))}, rangée 3 ${hex(acc(3))})`)
   const vp0 = await p.evaluate(() => document.querySelector('meta[name="viewport"]')?.content ?? "")
   check(!vp0.includes("viewport-fit"), `A1 accueil : viewport « ${vp0} » sans viewport-fit`)
+  await capture(p, "a1-accueil")
+  await menu(p)
+  const accm = await lire(await p.screenshot())
+  const cm = rgb(await canevas(p))
+  // Bord du bas : la feuille du menu (MenuTelephone.tsx, 8 px au-dessus du bord) y projette son ombre (0 -16px 50px) ;
+  // mesuré le 21/10, rangée du bas #1B3222 avec l'ombre, #1E3525 sans (canevas #1F3626). Relevé seulement, comme sur
+  // les autres pages, où le contrôle menu ouvert porte sur le bord du haut.
+  check(ecart(cm, accm(0)) <= 3, `A1 accueil, menu ouvert : canevas ${hex(cm)}, bord du haut voilé ${hex(accm(0))}`)
+  console.log(`  relevé accueil, menu ouvert : bord du bas ${hex(accm(H - 1))} (ombre de la feuille du menu) ; écart au canevas ${ecart(cm, accm(H - 1))}`)
   check(s.consoleErrors.length === 0, `A1 : 0 erreur console${s.consoleErrors.length ? " : " + s.consoleErrors.slice(0, 2).join(" | ") : ""}`)
   await s.close()
 }

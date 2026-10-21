@@ -6,7 +6,7 @@
  * Mesuré : couleur du canevas (fond de html, sinon celui de body, règle de propagation CSS) sur chaque page, menu fermé
  * puis ouvert ; navigation sans rechargement accueil -> Échéances -> accueil par le menu (le fond suit la page) ; aucun
  * élément fixed ou sticky collé aux bords (il prendrait la main sur le fond ; les bandes de 2 px du lot A sont retirées à
- * l'itération 2, leurs variantes vivent sur /essai-bord/<n>, garde telephone-lot-a) ; ordinateur inchangé. Ce que Safari fait de
+ * l'itération 2 ; l'accueil se fond dans la couleur du canevas, garde telephone-lot-a) ; ordinateur inchangé. Ce que Safari fait de
  * ce fond ne se mesure pas ici : Playwright WebKit n'a pas l'habillage de Safari. Recette sur iPhone.
  *
  * Témoin rouge : 7ca5963 (avant correctif), canevas crème sur l'accueil. Lot A du téléphone (21/10) : main 36c6319,
