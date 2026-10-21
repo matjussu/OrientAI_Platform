@@ -7,14 +7,18 @@ import { useEffect, type RefObject } from "react"
  * conteneur défilant est peinte autrement (bords des cartes et lissage du texte) et s'écarte de l'atelier
  * de plusieurs milliers de pixels ; en overflow: hidden comme l'atelier, l'écart disparaît. Un conteneur
  * masqué reste défilable par programme, et le focus clavier d'une carte la ramène à l'écran.
+ *
+ * `seulementSouris` : pour une rangée qui défile nativement au doigt (la rangée « Vos questions » du menu, 21/10), le
+ * glissé ne sert plus qu'à la souris ; au doigt, il se battrait avec le défilement natif.
  */
-export function useGlisser(ref: RefObject<HTMLElement | null>) {
+export function useGlisser(ref: RefObject<HTMLElement | null>, { seulementSouris = false }: { seulementSouris?: boolean } = {}) {
   useEffect(() => {
     const el = ref.current
     if (!el) return
     let depart: { x: number; y: number; gauche: number; id: number } | null = null
     let glisse = false
     const bas = (e: PointerEvent) => {
+      if (seulementSouris && e.pointerType !== "mouse") return
       depart = { x: e.clientX, y: e.clientY, gauche: el.scrollLeft, id: e.pointerId }
       glisse = false
     }
@@ -57,5 +61,5 @@ export function useGlisser(ref: RefObject<HTMLElement | null>) {
       el.removeEventListener("pointercancel", haut)
       el.removeEventListener("click", clic, true)
     }
-  }, [ref])
+  }, [ref, seulementSouris])
 }

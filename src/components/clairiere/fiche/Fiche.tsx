@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react"
+import { useEffect, useId, useRef, useState, type CSSProperties, type RefObject } from "react"
 
 import type { EntreePanneau, EtatFiche } from "@/contexts/possibilites-context"
 import type { Fiche as FicheRoute } from "@/lib/api/fiches-schemas"
@@ -44,13 +44,19 @@ export interface PropsFiche {
   sauvegardee: boolean
   basculer: () => void
   fermer: () => void
+  /** Racine prêtée par l'hôte du téléphone, qui la fait monter, glisser et sortir (HoteFiche, FeuilleTel). */
+  racineRef?: RefObject<HTMLElement | null>
 }
 
-export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer }: PropsFiche) {
+/** Parties fixes de la feuille du téléphone : le glissé vertical y est à la feuille (useGlisserFeuille), jamais au navigateur. */
+const SANS_DEFILEMENT: CSSProperties = { touchAction: "none" }
+
+export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer, racineRef }: PropsFiche) {
   const tel = vue === "tel"
   const titre = useId()
   const fermerRef = useRef<HTMLButtonElement>(null)
-  const racine = useRef<HTMLElement>(null)
+  const racineLocale = useRef<HTMLElement>(null)
+  const racine = racineRef ?? racineLocale
   const [definition, setDefinition] = useState(false)
   const [carte, setCarte] = useState<{ x: number; y: number } | null>(null)
   const carteOuverte = useRef(false)
@@ -97,7 +103,7 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer }: Prop
     }
     document.addEventListener("keydown", touche)
     return () => document.removeEventListener("keydown", touche)
-  }, [fermer, tel])
+  }, [fermer, tel, racine])
 
   const v = f ? vignette(f) : null
   const lieu = f ? lieuCarte(f) : null
@@ -126,8 +132,8 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer }: Prop
           : { width: "440px" }
       }
     >
-      {tel && <div aria-hidden="true" inert={inerte} style={{ alignSelf: "center", width: "38px", height: "5px", borderRadius: "9px", background: "#DAD5C6", marginTop: "10px" }} />}
-      <div className="fiche-tete" inert={inerte} style={tel ? { padding: "4px 8px 0 20px" } : undefined}>
+      {tel && <div aria-hidden="true" inert={inerte} style={{ alignSelf: "center", width: "38px", height: "5px", borderRadius: "9px", background: "#DAD5C6", marginTop: "10px", ...SANS_DEFILEMENT }} />}
+      <div className="fiche-tete" inert={inerte} style={tel ? { padding: "4px 8px 0 20px", ...SANS_DEFILEMENT } : undefined}>
         <span className="sur">FICHE FORMATION</span>
         <button ref={fermerRef} className="ico" type="button" aria-label="Fermer la fiche" style={tel ? { width: "44px", height: "44px", color: "#1F3D2B" } : { color: "#1F3D2B" }} onClick={fermer}>
           <Svg>
@@ -137,8 +143,10 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer }: Prop
       </div>
       {/* Le corps défile (lot2.css) : focalisable et nommé, sinon une fiche sans bouton ni lien dans son corps ne se fait
           pas défiler au clavier (psup:10053 du contrat C5, mesuré le 16/10). */}
+      {/* Téléphone : overscroll contain, le défilement du corps ne passe jamais à la page sous la feuille ; tiré vers le bas
+          depuis tout en haut, le corps rend le geste à la feuille (useGlisserFeuille). */}
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- zone qui défile : focalisable pour le clavier (axe scrollable-region-focusable) */}
-      <div className="fiche-corps2" inert={inerte} tabIndex={0} role="region" aria-label="Contenu de la fiche" style={tel ? { padding: "0 20px 16px", gap: "16px" } : undefined}>
+      <div className="fiche-corps2" inert={inerte} tabIndex={0} role="region" aria-label="Contenu de la fiche" style={tel ? { padding: "0 20px 16px", gap: "16px", overscrollBehaviorY: "contain" } : undefined}>
         <div className="f-entete">
           <div>
             <h3 id={titre} style={tel ? { fontSize: "22px" } : undefined}>
@@ -299,7 +307,7 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer }: Prop
 
         {note && <p className="note-chiffres">{note}</p>}
       </div>
-      <div className="fiche-pied" inert={inerte} style={tel ? { paddingBottom: "26px" } : undefined}>
+      <div className="fiche-pied" inert={inerte} style={tel ? { paddingBottom: "26px", ...SANS_DEFILEMENT } : undefined}>
         <button ref={signet} className="btn-f plein" type="button" aria-pressed={sauvegardee} style={BOUTON_NEUTRE} onClick={basculer}>
           <svg viewBox="0 0 24 24" fill={sauvegardee ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M6 4h12v16l-6-4-6 4z" />

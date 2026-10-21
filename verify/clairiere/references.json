@@ -137,7 +137,7 @@
     "sha256": "e6d95ff577b34e548752c2052dedfe957eab29c93af21f52d4cea95b0fb51fcd",
     "derivee": {
       "retires": {
-        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
+        "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-telephone-b/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
         "svg.grain > rect { display: none }": 1
       },
       "sha256": "3b969794a255d37f8e11fd89d50691bc48404f232f8af2d3e3e764ad7b39f31b"
@@ -149,6 +149,12 @@
           "y": 0,
           "width": 390,
           "height": 368
+        },
+        {
+          "x": 103,
+          "y": 792.5,
+          "width": 14,
+          "height": 14
         },
         {
           "x": 8,
@@ -193,7 +199,7 @@
           "height": 30
         }
       ],
-      "sha256": "f9148aa8f7e14132b747482c3267033d0c7e168a671fb21421dbe95cface3cce"
+      "sha256": "65b228e4f3ee0dbe6ba3ac5b2f6f00b00f2fa44ac7c18d503a240563abffdc50"
     }
   }
 }
