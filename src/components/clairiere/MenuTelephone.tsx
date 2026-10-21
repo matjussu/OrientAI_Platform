@@ -11,7 +11,7 @@ import { prenomAffiche } from "@/lib/clairiere/prenom"
 
 import { useCoquille } from "./Coquille"
 import { useGlisser } from "./use-glisser"
-import { useGlisserFeuille, useMouvementMenu } from "./use-mouvement-menu"
+import { useGlisserFeuille, useMouvementFeuille } from "./use-mouvement-menu"
 import { Grain } from "./Decor"
 import { IcoCalendrier, IcoFlecheDroite, IcoHorloge, IcoPersonne, IcoPlus, IcoReglages, IcoSignet } from "./icones"
 
@@ -32,10 +32,10 @@ export function MenuTelephone() {
   const { fermerMenu, menuSortie, finSortieMenu, aujourdhui } = useCoquille()
   const nav = useRef<HTMLElement>(null)
   const voile = useRef<HTMLButtonElement>(null)
-  useMouvementMenu(nav, voile, menuSortie, finSortieMenu)
+  useMouvementFeuille(nav, voile, menuSortie, finSortieMenu, 2)
   useGlisserFeuille(nav, voile, fermerMenu)
   const rangee = useRef<HTMLDivElement>(null)
-  useGlisser(rangee)
+  useGlisser(rangee, { seulementSouris: true })
 
   const nbPossibilites = possibilites?.pret ? possibilites.donnees.items.length : 0
   // Retour : au moins une question, ou un prénom (écran 1.5). Première visite sinon (écran 1.4).
@@ -85,9 +85,10 @@ export function MenuTelephone() {
   return (
     <>
       <button ref={voile} type="button" aria-label="Fermer le menu" onClick={fermerMenu} style={{ position: "absolute", inset: "0", border: "0", padding: "0", background: "rgba(15,31,22,.42)", cursor: "pointer" }} />
-      {/* touchAction none : le glissé vertical est à la feuille (useGlisserFeuille), le navigateur ne le prend pas pour un
-          défilement ; la rangée « Vos questions » glisse au pointeur (useGlisser), sans défilement natif. */}
-      <nav ref={nav} aria-label="Menu" style={{ touchAction: "none", position: "absolute", left: "8px", right: "8px", bottom: "8px", borderRadius: "30px", overflow: "hidden", padding: "10px 16px 16px", display: "flex", flexDirection: "column", gap: "14px", background: "linear-gradient(165deg, #2F5440 0%, #224331 45%, #1A3424 100%)", color: "#F4F1E8", boxShadow: "inset 0 1px 0 rgba(255,255,255,.14), 0 -16px 50px rgba(5,14,9,.45)" }}>
+      {/* touchAction pan-x : le glissé vertical est à la feuille (useGlisserFeuille), le navigateur ne le prend pas pour un
+          défilement ; l'horizontal reste permis pour que la rangée « Vos questions » défile nativement (pan-x dans pan-x,
+          quelle que soit la façon dont le navigateur croise les touch-action des ancêtres). */}
+      <nav ref={nav} aria-label="Menu" style={{ touchAction: "pan-x", position: "absolute", left: "8px", right: "8px", bottom: "8px", borderRadius: "30px", overflow: "hidden", padding: "10px 16px 16px", display: "flex", flexDirection: "column", gap: "14px", background: "linear-gradient(165deg, #2F5440 0%, #224331 45%, #1A3424 100%)", color: "#F4F1E8", boxShadow: "inset 0 1px 0 rgba(255,255,255,.14), 0 -16px 50px rgba(5,14,9,.45)" }}>
         <Grain style={{ opacity: ".14" }} />
         <div aria-hidden="true" style={{ alignSelf: "center", width: "38px", height: "5px", borderRadius: "9px", background: "rgba(244,241,232,.28)", position: "relative" }} />
 
@@ -156,9 +157,17 @@ export function MenuTelephone() {
                 Tout voir
               </Link>
             </div>
-            {/* overflow: hidden comme l'atelier ; la rangée glisse au doigt par useGlisser (touchAction : le geste
-                horizontal est laissé à la rangée). */}
-            <div ref={rangee} role="list" aria-label="Vos questions récentes" style={{ display: "flex", gap: "8px", overflow: "hidden", marginRight: "-16px", touchAction: "pan-y" }}>
+            {/* Défilement natif au doigt, avec son élan (retour de Matteo du 21/10 : « peu fluide » quand la rangée suivait
+                le pointeur en overflow: hidden) ; la souris garde le glissé (useGlisser). La rangée va d'un bord du menu
+                à l'autre (Matteo : « qu'elles défilent jusqu'au bord du menu »), sa marge intérieure garde la première
+                carte à sa place au repos, et la dernière à 16 px du bord en fin de course (lot1.css, .cq-rangee). */}
+            <div
+              ref={rangee}
+              role="list"
+              aria-label="Vos questions récentes"
+              className="cq-rangee"
+              style={{ display: "flex", gap: "8px", overflowX: "auto", overflowY: "hidden", margin: "0 -16px", paddingLeft: "16px", scrollPaddingInline: "16px", overscrollBehaviorX: "contain", touchAction: "pan-x" }}
+            >
               {/* L'atelier met les liens directement dans role="list" ; chaque lien est ici dans un élément de
                   liste sans boîte (display: contents), pour l'accessibilité sans changer la mise en page. */}
               {conversations.map((c) => (

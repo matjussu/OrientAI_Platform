@@ -189,3 +189,11 @@ html[data-repli] #main, html[data-repli] #main-tel { animation: vt-fondu-entree 
   color: #CFDCC6;
   margin-bottom: -4px;
 }
+
+/* Rangée « Vos questions » du menu du téléphone (MenuTelephone.tsx, 21/10) : défile au doigt sans barre visible, et
+   finit à 16 px du bord du menu (8 px ici, plus l'écart de 8 px entre cartes). Un élément après la dernière carte plutôt
+   qu'une marge intérieure droite : toutes les versions de Safari ne la comptent pas dans la course d'une rangée flex
+   (non vérifié ici, WebKit exclu des vérifications ; le pseudo-élément, lui, est une boîte comme les cartes). */
+.cq-rangee { scrollbar-width: none; }
+.cq-rangee::-webkit-scrollbar { display: none; }
+.cq-rangee::after { content: ""; flex: none; width: 8px; }
