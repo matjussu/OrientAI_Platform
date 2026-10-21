@@ -161,6 +161,7 @@ function Filtres({ page, tel }: { page: Page; tel: boolean }) {
   useGlisser(ref)
   // touchAction pan-y au téléphone : le geste horizontal est à la rangée (useGlisser), le vertical à la page ; sans lui,
   // le navigateur peut prendre le glissé horizontal pour la page entière (coquille.css, « ne défile qu'en hauteur »).
+  // Bord à bord au téléphone hors du cadre de l'atelier : coquille.css (« Rangée de filtres bord à bord »).
   return (
     <div ref={ref} className="filtres" role="group" aria-label="Démarches affichées" style={tel ? { flexWrap: "nowrap", marginRight: "-16px", paddingRight: "16px", overflow: "hidden", touchAction: "pan-y" } : undefined}>
       {FILTRES.map((f) => (

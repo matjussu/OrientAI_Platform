@@ -197,6 +197,20 @@ html[data-scene-barre="deplier"] .cq-barre { clip-path: inset(-48px -12px -48px 
   .cq-barre > .side { transition: opacity var(--d-moyen) var(--c-doux); }
 }
 
+/* Rangée de filtres bord à bord (Echeances.tsx, Filtres ; recette de Matteo du 21/10, photo 2 : « coupure sur les
+   bordures latérales », rangée rognée net à la gouttière de 16 px, « Parcoursup » coupé). La rangée déborde la gouttière
+   des deux côtés et sa marge intérieure gauche garde le premier filtre à sa place au repos ; en fin de course, le
+   dernier finit à 16 px du bord : un élément après lui plutôt qu'une marge intérieure droite, que toutes les versions de
+   Safari ne comptent pas dans la course d'une rangée flex (supposé, repris du lot B, .cq-rangee de lot1.css, non
+   vérifié : WebKit exclu des vérifications ; 8 px plus l'écart de 8 px). Hors du cadre de l'atelier, comme les autres
+   règles bord à bord (ecarts-communs.json, « bord-a-bord-tel ») : sous le cadre, la rangée de l'atelier, rognée à sa
+   gouttière (au repos, un pixel du coin arrondi du premier filtre change sinon, écrans 7.1 et 7.2 téléphone, 21/10).
+   !important : marges posées en style en ligne, copie de l'atelier. */
+@media (max-width: 767.98px) {
+  html:not([data-cadre-atelier]) .cq-tel .filtres { margin-left: -16px !important; padding-left: 16px !important; padding-right: 0 !important; }
+  html:not([data-cadre-atelier]) .cq-tel .filtres::after { content: ""; flex: none; width: 8px; }
+}
+
 /* Clavier qui couvre le champ de l'accueil (use-clavier.ts) : la page monte de l'écart mesuré, posé en --clavier. Sans
    data-clavier, aucune transformation (le rendu de l'accueil ne change pas). Jetons de mouvement.css (la page suit le
    clavier comme un tiroir). Mouvement réduit : la remise à zéro des durées de globals.css s'applique. La transition ne
