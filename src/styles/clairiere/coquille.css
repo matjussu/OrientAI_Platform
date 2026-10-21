@@ -69,31 +69,19 @@
    élément fixed ou sticky touché à 4 px du bord, large d'au moins 90 % de l'écran, donne sa couleur ; plus de 10 px de
    haut : son background-color ; sinon une bande 4 à 6 px sous le bord, d'où l'échec des 2 px. Sans lui, le fond du body.
    Un dégradé n'est jamais prolongé : la barre est d'une seule couleur, la jonction se règle côté page.
-   Trois variantes d'essai (route /essai-bord/<n>, page.tsx de cette route) pour la recette de Matteo, une seule sera
-   gardée : 1, la page se fond aux deux bords dans la couleur du canevas ; 2, deux bandes fixes de 12 px aux couleurs des
-   bords de la page (relevé Chromium à 390 x 701, moyenne de la rangée : haut #34563E, bas #1F3423), et la page se fond
-   dans ces couleurs ; 3, viewport-fit=cover et marges env(safe-area-inset-*) : le fond passe sous les barres si Safari
-   l'y laisse (supposé ; T. Horton, bug WebKit 306465 du 19/08/2026, écrit que cover n'y change rien en portrait).
-   Fondu du bas au-dessus du contenu (l'ombre du champ descend jusqu'au bord : rangée du bas #26412D sous un fondu placé
-   dessous, garde du 21/10), sur 24 px pour ne pas toucher le champ, qui finit à 28 px du bord.
-   Masquées sous le cadre de l'atelier (suite de conformité). Le liseré clair du haut (ombre intérieure de 1 px de
-   l'atelier) faisait un trait sous la barre : retiré au téléphone bord à bord, comme les coins et la bordure. */
-.bord-safari, .bord-fondu { display: none; }
+   La page se fond aux deux bords dans la couleur du canevas : variante 1 des trois essayées, choisie par Matteo sur son
+   iPhone (« essai-bord/1 est parfait », Telegram 13316 du 21/10 ; les deux autres, bandes fixes de 12 px aux couleurs
+   des bords et viewport-fit=cover, retirées). Fondu du bas au-dessus du contenu (l'ombre du champ descend jusqu'au
+   bord : rangée du bas #26412D sous un fondu placé dessous, garde du 21/10), sur 24 px pour ne pas toucher le champ,
+   qui finit à 28 px du bord. Masqué sous le cadre de l'atelier (suite de conformité). Le liseré clair du haut (ombre
+   intérieure de 1 px de l'atelier) faisait un trait sous la barre : retiré au téléphone bord à bord, comme les coins et
+   la bordure. */
+.bord-fondu { display: none; }
 @media (max-width: 767.98px) {
   html:not([data-cadre-atelier]) .cq-tel #main-tel.heros { box-shadow: none !important; }
-  html:not([data-cadre-atelier]):has([data-bord-essai="1"]) .bord-fondu,
-  html:not([data-cadre-atelier]):has([data-bord-essai="2"]) .bord-fondu { display: block; position: absolute; left: 0; right: 0; pointer-events: none; }
-  html:not([data-cadre-atelier]):has([data-bord-essai="1"]) .bord-fondu.haut { top: 0; height: 64px; background: linear-gradient(#2A4631, rgba(42,70,49,0)); }
-  html:not([data-cadre-atelier]):has([data-bord-essai="1"]) .bord-fondu.bas { bottom: 0; height: 24px; z-index: 1; background: linear-gradient(rgba(42,70,49,0), #2A4631); }
-  html:not([data-cadre-atelier]):has([data-bord-essai="2"]) .bord-fondu.haut { top: 0; height: 64px; background: linear-gradient(#34563E, rgba(52,86,62,0)); }
-  html:not([data-cadre-atelier]):has([data-bord-essai="2"]) .bord-fondu.bas { bottom: 0; height: 24px; z-index: 1; background: linear-gradient(rgba(31,52,35,0), #1F3423); }
-  html:not([data-cadre-atelier]):has([data-bord-essai="2"]) .bord-safari { display: block; position: fixed; left: 0; right: 0; height: 12px; z-index: 20; pointer-events: none; }
-  html:not([data-cadre-atelier]):has([data-bord-essai="2"]) .bord-safari.haut { top: 0; background: #34563E; }
-  html:not([data-cadre-atelier]):has([data-bord-essai="2"]) .bord-safari.bas { bottom: 0; background: #1F3423; }
-  /* Page inerte sous une feuille : même voile composé que le canevas (.58 x couleur + .42 x (15,31,22)). */
-  html:not([data-cadre-atelier]):has([data-bord-essai="2"]) [data-page-tel][inert] .bord-safari.haut { background: #243F2D; }
-  html:not([data-cadre-atelier]):has([data-bord-essai="2"]) [data-page-tel][inert] .bord-safari.bas { background: #182B1E; }
-  html:not([data-cadre-atelier]):has([data-bord-essai="3"]) .cq-tel #main-tel.heros { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+  html:not([data-cadre-atelier]) .bord-fondu { display: block; position: absolute; left: 0; right: 0; pointer-events: none; }
+  html:not([data-cadre-atelier]) .bord-fondu.haut { top: 0; height: 64px; background: linear-gradient(#2A4631, rgba(42,70,49,0)); }
+  html:not([data-cadre-atelier]) .bord-fondu.bas { bottom: 0; height: 24px; z-index: 1; background: linear-gradient(rgba(42,70,49,0), #2A4631); }
 }
 
 /* Les feuilles du téléphone (menu, fiche, posés après la page dans .cq-tel ou .cq-u) passent au-dessus de toute la page.

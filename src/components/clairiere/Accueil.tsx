@@ -219,12 +219,10 @@ export function AccueilTel({ onSubmit }: Props) {
       <Halo nom="accueil-tel-vert" />
       <Halo nom="accueil-tel-or" />
       <Grain style={{ opacity: ".16" }} />
-      {/* Jonction avec les barres de Safari, variantes d'essai (coquille.css, « Bords de l'accueil ») : fondu de la page
-          vers la couleur des barres, et bandes fixes qui donnent cette couleur. */}
+      {/* Jonction avec les barres de Safari : la page se fond à ses deux bords dans leur couleur (coquille.css, « Bords de
+          l'accueil »). */}
       <div aria-hidden="true" className="bord-fondu haut" />
       <div aria-hidden="true" className="bord-fondu bas" />
-      <div aria-hidden="true" className="bord-safari haut" />
-      <div aria-hidden="true" className="bord-safari bas" />
 
       <div style={{ position: "relative", height: "60px", flex: "none", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 6px" }}>
         <button className="ico" type="button" aria-label="Menu" style={{ width: "44px", height: "44px", color: "#F4F1E8" }} onClick={ouvrirMenu}>
