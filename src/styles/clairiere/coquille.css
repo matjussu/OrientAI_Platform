@@ -60,22 +60,40 @@
   html:has(.cq-tel .heros):has(.cq-tel > [data-page-tel][inert]),
   html:has(.cq-tel .heros):has(.cq-tel > [data-page-tel][inert]) body { background-color: #1F3626; }
 }
-/* Bords de l'accueil du téléphone : ses deux bords n'ont pas la même couleur (relevé Chromium à 390 x 701, moyenne de la
-   rangée : haut #34563E sous le liseré, bas #1F3423), et un canevas n'en a qu'une. Deux bandes fixes de 2 px collées aux
-   bords, chacune de la couleur de son bord : d'après W. Hsieh (WebKit, bug 301756, 07/11/2025), Safari prolonge sous sa
-   barre la couleur d'un élément fixe qui borde la zone qu'elle recouvre. Seuils de cette règle (taille minimale,
-   distance au bord) non établis : si Safari ignore ces bandes, le canevas (#2A4631, entre les deux) reprend la main,
-   comme avant. Recette sur l'iPhone. Masquées sous le cadre de l'atelier (suite de conformité). Le liseré clair du haut
-   (ombre intérieure de 1 px de l'atelier, #45654F relevé sur la rangée 0) faisait un trait entre la bande et la page
-   (capture 1 de Matteo) : retiré au téléphone bord à bord, comme les coins et la bordure. */
-.bord-safari { display: none; }
+/* Bords de l'accueil du téléphone, sous les barres de Safari. Ce que Safari 26 y peint, mesuré sur l'iPhone de Matteo le
+   21/10 (photo 1 de la recette de 14h42, ordre 2026-10-21-1845) : un aplat, #2A4630 sur toute la largeur en haut (x 10,
+   295, 580) et derrière la barre du bas, soit la couleur du canevas (#2A4631) ; la page commence et finit net contre cet
+   aplat (haut #3E6047 à gauche, #284934 à droite ; bas #1C3424). Les bandes fixes de 2 px de la première version n'y ont
+   rien fait. Règle d'échantillonnage d'après le code de WebKit (LocalFrameView::fixedContainerEdges, relu par J. Bell,
+   skills apple-web-app, theme-color-and-status-bar.md, simulateur iOS 26.5 et 27.0, non vérifié par nous) : seul un
+   élément fixed ou sticky touché à 4 px du bord, large d'au moins 90 % de l'écran, donne sa couleur ; plus de 10 px de
+   haut : son background-color ; sinon une bande 4 à 6 px sous le bord, d'où l'échec des 2 px. Sans lui, le fond du body.
+   Un dégradé n'est jamais prolongé : la barre est d'une seule couleur, la jonction se règle côté page.
+   Trois variantes d'essai (route /essai-bord/<n>, page.tsx de cette route) pour la recette de Matteo, une seule sera
+   gardée : 1, la page se fond aux deux bords dans la couleur du canevas ; 2, deux bandes fixes de 12 px aux couleurs des
+   bords de la page (relevé Chromium à 390 x 701, moyenne de la rangée : haut #34563E, bas #1F3423), et la page se fond
+   dans ces couleurs ; 3, viewport-fit=cover et marges env(safe-area-inset-*) : le fond passe sous les barres si Safari
+   l'y laisse (supposé ; T. Horton, bug WebKit 306465 du 19/08/2026, écrit que cover n'y change rien en portrait).
+   Fondu du bas au-dessus du contenu (l'ombre du champ descend jusqu'au bord : rangée du bas #26412D sous un fondu placé
+   dessous, garde du 21/10), sur 24 px pour ne pas toucher le champ, qui finit à 28 px du bord.
+   Masquées sous le cadre de l'atelier (suite de conformité). Le liseré clair du haut (ombre intérieure de 1 px de
+   l'atelier) faisait un trait sous la barre : retiré au téléphone bord à bord, comme les coins et la bordure. */
+.bord-safari, .bord-fondu { display: none; }
 @media (max-width: 767.98px) {
-  html:not([data-cadre-atelier]) .bord-safari { display: block; position: fixed; left: 0; right: 0; height: 2px; z-index: 20; }
-  html:not([data-cadre-atelier]) .bord-safari.haut { top: 0; background: #34563E; }
-  html:not([data-cadre-atelier]) .bord-safari.bas { bottom: 0; background: #1F3423; }
-  html:not([data-cadre-atelier]) [data-page-tel][inert] .bord-safari.haut { background: #243F2D; }
-  html:not([data-cadre-atelier]) [data-page-tel][inert] .bord-safari.bas { background: #182B1E; }
   html:not([data-cadre-atelier]) .cq-tel #main-tel.heros { box-shadow: none !important; }
+  html:not([data-cadre-atelier]):has([data-bord-essai="1"]) .bord-fondu,
+  html:not([data-cadre-atelier]):has([data-bord-essai="2"]) .bord-fondu { display: block; position: absolute; left: 0; right: 0; pointer-events: none; }
+  html:not([data-cadre-atelier]):has([data-bord-essai="1"]) .bord-fondu.haut { top: 0; height: 64px; background: linear-gradient(#2A4631, rgba(42,70,49,0)); }
+  html:not([data-cadre-atelier]):has([data-bord-essai="1"]) .bord-fondu.bas { bottom: 0; height: 24px; z-index: 1; background: linear-gradient(rgba(42,70,49,0), #2A4631); }
+  html:not([data-cadre-atelier]):has([data-bord-essai="2"]) .bord-fondu.haut { top: 0; height: 64px; background: linear-gradient(#34563E, rgba(52,86,62,0)); }
+  html:not([data-cadre-atelier]):has([data-bord-essai="2"]) .bord-fondu.bas { bottom: 0; height: 24px; z-index: 1; background: linear-gradient(rgba(31,52,35,0), #1F3423); }
+  html:not([data-cadre-atelier]):has([data-bord-essai="2"]) .bord-safari { display: block; position: fixed; left: 0; right: 0; height: 12px; z-index: 20; pointer-events: none; }
+  html:not([data-cadre-atelier]):has([data-bord-essai="2"]) .bord-safari.haut { top: 0; background: #34563E; }
+  html:not([data-cadre-atelier]):has([data-bord-essai="2"]) .bord-safari.bas { bottom: 0; background: #1F3423; }
+  /* Page inerte sous une feuille : même voile composé que le canevas (.58 x couleur + .42 x (15,31,22)). */
+  html:not([data-cadre-atelier]):has([data-bord-essai="2"]) [data-page-tel][inert] .bord-safari.haut { background: #243F2D; }
+  html:not([data-cadre-atelier]):has([data-bord-essai="2"]) [data-page-tel][inert] .bord-safari.bas { background: #182B1E; }
+  html:not([data-cadre-atelier]):has([data-bord-essai="3"]) .cq-tel #main-tel.heros { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
 }
 
 /* Les feuilles du téléphone (menu, fiche, posés après la page dans .cq-tel ou .cq-u) passent au-dessus de toute la page.
