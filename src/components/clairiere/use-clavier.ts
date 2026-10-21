@@ -25,8 +25,14 @@ export function useClavierCouvrant(champ: RefObject<HTMLElement | null>, page: R
     const lire = () => {
       let cible = 0
       if (el.contains(document.activeElement)) {
-        // Bas du champ sans le décalage déjà posé, dans le repère de la page ; bas de la zone visible dans le même repère.
-        const bas = el.getBoundingClientRect().bottom + decalage
+        // Bas du champ sans le décalage, dans le repère de la page ; bas de la zone visible dans le même repère. Le
+        // décalage retiré est celui que la page porte À CET INSTANT (transformation calculée), pas la cible posée : pendant
+        // la transition, la page n'est pas encore à sa cible. Retirer la cible faisait monter la page trop haut à chaque
+        // événement reçu en cours de route (vidéo Chrome iOS de Matteo du 21/10 : le champ sort de l'écran, vide crème
+        // dessous, jusqu'au défilement suivant ; sonde Chromium : 8 événements en 240 ms, 362 px pour 320 justes, 16
+        // événements, 398 px). La position calculée suit l'animation, la mesure ne dépend plus du moment où elle tombe.
+        const enCours = new DOMMatrixReadOnly(getComputedStyle(pg).transform).m42
+        const bas = el.getBoundingClientRect().bottom - enCours
         cible = Math.max(0, Math.ceil(bas + MARGE - (vv.offsetTop + vv.height)))
       }
       if (cible === decalage) return

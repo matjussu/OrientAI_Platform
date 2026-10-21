@@ -199,6 +199,13 @@ html[data-scene-barre="deplier"] .cq-barre { clip-path: inset(-48px -12px -48px 
 
 /* Clavier qui couvre le champ de l'accueil (use-clavier.ts) : la page monte de l'écart mesuré, posé en --clavier. Sans
    data-clavier, aucune transformation (le rendu de l'accueil ne change pas). Jetons de mouvement.css (la page suit le
-   clavier comme un tiroir). Mouvement réduit : la remise à zéro des durées de globals.css s'applique. */
-#main-tel.heros { transition: transform var(--d-moyen) var(--c-tiroir); }
-#main-tel.heros[data-clavier] { transform: translateY(calc(-1 * var(--clavier))); }
+   clavier comme un tiroir). Mouvement réduit : la remise à zéro des durées de globals.css s'applique. La transition ne
+   vaut qu'à la montée : à la fermeture du clavier, la page revient d'un coup (vidéo Chrome iOS de Matteo du 21/10, fin :
+   une bande vide sous la page pendant le retour). Derrière la page, le conteneur était crème (#F4F1E8, styleTel de
+   Coquille) : c'est le vide crème de la vidéo quand la page montait trop haut ; vert du bas de l'accueil à la place,
+   invisible au repos puisque la page le couvre bord à bord (sous le cadre de l'atelier, le crème de la marge de 8 px
+   reste : suite de conformité). */
+@media (max-width: 767.98px) {
+  html:not([data-cadre-atelier]) .cq-tel > [data-page-tel]:has(> #main-tel.heros) { background: #182F21 !important; }
+}
+#main-tel.heros[data-clavier] { transform: translateY(calc(-1 * var(--clavier))); transition: transform var(--d-moyen) var(--c-tiroir); }
