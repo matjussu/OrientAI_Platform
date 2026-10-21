@@ -101,6 +101,22 @@
   .cq-tel .champ-r input, .cq-tel .prenom-r, .cq-tel .signal-champ, .cq-tel textarea.resume-r, .cq-tel select { font-size: 16px !important; }
 }
 
+/* La page du téléphone ne défile qu'en hauteur (retour de Matteo du 21/10, capture Safari 4 : sur Échéances, tout le
+   contenu sous l'en-tête décalé vers la gauche, l'en-tête en place). Relevé sur ses captures 3 et 4 : la carte Prochaine
+   étape passe de x 16,5 à x -79,5 (bord droit 372,8 -> 278,5 px), soit 95,5 px de défilement horizontal du conteneur
+   .ech-defile, et la rangée de filtres 38 px de plus (son propre glissé, voulu). Ces conteneurs posent overflowY: auto,
+   ce qui met aussi overflow-x à auto (règle CSS des deux axes) : dès que Safari leur compte un contenu plus large,
+   le doigt les fait glisser de côté. Sous Chromium, aucun ne déborde (relevé du 21/10, 8 pages) ; ce que Safari compte
+   en trop n'est pas établi (candidats mesurés sous Chromium : rangée de filtres 430 px pour 374, halo de la carte 478
+   pour 358, tous deux en overflow hidden). overflow-x hidden : plus de glissé au doigt, quelle que soit la cause. La
+   rangée de filtres garde le sien (use-glisser.ts). !important : Vos questions pose overflow en style en ligne. Le fil
+   de la conversation est déjà en overflow-x hidden (clairiere.css puis lot1.css, overflow-y seul rouvert).
+   Pas d'overscroll-behavior-x : mesuré le 21/10 sur Vos questions (Chromium, DPR 2, contre main 36c6319), il change le
+   lissage de tout le texte de la page (9 486 pixels), overflow-x hidden seul n'en change aucun. */
+@media (max-width: 767.98px) {
+  .cq-tel .ech-page { overflow-x: hidden !important; }
+}
+
 /* Barre latérale de l'ordinateur (étape 2b-a, ordre Jarvis 2026-10-17-1325 ; charte du prototype, tableau l. 987 :
    « la barre glisse vers son bord et s'efface, la colonne se referme ; la mini-barre apparaît à mi-course », 320 ms,
    tiroir). La colonne s'anime en largeur et la page se remet en page à chaque image : rien ne bascule à la fin.
