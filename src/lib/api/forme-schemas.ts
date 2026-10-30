@@ -52,12 +52,16 @@ export const FormationBlocSchema = z
     domaine: z.string().nullable().optional(),
     // v1.3 (domaines, marche M2, contrat du panneau section 17) : présent seulement quand un rangement est relu.
     domaines: DomainesSchema.optional(),
+    // F1 (lot Dauphine) : année lue sur le site d'une université, pour la frise d'une fiche `univ:`.
+    annee: z.string().nullable().optional(),
   })
   .passthrough()
 
 export const BlocSchema = z
   .object({
-    plateforme: z.enum(["parcoursup", "monmaster"]),
+    // F1 (lot Dauphine) : « universite » pour les fiches lues sur le site d'une université. Avec l'énumération fermée,
+    // un bloc inconnu faisait sauter TOUTE la trame `formations` (orientia-stream-client.ts, safeParse).
+    plateforme: z.enum(["parcoursup", "monmaster", "universite"]),
     forme: z.enum(["fiche", "liste", "tableau"]),
     groupe_par_etablissement: z.boolean(),
     formations: z.array(FormationBlocSchema).min(1),

@@ -146,13 +146,21 @@ export interface Placement {
   source: SourceDuree
 }
 
+/** F1 (lot Dauphine) : une fiche lue sur le site d'une université est UNE année, lue sur sa page (L2 = bac+2...). */
+const ANNEE_SITE: Record<string, readonly [number, number]> = { L2: [2, 2], L3: [3, 3], M1: [4, 4], M2: [5, 5] }
+
 /** `null` = durée non précisée dans nos données : pas de barre (K3 = a). Jamais une durée sans source. */
 export function placer(
-  i: { type?: string | null; type_libelle?: string | null },
+  i: { type?: string | null; type_libelle?: string | null; espace?: string | null; annee?: string | null; lien?: string | null },
   table: TableDurees = TABLE_DUREES,
 ): Placement | null {
   let ligne: LigneDuree | undefined
-  if (i.type === "diplome_sante") ligne = table.parLibelleSante[i.type_libelle ?? ""]
+  if (i.espace === "univ") {
+    // Source : la page de la fiche sur le site de l'université (`lien`) ; sans année lue, pas de barre (K3).
+    const a = i.annee ? ANNEE_SITE[i.annee] : undefined
+    ligne = a ? { annees: a, source: { genre: "texte", reference: "Site de l'université, page de la formation",
+                                       citation: `${i.annee} : ${i.type_libelle ?? ""}`.trim(), url: i.lien ?? null } } : undefined
+  } else if (i.type === "diplome_sante") ligne = table.parLibelleSante[i.type_libelle ?? ""]
   else if (i.type === "ecole_ingenieur") {
     const m = BAC_PLUS.exec(i.type_libelle ?? "")
     const fin = m ? Number(m[1]) : 0
@@ -170,6 +178,7 @@ export function placer(
 /** « 3 ans », « 1 an », ou « bac+4 à bac+5 » quand la formation ne commence pas après le bac. */
 export function texteDuree(p: Placement): string {
   const [a, b] = p.annees
+  if (a > 1 && a === b) return `bac+${a}`              // F1 : une année seule d'une fiche d'université (L2 = bac+2)
   if (a > 1) return `bac+${a} à bac+${b}`
   const n = b - a + 1
   return `${n} ${n > 1 ? "ans" : "an"}`

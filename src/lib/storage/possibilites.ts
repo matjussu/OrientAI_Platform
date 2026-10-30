@@ -35,6 +35,8 @@ export const InstantaneSchema = z.object({
   domaines: DomainesSchema.nullable().optional(),
   taux_acces: ValeurSessionSchema.nullable().optional(),
   places: ValeurSessionSchema.extend({ libelle: z.string().optional() }).nullable().optional(),
+  // F1 (lot Dauphine) : année lue sur le site d'une université, pour placer une fiche `univ:` sur la frise.
+  annee: z.string().nullable().optional(),
 })
 
 export const ItemSchema = z.object({
@@ -124,7 +126,7 @@ export function instantaneDuBloc(f: FormationBloc): Instantane {
     nom: f.nom, specialite: f.specialite ?? null, etablissement: f.etablissement ?? null, commune: f.commune ?? null,
     espace: f.espace, apprentissage: f.apprentissage ?? false, lien: f.lien ?? null,
     type: f.type ?? null, type_libelle: f.type_libelle ?? null, domaine: f.domaine ?? null,
-    domaines: f.domaines ?? null,
+    domaines: f.domaines ?? null, annee: f.annee ?? null,
     taux_acces: valeurDe(taux), places: places ? { ...valeurDe(places)!, libelle: places.libelle } : null,
   }
 }
@@ -135,7 +137,7 @@ export function instantaneDeLaFiche(f: Fiche): Instantane {
   return {
     nom: f.nom, specialite: f.specialite, etablissement: f.etablissement, commune: f.commune, espace: f.espace,
     apprentissage: f.apprentissage, lien: f.lien, type: f.type, type_libelle: f.type_libelle, domaine: f.domaine,
-    domaines: f.domaines ?? null,
+    domaines: f.domaines ?? null, annee: f.annee ?? null,
     taux_acces: valeurDe(f.rubriques.taux_acces), places: places ? { ...valeurDe(places)!, libelle: places.libelle } : null,
   }
 }

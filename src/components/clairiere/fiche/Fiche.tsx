@@ -3,10 +3,10 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type RefObject } from "react"
 
 import type { EntreePanneau, EtatFiche } from "@/contexts/possibilites-context"
-import type { Fiche as FicheRoute } from "@/lib/api/fiches-schemas"
+import type { Fiche as FicheRoute, SelonUniversite } from "@/lib/api/fiches-schemas"
 import { etablissementLisible, nomLisible } from "@/lib/panneau/noms"
 import {
-  CHOIX_DEFINITION_NON_SELECTIVE, admission, apres, ariaMentions, cout, etiquettes, libellePlateforme, lieuCarte, mentions, noteSources,
+  CHOIX_DEFINITION_NON_SELECTIVE, admission, apres, ariaMentions, cout, etiquettes, libellePlateforme, lieuCarte, mentions, noteSources, selonUniversite,
   promo, vignette,
 } from "@/lib/clairiere/fiche"
 
@@ -114,6 +114,8 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer, racine
   const co = f ? cout(f) : null
   const ap = f ? apres(f) : null
   const note = f ? noteSources(f) : null
+  // F1 (lot Dauphine) : valeurs lues sur le site de l'université, chacune avec sa page.
+  const selon = f ? selonUniversite(f) : []
   const etiqs = f ? etiquettes(f) : []
 
   // Téléphone : feuille modale, donc un div (role dialog, qu'aside n'admet pas : axe aria-allowed-role, mesuré le 16/10) ;
@@ -281,6 +283,28 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer, racine
           </div>
         )}
 
+        {selon.length > 0 && (
+          <div className="f-section" data-section="selon-universite">
+            <h4>SELON L'UNIVERSITÉ</h4>
+            <ul style={{ listStyle: "none", margin: "0", padding: "0", display: "grid", gap: "8px", fontSize: "14.5px" }}>
+              {selon.map((x) => (
+                <li key={x.champ}>
+                  <b>{x.libelle.replace(/\s*\(selon l'université\)\s*$/i, "")}</b>{" : "}
+                  {texteSelon(x)}
+                  {x.source?.url && (
+                    <>
+                      {" "}
+                      <a href={x.source.url} target="_blank" rel="noopener noreferrer">
+                        voir la page<span className="sr-only">, sur le site de l'université, dans un nouvel onglet</span>
+                      </a>
+                    </>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         {ap && f && (
           <div className="f-section">
             <h4>{ap.titre}</h4>
@@ -332,4 +356,12 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer, racine
       )}
     </Racine>
   )
+}
+
+/** Une valeur du site, lisible dans le panneau : le programme en nombre d'unités d'enseignement, un texte long coupé
+ * (la page de l'université, liée à côté, porte le reste). */
+function texteSelon(x: SelonUniversite): string {
+  if (x.champ === "site_programme_ue" && typeof x.nombre === "number") return `${x.nombre} unités d'enseignement`
+  const t = x.valeur === null ? "" : String(x.valeur)
+  return t.length > 220 ? `${t.slice(0, 217).trimEnd()}…` : t
 }
