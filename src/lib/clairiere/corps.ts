@@ -33,8 +33,11 @@ const PUCE = /^\s*[-*•] +/
  * Préfixes : les trois espaces de la base, psup, psup_app, mm (OrientIA src/eval/format_d.py:87-92 ; 313 fiches de
  * prod relevées le 16/10 : 268 psup, 38 psup_app, 7 mm). Retirés avec leurs crochets ou parenthèses et l'espace qui
  * les précède ; un identifiant nu (sans crochets) aussi.
+ * `univ` (fiches nées du site d'une université, moteur v2t du 30/10) : même retrait, et nu sous sa seule forme mesurée,
+ * « univ: » + 11 caractères hexadécimaux (130 identifiants sur 130 de la base 2e86c1b31161, relevé par script) ; il ne
+ * commence pas toujours par un chiffre, d'où sa branche à part. Vu en prod le 30/10 (tour 2e125c84, clairiere.eu).
  */
-const IDENTIFIANT = /\s?[[(]\s*(?:psup_app|psup|mm):[\w-]+\s*[\])]|\b(?:psup_app|psup|mm):\d[\w-]*/g
+const IDENTIFIANT = /\s?[[(]\s*(?:psup_app|psup|mm|univ):[\w-]+\s*[\])]|\b(?:psup_app|psup|mm):\d[\w-]*|\buniv:[0-9a-f]{11}\b/g
 
 export function sansIdentifiants(t: string): string {
   return t.replace(IDENTIFIANT, "")
