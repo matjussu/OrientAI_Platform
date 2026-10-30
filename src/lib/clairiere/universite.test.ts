@@ -43,6 +43,7 @@ describe("route des fiches : une fiche d'université passe le schéma, et le lot
     const f = fiche(L2)
     expect(f.plateforme).toBe("universite")
     expect(libellePlateforme(f)).toBe("Voir sur le site de Dauphine")      // nom d'usage lu dans la donnée (13863)
+    expect(libellePlateforme(f, true)).toBe("Site de Dauphine")             // téléphone : forme courte
     expect(f.lien).toMatch(/^https:\/\/dauphine\.psl\.eu\/formations\//)
     expect(libellePlateforme(fiche(MIAGE))).toBe("MonMaster")
   })

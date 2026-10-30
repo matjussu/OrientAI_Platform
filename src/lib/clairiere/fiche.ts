@@ -335,11 +335,13 @@ export function noteSources(f: Fiche): string | null {
 
 /** Libellé du bouton du pied de la fiche. F1 (lot Dauphine) : une fiche lue sur le site d'une université renvoie vers
  * la page de cette université (avant, tout ce qui n'était pas MonMaster était dit « Parcoursup »). */
-export const libellePlateforme = (f: Fiche) =>
+export const libellePlateforme = (f: Fiche, tel = false) =>
   f.plateforme === "monmaster"
     ? "MonMaster"
     : f.plateforme === "universite"
-      ? `Voir sur le site de ${f.site_nom ?? "l'université"}`   // nom d'usage donné par le back (Matteo 13863)
+      // Nom d'usage donné par le back (Matteo 13863). Téléphone : forme courte, comme « Sauvegarder » ; la forme longue
+      // débordait de la feuille à 390 px (oracle vision du 30/10).
+      ? tel ? `Site de ${f.site_nom ?? "l'université"}` : `Voir sur le site de ${f.site_nom ?? "l'université"}`
       : "Parcoursup"
 
 /** F1 : valeurs lues sur le site de l'université, chacune avec sa page ; vide quand la route n'en porte pas. */
