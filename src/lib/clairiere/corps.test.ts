@@ -67,6 +67,17 @@ describe("identifiants internes (planches réelles du 16/10, défaut 3)", () => 
     const t = "Rendez-vous à 10:30, 12 mm, [Parcoursup](https://www.parcoursup.gouv.fr/)"
     expect(sansIdentifiants(t)).toBe(t)
   })
+  // Prod v2t du 30/10, tour 2e125c84 (18:14Z, relevé par Jarvis sur clairiere.eu) : le moteur a recopié la forme à un
+  // crochet des sorties d'outils pour les fiches nées du site de l'université, restées visibles. Les 130 identifiants
+  // `univ:` de la base v2t 2e86c1b31161 ont tous la forme « univ: » + 11 caractères hexadécimaux (relevé par script).
+  it("retire [univ:…] et un identifiant univ nu (fiches du site de l'université)", () => {
+    expect(sansIdentifiants("- Mathématiques-Informatique [univ:df136697919] : admission de droit")).toBe("- Mathématiques-Informatique : admission de droit")
+    expect(sansIdentifiants("MIAGE (univ:d5f50495be4) et univ:d01537c23db seul")).toBe("MIAGE et  seul")
+  })
+  it("ne touche pas « université » ni un mot qui ressemble sans en être un", () => {
+    const t = "L'université Paris Dauphine, univ:abc et univ:d5f50495be4z"
+    expect(sansIdentifiants(t)).toBe(t)
+  })
 })
 
 describe("texte lisible (extraits de recherche, défaut 5)", () => {
