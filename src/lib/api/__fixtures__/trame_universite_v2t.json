@@ -1,0 +1,116 @@
+{
+ "type": "formations",
+ "blocs": [
+  {
+   "plateforme": "parcoursup",
+   "forme": "liste",
+   "groupe_par_etablissement": false,
+   "formations": [
+    {
+     "id": "psup:25821",
+     "espace": "psup",
+     "nom": "Formation valant grade de licence - Mathématique - Informatique - Paris - Classique",
+     "specialite": null,
+     "etablissement": "Université Paris-Dauphine",
+     "commune": "Paris",
+     "apprentissage": false,
+     "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=25821&typeBac=0&originePc=0",
+     "type": "autre",
+     "type_libelle": "Formation valant grade de licence",
+     "domaine": "informatique",
+     "domaines": {
+      "principaux": [
+       {
+        "cle": "info",
+        "libelle": "Informatique"
+       },
+       {
+        "cle": "maths",
+        "libelle": "Maths"
+       }
+      ],
+      "secondaires": [],
+      "double_diplome": false
+     },
+     "selectivite": "selective",
+     "chiffres": []
+    }
+   ]
+  },
+  {
+   "plateforme": "monmaster",
+   "forme": "liste",
+   "groupe_par_etablissement": false,
+   "formations": [
+    {
+     "id": "mm:2500012P38ZU",
+     "espace": "mm",
+     "nom": "METHODES INFORMATIQUES APPLIQUEES A LA GESTION DES ENTREPRISES-MIAGE - Méthodes informatiques appliquées à la gestion des entreprises - MIAGE (M1)",
+     "specialite": "Méthodes informatiques appliquées à la gestion des entreprises - MIAGE (M1)",
+     "etablissement": "Université Paris sciences et lettres",
+     "commune": "Paris",
+     "apprentissage": true,
+     "lien": "https://monmaster.gouv.fr/formation/0756036D/2500012P38ZU/detail",
+     "type": "master",
+     "type_libelle": "Master",
+     "domaine": "informatique",
+     "domaines": {
+      "principaux": [
+       {
+        "cle": "info",
+        "libelle": "Informatique"
+       }
+      ],
+      "secondaires": [],
+      "double_diplome": false
+     },
+     "chiffres": []
+    }
+   ]
+  },
+  {
+   "plateforme": "universite",
+   "forme": "liste",
+   "groupe_par_etablissement": false,
+   "formations": [
+    {
+     "id": "univ:df136697919",
+     "espace": "univ",
+     "nom": "Mathématiques-Informatique - 2e année de Licence",
+     "specialite": null,
+     "etablissement": "Université Paris Dauphine - PSL",
+     "commune": "Paris",
+     "apprentissage": false,
+     "lien": "https://dauphine.psl.eu/formations/licences/informatique-des-organisations/l2-mathematiques-informatique",
+     "type": "autre",
+     "type_libelle": "Diplôme de grand établissement conférant le grade de Licence",
+     "domaine": null,
+     "annee": "L2",
+     "site_nom": "Dauphine",
+     "chiffres": []
+    },
+    {
+     "id": "univ:d4dd8ad0ceb",
+     "espace": "univ",
+     "nom": "Finance - 1re année de master",
+     "specialite": null,
+     "etablissement": "Université Paris Dauphine - PSL",
+     "commune": "Paris",
+     "apprentissage": false,
+     "lien": "https://dauphine.psl.eu/formations/masters/finance/m1",
+     "type": "autre",
+     "type_libelle": "Diplôme de grand établissement conférant le grade de Master",
+     "domaine": null,
+     "annee": "M1",
+     "site_nom": "Dauphine",
+     "chiffres": []
+    }
+   ]
+  }
+ ],
+ "tableaux_remplaces": [],
+ "_origine": {
+  "base_sha_fichier": "2c614d46a01f",
+  "ecrit_par": "OrientIA scripts/universites/fixtures_front_f1.py (lot Dauphine, F1)"
+ }
+}

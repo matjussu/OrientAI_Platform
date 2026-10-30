@@ -21,9 +21,14 @@ import type { Variante } from "./Reponse"
  * Étiquettes (ordinateur seulement, comme l'atelier) : le type (libellé de la base, partie avant la parenthèse ;
  * « École d'ingénieurs » pour ce type, mot de l'atelier) et la durée (lib/panneau/durees.ts).
  */
-const PLATEFORME = { parcoursup: "Parcoursup", monmaster: "MonMaster" } as const
+const PLATEFORME = { parcoursup: "Parcoursup", monmaster: "MonMaster", universite: "Site de l'université" } as const
+/** F1 (lot Dauphine) : fait vide d'une carte, par plateforme ; une fiche lue sur le site d'une université renvoie vers
+ * sa page, sous le nom d'usage donné par le back (« Dauphine », Matteo 13863). */
+const voirFiche = (plateforme: keyof typeof PLATEFORME, f: FormationBloc) =>
+  plateforme === "universite" ? `Voir sa page sur le site de ${f.site_nom ?? "l'université"}` : `Voir sa fiche ${PLATEFORME[plateforme]}`
 
 function etiquetteType(f: FormationBloc): string | null {
+  if (f.espace === "univ") return "Site de l'université"
   if (f.type === "ecole_ingenieur") return "École d'ingénieurs"
   return f.type_libelle ? f.type_libelle.split(" (")[0].trim() : null
 }
@@ -94,7 +99,7 @@ function Carte({ f, bloc, plateforme, tel }: { f: FormationBloc; bloc: Formation
       ) : (
         <span className="fait vide" style={{ gridColumn: "1 / -1" }}>
           <strong>Pas de chiffres ici</strong>
-          <span>Voir sa fiche {PLATEFORME[plateforme]}</span>
+          <span>{voirFiche(plateforme, f)}</span>
         </span>
       )}
     </span>

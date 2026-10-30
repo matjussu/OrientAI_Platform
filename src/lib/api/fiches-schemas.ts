@@ -15,11 +15,28 @@ export type Rubrique = (typeof RUBRIQUES)[number]
  * fiches réelles, `__fixtures__/fiches_reelles.json`). Ramenée à "" pour garder la forme des blocs du lot B. */
 const ChiffreFicheSchema = ChiffreSchema.extend({ unite: z.string().nullable().transform((u) => u ?? "") })
 
+/** Lot Dauphine, F1 (OrientIA docs/universites/dauphine/lot/CONCEPTION-F1.md) : une fiche lue sur le site d'une
+ * université (`univ:`) a la plateforme « universite ». Avant, l'énumération fermée faisait rendre `null` à TOUT le lot
+ * de la route (`fiches.ts`, safeParse) dès qu'une seule fiche portait une autre valeur. */
+export const PLATEFORMES = ["parcoursup", "monmaster", "universite"] as const
+
+/** Une valeur lue sur le site de l'université (bloc additif `selon_universite` du back), avec la page qui la donne. */
+export const SelonUniversiteSchema = z
+  .object({
+    champ: z.string(),
+    libelle: z.string(),
+    valeur: z.union([z.string(), z.number()]).nullable(),
+    nombre: z.number().nullable().optional(),
+    unite: z.string().nullable().optional(),
+    source: z.object({ libelle: z.string(), url: z.string().nullable() }).passthrough().nullable(),
+  })
+  .passthrough()
+
 export const FicheSchema = z
   .object({
     id: z.string(),
     espace: z.string(),
-    plateforme: z.enum(["parcoursup", "monmaster"]),
+    plateforme: z.enum(PLATEFORMES),
     nom: z.string(),
     specialite: z.string().nullable(),
     etablissement: z.string().nullable(),
@@ -43,6 +60,12 @@ export const FicheSchema = z
       })
       .passthrough(),
     absences: z.array(z.object({ rubrique: z.string(), raison: z.string().nullable() }).passthrough()),
+    // F1 : année lue sur le site (L2, L3, M1, M2), pour placer une fiche « autre » sur la frise ; valeurs du site.
+    annee: z.string().nullable().optional(),
+    selon_universite: z.array(SelonUniversiteSchema).optional(),
+    // Nom d'usage de l'université (« Dauphine »), donné par le back : le bouton « Voir sur le site de Dauphine »
+    // (Matteo 13863, jamais écrit dans le front).
+    site_nom: z.string().nullable().optional(),
   })
   .passthrough()
 
@@ -55,4 +78,5 @@ export const FichesReponseSchema = z
   .passthrough()
 
 export type Fiche = z.infer<typeof FicheSchema>
+export type SelonUniversite = z.infer<typeof SelonUniversiteSchema>
 export type FichesReponse = z.infer<typeof FichesReponseSchema>
