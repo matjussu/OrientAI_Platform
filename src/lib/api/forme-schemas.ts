@@ -54,6 +54,7 @@ export const FormationBlocSchema = z
     domaines: DomainesSchema.optional(),
     // F1 (lot Dauphine) : année lue sur le site d'une université, pour la frise d'une fiche `univ:`.
     annee: z.string().nullable().optional(),
+    site_nom: z.string().nullable().optional(),
   })
   .passthrough()
 

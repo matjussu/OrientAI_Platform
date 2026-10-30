@@ -23,12 +23,9 @@ import type { Variante } from "./Reponse"
  */
 const PLATEFORME = { parcoursup: "Parcoursup", monmaster: "MonMaster", universite: "Site de l'université" } as const
 /** F1 (lot Dauphine) : fait vide d'une carte, par plateforme ; une fiche lue sur le site d'une université renvoie vers
- * la page de l'université. */
-const VOIR_FICHE = {
-  parcoursup: "Voir sa fiche Parcoursup",
-  monmaster: "Voir sa fiche MonMaster",
-  universite: "Voir sa page sur le site de l'université",
-} as const
+ * sa page, sous le nom d'usage donné par le back (« Dauphine », Matteo 13863). */
+const voirFiche = (plateforme: keyof typeof PLATEFORME, f: FormationBloc) =>
+  plateforme === "universite" ? `Voir sa page sur le site de ${f.site_nom ?? "l'université"}` : `Voir sa fiche ${PLATEFORME[plateforme]}`
 
 function etiquetteType(f: FormationBloc): string | null {
   if (f.espace === "univ") return "Site de l'université"
@@ -102,7 +99,7 @@ function Carte({ f, bloc, plateforme, tel }: { f: FormationBloc; bloc: Formation
       ) : (
         <span className="fait vide" style={{ gridColumn: "1 / -1" }}>
           <strong>Pas de chiffres ici</strong>
-          <span>{VOIR_FICHE[plateforme]}</span>
+          <span>{voirFiche(plateforme, f)}</span>
         </span>
       )}
     </span>

@@ -1,0 +1,826 @@
+{
+ "fiches": [
+  {
+   "id": "univ:df136697919",
+   "espace": "univ",
+   "plateforme": "universite",
+   "nom": "Mathématiques-Informatique - 2e année de Licence",
+   "specialite": null,
+   "etablissement": "Université Paris Dauphine - PSL",
+   "commune": "Paris",
+   "statut": "Public",
+   "apprentissage": false,
+   "type": "autre",
+   "type_libelle": "Diplôme de grand établissement conférant le grade de Licence",
+   "domaine": null,
+   "lien": "https://dauphine.psl.eu/formations/licences/informatique-des-organisations/l2-mathematiques-informatique",
+   "rubriques": {},
+   "absences": [
+    {
+     "rubrique": "taux_acces",
+     "raison": "non publié : formation propre à l'université, hors Parcoursup et MonMaster"
+    },
+    {
+     "rubrique": "places",
+     "raison": "non publié : formation propre à l'université, hors Parcoursup et MonMaster"
+    },
+    {
+     "rubrique": "candidats",
+     "raison": "non publié : formation propre à l'université, hors Parcoursup et MonMaster"
+    },
+    {
+     "rubrique": "mentions_admis",
+     "raison": "non publié : formation propre à l'université, hors Parcoursup et MonMaster"
+    },
+    {
+     "rubrique": "bac_admis",
+     "raison": "non publié : formation propre à l'université, hors Parcoursup et MonMaster"
+    },
+    {
+     "rubrique": "cout",
+     "raison": "non publié : formation propre à l'université, hors Parcoursup et MonMaster"
+    }
+   ],
+   "annee": "L2",
+   "site_nom": "Dauphine",
+   "selon_universite": [
+    {
+     "champ": "site_programme_ue",
+     "libelle": "Programme (selon l'université)",
+     "valeur": "Algèbre linéaire 3 ; Algorithmique et programmation 3 ; Analyse 3 ; Architecture des ordinateurs ; Enjeux écologiques du XXIe siècle 2 ; Programmation C ; Algèbre 4 et méthodes numériques ; Analyse 4 ; Introduction aux probabilités ; Anglais 3 et 4 ; Functional programming ; Programmation système ; Anglais - culture et civilisation ; Allemand 3&4 ; Chinois 3&4 ; Espagnol 3&4 ; Introduction à la finance ; Sciences et société ; Sport",
+     "nombre": 19,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:789353af13",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/licences/informatique-des-organisations/l2-mathematiques-informatique/programme",
+      "url": "https://dauphine.psl.eu/formations/licences/informatique-des-organisations/l2-mathematiques-informatique/programme"
+     }
+    },
+    {
+     "champ": "site_prerequis",
+     "libelle": "Prérequis (selon l'université)",
+     "valeur": "Admission de droit des étudiantes et étudiants ayant validé la 1re année de la Licence Mathématiques-Informatique de Dauphine-PSL ; Étudiantes et étudiants ayant validé 60 ECTS dans un cursus universitaire analogue ; Étudiantes et étudiants en provenance de classes préparatoires scientifiques ou économiques et commerciales option scientifique. Admission de droit des étudiantes et étudiants ayant validé la 1re année de la Licence Mathématiques-Informatique de Dauphine-PSL ; Étudiantes et étudiants ayant validé 60 ECTS dans un cursus universitaire analogue ; Étudiantes et étudiants en provenance de classes préparatoires scientifiques ou économiques et commerciales option scientifique.",
+     "nombre": null,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:f9ddcaad33",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/licences/informatique-des-organisations/l2-mathematiques-informatique/admissions",
+      "url": "https://dauphine.psl.eu/formations/licences/informatique-des-organisations/l2-mathematiques-informatique/admissions"
+     }
+    },
+    {
+     "champ": "site_candidature",
+     "libelle": "Candidature (selon l'université)",
+     "valeur": "MyCandidature ; dates citées : 08 mai. ; 22 juin.",
+     "nombre": null,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:f9ddcaad33",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/licences/informatique-des-organisations/l2-mathematiques-informatique/admissions",
+      "url": "https://dauphine.psl.eu/formations/licences/informatique-des-organisations/l2-mathematiques-informatique/admissions"
+     }
+    },
+    {
+     "champ": "site_regime",
+     "libelle": "Régime (selon l'université)",
+     "valeur": "Formation initiale",
+     "nombre": null,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:f136697919",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/licences/informatique-des-organisations/l2-mathematiques-informatique",
+      "url": "https://dauphine.psl.eu/formations/licences/informatique-des-organisations/l2-mathematiques-informatique"
+     }
+    },
+    {
+     "champ": "site_langue",
+     "libelle": "Langue d'enseignement (selon l'université)",
+     "valeur": "Français",
+     "nombre": null,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:f136697919",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/licences/informatique-des-organisations/l2-mathematiques-informatique",
+      "url": "https://dauphine.psl.eu/formations/licences/informatique-des-organisations/l2-mathematiques-informatique"
+     }
+    },
+    {
+     "champ": "site_ects",
+     "libelle": "Crédits ECTS (selon l'université)",
+     "valeur": "60 crédits",
+     "nombre": 60,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:f136697919",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/licences/informatique-des-organisations/l2-mathematiques-informatique",
+      "url": "https://dauphine.psl.eu/formations/licences/informatique-des-organisations/l2-mathematiques-informatique"
+     }
+    },
+    {
+     "champ": "site_stage",
+     "libelle": "Stage (selon l'université)",
+     "valeur": "Stage non obligatoire",
+     "nombre": null,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:f136697919",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/licences/informatique-des-organisations/l2-mathematiques-informatique",
+      "url": "https://dauphine.psl.eu/formations/licences/informatique-des-organisations/l2-mathematiques-informatique"
+     }
+    }
+   ],
+   "lieu": {
+    "commune": "Paris",
+    "code_departement": "75",
+    "lat": 48.8589,
+    "lon": 2.347,
+    "precision": "commune",
+    "departement": "Paris"
+   }
+  },
+  {
+   "id": "univ:d4dd8ad0ceb",
+   "espace": "univ",
+   "plateforme": "universite",
+   "nom": "Finance - 1re année de master",
+   "specialite": null,
+   "etablissement": "Université Paris Dauphine - PSL",
+   "commune": "Paris",
+   "statut": "Public",
+   "apprentissage": false,
+   "type": "autre",
+   "type_libelle": "Diplôme de grand établissement conférant le grade de Master",
+   "domaine": null,
+   "lien": "https://dauphine.psl.eu/formations/masters/finance/m1",
+   "rubriques": {},
+   "absences": [
+    {
+     "rubrique": "taux_acces",
+     "raison": "non publié : formation propre à l'université, hors Parcoursup et MonMaster"
+    },
+    {
+     "rubrique": "places",
+     "raison": "non publié : formation propre à l'université, hors Parcoursup et MonMaster"
+    },
+    {
+     "rubrique": "candidats",
+     "raison": "non publié : formation propre à l'université, hors Parcoursup et MonMaster"
+    },
+    {
+     "rubrique": "mentions_admis",
+     "raison": "non publié : formation propre à l'université, hors Parcoursup et MonMaster"
+    },
+    {
+     "rubrique": "bac_admis",
+     "raison": "non publié : formation propre à l'université, hors Parcoursup et MonMaster"
+    },
+    {
+     "rubrique": "cout",
+     "raison": "non publié : formation propre à l'université, hors Parcoursup et MonMaster"
+    }
+   ],
+   "annee": "M1",
+   "site_nom": "Dauphine",
+   "selon_universite": [
+    {
+     "champ": "site_capacite",
+     "libelle": "Capacité (selon l'université)",
+     "valeur": "250",
+     "nombre": 250,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:4dd8ad0ceb",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/masters/finance/m1",
+      "url": "https://dauphine.psl.eu/formations/masters/finance/m1"
+     }
+    },
+    {
+     "champ": "site_programme_ue",
+     "libelle": "Programme (selon l'université)",
+     "valeur": "Marchés de taux d'intérêt ; Fixed income markets ; Investissements et marchés financiers ; Investment and financial markets ; Instrument et marchés dérivés ; Derivatives : Instruments and markets ; Financial analysis ; Finance internationale ; International finance ; Analyse financière ; Introduction à l'économétrie ; Introduction to econometrics ; Microeconomics for finance ; Private equity ; Politique économique contemporaine ; Fiscalité des entreprises Europe ; Python (Anglais) ; Langue vivante 2 - Espagnol Semestre 1 ; Management stratégique ; Allemand Semestre 1 ; Sport ; Financial econometrics ; Banque et intermédiation financière ; Banking and financial intermedation ; Corporate finance ; Finance d'entreprise ; Modélisation financière et applications (VBA) ; Financial modeling and applications (VBA) ; Gestion de trésorerie ; Risk premia ; Introduction to quantitative finance ; Information financières et comptabilité en IFRS ; Finance immobilière ; Business valuation ; Évaluation financière ; Financial macroeconomics ; Cours assurance ; Droit financier ; Financial Law ; Finance verte et responsable ; Research methodology and practice ; Master's thesis ; Allemand Semestre 2 ; Langue vivante 2 - Espagnol Semestre 2 ; Sport ; Finance Durable ; Blockchain et Finance décentralisée ; Introduction au Machine Learning ; Derivatives : Instruments and markets ; Investment and financial markets ; Fixed income markets ; Financial analysis ; International finance ; Introduction to econometrics ; Microeconomics for finance ; Private equity ; Algorithms and programming ; Financial econometrics ; Corporate finance ; Financial modeling and applications (VBA) ; Banking and financial intermedation ; Behavioral finance ; Introduction to quantitative finance ; Business valuation ; Financial macroeconomics ; Research methodology and practice ; Master's Thesis",
+     "nombre": 67,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:b1d7b7767e",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/masters/finance/m1/programme",
+      "url": "https://dauphine.psl.eu/formations/masters/finance/m1/programme"
+     }
+    },
+    {
+     "champ": "site_prerequis",
+     "libelle": "Prérequis (selon l'université)",
+     "valeur": "Titulaires d'un diplôme BAC+3 (180 crédits ECTS) en Gestion, en Économie Appliquée ou Mathématiques, d’un diplôme de Grande École de commerce, d’ingénieurs, d’ENS ou de Grand Établissement reconnu équivalent. Maîtrise de l’anglais. Semestre à l’étranger et stages recommandés Prérequis pour les étudiants déjà inscrits à Dauphine-PSL Titulaires d'un diplôme BAC+3 (180 crédits ECTS) en Gestion, en Économie Appliquée ou Mathématiques, d’un diplôme de Grande École de commerce, d’ingénieurs, d’ENS ou de Grand Établissement reconnu équivalent. Maîtrise de l’anglais. Semestre à l’étranger et stages recommandés",
+     "nombre": null,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:a229d5cbf3",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/masters/finance/m1/admissions",
+      "url": "https://dauphine.psl.eu/formations/masters/finance/m1/admissions"
+     }
+    },
+    {
+     "champ": "site_candidature",
+     "libelle": "Candidature (selon l'université)",
+     "valeur": "MyCandidature ; dates citées : 15 janv. ; 24 févr.",
+     "nombre": null,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:a229d5cbf3",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/masters/finance/m1/admissions",
+      "url": "https://dauphine.psl.eu/formations/masters/finance/m1/admissions"
+     }
+    },
+    {
+     "champ": "site_regime",
+     "libelle": "Régime (selon l'université)",
+     "valeur": "Formation initiale",
+     "nombre": null,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:4dd8ad0ceb",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/masters/finance/m1",
+      "url": "https://dauphine.psl.eu/formations/masters/finance/m1"
+     }
+    },
+    {
+     "champ": "site_langue",
+     "libelle": "Langue d'enseignement (selon l'université)",
+     "valeur": "Français et Anglais",
+     "nombre": null,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:4dd8ad0ceb",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/masters/finance/m1",
+      "url": "https://dauphine.psl.eu/formations/masters/finance/m1"
+     }
+    },
+    {
+     "champ": "site_ects",
+     "libelle": "Crédits ECTS (selon l'université)",
+     "valeur": "60 crédits",
+     "nombre": 60,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:4dd8ad0ceb",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/masters/finance/m1",
+      "url": "https://dauphine.psl.eu/formations/masters/finance/m1"
+     }
+    },
+    {
+     "champ": "site_stage",
+     "libelle": "Stage (selon l'université)",
+     "valeur": "8 semaines",
+     "nombre": null,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:4dd8ad0ceb",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/masters/finance/m1",
+      "url": "https://dauphine.psl.eu/formations/masters/finance/m1"
+     }
+    }
+   ],
+   "lieu": {
+    "commune": "Paris",
+    "code_departement": "75",
+    "lat": 48.8589,
+    "lon": 2.347,
+    "precision": "commune",
+    "departement": "Paris"
+   }
+  },
+  {
+   "id": "mm:2500012P38ZU",
+   "espace": "mm",
+   "plateforme": "monmaster",
+   "nom": "METHODES INFORMATIQUES APPLIQUEES A LA GESTION DES ENTREPRISES-MIAGE - Méthodes informatiques appliquées à la gestion des entreprises - MIAGE (M1)",
+   "specialite": "Méthodes informatiques appliquées à la gestion des entreprises - MIAGE (M1)",
+   "etablissement": "Université Paris sciences et lettres",
+   "commune": "Paris",
+   "statut": null,
+   "apprentissage": true,
+   "type": "master",
+   "type_libelle": "Master",
+   "domaine": "informatique",
+   "lien": "https://monmaster.gouv.fr/formation/0756036D/2500012P38ZU/detail",
+   "rubriques": {
+    "places": {
+     "champ": "capacite_accueil",
+     "libelle": "Capacité d'accueil",
+     "session": "2026",
+     "valeur": 48,
+     "unite": "places",
+     "source": {
+      "id": "page_publique_monmaster",
+      "libelle": "fiche MonMaster",
+      "url": "https://monmaster.gouv.fr/formation/0756036D/2500012P38ZU/detail"
+     }
+    },
+    "candidats": {
+     "champ": "candidatures_campagne_precedente",
+     "libelle": "Nombre de candidatures lors de la campagne précédente",
+     "session": "2025",
+     "valeur": 1727,
+     "unite": "candidatures",
+     "source": {
+      "id": "page_publique_monmaster",
+      "libelle": "fiche MonMaster",
+      "url": "https://monmaster.gouv.fr/formation/0756036D/2500012P38ZU/detail"
+     }
+    }
+   },
+   "absences": [
+    {
+     "rubrique": "taux_acces",
+     "raison": "la fiche publique n'affiche pas ce chiffre pour ce master"
+    },
+    {
+     "rubrique": "mentions_admis",
+     "raison": null
+    },
+    {
+     "rubrique": "bac_admis",
+     "raison": null
+    },
+    {
+     "rubrique": "cout",
+     "raison": null
+    }
+   ],
+   "selon_universite": [
+    {
+     "champ": "site_capacite",
+     "libelle": "Capacité (selon l'université)",
+     "valeur": "80",
+     "nombre": 80,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:ef2b88fc41",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/masters/miage/m1-miage",
+      "url": "https://dauphine.psl.eu/formations/masters/miage/m1-miage"
+     }
+    },
+    {
+     "champ": "site_programme_ue",
+     "libelle": "Programme (selon l'université)",
+     "valeur": "Anglais 1 ; Artificial intelligence ; Décision collective, décision multicritère ; Machine learning and applications ; Marketing ; Organisation et communication ; Programmation objet avancée ; Sécurité des systèmes d'information ; Systèmes d'information avancés 1 ; Systèmes et algorithmes répartis ; Anglais 2 ; Business process management ; Computer ethics & data protection ; Data base management system ; Decision under uncertainty ; Jeux d'entreprise ; Marchés financiers ; Notions générales de droit ; Programmation web ; Systèmes d'information avancés 2 ; Stage ; Espagnol ; Allemand ; Sport",
+     "nombre": 24,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:cc219b7628",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/masters/miage/m1-miage/programme-classique",
+      "url": "https://dauphine.psl.eu/formations/masters/miage/m1-miage/programme-classique"
+     }
+    },
+    {
+     "champ": "site_prerequis",
+     "libelle": "Prérequis (selon l'université)",
+     "valeur": "Titulaires d'un diplôme BAC+3 (180 ECTS) ou équivalent à Dauphine, d'une université, d'une école de gestion ou d'un autre établissement de l'enseignement supérieur dans les domaines suivants : informatique, mathématiques, gestion ou en économie appliquée (avec options en informatique). Titulaires d'un diplôme BAC+3 (180 ECTS) ou équivalent à Dauphine, d'une université, d'une école de gestion ou d'un autre établissement de l'enseignement supérieur dans les domaines suivants : informatique, mathématiques, gestion ou en économie appliquée (avec options en informatique).",
+     "nombre": null,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:d2ec4cc813",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/masters/miage/m1-miage/admissions",
+      "url": "https://dauphine.psl.eu/formations/masters/miage/m1-miage/admissions"
+     }
+    },
+    {
+     "champ": "site_candidature",
+     "libelle": "Candidature (selon l'université)",
+     "valeur": "MyCandidature ; MonMaster ; dates citées : 16 mars. ; 17 févr.",
+     "nombre": null,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:d2ec4cc813",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/masters/miage/m1-miage/admissions",
+      "url": "https://dauphine.psl.eu/formations/masters/miage/m1-miage/admissions"
+     }
+    },
+    {
+     "champ": "site_regime",
+     "libelle": "Régime (selon l'université)",
+     "valeur": "Formation initiale ; Alternance",
+     "nombre": null,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:ef2b88fc41",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/masters/miage/m1-miage",
+      "url": "https://dauphine.psl.eu/formations/masters/miage/m1-miage"
+     }
+    },
+    {
+     "champ": "site_alternance",
+     "libelle": "Alternance (selon l'université)",
+     "valeur": "Alternance",
+     "nombre": null,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:ef2b88fc41",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/masters/miage/m1-miage",
+      "url": "https://dauphine.psl.eu/formations/masters/miage/m1-miage"
+     }
+    },
+    {
+     "champ": "site_langue",
+     "libelle": "Langue d'enseignement (selon l'université)",
+     "valeur": "Français",
+     "nombre": null,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:ef2b88fc41",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/masters/miage/m1-miage",
+      "url": "https://dauphine.psl.eu/formations/masters/miage/m1-miage"
+     }
+    },
+    {
+     "champ": "site_ects",
+     "libelle": "Crédits ECTS (selon l'université)",
+     "valeur": "60 crédits",
+     "nombre": 60,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:ef2b88fc41",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/masters/miage/m1-miage",
+      "url": "https://dauphine.psl.eu/formations/masters/miage/m1-miage"
+     }
+    },
+    {
+     "champ": "site_stage",
+     "libelle": "Stage (selon l'université)",
+     "valeur": "12 semaines ; Pas de stage en alternance",
+     "nombre": null,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:ef2b88fc41",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/masters/miage/m1-miage",
+      "url": "https://dauphine.psl.eu/formations/masters/miage/m1-miage"
+     }
+    }
+   ],
+   "lieu": {
+    "commune": "Paris",
+    "code_departement": "75",
+    "lat": 48.8589,
+    "lon": 2.347,
+    "precision": "commune",
+    "departement": "Paris"
+   },
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "info",
+      "libelle": "Informatique"
+     }
+    ],
+    "secondaires": [],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "psup:25821",
+   "espace": "psup",
+   "plateforme": "parcoursup",
+   "nom": "Formation valant grade de licence - Mathématique - Informatique - Paris - Classique",
+   "specialite": null,
+   "etablissement": "Université Paris-Dauphine",
+   "commune": "Paris",
+   "statut": "Public",
+   "apprentissage": false,
+   "type": "autre",
+   "type_libelle": "Formation valant grade de licence",
+   "domaine": "informatique",
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=25821&typeBac=0&originePc=0",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 21,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "valeur": 160,
+     "unite": "places",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=25821&typeBac=0&originePc=0"
+     }
+    },
+    "candidats": {
+     "champ": "candidats_ont_postule",
+     "libelle": "Candidats ayant postulé",
+     "session": "2025",
+     "valeur": 5513,
+     "unite": "candidats",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=25821&typeBac=0&originePc=0"
+     }
+    },
+    "mentions_admis": [
+     {
+      "champ": "part_mention_tbf",
+      "libelle": "Part mention très bien avec félicitations",
+      "session": "2025",
+      "valeur": 9,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_tb",
+      "libelle": "Part mention très bien",
+      "session": "2025",
+      "valeur": 63,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_b",
+      "libelle": "Part mention bien",
+      "session": "2025",
+      "valeur": 27,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_ab",
+      "libelle": "Part mention assez bien",
+      "session": "2025",
+      "valeur": 1,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_sans_mention",
+      "libelle": "Part sans mention",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ],
+    "bac_admis": [
+     {
+      "champ": "repartition_admis_bac_general",
+      "libelle": "Répartition des admis, bac général",
+      "session": "2025",
+      "valeur": 100,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=25821&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_techno",
+      "libelle": "Répartition des admis, bac technologique",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=25821&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_pro",
+      "libelle": "Répartition des admis, bac professionnel",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=25821&typeBac=0&originePc=0"
+      }
+     }
+    ],
+    "taux_acces_serie": [
+     {
+      "champ": "taux_acces",
+      "libelle": "Taux d'accès",
+      "session": "2023",
+      "valeur": 22,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2023",
+       "libelle": "Parcoursup 2023 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup_2023/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "taux_acces",
+      "libelle": "Taux d'accès",
+      "session": "2024",
+      "valeur": 22,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2024",
+       "libelle": "Parcoursup 2024 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup_2024/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "taux_acces",
+      "libelle": "Taux d'accès",
+      "session": "2025",
+      "valeur": 21,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ],
+    "boursiers": {
+     "champ": "part_boursiers",
+     "libelle": "Part de boursiers",
+     "session": "2025",
+     "valeur": 14,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "academie": {
+     "champ": "part_meme_academie",
+     "libelle": "Part d'admis de la même académie",
+     "session": "2025",
+     "valeur": 65,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    }
+   },
+   "absences": [
+    {
+     "rubrique": "cout",
+     "raison": null
+    }
+   ],
+   "selon_universite": [
+    {
+     "champ": "site_capacite",
+     "libelle": "Capacité (selon l'université)",
+     "valeur": "160",
+     "nombre": 160,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:e7962934ba",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/licences/l1-mathematiques-informatique",
+      "url": "https://dauphine.psl.eu/formations/licences/l1-mathematiques-informatique"
+     }
+    },
+    {
+     "champ": "site_programme_ue",
+     "libelle": "Programme (selon l'université)",
+     "valeur": "Pré-rentrée : calcul ; Pré-rentrée : raisonnement ; Algèbre 1 ; Algorithmique et programmation 1 ; Analyse 1 ; Anglais 1 ; Introduction à la microéconomie ; Allemand 1 ; Chinois 1 ; Espagnol 1 ; Organisation des entreprises ; Problèmes économiques ; Sport 1 ; Algèbre linéaire 2 ; Algorithmique et programmation 2 ; Analyse 2 ; Anglais 2 ; Concepts en informatique ; Enjeux écologiques et limites planétaires ; Macroéconomie : analyse de long terme ; Allemand 2 ; Chinois 2 ; Espagnol 2 ; Problèmes économiques ; Sport 2",
+     "nombre": 25,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:27abaf4d82",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/licences/l1-mathematiques-informatique/programme",
+      "url": "https://dauphine.psl.eu/formations/licences/l1-mathematiques-informatique/programme"
+     }
+    },
+    {
+     "champ": "site_prerequis",
+     "libelle": "Prérequis (selon l'université)",
+     "valeur": "Bachelier ou bachelière d'un baccalauréat général avec la spécialité mathématiques (l'option Maths expertes est fortement recommandée) ou équivalent pour les étudiantes et étudiants internationaux.",
+     "nombre": null,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:e416eac54f",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/licences/l1-mathematiques-informatique/admissions",
+      "url": "https://dauphine.psl.eu/formations/licences/l1-mathematiques-informatique/admissions"
+     }
+    },
+    {
+     "champ": "site_candidature",
+     "libelle": "Candidature (selon l'université)",
+     "valeur": "Parcoursup ; dates citées : 01 avr. ; 19 janv.",
+     "nombre": null,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:e416eac54f",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/licences/l1-mathematiques-informatique/admissions",
+      "url": "https://dauphine.psl.eu/formations/licences/l1-mathematiques-informatique/admissions"
+     }
+    },
+    {
+     "champ": "site_regime",
+     "libelle": "Régime (selon l'université)",
+     "valeur": "Formation initiale",
+     "nombre": null,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:e7962934ba",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/licences/l1-mathematiques-informatique",
+      "url": "https://dauphine.psl.eu/formations/licences/l1-mathematiques-informatique"
+     }
+    },
+    {
+     "champ": "site_langue",
+     "libelle": "Langue d'enseignement (selon l'université)",
+     "valeur": "Français",
+     "nombre": null,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:e7962934ba",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/licences/l1-mathematiques-informatique",
+      "url": "https://dauphine.psl.eu/formations/licences/l1-mathematiques-informatique"
+     }
+    },
+    {
+     "champ": "site_ects",
+     "libelle": "Crédits ECTS (selon l'université)",
+     "valeur": "60 crédits",
+     "nombre": 60,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:e7962934ba",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/licences/l1-mathematiques-informatique",
+      "url": "https://dauphine.psl.eu/formations/licences/l1-mathematiques-informatique"
+     }
+    },
+    {
+     "champ": "site_stage",
+     "libelle": "Stage (selon l'université)",
+     "valeur": "Stage non obligatoire",
+     "nombre": null,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:e7962934ba",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/licences/l1-mathematiques-informatique",
+      "url": "https://dauphine.psl.eu/formations/licences/l1-mathematiques-informatique"
+     }
+    }
+   ],
+   "selectivite": "selective",
+   "lieu": {
+    "commune": "Paris",
+    "code_departement": "75",
+    "lat": 48.8703,
+    "lon": 2.27413,
+    "precision": "formation",
+    "departement": "Paris"
+   },
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "info",
+      "libelle": "Informatique"
+     },
+     {
+      "cle": "maths",
+      "libelle": "Maths"
+     }
+    ],
+    "secondaires": [],
+    "double_diplome": false
+   }
+  }
+ ],
+ "inconnus": [],
+ "_origine": {
+  "base_sha_fichier": "2c614d46a01f",
+  "ecrit_par": "OrientIA scripts/universites/fixtures_front_f1.py (lot Dauphine, F1)"
+ }
+}

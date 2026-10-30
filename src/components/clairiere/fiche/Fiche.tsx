@@ -285,7 +285,7 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer, racine
 
         {selon.length > 0 && (
           <div className="f-section" data-section="selon-universite">
-            <h4>SELON L'UNIVERSITÉ</h4>
+            <h4>{"SELON L'UNIVERSITÉ"}</h4>
             <ul style={{ listStyle: "none", margin: "0", padding: "0", display: "grid", gap: "8px", fontSize: "14.5px" }}>
               {selon.map((x) => (
                 <li key={x.champ}>
@@ -295,7 +295,7 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer, racine
                     <>
                       {" "}
                       <a href={x.source.url} target="_blank" rel="noopener noreferrer">
-                        voir la page<span className="sr-only">, sur le site de l'université, dans un nouvel onglet</span>
+                        voir la page<span className="sr-only">{", sur le site de l'université, dans un nouvel onglet"}</span>
                       </a>
                     </>
                   )}

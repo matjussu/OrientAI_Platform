@@ -63,6 +63,9 @@ export const FicheSchema = z
     // F1 : année lue sur le site (L2, L3, M1, M2), pour placer une fiche « autre » sur la frise ; valeurs du site.
     annee: z.string().nullable().optional(),
     selon_universite: z.array(SelonUniversiteSchema).optional(),
+    // Nom d'usage de l'université (« Dauphine »), donné par le back : le bouton « Voir sur le site de Dauphine »
+    // (Matteo 13863, jamais écrit dans le front).
+    site_nom: z.string().nullable().optional(),
   })
   .passthrough()
 
