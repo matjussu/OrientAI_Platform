@@ -16,12 +16,15 @@ import type { EtapeAffichee } from "./VueConversation"
 
 /**
  * Un tour de conversation avec le moteur (flux SSE relayé par la route Hono, contrat d'interface v2 et contrats
- * Clairière C1 à C4). Logique reprise de src/app/home-chat.tsx (fb1ca08) : historique de 6 messages, délai de 180 s,
+ * Clairière C1 à C4). Logique reprise de src/app/home-chat.tsx (fb1ca08) : historique de 6 messages, délai de 270 s,
  * jamais de réponse vide enregistrée, arrêt par AbortController ; sans le récit structuré ni la fidélité, que le v2
  * n'émet pas (PROPOSITION.md §1).
  */
 const STREAM_ENDPOINT = "/api/v1/ask/stream"
-const STREAM_TIMEOUT_MS = 180_000
+// Chaîne des délais (OrientIA docs/prod/CONTRAT-interface-v2.md, section 4, décision de Matteo 14054 et 14056) : échéance
+// du moteur 210 s < route 240 s < ce client 270 s < maxDuration du relais 300 s. Déployé AVANT le moteur : un client plus
+// patient ne casse rien. Sous les 280 s tenues à la sonde du 02/11 (route.ts).
+const STREAM_TIMEOUT_MS = 270_000
 
 /** Question posée depuis l'accueil, à lancer par la page de la conversation (passage de main, sans stockage). */
 const enAttente = new Map<string, string>()

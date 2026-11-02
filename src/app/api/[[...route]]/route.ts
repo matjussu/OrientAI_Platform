@@ -14,9 +14,10 @@ import { SignalementSchema } from "@/lib/clairiere/signalement"
 import { nettoyerTitre } from "@/lib/clairiere/titre-conversation"
 
 export const runtime = "nodejs"
-// Le cerveau v2 peut mettre jusqu'à 121 s (échéance 120 s, OrientIA docs/prod/CONTRAT-interface-v2.md, section 4) :
-// la fonction du relais doit tenir au-delà du client (180 s). La limite réelle du plan Vercel est mesurée avant la
-// bascule par la sonde /v2/sonde (CONTRAT-prod, section 5, étape 4).
+// Le tour du moteur va jusqu'à 210 s une fois ORIENTIA_ECHEANCE_S posée (décision de Matteo 14054 et 14056, OrientIA
+// docs/prod/CONTRAT-interface-v2.md, section 4) : la fonction du relais doit tenir au-delà du client (270 s). Mesure du
+// 02/11 sur une prévisualisation avec cette valeur, depuis un navigateur (`/api/v1/sonde-duree`) : 280 s tenues, `done`
+// reçu ; 320 s coupée sans `done`. La limite exacte, entre les deux, n'est pas fixée ; 300 est accepté au build.
 export const maxDuration = 300
 
 /**
