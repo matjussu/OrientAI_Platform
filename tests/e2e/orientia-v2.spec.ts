@@ -82,25 +82,38 @@ test("un done sans texte n'enregistre pas de message vide et la question suivant
   expect(historique.every((m) => m.content.trim().length > 0)).toBe(true)
 })
 
-// Refonte Clairière : le 409 prend, comme toute erreur du relais, la ligne calme de l'écran 4.3 (use-tour.ts, branche
-// `error`) ; le message du moteur n'est plus montré (LignePanne.tsx:1-10).
-test("une conversation occupée (409) s'affiche comme une erreur lisible", async ({ page }) => {
-  await page.route("**/api/v1/ask/stream", (route) =>
-    route.fulfill({
-      status: 409,
-      contentType: "application/json",
-      body: JSON.stringify({
-        error: "Une réponse est déjà en cours pour cette conversation. Attends-la, puis réessaie.",
-        code: "CONVERSATION_OCCUPEE",
-        request_id: "r-0003",
-      }),
-    }),
-  )
+// B365 (attente-tour.ts) : un 409 n'est plus une panne. Le site attend que le tour précédent finisse et renvoie seul ; le
+// message du moteur n'est pas montré.
+test("une conversation occupée (409) attend le tour précédent, puis la question part seule", async ({ page }) => {
+  test.setTimeout(60_000)
+  let appels = 0
+  await page.route("**/api/v1/ask/stream", (route) => {
+    appels += 1
+    if (appels === 1) {
+      return route.fulfill({
+        status: 409,
+        contentType: "application/json",
+        body: JSON.stringify({
+          error: "Une réponse est déjà en cours pour cette conversation. Attends-la, puis réessaie.",
+          code: "CONVERSATION_OCCUPEE",
+          request_id: "r-0003",
+        }),
+      })
+    }
+    return route.fulfill({
+      status: 200,
+      contentType: "text/event-stream",
+      body: sse([{ type: "sources", sources: [] }, { type: "token", content: "Réponse après l'attente." }, { type: "done", latency_ms: 900, conversation_id: "x", version: "v2v", secours: "aucun", court_circuit: false }]),
+    })
+  })
   await page.goto("/")
   await poser(page, "Et à Lyon ?")
   const fil = page.getByRole("log", { name: "Conversation avec Claire" })
-  const panne = fil.getByRole("status").filter({ hasText: "Claire ne répond pas pour le moment" })
-  await expect(panne.getByRole("button", { name: "Réessayer" })).toBeVisible()
+  await expect(fil).toContainText("Claire termine votre question précédente")
+  await expect(fil).toContainText("La vôtre partira juste après")
+  await expect(fil.getByRole("status").filter({ hasText: "Claire ne répond pas" })).toHaveCount(0)
   await expect(fil).not.toContainText("déjà en cours")
   await expect(fil).not.toContainText("r-0003")
+  await expect(fil).toContainText("Réponse après l'attente.", { timeout: 30_000 })
+  expect(appels).toBe(2)
 })

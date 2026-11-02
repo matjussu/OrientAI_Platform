@@ -144,15 +144,18 @@ const pagesOfficielles = (v: NonNullable<DoneClairiere["verification"]>) =>
 const pagesClairiere = (v: NonNullable<DoneClairiere["verification"]>) => (v.pages ?? []).filter((p) => p.provenance === PROVENANCE_CLAIRIERE)
 
 /**
- * Libellé du badge (atelier : « Vérifié sur 4 fiches », « Vérifié dans 3 sources officielles »), ou null. Seules nos
+ * Libellé du badge (« D'après 4 fiches officielles », « D'après 3 sources officielles »), ou null. Décision de Matteo 14059
+ * (02/11) : « Vérifié » promettait une garantie que le moteur ne donne plus quand le vérificateur est en observation
+ * (OrientIA docs/verificateur/CONCEPTION-observation.md, section 5 bis) ; même libellé dans les deux modes. Le panneau
+ * (« N chiffres retrouvés ») ne change pas. Seules nos
  * pages citées : « D'après les informations de Clairière » (état sans maquette, décision Jarvis du 16/10 ; « informations »
  * plutôt que « repères » : Matteo 12897).
  */
 export function badgeVerifie(v: DoneClairiere["verification"]): string | null {
   if (!v) return null
-  if (v.fiches >= 1) return `Vérifié sur ${pluriel(v.fiches, "fiche")}`
+  if (v.fiches >= 1) return `D'après ${pluriel(v.fiches, "fiche")} officielle${v.fiches > 1 ? "s" : ""}`
   const n = pagesOfficielles(v)
-  if (n >= 1) return `Vérifié dans ${pluriel(n, "source")} officielle${n > 1 ? "s" : ""}`
+  if (n >= 1) return `D'après ${pluriel(n, "source")} officielle${n > 1 ? "s" : ""}`
   if (pagesClairiere(v).length) return "D'après les informations de Clairière"
   return null
 }

@@ -91,11 +91,11 @@ describe("défaut 10 : nos propres pages ne sont pas des sources officielles (Ma
   })
   it("mélange : seules les pages officielles comptent, Clairière reste citée à part", () => {
     const v = { ...REEL, pages_procedure: 2, pages: [{ provenance: "Parcoursup", titre: "Formuler ses vœux", lien: "https://www.parcoursup.gouv.fr/" }, ...REEL.pages] }
-    expect(badgeVerifie(v)).toBe("Vérifié dans 1\u00a0source officielle")
+    expect(badgeVerifie(v)).toBe("D'après 1\u00a0source officielle")
     expect(panneauVerifie(v).sections.map((x) => x.titre)).toEqual(["PAGE OFFICIELLE", "INFORMATIONS DE CLAIRIÈRE"])
   })
   it("moteur d'avant C4 (pas de liste) : le nombre du moteur, comme avant", () => {
-    expect(badgeVerifie({ ...REEL, pages: undefined, pages_procedure: 3 })).toBe("Vérifié dans 3\u00a0sources officielles")
+    expect(badgeVerifie({ ...REEL, pages: undefined, pages_procedure: 3 })).toBe("D'après 3\u00a0sources officielles")
   })
 })
 
