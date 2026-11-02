@@ -17,7 +17,7 @@ export const runtime = "nodejs"
 // Le cerveau v2 peut mettre jusqu'à 121 s (échéance 120 s, OrientIA docs/prod/CONTRAT-interface-v2.md, section 4) :
 // la fonction du relais doit tenir au-delà du client (180 s). La limite réelle du plan Vercel est mesurée avant la
 // bascule par la sonde /v2/sonde (CONTRAT-prod, section 5, étape 4).
-export const maxDuration = 200
+export const maxDuration = 300
 
 /**
  * Message des routes du v1, retirées au lot 3 (OrientIA, ordre 2026-10-01-1412) : le même que le backend
@@ -79,13 +79,13 @@ app.get("/v2/fiches", async (c) => {
 
 /**
  * GET /api/v1/sonde-duree?duree=N — sonde gratuite de la durée maximale d'un flux sur Vercel (OrientIA
- * docs/prod/CONTRAT-prod.md, section 5, étape 4). Keepalive toutes les 15 s pendant N secondes (240 au plus), puis
+ * docs/prod/CONTRAT-prod.md, section 5, étape 4). Keepalive toutes les 15 s pendant N secondes (320 au plus, au-delà de `maxDuration` pour la voir couper), puis
  * `done`. Aucun backend, aucun modèle. Refusée en production (VERCEL_ENV=production) : elle ne sert que sur une
  * prévisualisation ou en local.
  */
 app.get("/v1/sonde-duree", (c) => {
   if (process.env.VERCEL_ENV === "production") return c.json({ error: "Not found", code: "INTERNAL" }, 404)
-  const duree = Math.max(1, Math.min(Number(c.req.query("duree") ?? 190) || 190, 240))
+  const duree = Math.max(1, Math.min(Number(c.req.query("duree") ?? 190) || 190, 320))
   const encodeur = new TextEncoder()
   const t0 = Date.now()
   const flux = new ReadableStream({
