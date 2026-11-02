@@ -84,7 +84,7 @@ app.get("/v2/fiches", async (c) => {
  * `done`. Aucun backend, aucun modèle. Refusée en production (VERCEL_ENV=production) : elle ne sert que sur une
  * prévisualisation ou en local.
  */
-app.get("/v1/sonde-duree", (c) => {
+app.get("/v1/sonde-duree", async (c) => {
   if (process.env.VERCEL_ENV === "production") return c.json({ error: "Not found", code: "INTERNAL" }, 404)
   const duree = Math.max(1, Math.min(Number(c.req.query("duree") ?? 190) || 190, 320))
   // `amont=1` : relaie `/v2/sonde` du moteur, pour mesurer la chaîne entière navigateur, relais, Railway (ordre OrientIA
@@ -92,10 +92,11 @@ app.get("/v1/sonde-duree", (c) => {
   if (c.req.query("amont") === "1") {
     const amont = process.env.ORIENTIA_API_URL
     if (!amont) return c.json({ error: "ORIENTIA_API_URL absente", code: "INTERNAL" }, 500)
-    return fetch(`${amont.replace(/\/$/, "")}/v2/sonde?duree=${duree}`, {
+    const r = await fetch(`${amont.replace(/\/$/, "")}/v2/sonde?duree=${duree}`, {
       headers: process.env.ORIENTIA_API_KEY ? { authorization: `Bearer ${process.env.ORIENTIA_API_KEY}` } : {},
       signal: c.req.raw.signal,
-    }).then((r) => new Response(r.body, { status: r.status, headers: { "content-type": "text/event-stream", "cache-control": "no-cache, no-transform" } }))
+    })
+    return new Response(r.body, { status: r.status, headers: { "content-type": "text/event-stream", "cache-control": "no-cache, no-transform" } })
   }
   const encodeur = new TextEncoder()
   const t0 = Date.now()
