@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { useConversations } from "@/contexts/conversations-context"
 import type { Formations } from "@/lib/api/forme-schemas"
 import type { ApiError, Source } from "@/lib/api/schemas"
+import { fluxAvecReprise } from "@/lib/clairiere/attente-tour"
 import { lent, RYTHME } from "@/lib/clairiere/mouvement"
 import { DoneClairiereSchema, modeleReponse } from "@/lib/clairiere/reponse"
 import { RythmeEtapes } from "@/lib/clairiere/rythme-etapes"
@@ -12,6 +13,7 @@ import { deriveTitle } from "@/lib/storage/conversations"
 import { askOrientiaStream } from "@/lib/orientia-stream-client"
 
 import type { GenrePanne } from "./LignePanne"
+import { usePhraseAttente } from "./use-phrase-attente"
 import type { EtapeAffichee } from "./VueConversation"
 
 /**
@@ -75,6 +77,9 @@ export function useTour(conversationId: string) {
   const [etapes, setEtapes] = useState<EtapeAffichee[]>([])
   const [panne, setPanne] = useState<Panne | null>(null)
   const [arrivee, setArrivee] = useState<Arrivee>(null)
+  // Le tour abandonné finit côté moteur, le nouveau attend le verrou (B365, attente-tour.ts).
+  const [reprise, setReprise] = useState(false)
+  const phrase = usePhraseAttente(enCours, etapes, reprise)
   const abort = useRef<AbortController | null>(null)
   const minuterie = useRef<ReturnType<typeof setTimeout> | null>(null)
   // Étapes du moteur montrées une à une (rythme-etapes.ts) : elles arrivent d'un bloc, avec leur fin.
@@ -120,9 +125,13 @@ export function useTour(conversationId: string) {
       let sources: Source[] = []
       let formations: Formations | undefined
       try {
-        for await (const e of askOrientiaStream(
-          { question, conversation_id: conversationId, ...(history.length ? { history } : {}) },
-          { endpointUrl: STREAM_ENDPOINT, signal: controller.signal, timeoutMs: STREAM_TIMEOUT_MS },
+        for await (const e of fluxAvecReprise(
+          () =>
+            askOrientiaStream(
+              { question, conversation_id: conversationId, ...(history.length ? { history } : {}) },
+              { endpointUrl: STREAM_ENDPOINT, signal: controller.signal, timeoutMs: STREAM_TIMEOUT_MS },
+            ),
+          { signal: controller.signal, surReprise: setReprise },
         )) {
           if (e.type === "etape") r.ajouter({ n: e.n ?? r.recues.length + 1, texte: e.texte, fin: null })
           else if (e.type === "etape_fin") {
@@ -186,6 +195,7 @@ export function useTour(conversationId: string) {
         else setPanne({ genre: "reseau", question })
       } finally {
         setTitreEnAttente(false)
+        setReprise(false)
         abort.current = null
         registerInflightAbort(null)
         setEnCours(false)
@@ -198,5 +208,5 @@ export function useTour(conversationId: string) {
   const arreter = useCallback(() => abort.current?.abort(), [])
   /** Réessayer, Relancer (4.2 à 4.4) : la question en panne, déjà dans la conversation, sans nouvelle bulle. */
   const reessayer = useCallback((question: string) => void lancer(question, true), [lancer])
-  return { lancer, arreter, reessayer, enCours, etapes, panne, titreEnAttente, arrivee }
+  return { lancer, arreter, reessayer, enCours, etapes, panne, titreEnAttente, arrivee, reprise, phrase }
 }

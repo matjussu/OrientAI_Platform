@@ -49,6 +49,14 @@
   .etape.cours .reflet { animation: none; }
 }
 
+/* Phrase d'attente sous les étapes (B364 et B365, attente-tour.ts) : même typographie et même couleur que la fin d'une étape
+   (`.etape small`), alignée sur le texte de l'étape (marque de 22 px + espace de 12 px). Marge haute négative : elle reprend
+   l'écart de .claire (14 px) et le bas de .etapes (6 px), et laisse 4 px sous l'étape. Fondu seul : rien ne se déplace. */
+.attente-claire { margin: -16px 0 6px 34px; font-size: 13.5px; line-height: 1.4; color: #4D5C51; animation: fondu var(--d-moyen) var(--c-doux) backwards; }
+@media (prefers-reduced-motion: reduce) {
+  .attente-claire { animation-duration: var(--d-moyen) !important; }
+}
+
 /* Dictée en cours (use-dictee.ts) et lecture à voix haute (Écouter, Reponse.tsx) : aucun écran de l'atelier ne les
    montre ; le bouton passe en sauge tant que le navigateur écoute ou lit, sans changer de forme. Choix, pas mesure.
    Le signalement (.signale, 1c) garde sa couleur. */

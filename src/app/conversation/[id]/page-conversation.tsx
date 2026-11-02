@@ -11,6 +11,7 @@ import { SymboleVoyageur } from "@/components/clairiere/conversation/SymboleVoya
 import { ChampConversation, Etapes, VueConversationOrdi, VueConversationTel, type EtapeAffichee } from "@/components/clairiere/conversation/VueConversation"
 import { prendreEnAttente, useTour } from "@/components/clairiere/conversation/use-tour"
 import { useConversations } from "@/contexts/conversations-context"
+import { ETAPE_REPRISE } from "@/lib/clairiere/attente-tour"
 import { espacesFines } from "@/lib/clairiere/corps"
 import { modeleReponse } from "@/lib/clairiere/reponse"
 import { envoyerSignalement, type Motif } from "@/lib/clairiere/signalement"
@@ -29,6 +30,8 @@ const CONFIRMATION_MS = 5000
  * (prototype-clairiere.html, l. 1394-1397). La première étape du moteur la remplace à la même place.
  */
 const LECTURE: EtapeAffichee = { n: 0, texte: "Claire lit votre question", fin: null }
+/** À sa place tant que le tour précédent, arrêté par l'élève, finit côté moteur (B365, attente-tour.ts). */
+const REPRISE: EtapeAffichee = { n: 0, texte: ETAPE_REPRISE, fin: null }
 
 /** La question d'une réponse : le dernier message de l'élève avant elle. */
 function questionDe(messages: StoredMessage[], reponseId: string): string | null {
@@ -210,7 +213,13 @@ export function PageConversation() {
       )}
       {!scene && (tour.enCours || reponseCachee) && (
         <div className="claire" aria-live="polite">
-          <Etapes etapes={tour.enCours && tour.etapes.length === 0 ? [LECTURE] : tour.etapes} enCours={tour.enCours} plie={tour.arrivee === "repli"} />
+          <Etapes etapes={tour.enCours && tour.etapes.length === 0 ? [tour.reprise ? REPRISE : LECTURE] : tour.etapes} enCours={tour.enCours} plie={tour.arrivee === "repli"} />
+          {/* Hors de la liste des étapes : leur balisage reste celui de l'atelier, et cette phrase ne paraît qu'après un silence. */}
+          {tour.phrase && (
+            <p key={tour.phrase} className="attente-claire">
+              {tour.phrase}
+            </p>
+          )}
         </div>
       )}
       {!scene && panne && <LignePanne genre={panne.genre} onReessayer={() => tour.reessayer(panne.question)} />}
