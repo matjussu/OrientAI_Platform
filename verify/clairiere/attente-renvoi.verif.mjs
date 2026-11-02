@@ -5,7 +5,7 @@
  *   Les deux phrases paraissent à 20 s et 60 s, jamais avant ; l'étape suivante retire la phrase ; rien ne reste à la fin du tour.
  *   À l'ordinateur, au téléphone, et en mouvement réduit au téléphone. Phrase visible au-dessus du champ, pas de débordement, axe.
  * Partie B, chaîne réelle (si MOTEUR est posé) : navigateur, relais du site, vraie route du moteur et vrai verrou, pipeline doublé
- *   (scripts dans le rapport de PR). L'élève arrête, relance : ligne d'attente, aucune panne, la question part seule.
+ *   (moteur_double.py, à côté de ce fichier). L'élève arrête, relance : ligne d'attente, aucune panne, la question part seule.
  *   Puis arrêt PENDANT l'attente, ligne « Vous avez arrêté ».
  *
  *   BASE=http://localhost:4420 MOTEUR=1 CAPTURES=verify/captures node verify/clairiere/attente-renvoi.verif.mjs
