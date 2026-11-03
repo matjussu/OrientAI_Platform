@@ -118,6 +118,15 @@ ferme avec la mesure qui le ferme.
 | Harnais : launchPage du kit ne pose pas isMobile ; sans lui, Chromium ne fait pas défiler en largeur au doigt | outillage | 21/10, main 36c6319, même glissé CDP : scrollLeft 0 sans isMobile, 242 avec. telephone-lot-a.verif.mjs ouvre son propre contexte mobile ; un contrôle de geste horizontal écrit avec launchPage serait vert des deux côtés |
 | carte-agrandie.verif.mjs : axe, 1 violation « region » vue ouverte | outillage ou F3, à attribuer | 21/10, même rouge sur main 36c6319 et sur la branche du lot B (A/B, Chromium) ; non traité dans le lot B |
 | possibilites.verif.mjs : « la barre latérale se cache pendant que la fiche est ouverte » (ordinateur) | à attribuer | 21/10, rouge sur main 36c6319 (avec « colonne de 440 px », 2 échecs) et sur la branche du lot B (1 échec) ; chemin d'ordinateur, non touché par le lot B |
+| Comptes : `/v1/titre` et `/v1/summarize` appellent Mistral sans identité ni limite | L1 de l'étude comptes | route.ts:420 et :573, lu le 03/11. Titre : un `tour_id` vivant exigé. Résumé : coupé tant que Rendez-vous est masqué |
+| Comptes : le relais ne transmet ni adresse ni identité au moteur | L1 de l'étude comptes | route.ts : corps limité à question, conversation_id, history ; aucun en-tête d'adresse (grep du 03/11). Pendant côté moteur : B368, B377 |
+| Comptes : la politique de sécurité bloque Stripe | L5 de l'étude comptes | next.config.ts : `payment=()`, pas de `frame-src`, `connect-src` fermé ; directives demandées lues dans le guide de sécurité Stripe le 03/11. À ouvrir sur les seules pages de paiement, liste à confirmer en mode test ; instantané next.config.test.ts |
+| Comptes : phrase « stockés sur votre appareil » fausse dès le premier compte | L4 de l'étude comptes | Reglages.tsx:234. Le filtre passe en outre chez Mistral, 30 jours sauf mode sans conservation (B375 du moteur) : ne pas laisser croire que le message reste sur l'appareil |
+| Comptes : prénom facultatif refusé par loadProfile ; audience trop étroite | L2 de l'étude comptes | profile-context.tsx : `firstName` vide rend null ; `audience` a 3 valeurs, sans classe ni filière |
+| Comptes : /onboarding redirige vers l'accueil | L2 de l'étude comptes | next.config.ts `REDIRECTIONS`, lu le 03/11 : autre chemin ou retrait de la redirection |
+| Comptes : site non installable | L5 de l'étude comptes | aucun manifeste ni service worker sur origin/main dafafff, pas d'`appleWebApp` dans layout.tsx (grep du 03/11). Apple Pay à essayer sur un vrai iPhone, en mode test |
+| Comptes : SPF fermé et aucun DMARC sur clairiere.eu | L2 de l'étude comptes | DNS lu le 03/11 via dns.google : `v=spf1 include:mx.ovh.com -all`, pas de `_dmarc`. Un envoi par Scaleway serait rejeté par SPF ; arrivée dans les boîtes `ac-*` non mesurée |
+| Comptes : Vercel Pro avant le premier compte réel | L2 de l'étude comptes | DPA de Vercel (17/03/2026) : Enterprise et Pro seulement ; Hobby non commercial (grille lue le 03/11). Offre actuelle du projet non lue par l'API : à confirmer |
 
 ## Fermés
 
