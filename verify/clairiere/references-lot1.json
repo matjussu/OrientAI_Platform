@@ -48,7 +48,7 @@
     "titre": "1.5 Retour : ordinateur (prénom, historique, compteurs)",
     "w": 1280,
     "h": 860,
-    "sha256": "af0f9b6794149fc791f112622017002675fc6c7e3805bc5664fa05c151847a9e",
+    "sha256": "da11fdd2680a4fe2f4f76bc039303d03dd12390262cffaa233d5d17409375bb7",
     "derivee": {
       "retires": {
         "a.puce { backdrop-filter: none }": 3,
@@ -57,7 +57,7 @@
         "div[style*=\"width: 620px\"][style*=\"filter: blur(30px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-accueil-ordi-or.png) 0 0 / 100% 100% no-repeat; width: 800px; height: 480px; left: 50%; margin-left: -400px; top: 310px }": 1,
         "div[style*=\"width: 520px\"][style*=\"filter: blur(90px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-accueil-ordi-vert.png) 0 0 / 100% 100% no-repeat; width: 1060px; height: 1060px; left: -430px; top: -490px }": 1
       },
-      "sha256": "b0aaa4a7a2b3ad7feee8157b2d7aefd156a965891bd03f2bea758ebf122071cd"
+      "sha256": "7b22fbe03c6268a01439eeb7ecae039eee40c43228c7f02e824d98113cd340b0"
     }
   },
   "Home-2-retour-tel.png": {
@@ -65,7 +65,7 @@
     "titre": "1.5 Retour : téléphone",
     "w": 390,
     "h": 844,
-    "sha256": "6bc2f798a6410e70140e5181dd8adee24e71732af8f93d00f6e3e0a6e037ddb3",
+    "sha256": "7cef060d370a3d58a2fad63762a0ce6cc87e1a5f902630276a6945111dc7ed0c",
     "derivee": {
       "retires": {
         "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
@@ -73,7 +73,7 @@
         "div[style*=\"width: 440px\"][style*=\"filter: blur(24px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-accueil-tel-or.png) 0 0 / 100% 100% no-repeat; width: 584px; height: 404px; left: 50%; margin-left: -292px; bottom: -92px }": 1,
         "div[style*=\"width: 360px\"][style*=\"filter: blur(70px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-accueil-tel-vert.png) 0 0 / 100% 100% no-repeat; width: 780px; height: 780px; left: -350px; top: -370px }": 1
       },
-      "sha256": "9525608bfb179ddc478902df20312290e2cf29349bd6a69a42e00e22ecf49593"
+      "sha256": "b5c4f320a23ea480c9177c362865c8787f83e39a2924adb5aa96a8bf6ad437ad"
     }
   },
   "Home-3-rdv-ordi.png": {
@@ -81,7 +81,7 @@
     "titre": "1.6 Retour avec un rendez-vous pris : ordinateur (visio avec l'équipe, il devient la date proche de « Vos dates »)",
     "w": 1280,
     "h": 860,
-    "sha256": "6ba1c31517d3350e1315e57273e404358528931c53438c4540ccedea6e2a7f40",
+    "sha256": "6929d16d3abbddd04d25e1fb25a0ada834b0ba50140dba75f3e7d92f318fdfc0",
     "derivee": {
       "retires": {
         "a.puce { backdrop-filter: none }": 3,
@@ -90,7 +90,7 @@
         "div[style*=\"width: 620px\"][style*=\"filter: blur(30px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-accueil-ordi-or.png) 0 0 / 100% 100% no-repeat; width: 800px; height: 480px; left: 50%; margin-left: -400px; top: 310px }": 1,
         "div[style*=\"width: 520px\"][style*=\"filter: blur(90px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-accueil-ordi-vert.png) 0 0 / 100% 100% no-repeat; width: 1060px; height: 1060px; left: -430px; top: -490px }": 1
       },
-      "sha256": "0685c9d1d9886eb821ba902bbe762b2ad8961592ea7564cbb46ca95b0ccbde95"
+      "sha256": "8fa74bf6e7f0fbbd24cd9e156d3b526cec889917d6d3115810089cde5faca82a"
     }
   },
   "Home-3-rdv-tel.png": {
@@ -114,7 +114,7 @@
     "titre": "1.7 Recherche dans l'historique : ordinateur (la loupe de « Vos questions », titres et texte)",
     "w": 1280,
     "h": 860,
-    "sha256": "e5f3003cefafd4e22fab59ae4612b5e63699663d67143a39f3dee06ff806c330",
+    "sha256": "9166b34e0a00d0c86660a2e4d58255c0ca06d7f508df26d4ae28d658f1af76e2",
     "derivee": {
       "retires": {
         "a.puce { backdrop-filter: none }": 3,
@@ -123,7 +123,7 @@
         "div[style*=\"width: 620px\"][style*=\"filter: blur(30px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-accueil-ordi-or.png) 0 0 / 100% 100% no-repeat; width: 800px; height: 480px; left: 50%; margin-left: -400px; top: 310px }": 1,
         "div[style*=\"width: 520px\"][style*=\"filter: blur(90px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-accueil-ordi-vert.png) 0 0 / 100% 100% no-repeat; width: 1060px; height: 1060px; left: -430px; top: -490px }": 1
       },
-      "sha256": "4ea1fc0c8a23ac3b98dcdba7e6a8db1e915971692f46b31e5317ef0b680d2d74"
+      "sha256": "29fbad6def41e188f640a0d62ee7bb65f1c76fb47698d3d6f0e42025498e743a"
     }
   },
   "Home-4-recherche-tel.png": {

@@ -3,7 +3,7 @@
  * (CLAIRIERE_SABOTAGE), qui casse la propriété protégée et doit faire rougir le test :
  *   CLAIRIERE_SABOTAGE=copie      clairiere.css du site n'est plus la copie de l'atelier
  *   CLAIRIERE_SABOTAGE=cle        une clé de stockage du code manque à CLES_STOCKAGE
- *   CLAIRIERE_SABOTAGE=jour       le jour fictif tombe après le 20 janvier
+ *   CLAIRIERE_SABOTAGE=jour       le jour fictif tombe après le 18 janvier
  */
 import { createHash } from "node:crypto"
 import { readFileSync, readdirSync, statSync } from "node:fs"
@@ -50,22 +50,22 @@ describe("clés de stockage", () => {
 })
 
 describe("dates de l'accueil", () => {
-  const jour = new Date(SABOTAGE === "jour" ? "2027-01-21T12:00:00" : `${JOUR_FICTIF_ACCUEIL}T12:00:00`)
+  const jour = new Date(SABOTAGE === "jour" ? "2027-01-19T12:00:00" : `${JOUR_FICTIF_ACCUEIL}T12:00:00`)
 
   it("au jour fictif, la frise montre les 4 jalons de l'écran 1.1 dans l'ordre", () => {
     expect(JALONS_ACCUEIL).toHaveLength(4)
-    expect(prochainesDates(jour).map((d) => d.libelle)).toEqual(["20 janv.", "11 mars", "1er avril", "2 juin"])
+    expect(prochainesDates(jour).map((d) => d.libelle)).toEqual(["18 janv.", "11 mars", "1er avril", "1er juin"])
   })
 
   it("un rendez-vous à venir devient une des dates (écran 1.6)", () => {
     const rdv = { date: "2027-02-18", libelle: "18 févr.", quoi: "Visio avec Ella", heure: "18 h 00", avec: "Ella" as const }
     const d = prochainesDates(new Date("2027-02-10T12:00:00"), 4, rdv)
     expect(d[0].libelle).toBe("18 févr.")
-    expect(d.map((x) => x.libelle)).toEqual(["18 févr.", "11 mars", "1er avril", "2 juin"])
+    expect(d.map((x) => x.libelle)).toEqual(["18 févr.", "11 mars", "1er avril", "1er juin"])
   })
 
   it("phrase de la carte du téléphone", () => {
-    expect(phraseDate(prochainesDates(jour)[0])).toBe("20 janv. : ouverture des vœux")
+    expect(phraseDate(prochainesDates(jour)[0])).toBe("18 janv. : ouverture des vœux")
   })
 })
 

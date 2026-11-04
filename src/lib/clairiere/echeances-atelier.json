@@ -26,7 +26,7 @@
       "lib": "JUSQU'AU",
       "date": "1er avril",
       "titre": "Compléter votre dossier et confirmer vos vœux",
-      "detail": "Un vœu non confirmé est supprimé. Ouvre le 11 mars.",
+      "detail": "Un vœu non confirmé est supprimé.",
       "demarche": "ps"
     },
     {
@@ -40,7 +40,7 @@
     {
       "mois": "JUIN",
       "lib": "DÈS LE",
-      "date": "2 juin",
+      "date": "1er juin",
       "titre": "Répondre aux propositions des formations",
       "detail": "Répondez dans le délai affiché pour chaque proposition, jusqu'au 10 juillet.",
       "demarche": "ps"
@@ -48,9 +48,9 @@
     {
       "mois": "JUIN",
       "lib": "JUSQU'AU",
-      "date": "8 juin",
+      "date": "7 juin",
       "titre": "Classer vos vœux en attente",
-      "detail": "Par ordre de préférence. Ouvre le 5 juin.",
+      "detail": "Par ordre de préférence. Ouvre le 4 juin.",
       "demarche": "ps"
     },
     {
@@ -58,7 +58,7 @@
       "lib": "JUSQU'AU",
       "date": "10 juillet",
       "titre": "Ajouter des vœux en apprentissage",
-      "detail": "Encore possible après le 11 mars. Ouvre le 2 avril.",
+      "detail": "Encore possible après le 11 mars.",
       "demarche": "ps"
     },
     {
@@ -72,7 +72,7 @@
     {
       "mois": "SEPTEMBRE",
       "lib": "JUSQU'AU",
-      "date": "10 sept.",
+      "date": "9 sept.",
       "titre": "Formuler des vœux sur les places restantes",
       "detail": "Phase complémentaire, jusqu'à 10 nouveaux vœux. Ouvre le 10 juin.",
       "demarche": "ps"
@@ -151,13 +151,13 @@
             "texte": "Découverte",
             "demarche": "ps",
             "left": "0.645%",
-            "width": "calc(15.484% - 3px)"
+            "width": "calc(14.839% - 3px)"
           },
           {
             "texte": "Vœux",
             "demarche": "ps",
-            "left": "16.129%",
-            "width": "calc(17.419% - 3px)"
+            "left": "15.484%",
+            "width": "calc(18.064% - 3px)"
           },
           {
             "texte": "Dossier",
@@ -168,8 +168,8 @@
           {
             "texte": "Réponses",
             "demarche": "ps",
-            "left": "60.333%",
-            "width": "calc(12.893% - 3px)"
+            "left": "60%",
+            "width": "calc(13.226% - 3px)"
           }
         ]
       },
@@ -224,11 +224,11 @@
       },
       {
         "titre": "Répondre aux propositions des formations",
-        "date": "Dès le 2 juin"
+        "date": "Dès le 1er juin"
       },
       {
         "titre": "Classer vos vœux en attente",
-        "date": "Jusqu'au 8 juin"
+        "date": "Jusqu'au 7 juin"
       },
       {
         "titre": "Ajouter des vœux en apprentissage",
@@ -240,7 +240,7 @@
       },
       {
         "titre": "Formuler des vœux sur les places restantes",
-        "date": "Jusqu'au 10 sept."
+        "date": "Jusqu'au 9 sept."
       },
       {
         "titre": "Obtenir votre attestation CVEC",

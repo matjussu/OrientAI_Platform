@@ -11,7 +11,7 @@ import { ecarterSouris, finAnimations, finTransition, JOUR_ACCUEIL, lireArtboard
 // 1.6 : JOUR_FICTIF_ECHEANCES de dates.ts (README de l'atelier l.148).
 const JOUR_RDV = "2027-02-10T12:00:00+01:00"
 // 1.3 « aucune date à venir » : aucun jour dans l'atelier. Choisi (pas mesuré) : après le dernier jalon de démo
-// (2 juin 2027, donnees-atelier.json), seul cas où la frise est vide sans toucher dates.ts.
+// (1er juin 2027, donnees-atelier.json), seul cas où la frise est vide sans toucher dates.ts.
 const JOUR_VIDE = "2027-06-15T12:00:00+02:00"
 
 /** Barre latérale d'un écran ordinateur : prénom, titres par groupe, nombre de formations sauvegardées. */

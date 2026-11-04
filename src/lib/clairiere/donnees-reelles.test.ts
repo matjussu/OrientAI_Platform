@@ -68,7 +68,7 @@ describe("défaut 5 : extraits de la recherche dans l'historique", () => {
 describe("défaut 8 : tête d'Échéances avant l'ouverture des vœux", () => {
   it("au jour réel du relevé (16/10/2026), la date d'ouverture n'est plus annoncée comme un dernier jour", () => {
     const t = prochaineEtape(ETAPES, "2026-10-16")! as ReturnType<typeof prochaineEtape> & { titre?: string }
-    expect(dateCourte(t.date)).toBe("20 janv.")
+    expect(dateCourte(t.date)).toBe("18 janv.")
     expect(t.titre ?? t.etape.tete.titre).toBe("Formuler vos vœux sur Parcoursup")
   })
 })

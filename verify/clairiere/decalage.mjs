@@ -1,5 +1,6 @@
 /**
- * Décalage sous-pixel du bas de page (accord Jarvis du 15/10 19h14, écran 7.3 ordinateur SEULEMENT).
+ * Décalage sous-pixel du bas de page (accord Jarvis du 15/10 19h14, écran 7.3 ordinateur SEULEMENT). Étendu à 7.3 téléphone
+ * le 04/11/2026 : mesure dans ecarts-acceptes-lot3.json, ordre 2026-11-04-1605.
  *
  * Mesure qui l'impose (15/10) : l'atelier dessine 7.3 comme une page à part, son contenu aligné en bas (flex-end)
  * sur une hauteur qui finit en ,5 (1426,5 px) ; tout y est donc sur des demi-pixels. Le site est UNE page qui défile :

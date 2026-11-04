@@ -2,6 +2,7 @@
  * Échéances (lot 3) : chaque date et chaque règle du module confrontée au texte que l'atelier affiche.
  * Levier de falsification (CLAIRIERE_SABOTAGE) :
  *   CLAIRIERE_SABOTAGE=echeance   la fin de la confirmation des vœux glisse d'un jour (2 avril)
+ *   CLAIRIERE_SABOTAGE=ouverture  la tête affiche à nouveau les ouvertures absentes du PDF officiel (« Ouvre le 11 mars »)
  */
 import { describe, expect, it } from "vitest"
 
@@ -21,14 +22,51 @@ import {
   prochaineEtape,
   type Etape,
 } from "./echeances"
-import { JOUR_FICTIF_ECHEANCES } from "./dates"
+import { JALONS_ACCUEIL, JOUR_FICTIF_ECHEANCES } from "./dates"
 
 const SABOTAGE = process.env.CLAIRIERE_SABOTAGE
 const etapes: Etape[] = ETAPES.map((e) =>
-  SABOTAGE === "echeance" && e.id === "parcoursup-confirmation-2027" ? { ...e, fin: "2027-04-02", jour: "2027-04-02" } : e,
+  SABOTAGE === "echeance" && e.id === "parcoursup-confirmation-2027"
+    ? { ...e, fin: "2027-04-02", jour: "2027-04-02" }
+    : SABOTAGE === "ouverture"
+      ? { ...e, ouvertureRangSeul: false }
+      : e,
 )
 const jour = JOUR_FICTIF_ECHEANCES
 const voeux = "parcoursup-voeux-2027"
+
+// Recopié du PDF officiel (calendrier-parcoursup-2027-805_1.pdf, parcoursup.gouv.fr, lu le 04/11/2026), pas de l'atelier :
+// les autres tests confrontent le code à l'atelier, ils resteraient verts si les deux portaient la même date fausse.
+describe("calendrier officiel Parcoursup 2027", () => {
+  const borne = (id: string) => {
+    const e = etapes.find((x) => x.id === id)!
+    return [e.ouverture, e.fin]
+  }
+
+  it("étapes : les dates écrites dans le PDF", () => {
+    expect(borne(voeux)).toEqual(["2027-01-18", "2027-03-11"])
+    expect(borne("parcoursup-confirmation-2027")[1]).toBe("2027-04-01")
+    expect(borne("parcoursup-phase-principale-2027")).toEqual(["2027-06-01", "2027-07-10"])
+    expect(borne("parcoursup-classement-attente-2027")).toEqual(["2027-06-04", "2027-06-07"])
+    expect(borne("parcoursup-phase-complementaire-2027")).toEqual(["2027-06-10", "2027-09-09"])
+  })
+
+  it("aucune ouverture absente du PDF n'est affichée : ni dans le détail, ni dans la tête", () => {
+    const sansOuverture = ["parcoursup-confirmation-2027", "parcoursup-apprentissage-2027"]
+    const vues = etapes.filter((e) => sansOuverture.includes(e.id))
+    expect(vues).toHaveLength(2) // une liste vide ne prouverait rien
+    for (const e of vues) {
+      expect(e.detail, e.id).not.toMatch(/ouvre le/i)
+      // L'étape seule en lice, avant sa valeur de rang : la tête annonce son dernier jour, pas une ouverture.
+      const t = prochaineEtape([e], "2027-02-10")!
+      expect([t.ouvre, t.date, t.titre, t.texte], e.id).toEqual([false, e.fin, e.titre, e.detail])
+    }
+  })
+
+  it("frise de l'accueil : les quatre jalons du PDF", () => {
+    expect(JALONS_ACCUEIL.map((j) => j.date)).toEqual(["2027-01-18", "2027-03-11", "2027-04-01", "2027-06-01"])
+  })
+})
 
 describe("étapes et textes de l'atelier", () => {
   it("chaque étape de la liste de l'atelier a son étape, et réciproquement (les vœux sont dans « Déjà fait »)", () => {
@@ -57,7 +95,7 @@ describe("étapes et textes de l'atelier", () => {
         vues++
       }
     }
-    expect(vues).toBeGreaterThanOrEqual(9)
+    expect(vues).toBe(8) // compté le 04/11/2026, après le retrait des deux ouvertures absentes du PDF officiel
   })
 
   it("dates de la liste du téléphone et « Fait le »", () => {
@@ -90,7 +128,7 @@ describe("prochaine étape et liste (jour fictif du 10/02/2027)", () => {
     expect(prochaineEtape(etapes, "2027-10-01")).toBeNull()
   })
 
-  // Planches réelles du 16/10, défaut 8 : avant le 20/01/2027, la tête montrait « 20 janv. » avec le titre écrit pour
+  // Planches réelles du 16/10, défaut 8 : avant l'ouverture des vœux, la tête montrait leur date d'ouverture avec le titre écrit pour
   // les vœux ouverts (« Dernier jour pour formuler vos vœux »). Tous les états de la tête, jours simulés ; la tête de
   // l'atelier n'est gardée que pour l'état qu'elle dessine (7.1 vœux ouverts, 7.2 bourse à venir).
   it("tête selon le jour : ce que chaque transition affiche", () => {
@@ -99,16 +137,18 @@ describe("prochaine étape et liste (jour fictif du 10/02/2027)", () => {
       return t ? [t.ouvre ? "Ouvre le" : "", dateCourte(t.date), t.titre, t.texte] : null
     }
     // Avant toute étape (jour réel du relevé) : les vœux à venir, tête générée.
-    expect(tete("2026-10-16")).toEqual(["Ouvre le", "20 janv.", "Formuler vos vœux sur Parcoursup", "Jusqu'à 10 vœux, et 10 de plus en apprentissage."])
-    expect(tete("2027-01-19")).toEqual(tete("2026-10-16"))
+    expect(tete("2026-10-16")).toEqual(["Ouvre le", "18 janv.", "Formuler vos vœux sur Parcoursup", "Jusqu'à 10 vœux, et 10 de plus en apprentissage."])
+    expect(tete("2027-01-17")).toEqual(tete("2026-10-16"))
     // Jour d'ouverture et 7.1 : les vœux ouverts, tête de l'atelier, date de fin.
-    expect(tete("2027-01-20")).toEqual(["", atelier.tetes[0].date, atelier.tetes[0].titre, atelier.tetes[0].texte])
-    expect(tete(jour)).toEqual(tete("2027-01-20"))
+    expect(tete("2027-01-18")).toEqual(["", atelier.tetes[0].date, atelier.tetes[0].titre, atelier.tetes[0].texte])
+    expect(tete(jour)).toEqual(tete("2027-01-18"))
     // 7.2 : vœux faits, bourse à venir, tête de l'atelier (dessinée pour cet état), sans « Ouvre le ».
     expect(tete(jour, etapes.filter((e) => e.id !== voeux))).toEqual(["", atelier.tetes[1].date, atelier.tetes[1].titre, atelier.tetes[1].texte])
     // Vœux fermés : la confirmation, ouverte, fin la plus proche ; pas de tête dans l'atelier, titre et détail de l'étape.
     const confirmation = etapes.find((e) => e.id === "parcoursup-confirmation-2027")!
     expect(tete("2027-03-12")).toEqual(["", dateCourte(confirmation.fin), confirmation.titre, confirmation.detail])
+    // Vœux et bourse faits, avant le 11 mars : la confirmation en tête à son dernier jour, sans « Ouvre le » (absent du PDF officiel).
+    expect(tete(jour, etapes.filter((e) => e.id !== voeux && e.id !== "dse-2027"))).toEqual(["", "1er avril", confirmation.titre, confirmation.detail])
     // Bourse ouverte, sa tête d'atelier gardée avec sa date de fin (comportement d'avant, inchangé).
     expect(tete("2027-04-02")!.slice(1, 3)).toEqual(["31 mai", atelier.tetes[1].titre])
     // Dernière étape passée : pas de tête.

@@ -4,13 +4,13 @@
     "titre": "7.1 En pleine année : ordinateur (prochaine étape, frise de l'année, mois par mois ; dates de démo)",
     "w": 1280,
     "h": 860,
-    "sha256": "04983da0f1d065be67c2529dacd02e3cf764299db7a4806ee307fa8e718811e5",
+    "sha256": "dffa72ff8085f2db1b2a686dc7639c1081ebf6fa0c89b095dbe860bf50657117",
     "derivee": {
       "retires": {
         "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
         "svg.grain > rect { display: none }": 1
       },
-      "sha256": "d193704ad8969f28e4b530fc15f0264908a7c545aafe8aad83f65bdf79e5e802"
+      "sha256": "ab7795bbf9e4a1fdc19cf81c5a08da43097b18b0e454620ccd807191c98c93b9"
     }
   },
   "Ech-1-annee-tel.png": {
@@ -18,20 +18,20 @@
     "titre": "7.1 En pleine année : téléphone (filtres, prochaine étape, mois par mois)",
     "w": 390,
     "h": 844,
-    "sha256": "52f2d5b055f8ab4fbcc7106c8568c6e77db91e433e699175f92d6e2c776a7cde"
+    "sha256": "19e5c46424c5c142a8a78e72d2d38069961e20e90e803710de3673278161018a"
   },
   "Ech-2-coche-ordi.png": {
     "ecran": "Ech-2-coche-ordi.dc.html",
     "titre": "7.2 Une étape cochée : ordinateur (la suivante passe en tête, Annuler dans la confirmation)",
     "w": 1280,
     "h": 860,
-    "sha256": "9d16babc9a9562d42db9e5fdf0bf2581782ed58dbe88eda9e5b7044cedc7ba75",
+    "sha256": "50a4e8f9d5de38e1d9c094234f2b2bba5c0a7e4f896a0d3e5d215d4f3d11b8c4",
     "derivee": {
       "retires": {
         "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
         "svg.grain > rect { display: none }": 1
       },
-      "sha256": "0618c983be9c52cc584b2da6dc10d11b4d0016824da89c96e6c71fa0ee4bc32e"
+      "sha256": "e40879301bd1d3a0dbc81d9ccda01d048e1b14b24c46df2b680ddbd1eaaa1531"
     }
   },
   "Ech-2-coche-tel.png": {
@@ -39,20 +39,20 @@
     "titre": "7.2 Une étape cochée : téléphone",
     "w": 390,
     "h": 844,
-    "sha256": "f28f71d2a0240b0478b5348f5279836f515bbe113855c53554a215ad1c8e93dd"
+    "sha256": "0afff3acac89ed2ef235a178c7d5175ff02ef57094773531458d53b7d36790bb"
   },
   "Ech-3-bas-ordi.png": {
     "ecran": "Ech-3-bas-ordi.dc.html",
     "titre": "7.3 Bas de page : ordinateur (Déjà fait, d'où viennent les dates)",
     "w": 1280,
     "h": 860,
-    "sha256": "2b1b5afa3336dc41f4a4c75079d6b3985c15581d839563c78442df6f3105a515",
+    "sha256": "062f62da9c2412d87c595f29990a8b89d03c0b2db90f04fd401f87be26ef907d",
     "derivee": {
       "retires": {
         "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
         "svg.grain > rect { display: none }": 1
       },
-      "sha256": "aa42c412531959eb9e556f1e0cc023538e152d1e7b9f714101182a78dd30195f"
+      "sha256": "18f9e41f8eea11171edf85937d51c42082d3093c136061cd579e06c75bd23cbb"
     },
     "masque": {
       "zones": [
@@ -63,7 +63,7 @@
           "height": 16
         }
       ],
-      "sha256": "02b037a943f4925bc7c4ba9a25cded3d5d10ee1128142a4f7de053c480caac09"
+      "sha256": "b13f19f4e9e95b399d64f2ca2cec79975028a1bb3a6e5ed00a56c4135b50c2f8"
     }
   },
   "Ech-3-bas-tel.png": {
@@ -71,7 +71,18 @@
     "titre": "7.3 Bas de page : téléphone",
     "w": 390,
     "h": 844,
-    "sha256": "05c38a4580e59b69843cefe3ca1b52f844cbbd09c9c2cd02ea9c71a94988aec2"
+    "sha256": "05c38a4580e59b69843cefe3ca1b52f844cbbd09c9c2cd02ea9c71a94988aec2",
+    "masque": {
+      "zones": [
+        {
+          "x": 25,
+          "y": 632.5,
+          "width": 16,
+          "height": 16.5
+        }
+      ],
+      "sha256": "f38ec708cfa879693ae3fa7a653456da2b51915598f61b318e0b7cc01bf55b1f"
+    }
   },
   "Reg-1-page-ordi.png": {
     "ecran": "Reg-1-page-ordi.dc.html",

@@ -1,9 +1,11 @@
 /**
  * Échéances de la refonte Clairière (écrans 7.1 à 7.3, lot 3).
  *
- * SOURCE PROVISOIRE : dates de démo 2027 présentées comme officielles (décision du 14/10, README de l'atelier
- * l.147-148 ; Matteo, ordre 2026-10-15-1845), alignées sur la frise de l'accueil (dates.ts). À remplacer par le
- * calendrier officiel 2027 dès sa publication. Les textes affichés viennent de l'atelier
+ * SOURCES : les dates Parcoursup écrites dans le calendrier officiel 2026-2027 en viennent (calendrier-parcoursup-2027-805_1.pdf,
+ * parcoursup.gouv.fr, relu le 04/11/2026, ordre 2026-11-04-1605), confrontées par echeances.test.ts. Restent des dates
+ * de démo, absentes de ce PDF (décision du 14/10, README de l'atelier l.147-148) : fin de l'apprentissage (10 juillet),
+ * début de la barre Découverte (3 décembre), et toutes les dates de la bourse, du Crous, de la CVEC, de l'inscription
+ * et de l'aide à la mobilité (BACKLOG). Les textes affichés viennent de l'atelier
  * (echeances-atelier.json, produit par scripts/refonte-clairiere/donnees-echeances.mjs) ; ce module n'apporte
  * que les dates complètes, les liens et les règles. Chaque date de ce fichier est confrontée par
  * echeances.test.ts au texte de l'atelier qui l'affiche.
@@ -24,18 +26,22 @@ const DSE = "https://www.messervices.etudiant.gouv.fr/envole/" // timeline.ts : 
 /**
  * Étapes de la démo, dans l'ordre de l'atelier. Identifiants suffixés -2027 : une étape cochée sur le site de 2026
  * (orientai_calendar_completions_v1, identifiants de timeline.ts) ne coche pas celle de 2027.
- * ouverture et fin : dates de démo lues dans les textes de l'atelier (« Ouvre le 11 mars », « Jusqu'au 1er avril »,
- * gen_ech_suite.py de la sauvegarde du 14/10 pour les vœux), vérifiées par le test.
+ * ouverture et fin : lues dans les textes de l'atelier (« Jusqu'au 1er avril », gen_ech_suite.py de la sauvegarde du
+ * 14/10 pour les vœux), vérifiées par le test.
+ * ouvertureRangSeul : le PDF officiel ne donne aucune ouverture à cette étape (confirmation : dernier jour seul ;
+ * apprentissage : possible pendant la phase des vœux et encore après le 1er avril). La valeur ne sert qu'à garder l'ordre
+ * de la tête dessiné en 7.2 (bourse avant confirmation) et ne s'affiche jamais : un élève ne doit pas croire qu'il doit
+ * attendre (ordre 2026-11-04-1605).
  */
-const DEMO: { id: string; titre: string; ouverture: string; fin: string; lien: string; tete?: number }[] = [
-  { id: "parcoursup-voeux-2027", titre: "Formuler vos vœux sur Parcoursup", ouverture: "2027-01-20", fin: "2027-03-11", lien: PARCOURSUP, tete: 0 },
-  { id: "parcoursup-confirmation-2027", titre: "Compléter votre dossier et confirmer vos vœux", ouverture: "2027-03-11", fin: "2027-04-01", lien: PARCOURSUP },
+const DEMO: { id: string; titre: string; ouverture: string; ouvertureRangSeul?: true; fin: string; lien: string; tete?: number }[] = [
+  { id: "parcoursup-voeux-2027", titre: "Formuler vos vœux sur Parcoursup", ouverture: "2027-01-18", fin: "2027-03-11", lien: PARCOURSUP, tete: 0 },
+  { id: "parcoursup-confirmation-2027", titre: "Compléter votre dossier et confirmer vos vœux", ouverture: "2027-03-11", ouvertureRangSeul: true, fin: "2027-04-01", lien: PARCOURSUP },
   { id: "dse-2027", titre: "Demander une bourse et un logement Crous", ouverture: "2027-03-01", fin: "2027-05-31", lien: DSE, tete: 1 },
-  { id: "parcoursup-phase-principale-2027", titre: "Répondre aux propositions des formations", ouverture: "2027-06-02", fin: "2027-07-10", lien: PARCOURSUP },
-  { id: "parcoursup-classement-attente-2027", titre: "Classer vos vœux en attente", ouverture: "2027-06-05", fin: "2027-06-08", lien: PARCOURSUP },
-  { id: "parcoursup-apprentissage-2027", titre: "Ajouter des vœux en apprentissage", ouverture: "2027-04-02", fin: "2027-07-10", lien: PARCOURSUP },
+  { id: "parcoursup-phase-principale-2027", titre: "Répondre aux propositions des formations", ouverture: "2027-06-01", fin: "2027-07-10", lien: PARCOURSUP },
+  { id: "parcoursup-classement-attente-2027", titre: "Classer vos vœux en attente", ouverture: "2027-06-04", fin: "2027-06-07", lien: PARCOURSUP },
+  { id: "parcoursup-apprentissage-2027", titre: "Ajouter des vœux en apprentissage", ouverture: "2027-04-02", ouvertureRangSeul: true, fin: "2027-07-10", lien: PARCOURSUP },
   { id: "crous-logement-2027", titre: "Répondre aux offres de logement Crous", ouverture: "2027-07-01", fin: "2027-08-31", lien: "https://trouverunlogement.lescrous.fr/" },
-  { id: "parcoursup-phase-complementaire-2027", titre: "Formuler des vœux sur les places restantes", ouverture: "2027-06-10", fin: "2027-09-10", lien: PARCOURSUP },
+  { id: "parcoursup-phase-complementaire-2027", titre: "Formuler des vœux sur les places restantes", ouverture: "2027-06-10", fin: "2027-09-09", lien: PARCOURSUP },
   { id: "cvec-2027", titre: "Obtenir votre attestation CVEC", ouverture: "2027-07-01", fin: "2027-09-30", lien: "https://cvec.etudiant.gouv.fr/" },
   { id: "inscription-admin-2027", titre: "Vous inscrire dans votre formation", ouverture: "2027-07-01", fin: "2027-09-30", lien: "https://www.etudiant.gouv.fr/fr/s-inscrire-en-licence-1-1063" },
   { id: "aide-mobilite-parcoursup-2027", titre: "Demander l'aide à la mobilité (500 €)", ouverture: "2027-06-15", fin: "2027-09-30", lien: DSE },
@@ -63,6 +69,8 @@ export interface Etape {
   /** Jour affiché en grand dans la liste, AAAA-MM-JJ : la fin pour « JUSQU'AU », l'ouverture pour « DÈS LE ». */
   jour: string
   ouverture: string
+  /** Ouverture sans source officielle : elle range l'étape, jamais affichée (voir DEMO). */
+  ouvertureRangSeul: boolean
   fin: string
   lien: string
   tete: { titre: string; texte: string; bouton: string }
@@ -83,6 +91,7 @@ export const ETAPES: readonly Etape[] = DEMO.map((d) => {
     lib,
     jour: lib === "DÈS LE" ? d.ouverture : d.fin,
     ouverture: d.ouverture,
+    ouvertureRangSeul: d.ouvertureRangSeul === true,
     fin: d.fin,
     lien: d.lien,
     tete: t ? { titre: t.titre, texte: t.texte, bouton: t.bouton } : { titre: d.titre, texte: a?.detail ?? "", bouton: BOUTON_PAR_DEMARCHE[demarche] },
@@ -96,7 +105,7 @@ const MOIS_LONG = ["janvier", "février", "mars", "avril", "mai", "juin", "juill
 const partie = (iso: string) => iso.split("-").map(Number) as [number, number, number]
 const jourTexte = (j: number) => (j === 1 ? "1er" : String(j))
 
-/** « 1er avril », « 10 sept. », « 10 févr. » : forme de l'atelier (listes, tête, « Fait le » de l'ordinateur). */
+/** « 1er avril », « 9 sept. », « 10 févr. » : forme de l'atelier (listes, tête, « Fait le » de l'ordinateur). */
 export function dateCourte(iso: string): string {
   const [, m, j] = partie(iso)
   return `${jourTexte(j)} ${MOIS_COURT[m - 1]}`
@@ -130,7 +139,7 @@ export interface Tete {
  * formuler vos vœux », datée du 11 mars, la fin) s'affichait avec la date d'ouverture : « 20 janv. : Dernier jour pour
  * formuler vos vœux » tout jour avant le 20/01/2027 (planches réelles du 16/10, défaut 8). Hors état dessiné, décision
  * Jarvis du 16/10 sur proposition : « Ouvre le » au-dessus de la date, le titre de l'étape, son détail sans phrase
- * « jusqu'à cette date ».
+ * « jusqu'à cette date ». Étape dont l'ouverture ne sert qu'au rang : son dernier jour, sans « Ouvre le ».
  */
 function teteAVenir(e: Etape): Omit<Tete, "etape"> {
   if (e.teteDate === dateCourte(e.ouverture)) return { date: e.ouverture, ouvre: false, titre: e.tete.titre, texte: e.tete.texte }
@@ -138,6 +147,7 @@ function teteAVenir(e: Etape): Omit<Tete, "etape"> {
     .split(/(?<=[.!?])\s+/)
     .filter((phrase) => !/jusqu'à cette date/i.test(phrase))
     .join(" ")
+  if (e.ouvertureRangSeul) return { date: e.fin, ouvre: false, titre: e.titre, texte }
   return { date: e.ouverture, ouvre: true, titre: e.titre, texte }
 }
 
@@ -145,7 +155,7 @@ function teteAVenir(e: Etape): Omit<Tete, "etape"> {
  * Prochaine étape, parmi les étapes visibles non faites. Règle déduite des deux seuls écrans qui la montrent
  * (7.1 et 7.2, 10/02/2027) : une étape ouverte passe avant une étape à venir (7.1 : les vœux, ouverts jusqu'au
  * 11 mars, avant la bourse qui ouvre le 1er mars) ; entre étapes ouvertes, la fin la plus proche ; entre étapes à
- * venir, l'ouverture la plus proche (7.2 : la bourse le 1er mars avant la confirmation le 11 mars). Une étape dont la
+ * venir, l'ouverture la plus proche (7.2 : la bourse le 1er mars avant la confirmation, rangée au 11 mars). Une étape dont la
  * fin est passée n'est plus proposée.
  */
 export function prochaineEtape(etapes: readonly Etape[], jour: string): Tete | null {
@@ -220,10 +230,10 @@ export interface Barre {
 
 const DATES_BARRES: { debut: string; fin: string; etapes: string[] }[][] = [
   [
-    { debut: "2026-12-03", fin: "2027-01-19", etapes: [] },
-    { debut: "2027-01-20", fin: "2027-03-11", etapes: ["parcoursup-voeux-2027"] },
+    { debut: "2026-12-03", fin: "2027-01-17", etapes: [] },
+    { debut: "2027-01-18", fin: "2027-03-11", etapes: ["parcoursup-voeux-2027"] },
     { debut: "2027-03-12", fin: "2027-04-01", etapes: ["parcoursup-confirmation-2027"] },
-    { debut: "2027-06-02", fin: "2027-07-10", etapes: ["parcoursup-phase-principale-2027"] },
+    { debut: "2027-06-01", fin: "2027-07-10", etapes: ["parcoursup-phase-principale-2027"] },
   ],
   [
     { debut: "2027-03-01", fin: "2027-05-31", etapes: ["dse-2027"] },
