@@ -2,9 +2,10 @@
  * Dates de la refonte Clairière : module unique lu par la frise « Vos dates » de l'accueil (lot 1)
  * et par Échéances (lot 3).
  *
- * SOURCE PROVISOIRE : dates de démo 2027 présentées comme officielles (décision du 14/10, README de
- * l'atelier l.147-148), à remplacer par le calendrier officiel 2027 dès sa publication. Les jalons
- * de l'accueil viennent de l'écran 1.1 par scripts/refonte-clairiere/donnees.mjs, jamais retapés.
+ * SOURCE : calendrier officiel Parcoursup 2026-2027 (calendrier-parcoursup-2027-805_1.pdf,
+ * parcoursup.gouv.fr, relu le 04/11/2026, ordre 2026-11-04-1605). Les jalons de l'accueil viennent de
+ * l'écran 1.1 par scripts/refonte-clairiere/donnees.mjs, jamais retapés : une date se corrige dans
+ * l'atelier, puis se régénère.
  * Les étapes d'Échéances s'ajoutent au lot 3.
  */
 import donnees from "./donnees-atelier.json"
@@ -13,7 +14,7 @@ import type { RendezVous } from "./rendez-vous"
 export interface DateClairiere {
   /** Jour, AAAA-MM-JJ. */
   date: string
-  /** Libellé affiché tel que dans l'atelier (« 20 janv. », « 1er avril »). */
+  /** Libellé affiché tel que dans l'atelier (« 18 janv. », « 1er avril »). */
   libelle: string
   quoi: string
   demarche: "parcoursup" | "rendez-vous"
@@ -22,10 +23,10 @@ export interface DateClairiere {
 export const JALONS_ACCUEIL: readonly DateClairiere[] = donnees.jalons as DateClairiere[]
 
 /**
- * Jour fictif des écrans 1.1 à 1.5 et 1.7 : ils montrent le 20 janvier comme prochaine date. Choisi
- * par calcul (retour de Jarvis du 15/10 17h01) : aucune date de démo ne tombe en janvier avant le 20
- * (grep des générateurs de l'atelier, 15/10 : « 20 janv. » est la seule date de janvier), donc tout
- * jour jusqu'au 20/01/2027 donne la même frise ; on prend le 15. Le 10/02/2027 sert à 1.6, Échéances
+ * Jour fictif des écrans 1.1 à 1.5 et 1.7 : ils montrent le 18 janvier comme prochaine date. Choisi
+ * par calcul (retour de Jarvis du 15/10 17h01) : aucune date ne tombe en janvier avant le 18
+ * (grep des générateurs de l'atelier, 15/10, date corrigée le 04/11 : « 18 janv. » est la seule date
+ * de janvier), donc tout jour jusqu'au 18/01/2027 donne la même frise ; on prend le 15. Le 10/02/2027 sert à 1.6, Échéances
  * et Rendez-vous (README de l'atelier l.148 et 171).
  */
 export const JOUR_FICTIF_ACCUEIL = "2027-01-15"
@@ -51,7 +52,7 @@ export function prochainesDates(aujourdhui: Date, n = 4, rdv?: RendezVous | null
     .slice(0, n)
 }
 
-/** « 20 janv. : ouverture des vœux » (carte « Prochaine date » du téléphone, écran 1.1). */
+/** « 18 janv. : ouverture des vœux » (carte « Prochaine date » du téléphone, écran 1.1). */
 export function phraseDate(d: DateClairiere): string {
   return `${d.libelle} : ${d.quoi.charAt(0).toLowerCase()}${d.quoi.slice(1)}`
 }

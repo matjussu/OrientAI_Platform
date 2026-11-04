@@ -48,7 +48,7 @@
       "un_element": ".cq-ordi .ech-defile .note-e",
       "sans_paire": {
         "atelier": [
-          "div||JUINDÈS LE2 juinRépondre aux propositions des formationsRépondez dans le délai a"
+          "div||JUINDÈS LE1er juinRépondre aux propositions des formationsRépondez dans le délai"
         ],
         "site": [
           "div|ech-defile.ech-page|ÉchéancesParcoursupBourse et logementRentréePROCHAINE ÉTAPE1er marsDemander une ",
@@ -90,9 +90,70 @@
     ]
   },
   "Ech-3-bas-tel.dc.html": {
-    "nature": "tramage du conteneur défilant",
-    "mesure": "atelier 7.1 ordinateur contre lui-même, conteneur passé de hidden à auto : 166 277 pixels d'écart, 0 élément déplacé sur 292 (15/10)",
-    "accord": "accord Jarvis 15/10 18h48"
+    "nature": [
+      "tramage du conteneur défilant",
+      "décalage sous-pixel du bas de page"
+    ],
+    "mesure": [
+      "atelier 7.1 ordinateur contre lui-même, conteneur passé de hidden à auto : 166 277 pixels d'écart, 0 élément déplacé sur 292 (15/10)",
+      "57 appariements à dy = -0,21875 et dx = 0, tailles identiques, sur le site servi le 04/11/2026 : retirer « Ouvre le 11 mars » et « Ouvre le 2 avril » raccourcit la page, dont la hauteur ne tombe plus sur le pixel, et Chromium arrondit le défilement ; 10 530 pixels avant translation, aucun texte différent (captures comparées). Ordre 2026-11-04-1605",
+      "6 pixels, écart maximal 1/255 par canal, tous dans le coin haut gauche de la ligne « Déjà fait » (x 31,5 à 39,5, y 633 à 637 px CSS), après translation, 04/11/2026 : même arc pointillé que 7.3 ordinateur"
+    ],
+    "accord": [
+      "accord Jarvis 15/10 18h48",
+      "accord Jarvis 04/11/2026 17h31, ordre 2026-11-04-1605, limité à cette translation et à ce masque"
+    ],
+    "decalage": {
+      "dx": 0,
+      "dy": -0.21875,
+      "minimum": 57,
+      "portee": {
+        "atelier": ".lecture",
+        "site": ".cq-tel .lecture"
+      },
+      "translation": ".cq-tel .ech-defile > *",
+      "un_element": ".cq-tel .ech-defile .note-e",
+      "sans_paire": {
+        "atelier": [
+          "div|ech-page|JUILLETJusqu'au 10 juilletAjouter des vœux en apprentissageEncore possible après"
+        ],
+        "site": [
+          "div|ech-defile.ech-page|ParcoursupBourse et logementRentréePROCHAINE ÉTAPE1er marsDemander une bourse et",
+          "div||ParcoursupBourse et logementRentréePROCHAINE ÉTAPE1er marsDemander une bourse et"
+        ]
+      }
+    },
+    "zones": {
+      "coin_haut_gauche_de": ".ech-ligne.faite"
+    },
+    "raison": "6 px au compte strict, écart maximal 1/255, coin haut gauche de la ligne « Déjà fait » : arc pointillé à une position en ,5 sous la translation du décalage sous-pixel ; cause supposée (Skia), non prouvée. Le masque ne vaut que sous cette translation : si elle disparaît, il disparaît avec elle.",
+    "assertions": [
+      {
+        "atelier": ".ech-ligne.faite",
+        "site": ".cq-tel .ech-ligne.faite",
+        "propriete": "border-top-style"
+      },
+      {
+        "atelier": ".ech-ligne.faite",
+        "site": ".cq-tel .ech-ligne.faite",
+        "propriete": "border-top-left-radius"
+      },
+      {
+        "atelier": ".ech-ligne.faite",
+        "site": ".cq-tel .ech-ligne.faite",
+        "propriete": "border-top-color"
+      },
+      {
+        "atelier": ".ech-ligne.faite",
+        "site": ".cq-tel .ech-ligne.faite",
+        "propriete": "border-left-color"
+      },
+      {
+        "atelier": ".ech-ligne.faite",
+        "site": ".cq-tel .ech-ligne.faite",
+        "propriete": "background-color"
+      }
+    ]
   },
   "Reg-1-page-ordi.dc.html": {
     "nature": "tramage du conteneur défilant",
@@ -200,13 +261,26 @@
     "accord": "accord Jarvis 15/10 18h48 (mécanisme partagé, toutes les pages qui défilent)"
   },
   "Rdv-4-equipe-tel-bas.dc.html": {
-    "nature": ["tramage du conteneur défilant", "zone"],
+    "nature": [
+      "tramage du conteneur défilant",
+      "zone"
+    ],
     "mesure": "atelier 7.1 ordinateur contre lui-même, conteneur passé de hidden à auto : 166 277 pixels d'écart, 0 élément déplacé sur 292 (15/10) ; même mécanisme de page que Échéances. Zone, 16/10 : champ e-mail à 16 px au téléphone (ordre 2026-10-16-2115, coquille.css ; 15 px dans l'atelier) ; contre l'atelier dérivé à 16 px, 1 464 pixels, tous dans le texte du champ (x 40 à 160, y 705 à 720 px CSS), même texte, 2 pixels physiques plus haut côté site ; recalé de 2 pixels, 0 d'écart. La taille de 16 px est mesurée sur la page servie par ecran-fixe.verif.mjs ; ici la boîte du champ seule est masquée, sa largeur et sa hauteur gardées par les assertions. Mêmes styles calculés des deux côtés (16 px, line-height normal de 21 px, boîte de 46 px) : placement sous-pixel du texte centré à mi-pixel dans un champ posé à une position fractionnaire de la page défilée.",
     "accord": "accord Jarvis 15/10 18h48 (mécanisme partagé, toutes les pages qui défilent) ; zone : ordre 2026-10-16-2115, même règle que les zones de texte changé sur décision (boîte de l'élément seule)",
-    "zones": { "boite_de": "#r-mail-t" },
+    "zones": {
+      "boite_de": "#r-mail-t"
+    },
     "assertions": [
-      { "atelier": "#r-mail-t", "site": ".cq-tel #r-mail-t", "propriete": "height" },
-      { "atelier": "#r-mail-t", "site": ".cq-tel #r-mail-t", "propriete": "width" }
+      {
+        "atelier": "#r-mail-t",
+        "site": ".cq-tel #r-mail-t",
+        "propriete": "height"
+      },
+      {
+        "atelier": "#r-mail-t",
+        "site": ".cq-tel #r-mail-t",
+        "propriete": "width"
+      }
     ]
   },
   "Rdv-5-equipe-confirme-ordi.dc.html": {

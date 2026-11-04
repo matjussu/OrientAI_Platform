@@ -4,7 +4,7 @@
     "titre": "1.1 Première visite : ordinateur (validé)",
     "w": 1280,
     "h": 860,
-    "sha256": "e7813c51bfc6f912a5dda2c283d33f09359b4dce54faa8cdb0d80a11eb934fda",
+    "sha256": "f43d1dd650bbee7c49bbee3e020be63c9433a52c396abdb4a550f2541bf75e4b",
     "derivee": {
       "retires": {
         "a.puce { backdrop-filter: none }": 3,
@@ -13,7 +13,7 @@
         "div[style*=\"width: 620px\"][style*=\"filter: blur(30px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-accueil-ordi-or.png) 0 0 / 100% 100% no-repeat; width: 800px; height: 480px; left: 50%; margin-left: -400px; top: 310px }": 1,
         "div[style*=\"width: 520px\"][style*=\"filter: blur(90px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-accueil-ordi-vert.png) 0 0 / 100% 100% no-repeat; width: 1060px; height: 1060px; left: -430px; top: -490px }": 1
       },
-      "sha256": "fd284044c7488ce493c5facc0f3806f621b7ff05df4bbaec02e204f9236615d7"
+      "sha256": "86894c6d1be4151508007fbd951730c8c0deddf6db6b2ecc5fe97b2263ac8fc7"
     }
   },
   "Home-1-tel-d1.png": {
@@ -21,7 +21,7 @@
     "titre": "1.1 Première visite : téléphone",
     "w": 390,
     "h": 844,
-    "sha256": "ec9583a322a43870f1184b504d1d3297c43e22e56c6338c043fb4143f888cab4",
+    "sha256": "a0d263890be94e57b7ee7e15c54d79c09ef2eba6ec0ce7faaba43ee798249681",
     "derivee": {
       "retires": {
         "svg.grain { background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/grain.png) 0 0 / 128px 128px repeat }": 1,
@@ -29,7 +29,7 @@
         "div[style*=\"width: 440px\"][style*=\"filter: blur(24px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-accueil-tel-or.png) 0 0 / 100% 100% no-repeat; width: 584px; height: 404px; left: 50%; margin-left: -292px; bottom: -92px }": 1,
         "div[style*=\"width: 360px\"][style*=\"filter: blur(70px)\"] { filter: none; border-radius: 0px; background: url(file:///home/matteo_linux/projets/OrientAI_Platform-wt-fluidite2/public/clairiere/decor/halo-accueil-tel-vert.png) 0 0 / 100% 100% no-repeat; width: 780px; height: 780px; left: -350px; top: -370px }": 1
       },
-      "sha256": "9e6a19117cf43293f8691f23df3e474a4db0170559ec3b03a642e181b3fbb56b"
+      "sha256": "ee2551c4661c713f031212236fbcbdc119c7b0f88757748ac67cc7be63759696"
     }
   },
   "Home-1d-menu-tel-feuille-verte.png": {
@@ -104,7 +104,7 @@
     "titre": "1.2 Barre latérale masquée : ordinateur (sur téléphone le menu est toujours masqué)",
     "w": 1280,
     "h": 860,
-    "sha256": "ec74fedb5189a99b6a712ebc1ecc2288b0598a984b52f85e9b43139a14d13461",
+    "sha256": "327397e97b5fce40fceb1907adc67083f3ef29c35672abfe0ee357b7a04b8274",
     "derivee": {
       "retires": {
         "a.puce { backdrop-filter: none }": 3,
@@ -115,7 +115,7 @@
         "a[aria-label=\"Clairière, accueil\"] > img[style*=\"width: 26px\"] { width: 27px; height: 27px }": 1,
         "div[style*=\"left: 16px; top: 17px\"] { left: 10px; top: 14px }": 1
       },
-      "sha256": "11a003410d239386fc785a5fa96cb4a8e74e0caad801bf3d3824e5909068e72e"
+      "sha256": "3160be81c68648ffadb14207b3be8c071688a07b2535b4610a2a32a811a87a0b"
     },
     "masque": {
       "zones": [
@@ -126,7 +126,7 @@
           "height": 28
         }
       ],
-      "sha256": "90b09f7fe8d19ea7b14d6af6b2888be469e80815531cb300703ba544dc37b9bc"
+      "sha256": "f80f87a53cf72934a2bb8035b28e0a6b269a4ca25f1cdd02c07eda9760e9eb79"
     }
   },
   "Home-2-menu-tel-retour.png": {
