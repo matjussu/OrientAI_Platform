@@ -8,7 +8,8 @@ import { useDroits } from "@/contexts/droits-context"
 import { usePossibilites } from "@/contexts/possibilites-context"
 import { useProfile } from "@/contexts/profile-context"
 import { useA11yPrefs, type TailleTexte } from "@/hooks/use-a11y-prefs"
-import { effacerTout, phraseEffacement, viderCetAppareil } from "@/lib/clairiere/effacement"
+import { phraseEffacement, phraseEffacementCompte, viderCetAppareil } from "@/lib/clairiere/effacement"
+import { modifierProfil } from "@/lib/parcours/api"
 
 import { Coquille, useCoquille } from "../Coquille"
 import { TitrePage } from "../TitrePage"
@@ -67,6 +68,9 @@ function usePage() {
   const { conversations, clearAll } = useConversations()
   const possibilites = usePossibilites()
   const { prefs, basculerDyslexie, choisirTaille } = useA11yPrefs()
+  // La page est celle d'avant les comptes (Matteo 14370) ; connecté, le prénom et les questions sont sur le compte, pas seulement sur l'appareil. Droits inconnus : comme sans compte.
+  const { moi, rafraichir } = useDroits()
+  const connecte = moi?.connecte === true
   // Valeur tapée : gardée telle quelle (espaces compris) ; le profil reçoit la valeur nettoyée.
   const [saisie, setSaisie] = useState<string | null>(null)
   const [confirmer, setConfirmer] = useState(false)
@@ -79,18 +83,32 @@ function usePage() {
     return () => clearTimeout(t)
   }, [avantEffacement])
 
+  const enregistrerPrenom = (v: string) => {
+    // Refusé : le champ revient à ce que le compte contient, il ne montre pas un prénom qui n'est pas enregistré.
+    void modifierProfil({ prenom: v.trim() }).then((r) => {
+      if (r.ok) rafraichir()
+      else setSaisie(null)
+    })
+  }
+
   const changerPrenom = (v: string) => {
     setSaisie(v)
+    if (connecte) return
     if (v.trim()) setProfile({ firstName: v, audience: profile?.audience ?? "lyceen" })
     else clearProfile()
   }
 
   return {
-    prenom: saisie ?? profile?.firstName ?? "",
+    connecte,
+    prenom: saisie ?? (connecte ? (moi?.prenom ?? "") : (profile?.firstName ?? "")),
     changerPrenom,
+    quitterPrenom: () => {
+      if (connecte && saisie !== null) enregistrerPrenom(saisie)
+    },
     retirerPrenom: () => {
       setSaisie("")
-      clearProfile()
+      if (connecte) enregistrerPrenom("")
+      else clearProfile()
     },
     prefs,
     basculerDyslexie,
@@ -118,15 +136,14 @@ function usePage() {
       }
       setAvantEffacement(null)
     },
-    phrase: phraseEffacement(conversations.length, possibilites?.pret ? possibilites.donnees.items.length : 0),
+    phrase: connecte
+      ? phraseEffacementCompte(possibilites?.pret ? possibilites.donnees.items.length : 0)
+      : phraseEffacement(conversations.length, possibilites?.pret ? possibilites.donnees.items.length : 0),
     confirmer,
     ouvrirConfirmation: () => setConfirmer(true),
     fermerConfirmation: () => setConfirmer(false),
-    toutEffacer: () => {
-      effacerTout()
-      // Rechargement complet : chaque contexte relit un stockage vide, rien ne reste en mémoire.
-      window.location.assign("/reglages")
-    },
+    // Rechargement complet : chaque contexte relit un stockage vide, rien ne reste en mémoire.
+    toutEffacer: () => viderCetAppareil(),
   }
 }
 
@@ -163,7 +180,7 @@ const FONDU_BAS = { position: "absolute", left: "0", right: "0", bottom: "0", he
 // ---------- Blocs ----------
 
 function Vous({ page, tel }: { page: Page; tel: boolean }) {
-  const champ = <input className="prenom-r" type="text" value={page.prenom} onChange={(e) => page.changerPrenom(e.target.value)} aria-label="Prénom" style={tel ? { flex: "1", width: "auto" } : undefined} />
+  const champ = <input className="prenom-r" type="text" value={page.prenom} onChange={(e) => page.changerPrenom(e.target.value)} onBlur={page.quitterPrenom} aria-label="Prénom" style={tel ? { flex: "1", width: "auto" } : undefined} />
   return (
     <section className="regl-bloc" aria-labelledby={tel ? "g-vous-tel" : "g-vous"}>
       <h2 id={tel ? "g-vous-tel" : "g-vous"}>VOUS</h2>
@@ -232,7 +249,7 @@ function Donnees({ page, tel }: { page: Page; tel: boolean }) {
   return (
     <section className="regl-bloc" aria-labelledby={id}>
       <h2 id={id}>VOS DONNÉES</h2>
-      <p className="donnees-r">Vos questions, vos formations sauvegardées et vos réglages sont stockés sur votre appareil.</p>
+      <p className="donnees-r">{page.connecte ? "Vos questions sont gardées sur votre compte. Vos formations sauvegardées et vos réglages sont stockés sur votre appareil." : "Vos questions, vos formations sauvegardées et vos réglages sont stockés sur votre appareil."}</p>
       <div className="resume-actions" style={{ marginTop: "2px" }}>
         <button className="btn-r" type="button" onClick={page.effacerHistorique}>
           <IcoCorbeille />
@@ -242,55 +259,6 @@ function Donnees({ page, tel }: { page: Page; tel: boolean }) {
           <IcoCorbeille />
           Tout effacer sur cet appareil
         </button>
-      </div>
-    </section>
-  )
-}
-
-/** Écrans Reg-1 (connecté) et 19.24 (sans compte, décision D19) : le compte vit dans Mon compte, l'appareil se vide ici tant qu'on n'est pas connecté. */
-function VotreCompte({ tel, connecte }: { tel: boolean; connecte: boolean }) {
-  const id = tel ? "g-compte-tel" : "g-compte"
-  const [vide, setVide] = useState(false)
-  // L'adresse n'existe pas au rendu serveur : elle se lit au montage.
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (new URLSearchParams(window.location.search).has("vide")) setVide(true)
-  }, [])
-  return (
-    <section className="regl-bloc" aria-labelledby={id}>
-      <h2 id={id}>VOTRE COMPTE</h2>
-      <div className="regl-carte">
-        <Link className="regl-ligne lien" href={connecte ? "/compte" : "/connexion?retour=%2Freglages"}>
-          <span>
-            <b>{connecte ? "Mon compte" : "Se connecter"}</b>
-            <small>{connecte ? "Vos informations, votre abonnement, vos données." : "Ou créer un compte gratuit."}</small>
-          </span>
-          <IcoSuite />
-        </Link>
-        {!connecte && !vide && (
-          <div className="regl-ligne">
-            <span>
-              <b>Effacer cet appareil</b>
-              <small>Votre question et vos formations gardées ici.</small>
-            </span>
-            <button
-              type="button"
-              className="co-l"
-              onClick={() => viderCetAppareil()}
-              style={{ padding: "0", border: "0", background: "none", color: "#A92409", font: "inherit", fontSize: "15px", fontWeight: "600", textDecoration: "underline", cursor: "pointer" }}
-            >
-              Effacer
-            </button>
-          </div>
-        )}
-        {!connecte && vide && (
-          <div className="regl-ligne">
-            <span>
-              <b>Cet appareil est vide</b>
-              <small>Il ne garde plus rien.</small>
-            </span>
-          </div>
-        )}
       </div>
     </section>
   )
@@ -406,9 +374,12 @@ function Toast({ page, style }: { page: Page; style: React.CSSProperties }) {
             <path d="M5 12l5 5 9-10" />
           </svg>
           Historique effacé.
-          <button className="annuler-t" type="button" onClick={page.annulerEffacement}>
-            Annuler
-          </button>
+          {/* Connecté, le serveur a déjà effacé : Annuler ne rendrait que l'appareil, et ferait croire à un retour. */}
+          {!page.connecte && (
+            <button className="annuler-t" type="button" onClick={page.annulerEffacement}>
+              Annuler
+            </button>
+          )}
         </p>
       )}
     </div>
@@ -418,8 +389,6 @@ function Toast({ page, style }: { page: Page; style: React.CSSProperties }) {
 // ---------- Ordinateur ----------
 
 function PageOrdi({ page }: { page: Page }) {
-  // Droits inconnus ou en panne : la page d'avant, qui ne promet rien sur un compte.
-  const { moi } = useDroits()
   const ref = useRef<HTMLDivElement>(null)
   const fondus = useFondus(ref)
   return (
@@ -434,11 +403,11 @@ function PageOrdi({ page }: { page: Page }) {
             </div>
             <div className="regl-grille">
               <div className="regl-col">
-                {!moi && <Vous page={page} tel={false} />}
+                <Vous page={page} tel={false} />
                 <Lecture page={page} tel={false} />
               </div>
               <div className="regl-col">
-                {moi ? <VotreCompte tel={false} connecte={moi.connecte} /> : <Donnees page={page} tel={false} />}
+                <Donnees page={page} tel={false} />
                 <APropos tel={false} />
               </div>
             </div>
@@ -456,7 +425,6 @@ function PageOrdi({ page }: { page: Page }) {
 // ---------- Téléphone ----------
 
 function PageTel({ page }: { page: Page }) {
-  const { moi } = useDroits()
   const { ouvrirMenu } = useCoquille()
   const ref = useRef<HTMLDivElement>(null)
   const fondus = useFondus(ref)
@@ -474,9 +442,9 @@ function PageTel({ page }: { page: Page }) {
         </div>
         <div style={{ flex: "1", minHeight: "0", overflow: "hidden", position: "relative" }}>
           <div ref={ref} className="ech-page regl-defile" style={{ position: "absolute", inset: "0", overflowY: "auto", scrollbarWidth: "none", padding: "18px 16px 24px", display: "flex", flexDirection: "column", gap: "24px" }}>
-            {!moi && <Vous page={page} tel />}
+            <Vous page={page} tel />
             <Lecture page={page} tel />
-            {moi ? <VotreCompte tel connecte={moi.connecte} /> : <Donnees page={page} tel />}
+            <Donnees page={page} tel />
             <APropos tel />
           </div>
           {fondus.haut && <div aria-hidden="true" data-fondu="haut" style={FONDU_HAUT} />}

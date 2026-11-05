@@ -44,10 +44,10 @@ export function quitterAppareil(fin: FinDeCompte, aller: (chemin: string) => voi
   aller("/compte")
 }
 
-/** Sans compte, depuis Réglages : même raison, même chargement. L'adresse porte le message, qui ne se relit donc qu'ici. */
+/** Depuis Réglages : même raison, même chargement. */
 export function viderCetAppareil(aller: (chemin: string) => void = (c) => window.location.assign(c)): void {
   effacerTout()
-  aller("/reglages?vide=1")
+  aller("/reglages")
 }
 
 /** L'écran de fin à montrer, une seule fois : recharger la page ne le remontre pas. */
@@ -62,6 +62,12 @@ export function lireAuRevoir(): FinDeCompte | null {
 }
 
 /** « Vos 9 questions, vos 4 possibilités sauvegardées, votre prénom et vos réglages seront effacés. » (écran 9.2) */
+/** Connecté : les questions et le prénom sont sur le compte, ils reviennent au chargement suivant. Seul ce qui ne vit que sur l'appareil se perd. */
+export function phraseEffacementCompte(possibilites: number): string {
+  const avant = possibilites > 0 ? `${possibilites === 1 ? "Votre possibilité sauvegardée" : `Vos ${possibilites} possibilités sauvegardées`} et vos réglages` : "Vos réglages"
+  return `${avant} seront effacés de cet appareil. Vous ne pourrez pas les retrouver. Vos questions et votre prénom restent sur votre compte.`
+}
+
 export function phraseEffacement(questions: number, possibilites: number): string {
   const morceaux: string[] = []
   if (questions > 0) morceaux.push(questions === 1 ? "Votre question" : `Vos ${questions} questions`)
