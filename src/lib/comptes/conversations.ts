@@ -1,0 +1,148 @@
+/**
+ * Conversations sur nos serveurs (docs/comptes/CONTRACT.md, 7.2 ; étude du 03/11, 7.1 à 7.4). Un bloc chiffré par conversation, dernier écrit gagnant, plafond de 50. Le serveur
+ * ne cherche ni ne lit dedans.
+ *
+ * Détresse hors stockage (décision du 03/11, D4 : crise, fort et léger, toute la conversation). Deux barrières indépendantes :
+ * - l'avis du moteur marque le tour sensible : la ligne est supprimée, et seul le hachage de l'id reste pour refuser les écritures suivantes ;
+ * - le contenu : une conversation qui porte `clairiere.crise` ou `clairiere.aide` est refusée même si l'avis n'est pas encore là, ou s'il s'est perdu.
+ * Un tour sans avis fait patienter l'écriture (423) : c'est ce qui évite d'écrire avant de savoir.
+ */
+import type { PoolClient } from "pg"
+import { z } from "zod"
+
+import { StoredConversationSchema, type StoredConversation } from "@/lib/storage/conversations"
+
+import { base, transaction } from "./base"
+import { chiffrer, cleDuCompte, dechiffrer } from "./chiffre"
+import { hacher } from "./compteur"
+import { sabotage } from "./sabotage"
+
+export const PLAFOND_CONVERSATIONS = 50
+export const LOT_IMPORT = 10
+
+export const EcritureSchema = z.object({ donnees: StoredConversationSchema, modifie_le: z.string().datetime({ offset: true }) })
+export const ImportSchema = z.object({ conversations: z.array(StoredConversationSchema).max(LOT_IMPORT) })
+
+const ctx = (compteId: string, id: string) => `conversation:${compteId}:${id}`
+
+export function porteDetresse(c: StoredConversation): boolean {
+  return c.messages.some((m) => Boolean(m.clairiere?.crise || m.clairiere?.aide))
+}
+
+/** Avant la refonte, les messages n'ont pas ces champs : impossible de dire s'ils portent une détresse, donc ils ne s'importent pas (étude du 03/11, 7.1). */
+export function importable(c: StoredConversation): boolean {
+  const reponses = c.messages.filter((m) => m.role === "assistant")
+  return reponses.length > 0 && reponses.every((m) => Boolean(m.clairiere)) && !porteDetresse(c)
+}
+
+async function marquerSensible(c: Pick<PoolClient, "query">, compteId: string, idHache: string): Promise<void> {
+  await c.query("INSERT INTO conversations_sensibles (compte_id, id_hache) VALUES ($1, $2) ON CONFLICT DO NOTHING", [compteId, idHache])
+  if (!sabotage("sensible_stockee")) await c.query("DELETE FROM conversations WHERE compte_id = $1 AND id_hache = $2", [compteId, idHache])
+}
+
+/** Branché sur l'avis de fin de tour (`solderAvis`). */
+export async function retirerSiSensible(c: Pick<PoolClient, "query">, t: { compte_id: string | null; conversation_hache: string | null; sensible?: boolean | null }): Promise<void> {
+  if (t.sensible && t.compte_id && t.conversation_hache) await marquerSensible(c, t.compte_id, t.conversation_hache)
+}
+
+export type ResultatEcriture = "ok" | "ignore" | "sensible" | "en_attente"
+
+async function ecrire(c: PoolClient, compteId: string, conv: StoredConversation, modifieLe: string): Promise<ResultatEcriture> {
+  const idHache = hacher(conv.id)
+  const { rows: s } = await c.query("SELECT 1 FROM conversations_sensibles WHERE compte_id = $1 AND id_hache = $2", [compteId, idHache])
+  if (s.length && !sabotage("sensible_stockee")) return "sensible"
+  if (porteDetresse(conv) && !sabotage("sensible_stockee")) {
+    await marquerSensible(c, compteId, idHache)
+    return "sensible"
+  }
+  // Un tour sans avis (moins de 10 minutes : au-delà il est soldé en panne) : on ne sait pas encore. L'écriture attend.
+  const { rows: t } = await c.query("SELECT 1 FROM tours WHERE compte_id = $1 AND conversation_hache = $2 AND etat IN ('reserve', 'lance') AND cree_le > now() - interval '10 minutes' LIMIT 1", [compteId, idHache])
+  if (t.length && !sabotage("sensible_stockee")) return "en_attente"
+  const cle = await cleDuCompte(c, compteId)
+  const { rowCount } = await c.query(
+    `INSERT INTO conversations (compte_id, id, id_hache, donnees_chiffrees, modifie_le) VALUES ($1, $2, $3, $4, $5)
+     ON CONFLICT (compte_id, id) DO UPDATE SET donnees_chiffrees = $4, modifie_le = $5, enregistre_le = now() WHERE conversations.modifie_le <= $5`,
+    [compteId, conv.id, idHache, chiffrer(JSON.stringify(conv), cle, ctx(compteId, conv.id)), modifieLe],
+  )
+  await c.query(
+    `DELETE FROM conversations WHERE compte_id = $1 AND id IN (SELECT id FROM conversations WHERE compte_id = $1 ORDER BY modifie_le DESC OFFSET $2)`,
+    [compteId, PLAFOND_CONVERSATIONS],
+  )
+  return rowCount ? "ok" : "ignore"
+}
+
+export const ecrireConversation = (compteId: string, conv: StoredConversation, modifieLe: string) => transaction((c) => ecrire(c, compteId, conv, modifieLe))
+
+export async function lireConversations(compteId: string): Promise<StoredConversation[]> {
+  const { rows } = await base().query<{ id: string; donnees_chiffrees: string }>("SELECT id, donnees_chiffrees FROM conversations WHERE compte_id = $1 ORDER BY modifie_le DESC LIMIT $2", [compteId, PLAFOND_CONVERSATIONS])
+  if (!rows.length) return []
+  const cle = await cleDuCompte(base(), compteId)
+  return rows.map((r) => JSON.parse(dechiffrer(r.donnees_chiffrees, cle, ctx(compteId, r.id))) as StoredConversation)
+}
+
+export async function supprimerConversation(compteId: string, id: string): Promise<void> {
+  await base().query("DELETE FROM conversations WHERE compte_id = $1 AND id = $2", [compteId, id])
+}
+
+export async function supprimerConversations(compteId: string): Promise<number> {
+  return transaction(async (c) => {
+    if (sabotage("effacement_partiel")) return 0
+    const { rowCount } = await c.query("DELETE FROM conversations WHERE compte_id = $1", [compteId])
+    await c.query("DELETE FROM conversations_sensibles WHERE compte_id = $1", [compteId])
+    return rowCount ?? 0
+  })
+}
+
+/** Import à la première connexion, par lots : le corps d'une requête Vercel est limité (4,5 Mo, supposé). Rend ce qui a été pris et ce qui a été écarté. */
+export async function importerConversations(compteId: string, liste: StoredConversation[]): Promise<{ importees: string[]; exclues: string[] }> {
+  const importees: string[] = [], exclues: string[] = []
+  for (const conv of liste) {
+    if (!importable(conv)) {
+      exclues.push(conv.id)
+      continue
+    }
+    const r = await ecrireConversation(compteId, conv, conv.updatedAt)
+    if (r === "ok" || r === "ignore") importees.push(conv.id)
+    else exclues.push(conv.id)
+  }
+  return { importees, exclues }
+}
+
+/** Ce que le compte contient côté serveur. Les conversations locales restent à ajouter dans le navigateur (étude v2, section 4). */
+export async function exporterDonnees(compteId: string, email: string) {
+  const { prenomDe, lireProfil } = await import("./profil")
+  const profil = await lireProfil(compteId)
+  const cle = await cleDuCompte(base(), compteId)
+  const { rows: droits } = await base().query("SELECT source, offre, payeur, debut_le, fin_le, fin_prevue, ferme_le, motif_fermeture FROM droits WHERE compte_id = $1 ORDER BY id", [compteId])
+  const { rows: consentements } = await base().query("SELECT sujet, version_texte, valeur, donne_le FROM consentements WHERE compte_id = $1 ORDER BY id", [compteId])
+  return {
+    email,
+    profil: profil
+      ? {
+          prenom: await prenomDe(compteId, profil.prenom_chiffre),
+          naissance: profil.naissance_chiffree ? dechiffrer(profil.naissance_chiffree, cle, `naissance:${compteId}`) : null,
+          classe: profil.classe,
+          voie: profil.voie,
+          notifications: profil.notifications,
+        }
+      : null,
+    droits,
+    consentements,
+    conversations: await lireConversations(compteId),
+  }
+}
+
+/** Après une restauration de sauvegarde : ce qui avait été effacé le redevient (étude du 03/11, 7.4). Rend le nombre de comptes retirés. */
+export async function rejouerEffacements(): Promise<number> {
+  const { rows: comptes } = await base().query<{ id: string }>("SELECT id FROM comptes")
+  const { rows: effaces } = await base().query<{ compte_hache: string }>("SELECT compte_hache FROM effacements")
+  const liste = new Set(effaces.map((e) => e.compte_hache))
+  let n = 0
+  for (const { id } of comptes) {
+    if (liste.has(hacher(`compte:${id}`))) {
+      await base().query("DELETE FROM comptes WHERE id = $1", [id])
+      n++
+    }
+  }
+  return n
+}
