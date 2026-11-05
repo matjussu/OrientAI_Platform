@@ -4,23 +4,25 @@
 import { timingSafeEqual } from "node:crypto"
 
 import { Hono } from "hono"
+import { z } from "zod"
 
 import { alerterMatteo } from "./alertes"
 import { auth, CODES_AUTH } from "./auth"
 import { AvisSchema, avisSigneValide } from "./avis"
 import { base, transaction } from "./base"
 import { utiliserCode } from "./codes"
-import { lireCompteur, solderAvis, solderToutesPannes } from "./compteur"
+import { lireCompteur, solderAvis } from "./compteur"
 import { EcritureSchema, ecrireConversation, exporterDonnees, importerConversations, ImportSchema, lireConversations, retirerSiSensible, supprimerConversation, supprimerConversations } from "./conversations"
 import { envoyerCourriel, enProduction, lireCourriels } from "./courriel"
 import { courrielAncienneAdresse, courrielParentSuppression, courrielSuppression } from "./gabarits"
-import { effacerInactifs } from "./inactivite"
 import { lireMoi } from "./moi"
-import { fermerDroitsExpires, outil } from "./outil"
-import { effacerCompte, modifierProfil, nettoyerAbandons, PatchProfilSchema, purgerEffacements, purgerTraces } from "./profil"
+import { outil } from "./outil"
+import { effacerCompte, modifierProfil, PatchProfilSchema } from "./profil"
 import { resilierPourSuppression } from "./resiliation"
+import { sabotage } from "./sabotage"
 import { sujetDe } from "./billet"
 import { compteDepuisSession } from "./session"
+import { lireEffacements, passerTacheQuotidienne, reinjecterEffacements, signalerTacheEnRetard } from "./taches"
 
 export const comptes = new Hono()
 
@@ -122,6 +124,7 @@ comptes.post("/v1/moteur/avis", async (c) => {
   const lu = AvisSchema.safeParse(brut)
   if (!lu.success) return c.json({ error: "Avis illisible.", code: "VALIDATION_ERROR" }, 400)
   const r = await solderAvis(lu.data, retirerSiSensible)
+  await signalerTacheEnRetard()
   return r === "inconnu" ? c.json({ error: "Tour inconnu.", code: "TOUR_INCONNU" }, 404) : c.json({ ok: true, etat: r })
 })
 
@@ -202,20 +205,50 @@ comptes.post("/v1/codes/utiliser", async (c) => {
   return c.json(await moi(c.req.raw.headers))
 })
 
-/** E-mails affichés sans envoi (contrat, section 9). Refusée en production, et ce refus a son test. */
+/**
+ * E-mails affichés sans envoi (contrat, section 9) : la route rend les codes de connexion. Fermée par défaut, préversions comprises : il faut `CLAIRIERE_DEV_COURRIELS=1`, et jamais en production. Chaque refus a son test.
+ */
 comptes.get("/dev/courriels", async (c) => {
-  if (enProduction() || (process.env.CLAIRIERE_COURRIEL ?? "affiche") !== "affiche") return c.json({ error: "Not found", code: "INTERNAL" }, 404)
+  const ouverte = process.env.CLAIRIERE_DEV_COURRIELS === "1" || sabotage("courriels_ouverts")
+  if (!ouverte || enProduction() || (process.env.CLAIRIERE_COURRIEL ?? "affiche") !== "affiche") return c.json({ error: "Not found", code: "INTERNAL" }, 404)
   return c.json({ courriels: await lireCourriels(c.req.query("a") ?? "") })
 })
 
-/** Tâche protégée : onboardings abandonnés, hachages d'effacement périmés. Aucun cron posé (`vercel.json`) : c'est un geste de mise en service. */
-comptes.post("/v1/taches/nettoyage", async (c) => {
-  const secret = process.env.CLAIRIERE_TACHES_SECRET
-  const recu = Buffer.from(c.req.header("authorization") ?? "")
+/**
+ * `CRON_SECRET` est le seul nom que Vercel envoie de lui-même, en `Authorization: Bearer` (doc lue le 05/11, cron-jobs/manage-cron-jobs). Absent ou court (la doc demande 16 caractères au moins) : tout est refusé.
+ */
+function tacheAutorisee(entete: string | undefined): boolean {
+  if (sabotage("tache_sans_secret")) return true
+  const secret = process.env.CRON_SECRET
+  if (!secret || secret.length < 16 || !entete) return false
+  const recu = Buffer.from(entete)
   const attendu = Buffer.from(`Bearer ${secret}`)
-  if (!secret || recu.length !== attendu.length || !timingSafeEqual(recu, attendu)) return c.json({ error: "Refusé.", code: "INTERNAL" }, 401)
-  const abandons = await nettoyerAbandons()
-  await purgerEffacements()
-  await purgerTraces()
-  return c.json({ abandons, pannes: await solderToutesPannes(), droits_fermes: await fermerDroitsExpires(), ...(await effacerInactifs()) })
+  return recu.length === attendu.length && timingSafeEqual(recu, attendu)
+}
+const REFUSE = { error: "Refusé.", code: "INTERNAL" } as const
+
+/** Vercel appelle en GET, sans suivre de redirection, et ne journalise pas une réponse en cache (doc lue le 05/11). Une panne rend 500 : c'est ce que montre sa page des crons. */
+comptes.get("/v1/taches/quotidienne", async (c) => {
+  if (!tacheAutorisee(c.req.header("authorization"))) return c.json(REFUSE, 401)
+  c.header("cache-control", "no-store")
+  const passage = await passerTacheQuotidienne()
+  return c.json(passage, !passage.deja_en_cours && !passage.ok ? 500 : 200)
+})
+
+/** Restauration d'une sauvegarde : l'export d'avant, la remise d'après (fiche de mise en service). Des hachages et des dates, rien d'autre. */
+comptes.get("/v1/taches/effacements", async (c) => {
+  if (!tacheAutorisee(c.req.header("authorization"))) return c.json(REFUSE, 401)
+  c.header("cache-control", "no-store")
+  return c.json({ effacements: await lireEffacements() })
+})
+
+const ReinjectionSchema = z.object({
+  effacements: z.array(z.object({ compte_hache: z.string().regex(/^[0-9a-f]{64}$/), efface_le: z.string().datetime({ offset: true }), purger_le: z.string().datetime({ offset: true }) })).max(100_000),
+})
+
+comptes.post("/v1/taches/effacements", async (c) => {
+  if (!tacheAutorisee(c.req.header("authorization"))) return c.json(REFUSE, 401)
+  const lu = ReinjectionSchema.safeParse(await c.req.json().catch(() => null))
+  if (!lu.success) return c.json({ error: "Liste illisible.", code: "VALIDATION_ERROR" }, 400)
+  return c.json(await reinjecterEffacements(lu.data.effacements))
 })

@@ -11,6 +11,11 @@ export type Sabotage =
   | "solde_double" // un second avis solde encore
   | "sensible_stockee" // une conversation sensible reste en base
   | "effacement_partiel" // l'effacement laisse les conversations
+  | "tache_sans_secret" // la tâche quotidienne s'ouvre à n'importe qui
+  | "tache_panne_muette" // une étape en panne se dit réussie
+  | "tache_retard_muet" // plus aucun passage, et personne n'est prévenu
+  | "rejeu_inerte" // le rejeu des effacements ne retire rien
+  | "courriels_ouverts" // la route des e-mails affichés ignore son drapeau
   | "webhook_sans_signature" // n'importe qui ouvre un droit par le webhook
   | "session_autre_compte" // confirmer ouvre le droit d'un autre compte
   | "mineur_sans_accord" // un mineur paie sans l'accord d'un parent

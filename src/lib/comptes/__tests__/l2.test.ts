@@ -245,13 +245,13 @@ describe("onboarding", () => {
   })
 
   it("abandon : effacé après 7 jours par la tâche protégée, jamais avant", async () => {
-    process.env.CLAIRIERE_TACHES_SECRET = "secret-taches"
+    process.env.CRON_SECRET = "secret-taches-assez-long"
     const vieux = await connecter()
     const recent = await connecter()
     const fini = await inscrire()
     await base().query("UPDATE comptes SET cree_le = now() - interval '8 days' WHERE id = ANY($1)", [[vieux.id, fini.id]])
-    expect((await appeler("POST", "/v1/taches/nettoyage")).statut).toBe(401)
-    expect((await appeler("POST", "/v1/taches/nettoyage", undefined, null, { authorization: "Bearer secret-taches" })).statut).toBe(200)
+    expect((await appeler("GET", "/v1/taches/quotidienne")).statut).toBe(401)
+    expect((await appeler("GET", "/v1/taches/quotidienne", undefined, null, { authorization: "Bearer secret-taches-assez-long" })).statut).toBe(200)
     expect(await compter("comptes", "id", vieux.id)).toBe(0)
     expect(await compter("comptes", "id", recent.id)).toBe(1)
     expect(await compter("comptes", "id", fini.id)).toBe(1)

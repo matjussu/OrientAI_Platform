@@ -1,6 +1,6 @@
 /**
  * Envoi des e-mails (docs/comptes/CONTRACT.md, section 9). Une seule fonction, deux transports.
- * - `affiche` : rien ne part, le message va dans `courriels_affiches`, lu par `GET /api/dev/courriels`. Seul mode possible hors production.
+ * - `affiche` : rien ne part, le message va dans `courriels_affiches`, lu par `GET /api/dev/courriels` si `CLAIRIERE_DEV_COURRIELS=1`. Seul mode possible hors production.
  * - `scaleway` : Scaleway Transactional Email, Paris. **Jamais joué** : aucun compte à ce jour, et le brief interdit tout vrai e-mail. Forme de
  *   l'appel lue dans la doc, à relire à la mise en service.
  *

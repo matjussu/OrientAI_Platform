@@ -173,18 +173,3 @@ export async function exporterDonnees(compteId: string, email: string) {
     conversations: await lireConversations(compteId),
   }
 }
-
-/** Après une restauration de sauvegarde : ce qui avait été effacé le redevient (étude du 03/11, 7.4). Rend le nombre de comptes retirés. */
-export async function rejouerEffacements(): Promise<number> {
-  const { rows: comptes } = await base().query<{ id: string }>("SELECT id FROM comptes")
-  const { rows: effaces } = await base().query<{ compte_hache: string }>("SELECT compte_hache FROM effacements")
-  const liste = new Set(effaces.map((e) => e.compte_hache))
-  let n = 0
-  for (const { id } of comptes) {
-    if (liste.has(hacher(`compte:${id}`))) {
-      await base().query("DELETE FROM comptes WHERE id = $1", [id])
-      n++
-    }
-  }
-  return n
-}

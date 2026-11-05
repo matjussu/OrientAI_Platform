@@ -127,7 +127,7 @@ try {
   check(sante.billet.etat === "exige" && sante.budget.plafond_usd === 2, "moteur en `exige`, plafond de 2 USD")
   lancer("site", "./node_modules/.bin/next", ["start", "--port", String(portSite)], process.cwd(), {
     ORIENTIA_API_URL: MOTEUR, ORIENTIA_API_KEY: CLE, CLAIRIERE_SUJET_SECRET: "chaine-sujet", DATABASE_URL: DB, BETTER_AUTH_SECRET: "chaine-better-auth-au-moins-32-octets-ici", BETTER_AUTH_URL: BASE,
-    CLAIRIERE_CLE_MAITRESSE: Buffer.alloc(32, 9).toString("base64"), CLAIRIERE_COURRIEL: "affiche", ...SECRETS,
+    CLAIRIERE_CLE_MAITRESSE: Buffer.alloc(32, 9).toString("base64"), CLAIRIERE_COURRIEL: "affiche", CLAIRIERE_DEV_COURRIELS: "1", ...SECRETS,
   })
   await attendre(`${BASE}/api/health`)
 

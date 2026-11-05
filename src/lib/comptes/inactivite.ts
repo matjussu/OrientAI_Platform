@@ -4,14 +4,23 @@ import { envoyerCourriel } from "./courriel"
 import { courrielAvantEffacement } from "./gabarits"
 import { effacerCompte } from "./profil"
 
-export async function effacerInactifs(): Promise<{ prevenus: number; effaces: number }> {
+/** Une adresse qui échoue ne bloque ni les autres ni les effacements dus : elle n'est pas marquée, et se retente le lendemain (`echecs`). `reste` : la tâche a une échéance, le reliquat attend le lendemain. */
+export async function effacerInactifs(reste: () => boolean = () => true): Promise<{ prevenus: number; effaces: number; echecs: number }> {
   const { rows: aPrevenir } = await base().query<{ id: string; email: string; le: string }>(
     `SELECT c.id, c.email, to_char(p.derniere_activite + interval '12 months', 'DD/MM/YYYY') AS le FROM profils p JOIN comptes c ON c.id = p.compte_id
      WHERE p.derniere_activite < now() - interval '11 months' AND p.avis_effacement_le IS NULL`,
   )
   let prevenus = 0
+  let echecs = 0
   for (const c of aPrevenir) {
-    await envoyerCourriel(courrielAvantEffacement(c.email, c.le))
+    if (!reste()) break
+    try {
+      await envoyerCourriel(courrielAvantEffacement(c.email, c.le))
+    } catch (e) {
+      console.error(JSON.stringify({ level: "error", tache: "avant_effacement", erreur: (e as Error).message.slice(0, 160) }))
+      echecs++
+      continue
+    }
     await base().query("UPDATE profils SET avis_effacement_le = now() WHERE compte_id = $1", [c.id])
     prevenus++
   }
@@ -19,6 +28,11 @@ export async function effacerInactifs(): Promise<{ prevenus: number; effaces: nu
     `SELECT c.id, c.email FROM profils p JOIN comptes c ON c.id = p.compte_id
      WHERE p.derniere_activite < now() - interval '12 months' AND p.avis_effacement_le IS NOT NULL AND p.avis_effacement_le < now() - interval '25 days'`,
   )
-  for (const c of aEffacer) await transaction((client) => effacerCompte(client, c.id, c.email))
-  return { prevenus, effaces: aEffacer.length }
+  let effaces = 0
+  for (const c of aEffacer) {
+    if (!reste()) break
+    await transaction((client) => effacerCompte(client, c.id, c.email))
+    effaces++
+  }
+  return { prevenus, effaces, echecs }
 }

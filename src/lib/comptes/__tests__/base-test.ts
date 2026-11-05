@@ -24,6 +24,7 @@ export function monterEnv(url: string) {
   process.env.BETTER_AUTH_URL = "http://front.test"
   process.env.CLAIRIERE_CLE_MAITRESSE = CLE_MAITRESSE_TEST
   process.env.CLAIRIERE_COURRIEL = "affiche"
+  process.env.CLAIRIERE_DEV_COURRIELS = "1"
   process.env.CLAIRIERE_BILLET_SECRET = "secret-de-test-billet"
   process.env.CLAIRIERE_SUJET_SECRET = "secret-de-test-sujet"
   process.env.CLAIRIERE_AVIS_SECRET = "secret-de-test-avis"

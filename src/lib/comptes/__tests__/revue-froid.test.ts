@@ -430,19 +430,19 @@ describe("effacement : ce qui est effacé ne revient pas", () => {
   })
 
   it("la tâche de nettoyage ne garde ni adresse, ni IP, ni code au-delà de leur usage", async () => {
-    process.env.CLAIRIERE_TACHES_SECRET = "secret-taches"
+    process.env.CRON_SECRET = "secret-taches-assez-long"
     const vieux = "ancienne@exemple.test"
     await base().query("INSERT INTO envois_codes (cle, fenetre) VALUES ($1, now() - interval '2 days')", [vieux])
     await base().query("INSERT INTO codes (id, identifiant, valeur, expire_le) VALUES ('code-perime', $1, 'x', now() - interval '2 days')", [`sign-in-otp-${vieux}`])
     await base().query("INSERT INTO limites (id, cle, compte, dernier_appel) VALUES ('limite-perimee', '198.51.100.9|/x', 1, $1)", [Date.now() - 3 * 86_400_000])
     await base().query("INSERT INTO plafonds_visiteurs (cle, jour, tours) VALUES ('adresse:vieille', (now() - interval '3 days')::date, 1)")
-    const r = await appeler("POST", "/v1/taches/nettoyage", {}, null, { authorization: "Bearer secret-taches" })
+    const r = await appeler("GET", "/v1/taches/quotidienne", undefined, null, { authorization: "Bearer secret-taches-assez-long" })
     expect(r.statut).toBe(200)
     expect((await base().query("SELECT 1 FROM envois_codes WHERE cle = $1", [vieux])).rows).toEqual([])
     expect((await base().query("SELECT 1 FROM codes WHERE id = 'code-perime'")).rows).toEqual([])
     expect((await base().query("SELECT 1 FROM limites WHERE id = 'limite-perimee'")).rows).toEqual([])
     expect((await base().query("SELECT 1 FROM plafonds_visiteurs WHERE cle = 'adresse:vieille'")).rows).toEqual([])
-    delete process.env.CLAIRIERE_TACHES_SECRET
+    delete process.env.CRON_SECRET
   })
 })
 
