@@ -134,6 +134,7 @@ ferme avec la mesure qui le ferme.
 | verify/clairiere/rendez-vous.verif.mjs vise la page complète, masquée depuis le 05/11 (19.23) | à l'ouverture de Rendez-vous | décision du 03/11 |
 | Conformité au pixel des écrans du chantier hors CI : `parcours.verif.mjs` se joue à la main | selon Matteo | consigne 14300, 05/11 |
 
+| Conversation : ce qui faisait défiler la page au-dessus du fil (décalage de 73 px au téléphone, barre remontée de 124 px à l'ordinateur) | à trouver si cela revient | vu sur les planches du 05/11, après plusieurs questions ; reproduit une fois sur deux parcours, pas sur un parcours plus court ; supposé venir de la prise de focus ou du contrôle de clic de Playwright. `overflow: clip` l'empêche (parcours-chaine.verif, scénarios 6 et 15), la cause n'est pas établie |
 ## Fermés
 
 | Item | Mesure qui le ferme |

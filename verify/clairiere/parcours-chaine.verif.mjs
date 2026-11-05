@@ -181,6 +181,9 @@ const a6 = adresse(6)
     await p.locator(".cq-tel .claire").nth(["deux", "trois", "quatre", "cinq"].indexOf(n) + 1).waitFor({ timeout: 25000 })
     await p.locator(".cq-tel").getByRole("button", { name: "Envoyer" }).waitFor({ timeout: 25000 })
   }
+  // Le décor du bas dépasse de la page sans y être visible : elle ne doit jamais se décaler (oracle du 05/11, décalage de 73 px vu sur la planche).
+  const decalage = await p.evaluate(() => { const m = document.querySelector("#main-tel"); m.scrollLeft = 73; return [m.scrollLeft, m.scrollTop] })
+  check(decalage[0] === 0 && decalage[1] === 0, `6. la page de la conversation ne peut pas se décaler (${decalage})`)
   const reste = async () => (await (await p.request.get(`${BASE}/api/v1/moi`)).json()).reste
   await p.waitForTimeout(1500)
   check((await reste()) === 0, `6. cinq questions soldées par le serveur (reste ${await reste()})`)
@@ -275,7 +278,7 @@ const a12 = adresse(12)
   const { ctx, page: p, erreurs } = await ouvrir()
   await jusquAuxOffres(p, a12, "14032005")
   check(await p.getByText("9,90 € par mois").first().isVisible(), "12. les cartes affichent le montant lu chez Stripe")
-  check(await p.getByText(/importantes par e-mail, bientôt/).first().isVisible(), "12. la ligne des rappels dit bientôt")
+  check(await p.getByText(/dates par e-mail : bientôt/).first().isVisible(), "12. la ligne des rappels dit bientôt")
   await p.getByRole("button", { name: "Choisir au mois" }).click()
   await p.waitForURL("**/paiement", { timeout: 20000 })
   await titre(p, "Votre paiement")
@@ -345,6 +348,18 @@ const parent = `parent.${process.pid}@exemple.fr`
   await titre(q, "C'est fait")
   check(Boolean((await moiDe(p)).resiliation_le), "13. le parent résilie par son lien, sans compte")
   await ctxParent.close()
+  await ctx.close()
+}
+
+// 15. À l'ordinateur aussi, la conversation ne se décale pas (oracle du 05/11 : barre remontée de 124 px, en-tête disparu).
+{
+  const { ctx, page: p } = await ouvrir({ width: 1280, height: 860 })
+  await p.goto(`${BASE}/`)
+  await poser(p, "Quelles licences de maths à Rennes ?", ".cq-ordi")
+  await p.waitForURL(/\/conversation\//, { timeout: 20000 })
+  await p.locator(".cq-ordi section.lecture").waitFor({ timeout: 20000 })
+  const v = await p.evaluate(() => { const m = document.querySelector(".cq-ordi section.lecture"); m.scrollTop = 124; return getComputedStyle(m).overflow === "clip" ? m.scrollTop : -1 })
+  check(v === 0, `15. la conversation à l'ordinateur ne peut pas se décaler (${v})`)
   await ctx.close()
 }
 
