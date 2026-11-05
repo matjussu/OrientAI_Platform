@@ -48,6 +48,15 @@ export type ResultatProfil =
   | { ok: true; profil: LigneProfil }
   | { ok: false; statut: 400 | 403 | 409; code: "VALIDATION_ERROR" | "AGE_REFUSE"; message: string; supprime?: boolean }
 
+/**
+ * `majeur_le` reste en clair pour les règles sans déchiffrement, mais au jour près c'était la date de naissance, recopiée (naissance + 18 ans). Le 1er du mois suivant ne dit plus que le mois,
+ * et ne dit jamais majeur trop tôt. L'exact se lit dans la date chiffrée (`moi.ts`).
+ */
+export function auMoisSuivant(jour: string): string {
+  const d = new Date(`${jour}T00:00:00Z`)
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)).toISOString().slice(0, 10)
+}
+
 const hacherCompte = (id: string) => createHash("sha256").update(`compte:${id}`).digest("hex")
 
 /** Supprime le compte et tout ce qui en dépend (clés étrangères en cascade). `effacements` garde le seul hachage, 8 jours (étude du 03/11, 7.4). */
@@ -57,8 +66,10 @@ export async function effacerCompte(client: Pick<PoolClient, "query">, compteId:
     await client.query("DELETE FROM sessions WHERE compte_id = $1", [compteId])
     return
   }
-  await client.query("DELETE FROM codes WHERE identifiant LIKE $1", [`%${email.toLowerCase()}%`])
+  // `position`, pas `LIKE` : le _ d'une adresse y serait un joker, et le code d'une autre adresse partirait avec.
+  await client.query("DELETE FROM codes WHERE position($1 in identifiant) > 0", [email.toLowerCase()])
   await client.query("DELETE FROM envois_codes WHERE cle = $1", [email.toLowerCase()])
+  await client.query("DELETE FROM me_prevenir WHERE email = $1", [email.toLowerCase()])
   await client.query("DELETE FROM comptes WHERE id = $1", [compteId])
 }
 
@@ -86,7 +97,7 @@ export async function modifierProfil(compteId: string, email: string, p: PatchPr
         return { ok: false as const, statut: 400 as const, code: "VALIDATION_ERROR" as const, message: "Date de naissance invalide." }
       }
       poser("naissance_chiffree", chiffrer(p.naissance, cle, `naissance:${compteId}`))
-      poser("majeur_le", verdict.majeurLe)
+      poser("majeur_le", auMoisSuivant(verdict.majeurLe))
     }
     const classe = p.classe ?? actuel.classe
     if (p.classe !== undefined) {
@@ -138,4 +149,13 @@ export async function nettoyerAbandons(jours = 7): Promise<number> {
 /** Rejoué après une restauration de sauvegarde (étude du 03/11, 7.4), et purge des hachages passés 8 jours. */
 export async function purgerEffacements(): Promise<void> {
   await base().query("DELETE FROM effacements WHERE purger_le < now()")
+}
+
+/** Ce qui ne sert qu'un moment ne reste pas : adresses qui ont demandé un code, IP des limites de Better Auth, codes périmés, plafonds d'hier. Les clés sensibles suivent l'effacement après 12 mois. */
+export async function purgerTraces(): Promise<void> {
+  await base().query("DELETE FROM codes WHERE expire_le < now() - interval '1 day'")
+  await base().query("DELETE FROM envois_codes WHERE fenetre < now() - interval '1 day'")
+  await base().query("DELETE FROM limites WHERE dernier_appel < $1", [Date.now() - 86_400_000])
+  await base().query("DELETE FROM plafonds_visiteurs WHERE jour < (now() AT TIME ZONE 'Europe/Paris')::date - 1")
+  await base().query("DELETE FROM conversations_sensibles WHERE depuis < now() - interval '13 months'")
 }

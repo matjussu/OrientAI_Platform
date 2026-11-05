@@ -21,7 +21,7 @@ import {
   type StoredHistory,
   type StoredMessage,
 } from "@/lib/storage/conversations"
-import { arrivee, envoyerChangements } from "@/lib/comptes/synchro"
+import { arrivee, effacerSurLeServeur, envoyerChangements } from "@/lib/comptes/synchro"
 
 type ConversationStatus = "idle" | "loading" | "error"
 
@@ -274,6 +274,7 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
         ...prev,
         conversations: prev.conversations.filter((c) => c.id !== id),
       }))
+      effacerSurLeServeur(id)
       if (activeId === id) setActiveIdState(null)
     },
     [activeId],
@@ -300,6 +301,7 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const clearAll = useCallback(() => {
+    effacerSurLeServeur("*")
     setHistory({ version: 2, conversations: [] })
     setActiveIdState(null)
     setStatus("idle")

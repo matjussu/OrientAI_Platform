@@ -2,7 +2,9 @@
  * `GET /api/v1/moi` (docs/comptes/CONTRACT.md, section 6). Sans cache : la barre lit cette réponse, le serveur garde le dernier mot.
  * L2 : compte, profil, droit. L3 ajoute le compteur (`reste`, `retour_le`, `pause`) par `lireCompteur`.
  */
+import { AGE_MAJORITE, anniversaire, aujourdhuiParis } from "./age"
 import { base } from "./base"
+import { cleDuCompte, dechiffrer } from "./chiffre"
 import { droitOuvert } from "./droits"
 import { etapeDe, lireProfil, prenomDe } from "./profil"
 import { compteDepuisSession } from "./session"
@@ -46,12 +48,13 @@ export async function lireMoi(
   const [profil, droit] = await Promise.all([lireProfil(compte.id), droitOuvert(compte.id)])
   // Une seule écriture par jour au plus : sert à l'effacement après 12 mois sans connexion.
   await base().query("UPDATE profils SET derniere_activite = now() WHERE compte_id = $1 AND derniere_activite < now() - interval '1 day'", [compte.id])
-  const majeurLe = profil?.majeur_le ? new Date(`${profil.majeur_le}T00:00:00+01:00`) : null
+  // La date chiffrée, pas `majeur_le`, arrondi au mois (`profil.ts`).
+  const naissance = profil?.naissance_chiffree ? dechiffrer(profil.naissance_chiffree, await cleDuCompte(base(), compte.id), `naissance:${compte.id}`) : null
   return {
     connecte: true,
     offre: droit?.offre ?? "gratuit",
     ...(await compteur({ compteId: compte.id, premium: Boolean(droit) })),
-    mineur: majeurLe ? majeurLe.getTime() > Date.now() : null,
+    mineur: naissance ? anniversaire(naissance, AGE_MAJORITE) > aujourdhuiParis() : null,
     payeur: droit?.payeur ?? null,
     resiliation_le: iso(droit?.fin_prevue),
     fin_le: iso(droit?.fin_le),

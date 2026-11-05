@@ -36,6 +36,8 @@ export interface DemandeBillet {
   classe: ClasseBillet
   mode: ModeBillet
   motifPause?: MotifPause
+  /** Mode `quota` : une détresse reçoit l'aide seule, sans cerveau (contrat, 2). Un moteur qui ne connaît pas ce champ l'ignore. */
+  sansCerveau?: boolean
   maintenant?: number
 }
 
@@ -58,6 +60,7 @@ export function billetDuTour(d: DemandeBillet): BilletSigne {
   const charge = {
     v: 1, tour_id: tourId, sujet, cid: d.cid, classe: d.classe, mode: d.mode, iat, exp: iat + DUREE_BILLET_S,
     ...(d.motifPause ? { motif_pause: d.motifPause } : {}),
+    ...(d.sansCerveau ? { sans_cerveau: true } : {}),
   }
   return { billet: signerBillet(charge, secret), tourId, sujet }
 }

@@ -15,7 +15,7 @@ import { useDroits } from "@/contexts/droits-context"
 import { ETAPE_REPRISE } from "@/lib/clairiere/attente-tour"
 import { espacesFines } from "@/lib/clairiere/corps"
 import { modeleReponse } from "@/lib/clairiere/reponse"
-import { envoyerSignalement, type Motif } from "@/lib/clairiere/signalement"
+import { corpsSignalement, envoyerSignalement, type Motif } from "@/lib/clairiere/signalement"
 import { arriveeEnCours, DUREE_SCENE } from "@/lib/clairiere/scene"
 import { donneesDone, estNeutre, TITRE_NEUTRE, titreAJour } from "@/lib/clairiere/titre-conversation"
 import type { StoredMessage } from "@/lib/storage/conversations"
@@ -165,7 +165,7 @@ export function PageConversation() {
       const question = m ? questionDe(conversation.messages, m.id) : null
       if (!m || !done?.tour_id || !question) return
       setSignal({ ...signal, etat: "envoi" })
-      const ok = await envoyerSignalement({
+      const ok = await envoyerSignalement(corpsSignalement({
         conversation_id: conversation.id,
         tour_id: done.tour_id,
         motif,
@@ -173,7 +173,7 @@ export function PageConversation() {
         question,
         reponse: m.content,
         version: typeof done.version === "string" ? done.version : "inconnue",
-      })
+      }, done as { crise?: unknown; aide?: unknown; sensible?: unknown }))
       if (!ok) {
         setSignal({ messageId: m.id, etat: "echec" })
         return

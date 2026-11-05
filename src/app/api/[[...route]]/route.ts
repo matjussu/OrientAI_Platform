@@ -184,6 +184,13 @@ app.post(
     const reservation = await reserverTour(c.req.raw.headers, input.tour_cle ?? crypto.randomUUID(), input.conversation_id)
     if (reservation.identite?.cookieAPoser) c.header("set-cookie", reservation.identite.cookieAPoser, { append: true })
     if (reservation.refus) return c.json({ error: reservation.message, code: reservation.code, request_id: crypto.randomUUID() }, reservation.statut)
+    // Rafale d'une adresse sans compte : la forme du filtre en panne (contrat, 3.3), le mur avec l'encart d'aide, sans appel au moteur, donc sans coût.
+    if (reservation.murLocal) {
+      return new Response(`data: ${JSON.stringify({ type: "mur", code: "PAUSE", motif: "indisponible", aide: true, request_id: crypto.randomUUID() })}\n\n`, {
+        status: 200,
+        headers: { "content-type": "text/event-stream", "cache-control": "no-cache, no-transform" },
+      })
+    }
     const { billet, tourId, suivi, alerte } = reservation
     const requestId = tourId
     if (alerte) void alerterMatteo("seuil de questions", alerte)
@@ -210,6 +217,12 @@ app.post(
       )
     }
 
+    // Parti avant l'appel : le moteur n'a rien reçu, la réservation revient.
+    if (c.req.raw.signal.aborted) {
+      await rendre()
+      return new Response(null, { status: 499 })
+    }
+
     try {
       const corps = { question: input.question, conversation_id: input.conversation_id, history: input.history?.slice(-6) }
       const upstream = await fetch(`${apiUrl.replace(/\/$/, "")}/v2/answer/stream`, {
@@ -234,8 +247,9 @@ app.post(
       // au format JSON (pas SSE) — le client distinguera content-type pour parser.
       if (!upstream.ok) {
         const upstreamBody = await upstream.text().catch(() => "")
-        // Le moteur n'a pas lancé le tour : la réservation revient (contrat, 3.4), la reprise après 409 la reprendra.
-        await rendre()
+        // Le moteur n'a pas lancé le tour : la réservation revient (contrat, 3.4), la reprise après 409 la reprendra. Sauf `BILLET_DEJA_UTILISE` : ce même tour est lancé, par un envoi
+        // parti en même temps. Le rendre offrirait la question : deux envois de la même clé, et elle ne comptait plus (revue du 05/11).
+        if (!(upstream.status === 409 && upstreamBody.includes('"BILLET_DEJA_UTILISE"'))) await rendre()
 
         // Codes du backend v2 transmis tels quels : conversation occupée (409), v2 non démarré (503).
         if (upstream.status === 409 || upstream.status === 503) {
@@ -268,7 +282,6 @@ app.post(
               route: "/api/v1/ask/stream",
               request_id: requestId,
               error_type: "validation_upstream",
-              body: upstreamBody.slice(0, 500),
             }),
           )
           return c.json(
@@ -308,7 +321,6 @@ app.post(
             request_id: requestId,
             error_type: "unavailable_upstream",
             status: upstream.status,
-            body: upstreamBody.slice(0, 200),
           }),
         )
         return c.json(
@@ -365,7 +377,8 @@ app.post(
       if (reservation.identite?.cookieAPoser) entetesFlux.append("set-cookie", reservation.identite.cookieAPoser)
       return new Response(upstream.body, { status: 200, headers: entetesFlux })
     } catch (error) {
-      await rendre()
+      // L'élève a coupé pendant l'attente : le moteur a peut-être déjà lancé le tour, et il va au bout. On ne rend rien : l'avis solde, ou la panne après 10 minutes.
+      if (!c.req.raw.signal.aborted) await rendre()
       console.error(
         JSON.stringify({
           level: "error",
@@ -373,7 +386,7 @@ app.post(
           request_id: requestId,
           latency_ms: Date.now() - startedAt,
           error_type: "fetch_failed",
-          message: error instanceof Error ? error.message : String(error),
+          message: error instanceof Error ? error.name : "inconnue",
         }),
       )
       return c.json(
@@ -405,7 +418,20 @@ class ResumeDelaiDepasse extends Error {}
 async function entreeDe(entetes: Headers): Promise<string> {
   if (!process.env.DATABASE_URL) return entreeAdresse(entetes)
   try {
-    return (await identiteDe(entetes)).entree
+    // Sans cookie, `identiteDe` tire un visiteur neuf à chaque appel : le plafond de résumés et la limite de débit par sujet ne bornaient plus rien (revue du 05/11). C'est donc l'adresse.
+    const identite = await identiteDe(entetes)
+    return identite.cookieAPoser ? entreeAdresse(entetes) : identite.entree
+  } catch {
+    return entreeAdresse(entetes)
+  }
+}
+
+/** Le résumé : un compte, sinon l'adresse. Un cookie de visiteur s'obtient d'un appel à la question, et chaque cookie aurait valu 5 résumés. */
+async function entreeResume(entetes: Headers): Promise<string> {
+  if (!process.env.DATABASE_URL) return entreeAdresse(entetes)
+  try {
+    const identite = await identiteDe(entetes)
+    return identite.compte ? identite.entree : entreeAdresse(entetes)
   } catch {
     return entreeAdresse(entetes)
   }
@@ -493,7 +519,7 @@ app.post(
       const { billet } = billetDuTour({
         tourCle: requestId,
         cid: requestId.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64),
-        entreeSujet: await entreeDe(c.req.raw.headers),
+        entreeSujet: await entreeResume(c.req.raw.headers),
         classe: "gratuit",
         mode: "complet",
       })

@@ -115,6 +115,7 @@ export const ApiErrorSchema = z.object({
     "AGE_REFUSE",
     "SESSION_REQUISE",
     "CONVERSATION_SENSIBLE",
+    "CONVERSATION_EFFACEE",
     "TOUR_EN_ATTENTE",
     "CODE_INVALIDE",
     "CODE_EXPIRE",

@@ -14,5 +14,6 @@ export const reglages = () => ({
   samediHeure: entier("CLAIRIERE_SAMEDI_HEURE", 6), // D17, 6 h à Paris
   parAdresseJour: entier("CLAIRIERE_VISITEURS_PAR_ADRESSE", 20, 1), // supposé, étude du 03/11, 6.2 : un lycée sort par une seule adresse
   visiteursJour: entier("CLAIRIERE_VISITEURS_JOUR", 50, 1), // supposé, étude du 03/11, 6.5
+  visiteursParMinute: entier("CLAIRIERE_VISITEURS_PAR_MINUTE", 30, 1), // supposé, revue du 05/11 : au-delà, une rafale, pas des élèves
   soldePanneMinutes: entier("CLAIRIERE_SOLDE_PANNE_MINUTES", 10, 1), // supposé, étude du 03/11, 6.2
 })

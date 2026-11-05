@@ -34,6 +34,16 @@ export type Signalement = z.infer<typeof SignalementSchema>
 
 const DELAI_MS = 10_000
 
+export const TEXTE_RETIRE = "[retiré : message sensible]"
+
+/**
+ * Une réponse de crise ou d'aide peut être signalée, mais le signalement vit 12 mois en clair chez le moteur : le texte de la détresse n'y va pas (D4, revue du 05/11). Le motif et le tour suffisent à relire.
+ * Le moteur a sa propre barrière (`src/api/signalements.py`) ; celle-ci couvre ce que seul le filtre a reconnu.
+ */
+export function corpsSignalement(s: Signalement, done: { crise?: unknown; aide?: unknown; sensible?: unknown } | null): Signalement {
+  return done?.crise || done?.aide || done?.sensible === true ? { ...s, question: TEXTE_RETIRE, reponse: TEXTE_RETIRE, detail: "" } : s
+}
+
 /** Envoi par le relais ; vrai seulement pour 200 ou 201 (C3). Tout le reste, réseau compris, est un échec (Q11). */
 export async function envoyerSignalement(corps: Signalement, fetchImpl: typeof fetch = fetch): Promise<boolean> {
   try {
