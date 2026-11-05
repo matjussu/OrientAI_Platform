@@ -86,7 +86,11 @@ function noeud(n, ind) {
   if (tag === "sc-if") {
     const cond = n.getAttribute("value").match(PUR)[1]
     const enfants = [...n.childNodes].map((c) => noeud(c, ind + 2)).filter(Boolean)
-    return `${pad}{v.${cond} ? (\n${pad}  <>\n${enfants.join("\n")}\n${pad}  </>\n${pad}) : null}`
+    const bloc = `${pad}{v.${cond} ? (\n${pad}  <>\n${enfants.join("\n")}\n${pad}  </>\n${pad}) : null}`
+    // Le paiement réel : les champs et les portefeuilles de la maquette cèdent la place à ceux de Stripe, posés par un portail.
+    const emplacement = { pa_wallets: "portefeuilles", pa_champs: "champs" }[cond]
+    if (emplacement) return `${pad}{v.stripe ? <div ref={v.stripe.${emplacement}} data-emplacement="${emplacement}" style={{ display: "contents" }} /> : null}\n${pad}{!v.stripe && v.${cond} ? (\n${pad}  <>\n${enfants.join("\n")}\n${pad}  </>\n${pad}) : null}`
+    return bloc
   }
   if (tag.startsWith("sc-")) throw new Error(`élément inconnu : ${tag}`)
   const at = attributs(n)
@@ -119,6 +123,8 @@ function scene(cote) {
   const interieur = dedans.map((c) => noeud(c, 5)).filter(Boolean).join("\n")
   // Les feuilles passent derrière le contenu sur écran bas, comme dans l'atelier (z-index 0 au lieu de 4).
   let jsx = `${noeud(feuilles, 2).replace('zIndex: "4"', 'zIndex: v.bas ? "0" : "4"')}\n    <div className="bas-defile">\n      <div className="bas-scene" style={{ position: "relative", ...v.scene }}>\n${interieur}\n      </div>\n    </div>\n    {v.bas ? <div className="bas-ombre" aria-hidden="true" /> : null}`
+  // La mention « Maquette » n'existe qu'en maquette : avec Stripe, elle disparaît.
+  jsx = jsx.replace(/<div className="pa-note"[\s\S]*?<\/div>/g, (bloc) => `{v.stripe ? null : (${bloc})}`)
   // Le compte à rebours du renvoi : une image dans l'atelier (« 24 s »), réel ici, et un lien une fois à zéro.
   const avant = jsx
   jsx = jsx.replace(/\{"Rien reçu \? Regardez vos indésirables\. Renvoyer dans "\}\s*<b>\s*\{"24 s"\}\s*<\/b>/, `{"Rien reçu ? Regardez vos indésirables. "}{v.renvoi_attente ? <>{"Renvoyer dans "}<b>{v.renvoi_s}{" s"}</b></> : <button type="button" className="pa-lien" onClick={v.renvoyer} style={{ display: "inline", height: "auto", minHeight: "0", padding: "0", color: "#14352A", fontSize: "inherit" }}>{"Renvoyer"}</button>}`)

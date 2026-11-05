@@ -263,7 +263,7 @@ export class Machine extends Component {
     return true;
   }
   /* Le paiement accepté (Matteo 14229) : le disque du bouton voyage jusqu'au haut de l'écran et s'ouvre en points, le vent emporte la carte et le cadre, la clairière s'ouvre, puis le texte arrive. */
-  conclure(suite) {
+  conclure(suite, sansAttente) {
     this.plusTard(() => {
       this.envolSceau();
       this.setState((s) => ({ pay: 'ok', fin: true, sceau: 'ouvert', sortie: true, rafale: s.rafale === 'a' ? 'b' : 'a' }));
@@ -272,7 +272,7 @@ export class Machine extends Component {
         this.setState({ etape: suite, sortie: false, marque: '', err_num: '', err_exp: '', err_cvc: '', message: '' });
         this.remonter();
       }, 430);
-    }, 1200);
+    }, sansAttente ? 0 : 1200);
   }
   envolSceau() {
     const b = document.querySelector('.pa-pay'), c = document.querySelector('.sc'), sc = document.querySelector('.scene');
@@ -284,6 +284,16 @@ export class Machine extends Component {
   }
   payer(suite, parent) {
     if (this.state.pay !== 'idle' || this.accordManquant(parent)) return;
+    const paiement = this.props.paiement;
+    if (paiement) {
+      /* Stripe saisit et contrôle la carte : ici, seul le résultat de confirm compte (étude v2, section 5.3). */
+      this.setState({ pay: 'cours', message: '' });
+      paiement.confirmer().then((r) => {
+        if (r.ok) this.conclure(suite, true);
+        else this.setState({ pay: 'idle', message: r.message });
+      });
+      return;
+    }
     const e = this.erreursCarte();
     if (e.err_num || e.err_exp || e.err_cvc) {
       this.setState({ ...e, message: '' });
@@ -656,6 +666,7 @@ export class Machine extends Component {
     v.bas = this.props.bas;
     v.scene = this.props.scene;
     v.lien_conversation = this.props.reel?.retour ?? '/';
+    v.stripe = this.props.paiement?.emplacements;
     return v;
   }
   render() {

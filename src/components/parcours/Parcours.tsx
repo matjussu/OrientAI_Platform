@@ -30,9 +30,9 @@ export function dispositionScene({ w, h }: Fenetre) {
   return { cote, bas, scene: { width: `${Math.min(w, 390)}px`, height: "844px" } }
 }
 
-type Props = { depart?: Record<string, unknown>; reel?: unknown; machineRef?: React.Ref<unknown> }
+type Props = { depart?: Record<string, unknown>; reel?: unknown; machineRef?: React.Ref<unknown>; paiement?: unknown }
 
-export function Parcours({ depart, reel, machineRef }: Props) {
+export function Parcours({ depart, reel, machineRef, paiement }: Props) {
   const [fenetre, setFenetre] = useState<Fenetre | null>(null)
   useEffect(() => {
     const lire = () => setFenetre({ w: window.innerWidth, h: window.innerHeight })
@@ -49,6 +49,7 @@ export function Parcours({ depart, reel, machineRef }: Props) {
         ref={machineRef}
         depart={depart}
         reel={reel}
+        paiement={paiement}
         bas={d.bas}
         scene={d.scene}
         Scene={d.cote === "ordi" ? SceneOrdi : SceneTel}
