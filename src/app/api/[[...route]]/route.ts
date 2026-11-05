@@ -256,7 +256,6 @@ app.post(
               route: "/api/v1/ask/stream",
               request_id: requestId,
               error_type: "validation_upstream",
-              body: upstreamBody.slice(0, 500),
             }),
           )
           return c.json(
@@ -296,7 +295,6 @@ app.post(
             request_id: requestId,
             error_type: "unavailable_upstream",
             status: upstream.status,
-            body: upstreamBody.slice(0, 200),
           }),
         )
         return c.json(
@@ -358,7 +356,7 @@ app.post(
           request_id: requestId,
           latency_ms: Date.now() - startedAt,
           error_type: "fetch_failed",
-          message: error instanceof Error ? error.message : String(error),
+          message: error instanceof Error ? error.name : "inconnue",
         }),
       )
       return c.json(
