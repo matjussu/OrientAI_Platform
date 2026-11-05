@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import nextConfig, { ENTETES_PAIEMENT, REDIRECTIONS, ROUTES_PAIEMENT, SECURITY_HEADERS } from "./next.config"
 
@@ -71,7 +71,12 @@ describe("next.config.ts hardening", () => {
   })
 
   it("headers() wires SECURITY_HEADERS pour toutes les routes via /(.*)", async () => {
-    const headers = await nextConfig.headers!()
+    // Comptes ouverts : fermés, ces routes n'ont pas de politique à part (`comptes/__tests__/interrupteur.test.tsx`).
+    vi.resetModules()
+    process.env.CLAIRIERE_COMPTES = "on"
+    const ouvert = (await import("./next.config")).default
+    delete process.env.CLAIRIERE_COMPTES
+    const headers = await ouvert.headers!()
     expect(headers[0].source).toBe("/(.*)")
     expect(headers[0].headers).toEqual(SECURITY_HEADERS)
     // Routes de paiement, après la règle générale : Stripe ne s'ouvre que là (étude v2, 6.4).

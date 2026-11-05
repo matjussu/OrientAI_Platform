@@ -10,7 +10,6 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), push: 
 
 const OUVERT = process.env.NEXT_PUBLIC_CLAIRIERE_COMPTES
 const fermer = () => delete process.env.NEXT_PUBLIC_CLAIRIERE_COMPTES
-const MOTEUR = "http://moteur.test"
 
 beforeEach(() => {
   vi.resetModules()
@@ -129,7 +128,7 @@ describe("le navigateur, fermé", () => {
 
   it("témoin : ouvert, les deux appels partent", async () => {
     process.env.NEXT_PUBLIC_CLAIRIERE_COMPTES = "on"
-    const f = vi.fn(async () => new Response(JSON.stringify({ connecte: false })))
+    const f = vi.fn<(url: string) => Promise<Response>>(async () => new Response(JSON.stringify({ connecte: false })))
     vi.stubGlobal("fetch", f)
     const { DroitsProvider } = await import("@/contexts/droits-context")
     const { ConversationsProvider } = await import("@/contexts/conversations-context")
@@ -148,4 +147,3 @@ describe("le navigateur, fermé", () => {
     expect(rdv.metadata.description).toBe("Vingt minutes en visio avec l'équipe de Clairière.")
   })
 })
-void MOTEUR
