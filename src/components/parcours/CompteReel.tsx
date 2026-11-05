@@ -17,6 +17,7 @@ export function CompteReel() {
   const { rafraichir } = useDroits()
   const [moi, setMoi] = useState<api.Moi | null | undefined>(undefined)
   const [etat, setEtat] = useState("")
+  const [offres, setOffres] = useState<api.Offres | null>(null)
   const { conversations, clearAll } = useConversations()
   useEffect(() => {
     let vivant = true
@@ -26,9 +27,10 @@ export function CompteReel() {
       else if (m?.onboarding) router.replace(`/bienvenue/${m.onboarding}`)
       else {
         // L'état se lit avant d'afficher : la machine ne prend ses valeurs de départ qu'une fois.
-        void api.lireEtatPaiement().then((r) => {
+        void Promise.all([api.lireEtatPaiement(), api.lireOffres()]).then(([r, o]) => {
           if (!vivant) return
           if (r.ok) setEtat(r.corps.etat)
+          if (o.ok) setOffres(o.corps)
           setMoi(m)
         })
       }
@@ -44,6 +46,7 @@ export function CompteReel() {
             api,
             moi,
             etat,
+            offres,
             rafraichir,
             effacerAppareil: effacerTout,
             viderEffacements: viderAvantDeconnexion,
@@ -66,7 +69,7 @@ export function CompteReel() {
             },
           }
         : null,
-    [moi, etat, rafraichir, clearAll, conversations],
+    [moi, etat, offres, rafraichir, clearAll, conversations],
   )
   if (moi === undefined) return null
   // Lecture impossible : on ne montre pas un compte inventé.

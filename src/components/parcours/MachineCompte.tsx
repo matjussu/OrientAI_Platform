@@ -18,6 +18,7 @@ export class MachineCompte extends Component {
       Object.assign(this.state, {
         plan: moi.offre === 'gratuit' ? 'gratuit' : moi.offre === 'mois' ? 'mois' : lyc ? 'sup' : 'mas',
         mineur: moi.mineur === true, resilie: !!moi.resiliation_le, payeur: moi.payeur === 'eleve' ? 'seul' : '',
+        resiliation_le: moi.resiliation_le ?? null, fin_le: moi.fin_le ?? null,
         prenom: moi.prenom ?? '', mail: moi.email ?? '', classe: moi.classe ?? '', voie: moi.voie ?? '', notif: !!moi.notifications,
       });
     }
@@ -90,13 +91,35 @@ export class MachineCompte extends Component {
     v.ferme = () => this.setState({ feuille: '' });
     v.resilier = () => {
       if (!reel) { this.setState({ feuille: '', resilie: true }); return; }
-      reel.api.resilier().then((r) => { this.setState({ feuille: '', resilie: r.ok }); if (!r.ok) this.noter("Cela n'a pas marché. Réessayez."); reel.rafraichir(); });
+      reel.api.resilier().then((r) => {
+        this.setState({ feuille: '', resilie: r.ok });
+        if (!r.ok) this.noter("Cela n'a pas marché. Réessayez.");
+        else reel.api.lireMoi().then((m) => { if (m?.resiliation_le) this.setState({ resiliation_le: m.resiliation_le }); });
+        reel.rafraichir();
+      });
     };
     v.reprendre = () => {
       if (!reel) { this.setState({ resilie: false }); return; }
       reel.api.reprendre().then((r) => { if (r.ok) this.setState({ resilie: false }); else this.noter("Cela n'a pas marché. Réessayez."); reel.rafraichir(); });
     };
     const reel = this.props.reel;
+    /* Le réel à la place des marques de l'atelier (recette du 05/11). Date de fin et montant viennent du serveur. Prochain paiement, carte et reçus ne sont pas lus chez Stripe depuis cet écran : une phrase vraie plutôt qu'une marque, notée dans ECARTS.md. */
+    if (reel) {
+      const jour = (iso) => (iso ? new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }).format(new Date(iso)) : null);
+      const fin = jour(s.resiliation_le), offert_fin = jour(s.fin_le), prix = reel.offres?.prix?.mois;
+      v.mois_prix = s.offert ? 'offert' : prix ? prix + ' par mois' : 'par mois';
+      v.mois_note = s.offert ? (offert_fin ? "Offert jusqu'au " + offert_fin + '.' : 'Offert.') : 'Renouvelé chaque mois.';
+      v.txt_jusquau = fin ? "Jusqu'au " + fin : "Jusqu'à la fin du mois payé";
+      v.txt_refus = "La banque a refusé le dernier paiement. Premium reste actif pendant que nous réessayons. Sans nouvelle carte, il s'arrêtera.";
+      v.txt_offert = offert_fin ? "Premium est offert jusqu'au " + offert_fin + '. Rien ne sera débité.' : 'Premium vous est offert. Rien ne sera débité.';
+      v.txt_parent_paie = 'Renouvelé chaque mois. Votre parent a sa carte et ses reçus.';
+      v.txt_carte = 'La carte de votre abonnement';
+      v.txt_termine = 'Votre accès Premium est terminé';
+      v.txt_garde = "Vous gardez Premium jusqu'à la fin du mois payé. Rien ne sera plus débité. Ensuite vous repassez en gratuit, sans rien perdre.";
+      v.txt_recu_date = 'Tous vos reçus';
+      v.txt_recu_prix = '';
+      v.date_pack = jour(s.fin_le) ?? (s.plan === 'sup' ? date_pack : 'la fin de la campagne');
+    }
     v.lien_conversation = '/offres?depuis=compte';
     v.portail = () => reel?.api.ouvrirPortail().then((u) => { if (u) window.location.assign(u); else this.noter("Cela n'a pas marché. Réessayez."); });
     v.telecharger = () => reel?.telecharger().then((ok) => { if (!ok) this.noter("Cela n'a pas marché. Réessayez."); });

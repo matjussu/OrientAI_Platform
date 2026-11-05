@@ -713,6 +713,10 @@ export class Machine extends Component {
       v.payer_txt = 'Payer ' + v.prix_du;
       /* Une ligne, comme l'atelier : la carte a une hauteur fixe. */
       v.rappels_txt = 'Les rappels de vos dates par e-mail : bientôt';
+      /* Le mois payé n'est pas connu de la page du parent : une phrase vraie plutôt qu'une marque (recette du 05/11). */
+      v.txt_parent_garde = " garde Premium jusqu'à la fin du mois payé. Rien ne sera plus débité. Ensuite, retour au gratuit sans rien perdre.";
+      v.txt_parent_fait = " garde l'accès jusqu'à la fin du mois payé. Vous allez recevoir une confirmation par e-mail.";
+      if (of?.fin?.pack_monmaster) v.date_monmaster = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }).format(new Date(of.fin.pack_monmaster));
     } else { v.prix_du = '[Prix]'; v.rappels_txt = 'Les rappels de vos dates importantes par e-mail'; }
     v.stripe = this.props.paiement?.emplacements;
     return v;

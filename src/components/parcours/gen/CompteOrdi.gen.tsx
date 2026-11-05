@@ -82,7 +82,7 @@ export default function CompteOrdi({ v }: { v: any }) {
                             </span>
                           </div>
                           <div style={{ fontSize: "66px", fontWeight: "700", lineHeight: "1", letterSpacing: "-.05em", fontSize: "50px", marginTop: "8px" }}>
-                            {"Jusqu'au [date]"}
+                            {v.txt_jusquau ?? "Jusqu'au [date]"}
                           </div>
                           <p style={{ margin: "0", fontSize: "17px", fontWeight: "600", lineHeight: "1.28" }}>
                             {"Rien ne sera plus débité. Ensuite, vous repassez en gratuit sans rien perdre."}
@@ -168,7 +168,7 @@ export default function CompteOrdi({ v }: { v: any }) {
                           {"Votre paiement n'est pas passé"}
                         </b>
                         <span>
-                          {"La banque a refusé le paiement du [date]. Premium reste actif pendant que nous réessayons. Sans nouvelle carte, il s'arrête le [date]."}
+                          {v.txt_refus ?? "La banque a refusé le paiement du [date]. Premium reste actif pendant que nous réessayons. Sans nouvelle carte, il s'arrête le [date]."}
                         </span>
                         <div className="co-avis-a">
                           <button type="button" className="co-l">
@@ -182,7 +182,7 @@ export default function CompteOrdi({ v }: { v: any }) {
                     <>
                       <div className="co-avis" role="status" style={{ background: "#EDEBDF", color: "#14352A" }}>
                         <b>
-                          {"Votre accès Premium s'est terminé le [date]"}
+                          {v.txt_termine ?? "Votre accès Premium s'est terminé le [date]"}
                         </b>
                         <span>
                           {"Vous repassez en gratuit. Vous n'avez rien perdu : vos questions et vos formations sont toujours là."}
@@ -202,7 +202,7 @@ export default function CompteOrdi({ v }: { v: any }) {
                           {"Votre code est activé"}
                         </b>
                         <span>
-                          {"Premium est offert jusqu'au [date]. Rien ne sera débité."}
+                          {v.txt_offert ?? "Premium est offert jusqu'au [date]. Rien ne sera débité."}
                         </span>
                         <div className="co-avis-a">
                           <button type="button" className="co-l" onClick={v.fermer_avis}>
@@ -354,7 +354,7 @@ export default function CompteOrdi({ v }: { v: any }) {
                                     {"Carte"}
                                   </b>
                                   <small>
-                                    {"Visa se terminant par 4242"}
+                                    {v.txt_carte ?? "Visa se terminant par 4242"}
                                   </small>
                                 </span>
                                 <button type="button" className="co-l" style={{ fontSize: "15px" }} onClick={v.portail}>
@@ -371,7 +371,7 @@ export default function CompteOrdi({ v }: { v: any }) {
                                     {"Payé par un parent"}
                                   </b>
                                   <small>
-                                    {"Prochain paiement le [date]. Votre parent a sa carte et ses reçus."}
+                                    {v.txt_parent_paie ?? "Prochain paiement le [date]. Votre parent a sa carte et ses reçus."}
                                   </small>
                                 </span>
                               </div>
@@ -388,10 +388,10 @@ export default function CompteOrdi({ v }: { v: any }) {
                                 <div style={{ alignSelf: "stretch" }}>
                                   <div className="co-recu">
                                     <span>
-                                      {"[date]"}
+                                      {v.txt_recu_date ?? "[date]"}
                                     </span>
                                     <span>
-                                      {"[Prix]"}
+                                      {v.txt_recu_prix ?? "[Prix]"}
                                     </span>
                                     <button type="button" className="co-l" onClick={v.portail}>
                                       {"Télécharger"}
@@ -601,7 +601,7 @@ export default function CompteOrdi({ v }: { v: any }) {
                     {"Résilier Premium"}
                   </h2>
                   <p style={{ margin: "0 0 8px", fontSize: "15.5px", lineHeight: "1.4", color: "#4A5C50" }}>
-                    {"Vous gardez Premium jusqu'au [date]. Rien ne sera plus débité. Ensuite vous repassez en gratuit, sans rien perdre."}
+                    {v.txt_garde ?? "Vous gardez Premium jusqu'au [date]. Rien ne sera plus débité. Ensuite vous repassez en gratuit, sans rien perdre."}
                   </p>
                   <button type="button" className="co-b" onClick={v.resilier} style={{ background: "#14352A", color: "#FFFEFA" }}>
                     {"Résilier"}
