@@ -91,9 +91,9 @@ def pas(a, b, n):
 SCENES = []
 
 
-def scene(phrase):
+def scene(phrase, ciel_clair=False):
     def deco(fn):
-        SCENES.append((phrase, fn))
+        SCENES.append((phrase, fn, ciel_clair))
         return fn
     return deco
 
@@ -253,11 +253,188 @@ def s10(rng):
     return [(sol, 4), (loin, 6), (milieu, 14), (pres, 24)]
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# Fonds ouverts 11 à 15 (avenants, Matteo 14477 puis 14484) : moins de vert (ciel clair, matin ou fin de journée, le
+# vert en plans), un lien visible avec l'app (choisir sa voie), trait plus fin et petits éléments. Les plans clairs
+# reprennent les tons de la clairière d'inscription retenue le 03/11 (TONS de gen_foret6.py). Titre à l'encre.
+NUAGE = "#2A9160"
+BOIS, BOIS_2 = "#E9D48C", "#C9AE62"
+ROCHE, ROCHE_2 = "#5F8F73", "#4A7A5E"
+PLANS = ["#3F9C69", "#2E8C5B", "#1E7D4E", "#0E6A3E", "#0B5D37", "#0B5733"]
+
+
+def nuage(c, x, y, l):
+    h = l * .26
+    c.d.add(f'<path d="M{f(x)} {f(y)} h{f(l)} a{f(h * .9)} {f(h * .9)} 0 0 0 {f(-h * 1.1)} {f(-h * .9)} a{f(h * 1.3)} {f(h * 1.3)} 0 0 0 {f(-l * .42)} {f(-h * .5)} a{f(h)} {f(h)} 0 0 0 {f(-(l - h * 1.1 - l * .42))} {f(h * 1.4)}Z" fill="{NUAGE}"/>')
+
+
+def oiseaux(c, liste, couleur="#0B5733"):
+    s = "".join(f'<path d="M{f(x - t)} {f(y - t * .35)} Q{f(x - t * .45)} {f(y - t * .55)} {f(x)} {f(y)} Q{f(x + t * .45)} {f(y - t * .55)} {f(x + t)} {f(y - t * .35)}"/>' for x, y, t in liste)
+    c.d.add(f'<g fill="none" stroke="{couleur}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">{s}</g>')
+
+
+def rocher(c, x, sol, l, h):
+    c.forme(f"M{f(x - l / 2)} {f(sol)} L{f(x - l * .32)} {f(sol - h * .7)} L{f(x - l * .05)} {f(sol - h)} L{f(x + l * .38)} {f(sol - h * .55)} L{f(x + l / 2)} {f(sol)}Z", ROCHE)
+    c.forme(f"M{f(x - l * .05)} {f(sol - h)} L{f(x + l * .38)} {f(sol - h * .55)} L{f(x + l / 2)} {f(sol)} L{f(x + l * .08)} {f(sol)}Z", ROCHE_2)
+
+
+def herbes(c, rng, nb, zone, couleur="#2F8A5A", taille=16):
+    """Touffes d'herbe, même tracé que touffes() de gen_foret6.py (offres_a.py n'en charge pas cette partie)."""
+    x0, x1, y0, y1 = zone
+    t_ = ""
+    for _ in range(nb):
+        x, y = rng.uniform(x0, x1), rng.uniform(y0, y1)
+        t = taille * rng.uniform(.7, 1.3) * (0.6 + .6 * (y - y0) / max(1, y1 - y0))
+        t_ += f'<path d="M{f(x - t * .55)} {f(y - t * .8)} Q{f(x - t * .2)} {f(y - t * .25)} {f(x)} {f(y)} Q{f(x + t * .1)} {f(y - t * .6)} {f(x + t * .1)} {f(y - t * 1.1)} M{f(x)} {f(y)} Q{f(x + t * .3)} {f(y - t * .3)} {f(x + t * .6)} {f(y - t * .7)}"/>'
+    c.d.add(f'<g fill="none" stroke="{couleur}" stroke-width="{f(max(1.1, taille * .13))}" stroke-linecap="round">{t_}</g>')
+
+
+def plan_boise(c, points, teinte, ton, rng, nb, hmin, hmax, xs=None, vent=False, graine=0):
+    c.forme(courbe(points), teinte)
+    xs = xs or pas(points[0][0], points[-1][0], nb)
+    c.arbres(le_long(points, xs, 3, hmin, hmax, rng), ton, graine, vent=vent)
+
+
+A_FIN = [("#36945F", "#45A271", "#6DBB8E", "#2E8C5B"), ("#258050", "#2E8C5B", "#55AB7C", "#1E7347"),
+         ("#16724A", "#1E7D4E", "#46A06F", "#146841"), ("#0B5D37", "#0E6A3E", "#2F8A5A", "#0A4A2C")]
+
+
+CREME, MATIN, SOIR, SOIR_SOLEIL = "#FBF4E2", "#FFF3C4", "#F6C445", "#FFF3C4"
+CLAIRS = ["#E6EDDE", "#CEE0C5", "#A2C89B", "#6AA675", "#3A7A56", "#1B4535"]
+CHEMIN_C, EAU_C, EAU_C2 = "#EFD99A", "#A9D8C0", "#CBEBDB"
+NUAGE_C = "#FFFDF4"
+
+
+def ciel(c, teinte):
+    c.forme(f"M-40 -40 L1640 -40 L1640 840 L-40 840Z", teinte)
+
+
+def nuage_c(c, x, y, l, teinte=NUAGE_C):
+    h = l * .26
+    c.d.add(f'<path d="M{f(x)} {f(y)} h{f(l)} a{f(h * .9)} {f(h * .9)} 0 0 0 {f(-h * 1.1)} {f(-h * .9)} a{f(h * 1.3)} {f(h * 1.3)} 0 0 0 {f(-l * .42)} {f(-h * .5)} a{f(h)} {f(h)} 0 0 0 {f(-(l - h * 1.1 - l * .42))} {f(h * 1.4)}Z" fill="{teinte}"/>')
+
+
+def plan_c(c, points, k, rng, xs, hmin, hmax, graine, vent=False):
+    c.forme(courbe(points), CLAIRS[k])
+    c.arbres(le_long(points, xs, 3, hmin, hmax, rng), o.TONS[k], graine, vent=vent)
+
+
+def soleil_c(c, cx, cy, r, teinte=SOLEIL):
+    c.d.add(f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{f(r)}" fill="{teinte}"/>')
+
+
+@scene("Plusieurs chemins : au premier plan, l'allée se divise en trois vers trois horizons, comme les voies possibles après le lycée.", ciel_clair=True)
+def s11(rng):
+    fond, sol, loin, milieu, pres = Couche("ciel"), Couche("soleil"), Couche("loin"), Couche("milieu"), Couche("pres")
+    ciel(fond, CREME); nuage_c(fond, 90, 190, 200); nuage_c(fond, 1320, 140, 240)
+    oiseaux(fond, [(1240, 250, 10), (1270, 236, 7), (1296, 256, 8)], "#3A7A56")
+    soleil_c(sol, 1450, 560, 82)
+    plan_c(loin, [(-20, 560), (420, 590), (900, 610), (1300, 580), (1620, 560)], 1, rng, pas(-10, 1610, 30), 24, 60, 111)
+    plan_c(milieu, [(-20, 640), (500, 680), (1100, 690), (1620, 640)], 2, rng, pas(-10, 330, 7) + pas(1280, 1610, 6), 110, 260, 112)
+    pres.forme(courbe([(-20, 730), (800, 760), (1620, 730)]), CLAIRS[3])
+    pres.forme("M740 802 C760 776 790 760 800 748 C700 738 520 722 300 700 L-20 676 L-20 690 C260 712 560 736 690 748 C740 754 720 780 700 802Z", CHEMIN_C)
+    pres.forme("M780 802 C790 770 800 756 806 748 C812 730 820 700 840 640 L854 640 C842 700 832 732 826 752 C820 768 822 786 830 802Z", CHEMIN_C)
+    pres.forme("M856 802 C850 776 830 760 812 750 C900 734 1100 704 1380 650 L1430 642 L1436 654 C1150 712 940 744 900 756 C880 764 890 784 900 802Z", CHEMIN_C)
+    rocher(pres, 1180, 772, 64, 30); rocher(pres, 1224, 778, 36, 18)
+    herbes(pres, rng, 24, (360, 1260, 776, 800), "#558E62"); herbes(pres, rng, 14, (-10, 330, 742, 798), "#558E62", 20)
+    pres.arbres([(1490, 760, 330, "sapin"), (1570, 770, 420, "elance"), (60, 756, 370, "feuillu")], o.TONS[4], 113, vent=True)
+    return [(fond, 0), (sol, 5), (loin, 8), (milieu, 14), (pres, 24)]
+
+
+@scene("Le pont : en fin de journée, un pont de bois franchit la rivière et le chemin repart vers l'autre rive, le passage d'une étape à la suivante.", ciel_clair=True)
+def s12(rng):
+    fond, sol, loin, milieu, pres = Couche("ciel"), Couche("soleil"), Couche("loin"), Couche("milieu"), Couche("pres")
+    ciel(fond, SOIR); nuage_c(fond, 1180, 180, 220, "#F9D772"); nuage_c(fond, 40, 130, 240, "#F9D772")
+    oiseaux(fond, [(300, 230, 10), (330, 216, 7)], "#1B4535")
+    soleil_c(sol, 210, 520, 96, SOIR_SOLEIL)
+    plan_c(loin, [(-20, 560), (300, 540), (800, 600), (1300, 560), (1620, 530)], 2, rng, pas(-10, 1610, 28), 30, 70, 121)
+    plan_c(milieu, [(-20, 640), (600, 700), (1200, 660), (1620, 620)], 3, rng, pas(1300, 1610, 6) + pas(-10, 320, 5), 130, 280, 122)
+    milieu.forme("M1290 802 C1320 740 1360 700 1420 664 L1446 664 C1400 704 1370 744 1352 802Z", CHEMIN_C)
+    pres.forme(courbe([(-20, 730), (1620, 730)]), CLAIRS[4])
+    pres.forme("M-20 746 C400 740 800 762 1200 748 C1400 742 1520 736 1620 738 L1620 790 C1300 796 800 786 400 798 L-20 794Z", EAU_C)
+    for y, x0, l in [(760, 200, 180), (774, 560, 240), (768, 900, 160)]:
+        pres.forme(f"M{x0} {y} h{l} v4 h{-l}Z", EAU_C2)
+    pres.forme("M1250 742 Q1340 700 1430 742 L1430 754 Q1340 716 1250 754Z", BOIS_2)
+    pres.forme("M1236 724 L1444 724 L1444 736 L1236 736Z", BOIS)
+    for x in (1250, 1290, 1330, 1370, 1410, 1430):
+        pres.forme(f"M{x} 704 L{x + 5} 704 L{x + 5} 724 L{x} 724Z", BOIS_2)
+    pres.forme("M1240 704 L1440 704 L1440 709 L1240 709Z", BOIS_2)
+    herbes(pres, rng, 18, (-10, 330, 722, 744), "#1B4535", 18); herbes(pres, rng, 10, (1460, 1610, 722, 744), "#1B4535", 18)
+    pres.arbres([(60, 730, 360, "sapin"), (170, 734, 300, "feuillu"), (1560, 732, 380, "elance")], o.TONS[5], 123, vent=True)
+    return [(fond, 0), (sol, 5), (loin, 8), (milieu, 14), (pres, 24)]
+
+
+@scene("Le belvédère : d'une plateforme sur l'éperon, on voit la vallée entière et les routes qui partent dans plusieurs directions.", ciel_clair=True)
+def s13(rng):
+    fond, sol, p1, p2, p3, pres = (Couche(n) for n in ("ciel", "soleil", "plan1", "plan2", "plan3", "pres"))
+    ciel(fond, MATIN); nuage_c(fond, 1260, 150, 250); nuage_c(fond, 560, 110, 180)
+    oiseaux(fond, [(1120, 260, 12), (1150, 244, 8), (1180, 268, 9)], "#3A7A56")
+    soleil_c(sol, 1450, 470, 76)
+    plan_c(p1, [(-20, 560), (500, 520), (1000, 580), (1620, 520)], 0, rng, pas(-10, 1610, 40), 16, 36, 131)
+    plan_c(p2, [(-20, 620), (600, 640), (1100, 610), (1620, 600)], 1, rng, pas(-10, 1610, 32), 24, 52, 132)
+    p3.forme(courbe([(-20, 690), (500, 680), (1000, 700), (1620, 670)]), CLAIRS[2])
+    for chemin in ("M790 806 C760 782 600 762 360 744 C260 736 210 724 170 704", "M790 806 C830 780 1000 756 1240 734 C1330 724 1380 694 1420 644",
+                   "M1240 734 C1340 744 1440 724 1580 692", "M1240 734 C1250 712 1262 690 1290 664"):
+        p3.d.add(f'<path d="{chemin}" fill="none" stroke="{CHEMIN_C}" stroke-width="9" stroke-linecap="round"/>')
+    p3.arbres(le_long([(-20, 690), (1620, 670)], pas(1280, 1610, 8), 3, 40, 90, rng), o.TONS[2], 133)
+    pres.forme("M-20 802 L-20 420 L180 400 L300 430 L330 520 L300 640 L340 802Z", "#558E62")
+    pres.forme("M-20 420 L180 400 L300 430 L330 520 L240 500 L-20 470Z", "#6AA675")
+    pres.forme("M120 404 L320 404 L320 414 L120 414Z", BOIS_2)
+    for x in (130, 190, 250, 310):
+        pres.forme(f"M{x} 366 L{x + 5} 366 L{x + 5} 404 L{x} 404Z", BOIS)
+    pres.forme("M126 366 L320 366 L320 372 L126 372Z", BOIS)
+    pres.forme("M126 384 L320 384 L320 388 L126 388Z", BOIS)
+    pres.arbres([(40, 420, 300, "sapin"), (90, 412, 230, "elance")], o.TONS[4], 135, vent=True)
+    pres.arbres([(1520, 800, 420, "sapin"), (1590, 800, 340, "feuille")], o.TONS[4], 136, vent=True)
+    return [(fond, 0), (sol, 4), (p1, 6), (p2, 9), (p3, 14), (pres, 24)]
+
+
+@scene("La ville d'études : au bout du chemin, une petite ville universitaire se dessine sur l'horizon, toits et grand bâtiment.", ciel_clair=True)
+def s14(rng):
+    fond, sol, ville, milieu, pres = Couche("ciel"), Couche("soleil"), Couche("ville"), Couche("milieu"), Couche("pres")
+    ciel(fond, CREME); nuage_c(fond, 160, 170, 220); nuage_c(fond, 1350, 120, 200)
+    soleil_c(sol, 1470, 500, 84)
+    ville.forme(courbe([(-20, 610), (600, 630), (1100, 600), (1620, 590)]), CLAIRS[1])
+    bat = [(1220, 34, 70), (1258, 26, 96), (1288, 40, 64), (1332, 70, 120), (1406, 30, 84), (1440, 36, 58), (1480, 28, 76)]
+    for x, l, h in bat:
+        ville.forme(f"M{x} 602 L{x} {602 - h} L{x + l} {602 - h} L{x + l} 602Z", "#8CB786")
+        if h < 90:
+            ville.forme(f"M{x - 3} {602 - h} L{x + l / 2} {602 - h - l * .45} L{x + l + 3} {602 - h}Z", "#558E62")
+    ville.forme("M1332 482 L1367 456 L1402 482Z", "#558E62")
+    for k in range(4):
+        ville.forme(f"M{1340 + k * 15} 500 L{1346 + k * 15} 500 L{1346 + k * 15} 602 L{1340 + k * 15} 602Z", "#6AA675")
+    ville.arbres(le_long([(-20, 610), (1200, 604)], pas(-10, 320, 10), 3, 30, 70, rng), o.TONS[1], 141)
+    plan_c(milieu, [(-20, 670), (700, 700), (1300, 670), (1620, 660)], 2, rng, pas(-10, 330, 8) + pas(1530, 1610, 2), 90, 220, 142)
+    milieu.forme("M1240 802 C1250 750 1290 700 1340 640 C1352 626 1360 614 1366 604 L1378 604 C1372 618 1362 634 1352 650 C1310 710 1290 760 1300 802Z", CHEMIN_C)
+    pres.forme(courbe([(-20, 740), (800, 770), (1620, 740)]), CLAIRS[3])
+    herbes(pres, rng, 28, (-10, 1610, 770, 800), "#558E62", 16)
+    pres.arbres([(70, 744, 360, "feuillu"), (170, 750, 280, "sapin"), (1560, 748, 400, "elance")], o.TONS[4], 143, vent=True)
+    return [(fond, 0), (sol, 4), (ville, 8), (milieu, 14), (pres, 24)]
+
+
+@scene("Les jalons : un chemin monte vers l'horizon, ponctué de bornes à tête jaune, comme les dates de la frise juste en dessous.", ciel_clair=True)
+def s15(rng):
+    fond, sol, loin, milieu, pres = Couche("ciel"), Couche("soleil"), Couche("loin"), Couche("milieu"), Couche("pres")
+    ciel(fond, MATIN); nuage_c(fond, 80, 200, 220); nuage_c(fond, 1250, 120, 260)
+    oiseaux(fond, [(250, 300, 11), (282, 284, 8)], "#3A7A56")
+    soleil_c(sol, 1440, 540, 78)
+    plan_c(loin, [(-20, 560), (500, 590), (1100, 560), (1620, 550)], 1, rng, pas(-10, 1610, 34), 22, 56, 151)
+    plan_c(milieu, [(-20, 650), (700, 690), (1300, 660), (1620, 650)], 2, rng, pas(-10, 330, 8) + pas(1300, 1610, 6), 90, 220, 152)
+    pres.forme(courbe([(-20, 730), (800, 760), (1620, 730)]), CLAIRS[3])
+    pres.forme("M120 802 C380 772 680 752 960 726 C1150 708 1300 680 1420 640 L1440 650 C1320 694 1180 724 1000 746 C740 772 480 790 360 802Z", CHEMIN_C)
+    for x, y, h in [(330, 778, 40), (680, 748, 34), (1000, 722, 28), (1300, 684, 22)]:
+        pres.forme(f"M{x - 3} {y} L{x + 3} {y} L{x + 3} {y - h} L{x - 3} {y - h}Z", "#1B4535")
+        pres.d.add(f'<circle cx="{x}" cy="{f(y - h)}" r="{f(h * .26)}" fill="{SOLEIL}"/>')
+    herbes(pres, rng, 26, (-10, 1610, 774, 800), "#558E62", 16)
+    pres.arbres([(60, 744, 340, "feuillu"), (1520, 742, 360, "sapin"), (1590, 748, 300, "feuillu")], o.TONS[4], 153, vent=True)
+    return [(fond, 0), (sol, 5), (loin, 8), (milieu, 14), (pres, 24)]
+
+
 fonds = []
-for i, (phrase, fn) in enumerate(SCENES, 1):
+for i, (phrase, fn, ciel_clair) in enumerate(SCENES, 1):
     couches = fn(random.Random(1000 + i))
-    fonds.append({"phrase": phrase, "couches": [{"role": c.nom, "profondeur": p, "svg": c.svg(f"f{i}{c.nom[:2]}")} for c, p in couches]})
+    fonds.append({"phrase": phrase, "ciel": "clair" if ciel_clair else "vert", "couches": [{"role": c.nom, "profondeur": p, "svg": c.svg(f"f{i}k{j}")} for j, (c, p) in enumerate(couches)]})
 sortie = ICI / "src/components/clairiere/accueil-recent/fonds-v3.gen.ts"
-sortie.write_text("// Généré par scripts/maquette-accueil/gen_fonds_v3.py. Ne pas modifier à la main.\nexport const FONDS_V3: { phrase: string; couches: { role: string; profondeur: number; svg: string }[] }[] = "
+sortie.write_text("// Généré par scripts/maquette-accueil/gen_fonds_v3.py. Ne pas modifier à la main.\nexport const FONDS_V3: { phrase: string; ciel: string; couches: { role: string; profondeur: number; svg: string }[] }[] = "
                   + json.dumps(fonds, ensure_ascii=False) + "\n", encoding="utf-8")
 print(len(fonds), "fonds,", sortie.stat().st_size // 1024, "Ko")

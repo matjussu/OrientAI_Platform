@@ -112,11 +112,11 @@ export function FondV3({ n }: { n: number }) {
   }, [])
   const fond = FONDS_V3[n - 1]
   return (
-    <div ref={scene} className="v3-scene v3f" data-fond={n} aria-hidden="true">
+    <div ref={scene} className="v3-scene v3f" data-fond={n} data-ciel={fond.ciel} aria-hidden="true">
       {fond.couches.map((c, i) => (
         <div
-          key={c.role}
-          className={c.role === "soleil" ? "v3f-couche v3f-soleil" : "v3f-couche"}
+          key={i}
+          className={c.role === "soleil" ? "v3f-couche v3f-soleil" : c.role === "ciel" ? "v3f-couche v3f-ciel" : "v3f-couche"}
           style={{ "--d": `${c.profondeur}px`, "--k": i } as React.CSSProperties}
           dangerouslySetInnerHTML={{ __html: c.svg }}
         />

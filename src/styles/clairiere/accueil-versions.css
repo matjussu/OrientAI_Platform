@@ -138,3 +138,11 @@
   .v3f-couche, .v3f-soleil, .v3f .of-ar { animation: none; transition: none; }
   .v3f-soleil svg { transition: none; }
 }
+/* Fonds ouverts 11 à 15 (Matteo 14484) : ciel clair. Le ciel ne monte pas à l'arrivée, et le titre passe à l'encre :
+   blanc sur crème ne se lit pas. */
+.v3f-ciel { animation: none; }
+.cq-ordi[data-version="3"] .heros:has(.v3f[data-ciel="clair"]) .salut { color: var(--r-encre); }
+.cq-ordi[data-version="3"] .heros:has(.v3f[data-ciel="clair"]) .salut span { color: var(--r-vert) !important; }
+.cq-ordi[data-version="3"] .heros:has(.v3f[data-ciel="clair"]) .puce { box-shadow: none; }
+.cq-ordi[data-version="3"] .heros:has(.v3f[data-ciel="clair"]) .puce:hover { background: var(--r-encre); color: var(--r-blanc); }
+.cq-ordi[data-version="3"] .heros:has(.v3f[data-ciel="clair"]) form.champ { box-shadow: inset 0 0 0 1.5px rgba(20,53,42,.35) !important; }

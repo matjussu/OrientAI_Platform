@@ -52,7 +52,7 @@ interface ContexteCoquille {
   recent?: boolean
   /** Version de la maquette (avenant de l'ordre 1950, Matteo 14461) : 1, 2 ou 3. */
   version?: 1 | 2 | 3
-  /** Fond du bloc du haut de la V3 (ordre 2026-11-05-2015) : 1 à 10. */
+  /** Fond du bloc du haut de la V3 (ordre 2026-11-05-2015) : 1 à 10, puis 11 à 15 ouverts (avenant, Matteo 14477). */
   fond?: number
 }
 
@@ -75,7 +75,7 @@ interface Props {
   styleTel?: CSSProperties
   /** Maquette de l'accueil au style récent (ordre 2026-11-05-1950) : version 1, 2 ou 3. */
   version?: 1 | 2 | 3
-  /** Fond du bloc du haut de la V3 (ordre 2026-11-05-2015) : 1 à 10. */
+  /** Fond du bloc du haut de la V3 (ordre 2026-11-05-2015) : 1 à 10, puis 11 à 15 ouverts (avenant, Matteo 14477). */
   fond?: number
 }
 
