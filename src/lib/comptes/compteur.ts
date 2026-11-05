@@ -309,4 +309,3 @@ export async function lireCompteur(entetes: Headers, compteId: string | null, pr
   return { reste: Math.max(0, R.quotaSemaine - (rows[0].utilises ?? 0)), retour_le: new Date(rows[0].retour).toISOString(), pause: etatPause }
 }
 
-export { hacher as hacherId, tourIdDe }
