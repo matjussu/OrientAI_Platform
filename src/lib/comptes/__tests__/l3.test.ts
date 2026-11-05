@@ -520,6 +520,23 @@ describe("base injoignable", () => {
     }
   }, 30_000)
 
+  it("base distante sans `CLAIRIERE_BASE_CA` : même chemin qu'une panne, jamais en clair (mise en service sur Railway, 05/11)", async () => {
+    const { fermerBase } = await import("../base")
+    const c = await inscrire()
+    await fermerBase()
+    process.env.DATABASE_URL = "postgres://clairiere:clairiere@base.exemple.test:5432/rien"
+    delete process.env.CLAIRIERE_BASE_CA
+    oublierAuth()
+    try {
+      expect((await question(null)).billet).toMatchObject({ classe: "sans_compte", mode: "pause", motif_pause: "indisponible" })
+      expect((await appeler("GET", "/v1/moi", undefined, c.cookie)).statut).toBeGreaterThanOrEqual(500)
+    } finally {
+      await fermerBase()
+      process.env.DATABASE_URL = url
+      oublierAuth()
+    }
+  }, 30_000)
+
   it("sans `DATABASE_URL` : L1 seul, pas de compteur", async () => {
     const { fermerBase } = await import("../base")
     await fermerBase()

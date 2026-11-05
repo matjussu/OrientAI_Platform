@@ -120,5 +120,18 @@ outil.get("/jour", async (c) => {
     `SELECT count(*)::int AS tours, count(*) FILTER (WHERE commercial = 1)::int AS questions, coalesce(round(sum(cout_usd), 2), 0)::float AS cout_usd, count(DISTINCT sujet)::int AS sujets
      FROM tours WHERE jour = (now() AT TIME ZONE 'Europe/Paris')::date`,
   )
-  return c.json({ ...rows[0], pannes_soldees: await solderToutesPannes(), tache_quotidienne: await etatTacheQuotidienne() })
+  return c.json({ ...rows[0], pannes_soldees: await solderToutesPannes(), tache_quotidienne: await etatTacheQuotidienne(), base: await etatBase() })
 })
+
+/** Vu depuis la fonction qui sert le site : le seul endroit où le trajet réel vers la base se mesure, et où le chiffrement de cette connexion-là se lit. */
+async function etatBase() {
+  const debut = performance.now()
+  await base().query("SELECT 1")
+  const aller_retour_ms = Math.round(performance.now() - debut)
+  const { rows } = await base().query<{ connexions: number; max_connexions: number; chiffree: boolean }>(
+    `SELECT (SELECT count(*)::int FROM pg_stat_activity WHERE backend_type = 'client backend') AS connexions,
+            current_setting('max_connections')::int AS max_connexions,
+            (SELECT ssl FROM pg_stat_ssl WHERE pid = pg_backend_pid()) AS chiffree`,
+  )
+  return { aller_retour_ms, ...rows[0] }
+}

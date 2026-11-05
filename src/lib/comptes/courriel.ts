@@ -1,11 +1,12 @@
 /**
  * Envoi des e-mails (docs/comptes/CONTRACT.md, section 9). Une seule fonction, deux transports.
  * - `affiche` : rien ne part, le message va dans `courriels_affiches`, lu par `GET /api/dev/courriels` si `CLAIRIERE_DEV_COURRIELS=1`. Seul mode possible hors production.
- * - `scaleway` : Scaleway Transactional Email, Paris. **Jamais joué** : aucun compte à ce jour, et le brief interdit tout vrai e-mail. Forme de
- *   l'appel lue dans la doc, à relire à la mise en service.
+ * - `brevo` : API de Brevo (décision 14361 de Matteo, 05/11). **Jamais joué** : aucun vrai e-mail à ce jour. Forme de l'appel lue dans sa référence, `reference/send-transac-email`, le 05/11.
  *
  * En production, sans transport réel configuré, l'envoi échoue : jamais d'affichage en production, un code serait lisible par une route.
  */
+import { waitUntil } from "@vercel/functions"
+
 import { sabotage } from "./sabotage"
 import { base } from "./base"
 
@@ -19,25 +20,26 @@ export interface Courriel {
 
 export const enProduction = () => process.env.VERCEL_ENV === "production"
 
-export function modeCourriel(): "affiche" | "scaleway" {
-  const mode = process.env.CLAIRIERE_COURRIEL ?? (enProduction() ? "scaleway" : "affiche")
-  if (mode !== "affiche" && mode !== "scaleway") throw new Error(`CLAIRIERE_COURRIEL inconnu : ${mode}`)
+export function modeCourriel(): "affiche" | "brevo" {
+  const mode = process.env.CLAIRIERE_COURRIEL ?? (enProduction() ? "brevo" : "affiche")
+  if (mode !== "affiche" && mode !== "brevo") throw new Error(`CLAIRIERE_COURRIEL inconnu : ${mode}`)
   if (mode === "affiche" && enProduction() && !sabotage("courriel_prod_affiche")) throw new Error("Affichage des e-mails refusé en production")
   return mode
 }
 
-async function envoyerScaleway(m: Courriel): Promise<void> {
-  const jeton = process.env.SCALEWAY_TEM_CLE
-  const projet = process.env.SCALEWAY_PROJET
+const BREVO = "https://api.brevo.com/v3/smtp"
+
+async function envoyerBrevo(m: Courriel): Promise<void> {
+  const cle = process.env.BREVO_CLE_API
   const expediteur = process.env.CLAIRIERE_COURRIEL_DE
-  if (!jeton || !projet || !expediteur) throw new Error("Transport Scaleway non configuré")
-  const r = await fetch("https://api.scaleway.com/transactional-email/v1alpha1/regions/fr-par/emails", {
+  if (!cle || !expediteur) throw new Error("Transport Brevo non configuré")
+  const r = await fetch(`${BREVO}/email`, {
     method: "POST",
-    headers: { "content-type": "application/json", "x-auth-token": jeton },
-    body: JSON.stringify({ from: { email: expediteur, name: "Clairière" }, to: [{ email: m.a }], subject: m.sujet, text: m.texte, html: m.html, project_id: projet }),
+    headers: { "content-type": "application/json", accept: "application/json", "api-key": cle },
+    body: JSON.stringify({ sender: { email: expediteur, name: "Clairière" }, to: [{ email: m.a }], subject: m.sujet, textContent: m.texte, htmlContent: m.html }),
     signal: AbortSignal.timeout(8_000),
   })
-  if (!r.ok) throw new Error(`Scaleway TEM : ${r.status}`)
+  if (!r.ok) throw new Error(`Brevo : ${r.status}`)
 }
 
 export async function envoyerCourriel(m: Courriel): Promise<void> {
@@ -45,7 +47,28 @@ export async function envoyerCourriel(m: Courriel): Promise<void> {
     await base().query("INSERT INTO courriels_affiches (a, sujet, texte, html, genre) VALUES ($1, $2, $3, $4, $5)", [m.a, m.sujet, m.texte, m.html, m.genre])
     return
   }
-  await envoyerScaleway(m)
+  await envoyerBrevo(m)
+}
+
+/**
+ * Un compte effacé : Brevo garde sinon son adresse et le contenu de ses e-mails, codes compris, jusqu'à sa règle de conservation (1 mois au mieux, sans limite par défaut d'après son
+ * aide, relue par un résumé de recherche le 05/11 : page refusée en lecture directe). `DELETE /smtp/log/{adresse}` les retire (doc lue le 05/11). Hors de la transaction de l'effacement : il ne doit ni
+ * l'allonger ni la faire échouer. Un échec se journalise, sans l'adresse, et la règle de conservation reste le filet. Jamais joué.
+ */
+export function oublierChezLeTransport(email: string): void {
+  try {
+    const cle = process.env.BREVO_CLE_API
+    if (modeCourriel() !== "brevo" || !cle || sabotage("transport_non_oublie")) return
+    waitUntil(
+      fetch(`${BREVO}/log/${encodeURIComponent(email)}`, { method: "DELETE", headers: { accept: "application/json", "api-key": cle }, signal: AbortSignal.timeout(8_000) })
+        .then((r) => {
+          if (!r.ok && r.status !== 404) throw new Error(`Brevo : ${r.status}`)
+        })
+        .catch((e) => console.error(JSON.stringify({ level: "error", route: "courriel", error_type: "oubli_transport", message: (e as Error).message }))),
+    )
+  } catch (e) {
+    console.error(JSON.stringify({ level: "error", route: "courriel", error_type: "oubli_transport", message: (e as Error).message }))
+  }
 }
 
 export async function lireCourriels(a: string, limite = 20) {

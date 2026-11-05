@@ -102,6 +102,9 @@ describe("gestes de Matteo", () => {
   it("le jour : un relevé sans identité", async () => {
     const r = await appeler("GET", "/v1/outil/jour", undefined, null, OUTIL)
     expect(r.corps).toEqual(expect.objectContaining({ tours: expect.any(Number), cout_usd: expect.any(Number), sujets: expect.any(Number) }))
+    // `chiffree` à faux ici : la base de test est locale, sans TLS. En prod, c'est le témoin qu'elle est vraie.
+    expect((r.corps as { base: unknown }).base).toEqual({ aller_retour_ms: expect.any(Number), connexions: expect.any(Number), max_connexions: expect.any(Number), chiffree: false })
+    expect((r.corps as { base: { connexions: number } }).base.connexions).toBeGreaterThan(0)
   })
 })
 
