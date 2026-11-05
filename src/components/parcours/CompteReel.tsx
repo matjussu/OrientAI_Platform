@@ -26,7 +26,6 @@ export function CompteReel() {
     // La lecture consomme : gardée pour le second passage de l'effet en mode strict.
     finLue.current ??= lireAuRevoir()
     if (finLue.current) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setFin(finLue.current)
       return
     }
