@@ -27,6 +27,34 @@ export function effacerTout(stockage: Storage = window.localStorage): string[] {
   return restees
 }
 
+export type FinDeCompte = "hors_ligne" | "efface"
+const CLE_AU_REVOIR = "clairiere_au_revoir"
+
+/**
+ * Fin de session voulue : l'appareil, puis un vrai chargement. Le stockage vide ne suffit pas : les contextes vivent dans le layout racine, la barre gardait les conversations à côté de « Cet appareil ne garde
+ * plus rien », et le prochain changement les réécrivait, sans marque, donc importables par le compte suivant (recette du 05/11, mesuré dans `appareil-partage.test.tsx`). L'écran de fin se retrouve par la session de l'onglet.
+ */
+export function quitterAppareil(fin: FinDeCompte, aller: (chemin: string) => void = (c) => window.location.assign(c)): void {
+  effacerTout()
+  try {
+    window.sessionStorage.setItem(CLE_AU_REVOIR, fin)
+  } catch {
+    // Session bloquée : la page mène à la connexion, sans l'écran de fin.
+  }
+  aller("/compte")
+}
+
+/** L'écran de fin à montrer, une seule fois : recharger la page ne le remontre pas. */
+export function lireAuRevoir(): FinDeCompte | null {
+  try {
+    const fin = window.sessionStorage.getItem(CLE_AU_REVOIR)
+    window.sessionStorage.removeItem(CLE_AU_REVOIR)
+    return fin === "hors_ligne" || fin === "efface" ? fin : null
+  } catch {
+    return null
+  }
+}
+
 /** « Vos 9 questions, vos 4 possibilités sauvegardées, votre prénom et vos réglages seront effacés. » (écran 9.2) */
 export function phraseEffacement(questions: number, possibilites: number): string {
   const morceaux: string[] = []

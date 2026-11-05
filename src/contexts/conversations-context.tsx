@@ -45,6 +45,8 @@ interface ConversationsContextValue {
   /** Réponse signalée (refonte Clairière, écran 4.6) ; ne change ni l'ordre ni la date de la conversation. */
   marquerSignale: (conversationId: string, messageId: string) => void
   clearAll: () => void
+  /** Une connexion vient d'avoir lieu sans chargement de page : `arrivee` ne se joue sinon qu'une fois par page. */
+  relireCompte: () => void
   setStatus: (status: ConversationStatus) => void
   /**
    * Register/clear l'AbortController du fetch en cours (e.g., stream SSE).
@@ -114,6 +116,13 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (hydrated) envoyerChangements(history.conversations)
   }, [history, hydrated])
+  const historyRef = useRef(history)
+  useEffect(() => {
+    historyRef.current = history
+  }, [history])
+  const relireCompte = useCallback(() => {
+    void arrivee(historyRef.current.conversations, setHistory)
+  }, [])
 
   // Sync cross-tab via storage event
   useEffect(() => {
@@ -323,6 +332,7 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
       renameConversation,
       marquerSignale,
       clearAll,
+      relireCompte,
       setStatus,
       registerInflightAbort,
     }),
@@ -341,6 +351,7 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
       renameConversation,
       marquerSignale,
       clearAll,
+      relireCompte,
       registerInflightAbort,
     ],
   )

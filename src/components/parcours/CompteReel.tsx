@@ -1,11 +1,11 @@
 "use client"
 
 import { useRouter } from "next/navigation"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 
 import { useConversations } from "@/contexts/conversations-context"
 import { useDroits } from "@/contexts/droits-context"
-import { effacerTout } from "@/lib/clairiere/effacement"
+import { type FinDeCompte, lireAuRevoir, quitterAppareil } from "@/lib/clairiere/effacement"
 import { oublierEffacementsDuCompte, viderAvantDeconnexion } from "@/lib/comptes/synchro"
 import * as api from "@/lib/parcours/api"
 
@@ -18,8 +18,18 @@ export function CompteReel() {
   const [moi, setMoi] = useState<api.Moi | null | undefined>(undefined)
   const [etat, setEtat] = useState("")
   const [offres, setOffres] = useState<api.Offres | null>(null)
+  const [fin, setFin] = useState<FinDeCompte | null>(null)
+  const finLue = useRef<FinDeCompte | null>(null)
   const { conversations, clearAll } = useConversations()
   useEffect(() => {
+    // Le retour de `quitterAppareil` : l'appareil est vide, il ne reste qu'à le dire.
+    // La lecture consomme : gardée pour le second passage de l'effet en mode strict.
+    finLue.current ??= lireAuRevoir()
+    if (finLue.current) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setFin(finLue.current)
+      return
+    }
     let vivant = true
     void api.lireMoi().then((m) => {
       if (!vivant) return
@@ -48,7 +58,7 @@ export function CompteReel() {
             etat,
             offres,
             rafraichir,
-            effacerAppareil: effacerTout,
+            quitterAppareil,
             viderEffacements: viderAvantDeconnexion,
             oublierEffacements: oublierEffacementsDuCompte,
             effacerHistorique: async () => {
@@ -71,6 +81,7 @@ export function CompteReel() {
         : null,
     [moi, etat, offres, rafraichir, clearAll, conversations],
   )
+  if (fin) return <PageCompte depart={{ [fin]: true, prenom: "" }} />
   if (moi === undefined) return null
   // Lecture impossible : on ne montre pas un compte inventé.
   if (!reel) return <p role="alert" style={{ padding: 24 }}>Votre compte ne s&apos;affiche pas pour le moment. Vérifiez votre connexion, puis réessayez.</p>

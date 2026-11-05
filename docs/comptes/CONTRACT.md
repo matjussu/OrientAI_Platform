@@ -285,6 +285,8 @@ Une conversation sensible n'est jamais en base : dès l'avis `sensible: true`, l
 
 **Une question sans réponse ne s'écrit jamais (revue du 05/11) :** le serveur la retire avant de chiffrer. Moteur en panne, mur, flux coupé : elle n'a peut-être jamais vu le filtre, et rien ne dirait que c'était une détresse. Une réponse arrivée porte ses marques : `crise`, `aide`, ou `sensible` si le filtre est resté muet (section 4.2). L'avis perdu ne change donc rien à cette garantie.
 
+**Appareil partagé (05/11) :** un compte ne voit pas ce que le précédent a laissé. Déconnexion et suppression rechargent la page (`quitterAppareil`). Session morte sans déconnexion : au chargement ou après la connexion, ce que la marque désigne se range sous elle (`orientai_appareil_range_v1`), et revient au seul retour de ce compte. Déconnexion du compte suivant ou « Tout effacer » : le rangement part aussi.
+
 **Effacer (revue du 05/11) :** le navigateur appelle `DELETE`, et rejoue avant toute relecture ce qui n'est pas passé (`effacerSurLeServeur`). **Cette file est rangée par compte, sous sa marque, et survit à la déconnexion (05/11) :** un effacement en attente ne part que sur le compte qui l'a demandé. Le hachage de l'id reste tant que vit le compte, 2 000 au plus par compte.
 
 ## 8. Codes d'erreur à ajouter à `ApiErrorSchema`
