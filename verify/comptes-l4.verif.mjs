@@ -133,7 +133,10 @@ try {
 
   // 5. Effacer : plus rien sur le serveur.
   check((await api(b.page, "/v1/conversations", "DELETE")).corps.effacees === 1, "effacer les conversations")
-  check(lireBase("SELECT count(*) FROM conversations") === "0" && lireBase("SELECT count(*) FROM conversations_sensibles") === "0", "base vide de ces conversations")
+  check(lireBase("SELECT count(*) FROM conversations") === "0", "base vide de ces conversations")
+  // Les clés sensibles restent, c'est voulu (revue du 05/11) : les effacer rouvrirait l'écriture depuis un appareil en retard. Elles ne relient à personne : ni colonne de compte, ni id.
+  check(lireBase("SELECT count(*) FROM conversations_sensibles") === "2", "les clés opaques restent, pour refuser un appareil en retard")
+  check(lireBase("SELECT string_agg(column_name, ',' ORDER BY column_name) FROM information_schema.columns WHERE table_name = 'conversations_sensibles'") === "cle,depuis", "elles ne portent ni compte ni conversation")
   const suppr = await api(b.page, "/v1/compte", "DELETE")
   check(suppr.statut === 200 && lireBase("SELECT count(*) FROM comptes") === "0" && lireBase("SELECT count(*) FROM cles_comptes") === "0", "compte et clé supprimés")
 
