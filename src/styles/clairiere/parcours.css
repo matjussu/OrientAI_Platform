@@ -394,5 +394,5 @@
 :where([data-parcours]) .bas-scene { flex: none; margin: auto }
 :where([data-parcours]) .bas-ombre { position: absolute; left: 0; right: 0; bottom: 0; height: 34px; z-index: 7; pointer-events: none; background: linear-gradient(rgba(20,53,42,0), rgba(20,53,42,.22)) }
 :where([data-bas="oui"]) .bas-scene .retour { background: rgba(244,241,232,.88) }
-:where([data-parcours="ordi"][data-bas="oui"]) .bas-scene > main h1 { font-size: 42px !important }
-:where([data-parcours="ordi"][data-bas="oui"]) .bas-scene .sc { top: 40px !important }
+:where([data-parcours="ordi"]) :where([data-bas="oui"]) .bas-scene > main h1 { font-size: 42px !important }
+:where([data-parcours="ordi"]) :where([data-bas="oui"]) .bas-scene .sc { top: 40px !important }

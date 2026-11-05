@@ -117,7 +117,12 @@ function scene(cote) {
   // ECART 1, D14 A : le contenu vit dans une colonne qui défile, la forêt reste en fond (écrans 16.x, gen_inscription9.py:811).
   const dedans = enfants.filter((c) => c !== feuilles)
   const interieur = dedans.map((c) => noeud(c, 5)).filter(Boolean).join("\n")
-  let jsx = `${noeud(feuilles, 2)}\n    <div className="bas-defile">\n      <div className="bas-scene" style={{ position: "relative", ...v.scene }}>\n${interieur}\n      </div>\n    </div>\n    {v.bas ? <div className="bas-ombre" aria-hidden="true" /> : null}`
+  // Les feuilles passent derrière le contenu sur écran bas, comme dans l'atelier (z-index 0 au lieu de 4).
+  let jsx = `${noeud(feuilles, 2).replace('zIndex: "4"', 'zIndex: v.bas ? "0" : "4"')}\n    <div className="bas-defile">\n      <div className="bas-scene" style={{ position: "relative", ...v.scene }}>\n${interieur}\n      </div>\n    </div>\n    {v.bas ? <div className="bas-ombre" aria-hidden="true" /> : null}`
+  // Le compte à rebours du renvoi : une image dans l'atelier (« 24 s »), réel ici, et un lien une fois à zéro.
+  const avant = jsx
+  jsx = jsx.replace(/\{"Rien reçu \? Regardez vos indésirables\. Renvoyer dans "\}\s*<b>\s*\{"24 s"\}\s*<\/b>/, `{"Rien reçu ? Regardez vos indésirables. "}{v.renvoi_attente ? <>{"Renvoyer dans "}<b>{v.renvoi_s}{" s"}</b></> : <button type="button" className="pa-lien" onClick={v.renvoyer} style={{ display: "inline", height: "auto", minHeight: "0", padding: "0", color: "#14352A", fontSize: "inherit" }}>{"Renvoyer"}</button>}`)
+  if (jsx === avant) throw new Error("compte à rebours du renvoi introuvable dans le gabarit")
   if (cote === "ordi") {
     // ECART 2, D14 A : sur portable bas, logo, retour et titre remontent (16.x, top_main, top_logo, top_ret).
     jsx = jsx.replace('top: "32px", height: "32px"', 'top: v.bas ? "14px" : "32px", height: "32px"')
@@ -159,19 +164,19 @@ function regles(texte) {
   return out
 }
 const dansCommentaire = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "")
-const prefixer = (tete, cote) =>
+const prefixer = (tete, cote, attr) =>
   tete.split(/,(?![^(]*\))/).map((sel) => {
     const t = sel.trim()
-    const p = cote ? `:where([data-parcours="${cote}"])` : ":where([data-parcours])"
+    const p = cote ? `:where([${attr}="${cote}"])` : `:where([${attr}])`
     if (t === "body") return p
     return `${p} ${t}`
   }).join(", ")
 
-function style() {
+function style({ base = "I10-1", attr = "data-parcours", fichier = "parcours.css", suffixe = "" } = {}) {
   const helmet = (f) => lire(f).match(/<helmet>([\s\S]*?)<\/helmet>/)[1]
   const css = (f) => dansCommentaire([...helmet(f).matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join("\n"))
-  const ordi = regles(css("I10-1-ordi.dc.html"))
-  const tel = regles(css("I10-1-tel.dc.html"))
+  const ordi = regles(css(`${base}-ordi.dc.html`))
+  const tel = regles(css(`${base}-tel.dc.html`))
   const clef = (r) => r.tete + "{" + r.corps.replace(/\s+/g, " ").trim() + "}"
   const clesO = new Set(ordi.map(clef)), clesT = new Set(tel.map(clef))
   const sortir = (r, cote) => {
@@ -181,7 +186,7 @@ function style() {
     }
     if (r.tete.startsWith("@media") || r.tete.startsWith("@supports")) return `${r.tete}{${regles(r.corps).map((x) => sortir(x, cote)).join("\n")}}`
     if (r.tete.startsWith("@")) return `${r.tete}{${r.corps}}`
-    return `${prefixer(r.tete, cote)}{${r.corps}}`
+    return `${prefixer(r.tete, cote, attr)}{${r.corps}}`
   }
   const lignes = []
   const anim = new Set()
@@ -201,15 +206,15 @@ function style() {
   while (t < tel.length) { if (!clesO.has(clef(tel[t]))) fusion.push([tel[t], "tel"]); t++ }
   for (const [r, cote] of fusion) lignes.push(cote ? renommer(sortir(r, cote), cote) : sortir(r, null))
   // Base de l'atelier : body{margin:0}, a{color:inherit} sont déjà dedans. Colonne qui défile et règles des écrans bas (D14 A).
-  const bas = `
+  const bas = suffixe || `
 :where([data-parcours]) .bas-defile { position: absolute; inset: 0; display: flex; overflow: hidden auto; scrollbar-width: thin; -webkit-overflow-scrolling: touch }
 :where([data-parcours]) .bas-scene { flex: none; margin: auto }
 :where([data-parcours]) .bas-ombre { position: absolute; left: 0; right: 0; bottom: 0; height: 34px; z-index: 7; pointer-events: none; background: linear-gradient(rgba(20,53,42,0), rgba(20,53,42,.22)) }
 :where([data-bas="oui"]) .bas-scene .retour { background: rgba(244,241,232,.88) }
-:where([data-parcours="ordi"][data-bas="oui"]) .bas-scene > main h1 { font-size: 42px !important }
-:where([data-parcours="ordi"][data-bas="oui"]) .bas-scene .sc { top: 40px !important }
+:where([data-parcours="ordi"]) :where([data-bas="oui"]) .bas-scene > main h1 { font-size: 42px !important }
+:where([data-parcours="ordi"]) :where([data-bas="oui"]) .bas-scene .sc { top: 40px !important }
 `
-  writeFileSync(join(racine, "src/styles/clairiere/parcours.css"), `/* Généré par scripts/refonte-clairiere/parcours-vers-jsx.mjs depuis l'atelier (I10-1). Ne pas modifier à la main. */\n${lignes.join("\n")}\n${bas}`)
+  writeFileSync(join(racine, "src/styles/clairiere", fichier), `/* Généré par scripts/refonte-clairiere/parcours-vers-jsx.mjs depuis l'atelier (${base}). Ne pas modifier à la main. */\n${lignes.join("\n")}\n${bas}`)
 }
 
 // ---- L'état de départ de chaque écran : lu dans l'atelier, jamais retapé. ----
@@ -221,13 +226,58 @@ function etats() {
     const a = s.match(/Object\.assign\(this\.state, (\{[\s\S]*?\}), (\{[\s\S]*?\})\);/)
     if (!m || !a) continue
     const ev = (t) => new Function(`return (${t})`)()
-    tout[f.replace(".dc.html", "")] = { ...ev(m[1]), ...ev(a[1]), ...ev(a[2]) }
+    const etat = { ...ev(m[1]), ...ev(a[1]), ...ev(a[2]) }
+    // Vides dans l'atelier parce que son constructeur les calcule ensuite : les garder écraserait ce calcul.
+    for (const k of ["q", "q5", "q6"]) if (etat[k] === "") delete etat[k]
+    tout[f.replace(".dc.html", "")] = etat
   }
   writeFileSync(join(sortie, "etats-ecrans.gen.json"), JSON.stringify(tout, null, 0))
+  return Object.keys(tout).length
+}
+
+// ---- Mon compte (LD) : la page vit dans la coquille du site, la barre latérale de l'atelier n'est donc pas reprise. ----
+function compte(cote) {
+  const s = lire(`Compte-2-${cote}.dc.html`)
+  const corps = s.match(/<\/helmet>([\s\S]*?)<\/x-dc>/)[1]
+  const dom = new JSDOM(`<!doctype html><body>${corps}</body>`)
+  const rac = dom.window.document.body.firstElementChild
+  const lecture = rac.querySelector("section.lecture")
+  const feuilles = [...rac.children].filter((c) => c.localName === "sc-if")
+  const Nom = cote === "ordi" ? "CompteOrdi" : "CompteTel"
+  const menu = lecture.querySelector('button[aria-label="Menu"]')
+  if (menu) menu.setAttribute("onclick", "{{ ouvrir_menu }}")
+  const dedans = [lecture, ...feuilles].map((c) => noeud(c, 3)).join("\n")
+  writeFileSync(join(sortie, `${Nom}.gen.tsx`), `/* eslint-disable */
+// @ts-nocheck
+// Généré par scripts/refonte-clairiere/parcours-vers-jsx.mjs depuis l'atelier (Compte-2-${cote}). Ne pas modifier à la main.
+export default function ${Nom}({ v }: { v: any }) {
+  return (
+    <>
+${dedans}
+    </>
+  )
+}
+`)
+}
+
+// L'état de départ de Mon compte, par son vrai constructeur : il pose encore des champs après le littéral.
+function etatsCompte() {
+  const tout = {}
+  for (const f of readdirSync(atelier).filter((n) => n.endsWith(".dc.html"))) {
+    const s = lire(f)
+    const j = s.match(/<script type="text\/x-dc"[^>]*>([\s\S]*?)<\/script>/)?.[1] ?? ""
+    if (!j.includes("this.state = { plan")) continue
+    const C = new Function("DCLogic", `${j}\nreturn Component`)(class {})
+    tout[f.replace(".dc.html", "")] = new C({}).state
+  }
+  writeFileSync(join(sortie, "etats-compte.gen.json"), JSON.stringify(tout))
   return Object.keys(tout).length
 }
 
 scene("ordi")
 scene("tel")
 style()
-console.log(`écrans lus : ${etats()}`)
+compte("ordi")
+compte("tel")
+style({ base: "Compte-2", attr: "data-compte", fichier: "compte.css", suffixe: "\n" })
+console.log(`écrans du parcours : ${etats()}, de Mon compte : ${etatsCompte()}`)

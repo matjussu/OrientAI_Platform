@@ -6,6 +6,8 @@
 // Chaque écart avec l'atelier se note dans ECARTS.md du chantier.
 import { Component } from "react"
 
+import { dateIso } from "@/lib/parcours/routes"
+
 
 const QUESTION_5 = 'Et pour le logement à Toulouse, il y a des aides ?';
 const QUESTION_6 = 'Comment je demande une bourse Crous ?';
@@ -17,6 +19,7 @@ export class Machine extends Component {
   constructor(props) {
     super(props);
     this.state = { etape: "paiement", date: "14032005", phase: 'type', classe: "Licence 3", voie: "Droit", prenom: "L\u00e9a", sortie: false, rafale: '0', erreur: '', rappels: false, offre: "mois", mail: "", erreur_mail: '', accord: false, consent: false, alerte: 'non', pay: 'idle', vue: 'choix', quitte: false, marque: '', err_num: '', err_exp: '', err_cvc: '', message: '', fin: false, sceau: 'cache', ctx: "", avant: 'epuise', q: '', q5: '', q6: '', pense: false, mur_ouvert: false, hors: "", q_hors: "j'ai envie de mourir en ce moment" };
+    if (props.depart) Object.assign(this.state, props.depart);
     /* textes de démonstration du mur : on peut les remplacer en tapant */
     this.state.q = this.state.etape === 'derniere' ? QUESTION_5 : this.state.etape === 'premium' || this.state.mur_ouvert ? QUESTION_6 : '';
     this.state.q5 = QUESTION_5;
@@ -30,6 +33,13 @@ export class Machine extends Component {
     if (['merci', 'parent_ok'].includes(this.state.etape)) { this.state.fin = true; this.state.sceau = 'ouvert'; }
     this.minuteries = [];
     this.viderCarte();
+    const moi = props.reel?.moi;
+    if (moi) Object.assign(this.state, { prenom: moi.prenom ?? '', classe: moi.classe ?? '', voie: moi.voie ?? '', courriel: moi.email ?? this.state.courriel, rappels: !!moi.notifications });
+  }
+  /* Le bouton retour du navigateur : l'adresse a bougé, la machine suit, sans repousser une entrée d'historique. */
+  allerA(etape, mode) {
+    if (mode !== this.state.mode) this.setState({ mode });
+    if (etape !== this.state.etape && !this.enRoute) this.avancer(etape, true);
   }
   /* Rien de la carte ne passe par l'état : les champs ne sont pas contrôlés, le texte reste dans l'élément et disparaît avec lui.
      Une frappe ne redessine donc pas la scène, sauf quand la marque ou une erreur change. */
@@ -38,18 +48,22 @@ export class Machine extends Component {
   }
   componentWillUnmount() {
     this.minuteries.forEach(clearTimeout);
+    clearInterval(this.renvoi);
   }
   plusTard(fn, ms) {
     this.minuteries.push(setTimeout(fn, ms));
   }
   /* la réponse fait d'abord souffler le vent, puis l'écran suivant arrive : l'ordre est ce qui rend le passage vivant */
-  avancer(etape) {
+  avancer(etape, depuisAdresse) {
+    this.enRoute = true;
     const garde = ['bienvenue', 'mineur', 'paiement', 'parent'].includes(etape);
     this.setState((s) => ({ sortie: true, quitte: !garde, rafale: s.rafale === 'a' ? 'b' : 'a' }));
     this.plusTard(() => {
       this.viderCarte();
       this.setState({ etape, sortie: false, quitte: false, marque: '', err_num: '', err_exp: '', err_cvc: '', message: '' });
       this.remonter();
+      this.enRoute = false;
+      if (!depuisAdresse) this.props.reel?.naviguer(etape, this.state.mode);
     }, 190);
   }
   /* écrans bas : chaque étape repart du haut */
@@ -75,6 +89,21 @@ export class Machine extends Component {
       this.plusTard(() => this.setState({ phase: 'type', date: '' }), 1100);
       return;
     }
+    const reel = this.props.reel;
+    if (reel) {
+      /* L'âge se décide au serveur : moins de 15 ans, le compte est supprimé dans la même transaction (contrat, section 7). */
+      reel.api.modifierProfil({ naissance: dateIso(date) }).then((r) => {
+        if (!r.ok && r.code === 'AGE_REFUSE') { this.avancer('refus'); return; }
+        if (!r.ok && r.code !== 'HTTP_409') {
+          this.setState({ phase: 'no', erreur: "Cela n'a pas marché. Vérifiez votre connexion, puis réessayez." });
+          this.plusTard(() => this.setState({ phase: 'type', date: '' }), 1100);
+          return;
+        }
+        this.setState({ phase: 'ok' });
+        this.plusTard(() => this.avancer('classe'), 820);
+      });
+      return;
+    }
     let age = maintenant.getFullYear() - a;
     if (maintenant.getMonth() < m - 1 || (maintenant.getMonth() === m - 1 && maintenant.getDate() < j)) age -= 1;
     if (age < 15) { this.avancer('refus'); return; }
@@ -84,6 +113,7 @@ export class Machine extends Component {
   choisir(cle, valeur, suite) {
     if (cle === 'classe' && valeur !== this.state.classe) this.setState({ classe: valeur, voie: '' });
     else this.setState({ [cle]: valeur });
+    this.props.reel?.api.modifierProfil({ [cle]: valeur });
     this.plusTard(() => this.avancer(suite), this.state.var_cl === 'B' ? 640 : this.state.var_cl ? 420 : 260);
   }
   age() {
@@ -96,6 +126,15 @@ export class Machine extends Component {
   choisirOffre(offre) {
     this.redresser();
     this.setState({ offre, vue: 'seul', consent: false, accord: false, pay: 'idle', alerte: 'non', erreur_mail: '' });
+    const reel = this.props.reel;
+    if (reel) {
+      /* L'âge est relu au serveur au moment du choix : la valeur lue à l'arrivée date d'avant la date de naissance. Inconnu : le chemin du parent, le plus prudent. */
+      reel.api.lireMoi().then((moi) => {
+        this.mineur = moi?.mineur !== false;
+        this.avancer(this.mineur ? 'mineur' : 'paiement');
+      });
+      return;
+    }
     this.avancer(this.age() < 18 ? 'mineur' : 'paiement');
   }
   /* ---- La saisie de carte (Matteo 14222) : ce que feront les champs Stripe ---- */
@@ -272,7 +311,7 @@ export class Machine extends Component {
     this.avancer('envoye');
   }
   retourEtape() {
-    const prec = { code: 'courriel', courriel: 'visite', classe: 'naissance', filiere: 'classe', prenom: 'filiere', mineur: 'bienvenue', paiement: this.age() < 18 ? 'mineur' : 'bienvenue', bienvenue: this.state.ctx ? this.state.avant : '' }[this.state.etape];
+    const prec = { code: 'courriel', courriel: 'visite', classe: 'naissance', filiere: 'classe', prenom: 'filiere', mineur: 'bienvenue', paiement: (this.props.reel ? this.mineur : this.age() < 18) ? 'mineur' : 'bienvenue', bienvenue: this.state.ctx ? this.state.avant : '' }[this.state.etape];
     if (prec === 'naissance') this.setState({ date: '', phase: 'type' });
     if (prec === 'bienvenue') { this.redresser(); this.setState({ vue: 'choix' }); }
     if (prec) this.avancer(prec);
@@ -309,8 +348,45 @@ export class Machine extends Component {
       this.setState({ erreur_courriel: 'Vérifiez cette adresse e-mail.' });
       return;
     }
+    const reel = this.props.reel;
+    if (reel) {
+      const adresse = this.state.courriel.trim();
+      reel.api.envoyerCode(adresse).then((r) => {
+        if (!r.ok && r.code !== 'TROP_DE_CODES') { this.setState({ erreur_courriel: "Cela n'a pas marché. Vérifiez votre connexion, puis réessayez." }); return; }
+        this.setState({ code: '', code_phase: 'type', invit: false, code_etat: r.ok ? '' : 'limite', renvoi: 30 });
+        this.avancer('code');
+        this.minuteRenvoi();
+      });
+      return;
+    }
     this.setState({ code: '482', code_phase: 'type', invit: false });
     this.avancer('code');
+  }
+  /* « Renvoyer dans 24 s » est une image dans l'atelier : ici le compte est réel, puis le texte devient un lien. Écart noté. */
+  minuteRenvoi() {
+    clearInterval(this.renvoi);
+    this.renvoi = setInterval(() => {
+      const n = this.state.renvoi - 1;
+      this.setState({ renvoi: Math.max(n, 0) });
+      if (n <= 0) clearInterval(this.renvoi);
+    }, 1000);
+  }
+  renvoyerCode() {
+    const reel = this.props.reel;
+    if (!reel || this.state.renvoi > 0) return;
+    reel.api.envoyerCode(this.state.courriel.trim()).then((r) => {
+      if (!r.ok && r.code === 'TROP_DE_CODES') { this.setState({ code_etat: 'limite' }); return; }
+      this.setState({ code: '', code_phase: 'type', code_etat: '', renvoi: 30 });
+      this.minuteRenvoi();
+    });
+  }
+  /* La suite après un code bon, dite par le serveur : l'étape de l'onboarding qui manque, ou le retour d'où l'on venait. */
+  suiteApresCode() {
+    const reel = this.props.reel;
+    reel.api.lireMoi().then((moi) => {
+      if (moi?.onboarding) { this.setState({ sans_compte: false, date: '', phase: 'type' }); this.avancer(moi.onboarding); }
+      else reel.sortir(reel.retour);
+    });
   }
   saisieCode(valeur) {
     if (this.state.code_phase !== 'type') return;
@@ -318,6 +394,22 @@ export class Machine extends Component {
     this.setState({ code });
     if (code.length < 6) return;
     this.setState({ code_phase: 'check' });
+    const reel = this.props.reel;
+    if (reel) {
+      reel.api.verifierCode(this.state.courriel.trim(), code).then((r) => {
+        if (r.ok) {
+          this.setState({ code_phase: 'ok' });
+          this.plusTard(() => this.suiteApresCode(), 950);
+          return;
+        }
+        if (r.code === 'CODE_EXPIRE') { this.setState({ code_etat: 'expire', code: '', code_phase: 'type' }); return; }
+        if (r.code === 'TROP_D_ESSAIS') { this.setState({ code_etat: 'essais', code: '', code_phase: 'type' }); return; }
+        if (r.code === 'TROP_DE_CODES') { this.setState({ code_etat: 'limite', code: '', code_phase: 'type' }); return; }
+        this.setState({ code_phase: 'no' });
+        this.plusTard(() => this.setState({ code: '', code_phase: 'type' }), 1300);
+      });
+      return;
+    }
     this.plusTard(() => {
       if (code === '000000') {
         this.setState({ code_phase: 'no' });
@@ -389,7 +481,9 @@ export class Machine extends Component {
     v.titre_code = { expire: 'Ce code a expiré', essais: "Trop d'essais", limite: 'Patientez un instant' }[s.code_etat] || 'Vous avez reçu votre code par mail';
     v.code_msg = { expire: 'Recevez-en un nouveau : il arrive en quelques secondes.', essais: 'Pour protéger votre compte, ce code ne marche plus. Recevez-en un nouveau.', limite: 'Vous avez demandé plusieurs codes. Réessayez dans quelques minutes, et regardez aussi vos indésirables.' }[s.code_etat] || '';
     v.code_renvoi = s.code_etat === 'expire' || s.code_etat === 'essais';
-    v.code_nouveau = () => this.setState({ code_etat: '', code: '', code_phase: 'type' });
+    v.renvoi_s = s.renvoi ?? 24; v.renvoi_attente = v.renvoi_s > 0; v.renvoi_pret = !v.renvoi_attente;
+    v.renvoyer = () => this.renvoyerCode();
+    v.code_nouveau = () => (this.props.reel ? this.renvoyerCode() : this.setState({ code_etat: '', code: '', code_phase: 'type' }));
     v.vers_parent_ok = () => this.avancer('parent_resil_ok');
     v.partir = s.partir ? 'oui' : 'non';
     v.est_derniere = !!s.partir || s.etape === 'derniere' || s.etape === 'retour' || (s.etape === 'visite' && !s.hors);
@@ -471,8 +565,13 @@ export class Machine extends Component {
     v.nom = (e) => this.setState({ prenom: e.target.value.slice(0, 40) });
     v.bascule = (e) => this.setState({ rappels: e.target.checked });
     v.retour = () => this.retourEtape();
-    v.fin = () => this.avancer('bienvenue');
-    v.compris = () => this.setState({ etape: 'naissance', date: '', phase: 'type' });
+    v.fin = () => {
+      const reel = this.props.reel;
+      if (reel) reel.api.modifierProfil({ prenom: this.state.prenom.trim(), notifications: this.state.rappels });
+      this.avancer('bienvenue');
+    };
+    /* Le compte a été supprimé au refus (contrat, section 7) : il n'y a plus de date à ressaisir. Écart noté, reco de l'étude v2, section 4. */
+    v.compris = () => (this.props.reel ? this.props.reel.sortir('/') : this.setState({ etape: 'naissance', date: '', phase: 'type' }));
     /* Parcoursup à tout le lycée, Mon Master à tout le supérieur ; le pack vaut pour la campagne en cours, quelle que soit la classe (Matteo 14210) */
     /* la carte suit la souris : écrit directement sur l'élément, sans passer par l'état, pour ne pas redessiner toute la scène à chaque mouvement */
     v.penche = (e) => {
@@ -556,7 +655,7 @@ export class Machine extends Component {
     /* tailles réelles (D14 A) et sortie vers la conversation : hors de l'atelier */
     v.bas = this.props.bas;
     v.scene = this.props.scene;
-    v.lien_conversation = '/';
+    v.lien_conversation = this.props.reel?.retour ?? '/';
     return v;
   }
   render() {

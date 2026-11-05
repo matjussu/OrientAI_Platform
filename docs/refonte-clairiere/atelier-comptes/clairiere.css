@@ -46,7 +46,7 @@ button{font:inherit;color:inherit}
 /* champ de question */
 .champ{background:var(--papier);border-radius:20px;padding:16px 16px 12px 20px;box-shadow:0 0 0 6px rgba(244,241,232,.12),0 18px 40px rgba(10,24,16,.28);display:flex;flex-direction:column;gap:14px;color:var(--foret)}
 .champ textarea{border:0;background:transparent;resize:none;font:inherit;font-size:17px;line-height:1.45;color:var(--foret);outline:none;padding:0;height:52px}
-.champ textarea::placeholder{color:#6B776E}
+.champ textarea::placeholder{color:#67736A}
 .champ-pied{display:flex;align-items:center;gap:10px}
 .badge-sources{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--encre-2);margin-right:auto}
 .badge-sources svg{width:16px;height:16px;color:var(--sauge)}
@@ -154,7 +154,7 @@ sup.src{font-size:11px;font-weight:700;color:#1F3D2B;background:#E7ECDF;border-r
 .pastille{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:0 12px 0 6px;border-radius:999px;background:#F4F1E8;border:1px solid #E4DFD1;font-size:13.5px;font-weight:600;color:#1F3D2B;text-decoration:none}
 .pastille b{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:99px;background:#E7ECDF;font-size:11px}
 .actions-rep{display:flex;gap:2px;margin-left:-8px}
-.actions-rep .ico{width:38px;height:38px;color:#6B776E}
+.actions-rep .ico{width:38px;height:38px;color:#67736A}
 .actions-rep .ico svg{width:18px;height:18px}
 .champ-ligne{display:flex;align-items:center;gap:10px}
 .champ-ligne textarea{flex:1;height:26px;font-size:16.5px}
@@ -177,12 +177,12 @@ sup.src{font-size:11px;font-weight:700;color:#1F3D2B;background:#E7ECDF;border-r
 .fait{display:flex;flex-direction:column;gap:1px;padding:8px 10px;border-radius:12px;background:#F7F4EC}
 .fait strong{font-size:17px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .fait span{font-size:11.5px;line-height:1.25;color:#4D5C51}
-.fait.vide strong{color:#6B776E;font-weight:600}
+.fait.vide strong{color:#67736A;font-weight:600}
 .garder{width:40px;height:40px;border:0;border-radius:12px;background:transparent;color:#4D5C51;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 .garder svg{width:19px;height:19px}
 .garder[aria-pressed="true"]{color:#1F3D2B;background:rgba(232,176,75,.18)}
 .garder[aria-pressed="true"] svg{fill:#E8B04B}
-.note-chiffres{margin:-2px 0 0;font-size:12.5px;color:#6B776E}
+.note-chiffres{margin:-2px 0 0;font-size:12.5px;color:#67736A}
 /* l'historique défile, la carte de compte reste en bas */
 .side .hist{flex:1 1 auto;min-height:0;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 36px),transparent)}
 .side .carte-compte{flex:none}
@@ -199,7 +199,7 @@ sup.src{font-size:11px;font-weight:700;color:#1F3D2B;background:#E7ECDF;border-r
 .tab-f th[scope=row] small{display:block;font-weight:400;font-size:12.5px;color:#4D5C51;margin-top:2px}
 .tab-f td.nb{font-size:16px;font-weight:700;white-space:nowrap}
 .tab-f td.nb small{display:block;font-size:12px;font-weight:400;color:#4D5C51;margin-top:2px;white-space:normal}
-.tab-f td.manque{color:#6B776E;font-size:13px}
+.tab-f td.manque{color:#67736A;font-size:13px}
 
 /* fiche formation (14/10) */
 .fiche{position:relative;flex:none;width:430px;background:#FFFFFF;border:1px solid #E4DFD1;border-radius:22px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px -30px rgba(31,61,43,.35)}
@@ -298,7 +298,7 @@ sup.src{font-size:11px;font-weight:700;color:#1F3D2B;background:#E7ECDF;border-r
 .choix-l.pris{border-color:#1F3D2B;background:#FBF9F3;box-shadow:0 0 0 1px #1F3D2B inset;font-weight:600}
 .signal-lib{font-size:14px;font-weight:600;color:#1F3D2B}
 .signal-champ{width:100%;box-sizing:border-box;min-height:84px;resize:none;border:1px solid #DAD5C6;border-radius:14px;background:#FBF9F3;padding:12px 14px;font:inherit;font-size:15.5px;line-height:1.45;color:#1F3D2B;margin-top:-6px}
-.signal-champ::placeholder{color:#7B857D}
+.signal-champ::placeholder{color:#6B756D}
 .signal-mention{margin:0;display:flex;gap:8px;align-items:flex-start;font-size:13.5px;line-height:1.45;color:#4D5C51}
 .signal-mention svg{width:16px;height:16px;flex:none;margin-top:1px;color:#5E8A5A}
 .signal-pied{display:flex;justify-content:flex-end;gap:10px}
@@ -328,6 +328,8 @@ sup.src{font-size:11px;font-weight:700;color:#1F3D2B;background:#E7ECDF;border-r
 .barre.licence{background:#E3EBDB}
 .barre.but{background:#F2E6C9}
 .barre.ecole{background:#E6E1D3}
+.barre.sante{background:#CCE3F2}
+.barre.autre{background:#FFFFFF;box-shadow:inset 0 0 0 1px #DAD5C6}
 .barre-x{position:absolute;top:6px;right:6px;width:32px;height:32px;border:0;border-radius:10px;background:transparent;color:#4D5C51;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 .barre-x svg{width:15px;height:15px}
 .suite-p{display:flex;align-items:center;min-height:78px;box-sizing:border-box;margin:0 4px;padding:8px 12px;border-radius:14px;border:1.5px dashed #B9C9AE;font-size:13px;line-height:1.35;color:#4D5C51}
@@ -351,6 +353,8 @@ sup.src{font-size:11px;font-weight:700;color:#1F3D2B;background:#E7ECDF;border-r
 .piste .plein.licence{background:#B9CDAC}
 .piste .plein.but{background:#E3C98B}
 .piste .plein.ecole{background:#CFC6AE}
+.piste .plein.sante{background:#A0C6DE}
+.piste .plein.autre{background:#DAD5C6}
 .piste .pointille{border:1.5px dashed #B9C9AE}
 .suite-tel{font-size:12.5px;line-height:1.35;color:#4D5C51}
 .vide-p p.appareil{font-size:13px;line-height:1.4;max-width:none}
@@ -415,7 +419,7 @@ sup.src{font-size:11px;font-weight:700;color:#1F3D2B;background:#E7ECDF;border-r
 .fe-lib{display:flex;align-items:center;font-size:11.5px;font-weight:700;letter-spacing:.06em;line-height:1.25;color:#4D5C51;padding-right:10px}
 .fe-mois{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));padding-bottom:8px;border-bottom:1px solid #E4DFD1}
 .fe-m{justify-self:start;margin-left:4px;padding:3px 8px;border-radius:99px;font-size:12px;font-weight:700;letter-spacing:.04em;color:#1F3D2B;text-decoration:none}
-.fe-m.passe{color:#8A948C}
+.fe-m.passe{color:#6B756D}
 .fe-m.actuel{background:#1F3D2B;color:#F4F1E8}
 .fe-piste{position:relative;height:40px;background:repeating-linear-gradient(to right,#EDE8DC 0 1px,transparent 1px 10%)}
 .fe-barre{position:absolute;top:6px;bottom:6px;display:flex;align-items:center;padding:0 7px;border-radius:9px;font-size:12px;font-weight:700;color:#1F3D2B;white-space:nowrap;overflow:hidden;text-decoration:none}
@@ -503,10 +507,10 @@ sup.src{font-size:11px;font-weight:700;color:#1F3D2B;background:#E7ECDF;border-r
 .champ-r{display:flex;flex-direction:column;gap:6px}
 .champ-r label{font-size:13px;font-weight:600;color:#CFDCC6}
 .champ-r input{height:46px;box-sizing:border-box;padding:0 14px;border-radius:12px;border:1px solid rgba(244,241,232,.3);background:rgba(244,241,232,.08);font:inherit;font-size:15px;color:#F4F1E8}
-.champ-r input::placeholder{color:rgba(244,241,232,.6)}
+.champ-r input::placeholder{color:rgba(244,241,232,.64)}
 .champ-r.clair label{color:#4D5C51}
 .champ-r.clair input{border-color:#DAD5C6;background:#FFFFFF;color:#1F3D2B}
-.champ-r.clair input::placeholder{color:#8A948C}
+.champ-r.clair input::placeholder{color:#6F7971}
 .recap-r small{font-size:12.5px;line-height:1.45;color:#CFDCC6;text-align:center}
 .barre-r{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:center;gap:12px;padding:12px 16px 24px;background:#FBF9F3;border-top:1px solid #E4DFD1}
 .barre-r p{margin:0;flex:1;min-width:0;font-size:13.5px;line-height:1.35;color:#4D5C51}

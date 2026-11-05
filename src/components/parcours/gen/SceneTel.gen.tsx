@@ -7,7 +7,7 @@ export default function SceneTel({ v, foret }: { v: any; foret: ReactNode }) {
   return (
     <div className="scene" data-etape={v.numero} data-rafale={v.rafale} data-fin={v.fin_scene} data-conv={v.conv_scene} data-bas={v.bas ? "oui" : "non"} style={{ position: "fixed", inset: 0, overflow: "hidden", background: "#F4F1E8", fontFamily: "'Atkinson Hyperlegible Next', system-ui, sans-serif" }}>
     {foret}
-    <div aria-hidden="true" style={{ position: "absolute", inset: "0", overflow: "hidden", pointerEvents: "none", zIndex: "4" }}>
+    <div aria-hidden="true" style={{ position: "absolute", inset: "0", overflow: "hidden", pointerEvents: "none", zIndex: v.bas ? "0" : "4" }}>
       <span className="feuille" style={{ top: "52%", "--i": "0", "--l": "570" }}>
         <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" dangerouslySetInnerHTML={{ __html: "<path d=\"M12 2C18 7 19 15 12 22C5 15 6 7 12 2Z\" fill=\"#3F8259\"></path>" }} />
       </span>
@@ -722,10 +722,7 @@ export default function SceneTel({ v, foret }: { v: any; foret: ReactNode }) {
                               {v.courriel_aff}
                             </b>
                             <br />
-                            {"Rien reçu ? Regardez vos indésirables. Renvoyer dans "}
-                            <b>
-                              {"24 s"}
-                            </b>
+                            {"Rien reçu ? Regardez vos indésirables. "}{v.renvoi_attente ? <>{"Renvoyer dans "}<b>{v.renvoi_s}{" s"}</b></> : <button type="button" className="pa-lien" onClick={v.renvoyer} style={{ display: "inline", height: "auto", minHeight: "0", padding: "0", color: "#14352A", fontSize: "inherit" }}>{"Renvoyer"}</button>}
                             <br />
                             {"ou "}
                             <button type="button" className="pa-lien" onClick={v.changer_adresse} style={{ display: "inline", height: "auto", minHeight: "0", padding: "0", color: "#14352A", fontSize: "inherit" }}>

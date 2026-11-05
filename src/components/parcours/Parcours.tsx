@@ -7,7 +7,7 @@ import { Foret } from "./Foret"
 import { Machine as MachineBrute } from "./Machine"
 
 // La machine vient de l'atelier, sans types, jusqu'à son branchement au réel (LB).
-const Machine = MachineBrute as unknown as React.ComponentType<Record<string, unknown>>
+const Machine = MachineBrute as unknown as React.ComponentType<Record<string, unknown> & { ref?: React.Ref<unknown> }>
 
 const SceneOrdi = dynamic(() => import("./gen/SceneOrdi.gen"), { ssr: false })
 const SceneTel = dynamic(() => import("./gen/SceneTel.gen"), { ssr: false })
@@ -30,7 +30,9 @@ export function dispositionScene({ w, h }: Fenetre) {
   return { cote, bas, scene: { width: `${Math.min(w, 390)}px`, height: "844px" } }
 }
 
-export function Parcours({ depart }: { depart?: Record<string, unknown> }) {
+type Props = { depart?: Record<string, unknown>; reel?: unknown; machineRef?: React.Ref<unknown> }
+
+export function Parcours({ depart, reel, machineRef }: Props) {
   const [fenetre, setFenetre] = useState<Fenetre | null>(null)
   useEffect(() => {
     const lire = () => setFenetre({ w: window.innerWidth, h: window.innerHeight })
@@ -43,8 +45,10 @@ export function Parcours({ depart }: { depart?: Record<string, unknown> }) {
   return (
     <div data-parcours={d.cote} style={{ display: "contents" }}>
       <Machine
-        key={JSON.stringify(depart ?? {})}
+        key={reel ? "reel" : JSON.stringify(depart ?? {})}
+        ref={machineRef}
         depart={depart}
+        reel={reel}
         bas={d.bas}
         scene={d.scene}
         Scene={d.cote === "ordi" ? SceneOrdi : SceneTel}
