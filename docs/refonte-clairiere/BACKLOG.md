@@ -134,6 +134,7 @@ ferme avec la mesure qui le ferme.
 | Conformité au pixel des écrans du chantier hors CI : `parcours.verif.mjs` se joue à la main | selon Matteo | consigne 14300, 05/11 |
 
 | Conversation : ce qui faisait défiler la page au-dessus du fil (décalage de 73 px au téléphone, barre remontée de 124 px à l'ordinateur) | à trouver si cela revient | vu sur les planches du 05/11, après plusieurs questions ; reproduit une fois sur deux parcours, pas sur un parcours plus court ; supposé venir de la prise de focus ou du contrôle de clic de Playwright. `overflow: clip` l'empêche (parcours-chaine.verif, scénarios 6 et 15), la cause n'est pas établie |
+| Paiement : `ChunkLoadError: Loading chunk 7774 failed` vu une fois sur la page de paiement | à surveiller | 05/11, tête 38940e8, 1 passe sur 3 complètes de parcours-chaine.verif (48 sur 49, puis 49 et 49) ; le texte « Loading chunk » est absent de notre build (`grep` sur .next/static), donc supposé venir de Stripe.js ou d'un chargement interrompu par le contrôle, non établi ; l'adresse et la pile sont désormais écrites dans le message |
 ## Fermés
 
 | Item | Mesure qui le ferme |
