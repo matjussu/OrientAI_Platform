@@ -439,7 +439,7 @@
 :where([data-parcours="ordi"]) [data-bas="oui"][data-ecran="parent"] .pa-panneau:has(.pa-msg:not(:empty)) > p:first-child { display: none }
 :where([data-parcours="ordi"]) .of-cartes[data-vue="seul"] .of-esc[data-o="mois"] .of-bois { transform: scale(1.2) !important }
 /* Carte du pack moins haute : le dessin descend, le texte ne passe plus sur le soleil et les arbres (vu sur la capture du 05/11). */
-:where([data-parcours="ordi"]) .scene[data-ecran="paiement"] .of-cartes[data-vue="seul"] .of-esc[data-o="pack"] .of-bois { transform: translateY(90px) }
+:where([data-parcours="ordi"]) .scene[data-ecran="paiement"] .of-cartes[data-vue="seul"] .of-esc[data-o="pack"] > div:first-child { transform: translateY(90px) }
 :where([data-parcours="ordi"]) .pa-panneau { padding-top: 18px !important; padding-bottom: 18px !important }
 :where([data-parcours]) .pa-msg:empty { min-height: 0 }
 :where([data-parcours="ordi"]) [data-bas="oui"] .pa-pay { height: 52px }
