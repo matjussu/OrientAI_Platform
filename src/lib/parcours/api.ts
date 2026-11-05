@@ -39,7 +39,7 @@ export const envoyerCode = (email: string) => appel("/api/auth/email-otp/send-ve
 
 export const verifierCode = (email: string, otp: string) => appel("/api/auth/sign-in/email-otp", { method: "POST", body: JSON.stringify({ email, otp }) })
 
-export const modifierProfil = (champs: Partial<{ naissance: string; classe: string; voie: string; prenom: string; notifications: boolean }>) =>
+export const modifierProfil = (champs: Partial<{ naissance: string; classe: string; voie: string; prenom: string; notifications: boolean; fini: boolean }>) =>
   appel("/api/v1/profil", { method: "PATCH", body: JSON.stringify(champs) })
 
 export async function lireMoi(): Promise<Moi | null> {
@@ -50,3 +50,44 @@ export async function lireMoi(): Promise<Moi | null> {
     return null
   }
 }
+
+export const demanderChangementEmail = (email: string) => appel("/api/v1/compte/email", { method: "POST", body: JSON.stringify({ email }) })
+export const confirmerEmail = (email: string, code: string) => appel("/api/v1/compte/email/confirmer", { method: "POST", body: JSON.stringify({ email, code }) })
+export const supprimerCompte = () => appel("/api/v1/compte", { method: "DELETE" })
+export const seDeconnecter = () => appel("/api/auth/sign-out", { method: "POST", body: "{}" })
+export const utiliserCode = (code: string) => appel("/api/v1/codes/utiliser", { method: "POST", body: JSON.stringify({ code }) })
+export const resilier = () => appel("/api/v1/abonnement/resilier", { method: "POST", body: "{}" })
+export const reprendre = () => appel("/api/v1/abonnement/reprendre", { method: "POST", body: "{}" })
+
+export const envoyerLienParent = (offre: "mois" | "pack", email: string) => appel("/api/v1/parent/lien", { method: "POST", body: JSON.stringify({ offre, email }) })
+
+export type SessionPaiement = { clientSecret: string; clePublique: string; sessionId: string }
+
+async function lireJson<T>(chemin: string, init?: RequestInit): Promise<{ ok: true; corps: T } | { ok: false; code: string }> {
+  try {
+    const r = await fetch(chemin, { ...init, headers: { "content-type": "application/json", ...init?.headers } })
+    const corps = await r.json().catch(() => null)
+    return r.ok ? { ok: true, corps: corps as T } : { ok: false, code: corps?.code ?? corps?.error?.code ?? `HTTP_${r.status}` }
+  } catch {
+    return { ok: false, code: "RESEAU" }
+  }
+}
+
+export type Offres = { prix: { mois: string | null; pack_parcoursup: string | null; pack_monmaster: string | null } | null; fin: { pack_parcoursup: string | null; pack_monmaster: string | null } | null }
+export const lireOffres = () => lireJson<Offres>("/api/v1/offres", { cache: "no-store" })
+export const creerSession = (offre: string, accord: boolean) => lireJson<SessionPaiement>("/api/v1/paiement/session", { method: "POST", body: JSON.stringify({ offre, accord }) })
+export const confirmerPaiement = (session: string, jeton?: string) => lireJson<{ actif: boolean }>("/api/v1/paiement/confirmer", { method: "POST", body: JSON.stringify({ session, jeton }) })
+export type LienParent = { etat: "ouvert" | "expire" | "utilise" | "refuse"; prenom: string | null; offre: string; classe: string | null }
+export const lireLienParent = (jeton: string) => lireJson<LienParent>(`/api/v1/parent/${encodeURIComponent(jeton)}`, { cache: "no-store" })
+export const creerSessionParent = (jeton: string) => lireJson<SessionPaiement>(`/api/v1/parent/${encodeURIComponent(jeton)}/session`, { method: "POST", body: "{}" })
+export const refuserLienParent = (jeton: string) => appel(`/api/v1/parent/${encodeURIComponent(jeton)}/refus`, { method: "POST", body: "{}" })
+export const resilierParent = (jeton: string) => appel(`/api/v1/parent/${encodeURIComponent(jeton)}/resilier`, { method: "POST", body: "{}" })
+
+export async function ouvrirPortail(): Promise<string | null> {
+  const r = await lireJson<{ url: string }>("/api/v1/paiement/portail", { method: "POST", body: "{}" })
+  return r.ok ? r.corps.url : null
+}
+export const lireEtatPaiement = () => lireJson<{ etat: "attente" | "parentok" | "refuse" | "fin" | "" }>("/api/v1/paiement/etat", { cache: "no-store" })
+export const lireExport = () => lireJson<unknown>("/api/v1/donnees/export", { cache: "no-store" })
+export const effacerConversationsServeur = () => appel("/api/v1/conversations", { method: "DELETE" })
+export const prevenirRendezVous = () => appel("/api/v1/rendez-vous/prevenir", { method: "POST", body: "{}" })

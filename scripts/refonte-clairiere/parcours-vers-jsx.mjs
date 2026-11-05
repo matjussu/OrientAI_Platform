@@ -86,7 +86,11 @@ function noeud(n, ind) {
   if (tag === "sc-if") {
     const cond = n.getAttribute("value").match(PUR)[1]
     const enfants = [...n.childNodes].map((c) => noeud(c, ind + 2)).filter(Boolean)
-    return `${pad}{v.${cond} ? (\n${pad}  <>\n${enfants.join("\n")}\n${pad}  </>\n${pad}) : null}`
+    const bloc = `${pad}{v.${cond} ? (\n${pad}  <>\n${enfants.join("\n")}\n${pad}  </>\n${pad}) : null}`
+    // Le paiement réel : les champs et les portefeuilles de la maquette cèdent la place à ceux de Stripe, posés par un portail.
+    const emplacement = { pa_wallets: "portefeuilles", pa_champs: "champs" }[cond]
+    if (emplacement) return `${pad}{v.stripe ? <div ref={v.stripe.${emplacement}} data-emplacement="${emplacement}" style={{ display: "contents" }} /> : null}\n${pad}{!v.stripe && v.${cond} ? (\n${pad}  <>\n${enfants.join("\n")}\n${pad}  </>\n${pad}) : null}`
+    return bloc
   }
   if (tag.startsWith("sc-")) throw new Error(`élément inconnu : ${tag}`)
   const at = attributs(n)
@@ -108,6 +112,17 @@ function scene(cote) {
   const corps = s.match(/<\/helmet>([\s\S]*?)<\/x-dc>/)[1]
   const dom = new JSDOM(`<!doctype html><body>${corps}</body>`)
   const racineScene = dom.window.document.querySelector(".scene")
+  // Montants lus au serveur (LC, L5) : l'atelier écrit « [Prix] », la machine le rend tant qu'elle n'en sait pas plus. Rappels : « bientôt » (Matteo 14292).
+  for (const t of [...racineScene.querySelectorAll("span, b, p")]) {
+    if (t.children.length) continue
+    const x = t.textContent.trim()
+    const carte = t.closest("article[data-o]")
+    if (x === "[Prix] par mois" && carte) t.textContent = "{{ prix_mois }}"
+    else if (x === "[Prix]" && carte?.querySelector('span')?.textContent.includes("Parcoursup")) t.textContent = "{{ prix_parcoursup }}"
+    else if (x === "[Prix]" && carte?.textContent.includes("Mon Master")) t.textContent = "{{ prix_monmaster }}"
+    else if (x === "[Prix]" && t.closest(".pa-panneau")) t.textContent = "{{ prix_du }}"
+    else if (x === "Les rappels de vos dates importantes par e-mail") t.textContent = `${x}{{ rappels_suite }}`
+  }
   // La forêt : première image de la scène, servie à part, insérée une fois par <Foret>.
   const foret = racineScene.querySelector(":scope > svg")
   writeFileSync(join(racine, `public/clairiere/parcours/foret-${cote}.svg`), foret.outerHTML.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace(/ xmlns="[^"]*"(?= [^>]* xmlns=)/, ""))
@@ -119,6 +134,8 @@ function scene(cote) {
   const interieur = dedans.map((c) => noeud(c, 5)).filter(Boolean).join("\n")
   // Les feuilles passent derrière le contenu sur écran bas, comme dans l'atelier (z-index 0 au lieu de 4).
   let jsx = `${noeud(feuilles, 2).replace('zIndex: "4"', 'zIndex: v.bas ? "0" : "4"')}\n    <div className="bas-defile">\n      <div className="bas-scene" style={{ position: "relative", ...v.scene }}>\n${interieur}\n      </div>\n    </div>\n    {v.bas ? <div className="bas-ombre" aria-hidden="true" /> : null}`
+  // La mention « Maquette » n'existe qu'en maquette : avec Stripe, elle disparaît.
+  jsx = jsx.replace(/<div className="pa-note"[\s\S]*?<\/div>/g, (bloc) => `{v.stripe ? null : (${bloc})}`)
   // Le compte à rebours du renvoi : une image dans l'atelier (« 24 s »), réel ici, et un lien une fois à zéro.
   const avant = jsx
   jsx = jsx.replace(/\{"Rien reçu \? Regardez vos indésirables\. Renvoyer dans "\}\s*<b>\s*\{"24 s"\}\s*<\/b>/, `{"Rien reçu ? Regardez vos indésirables. "}{v.renvoi_attente ? <>{"Renvoyer dans "}<b>{v.renvoi_s}{" s"}</b></> : <button type="button" className="pa-lien" onClick={v.renvoyer} style={{ display: "inline", height: "auto", minHeight: "0", padding: "0", color: "#14352A", fontSize: "inherit" }}>{"Renvoyer"}</button>}`)
@@ -246,6 +263,19 @@ function compte(cote) {
   const Nom = cote === "ordi" ? "CompteOrdi" : "CompteTel"
   const menu = lecture.querySelector('button[aria-label="Menu"]')
   if (menu) menu.setAttribute("onclick", "{{ ouvrir_menu }}")
+  // Changement d'adresse : le contrat passe par un code, l'atelier dessine un lien. Même encart, un champ en plus, noté dans ECARTS.md.
+  const avis = lecture.querySelector(".co-avis-l")
+  const consigne = avis?.querySelector("small")
+  if (!consigne) throw new Error("encart du changement d'adresse introuvable")
+  consigne.textContent = "Un code vient de partir à {{ mail_lien }}. Votre adresse change quand vous le saisissez ici. Sans code, rien ne change."
+  avis.querySelector("span").insertAdjacentHTML("afterend", '<div style="display: flex; align-items: center; gap: 10px"><input class="co-f" style="width: 150px" type="text" inputmode="numeric" autocomplete="one-time-code" aria-label="Code à 6 chiffres" value="{{ mail_code }}" onchange="{{ s_mail_code }}"><button type="button" class="co-l" onclick="{{ confirme_mail }}" style="font-size: 15px">Confirmer</button></div><small role="status">{{ mail_err }}</small>')
+  // Boutons sans effet dans l'atelier : carte et reçus passent par le portail de Stripe (repli du plan), les données par l'export.
+  for (const b of [...rac.querySelectorAll("button")]) {
+    const t = b.textContent.trim()
+    if (b.hasAttribute("onclick") || b.getAttribute("onClick")) continue
+    if (t === "Modifier" || t === "Télécharger") b.setAttribute("onclick", "{{ portail }}")
+    if (t === "Télécharger mes données") b.setAttribute("onclick", "{{ telecharger }}")
+  }
   const dedans = [lecture, ...feuilles].map((c) => noeud(c, 3)).join("\n")
   writeFileSync(join(sortie, `${Nom}.gen.tsx`), `/* eslint-disable */
 // @ts-nocheck
@@ -258,6 +288,28 @@ ${dedans}
   )
 }
 `)
+}
+
+// ---- Les morceaux du mur, posés dans la vraie conversation et le vrai accueil (LC). ----
+function morceaux(cote) {
+  const s = lire(`I10-1-${cote}.dc.html`)
+  const corps = s.match(/<\/helmet>([\s\S]*?)<\/x-dc>/)[1]
+  const doc = new JSDOM(`<!doctype html><body>${corps}</body>`).window.document
+  const barres = [...doc.querySelectorAll(".mu-barre")]
+  if (barres.length !== 2) throw new Error(`deux barres attendues, ${barres.length} lues`)
+  const carte = (b) => b.querySelector("article.mu-carte")
+  const invitation = doc.querySelector(".vi-fond")
+  const pastilles = [...doc.querySelectorAll("sc-if")].filter((c) => c.querySelector(":scope > button.mu-etat")).filter((c, i, t) => t.findIndex((x) => x.getAttribute("value") === c.getAttribute("value")) === i)
+  if (!pastilles.length) throw new Error("aucune pastille lue")
+  const Nom = cote === "ordi" ? "MurOrdi" : "MurTel"
+  const fn = (nom, jsx) => `export function ${nom}({ v }: { v: any }) {\n  return (\n    <>\n${jsx}\n    </>\n  )\n}\n`
+  writeFileSync(join(sortie, `${Nom}.gen.tsx`), `/* eslint-disable */
+// @ts-nocheck
+// Généré par scripts/refonte-clairiere/parcours-vers-jsx.mjs depuis l'atelier (I10-1-${cote}). Ne pas modifier à la main.
+${fn("CarteAccueil", noeud(carte(barres[0]), 3))}
+${fn("CarteConversation", noeud(carte(barres[1]), 3))}
+${fn("Invitation", noeud(invitation, 3))}
+${fn("Pastilles", pastilles.map((c) => noeud(c, 3)).join("\n"))}`)
 }
 
 // L'état de départ de Mon compte, par son vrai constructeur : il pose encore des champs après le littéral.
@@ -274,10 +326,35 @@ function etatsCompte() {
   return Object.keys(tout).length
 }
 
+// Rendez-vous, bientôt (19.23) : décidé le 03/11, la page réelle reste dans le dépôt, hors du parcours.
+function rendezVous(cote) {
+  const s = lire(`I15-23-${cote}.dc.html`)
+  const corps = s.match(/<\/helmet>([\s\S]*?)<\/x-dc>/)[1]
+  const rac = new JSDOM(`<!doctype html><body>${corps}</body>`).window.document.body.firstElementChild
+  const lecture = rac.querySelector("section.lecture")
+  const menu = lecture.querySelector('button[aria-label="Menu"]')
+  if (menu) menu.setAttribute("onclick", "{{ ouvrir_menu }}")
+  const Nom = cote === "ordi" ? "RdvOrdi" : "RdvTel"
+  writeFileSync(join(sortie, `${Nom}.gen.tsx`), `/* eslint-disable */
+// @ts-nocheck
+// Généré par scripts/refonte-clairiere/parcours-vers-jsx.mjs depuis l'atelier (I15-23-${cote}). Ne pas modifier à la main.
+export default function ${Nom}({ v }: { v: any }) {
+  return (
+${noeud(lecture, 2)}
+  )
+}
+`)
+}
+
 scene("ordi")
 scene("tel")
+rendezVous("ordi")
+rendezVous("tel")
+style({ base: "I15-23", attr: "data-rdv", fichier: "rdv.css", suffixe: "\n" })
 style()
 compte("ordi")
 compte("tel")
+morceaux("ordi")
+morceaux("tel")
 style({ base: "Compte-2", attr: "data-compte", fichier: "compte.css", suffixe: "\n" })
 console.log(`écrans du parcours : ${etats()}, de Mon compte : ${etatsCompte()}`)

@@ -126,6 +126,7 @@ export class Machine extends Component {
   choisirOffre(offre) {
     this.redresser();
     this.setState({ offre, vue: 'seul', consent: false, accord: false, pay: 'idle', alerte: 'non', erreur_mail: '' });
+    this.props.reel?.choisir?.({ offre, accord: false });
     const reel = this.props.reel;
     if (reel) {
       /* L'âge est relu au serveur au moment du choix : la valeur lue à l'arrivée date d'avant la date de naissance. Inconnu : le chemin du parent, le plus prudent. */
@@ -263,7 +264,7 @@ export class Machine extends Component {
     return true;
   }
   /* Le paiement accepté (Matteo 14229) : le disque du bouton voyage jusqu'au haut de l'écran et s'ouvre en points, le vent emporte la carte et le cadre, la clairière s'ouvre, puis le texte arrive. */
-  conclure(suite) {
+  conclure(suite, sansAttente) {
     this.plusTard(() => {
       this.envolSceau();
       this.setState((s) => ({ pay: 'ok', fin: true, sceau: 'ouvert', sortie: true, rafale: s.rafale === 'a' ? 'b' : 'a' }));
@@ -272,7 +273,7 @@ export class Machine extends Component {
         this.setState({ etape: suite, sortie: false, marque: '', err_num: '', err_exp: '', err_cvc: '', message: '' });
         this.remonter();
       }, 430);
-    }, 1200);
+    }, sansAttente ? 0 : 1200);
   }
   envolSceau() {
     const b = document.querySelector('.pa-pay'), c = document.querySelector('.sc'), sc = document.querySelector('.scene');
@@ -284,6 +285,13 @@ export class Machine extends Component {
   }
   payer(suite, parent) {
     if (this.state.pay !== 'idle' || this.accordManquant(parent)) return;
+    const paiement = this.props.paiement;
+    if (paiement) {
+      /* Stripe saisit et contrôle la carte : ici, seul le résultat de confirm compte (étude v2, section 5.3). */
+      this.setState({ pay: 'cours', message: '' });
+      paiement.confirmer().then((r) => this.apresPaiement(r, suite));
+      return;
+    }
     const e = this.erreursCarte();
     if (e.err_num || e.err_exp || e.err_cvc) {
       this.setState({ ...e, message: '' });
@@ -298,6 +306,23 @@ export class Machine extends Component {
     if (d === '4000000000003220') { this.suite = suite; this.plusTard(() => this.setState({ pay: 'banque' }), 900); return; }
     this.conclure(suite);
   }
+  /* Payé mais pas encore lisible : 19.10, jamais une carte débitée sans suite. */
+  apresPaiement(r, suite) {
+    if (!r.ok) { this.setState({ pay: 'idle', message: r.message }); return; }
+    if (r.actif === false) {
+      this.setState({ pay: 'idle' });
+      this.avancer('activation');
+      this.props.reel?.attendreActivation?.().then(() => { this.props.reel?.rafraichir?.(); this.setState({ fin: true, sceau: 'ouvert' }); this.avancer(suite); });
+      return;
+    }
+    this.props.reel?.rafraichir?.();
+    this.conclure(suite, true);
+  }
+  componentDidMount() {
+    const p = this.props.paiement;
+    if (!p) return;
+    p.ecouter((r) => this.apresPaiement(r, this.state.etape === 'parent' ? 'parent_ok' : 'merci'));
+  }
   payerPortefeuille(suite, parent) {
     if (this.state.pay !== 'idle' || this.accordManquant(parent)) return;
     this.setState({ pay: 'cours', message: '' });
@@ -306,6 +331,14 @@ export class Machine extends Component {
   envoyerLien() {
     if (!/^[^@ ]+@[^@ ]+[.][^@ ]+$/.test(this.state.mail.trim())) {
       this.setState({ erreur_mail: 'Vérifiez cette adresse e-mail.' });
+      return;
+    }
+    const reel = this.props.reel;
+    if (reel) {
+      reel.api.envoyerLienParent(this.state.offre === 'pack' ? 'pack' : 'mois', this.state.mail.trim()).then((r) => {
+        if (r.ok) this.avancer('envoye');
+        else this.setState({ erreur_mail: r.code === 'TROP_DE_LIENS' ? 'Vous avez envoyé plusieurs liens. Réessayez demain.' : 'Vérifiez cette adresse e-mail.' });
+      });
       return;
     }
     this.avancer('envoye');
@@ -484,7 +517,11 @@ export class Machine extends Component {
     v.renvoi_s = s.renvoi ?? 24; v.renvoi_attente = v.renvoi_s > 0; v.renvoi_pret = !v.renvoi_attente;
     v.renvoyer = () => this.renvoyerCode();
     v.code_nouveau = () => (this.props.reel ? this.renvoyerCode() : this.setState({ code_etat: '', code: '', code_phase: 'type' }));
-    v.vers_parent_ok = () => this.avancer('parent_resil_ok');
+    v.vers_parent_ok = () => {
+      const reel = this.props.reel;
+      if (!reel?.resilierParent) { this.avancer('parent_resil_ok'); return; }
+      reel.resilierParent().then((r) => { if (r.ok) this.avancer('parent_resil_ok'); });
+    };
     v.partir = s.partir ? 'oui' : 'non';
     v.est_derniere = !!s.partir || s.etape === 'derniere' || s.etape === 'retour' || (s.etape === 'visite' && !s.hors);
     v.est_avec_q5 = (s.etape === 'epuise' && !s.hors) || s.etape === 'premium';
@@ -513,7 +550,7 @@ export class Machine extends Component {
     v.code_refuse = s.code_phase === 'no'; v.code_attente = s.code_phase === 'type' || s.code_phase === 'check';
     v.courriel_aff = s.courriel.trim() || 'lea@exemple.fr';
     v.changer_adresse = () => this.avancer('courriel');
-    v.pick_retour = () => { this.redresser(); this.setState({ sans_compte: false, invit: false }); this.avancer('retour'); };
+    v.pick_retour = () => { this.redresser(); if (this.props.reel) { this.props.reel.sortir(this.props.reel.retour); return; } this.setState({ sans_compte: false, invit: false }); this.avancer('retour'); };
     v.q_hors = s.q_hors;
     v.conv_scene = v.avec_conv ? 'oui' : 'non';
     v.en_mur = s.ctx === 'mur'; v.en_visite = s.ctx === 'visite'; v.hors_mur = s.ctx !== 'mur' && s.ctx !== 'visite';
@@ -534,9 +571,9 @@ export class Machine extends Component {
     v.voir_offres = () => this.voirOffres();
     v.fermer_mur = (e) => { e.stopPropagation(); this.fermerMur(); };
     v.touche_mur = (e) => { if (e.key === 'Escape') this.fermerMur(); };
-    v.pick_attendre = () => { this.redresser(); this.avancer('epuise'); };
+    v.pick_attendre = () => { this.redresser(); if (this.props.reel) { this.props.reel.sortir(this.props.reel.retour); return; } this.avancer('epuise'); };
     /* sa question écrite l'attend dans la barre */
-    v.voir_reponse = () => { this.setState((st) => ({ q: st.q || QUESTION_6 })); this.avancer('premium'); };
+    v.voir_reponse = () => { if (this.props.reel) { this.props.reel.sortir(this.props.reel.retour); return; } this.setState((st) => ({ q: st.q || QUESTION_6 })); this.avancer('premium'); };
     v.pense = s.pense; v.repondu = !s.pense;
     v.avec_pas = ['naissance', 'classe', 'filiere', 'prenom'].includes(s.etape);
     v.avec_retour = ['classe', 'filiere', 'prenom', 'mineur', 'paiement', 'courriel', 'code'].includes(s.etape) || (s.etape === 'bienvenue' && s.ctx === 'mur');
@@ -567,7 +604,11 @@ export class Machine extends Component {
     v.retour = () => this.retourEtape();
     v.fin = () => {
       const reel = this.props.reel;
-      if (reel) reel.api.modifierProfil({ prenom: this.state.prenom.trim(), notifications: this.state.rappels });
+      if (reel) {
+        /* `fini` clôt l'onboarding (contrat, section 7) : les offres n'arrivent qu'une fois le serveur à jour, sinon sa garde renverrait ici. */
+        reel.api.modifierProfil({ prenom: this.state.prenom.trim(), notifications: this.state.rappels, fini: true }).then(() => this.avancer('bienvenue'));
+        return;
+      }
       this.avancer('bienvenue');
     };
     /* Le compte a été supprimé au refus (contrat, section 7) : il n'y a plus de date à ressaisir. Écart noté, reco de l'étude v2, section 4. */
@@ -619,7 +660,7 @@ export class Machine extends Component {
     v.parent_ok_txt = v.offre_nom + ' est actif pour ' + v.nom_min + (mois ? '. Votre reçu arrive par e-mail, avec un lien pour résilier à tout moment.' : '. Votre reçu arrive par e-mail.');
     v.titre_parent = "L'offre de " + v.nom_min;
     v.mail = s.mail; v.erreur_mail = s.erreur_mail; v.accord = s.accord; v.consent = s.consent; v.alerte = s.alerte; v.pay = s.pay;
-    v.bascule_consent = (e) => this.setState({ consent: e.target.checked, alerte: 'non', message: '' });
+    v.bascule_consent = (e) => { this.props.paiement?.permettrePortefeuilles(e.target.checked); this.setState({ consent: e.target.checked, alerte: 'non', message: '' }); };
     v.marque = s.marque; v.e_num = s.err_num ? 'oui' : 'non'; v.e_exp = s.err_exp ? 'oui' : 'non'; v.e_cvc = s.err_cvc ? 'oui' : 'non';
     v.message = s.err_num || s.err_exp || s.err_cvc || s.message;
     v.cvc_ex = s.marque === 'amex' ? '1234' : '123';
@@ -640,14 +681,18 @@ export class Machine extends Component {
     v.saisie_mail = (e) => this.setState({ mail: e.target.value, erreur_mail: '' });
     v.envoyer = () => this.envoyerLien();
     v.classe_accord = s.accord ? '' : 'pa-off';
-    v.avec_accord = () => { if (this.state.accord) this.avancer('paiement'); };
+    v.avec_accord = () => {
+      if (!this.state.accord) return;
+      this.props.reel?.choisir?.({ offre: this.state.offre, accord: true });
+      this.avancer('paiement');
+    };
     v.payer = () => this.payer('merci', false);
     v.payer_w = () => this.payerPortefeuille('merci', false);
     v.payer_parent = () => this.payer('parent_ok', true);
     v.payer_parent_w = () => this.payerPortefeuille('parent_ok', true);
     v.voir_lettre = () => this.avancer('lettre');
     v.voir_offre = () => { this.setState({ pay: 'idle', consent: false }); this.avancer('parent'); };
-    v.non_merci = () => this.avancer('parent_non');
+    v.non_merci = () => { this.props.reel?.refuserLien?.(); this.avancer('parent_non'); };
     v.salut = s.ctx === 'mur' ? 'Continuer maintenant' : s.ctx === 'compte' ? 'Votre abonnement' : prenom ? 'Bienvenue, ' + prenom + '.' : 'Bienvenue.';
     v.sous_titre = 'Choisissez votre abonnement :';
     v.sous_titre_t = v.sous_titre;
@@ -656,6 +701,18 @@ export class Machine extends Component {
     v.bas = this.props.bas;
     v.scene = this.props.scene;
     v.lien_conversation = this.props.reel?.retour ?? '/';
+    /* Montants et dates du serveur ; sans lui, les marques de l'atelier. */
+    const of = this.props.reel?.offres;
+    v.prix_mois = of?.prix?.mois ? of.prix.mois + ' par mois' : '[Prix] par mois';
+    v.prix_parcoursup = of?.prix?.pack_parcoursup ?? '[Prix]';
+    v.prix_monmaster = of?.prix?.pack_monmaster ?? '[Prix]';
+    if (this.props.reel) {
+      v.offre_prix = mois ? v.prix_mois : lyc ? v.prix_parcoursup : v.prix_monmaster;
+      v.prix_du = mois ? (of?.prix?.mois ?? '[Prix]') : lyc ? v.prix_parcoursup : v.prix_monmaster;
+      v.payer_txt = 'Payer ' + v.prix_du;
+      v.rappels_suite = ', bientôt';
+    } else { v.prix_du = '[Prix]'; v.rappels_suite = ''; }
+    v.stripe = this.props.paiement?.emplacements;
     return v;
   }
   render() {

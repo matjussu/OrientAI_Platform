@@ -11,6 +11,7 @@ export type Offre = "mois" | "pack"
 export type Payeur = "eleve" | "parent"
 
 export interface Droit {
+  debut_le: Date
   id: string
   compte_id: string
   source: string

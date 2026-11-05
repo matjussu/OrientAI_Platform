@@ -40,3 +40,28 @@ export function retourSur(valeur: string | null | undefined) {
 
 /** La date saisie (JJMMAAAA) au format du contrat, section 6 : AAAA-MM-JJ. */
 export const dateIso = (d: string) => `${d.slice(4)}-${d.slice(2, 4)}-${d.slice(0, 2)}`
+
+/**
+ * Entrée dans le parcours depuis le reste du site : un vrai chargement, pour que le document porte la politique qui autorise Stripe
+ * (ROUTES_PAIEMENT, next.config.ts). Le texte de la barre est gardé pour le retour.
+ */
+export function entrerParcours(chemin: string, garde?: { retour: string; texte?: string }) {
+  try {
+    if (garde?.texte) sessionStorage.setItem(`clairiere_barre:${garde.retour}`, garde.texte)
+  } catch {
+    // Stockage refusé : le texte se perd, le parcours reste possible.
+  }
+  window.location.assign(chemin)
+}
+
+/** Le texte gardé pour cette adresse, une seule fois. */
+export function reprendreTexte(retour: string): string {
+  try {
+    const cle = `clairiere_barre:${retour}`
+    const t = sessionStorage.getItem(cle) ?? ""
+    sessionStorage.removeItem(cle)
+    return t
+  } catch {
+    return ""
+  }
+}
