@@ -99,6 +99,13 @@ jobs:
         env:
           CI: "true"
 
+      # Parcours du compte, contre une doublure au format du contrat : la logique, pas le pixel (consigne de Matteo 14300).
+      - name: Parcours du compte
+        run: |
+          pnpm exec next start -p 4421 &
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:4421/inscription && break; sleep 1; done
+          BASE=http://localhost:4421 node verify/clairiere/parcours-reel.verif.mjs
+
       - name: Upload Playwright report
         if: always()
         uses: actions/upload-artifact@v4

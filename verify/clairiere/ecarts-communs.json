@@ -16,7 +16,12 @@
     "raison": "Champs de saisie du téléphone à 16 px : Safari sur iPhone zoome la page au toucher d'un champ plus petit et garde le zoom, la page glisse alors de côté. L'atelier dessine le prénom de Réglages et le détail de Signaler à 15,5 px, l'e-mail de Rendez-vous à 15 px. La référence dérivée pose 16 px sur ces champs ; le reste de l'écran est comparé à 0 pixel. Écrans : ceux des manifestes qui portent un de ces champs (relevé dans l'atelier le 16/10), sauf 8.4 téléphone bas, où le champ e-mail est sous une zone acceptée (ecarts-acceptes-lot3.json) : la dérivation n'y changerait aucun pixel comparé (derivation.verif.mjs, 16/10), les 16 px y sont mesurés sur la page servie par ecran-fixe.verif.mjs.",
     "derivation": {
       "styler": [
-        { "selecteur": "input.prenom-r, textarea.signal-champ, .champ-r input, select", "proprietes": { "font-size": "16px" } }
+        {
+          "selecteur": "input.prenom-r, textarea.signal-champ, .champ-r input, select",
+          "proprietes": {
+            "font-size": "16px"
+          }
+        }
       ],
       "temoin_trop": "h1, h2, h3"
     }
@@ -27,7 +32,13 @@
     "raison": "Sous le menu et la fiche du téléphone, la page ne recule plus (échelle 0,93, 22 px, coins de 34 px dans l'atelier) : elle reste en place sous le voile. La référence dérivée de 2.4 retire exactement ce recul. Pour 1.4 et 1.5, la page derrière le menu est entièrement sous les zones acceptées (ecarts-acceptes.json) : retirer le recul n'y change aucun pixel comparé (derivation.verif.mjs, 16/10), il n'est donc pas dérivé ; la page immobile, inerte, sous le voile, y est mesurée par accueil.verif.mjs.",
     "derivation": {
       "styler": [
-        { "selecteur": "body > div > div[style*='translateY(22px)']", "proprietes": { "transform": "none", "border-radius": "0px" } }
+        {
+          "selecteur": "body > div > div[style*='translateY(22px)']",
+          "proprietes": {
+            "transform": "none",
+            "border-radius": "0px"
+          }
+        }
       ],
       "temoin_trop": "aside.fiche"
     }
@@ -112,7 +123,27 @@
     "accord": "Matteo, retour du 21/10/2026 sur iPhone (« ? » seul à la ligne dans la bulle), ordre Jarvis 2026-10-21-0826 (A4 : espace insécable fine avant ? ! : ; à l'affichage)",
     "raison": "Bulle de l'élève : le site remplace à l'affichage l'espace simple avant ? ! : ; par une espace fine insécable (U+202F, espacesFines, corps.ts), plus étroite que l'espace de l'atelier ; le « ? » se rapproche du mot de quelques pixels. La référence dérivée fait le même remplacement dans la bulle de l'atelier ; le reste de l'écran est comparé à 0 pixel. Écrans : ceux dont la bulle de l'atelier porte « ? » après une espace (relevé dans l'atelier le 21/10 : tous les écrans à bulle sauf la crise 3.1 ; retirés ensuite ceux où la bulle n'est pas dans la capture et où le remplacement ne change aucun pixel : 3.3 et 3.4, ordinateur et téléphone, bas de réponse, et 2.4 téléphone, sous la fiche ; derivation.verif.mjs refuse une opération sans effet) ; le deuxième « ? » d'une même bulle est déclaré par l'écran (Pan-1, Ver-1, ecarts-acceptes-lot1.json). Mesure du « ? » orphelin : telephone-lot-a.verif.mjs (A4). Témoin du retrait de trop (derivation.verif.mjs) : le champ, présent sur tous ces écrans ; pas la bulle, dont le retrait passerait avant le remplacement. derivation.verif.mjs sur ces 29 écrans le 21/10 : 196 sur 196 (joué sur ces seuls écrans : sur main 36c6319, il s'arrête avant à l'écran 1.2, témoin .essentiel absent de l'accueil).",
     "derivation": {
-      "remplacer_texte": [{ "selecteur": "p.bulle-moi", "texte": " ?", "par": "\u202f?" }],
+      "remplacer_texte": [
+        {
+          "selecteur": "p.bulle-moi",
+          "texte": " ?",
+          "par": " ?"
+        }
+      ],
+      "temoin_trop": ".champ"
+    }
+  },
+  "badge-dapres": {
+    "motif": "^(Conv|Ver|Cas|Pan)-|^Reg-3-tres-grand-",
+    "accord": "Matteo 14054, 14056 et 14059, commit 1282ec4 du 02/11 : le badge dit « D'après », l'atelier dit encore « Vérifié » (mesure du 05/11, Conv-2C-reponse-tel : seul écart, 2 610 pixels).",
+    "derivation": {
+      "remplacer_texte": [
+        {
+          "selecteur": ".verifie",
+          "texte": "Vérifié dans",
+          "par": "D'après"
+        }
+      ],
       "temoin_trop": ".champ"
     }
   }
