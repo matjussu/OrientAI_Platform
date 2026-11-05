@@ -17,4 +17,5 @@ export const CLES_STOCKAGE = [
   "clairiere_droits_v1",
   "orientai_compte_marque_v1",
   "orientai_conversations_locales_v1",
+  "orientai_effacements_en_attente_v1",
 ] as const

@@ -269,6 +269,13 @@ function compte(cote) {
   if (!consigne) throw new Error("encart du changement d'adresse introuvable")
   consigne.textContent = "Un code vient de partir à {{ mail_lien }}. Votre adresse change quand vous le saisissez ici. Sans code, rien ne change."
   avis.querySelector("span").insertAdjacentHTML("afterend", '<div style="display: flex; align-items: center; gap: 10px"><input class="co-f" style="width: 150px" type="text" inputmode="numeric" autocomplete="one-time-code" aria-label="Code à 6 chiffres" value="{{ mail_code }}" onchange="{{ s_mail_code }}"><button type="button" class="co-l" onclick="{{ confirme_mail }}" style="font-size: 15px">Confirmer</button></div><small role="status">{{ mail_err }}</small>')
+  // Boutons sans effet dans l'atelier : carte et reçus passent par le portail de Stripe (repli du plan), les données par l'export.
+  for (const b of [...rac.querySelectorAll("button")]) {
+    const t = b.textContent.trim()
+    if (b.hasAttribute("onclick") || b.getAttribute("onClick")) continue
+    if (t === "Modifier" || t === "Télécharger") b.setAttribute("onclick", "{{ portail }}")
+    if (t === "Télécharger mes données") b.setAttribute("onclick", "{{ telecharger }}")
+  }
   const dedans = [lecture, ...feuilles].map((c) => noeud(c, 3)).join("\n")
   writeFileSync(join(sortie, `${Nom}.gen.tsx`), `/* eslint-disable */
 // @ts-nocheck
@@ -319,8 +326,31 @@ function etatsCompte() {
   return Object.keys(tout).length
 }
 
+// Rendez-vous, bientôt (19.23) : décidé le 03/11, la page réelle reste dans le dépôt, hors du parcours.
+function rendezVous(cote) {
+  const s = lire(`I15-23-${cote}.dc.html`)
+  const corps = s.match(/<\/helmet>([\s\S]*?)<\/x-dc>/)[1]
+  const rac = new JSDOM(`<!doctype html><body>${corps}</body>`).window.document.body.firstElementChild
+  const lecture = rac.querySelector("section.lecture")
+  const menu = lecture.querySelector('button[aria-label="Menu"]')
+  if (menu) menu.setAttribute("onclick", "{{ ouvrir_menu }}")
+  const Nom = cote === "ordi" ? "RdvOrdi" : "RdvTel"
+  writeFileSync(join(sortie, `${Nom}.gen.tsx`), `/* eslint-disable */
+// @ts-nocheck
+// Généré par scripts/refonte-clairiere/parcours-vers-jsx.mjs depuis l'atelier (I15-23-${cote}). Ne pas modifier à la main.
+export default function ${Nom}({ v }: { v: any }) {
+  return (
+${noeud(lecture, 2)}
+  )
+}
+`)
+}
+
 scene("ordi")
 scene("tel")
+rendezVous("ordi")
+rendezVous("tel")
+style({ base: "I15-23", attr: "data-rdv", fichier: "rdv.css", suffixe: "\n" })
 style()
 compte("ordi")
 compte("tel")

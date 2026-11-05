@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation"
 import { useEffect, useMemo, useState } from "react"
 
+import { useConversations } from "@/contexts/conversations-context"
 import { useDroits } from "@/contexts/droits-context"
 import { effacerTout } from "@/lib/clairiere/effacement"
 import * as api from "@/lib/parcours/api"
@@ -14,19 +15,56 @@ export function CompteReel() {
   const router = useRouter()
   const { rafraichir } = useDroits()
   const [moi, setMoi] = useState<api.Moi | null | undefined>(undefined)
+  const [etat, setEtat] = useState("")
+  const { conversations, clearAll } = useConversations()
   useEffect(() => {
     let vivant = true
     void api.lireMoi().then((m) => {
       if (!vivant) return
       if (m && !m.connecte) router.replace("/connexion?retour=%2Fcompte")
       else if (m?.onboarding) router.replace(`/bienvenue/${m.onboarding}`)
-      else setMoi(m)
+      else {
+        // L'état se lit avant d'afficher : la machine ne prend ses valeurs de départ qu'une fois.
+        void api.lireEtatPaiement().then((r) => {
+          if (!vivant) return
+          if (r.ok) setEtat(r.corps.etat)
+          setMoi(m)
+        })
+      }
     })
     return () => {
       vivant = false
     }
   }, [router])
-  const reel = useMemo(() => (moi ? { api, moi, rafraichir, effacerAppareil: effacerTout } : null), [moi, rafraichir])
+  const reel = useMemo(
+    () =>
+      moi
+        ? {
+            api,
+            moi,
+            etat,
+            rafraichir,
+            effacerAppareil: effacerTout,
+            effacerHistorique: async () => {
+              await api.effacerConversationsServeur()
+              clearAll()
+            },
+            // Conversations locales comprises : elles n'existent que dans ce navigateur (étude v2, section 4).
+            telecharger: async () => {
+              const r = await api.lireExport()
+              if (!r.ok) return false
+              const donnees = JSON.stringify({ compte: r.corps, cet_appareil: { conversations } }, null, 2)
+              const lien = document.createElement("a")
+              lien.href = URL.createObjectURL(new Blob([donnees], { type: "application/json" }))
+              lien.download = "mes-donnees-clairiere.json"
+              lien.click()
+              URL.revokeObjectURL(lien.href)
+              return true
+            },
+          }
+        : null,
+    [moi, etat, rafraichir, clearAll, conversations],
+  )
   if (moi === undefined) return null
   // Lecture impossible : on ne montre pas un compte inventé.
   if (!reel) return <p role="alert" style={{ padding: 24 }}>Votre compte ne s&apos;affiche pas pour le moment. Vérifiez votre connexion, puis réessayez.</p>

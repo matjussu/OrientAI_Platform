@@ -17,6 +17,13 @@ export function effacerTout(stockage: Storage = window.localStorage): string[] {
       restees.push(cle)
     }
   }
+  // Le parcours garde dans la session le texte de la barre et l'offre choisie (parcours/routes.ts) : ils partent aussi.
+  try {
+    const session = window.sessionStorage
+    for (const cle of Object.keys(session)) if (cle.startsWith("clairiere_")) session.removeItem(cle)
+  } catch {
+    // Session bloquée : elle ne survit pas à l'onglet, rien à signaler.
+  }
   return restees
 }
 

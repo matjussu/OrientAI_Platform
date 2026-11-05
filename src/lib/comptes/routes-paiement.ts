@@ -122,6 +122,27 @@ const abonnement = (faire: (id: string) => Promise<unknown>) => async (c: import
 paiement.post("/v1/abonnement/resilier", abonnement(p.resilier))
 paiement.post("/v1/abonnement/reprendre", abonnement(p.reprendre))
 
+/**
+ * L'état affiché en tête de Mon compte (19.16 à 19.19). Tout se relit : aucune colonne de plus, rien à garder synchronisé. Durée de 7 jours
+ * pour « le parent a payé » et « fin de Premium » : supposée, le temps qu'un élève repasse par Mon compte.
+ */
+paiement.get("/v1/paiement/etat", async (c) => {
+  c.header("cache-control", "no-store")
+  const compte = await compteDepuisSession(c.req.raw.headers)
+  if (!compte) return c.json(REFUS.SESSION_REQUISE, 401)
+  const d = await droitOuvert(compte.id)
+  if (d?.stripe_abonnement) {
+    const a = await stripe().subscriptions.retrieve(d.stripe_abonnement).catch(() => null)
+    if (a && (a.status === "past_due" || a.status === "unpaid")) return c.json({ etat: "refuse" })
+  }
+  if (d?.payeur === "parent" && Date.now() - new Date(d.debut_le).getTime() < 7 * 24 * 3600 * 1000) return c.json({ etat: "parentok" })
+  if (d) return c.json({ etat: "" })
+  const { rows: liens } = await base().query<{ etat: string; expire_le: Date }>("SELECT etat, expire_le FROM liens_parent WHERE compte_id = $1 ORDER BY cree_le DESC LIMIT 1", [compte.id])
+  if (liens[0]?.etat === "envoye" && liens[0].expire_le > new Date()) return c.json({ etat: "attente" })
+  const { rows: fins } = await base().query("SELECT 1 FROM droits WHERE compte_id = $1 AND ferme_le > now() - interval '7 days' LIMIT 1", [compte.id])
+  return c.json({ etat: fins.length ? "fin" : "" })
+})
+
 /** Carte et reçus : portail de Stripe, repli prévu par le plan (« Si le temps manque ») tant que Mon compte ne les porte pas par l'API. */
 paiement.post("/v1/paiement/portail", async (c) => {
   const compte = await compteDepuisSession(c.req.raw.headers)

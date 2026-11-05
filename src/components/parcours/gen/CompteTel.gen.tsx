@@ -338,7 +338,7 @@ export default function CompteTel({ v }: { v: any }) {
                                   {"Visa se terminant par 4242"}
                                 </small>
                               </span>
-                              <button type="button" className="co-l" style={{ fontSize: "15px" }}>
+                              <button type="button" className="co-l" style={{ fontSize: "15px" }} onClick={v.portail}>
                                 {"Modifier"}
                               </button>
                             </div>
@@ -374,7 +374,7 @@ export default function CompteTel({ v }: { v: any }) {
                                   <span>
                                     {"[Prix]"}
                                   </span>
-                                  <button type="button" className="co-l">
+                                  <button type="button" className="co-l" onClick={v.portail}>
                                     {"Télécharger"}
                                   </button>
                                 </div>
@@ -526,7 +526,7 @@ export default function CompteTel({ v }: { v: any }) {
                           {"Télécharger mes données"}
                         </b>
                       </span>
-                      <button type="button" className="co-l" style={{ fontSize: "15px" }}>
+                      <button type="button" className="co-l" style={{ fontSize: "15px" }} onClick={v.portail}>
                         {"Télécharger"}
                       </button>
                     </div>

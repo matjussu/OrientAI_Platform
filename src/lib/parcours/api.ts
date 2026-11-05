@@ -82,3 +82,12 @@ export const lireLienParent = (jeton: string) => lireJson<LienParent>(`/api/v1/p
 export const creerSessionParent = (jeton: string) => lireJson<SessionPaiement>(`/api/v1/parent/${encodeURIComponent(jeton)}/session`, { method: "POST", body: "{}" })
 export const refuserLienParent = (jeton: string) => appel(`/api/v1/parent/${encodeURIComponent(jeton)}/refus`, { method: "POST", body: "{}" })
 export const resilierParent = (jeton: string) => appel(`/api/v1/parent/${encodeURIComponent(jeton)}/resilier`, { method: "POST", body: "{}" })
+
+export async function ouvrirPortail(): Promise<string | null> {
+  const r = await lireJson<{ url: string }>("/api/v1/paiement/portail", { method: "POST", body: "{}" })
+  return r.ok ? r.corps.url : null
+}
+export const lireEtatPaiement = () => lireJson<{ etat: "attente" | "parentok" | "refuse" | "fin" | "" }>("/api/v1/paiement/etat", { cache: "no-store" })
+export const lireExport = () => lireJson<unknown>("/api/v1/donnees/export", { cache: "no-store" })
+export const effacerConversationsServeur = () => appel("/api/v1/conversations", { method: "DELETE" })
+export const prevenirRendezVous = () => appel("/api/v1/rendez-vous/prevenir", { method: "POST", body: "{}" })

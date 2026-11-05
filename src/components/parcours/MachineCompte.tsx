@@ -22,6 +22,7 @@ export class MachineCompte extends Component {
       });
     }
     this.state.mail_code = ''; this.state.mail_err = '';
+    if (props.reel?.etat) this.state.etat = props.reel.etat;
   }
   componentWillUnmount() { this.minuteries.forEach(clearTimeout); }
   noter(note) {
@@ -69,7 +70,11 @@ export class MachineCompte extends Component {
     v.feuille_hist = s.feuille === 'historique';
     v.hist_la = !s.hist_efface; v.hist_vide = s.hist_efface;
     v.ouvre_hist = () => this.setState({ feuille: 'historique' });
-    v.effacer_hist = () => this.setState({ feuille: '', hist_efface: true });
+    v.effacer_hist = () => {
+      const r = this.props.reel;
+      if (!r) { this.setState({ feuille: '', hist_efface: true }); return; }
+      r.effacerHistorique().then(() => this.setState({ feuille: '', hist_efface: true }));
+    };
     v.nom_pack = s.plan === 'sup' ? 'Pack Parcoursup' : 'Pack Mon Master';
     v.date_pack = date_pack;
     v.feuille_res = s.feuille === 'resilier'; v.feuille_sup = s.feuille === 'supprimer'; v.feuille_out = s.feuille === 'deconnexion';
@@ -93,6 +98,8 @@ export class MachineCompte extends Component {
     };
     const reel = this.props.reel;
     v.lien_conversation = '/offres?depuis=compte';
+    v.portail = () => reel?.api.ouvrirPortail().then((u) => { if (u) window.location.assign(u); else this.noter("Cela n'a pas marché. Réessayez."); });
+    v.telecharger = () => reel?.telecharger().then((ok) => { if (!ok) this.noter("Cela n'a pas marché. Réessayez."); });
     v.mail_code = s.mail_code; v.mail_err = s.mail_err;
     v.s_mail_code = (e) => this.setState({ mail_code: e.target.value.replace(/[^0-9]/g, '').slice(0, 6), mail_err: '' });
     v.confirme_mail = () => reel?.api.confirmerEmail(s.mail_lien, s.mail_code).then((r) => {

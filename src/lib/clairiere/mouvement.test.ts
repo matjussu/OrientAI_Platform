@@ -53,10 +53,10 @@ export function valeursBrutes(source: string, css: boolean): string[] {
 // Fichiers écartés du contrôle : la copie de l'atelier et la source, par leur NOM. Motif ancré au nom (signalé par
 // Claudette 2 le 17/10, mesuré sur copie jetable : sans ancrage, une ligne en dur dans « fiche-mouvement.css » laissait
 // le test vert, la même dans appui.css le rougissait).
-// parcours.css et compte.css : même nature que clairiere.css, générés depuis les écrans verrouillés de l'atelier par
+// parcours.css, compte.css et rdv.css : même nature que clairiere.css, générés depuis les écrans verrouillés de l'atelier par
 // parcours-vers-jsx.mjs (exigence de Matteo : reconstruction à l'identique, 05/11). Leurs durées sont celles de l'atelier, pas de la
 // charte du site : les réécrire en jetons casserait l'identique, sans jeton équivalent pour 106 d'entre elles (compte du 05/11).
-export const ecarte = (f: string) => /(^|\/)(clairiere|mouvement|parcours|compte)\.css$/.test(f)
+export const ecarte = (f: string) => /(^|\/)(clairiere|mouvement|parcours|compte|rdv)\.css$/.test(f)
 
 // [fichier, fragment de la ligne permise, raison]
 const EXCEPTIONS: [string, string, string][] = [
