@@ -142,7 +142,9 @@ export class MachineCompte extends Component {
     v.deconnecter = () => {
       if (!reel) { this.setState({ feuille: '', hors_ligne: true }); return; }
       /* Avant de fermer la session : après, le serveur ne prendrait plus un effacement resté en attente. */
-      reel.viderEffacements().then(() => reel.api.seDeconnecter()).then(() => {
+      reel.viderEffacements().then(() => reel.api.seDeconnecter()).catch(() => ({ ok: false })).then((r) => {
+        /* Refusé : le cookie reste. Rien n'est effacé, et l'écran ne dit pas « déconnecté » (reproduit le 05/11, parcours-reel.verif, scénario 8). */
+        if (!r.ok) { this.setState({ feuille: '' }); this.noter("Cela n'a pas marché. Réessayez."); return; }
         reel.quitterAppareil('hors_ligne');
         this.setState({ feuille: '', hors_ligne: true });
       });

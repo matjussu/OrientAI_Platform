@@ -206,4 +206,37 @@ for (const [code, attendu] of [["CODE_EXPIRE", "Ce code a expiré"], ["TROP_D_ES
   check(true, "7. mineur : l'accord d'un parent")
   await s.close()
 }
+// 8. Déconnexion qui échoue : le cookie reste, donc l'écran ne dit pas « déconnecté » et l'appareil n'est pas effacé (lu par Claudette 1 pour #142, reproduit le 05/11).
+for (const [nom, repondre] of [["le serveur refuse", (r) => r.fulfill({ status: 500, contentType: "application/json", body: "{}" })], ["le réseau coupe", (r) => r.abort()]]) {
+  const s = await session({ moi: moiDe() }, { width: 1536, height: 695 })
+  const p = s.page
+  await p.route("**/api/auth/sign-out", repondre)
+  await p.goto(`${BASE}/compte`)
+  const lecture = p.locator('[data-compte="ordi"]')
+  await lecture.getByRole("button", { name: "Se déconnecter" }).click()
+  await p.evaluate(() => localStorage.setItem("orientai_calendar_completions_v1", "[\"temoin\"]"))
+  const avant = await p.evaluate(() => localStorage.getItem("orientai_calendar_completions_v1"))
+  await p.getByRole("dialog").getByRole("button", { name: "Se déconnecter" }).click()
+  await p.waitForTimeout(1200)
+  check(await p.getByRole("heading", { name: "À bientôt" }).count() === 0, `8. ${nom} : l'écran ne dit pas « à bientôt »`)
+  check(await lecture.getByRole("heading", { name: "Mon compte" }).isVisible(), `8. ${nom} : Mon compte reste affiché`)
+  check(await p.evaluate(() => localStorage.getItem("orientai_calendar_completions_v1")) === avant && avant !== null, `8. ${nom} : rien n'est effacé de l'appareil`)
+  await s.close()
+}
+{
+  const s = await session({ moi: moiDe() }, { width: 1536, height: 695 })
+  const p = s.page
+  let refus = true
+  await p.route("**/api/auth/sign-out", (r) => (refus ? r.fulfill({ status: 500, contentType: "application/json", body: "{}" }) : r.fulfill({ status: 200, contentType: "application/json", body: "{}" })))
+  await p.goto(`${BASE}/compte`)
+  const lecture = p.locator('[data-compte="ordi"]')
+  await lecture.getByRole("button", { name: "Se déconnecter" }).click()
+  await p.getByRole("dialog").getByRole("button", { name: "Se déconnecter" }).click()
+  await lecture.getByText("Cela n'a pas marché. Réessayez.").waitFor({ timeout: 5000 }).then(() => check(true, "8. le message d'échec s'affiche"), () => check(false, "8. le message d'échec s'affiche"))
+  refus = false
+  await lecture.getByRole("button", { name: "Se déconnecter" }).click()
+  await p.getByRole("dialog").getByRole("button", { name: "Se déconnecter" }).click()
+  await p.getByRole("heading", { name: "À bientôt" }).waitFor({ timeout: 10000 }).then(() => check(true, "8. une nouvelle tentative qui réussit : à bientôt"), () => check(false, "8. une nouvelle tentative qui réussit : à bientôt"))
+  await s.close()
+}
 done()
