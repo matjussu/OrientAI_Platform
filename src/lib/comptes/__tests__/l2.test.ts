@@ -349,6 +349,30 @@ describe("suppression du compte", () => {
     expect((await appeler("GET", "/v1/moi", undefined, d.cookie)).corps).toMatchObject({ onboarding: "naissance", prenom: null, classe: null })
   })
 
+  it("efface aussi l'adresse dans les journaux de Brevo, et un refus de Brevo n'empêche pas l'effacement", async () => {
+    const c = await inscrire()
+    const appels: string[] = []
+    vi.stubGlobal("fetch", vi.fn(async (u: string, init: RequestInit) => {
+      appels.push(`${init.method} ${u}`)
+      return new Response("{}", { status: init.method === "DELETE" ? 500 : 201 })
+    }))
+    process.env.CLAIRIERE_COURRIEL = "brevo"
+    process.env.BREVO_CLE_API = "cle-de-test"
+    process.env.CLAIRIERE_COURRIEL_DE = "bonjour@clairiere.eu"
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    try {
+      expect((await appeler("DELETE", "/v1/compte", undefined, c.cookie)).statut).toBeLessThan(300)
+      await new Promise((r) => setTimeout(r, 0))
+      expect(appels).toContain(`DELETE https://api.brevo.com/v3/smtp/log/${encodeURIComponent(c.email)}`)
+      expect((await base().query("SELECT 1 FROM comptes WHERE id = $1", [c.id])).rows).toHaveLength(0)
+    } finally {
+      vi.unstubAllGlobals()
+      process.env.CLAIRIERE_COURRIEL = "affiche"
+      delete process.env.BREVO_CLE_API
+      delete process.env.CLAIRIERE_COURRIEL_DE
+    }
+  })
+
   it("levier suppression_partielle : le profil reste (la garantie sait échouer)", async () => {
     sabotage("suppression_partielle")
     const c = await inscrire()
@@ -379,7 +403,7 @@ describe("e-mails affichés sans envoi", () => {
     const { modeCourriel } = await import("../courriel")
     delete process.env.CLAIRIERE_COURRIEL
     process.env.VERCEL_ENV = "production"
-    expect(modeCourriel()).toBe("scaleway")
+    expect(modeCourriel()).toBe("brevo")
     delete process.env.VERCEL_ENV
     expect(modeCourriel()).toBe("affiche")
   })

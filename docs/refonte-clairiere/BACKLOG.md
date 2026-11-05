@@ -236,3 +236,9 @@ ferme avec la mesure qui le ferme.
 - **Intermittent, cause non établie :** `parcours-chaine`, contrôle 13 « sans la case, Payer ne part pas » : rouge sur 1 passe, vert sur la suivante, même build (05/11). Le contrôle laisse 800 ms au message après le clic ; supposé trop court sous charge, non démontré. `Machine.tsx` n'a pas changé dans ce lot.
 - **À faire :** le témoin fermé compare au `main` du jour : à rejouer si `main` bouge. `main` porte L1 par ses propres commits, non contenus dans `chantier/comptes` : prévoir leur fusion avant la bascule.
 - **Préversions :** fermées aussi par défaut. Pour y voir le parcours : `CLAIRIERE_COMPTES=on` en scope Preview, ou build local.
+
+## Mise en service réelle, ordre 2026-11-05-1140 (14346, 14348, 14359, 14361, 14363)
+
+- **Fait :** connexion à une base Railway, TLS réel et pool qui survit à une coupure (`verify/comptes-tls-railway.verif.mjs`, vraie image) ; transport Brevo, jamais joué ; fiche réécrite. Liste : `GESTES-MATTEO-mise-en-service.md`, dossier du chantier.
+- **Bloquant avant d'ouvrir, à Matteo :** exception au pare-feu Vercel, sans elle le quota ne compte rien (fiche, section 6) ; région de la base ; pages légales absentes ; rappels de dates non construits.
+- **À faire :** certificat de la base à renouveler 820 jours après sa création, aucun renouvellement sans coupure. CI en PostgreSQL 17 contre 18 en prod : à aligner quand on touche à `comptes.yml`. Répétition de restauration à J+8.

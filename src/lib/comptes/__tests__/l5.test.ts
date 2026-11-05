@@ -400,8 +400,8 @@ describe("e-mails de paiement", () => {
     const a = await abonne()
     const journal = vi.spyOn(console, "warn").mockImplementation(() => {})
     vi.spyOn(console, "error").mockImplementation(() => {})
-    process.env.CLAIRIERE_COURRIEL = "scaleway"
-    delete process.env.SCALEWAY_TEM_CLE
+    process.env.CLAIRIERE_COURRIEL = "brevo"
+    delete process.env.BREVO_CLE_API
     const r = await webhook(reel("fin", a.sub))
     process.env.CLAIRIERE_COURRIEL = "affiche"
     expect(r.status).toBe(200)

@@ -183,8 +183,8 @@ describe("une panne ne cache rien, et n'arrête pas le reste", () => {
     const du = await inactif()
     const aPrevenir = await inscrire()
     await base().query("UPDATE profils SET derniere_activite = now() - interval '11 months 2 days' WHERE compte_id = $1", [aPrevenir.id])
-    process.env.CLAIRIERE_COURRIEL = "scaleway"
-    delete process.env.SCALEWAY_TEM_CLE
+    process.env.CLAIRIERE_COURRIEL = "brevo"
+    delete process.env.BREVO_CLE_API
     const r = await appeler("GET", CHEMIN, undefined, null, BEARER)
     process.env.CLAIRIERE_COURRIEL = "affiche"
     expect(r.statut).toBe(500)
@@ -433,7 +433,7 @@ describe("/api/dev/courriels", () => {
     process.env.VERCEL_ENV = "production"
     expect(await lire()).toBe(404)
     delete process.env.VERCEL_ENV
-    process.env.CLAIRIERE_COURRIEL = "scaleway"
+    process.env.CLAIRIERE_COURRIEL = "brevo"
     expect(await lire()).toBe(404)
   })
 

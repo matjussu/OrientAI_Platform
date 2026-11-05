@@ -16,6 +16,7 @@ export type Sabotage =
   | "tache_panne_muette" // une étape en panne se dit réussie
   | "tache_retard_muet" // plus aucun passage, et personne n'est prévenu
   | "rejeu_inerte" // le rejeu des effacements ne retire rien
+  | "transport_non_oublie" // un compte effacé reste dans les journaux de Brevo
   | "courriels_ouverts" // la route des e-mails affichés ignore son drapeau
   | "courriels_paiement_sans_garde" // un e-mail de paiement repart à chaque livraison
   | "webhook_sans_signature" // n'importe qui ouvre un droit par le webhook

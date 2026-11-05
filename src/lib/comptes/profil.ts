@@ -11,6 +11,7 @@ import { jugerNaissance } from "./age"
 import { base, transaction } from "./base"
 import { chiffrer, cleDuCompte, dechiffrer } from "./chiffre"
 import { CLASSES, voiesDe } from "./listes"
+import { oublierChezLeTransport } from "./courriel"
 import { sabotage } from "./sabotage"
 
 export type Etape = "naissance" | "classe" | "filiere" | "prenom" | null
@@ -71,6 +72,7 @@ export async function effacerCompte(client: Pick<PoolClient, "query">, compteId:
   await client.query("DELETE FROM envois_codes WHERE cle = $1", [email.toLowerCase()])
   await client.query("DELETE FROM me_prevenir WHERE email = $1", [email.toLowerCase()])
   await client.query("DELETE FROM comptes WHERE id = $1", [compteId])
+  oublierChezLeTransport(email)
 }
 
 export async function modifierProfil(compteId: string, email: string, p: PatchProfil): Promise<ResultatProfil> {
