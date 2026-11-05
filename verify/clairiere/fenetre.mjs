@@ -6,6 +6,11 @@
  */
 const LIBRES = [".conv-couche .lecture", ".conv-couche nav.side", "nav.side", "[data-fil]", "[data-clairiere-fil]"]
 
+/** Le contenu au repos : une carte qui entre passe sous la fenêtre le temps de son animation, ce n'est pas un débordement. */
+export async function repos(page) {
+  await page.evaluate(() => Promise.race([Promise.allSettled(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished)), new Promise((f) => setTimeout(f, 3000))]))
+}
+
 export async function defauts(page) {
   return page.evaluate((libres) => {
     const out = []
@@ -16,9 +21,12 @@ export async function defauts(page) {
     const racine = document.scrollingElement
     if (racine.scrollHeight > H + 1) out.push(`la page défile : ${racine.scrollHeight} pour ${H}`)
     for (const el of document.querySelectorAll("body *")) {
+      // Un conteneur sans barre peut quand même être remonté par un focus : la page est alors coupée sans moyen de revenir.
+      if (el.scrollTop > 0 && !libre(el)) out.push(`${nom(el).slice(0, 40)} est remonté de ${Math.round(el.scrollTop)} px`)
       if (!el.clientHeight || el.scrollHeight <= el.clientHeight + 1) continue
       const o = getComputedStyle(el).overflowY
-      if ((o === "auto" || o === "scroll") && !libre(el)) out.push(`${nom(el).slice(0, 40)} défile : ${el.scrollHeight} pour ${el.clientHeight}`)
+      // .bas-defile sans barre : un contenu qui dépasse y serait coupé, c'est pire qu'un défilement.
+      if ((o === "auto" || o === "scroll" || el.matches(".bas-defile")) && !libre(el)) out.push(`${nom(el).slice(0, 40)} défile : ${el.scrollHeight} pour ${el.clientHeight}`)
     }
     const zone = document.querySelector(".scene") ?? document.querySelector("main") ?? document.body
     for (const el of zone.querySelectorAll("button, a[href], input:not([type=hidden]), select, textarea, iframe")) {

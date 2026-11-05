@@ -753,6 +753,7 @@ export class Machine extends Component {
     } else { v.prix_du = '[Prix]'; v.rappels_txt = 'Les rappels de vos dates importantes par e-mail'; }
     v.stripe = this.props.paiement?.emplacements;
     v.stripe_charge = !!this.props.paiement && !this.props.paiement.pret && s.pa_etat !== 'echec';
+    v.wallets_vide = this.props.paiement?.sansPortefeuille ? 'oui' : 'non';
     v.ecran = s.etape;
     return v;
   }

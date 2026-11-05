@@ -17,6 +17,8 @@ export type Paiement = {
   permettrePortefeuilles: (oui: boolean) => void
   /** Faux tant que les champs de Stripe ne sont pas dessinés : la scène montre leur forme, en chargement (recette du 05/11, 8.png). */
   pret: boolean
+  /** Sans portefeuille sur cet appareil, leur place peut se rendre quand une erreur demande de la hauteur. Pas avant : rien ne bouge à l'arrivée de Stripe. */
+  sansPortefeuille: boolean
 }
 
 const POLICE = "Atkinson Hyperlegible Next"
@@ -36,11 +38,14 @@ const APPARENCE: Appearance = {
     borderRadius: "14px",
     fontSizeBase: "15.5px",
     fontWeightNormal: "400",
-    gridRowSpacing: "8px",
+    gridRowSpacing: "6px",
     gridColumnSpacing: "8px",
   },
   rules: {
-    ".Input": { border: "1px solid rgba(20,53,42,.3)", boxShadow: "none", padding: "10px 14px" },
+    // Moins haut que les 58,5 px d'avant (mesuré le 05/11) : tout doit tenir sans défilement à l'ordinateur, erreurs de saisie comprises (Matteo 14319, 14320).
+    ".Input": { border: "1px solid rgba(20,53,42,.3)", boxShadow: "none", padding: "7px 14px" },
+    ".Error": { fontSize: "12.5px", marginTop: "2px" },
+    ".TermsText": { fontSize: "12px", lineHeight: "1.3" },
     ".Input:focus": { border: "1.5px solid #14352A", boxShadow: "none" },
     ".Input--invalid": { border: "1.5px solid #B92E12", boxShadow: "none" },
   },
@@ -54,12 +59,14 @@ export type Cadre = {
   signaler: (r: ResultatPaiement) => void
   permis: boolean
   marquerPret: () => void
+  marquerPortefeuilles: (la: boolean) => void
 }
 
 /** Les emplacements et la confirmation vivent hors du fournisseur de Stripe : la scène ne se remonte pas quand la session arrive. */
 export function useCadreStripe(portefeuillesPermis = true): Cadre {
   const [permis, setPermis] = useState(portefeuillesPermis)
   const [pret, setPret] = useState(false)
+  const [portefeuillesLa, setPortefeuillesLa] = useState(true)
   const [portefeuilles, setPortefeuilles] = useState<HTMLElement | null>(null)
   const [champs, setChamps] = useState<HTMLElement | null>(null)
   const confirmerRef = useRef<Paiement["confirmer"] | null>(null)
@@ -73,25 +80,26 @@ export function useCadreStripe(portefeuillesPermis = true): Cadre {
     () => ({
       emplacements,
       pret,
+      sansPortefeuille: !permis || !portefeuillesLa,
       confirmer,
       ecouter: (f) => {
         ecouteur.current = f
       },
       permettrePortefeuilles: setPermis,
     }),
-    [confirmer, emplacements, pret],
+    [confirmer, emplacements, pret, permis, portefeuillesLa],
   )
   const poser = useCallback((c: Paiement["confirmer"]) => {
     confirmerRef.current = c
   }, [])
   const signaler = useCallback((r: ResultatPaiement) => ecouteur.current?.(r), [])
-  return { paiement, portefeuilles, champs, poser, signaler, permis, marquerPret: () => setPret(true) }
+  return { paiement, portefeuilles, champs, poser, signaler, permis, marquerPret: () => setPret(true), marquerPortefeuilles: setPortefeuillesLa }
 }
 
 function Elements({ cadre, apres }: { cadre: Cadre; apres?: (id: string) => Promise<ResultatPaiement> }) {
   const r = useCheckoutElements()
   const checkout = r.type === "success" ? r.checkout : null
-  const { poser, portefeuilles, champs, signaler, permis, marquerPret } = cadre
+  const { poser, portefeuilles, champs, signaler, permis, marquerPret, marquerPortefeuilles } = cadre
   const fin = useCallback(
     async (res: Awaited<ReturnType<NonNullable<typeof checkout>["confirm"]>>): Promise<ResultatPaiement> => {
       if (res.type !== "success") return { ok: false, message: res.error.message }
@@ -105,7 +113,7 @@ function Elements({ cadre, apres }: { cadre: Cadre; apres?: (id: string) => Prom
   const enErreur = r.type === "error"
   useEffect(() => {
     if (enErreur) marquerPret()
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- marquerPret ne change que de nom, il pose le même état
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- marquerPret change à chaque rendu et pose toujours le même état
   }, [enErreur])
   if (r.type === "error") return champs ? createPortal(<p role="alert" className="pa-msg">{r.error.message}</p>, champs) : null
   if (!checkout) return null
@@ -117,6 +125,7 @@ function Elements({ cadre, apres }: { cadre: Cadre; apres?: (id: string) => Prom
         ? createPortal(
             <ExpressCheckoutElement
               options={{ buttonHeight: 50, buttonTheme: { applePay: "black", googlePay: "black" }, buttonType: { applePay: "plain", googlePay: "plain" }, paymentMethodOrder: ["apple_pay", "google_pay"], layout: { maxColumns: 2, maxRows: 1 }, paymentMethods: { applePay: "auto", googlePay: "auto", link: "never", paypal: "never", klarna: "never", amazonPay: "never" } }}
+              onReady={({ availablePaymentMethods }) => marquerPortefeuilles(!!availablePaymentMethods)}
               onConfirm={async (evenement) => {
                 signaler(await fin(await checkout.confirm({ expressCheckoutConfirmEvent: evenement, redirect: "if_required" })))
               }}

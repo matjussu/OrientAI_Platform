@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs"
 
 import { chromium } from "@playwright/test"
 
-import { defauts } from "./fenetre.mjs"
+import { defauts, repos } from "./fenetre.mjs"
 
 const BASE = process.env.BASE || "http://localhost:4421"
 const TAILLES = (process.env.TAILLES || "1536x695,1366x650,1280x720").split(",").map((t) => t.split("x").map(Number))
@@ -18,7 +18,8 @@ const garde = (e) => !motifs || motifs.some((m) => e.startsWith(m))
 const lire = (f) => JSON.parse(readFileSync(new URL(`../../src/components/parcours/gen/${f}`, import.meta.url), "utf8"))
 const ecrans = Object.keys(lire("etats-ecrans.gen.json")).filter((e) => e.endsWith("-ordi") && garde(e))
 const comptes = Object.keys(lire("etats-compte.gen.json")).filter((e) => e.endsWith("-ordi") && garde(e))
-const PAGES = motifs ? [] : ["/reglages", "/rendez-vous", "/echeances", "/mes-possibilites"]
+// Échéances n'y est pas : une liste de 1 451 px (mesuré le 05/11), qui défile par nature et que ce lot ne touche pas.
+const PAGES = motifs ? [] : ["/reglages", "/rendez-vous", "/mes-possibilites"]
 const SABOTAGES = {
   hauteur: ".bas-scene { height: 790px !important }",
   barre: '.scene [role="img"][aria-label^="Étape"] { top: 84px !important }',
@@ -44,7 +45,7 @@ for (const [w, h] of TAILLES) {
     await p.waitForSelector(attente, { timeout: 120000 })
     await p.waitForTimeout(280)
     if (SABOTAGES[sabotage]) await p.addStyleTag({ content: SABOTAGES[sabotage] })
-    await p.waitForTimeout(60)
+    await repos(p)
     const d = await defauts(p)
     dire(d.length === 0, `${w}x${h} ${nom}`, d.slice(0, 4).join(" | "))
   }
@@ -77,23 +78,22 @@ for (const [w, h] of TAILLES) {
   }
   await ctx.close()
 }
-// Là où le défilement reste : la colonne du téléphone dans une fenêtre étroite. La carte sous le pointeur suit le défilement, sans se soulever (recette du 05/11, 4.png).
+// Là où le défilement reste : la colonne du téléphone dans une fenêtre étroite. Avant, la carte sous le pointeur se soulevait et penchait pendant le défilement (mesuré le 05/11, 10 px de plus que ses voisines).
 if (!motifs) {
   const ctx = await nav.newContext({ viewport: { width: 1100, height: 600 }, reducedMotion: "reduce" })
   const p = await ctx.newPage()
   await p.goto(`${BASE}/essai-scene?ecran=I9-5-tel&nu=1`, { waitUntil: "domcontentloaded", timeout: 180000 })
   await p.waitForSelector(".scene .of-esc", { timeout: 120000 })
   await p.waitForTimeout(1500)
-  const haut = () => p.evaluate(() => ({ s: document.querySelector(".bas-defile").scrollTop, h: document.querySelector(".of-esc").getBoundingClientRect().top }))
   const b = await p.evaluate(() => { const r = document.querySelector(".of-esc").getBoundingClientRect(); return { x: r.left + r.width / 2, y: Math.min(r.top + 80, 560) } })
   await p.mouse.move(b.x, b.y)
   await p.waitForTimeout(100)
-  const avant = await haut()
   await p.mouse.wheel(0, 60)
   await p.waitForTimeout(70)
-  const apres = await haut()
-  const ecart = Math.abs(avant.h - apres.h - (apres.s - avant.s))
-  dire(apres.s > avant.s && ecart <= 1, "fenêtre étroite : la carte sous le pointeur suit le défilement", JSON.stringify({ avant, apres }))
+  await p.mouse.move(b.x + 1, b.y)
+  await p.waitForTimeout(30)
+  const r = await p.evaluate(() => ({ s: document.querySelector(".bas-defile").scrollTop, survol: document.querySelector(".of-esc:hover")?.dataset.o ?? null }))
+  dire(r.s > 0 && r.survol === null, "fenêtre étroite : aucune carte ne se soulève pendant le défilement", JSON.stringify(r))
   await ctx.close()
 }
 await nav.close()

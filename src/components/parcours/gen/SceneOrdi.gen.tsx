@@ -5,7 +5,7 @@ import type { ReactNode } from "react"
 
 export default function SceneOrdi({ v, foret }: { v: any; foret: ReactNode }) {
   return (
-    <div className="scene" data-etape={v.numero} data-rafale={v.rafale} data-fin={v.fin_scene} data-conv={v.conv_scene} data-bas={v.bas ? "oui" : "non"} data-ecran={v.ecran} style={{ position: "fixed", inset: 0, overflow: "hidden", background: "#F4F1E8", fontFamily: "'Atkinson Hyperlegible Next', system-ui, sans-serif" }}>
+    <div className="scene" data-etape={v.numero} data-rafale={v.rafale} data-fin={v.fin_scene} data-conv={v.conv_scene} data-bas={v.bas ? "oui" : "non"} data-ecran={v.ecran} data-offre={v.choix} style={{ position: "fixed", inset: 0, overflow: "hidden", background: "#F4F1E8", fontFamily: "'Atkinson Hyperlegible Next', system-ui, sans-serif" }}>
     {foret}
     <div aria-hidden="true" style={{ position: "absolute", inset: "0", overflow: "hidden", pointerEvents: "none", zIndex: v.bas ? "0" : "4" }}>
       <span className="feuille" style={{ top: "52%", "--i": "0", "--l": "1500" }}>
@@ -1455,7 +1455,7 @@ export default function SceneOrdi({ v, foret }: { v: any; foret: ReactNode }) {
                         {v.conditions}
                       </p>
                     </div>
-                    {v.stripe ? <div ref={v.stripe.portefeuilles} data-emplacement="portefeuilles" className="pa-place-wallets" /> : null}
+                    {v.stripe ? <div ref={v.stripe.portefeuilles} data-emplacement="portefeuilles" data-vide={v.wallets_vide} className="pa-place-wallets" /> : null}
                     {!v.stripe && v.pa_wallets ? (
                       <>
                         <div className="pa-rang">
@@ -1659,7 +1659,7 @@ export default function SceneOrdi({ v, foret }: { v: any; foret: ReactNode }) {
                         {"Je suis son parent ou responsable légal et je suis d'accord pour cet achat"}
                       </span>
                     </label>
-                    {v.stripe ? <div ref={v.stripe.portefeuilles} data-emplacement="portefeuilles" className="pa-place-wallets" /> : null}
+                    {v.stripe ? <div ref={v.stripe.portefeuilles} data-emplacement="portefeuilles" data-vide={v.wallets_vide} className="pa-place-wallets" /> : null}
                     {!v.stripe && v.pa_wallets ? (
                       <>
                         <div className="pa-rang">
