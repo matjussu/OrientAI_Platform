@@ -18,7 +18,7 @@ export type Etape = "naissance" | "classe" | "filiere" | "prenom" | null
 export interface LigneProfil {
   naissance_chiffree: string | null
   prenom_chiffre: string | null
-  majeur_le: string | Date | null
+  majeur_le: string | null
   classe: string | null
   voie: string | null
   onboarding_fini_le: Date | null

@@ -3,7 +3,11 @@
  * le moteur n'y touche jamais. Peu de connexions par instance : en serverless, chaque fonction en garde quelques-unes (supposé suffisant,
  * `max_connections` de l'offre non relevé, étude du 03/11, section 12).
  */
-import { Pool, type PoolClient } from "pg"
+import pg, { Pool, type PoolClient } from "pg"
+
+// Une colonne `date` reste du texte. Le pilote en fait un minuit LOCAL : à l'heure de Paris, le jour relu en UTC glisse à la veille, et le coût d'un tour n'était
+// plus rendu (test L3 du 05/11, sur cette machine ; Vercel, en UTC, l'aurait caché).
+pg.types.setTypeParser(pg.types.builtins.DATE, (v) => v)
 
 let pool: Pool | null = null
 

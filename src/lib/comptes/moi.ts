@@ -46,7 +46,7 @@ export async function lireMoi(
   const [profil, droit] = await Promise.all([lireProfil(compte.id), droitOuvert(compte.id)])
   // Une seule écriture par jour au plus : sert à l'effacement après 12 mois sans connexion.
   await base().query("UPDATE profils SET derniere_activite = now() WHERE compte_id = $1 AND derniere_activite < now() - interval '1 day'", [compte.id])
-  const majeurLe = profil?.majeur_le ? new Date(profil.majeur_le) : null
+  const majeurLe = profil?.majeur_le ? new Date(`${profil.majeur_le}T00:00:00+01:00`) : null
   return {
     connecte: true,
     offre: droit?.offre ?? "gratuit",

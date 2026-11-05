@@ -268,7 +268,7 @@ describe("chiffrement", () => {
     const brut = JSON.stringify(rows[0])
     expect(brut).not.toContain("Philomène")
     expect(brut).not.toContain("2008-03-14")
-    expect(new Date(rows[0].majeur_le).getFullYear()).toBe(2026)
+    expect(rows[0].majeur_le).toBe("2026-03-14")
   })
 
   it("levier profil_en_clair : le prénom se lit dans la table (la garantie sait échouer)", async () => {

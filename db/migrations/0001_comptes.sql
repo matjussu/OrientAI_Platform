@@ -153,10 +153,12 @@ CREATE TABLE evenements_stripe (
   recu_le timestamptz NOT NULL DEFAULT now()
 );
 
--- Une ligne par tour. Le sujet est opaque : supprimer le compte coupe le lien, sans perdre le coût (contrat, 2.1).
+-- Une ligne par tour : le coût, jamais le texte (contrat, section 4).
 CREATE TABLE tours (
   tour_id text PRIMARY KEY,
   sujet text NOT NULL,
+  -- Le lien au compte se coupe à la suppression ; la ligne de coût reste, anonyme.
+  compte_id text REFERENCES comptes (id) ON DELETE SET NULL,
   tour_cle text NOT NULL,
   conversation_hache text,
   classe text NOT NULL,
@@ -171,6 +173,7 @@ CREATE TABLE tours (
   cout integer,
   cout_usd numeric(10, 6),
   sensible boolean,
+  reserve_plafond boolean NOT NULL DEFAULT false,
   adresse_hachee text,
   cree_le timestamptz NOT NULL DEFAULT now(),
   solde_le timestamptz,
@@ -216,6 +219,7 @@ CREATE INDEX pauses_actives ON pauses (sujet) WHERE leve_le IS NULL;
 CREATE TABLE conversations (
   compte_id text NOT NULL REFERENCES comptes (id) ON DELETE CASCADE,
   id text NOT NULL,
+  id_hache text NOT NULL,
   donnees_chiffrees text NOT NULL,
   modifie_le timestamptz NOT NULL,
   enregistre_le timestamptz NOT NULL DEFAULT now(),
@@ -256,3 +260,9 @@ CREATE TABLE courriels_affiches (
   cree_le timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX courriels_affiches_a ON courriels_affiches (a, id DESC);
+
+-- Dernier samedi à l'heure dite, à Paris (étude v2, 7.4 : fenêtre calculée, sans tâche planifiée). Le changement d'heure tombe un dimanche, donc ce samedi existe et est unique.
+-- Testé sur chaque heure de deux ans dans src/lib/comptes/__tests__/l3.test.ts.
+CREATE FUNCTION fenetre_samedi(instant timestamptz, heure integer) RETURNS timestamptz AS $$
+  SELECT (date_trunc('week', (instant AT TIME ZONE 'Europe/Paris') + interval '2 days' - make_interval(hours => heure)) - interval '2 days' + make_interval(hours => heure)) AT TIME ZONE 'Europe/Paris'
+$$ LANGUAGE sql STABLE;
