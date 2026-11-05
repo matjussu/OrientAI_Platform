@@ -46,8 +46,22 @@ export const courrielResiliation = (a: string, finLe: string | null) =>
 export const courrielFinAcces = (a: string) =>
   message(a, "fin_acces", "Votre accès est arrivé à son terme", ["Votre accès premium est arrivé à son terme. Vous gardez tout le site et 5 questions par semaine."])
 
-export const courrielRefusRenouvellement = (a: string) =>
-  message(a, "renouvellement_refuse", "Votre paiement n'est pas passé", ["Le renouvellement de votre abonnement a échoué. Vous gardez l'accès pendant les relances. Vous pouvez changer de carte dans Mon compte."])
+export const courrielRefusRenouvellement = (a: string, parentPaie = false) =>
+  message(a, "renouvellement_refuse", parentPaie ? "Le renouvellement n'est pas passé" : "Votre paiement n'est pas passé", [
+    parentPaie
+      ? "Le renouvellement de votre abonnement a échoué. Vous gardez l'accès pendant les relances. La personne qui paie en est prévenue."
+      : "Le renouvellement de votre abonnement a échoué. Vous gardez l'accès pendant les relances. Vous pouvez changer de carte dans Mon compte.",
+  ])
+
+// Le parent n'a pas de compte : il agit par le lien de son e-mail de confirmation. Son jeton n'existe qu'en haché, il ne peut pas être recopié ici.
+export const courrielParentRefus = (a: string) =>
+  message(a, "parent_renouvellement_refuse", "Votre paiement sur Clairière n'est pas passé", ["Le renouvellement de l'abonnement a échoué sur votre carte. L'accès reste ouvert pendant les relances.", "Pour changer de carte ou résilier, utilisez le lien de votre e-mail de confirmation."])
+
+export const courrielParentResiliation = (a: string, finLe: string) =>
+  message(a, "parent_resiliation", "Résiliation de l'abonnement Clairière", [`L'abonnement que vous payez prendra fin le ${finLe}. Aucun nouveau débit n'aura lieu.`])
+
+export const courrielParentFin = (a: string) =>
+  message(a, "parent_fin_acces", "L'abonnement Clairière a pris fin", ["L'abonnement que vous payiez a pris fin. Aucun nouveau débit n'aura lieu."])
 
 export const courrielLienParent = (a: string, lien: string) =>
   message(a, "lien_parent", "Une demande d'accès à Clairière", ["Un élève vous demande de régler son accès à Clairière, un service d'orientation après le bac.", `Pour voir l'offre : ${lien}`, "Sans réponse, rien ne se passe : ce lien expire et rien n'est débité."],

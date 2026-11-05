@@ -2,7 +2,10 @@ import { createHash, randomBytes } from "node:crypto"
 
 import type Stripe from "stripe"
 
+import { alerterMatteo } from "./alertes"
 import { base } from "./base"
+import { envoyerCourriel, type Courriel } from "./courriel"
+import { courrielFinAcces, courrielParentFin, courrielParentRefus, courrielParentResiliation, courrielRefusRenouvellement, courrielResiliation } from "./gabarits"
 import { sabotage } from "./sabotage"
 import { droitOuvert, fermerDroit, ouvrirDroit, programmerFin, type Droit, type Offre as OffreDroit } from "./droits"
 import { CLES_PRIX, stripe, type Offre } from "./stripe"
@@ -52,6 +55,51 @@ async function compteDeLAbonnement(id: string): Promise<string | null> {
   return rows[0]?.compte_id ?? null
 }
 
+/** L'élève, et le parent s'il paie (étude v2, 5.4 : « avertir le parent par e-mail »). Un compte parti n'a plus de ligne : personne à prévenir. */
+async function destinataires(compteId: string): Promise<{ eleve: string; parent: string | null } | null> {
+  const { rows } = await base().query<{ email: string; payeur: string | null; email_parent: string | null }>(
+    `SELECT c.email,
+            (SELECT d.payeur FROM droits d WHERE d.compte_id = c.id ORDER BY d.id DESC LIMIT 1) AS payeur,
+            (SELECT l.email_parent FROM liens_parent l WHERE l.compte_id = c.id AND l.etat = 'paye' ORDER BY l.cree_le DESC LIMIT 1) AS email_parent
+     FROM comptes c WHERE c.id = $1`,
+    [compteId],
+  )
+  if (!rows[0]) return null
+  return { eleve: rows[0].email, parent: rows[0].payeur === "parent" ? rows[0].email_parent : null }
+}
+
+const dateParis = (d: Date) => d.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })
+
+/** Le droit passe avant l'e-mail : une panne d'envoi ne fait pas rejouer l'événement. Elle se dit à Matteo, sans adresse. */
+async function prevenir(courriels: Courriel[]): Promise<void> {
+  for (const m of courriels) {
+    try {
+      await envoyerCourriel(m)
+    } catch (e) {
+      console.error(JSON.stringify({ level: "error", webhook: m.genre, erreur: (e as Error).message.slice(0, 160) }))
+      await alerterMatteo("courriel-paiement", `E-mail de paiement non envoyé : ${m.genre}. Le droit, lui, est à jour.`)
+    }
+  }
+}
+
+async function courrielsDuRefus(compteId: string): Promise<Courriel[]> {
+  const d = await destinataires(compteId)
+  if (!d) return []
+  return [courrielRefusRenouvellement(d.eleve, Boolean(d.parent)), ...(d.parent ? [courrielParentRefus(d.parent)] : [])]
+}
+
+async function courrielsDeLaResiliation(compteId: string, fin: Date): Promise<Courriel[]> {
+  const d = await destinataires(compteId)
+  if (!d) return []
+  return [courrielResiliation(d.eleve, dateParis(fin)), ...(d.parent ? [courrielParentResiliation(d.parent, dateParis(fin))] : [])]
+}
+
+async function courrielsDeLaFin(compteId: string): Promise<Courriel[]> {
+  const d = await destinataires(compteId)
+  if (!d) return []
+  return [courrielFinAcces(d.eleve), ...(d.parent ? [courrielParentFin(d.parent)] : [])]
+}
+
 /**
  * Un événement de Stripe, une seule fois (`evenements_stripe`). Traité avant d'être retenu : s'il échoue, la ligne n'existe pas et le
  * renvoi de Stripe le rejoue. Tout ce qui écrit ici est idempotent, donc deux livraisons simultanées ne font pas de double droit.
@@ -59,6 +107,10 @@ async function compteDeLAbonnement(id: string): Promise<string | null> {
 export async function traiterEvenement(e: Stripe.Event): Promise<void> {
   const { rows } = await base().query("SELECT 1 FROM evenements_stripe WHERE id = $1", [e.id])
   if (rows.length) return
+  // Deux livraisons simultanées peuvent passer ce contrôle : l'e-mail attend de savoir laquelle a retenu l'événement.
+  let apresRetenue: Courriel[] = []
+  // La fin d'accès a déjà sa garde : seul celui qui ferme le droit prévient, webhook ou tâche quotidienne.
+  let tout_de_suite: Courriel[] = []
   switch (e.type) {
     case "checkout.session.completed":
     case "checkout.session.async_payment_succeeded":
@@ -67,12 +119,25 @@ export async function traiterEvenement(e: Stripe.Event): Promise<void> {
     case "customer.subscription.updated": {
       const a = e.data.object
       const compteId = await compteDeLAbonnement(a.id)
-      if (compteId) await programmerFin({ compteId, finLe: a.cancel_at_period_end ? finDePeriode(a) : null })
+      if (!compteId) break
+      await programmerFin({ compteId, finLe: a.cancel_at_period_end ? finDePeriode(a) : null })
+      // Forme lue sur un vrai événement en mode test, le 05/11 : cet événement arrive pour tout changement, et seule la bascule vaut résiliation. `resilier()` et le portail passent tous deux par ici.
+      if (a.cancel_at_period_end && e.data.previous_attributes?.cancel_at_period_end === false) apresRetenue = await courrielsDeLaResiliation(compteId, finDePeriode(a))
       break
     }
     case "customer.subscription.deleted": {
       const compteId = await compteDeLAbonnement(e.data.object.id)
-      if (compteId) await fermerDroit({ compteId, motif: "fin", cleIdempotence: e.id })
+      if (compteId && ((await fermerDroit({ compteId, motif: "fin", cleIdempotence: e.id })) || sabotage("courriels_paiement_sans_garde"))) tout_de_suite = await courrielsDeLaFin(compteId)
+      break
+    }
+    case "invoice.payment_failed": {
+      // Un renouvellement, pas un premier paiement, que l'écran dit déjà. Une fois par facture : Stripe relance plusieurs fois (`attempt_count`). L'abonnement se lit dans `parent` : la facture n'a plus de champ `subscription` (mesuré le 05/11, API 2026-10-28).
+      const f = e.data.object
+      const abonnement = f.parent?.subscription_details?.subscription
+      const id = typeof abonnement === "string" ? abonnement : abonnement?.id
+      if (f.billing_reason !== "subscription_cycle" || f.attempt_count !== 1 || !id) break
+      const compteId = await compteDeLAbonnement(id)
+      if (compteId) apresRetenue = await courrielsDuRefus(compteId)
       break
     }
     case "charge.refunded":
@@ -83,7 +148,9 @@ export async function traiterEvenement(e: Stripe.Event): Promise<void> {
     }
     default:
   }
-  await base().query("INSERT INTO evenements_stripe (id) VALUES ($1) ON CONFLICT DO NOTHING", [e.id])
+  const { rows: retenu } = await base().query("INSERT INTO evenements_stripe (id) VALUES ($1) ON CONFLICT DO NOTHING RETURNING id", [e.id])
+  await prevenir(tout_de_suite)
+  if (retenu.length || sabotage("courriels_paiement_sans_garde")) await prevenir(apresRetenue)
 }
 
 async function compteDeLaCharge(o: Stripe.Charge | Stripe.Dispute): Promise<string | null> {

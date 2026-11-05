@@ -2,7 +2,7 @@
 
 **Rien de ce fichier n'a été joué en réel.** Aucun compte Scaleway, aucun vrai e-mail, aucune base de prod à ce jour (05/11). Ce qui a été joué en local est dit à chaque étape, le reste est marqué « jamais joué ». Le paiement réel a sa dernière étape.
 
-**Fusionner `chantier/comptes` du site, c'est ouvrir :** aucun interrupteur ne garde les comptes fermés après la fusion. Tout ce qui précède l'étape 6 se fait donc avant.
+**C'est `DATABASE_URL` qui ouvre, pas la fusion.** Sans elle, le code fusionné ne montre aucun compte : `/api/v1/moi` rend 500, et l'écran retombe sur la page d'avant (mesuré sur un build le 05/11). Avec elle, la fusion ouvre aussitôt : aucun autre interrupteur. **Ce qui change quand même sans base :** `/rendez-vous` affiche « bientôt » à la place de la page actuelle, `/connexion`, `/inscription`, `/offres`, `/compte` et `/paiement` répondent à qui connaît l'adresse, sans aboutir, et chaque page journalise un 500 sur `/api/v1/moi`. Voir `QUESTIONS-MATTEO.md`, 14. **Une variable ne s'applique qu'au déploiement suivant** (doc Vercel `environment-variables`, lue le 05/11) : basculer demande un redéploiement.
 
 ## 0. Avant de commencer
 
@@ -68,7 +68,7 @@ Domaine vérifié chez Scaleway, SPF, DKIM, DMARC dans le DNS. **Le transport es
 
 ## 6. Le site : c'est l'ouverture
 
-Fusion `chantier/comptes` vers `main` du site. Le cron de `vercel.json` part avec elle : les crons ne tournent que sur la production (doc `cron-jobs`, lue le 05/11).
+Fusion `chantier/comptes` vers `main` du site, `DATABASE_URL` posée. Le cron de `vercel.json` part avec elle : les crons ne tournent que sur la production (doc `cron-jobs`, lue le 05/11).
 
 **Témoins, dans l'ordre :**
 
@@ -111,7 +111,7 @@ Une fréquence quotidienne suffit : le droit expiré et le tour sans avis sont d
 
 ## 9. Le paiement réel, en dernier
 
-Rappels de dates à construire juste avant (brief du chantier). Puis `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET` de production, et `CLAIRIERE_STRIPE_REEL=oui` : sans ce dernier, une clé réelle est refusée (`stripe.ts`). Prix réels sous les clés de recherche `clairiere_mois`, `clairiere_pack_parcoursup`, `clairiere_pack_monmaster` : `stripe-test-init.mjs` refuse toute clé réelle, ils se posent à la main. Webhook vers `https://<domaine>/api/webhooks/stripe`. Écarts et mesures : `docs/comptes/MESURES-STRIPE.md`, dont Apple Pay, Google Pay et la livraison réelle des webhooks, non établis.
+Rappels de dates à construire juste avant (brief du chantier). Puis `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET` de production, et `CLAIRIERE_STRIPE_REEL=oui` : sans ce dernier, une clé réelle est refusée (`stripe.ts`). Prix réels sous les clés de recherche `clairiere_mois`, `clairiere_pack_parcoursup`, `clairiere_pack_monmaster` : `stripe-test-init.mjs` refuse toute clé réelle, ils se posent à la main. Webhook vers `https://<domaine>/api/webhooks/stripe`, abonné à ces événements. **Un événement oublié ne fait rien, sans le dire :** `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.payment_failed`, `charge.refunded`, `charge.dispute.created`. Écarts et mesures : `docs/comptes/MESURES-STRIPE.md`, dont Apple Pay, Google Pay et la livraison réelle des webhooks, non établis.
 
 ## Retour arrière
 

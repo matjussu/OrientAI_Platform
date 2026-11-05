@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react"
 import { useConversations } from "@/contexts/conversations-context"
 import { useDroits } from "@/contexts/droits-context"
 import { effacerTout } from "@/lib/clairiere/effacement"
+import { oublierEffacementsDuCompte, viderAvantDeconnexion } from "@/lib/comptes/synchro"
 import * as api from "@/lib/parcours/api"
 
 import { PageCompte } from "./PageCompte"
@@ -45,6 +46,8 @@ export function CompteReel() {
             etat,
             rafraichir,
             effacerAppareil: effacerTout,
+            viderEffacements: viderAvantDeconnexion,
+            oublierEffacements: oublierEffacementsDuCompte,
             effacerHistorique: async () => {
               await api.effacerConversationsServeur()
               clearAll()
