@@ -17,7 +17,7 @@ import { DroitsForces } from "@/contexts/droits-context"
  * Maquette (ordre 2026-11-05-1950 et son avenant) : `version` habille le même accueil au style récent (1, 2 ou 3) ; `compte` force l'état du compte,
  * sans session ni base. Le téléphone reste celui de main.
  */
-export function HomeChat({ version, compte }: { version?: 1 | 2 | 3; compte?: "oui" | "non" }) {
+export function HomeChat({ version, fond, compte }: { version?: 1 | 2 | 3; fond?: number; compte?: "oui" | "non" }) {
   const router = useRouter()
   const { startNewConversation, appendUserMessage } = useConversations()
 
@@ -28,6 +28,6 @@ export function HomeChat({ version, compte }: { version?: 1 | 2 | 3; compte?: "o
     router.push(`/conversation/${conversationId}`)
   }
 
-  const page = <Coquille version={version} ordi={<AccueilOrdi onSubmit={poser} />} tel={<AccueilTel onSubmit={poser} />} />
+  const page = <Coquille version={version} fond={fond} ordi={<AccueilOrdi onSubmit={poser} />} tel={<AccueilTel onSubmit={poser} />} />
   return compte ? <DroitsForces moi={droitsMaquette(compte === "oui")}>{page}</DroitsForces> : page
 }

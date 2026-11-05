@@ -4,6 +4,7 @@ import "@/styles/clairiere/accueil-versions.css"
 
 import { useEffect, useRef } from "react"
 
+import { FONDS_V3 } from "./fonds-v3.gen"
 import { LISIERE_V2_RANGEE as V2_RANGEE, LISIERE_V3_CRETE as V3_CRETE } from "./scene.gen"
 
 /**
@@ -80,5 +81,46 @@ export function SoleilJalon() {
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <circle cx="12" cy="12" r="10" fill="currentColor" />
     </svg>
+  )
+}
+
+/**
+ * Fonds 1 à 10 du bloc du haut de la V3 (ordre 2026-11-05-2015), dessinés par scripts/maquette-accueil/gen_fonds_v3.py.
+ * Les plans d'une scène partagent un cadre calé en bas ; même parallaxe et même lever du soleil que la V3.
+ */
+export function FondV3({ n }: { n: number }) {
+  const scene = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = scene.current
+    const bloc = el?.closest<HTMLElement>(".heros")
+    if (!el || !bloc || !window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return
+    let image = 0
+    const bouge = (e: PointerEvent) => {
+      const r = bloc.getBoundingClientRect()
+      const x = ((e.clientX - r.left) / r.width - 0.5) * 2
+      cancelAnimationFrame(image)
+      image = requestAnimationFrame(() => el.style.setProperty("--px", x.toFixed(3)))
+    }
+    const repos = () => el.style.setProperty("--px", "0")
+    bloc.addEventListener("pointermove", bouge)
+    bloc.addEventListener("pointerleave", repos)
+    return () => {
+      cancelAnimationFrame(image)
+      bloc.removeEventListener("pointermove", bouge)
+      bloc.removeEventListener("pointerleave", repos)
+    }
+  }, [])
+  const fond = FONDS_V3[n - 1]
+  return (
+    <div ref={scene} className="v3-scene v3f" data-fond={n} aria-hidden="true">
+      {fond.couches.map((c, i) => (
+        <div
+          key={c.role}
+          className={c.role === "soleil" ? "v3f-couche v3f-soleil" : "v3f-couche"}
+          style={{ "--d": `${c.profondeur}px`, "--k": i } as React.CSSProperties}
+          dangerouslySetInnerHTML={{ __html: c.svg }}
+        />
+      ))}
+    </div>
   )
 }

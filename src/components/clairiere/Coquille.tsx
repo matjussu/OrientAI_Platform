@@ -52,6 +52,8 @@ interface ContexteCoquille {
   recent?: boolean
   /** Version de la maquette (avenant de l'ordre 1950, Matteo 14461) : 1, 2 ou 3. */
   version?: 1 | 2 | 3
+  /** Fond du bloc du haut de la V3 (ordre 2026-11-05-2015) : 1 à 10. */
+  fond?: number
 }
 
 const Contexte = createContext<ContexteCoquille | null>(null)
@@ -73,9 +75,11 @@ interface Props {
   styleTel?: CSSProperties
   /** Maquette de l'accueil au style récent (ordre 2026-11-05-1950) : version 1, 2 ou 3. */
   version?: 1 | 2 | 3
+  /** Fond du bloc du haut de la V3 (ordre 2026-11-05-2015) : 1 à 10. */
+  fond?: number
 }
 
-function Fournisseur({ children, version }: { children: ReactNode; version?: 1 | 2 | 3 }) {
+function Fournisseur({ children, version, fond }: { children: ReactNode; version?: 1 | 2 | 3; fond?: number }) {
   const recent = Boolean(version)
   const [menuOuvert, setMenuOuvert] = useState(false)
   const [menuSortie, setMenuSortie] = useState(false)
@@ -143,8 +147,8 @@ function Fournisseur({ children, version }: { children: ReactNode; version?: 1 |
   }, [router])
 
   const valeur = useMemo(
-    () => ({ menuOuvert, ouvrirMenu, fermerMenu, menuSortie, finSortieMenu, repliee, basculerRepli, ouvrirReglages, aujourdhui, pageEnRecul, poserFicheTel: setFicheTel, recent, version }),
-    [menuOuvert, ouvrirMenu, fermerMenu, menuSortie, finSortieMenu, repliee, basculerRepli, ouvrirReglages, aujourdhui, pageEnRecul, recent, version],
+    () => ({ menuOuvert, ouvrirMenu, fermerMenu, menuSortie, finSortieMenu, repliee, basculerRepli, ouvrirReglages, aujourdhui, pageEnRecul, poserFicheTel: setFicheTel, recent, version, fond }),
+    [menuOuvert, ouvrirMenu, fermerMenu, menuSortie, finSortieMenu, repliee, basculerRepli, ouvrirReglages, aujourdhui, pageEnRecul, recent, version, fond],
   )
 
   return (
@@ -156,7 +160,7 @@ function Fournisseur({ children, version }: { children: ReactNode; version?: 1 |
 
 export function Coquille(props: Props) {
   return (
-    <Fournisseur version={props.version}>
+    <Fournisseur version={props.version} fond={props.fond}>
       <CoquilleAtelier {...props} />
     </Fournisseur>
   )

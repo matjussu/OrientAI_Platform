@@ -10,5 +10,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const q = await searchParams
   const compte = q.compte === "oui" || q.compte === "non" ? q.compte : undefined
   const version = q.style === "recent" ? 1 : q.style === "recent2" ? 2 : q.style === "recent3" ? 3 : undefined
-  return <HomeChat version={version} compte={compte} />
+  const n = Number(q.fond)
+  const fond = version === 3 && Number.isInteger(n) && n >= 1 && n <= 10 ? n : undefined
+  return <HomeChat version={version} fond={fond} compte={compte} />
 }
