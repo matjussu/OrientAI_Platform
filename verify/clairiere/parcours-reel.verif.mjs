@@ -4,10 +4,32 @@
  *   BASE=http://localhost:4421 node verify/clairiere/parcours-reel.verif.mjs
  * Levier de falsification : SABOTAGE=age fait répondre la doublure comme si l'âge était accepté ; le contrôle du refus doit rougir.
  */
-import { launchPage, makeCheck } from "/home/matteo_linux/projets/.claude/verify-kit/harness.mjs"
+import { chromium } from "@playwright/test"
+
+// Sans le kit local : ce contrôle tourne aussi en CI (a11y.yml).
+let echecs = 0
+let total = 0
+const check = (ok, nom) => {
+  total++
+  if (!ok) echecs++
+  console.log(`${ok ? "OK  " : "FAIL"} ${nom}`)
+}
+const done = () => {
+  if (!total) throw new Error("aucun contrôle joué : une preuve sur zéro élément ne prouve rien")
+  console.log(`${total - echecs} verts sur ${total}`)
+  process.exit(echecs ? 1 : 0)
+}
+async function launchPage({ device }) {
+  const nav = await chromium.launch()
+  const ctx = await nav.newContext({ viewport: device })
+  const page = await ctx.newPage()
+  const consoleErrors = []
+  page.on("pageerror", (e) => consoleErrors.push(String(e)))
+  page.on("console", (m) => m.type() === "error" && consoleErrors.push(m.text()))
+  return { page, consoleErrors, close: () => nav.close() }
+}
 
 const BASE = process.env.BASE || "http://localhost:4421"
-const { check, done } = makeCheck()
 
 const moiDe = (o) => ({ connecte: true, offre: "gratuit", reste: 5, retour_le: null, pause: null, mineur: false, payeur: null, resiliation_le: null, fin_le: null, onboarding: null, email: "lea@exemple.fr", prenom: "Léa", classe: "Terminale", voie: "Générale", notifications: false, appareil_marque: null, ...o })
 
