@@ -22,6 +22,7 @@ const ETAT = `/tmp/clairiere-verif-l3-${process.pid}`
 const SECRETS = { CLAIRIERE_BILLET_SECRET: "verif-billet", CLAIRIERE_AVIS_SECRET: "verif-avis" }
 
 const psql = (sql) => execFileSync("docker", ["exec", "clairiere-dev", "psql", "-U", "clairiere", "-d", "postgres", "-c", sql], { stdio: "pipe" })
+const lireBase = (sql) => execFileSync("docker", ["exec", "clairiere-dev", "psql", "-U", "clairiere", "-d", NOM, "-Atc", sql], { encoding: "utf8" }).trim()
 const enfants = []
 const lancer = (commande, args, cwd, env) => {
   const c = spawn(commande, args, { cwd, env: { ...process.env, ...env }, stdio: ["ignore", "pipe", "pipe"] })
@@ -108,7 +109,7 @@ try {
   for (let i = 1; i <= 5; i++) {
     await poser(`Question numéro ${i} sur les licences ?`)
     await zone.getByText("Réponse du faux moteur").first().waitFor({ timeout: 60_000 })
-    check((await avisRecu(5 - i)).reste === 5 - i, `question ${i} : il en reste ${5 - i}, par le vrai avis du moteur`)
+    check((await avisRecu(5 - i)).reste === 5 - i, `question ${i} : il en reste ${5 - i}`)
   }
   await poser("Une sixième question ?")
   await zone.getByText(/Claire ne répond pas/).first().waitFor({ timeout: 30_000 })
@@ -124,6 +125,20 @@ try {
   await poser("faux:bonjour")
   await zone.getByText("Bonjour, je suis Claire").first().waitFor({ timeout: 30_000 })
   check((await api("/v1/moi")).corps.reste === 0, "au mur : la salutation reste servie")
+
+  // `reste` baisse dès la réservation : seul l'état des tours prouve que l'avis signé est arrivé du moteur.
+  let etats = ""
+  for (let i = 0; i < 40; i++) {
+    etats = lireBase("SELECT etat || ':' || count(*) FROM tours GROUP BY etat ORDER BY etat")
+    if (!/lance|reserve/.test(etats)) break
+    await p.waitForTimeout(500)
+  }
+  check(!/lance|reserve/.test(etats) && /solde:/.test(etats), `chaque tour a reçu son avis signé du moteur : ${etats.replace(/\n/g, ", ")}`)
+  const fins = lireBase("SELECT fin || ':' || count(*) FROM tours WHERE fin IS NOT NULL GROUP BY fin ORDER BY fin")
+  check(/mur:/.test(fins) && /normale:/.test(fins), `fins relevées : ${fins.replace(/\n/g, ", ")}`)
+  check(lireBase("SELECT count(*) FROM tours WHERE sensible") !== "0", "la crise et le mal-être sont marqués sensibles")
+  const couts = lireBase("SELECT round(sum(cout_usd), 2) FROM tours WHERE commercial = 1")
+  check(Number(couts) > 0, `le coût du moteur arrive au site : ${couts} USD sur les questions comptées`)
 
   // 5. Se déconnecter puis supprimer, par les routes : plus rien ne reste connecté.
   const suppr = await api("/v1/compte", "DELETE")
