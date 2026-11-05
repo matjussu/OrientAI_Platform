@@ -9,13 +9,22 @@ import { join } from "node:path"
 
 import pg from "pg"
 
+import { optionsConnexion } from "../../src/lib/comptes/connexion-base.mjs"
+
 const url = process.env.DATABASE_URL
 if (!url) {
   console.error("DATABASE_URL absente")
   process.exit(1)
 }
 const dossier = join(process.cwd(), "db/migrations")
-const client = new pg.Client({ connectionString: url })
+let options
+try {
+  options = optionsConnexion(url, process.env.CLAIRIERE_BASE_CA)
+} catch (e) {
+  console.error(e.message)
+  process.exit(1)
+}
+const client = new pg.Client(options)
 await client.connect()
 await client.query("CREATE TABLE IF NOT EXISTS _migrations (nom text PRIMARY KEY, empreinte text NOT NULL, jouee_le timestamptz NOT NULL DEFAULT now())")
 const jouees = new Map((await client.query("SELECT nom, empreinte FROM _migrations")).rows.map((r) => [r.nom, r.empreinte]))
