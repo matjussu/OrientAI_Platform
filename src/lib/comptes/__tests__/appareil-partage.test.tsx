@@ -286,7 +286,7 @@ describe("la fin de session", () => {
     const aller = vi.fn()
     viderCetAppareil(aller)
     expect(localStorage.getItem(HISTORIQUE)).toBeNull()
-    expect(aller).toHaveBeenCalledWith("/reglages?vide=1")
+    expect(aller).toHaveBeenCalledWith("/reglages")
   })
 
   it("au retour, Mon compte dit au revoir sans demander de session ni renvoyer à la connexion", async () => {

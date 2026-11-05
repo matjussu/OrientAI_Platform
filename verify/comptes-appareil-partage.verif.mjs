@@ -207,7 +207,7 @@ try {
     pages.length = 0
   }
 
-  // ---- 3. Réglages sans compte : « Effacer cet appareil ».
+  // ---- 3. Réglages sans compte : « Tout effacer sur cet appareil », la page de main depuis Matteo 14370.
   {
     const s = await launchPage({ device: { width: 1280, height: 860 } })
     pages.push(s)
@@ -218,14 +218,15 @@ try {
     await p.goto(`${BASE}/reglages`)
     await prete(p)
     const z = p.locator(".cq-ordi")
-    await z.getByText("Effacer cet appareil").first().waitFor({ timeout: 15_000 })
+    await z.getByText("Tout effacer sur cet appareil").first().waitFor({ timeout: 15_000 })
     check((await barre(p)).includes(idV), "3. contrôle : la barre montre la question du visiteur")
-    await z.getByRole("button", { name: "Effacer", exact: true }).first().click()
-    await z.getByText("Cet appareil est vide").first().waitFor({ timeout: 20_000 })
-    await p.waitForTimeout(800)
-    await z.getByText("Cet appareil est vide").first().waitFor({ timeout: 20_000 })
-    check(!(await barre(p)).includes(idV), "3. Effacer : la barre est vide, à côté de « Il ne garde plus rien »")
-    check(!(await historique(p)).includes(idV), "3. Effacer : l'historique de l'appareil aussi")
+    await z.getByRole("button", { name: "Tout effacer sur cet appareil" }).first().click()
+    await z.getByRole("button", { name: "Tout effacer", exact: true }).first().click()
+    await p.waitForTimeout(1500)
+    await prete(p)
+    await z.getByText("Tout effacer sur cet appareil").first().waitFor({ timeout: 20_000 })
+    check(!(await barre(p)).includes(idV), "3. Tout effacer : la barre est vide")
+    check(!(await historique(p)).includes(idV), "3. Tout effacer : l'historique de l'appareil aussi")
     await z.locator(".btn-nouvelle").click()
     await p.waitForURL(`${BASE}/`)
     await prete(p)

@@ -5,6 +5,7 @@ import { useEffect, useRef, type CSSProperties } from "react"
 
 import { useConversations } from "@/contexts/conversations-context"
 import { usePossibilites } from "@/contexts/possibilites-context"
+import { useDroits } from "@/contexts/droits-context"
 import { useProfile } from "@/contexts/profile-context"
 import { libelleJour } from "@/lib/clairiere/historique"
 import { prenomAffiche } from "@/lib/clairiere/prenom"
@@ -27,6 +28,7 @@ const CARTE_QUESTION: CSSProperties = { flex: "none", width: "214px", minHeight:
 
 export function MenuTelephone() {
   const { profile } = useProfile()
+  const { moi, ouvrirInvitation } = useDroits()
   const { conversations, setActiveId, startNewConversation } = useConversations()
   const possibilites = usePossibilites()
   const { fermerMenu, menuSortie, finSortieMenu, aujourdhui } = useCoquille()
@@ -93,6 +95,28 @@ export function MenuTelephone() {
         <div aria-hidden="true" style={{ alignSelf: "center", width: "38px", height: "5px", borderRadius: "9px", background: "rgba(244,241,232,.28)", position: "relative" }} />
 
         <div style={{ position: "relative", display: "flex", alignItems: "center", gap: "12px" }}>
+          {/* Même logique que la carte de la barre latérale : Mon compte s'ouvre ici au téléphone. Droits inconnus ou panne : la ligne d'avant. */}
+          {moi?.connecte ? (
+            <Link href="/compte" onClick={fermerMenu} style={{ flex: "1", minWidth: "0", display: "flex", alignItems: "center", gap: "12px", color: "#F4F1E8", textDecoration: "none", minHeight: "48px" }}>
+              <span style={{ width: "42px", height: "42px", flex: "none", borderRadius: "13px", background: "#5E8A5A", color: "#F4F1E8", display: "inline-flex", alignItems: "center", justifyContent: "center", fontWeight: "700", fontSize: "17px" }}>
+                {(moi.prenom ?? "V").charAt(0).toUpperCase()}
+              </span>
+              <span style={{ display: "flex", flexDirection: "column", gap: "1px" }}>
+                <b style={{ fontSize: "16px" }}>{moi.prenom ? prenomAffiche(moi.prenom) : "Vous"}</b>
+                <small style={{ fontSize: "13px", color: "#CFDCC6" }}>Mon compte</small>
+              </span>
+            </Link>
+          ) : moi ? (
+            <button type="button" onClick={() => { fermerMenu(); ouvrirInvitation() }} style={{ flex: "1", minWidth: "0", display: "flex", alignItems: "center", gap: "12px", color: "#F4F1E8", background: "none", border: "0", padding: "0", font: "inherit", textAlign: "left", cursor: "pointer", minHeight: "48px" }}>
+              <span style={{ width: "42px", height: "42px", flex: "none", borderRadius: "13px", background: "#5E8A5A", color: "#F4F1E8", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+                <IcoPersonne taille={20} />
+              </span>
+              <span style={{ display: "flex", flexDirection: "column", gap: "1px" }}>
+                <b style={{ fontSize: "16px" }}>Se connecter</b>
+                <small style={{ fontSize: "13px", color: "#CFDCC6" }}>Ou créer un compte</small>
+              </span>
+            </button>
+          ) : (
           <Link
             href="/reglages"
             onClick={fermerMenu}
@@ -112,6 +136,7 @@ export function MenuTelephone() {
               {profile && <small style={{ fontSize: "13px", color: "#CFDCC6" }}>Votre profil</small>}
             </span>
           </Link>
+          )}
           <Link
             href="/reglages"
             aria-label="Réglages"
