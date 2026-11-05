@@ -3,7 +3,7 @@ import { join } from "node:path"
 
 import { describe, expect, it } from "vitest"
 
-import nextConfig, { REDIRECTIONS, SECURITY_HEADERS } from "./next.config"
+import nextConfig, { ENTETES_PAIEMENT, REDIRECTIONS, ROUTES_PAIEMENT, SECURITY_HEADERS } from "./next.config"
 
 /**
  * Tests snapshot + assertions ciblées sur la config Next 16 hardening
@@ -72,11 +72,16 @@ describe("next.config.ts hardening", () => {
 
   it("headers() wires SECURITY_HEADERS pour toutes les routes via /(.*)", async () => {
     const headers = await nextConfig.headers!()
-    expect(headers).toHaveLength(2)
     expect(headers[0].source).toBe("/(.*)")
     expect(headers[0].headers).toEqual(SECURITY_HEADERS)
-    // Second bloc : cache immuable du seul dossier versionné de MapLibre (F3).
-    expect(headers[1]).toEqual({ source: "/vendor/maplibre-gl-6.11.2/:fichier*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] })
+    // Routes de paiement, après la règle générale : Stripe ne s'ouvre que là (étude v2, 6.4).
+    const paiement = headers.filter((h) => ROUTES_PAIEMENT.includes(h.source))
+    expect(paiement.map((h) => h.source)).toEqual(ROUTES_PAIEMENT)
+    for (const h of paiement) expect(h.headers).toEqual(ENTETES_PAIEMENT)
+    expect(headers[0].headers.find((h) => h.key === "Permissions-Policy")?.value).toContain("payment=()")
+    expect(JSON.stringify(headers[0].headers)).not.toContain("stripe")
+    // Cache immuable du seul dossier versionné de MapLibre (F3).
+    expect(headers.at(-1)).toEqual({ source: "/vendor/maplibre-gl-6.11.2/:fichier*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] })
   })
 
   it("optimizePackageImports cible les gros packages tree-shake-friendly", () => {

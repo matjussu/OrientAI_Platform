@@ -16,6 +16,12 @@ export type Sabotage =
   | "tache_retard_muet" // plus aucun passage, et personne n'est prévenu
   | "rejeu_inerte" // le rejeu des effacements ne retire rien
   | "courriels_ouverts" // la route des e-mails affichés ignore son drapeau
+  | "webhook_sans_signature" // n'importe qui ouvre un droit par le webhook
+  | "session_autre_compte" // confirmer ouvre le droit d'un autre compte
+  | "mineur_sans_accord" // un mineur paie sans l'accord d'un parent
+  | "double_achat" // un compte déjà abonné repaie
+  | "droit_sans_paiement" // une session impayée ouvre le droit
+  | "suppression_sans_resilier" // le compte part, l'abonnement continue de débiter
 
 /** Posé par erreur en production, un levier n'y fait rien : l'âge ou l'effacement ne tiennent pas à l'absence d'une variable. Sous vitest, le test du refus en production a besoin de `courriel_prod_affiche`. */
 export const sabotage = (s: Sabotage) => process.env.CLAIRIERE_SABOTAGE_COMPTES === s && (process.env.VERCEL_ENV !== "production" || Boolean(process.env.VITEST))

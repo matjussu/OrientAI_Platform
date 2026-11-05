@@ -1,0 +1,178 @@
+/* Généré par scripts/refonte-clairiere/parcours-vers-jsx.mjs depuis l'atelier (Compte-2). Ne pas modifier à la main. */
+:where([data-compte]){margin:0}
+:where([data-compte]) a{color:#1F3D2B}
+:where([data-compte]) a:hover{color:#2A4C37}
+@keyframes entre{ from { opacity: 0; transform: translateY(14px) } }
+@keyframes tremble{ 0% { translate: 0 } }
+:where([data-compte]) .of-cartes{ position: absolute; inset: 0; pointer-events: none }
+:where([data-compte]) .of-cartes[data-quitte="oui"]{ opacity: 0; transition: opacity 170ms ease }
+:where([data-compte]) .of-esc{ pointer-events: auto; transform: rotate(var(--rot)); box-shadow: 0 0 0 rgba(20,53,42,0); cursor: default; transition: transform 460ms cubic-bezier(.22,1,.36,1), box-shadow 460ms ease, translate 660ms cubic-bezier(.22,1,.36,1), rotate 660ms cubic-bezier(.22,1,.36,1), height 660ms cubic-bezier(.22,1,.36,1), clip-path 660ms cubic-bezier(.22,1,.36,1), opacity 320ms ease 120ms, visibility 0s; animation: of-deal 760ms cubic-bezier(.16,1,.3,1) backwards; animation-delay: calc(var(--k) * 110ms + 200ms) }
+@keyframes of-deal{ from { opacity: 0; transform: translateY(90px) rotate(calc(var(--rot) * 5)) } }
+:where([data-compte]) .of-b{ border: 0; font-family: inherit; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; height: 54px; padding: 0 16px; border-radius: 14px; font-size: 16.5px; font-weight: 700; letter-spacing: -.01em; text-decoration: none; white-space: nowrap; cursor: pointer; transition: transform 160ms ease-out, opacity 220ms ease }
+:where([data-compte]) .of-b:active{ transform: scale(.97) }
+:where([data-compte]) .of-b:focus-visible{ outline: 3px solid currentColor; outline-offset: 2px }
+:where([data-compte]) .of-r{ display: inline-block; height: 1em; overflow: hidden; line-height: 1 }
+:where([data-compte]) .of-rc{ display: block; transform: translateY(calc(var(--n) * -1em)); animation: roule 1200ms cubic-bezier(.16,1,.3,1) both }
+:where([data-compte]) .of-rc > span{ display: block; height: 1em; line-height: 1 }
+@keyframes roule{ from { transform: translateY(0) } }
+:where([data-compte]) .of-mot{ display: block; animation: of-mot 760ms cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--k) * 110ms + 420ms) }
+@keyframes of-mot{ from { clip-path: inset(0 100% 0 0); transform: translateX(-10px) } to { clip-path: inset(0 -4% 0 0) } }
+:where([data-compte]) .of-puces{ margin: 0; padding: 0; list-style: none; font-weight: 500 }
+:where([data-compte]) .of-puces li{ display: flex; align-items: flex-start; gap: 7px; min-width: 0; animation: of-puce 480ms cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--k) * 110ms + var(--j) * 70ms + 520ms) }
+:where([data-compte]) .of-puces svg{ flex: none; margin-top: 2px; color: var(--puce) }
+@keyframes of-puce{ from { opacity: 0; transform: translateX(-8px) } }
+:where([data-compte]) .of-ar{ transform-box: fill-box; transform-origin: 50% 100%; animation: of-vent ease-in-out infinite }
+@keyframes of-vent{ 0% { transform: skewX(calc(var(--a) * -1)) } 50% { transform: skewX(var(--a)) } 100% { transform: skewX(calc(var(--a) * -1)) } }
+:where([data-compte]) .of-raf{ transform-box: fill-box; transform-origin: 50% 100%; transition: transform 900ms cubic-bezier(.22,1,.36,1); transition-delay: calc(var(--j) * 28ms) }
+:where([data-compte]) .of-sol{ transition: transform 1000ms cubic-bezier(.22,1,.36,1) }
+:where([data-compte]) .of-bois{ transform-origin: 50% 100%; transition: transform 660ms cubic-bezier(.22,1,.36,1) }
+:where([data-compte]) .of-vol{ position: absolute; left: -24px; top: calc(var(--h) * 1%); opacity: 0; pointer-events: none; color: var(--puce) }
+@media (hover: hover){:where([data-compte]) .of-esc:hover{ transform: translateY(-10px); box-shadow: 0 28px 44px -20px rgba(20,53,42,.5); z-index: 1 }
+:where([data-compte]) .of-esc:hover .of-raf{ transform: skewX(-7deg) }
+:where([data-compte]) .of-esc:hover .of-sol{ transform: translateY(-20px) }
+:where([data-compte]) .of-esc:hover .of-vol{ animation: of-vol 1250ms cubic-bezier(.3,.5,.5,1) both; animation-delay: calc(var(--j) * 110ms) }
+:where([data-compte]) .of-b:hover{ filter: brightness(1.06) }}
+@keyframes of-vol{ 0% { opacity: 0; transform: translate(0, 0) rotate(0) } 12% { opacity: 1 } 85% { opacity: 1 } 100% { opacity: 0; transform: translate(430px, -60px) rotate(400deg) } }
+:where([data-compte]) .pa-squelette{ display: flex; flex-direction: column; gap: 10px }
+:where([data-compte]) .pa-squelette i{ display: block; height: 50px; border-radius: 12px; background: linear-gradient(100deg, #EDE8DC 30%, #F8F5EC 50%, #EDE8DC 70%); background-size: 240% 100%; animation: pa-luit 1.5s linear infinite }
+@keyframes pa-luit{ from { background-position: 120% 0 } to { background-position: -120% 0 } }
+:where([data-compte]) .pa-echec{ display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 16px; border-radius: 14px; background: #F4F1E8; font-size: 15px; line-height: 1.38 }
+:where([data-compte]) .pa-echec b{ font-size: 17px; letter-spacing: -.01em }
+:where([data-compte]) .pa-c{ --c: #127A49 }
+:where([data-compte]) .pa-c[data-c="sup"]{ --c: #DF3A17 }
+:where([data-compte]) .pa-c[data-c="mas"]{ --c: #5A37D6 }
+:where([data-compte]) .pa-plan{ position: absolute; inset: 0; pointer-events: none }
+:where([data-compte]) .pa-plan > *{ pointer-events: auto }
+:where([data-compte]) .pa-panneau{ box-sizing: border-box; display: flex; flex-direction: column; background: #FFFEFA; color: #14352A; box-shadow: 0 30px 60px -34px rgba(20,53,42,.55); animation: pa-entre 620ms cubic-bezier(.22,1,.36,1) backwards }
+:where([data-compte]) .pa-tuile, :where([data-compte]) .pa-lettre{ animation: pa-entre 620ms cubic-bezier(.22,1,.36,1) backwards }
+@keyframes pa-entre{ from { opacity: 0; translate: 44px 0 } }
+:where([data-compte]) .pa-rang{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+:where([data-compte]) .pa-wallet{ display: flex; align-items: center; justify-content: center; gap: 6px; height: 50px; border: 0; border-radius: 12px; background: #0C1512; color: #FFFEFA; font-family: inherit; font-size: 19px; font-weight: 600; letter-spacing: -.01em; cursor: pointer; transition: transform 160ms ease-out, background-color 160ms ease }
+:where([data-compte]) .pa-wallet:hover{ background: #1C2A25 }
+:where([data-compte]) .pa-wallet:active, :where([data-compte]) .pa-pay:active{ transform: scale(.98) }
+:where([data-compte]) .pa-wallet:focus-visible, :where([data-compte]) .pa-pay:focus-visible{ outline: 3px solid #F6C445; outline-offset: 2px }
+:where([data-compte]) .pa-ou{ display: flex; align-items: center; gap: 10px; font-size: 13px; color: #4A5C50 }
+:where([data-compte]) .pa-ou::before, :where([data-compte]) .pa-ou::after{ content: ""; flex: 1; height: 1px; background: rgba(20,53,42,.18) }
+:where([data-compte]) .pa-f{ position: relative; min-width: 0; height: 58px; border-radius: 12px; background: #FFFEFA; box-shadow: inset 0 0 0 1px rgba(20,53,42,.3); transition: box-shadow 160ms ease }
+:where([data-compte]) .pa-f:hover{ box-shadow: inset 0 0 0 1px rgba(20,53,42,.6) }
+:where([data-compte]) .pa-f:focus-within{ box-shadow: inset 0 0 0 1.5px #14352A, 0 0 0 3px rgba(246,196,69,.6) }
+:where([data-compte]) .pa-f[data-err="oui"]{ box-shadow: inset 0 0 0 1.5px #B8300F }
+:where([data-compte]) .pa-f[data-err="oui"]:focus-within{ box-shadow: inset 0 0 0 1.5px #B8300F, 0 0 0 3px rgba(184,48,15,.18) }
+:where([data-compte]) .pa-i{ position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box; margin: 0; padding: 22px 14px 5px; border: 0; outline: 0; border-radius: 12px; background: transparent; color: #14352A; font-family: inherit; font-size: 16.5px; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: .01em; appearance: none }
+:where([data-compte]) .pa-i::placeholder{ color: transparent; transition: color 160ms ease }
+:where([data-compte]) .pa-i:focus::placeholder{ color: rgba(20,53,42,.36) }
+:where([data-compte]) .pa-f[data-err="oui"] .pa-i{ color: #B8300F }
+:where([data-compte]) .pa-f label{ position: absolute; left: 14px; top: 19px; font-size: 16px; line-height: 20px; color: #4A5C50; white-space: nowrap; transform-origin: left top; pointer-events: none; transition: transform 200ms cubic-bezier(.22,1,.36,1), color 160ms ease }
+:where([data-compte]) .pa-i:focus ~ label, :where([data-compte]) .pa-i:not(:placeholder-shown) ~ label, :where([data-compte]) .pa-sel label{ transform: translateY(-11px) scale(.74) }
+:where([data-compte]) .pa-f[data-err="oui"] label{ color: #B8300F }
+:where([data-compte]) .pa-num .pa-i{ padding-right: 128px }
+:where([data-compte]) .pa-marques{ position: absolute; right: 12px; top: 50%; translate: 0 -50%; display: flex; gap: 4px; pointer-events: none }
+:where([data-compte]) .pa-m{ display: none; width: 30px; height: 20px; animation: of-pop 280ms cubic-bezier(.34,1.56,.64,1) }
+:where([data-compte]) .pa-num[data-marque=""] .pa-m, :where([data-compte]) .pa-num[data-marque="visa"] .m-visa, :where([data-compte]) .pa-num[data-marque="mc"] .m-mc, :where([data-compte]) .pa-num[data-marque="amex"] .m-amex, :where([data-compte]) .pa-num[data-marque="cbv"] .m-cb, :where([data-compte]) .pa-num[data-marque="cbv"] .m-visa, :where([data-compte]) .pa-num[data-marque="cbm"] .m-cb, :where([data-compte]) .pa-num[data-marque="cbm"] .m-mc{ display: block }
+:where([data-compte]) .pa-num[data-marque=""] .pa-m{ animation: none }
+:where([data-compte]) .pa-dos{ position: absolute; right: 12px; top: 50%; translate: 0 -50%; width: 30px; height: 20px; pointer-events: none }
+:where([data-compte]) .pa-chevron{ position: absolute; right: 14px; top: 50%; translate: 0 -50%; pointer-events: none; color: #14352A }
+:where([data-compte]) .pa-sel select{ cursor: pointer; padding-right: 36px; text-overflow: ellipsis }
+:where([data-compte]) .pa-msg{ min-height: 18px; margin: 0; font-size: 13.5px; line-height: 18px; font-weight: 600; color: #B8300F }
+:where([data-compte]) .pa-case{ display: flex; gap: 11px; align-items: flex-start; font-weight: 600; line-height: 1.32; cursor: pointer }
+:where([data-compte]) .pa-case input{ flex: none; width: 22px; height: 22px; margin: 0; accent-color: #14352A; cursor: pointer }
+:where([data-compte]) .pa-case[data-alerte="oui"]{ animation: tremble 620ms ease-out; color: #B8300F }
+:where([data-compte]) .pa-accord{ padding: 13px 14px; border-radius: 12px; background: rgba(246,196,69,.3) }
+:where([data-compte]) .pa-pay{ position: relative; display: block; flex: none; align-self: center; width: 100%; height: 56px; border: 0; border-radius: 14px; background: #14352A; color: #FFFEFA; font-family: inherit; font-size: 17px; font-weight: 700; cursor: pointer; transition: width 460ms cubic-bezier(.22,1,.36,1), border-radius 460ms ease, background-color 300ms ease, transform 160ms ease-out }
+:where([data-compte]) .pa-pay:hover{ background: #1F4A3A }
+:where([data-compte]) .pa-pay[data-pay="cours"], :where([data-compte]) .pa-pay[data-pay="ok"], :where([data-compte]) .pa-pay[data-pay="banque"]{ width: 56px; border-radius: 28px; cursor: default }
+:where([data-compte]) .pa-pay[data-pay="ok"]{ background: #127A49 }
+:where([data-compte]) .pa-pay span, :where([data-compte]) .pa-pay i, :where([data-compte]) .pa-pay svg{ position: absolute; inset: 0; margin: auto; transition: opacity 180ms ease }
+:where([data-compte]) .pa-pay span{ display: flex; align-items: center; justify-content: center; white-space: nowrap }
+:where([data-compte]) .pa-pay:not([data-pay="idle"]) span{ opacity: 0 }
+:where([data-compte]) .pa-pay i{ width: 22px; height: 22px; box-sizing: border-box; border: 2.5px solid rgba(255,254,250,.3); border-top-color: #FFFEFA; border-radius: 50%; opacity: 0; animation: pa-tour 800ms linear infinite }
+:where([data-compte]) .pa-pay[data-pay="cours"] i, :where([data-compte]) .pa-pay[data-pay="banque"] i{ opacity: 1 }
+:where([data-compte]) .pa-pay svg{ width: 24px; height: 24px; opacity: 0 }
+:where([data-compte]) .pa-pay[data-pay="ok"] svg{ opacity: 1; animation: of-pop 420ms cubic-bezier(.34,1.56,.64,1) }
+:where([data-compte]) .pa-panneau[data-pay="cours"], :where([data-compte]) .pa-panneau[data-pay="ok"]{ pointer-events: none }
+:where([data-compte]) .pa-panneau[data-pay="cours"] > :not(.pa-bas), :where([data-compte]) .pa-panneau[data-pay="ok"] > :not(.pa-bas){ opacity: .55; transition: opacity 240ms ease }
+@keyframes pa-tour{ to { transform: rotate(360deg) } }
+@keyframes of-pop{ from { transform: scale(.4) } }
+:where([data-compte]) .pa-bas{ display: flex; flex-direction: column; gap: 8px }
+:where([data-compte]) .pa-pied{ margin: 0; font-size: 13px; line-height: 1.3; text-align: center; color: #4A5C50 }
+:where([data-compte]) .pa-pied svg{ vertical-align: -2px; margin-right: 4px }
+:where([data-compte]) .pa-pied a{ color: inherit; text-decoration: underline }
+:where([data-compte]) .pa-banque{ position: absolute; inset: 0; z-index: 2; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 30px; border-radius: inherit; background: #FFFEFA; text-align: center; animation: entre 300ms cubic-bezier(.22,1,.36,1) both }
+:where([data-compte]) .pa-note{ position: absolute; box-sizing: border-box; padding: 10px 11px; border: 1.5px dashed rgba(20,53,42,.5); border-radius: 10px; background: rgba(255,254,250,.86); color: #14352A; font-size: 11.5px; line-height: 1.32; font-variant-numeric: tabular-nums; pointer-events: none; animation: entre 460ms cubic-bezier(.22,1,.36,1) 600ms both }
+:where([data-compte]) .pa-note b{ display: block; font-size: 12.5px }
+:where([data-compte]) .pa-tuile{ box-sizing: border-box; display: flex; flex-direction: column }
+:where([data-compte]) .pa-mail{ min-width: 0; box-sizing: border-box; height: 52px; padding: 0 14px; border: 0; border-radius: 12px; background: #FFFEFA; color: #14352A; font: inherit; font-size: 16px }
+:where([data-compte]) .pa-mail:focus{ outline: 3px solid #F6C445; outline-offset: 1px }
+:where([data-compte]) .pa-off{ opacity: .45; cursor: not-allowed }
+:where([data-compte]) .pile > .pa-ok{ display: grid; place-items: center; width: 76px; height: 76px; margin: 0 auto 6px; border-radius: 50%; background: var(--c); color: #FFFEFA; animation: of-pop 560ms cubic-bezier(.34,1.56,.64,1) backwards }
+:where([data-compte]) .pa-lien{ background: none; border: 0; padding: 6px; font-family: inherit; font-weight: 600; color: inherit; text-decoration: underline; cursor: pointer; text-align: center }
+:where([data-compte]) .pa-lettre{ box-sizing: border-box; background: #FFFEFA; color: #14352A }
+:where([data-compte]) .of-esc[data-souffle="a"]{ animation-name: of-deal, of-pousse-a; animation-duration: 760ms, 760ms; animation-delay: calc(var(--k) * 110ms + 200ms), 0ms; animation-fill-mode: backwards, none; animation-timing-function: cubic-bezier(.16,1,.3,1), cubic-bezier(.22,1,.36,1) }
+:where([data-compte]) .of-esc[data-souffle="a"] .of-raf{ animation: of-rafale-a 1250ms ease-out; animation-delay: calc(var(--j) * 26ms) }
+:where([data-compte]) .of-esc[data-souffle="a"] .of-sol{ animation: of-sol-a 1250ms cubic-bezier(.22,1,.36,1) }
+:where([data-compte]) .of-esc[data-souffle="a"] .of-vol{ animation: of-vol-a 1150ms cubic-bezier(.3,.5,.5,1) both; animation-delay: calc(var(--j) * 80ms) }
+@keyframes of-pousse-a{ 0% { rotate: 0deg; scale: 1 } 16% { rotate: -1.3deg; scale: .985 } 55% { rotate: .5deg; scale: 1 } 100% { rotate: 0deg; scale: 1 } }
+@keyframes of-rafale-a{ 0% { transform: skewX(0) } 26% { transform: skewX(-15deg) } 58% { transform: skewX(5deg) } 100% { transform: skewX(0) } }
+@keyframes of-sol-a{ 0% { transform: translateY(0) } 30% { transform: translateY(-30px) } 100% { transform: translateY(0) } }
+@keyframes of-vol-a{ 0% { opacity: 0; transform: translate(0, 0) rotate(0) } 12% { opacity: 1 } 85% { opacity: 1 } 100% { opacity: 0; transform: translate(430px, -70px) rotate(420deg) } }
+:where([data-compte]) .of-esc[data-souffle="b"]{ animation-name: of-deal, of-pousse-b; animation-duration: 760ms, 760ms; animation-delay: calc(var(--k) * 110ms + 200ms), 0ms; animation-fill-mode: backwards, none; animation-timing-function: cubic-bezier(.16,1,.3,1), cubic-bezier(.22,1,.36,1) }
+:where([data-compte]) .of-esc[data-souffle="b"] .of-raf{ animation: of-rafale-b 1250ms ease-out; animation-delay: calc(var(--j) * 26ms) }
+:where([data-compte]) .of-esc[data-souffle="b"] .of-sol{ animation: of-sol-b 1250ms cubic-bezier(.22,1,.36,1) }
+:where([data-compte]) .of-esc[data-souffle="b"] .of-vol{ animation: of-vol-b 1150ms cubic-bezier(.3,.5,.5,1) both; animation-delay: calc(var(--j) * 80ms) }
+@keyframes of-pousse-b{ 0% { rotate: 0deg; scale: 1 } 16% { rotate: -1.3deg; scale: .985 } 55% { rotate: .5deg; scale: 1 } 100% { rotate: 0deg; scale: 1 } }
+@keyframes of-rafale-b{ 0% { transform: skewX(0) } 26% { transform: skewX(-15deg) } 58% { transform: skewX(5deg) } 100% { transform: skewX(0) } }
+@keyframes of-sol-b{ 0% { transform: translateY(0) } 30% { transform: translateY(-30px) } 100% { transform: translateY(0) } }
+@keyframes of-vol-b{ 0% { opacity: 0; transform: translate(0, 0) rotate(0) } 12% { opacity: 1 } 85% { opacity: 1 } 100% { opacity: 0; transform: translate(430px, -70px) rotate(420deg) } }
+:where([data-compte]) .sc{ z-index: 5; visibility: hidden; pointer-events: none }
+:where([data-compte]) .sc[data-sceau="ouvert"]{ visibility: visible }
+:where([data-compte]) .sc-p, :where([data-compte]) .sc-sol{ transform-box: fill-box; transform-origin: center }
+:where([data-compte]) .sc-p{ transform: scale(0) }
+:where([data-compte]) .sc-ext{ fill: var(--c) }
+:where([data-compte]) .sc-int{ fill: #14352A }
+:where([data-compte]) .sc-sol{ fill: #F6C445 }
+:where([data-compte]) .sc-v{ fill: none; stroke: #14352A; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1 }
+:where([data-compte]) .sc[data-sceau="ouvert"] .sc-p{ transform: none; animation: sc-point 620ms cubic-bezier(.34,1.45,.64,1) backwards, sc-vague 800ms ease-in-out; animation-delay: calc(var(--d) * 420ms + 120ms), calc(var(--d) * 520ms + 1150ms) }
+:where([data-compte]) .sc[data-sceau="ouvert"] .sc-sol{ animation: sc-disque 680ms cubic-bezier(.22,1,.36,1) both }
+:where([data-compte]) .sc[data-sceau="ouvert"] .sc-v{ animation: sc-trace 400ms cubic-bezier(.65,0,.35,1) 460ms both }
+@keyframes sc-point{ from { transform: scale(0) } }
+@keyframes sc-vague{ 0%, 100% { transform: none } 45% { transform: scale(1.22) } }
+@keyframes sc-disque{ from { transform: scale(3.27); fill: #14352A } 55% { fill: #14352A } to { transform: none; fill: #F6C445 } }
+@keyframes sc-trace{ to { stroke-dashoffset: 0 } }
+:where([data-compte]) .pa-pay[data-pay="ok"]{ opacity: 0; transition: none }
+:where([data-compte]) .scene[data-fin="oui"] .of-cartes{ opacity: 0; transform: translateX(110px) rotate(2.5deg); transition: opacity 340ms ease, transform 520ms cubic-bezier(.4,0,.7,.5) }
+:where([data-compte]) .scene[data-fin="oui"] .ecran[data-sortie="oui"]:not(main){ opacity: 1; transform: none }
+:where([data-compte]) .scene[data-fin="oui"] .pa-panneau{ opacity: 0; transform: translateX(150px) rotate(2deg); transition: opacity 340ms ease, transform 520ms cubic-bezier(.4,0,.7,.5) }
+:where([data-compte]) .scene[data-fin="oui"] .pa-note{ opacity: 0; transition: opacity 160ms ease }
+:where([data-compte]) .fin .entre{ animation-delay: calc(var(--i, 0) * 90ms + 90ms) }
+:where([data-compte]) .co-page{ flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; background: #FBF9F3 }
+:where([data-compte]) .co-carte{ position: relative; overflow: hidden; background: var(--fond); color: var(--encre) }
+:where([data-compte]) .co-carte[data-plan="gratuit"]{ --fond: #F6C445; --encre: #14352A }
+:where([data-compte]) .co-carte[data-plan="mois"]{ --fond: #127A49; --encre: #FFFEFA }
+:where([data-compte]) .co-carte[data-plan="sup"]{ --fond: #DF3A17; --encre: #FFFEFA }
+:where([data-compte]) .co-carte[data-plan="mas"]{ --fond: #5A37D6; --encre: #FFFEFA }
+:where([data-compte]) .co-carte[data-plan="fin"]{ --fond: #14352A; --encre: #FFFEFA }
+:where([data-compte]) .co-b{ display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; height: 50px; border: 0; border-radius: 14px; font-family: inherit; font-size: 16px; font-weight: 700; letter-spacing: -.01em; text-decoration: none; cursor: pointer; transition: transform 160ms ease-out, filter 160ms ease }
+:where([data-compte]) .co-b:hover{ filter: brightness(1.06) }
+:where([data-compte]) .co-b:active{ transform: scale(.98) }
+:where([data-compte]) .co-b:focus-visible, :where([data-compte]) .co-l:focus-visible{ outline: 3px solid #E8B04B; outline-offset: 2px }
+:where([data-compte]) .co-l{ display: inline; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; white-space: nowrap }
+:where([data-compte]) .co-f{ width: 100%; box-sizing: border-box; height: 42px; padding: 0 12px; border: 1px solid #DAD5C6; border-radius: 12px; background: #FFFEFA; color: #1F3D2B; font: inherit; font-size: 15.5px }
+:where([data-compte]) .co-f:focus{ outline: 2px solid #1F3D2B; outline-offset: 1px }
+:where([data-compte]) .co-sel{ appearance: none; padding-right: 32px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F3D2B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; background-size: 16px; cursor: pointer }
+:where([data-compte]) .co-recu{ display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 15px }
+:where([data-compte]) .co-recu + .co-recu{ margin-top: 6px }
+:where([data-compte]) .co-danger{ color: #A92409 }
+:where([data-compte]) .co-feuille{ position: absolute; inset: 0; z-index: 8; display: flex; align-items: center; justify-content: center; background: rgba(20,53,42,.5); animation: co-voile 220ms ease both }
+:where([data-compte]) .co-boite{ box-sizing: border-box; background: #FFFEFA; color: #1F3D2B; animation: co-boite 420ms cubic-bezier(.22,1,.36,1) both }
+:where([data-compte]) .co-ok{ animation: entre 420ms cubic-bezier(.22,1,.36,1) both }
+@keyframes co-voile{ from { opacity: 0 } }
+@keyframes co-boite{ from { opacity: 0; transform: translateY(18px) scale(.98) } }
+:where([data-compte]) .co-avis{ display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; border-radius: 16px; font-size: 15px; line-height: 1.38; animation: entre 420ms cubic-bezier(.22,1,.36,1) both }
+:where([data-compte]) .co-avis b{ font-size: 17px; letter-spacing: -.012em }
+:where([data-compte]) .co-avis-a{ display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 6px }
+:where([data-compte]) .co-avis-l{ flex-basis: 100%; display: flex; flex-direction: column; gap: 3px; margin-top: 10px; padding: 12px; border-radius: 12px; background: #FBEFC9; font-size: 14px; line-height: 1.36 }
+:where([data-compte]) .co-avis-l small{ display: block; color: #4A5C50 }
+:where([data-compte]) .co-enregistre{ font-size: 13px; font-weight: 600; color: #127A49; animation: entre 300ms cubic-bezier(.22,1,.36,1) both }
+:where([data-compte]) .co-carte a.co-b, :where([data-compte]) .co-carte a.co-b:hover{ color: #FFFEFA }
+@media (prefers-reduced-motion: reduce){:where([data-compte]) .co-carte *, :where([data-compte]) .co-feuille, :where([data-compte]) .co-boite{ animation: none !important }}
+

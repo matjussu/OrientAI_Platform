@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next"
 import { LienEvitement } from "@/components/clairiere/LienEvitement"
 import { CompletionsProvider } from "@/contexts/completions-context"
 import { ConversationsProvider } from "@/contexts/conversations-context"
+import { DroitsProvider } from "@/contexts/droits-context"
 import { PossibilitesProvider } from "@/contexts/possibilites-context"
 import { ProfileProvider } from "@/contexts/profile-context"
 
@@ -35,7 +36,7 @@ export default function RootLayout({
           <CompletionsProvider>
             <ConversationsProvider>
               <PossibilitesProvider>
-                {children}
+                <DroitsProvider>{children}</DroitsProvider>
               </PossibilitesProvider>
             </ConversationsProvider>
           </CompletionsProvider>

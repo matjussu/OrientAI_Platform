@@ -1,7 +1,9 @@
 "use client"
 
+import { BarreMur, type MurOuvert } from "@/components/parcours/Mur"
+import { useDroits } from "@/contexts/droits-context"
 import Link from "next/link"
-import { useId, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent } from "react"
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent, type ReactNode } from "react"
 
 import { useProfile } from "@/contexts/profile-context"
 import donnees from "@/lib/clairiere/donnees-atelier.json"
@@ -52,7 +54,43 @@ function useChamp(onSubmit: (q: string) => void) {
   const touche = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) envoyer(e)
   }
+  // Retour d'une navigation interne (mur depuis l'accueil, 19.5) : l'adresse n'est pas encore à jour au premier rendu.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("question")?.slice(0, 500)
+    if (!q) return
+    const t = setTimeout(() => setValeur((v) => v || q), 0)
+    return () => clearTimeout(t)
+  }, [])
   return { valeur, setValeur, envoyer, touche }
+}
+
+/** Mur revenu de la conversation (19.5) : l'adresse le porte une fois, puis on l'efface pour qu'un rechargement ne le rouvre pas. */
+function useMurAccueil() {
+  const [mur, setMur] = useState<MurOuvert | null>(null)
+  const { ouvrirInvitation } = useDroits()
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search)
+    const code = q.get("mur")
+    if (code !== "QUOTA_EPUISE" && code !== "PAUSE" && code !== "COMPTE_REQUIS") return
+    // Après coup : les deux mises en page, ordinateur et téléphone, lisent la même adresse au même moment.
+    setTimeout(() => window.history.replaceState(null, "", "/"), 0)
+    setTimeout(() => {
+      if (code === "COMPTE_REQUIS") ouvrirInvitation({ retour: "/" })
+      else setMur({ code, motif: q.get("motif") })
+    }, 0)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- une seule lecture à l'arrivée
+  }, [])
+  return { mur, fermer: () => setMur(null) }
+}
+
+function BarreAccueil({ variante, largeur, children }: { variante: "ordi" | "tel"; largeur?: string; children: ReactNode }) {
+  const { mur, fermer } = useMurAccueil()
+  if (!mur) return <>{children}</>
+  return (
+    <BarreMur mur={mur} variante={variante} lieu="accueil" retour="/" onFermer={fermer} style={{ width: largeur, maxWidth: "100%" }}>
+      {children}
+    </BarreMur>
+  )
 }
 
 const MOIS_LONG = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
@@ -138,6 +176,7 @@ export function AccueilOrdi({ onSubmit }: Props) {
         <Salut taille={repliee ? "62px" : "58px"} centre />
         {/* Largeur de l'atelier (680 px, 720 px barre repliée) ; max-width ajouté pour les écrans plus étroits que
             l'artboard, sans effet à 1280 px. */}
+        <BarreAccueil variante="ordi" largeur={repliee ? "720px" : "680px"}>
         <ViewTransition name="champ-ordi" share="vt-champ" default="none">
         <form className="champ" style={{ width: repliee ? "720px" : "680px", maxWidth: "100%", position: "relative", boxShadow: "0 0 0 1px rgba(255,255,255,.5) inset, 0 0 0 7px rgba(244,241,232,.10), 0 30px 60px -20px rgba(8,20,13,.55)" }} action="#" onSubmit={champ.envoyer}>
           <label className="vh" htmlFor={`q-${id}`}>
@@ -159,6 +198,7 @@ export function AccueilOrdi({ onSubmit }: Props) {
           </div>
         </form>
         </ViewTransition>
+        </BarreAccueil>
         <div className="puces" style={{ position: "relative" }}>
           {donnees.suggestions.map((s) => (
             <Link key={s} className="puce" href={lienSuggestion(s)} style={{ borderStyle: "none" }} onClick={(e) => {
@@ -260,6 +300,7 @@ export function AccueilTel({ onSubmit }: Props) {
             </Link>
           ))}
         </div>
+        <BarreAccueil variante="tel">
         <ViewTransition name="champ-tel" share="vt-champ" default="none">
         <form ref={formulaire} className="champ" action="#" onSubmit={champ.envoyer} style={{ padding: "14px 12px 10px 16px", gap: "10px", boxShadow: "0 0 0 1px rgba(255,255,255,.5) inset, 0 0 0 6px rgba(244,241,232,.10), 0 24px 50px -20px rgba(8,20,13,.6)" }}>
           <label className="vh" htmlFor={`q-${id}`}>
@@ -280,6 +321,7 @@ export function AccueilTel({ onSubmit }: Props) {
           </div>
         </form>
         </ViewTransition>
+        </BarreAccueil>
       </div>
     </main>
   )

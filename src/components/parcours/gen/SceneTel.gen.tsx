@@ -98,6 +98,7 @@ export default function SceneTel({ v, foret }: { v: any; foret: ReactNode }) {
                         <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" dangerouslySetInnerHTML={{ __html: "<path d=\"M12 1.5C19 7 20 15.5 12 22.5C4 15.5 5 7 12 1.5Z\" fill=\"currentColor\"></path>" }} />
                         <span>
                           {"Les rappels de vos dates importantes par e-mail"}
+                          {v.rappels_suite}
                         </span>
                       </li>
                     </ul>
@@ -131,7 +132,7 @@ export default function SceneTel({ v, foret }: { v: any; foret: ReactNode }) {
                         {"Premium"}
                       </span>
                       <span style={{ marginLeft: "auto", fontSize: "14.5px", fontWeight: "700", whiteSpace: "nowrap" }}>
-                        {"[Prix] par mois"}
+                        {v.prix_mois}
                       </span>
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
@@ -164,6 +165,7 @@ export default function SceneTel({ v, foret }: { v: any; foret: ReactNode }) {
                         <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" dangerouslySetInnerHTML={{ __html: "<path d=\"M12 1.5C19 7 20 15.5 12 22.5C4 15.5 5 7 12 1.5Z\" fill=\"currentColor\"></path>" }} />
                         <span>
                           {"Les rappels de vos dates importantes par e-mail"}
+                          {v.rappels_suite}
                         </span>
                       </li>
                     </ul>
@@ -184,7 +186,7 @@ export default function SceneTel({ v, foret }: { v: any; foret: ReactNode }) {
                             {"Pack Parcoursup"}
                           </span>
                           <span style={{ marginLeft: "auto", fontSize: "14.5px", fontWeight: "700", whiteSpace: "nowrap" }}>
-                            {"[Prix]"}
+                            {v.prix_parcoursup}
                           </span>
                         </div>
                         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
@@ -324,7 +326,7 @@ export default function SceneTel({ v, foret }: { v: any; foret: ReactNode }) {
                             {"Pack Mon Master"}
                           </span>
                           <span style={{ marginLeft: "auto", fontSize: "14.5px", fontWeight: "700", whiteSpace: "nowrap" }}>
-                            {"[Prix]"}
+                            {v.prix_monmaster}
                           </span>
                         </div>
                         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
@@ -1393,14 +1395,15 @@ export default function SceneTel({ v, foret }: { v: any; foret: ReactNode }) {
                           {"À payer aujourd'hui"}
                         </span>
                         <span style={{ fontSize: "23px", fontWeight: "700", letterSpacing: "-.03em", lineHeight: "1" }}>
-                          {"[Prix]"}
+                          {v.prix_du}
                         </span>
                       </div>
                       <p style={{ margin: "2px 0 0", fontSize: "13px", lineHeight: "1.3", color: "#4A5C50" }}>
                         {v.conditions}
                       </p>
                     </div>
-                    {v.pa_wallets ? (
+                    {v.stripe ? <div ref={v.stripe.portefeuilles} data-emplacement="portefeuilles" style={{ display: "contents" }} /> : null}
+                    {!v.stripe && v.pa_wallets ? (
                       <>
                         <div className="pa-rang">
                           <button type="button" className="pa-wallet" aria-label="Payer avec Apple Pay" onClick={v.payer_w}>
@@ -1417,7 +1420,8 @@ export default function SceneTel({ v, foret }: { v: any; foret: ReactNode }) {
                         </div>
                       </>
                     ) : null}
-                    {v.pa_champs ? (
+                    {v.stripe ? <div ref={v.stripe.champs} data-emplacement="champs" style={{ display: "contents" }} /> : null}
+                    {!v.stripe && v.pa_champs ? (
                       <>
                         <div className="pa-f pa-num" data-err={v.e_num} data-marque={v.marque}>
                           <input id="pa-num" className="pa-i" type="text" inputMode="numeric" autoComplete="off" spellCheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other" onKeyDown={v.touche} maxLength="23" placeholder="1234 1234 1234 1234" onInput={v.s_num} onBlur={v.b_num} aria-invalid={v.e_num === "oui"} />
@@ -1538,12 +1542,12 @@ export default function SceneTel({ v, foret }: { v: any; foret: ReactNode }) {
                       </>
                     ) : null}
                   </div>
-                  <div className="pa-note" style={{ left: "12px", right: "12px", bottom: "6px", padding: "3px 8px", fontSize: "11px", textAlign: "center", whiteSpace: "nowrap" }}>
+                  {v.stripe ? null : (<div className="pa-note" style={{ left: "12px", right: "12px", bottom: "6px", padding: "3px 8px", fontSize: "11px", textAlign: "center", whiteSpace: "nowrap" }}>
                     <b style={{ display: "inline", fontSize: "11px" }}>
                       {"Maquette, jamais de vraie carte."}
                     </b>
                     {" Test : 4242 4242 4242 4242"}
-                  </div>
+                  </div>)}
                 </div>
               </>
             ) : null}
@@ -1562,7 +1566,7 @@ export default function SceneTel({ v, foret }: { v: any; foret: ReactNode }) {
                           {"À payer aujourd'hui"}
                         </span>
                         <span style={{ fontSize: "23px", fontWeight: "700", letterSpacing: "-.03em", lineHeight: "1" }}>
-                          {"[Prix]"}
+                          {v.prix_du}
                         </span>
                       </div>
                       <p style={{ margin: "2px 0 0", fontSize: "13px", lineHeight: "1.3", color: "#4A5C50" }}>
@@ -1575,7 +1579,8 @@ export default function SceneTel({ v, foret }: { v: any; foret: ReactNode }) {
                         {"Je suis son parent ou responsable légal et je suis d'accord pour cet achat"}
                       </span>
                     </label>
-                    {v.pa_wallets ? (
+                    {v.stripe ? <div ref={v.stripe.portefeuilles} data-emplacement="portefeuilles" style={{ display: "contents" }} /> : null}
+                    {!v.stripe && v.pa_wallets ? (
                       <>
                         <div className="pa-rang">
                           <button type="button" className="pa-wallet" aria-label="Payer avec Apple Pay" onClick={v.payer_parent_w}>
@@ -1592,7 +1597,8 @@ export default function SceneTel({ v, foret }: { v: any; foret: ReactNode }) {
                         </div>
                       </>
                     ) : null}
-                    {v.pa_champs ? (
+                    {v.stripe ? <div ref={v.stripe.champs} data-emplacement="champs" style={{ display: "contents" }} /> : null}
+                    {!v.stripe && v.pa_champs ? (
                       <>
                         <div className="pa-f pa-num" data-err={v.e_num} data-marque={v.marque}>
                           <input id="pa-num" className="pa-i" type="text" inputMode="numeric" autoComplete="off" spellCheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other" onKeyDown={v.touche} maxLength="23" placeholder="1234 1234 1234 1234" onInput={v.s_num} onBlur={v.b_num} aria-invalid={v.e_num === "oui"} />
@@ -1708,12 +1714,12 @@ export default function SceneTel({ v, foret }: { v: any; foret: ReactNode }) {
                       </>
                     ) : null}
                   </div>
-                  <div className="pa-note" style={{ left: "12px", right: "12px", bottom: "6px", padding: "3px 8px", fontSize: "11px", textAlign: "center", whiteSpace: "nowrap" }}>
+                  {v.stripe ? null : (<div className="pa-note" style={{ left: "12px", right: "12px", bottom: "6px", padding: "3px 8px", fontSize: "11px", textAlign: "center", whiteSpace: "nowrap" }}>
                     <b style={{ display: "inline", fontSize: "11px" }}>
                       {"Maquette, jamais de vraie carte."}
                     </b>
                     {" Test : 4242 4242 4242 4242"}
-                  </div>
+                  </div>)}
                 </div>
               </>
             ) : null}
