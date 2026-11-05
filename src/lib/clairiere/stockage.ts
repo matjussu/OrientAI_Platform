@@ -13,4 +13,6 @@ export const CLES_STOCKAGE = [
   "orientai_possibilites_v1",
   "orientai_possibilites_v1_illisible",
   CLE_RENDEZ_VOUS,
+  "orientai_compte_marque_v1",
+  "orientai_conversations_locales_v1",
 ] as const

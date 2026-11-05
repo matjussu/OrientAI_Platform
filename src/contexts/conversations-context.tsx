@@ -21,6 +21,7 @@ import {
   type StoredHistory,
   type StoredMessage,
 } from "@/lib/storage/conversations"
+import { arrivee, envoyerChangements } from "@/lib/comptes/synchro"
 
 type ConversationStatus = "idle" | "loading" | "error"
 
@@ -99,6 +100,17 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
   // Persist tout changement après hydration
   useEffect(() => {
     if (hydrated) saveHistory(history)
+  }, [history, hydrated])
+
+  // Comptes (docs/comptes/CONTRACT.md, 7.2) : première connexion, puis une écriture par conversation changée. Sans compte, rien ne part.
+  useEffect(() => {
+    if (!hydrated) return
+    void arrivee(history.conversations, setHistory)
+    // Une fois par page : `arrivee` se protège elle-même, et l'envoi suit le changement ci-dessous.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated])
+  useEffect(() => {
+    if (hydrated) envoyerChangements(history.conversations)
   }, [history, hydrated])
 
   // Sync cross-tab via storage event
