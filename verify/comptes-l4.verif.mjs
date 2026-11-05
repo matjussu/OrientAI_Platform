@@ -111,8 +111,8 @@ try {
   await poser(a.page, "Et un BUT informatique ?")
   await a.page.locator(".cq-ordi").getByText("Réponse du faux moteur").first().waitFor({ timeout: 60_000 })
   check(await jusqua(() => lireBase("SELECT count(*) FROM conversations") === "2"), "une seconde conversation normale monte")
-  await a.page.locator(".cq-ordi").getByLabel(/question/i).last().fill(DETRESSE)
-  await a.page.keyboard.press("Enter")
+  await a.page.locator(".cq-ordi textarea").last().fill(DETRESSE)
+  await a.page.locator(".cq-ordi").getByRole("button", { name: "Envoyer" }).click()
   check(await jusqua(() => lireBase("SELECT count(*) FROM conversations") === "1"), "elle devient sensible : toute la conversation quitte le serveur")
 
   // 4. L'autre appareil retrouve le normal, jamais la détresse.
