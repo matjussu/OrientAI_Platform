@@ -122,6 +122,12 @@ ferme avec la mesure qui le ferme.
 | Anciennes dates dans les copies non comparées de l'atelier et le prototype | historique | Dir-2, Dir-3, Frise-A, Frise-B, Frise-C, `prototype/prototype-clairiere.html` : absents des manifestes `verify/clairiere/references*.json` (relevé du 04/11/2026), donc laissés tels quels ; ne pas y reprendre une date |
 | Mon Master : aucune date officielle 2027 | données | aucun calendrier trouvé le 04/11/2026 (étude v2, section 8.1) ; rien affiché, rien changé |
 
+| Paiement : police d'Atkinson absente du cadre de Stripe, à remesurer en HTTPS | L5 | docs/comptes/MESURES-STRIPE.md, 05/11, serveur local en HTTP |
+| Paiement : Apple Pay et Google Pay, case du parent, entrée dans le cadre, reçus jamais joués | L5, sur vrai téléphone pour les portefeuilles | docs/comptes/MESURES-STRIPE.md, 05/11 |
+| Paiement : `managed_payments` désactivé pour nos sessions, à confirmer par Matteo | avant le paiement réel | `req_6xyMzm5t6jI8Ot`, 05/11 ; QUESTIONS-MATTEO.md du chantier |
+| Machine du parcours et de Mon compte sans types (`@ts-nocheck`, reprises de l'atelier) | après LC et LD | src/components/parcours/Machine.tsx, MachineCompte.tsx |
+| Parcours : la table des écrans reste servie sur /essai-scene, à retirer avant la bascule | avant bascule | page refusée en production par `VERCEL_ENV`, jamais servie sur l'adresse de prod |
+
 ## Fermés
 
 | Item | Mesure qui le ferme |

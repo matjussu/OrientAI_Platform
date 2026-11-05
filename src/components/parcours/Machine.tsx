@@ -577,7 +577,11 @@ export class Machine extends Component {
     v.retour = () => this.retourEtape();
     v.fin = () => {
       const reel = this.props.reel;
-      if (reel) reel.api.modifierProfil({ prenom: this.state.prenom.trim(), notifications: this.state.rappels });
+      if (reel) {
+        /* `fini` clôt l'onboarding (contrat, section 7) : les offres n'arrivent qu'une fois le serveur à jour, sinon sa garde renverrait ici. */
+        reel.api.modifierProfil({ prenom: this.state.prenom.trim(), notifications: this.state.rappels, fini: true }).then(() => this.avancer('bienvenue'));
+        return;
+      }
       this.avancer('bienvenue');
     };
     /* Le compte a été supprimé au refus (contrat, section 7) : il n'y a plus de date à ressaisir. Écart noté, reco de l'étude v2, section 4. */
