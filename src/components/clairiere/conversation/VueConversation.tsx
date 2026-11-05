@@ -11,6 +11,10 @@ import { HoteFiche, useFicheOuverte } from "../fiche/HoteFiche"
 import { PlaceRepli } from "../PlaceRepli"
 import { useDictee } from "../use-dictee"
 import { IcoMenu } from "../icones"
+import { BarreMur, Pastille, type MurOuvert } from "@/components/parcours/Mur"
+import { comptesOuverts } from "@/lib/comptes/interrupteur"
+import { reprendreTexte } from "@/lib/parcours/routes"
+
 import { MentionIA } from "./MentionIA"
 import { useSuiviFil, type Suivi } from "./use-suivi-fil"
 import type { Variante } from "./Reponse"
@@ -87,12 +91,38 @@ interface ChampProps {
   enCours: boolean
   /** Après une crise, « Écrire à Claire » (3.1 ordinateur et téléphone) au lieu d'une invitation à « une autre question ». */
   apresCrise?: boolean
+  mur?: MurOuvert | null
+  onFermerMur?: () => void
+  retour?: string
   onEnvoyer: (question: string) => void
   onArreter: () => void
 }
 
-export function ChampConversation({ variante, enCours, apresCrise = false, onEnvoyer, onArreter }: ChampProps) {
+function EnveloppeMur({ mur, variante, retour, onFermer, children }: { mur: MurOuvert | null; variante: "ordi" | "tel"; retour: string; onFermer?: () => void; children: ReactNode }) {
+  if (!mur) return <>{children}</>
+  return (
+    <BarreMur mur={mur} variante={variante} lieu="conversation" retour={retour} onFermer={onFermer ?? (() => {})}>
+      {children}
+    </BarreMur>
+  )
+}
+
+export function ChampConversation({ variante, enCours, apresCrise = false, onEnvoyer, onArreter, mur, onFermerMur, retour = "/" }: ChampProps) {
   const [valeur, setValeur] = useState("")
+  // Refusée à l'envoi, la question revient dans la barre : l'élève ne perd pas ce qu'il a écrit (D13 A, 14.3).
+  const rendue = mur?.question
+  // Retour des offres : la question écrite attend dans la barre (14.5).
+  useEffect(() => {
+    const t = reprendreTexte(window.location.pathname)
+    if (!t) return
+    const id = setTimeout(() => setValeur((v) => v || t), 0)
+    return () => clearTimeout(id)
+  }, [])
+  const [rendueVue, setRendueVue] = useState(rendue)
+  if (rendue !== rendueVue) {
+    setRendueVue(rendue)
+    if (rendue) setValeur(rendue)
+  }
   const id = useId()
   const dictee = useDictee(setValeur)
   const tel = variante === "tel"
@@ -111,6 +141,7 @@ export function ChampConversation({ variante, enCours, apresCrise = false, onEnv
     : { width: "720px", maxWidth: "100%", position: "relative" as const, padding: "10px 10px 10px 20px", flexDirection: "row" as const, gap: "10px", border: "1px solid #DAD5C6", boxShadow: "0 0 0 6px rgba(94,138,90,.10), 0 18px 40px -16px rgba(31,61,43,.35)" }
   const placeholder = enCours ? "Claire prépare sa réponse…" : apresCrise ? "Écrire à Claire" : tel ? "Posez une autre question" : "Posez une autre question à Claire"
   return (
+    <EnveloppeMur mur={mur && mur.code !== "COMPTE_REQUIS" ? mur : null} variante={variante} retour={retour} onFermer={onFermerMur}>
     <ViewTransition name={`champ-${variante}`} share="vt-champ" default="none">
     <form className="champ champ-ligne" style={style} action="#" onSubmit={envoyer}>
       <label className="vh" htmlFor={`q-${id}`}>
@@ -149,6 +180,7 @@ export function ChampConversation({ variante, enCours, apresCrise = false, onEnv
       )}
     </form>
     </ViewTransition>
+    </EnveloppeMur>
   )
 }
 
@@ -191,7 +223,7 @@ export function VueConversationOrdi({ titre, fil, champ, symbole, confirmation, 
       <main id="main" tabIndex={-1} data-vt-logo="" inert={Boolean(calque)} style={{ outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: fiche ? "row" : "column", gap: "12px" }}>
         {/* Titre de page pour les lecteurs d'écran (axe page-has-heading-one) ; l'atelier n'en a pas : masqué (.vh). */}
         <h1 className="vh">Conversation avec Claire</h1>
-        <section className={tresGrand ? "lecture tg-o" : "lecture"} aria-label="Conversation">
+        <section className={tresGrand ? "lecture tg-o" : "lecture"} aria-label="Conversation" style={comptesOuverts() ? { overflow: "clip" } : undefined}>
           {/* Barre repliée : l'en-tête de l'atelier 2.4 (seul écran qui dessine la conversation repliée), une pastille
               avec le symbole et « Afficher le menu ». Toujours rendue (PlaceRepli) : sa taille et le padding de l'en-tête suivent la
               colonne de la barre (coquille.css, « Place du symbole ») ; repliée, symbole commun en (32 ; 36,5), bouton en
@@ -201,6 +233,7 @@ export function VueConversationOrdi({ titre, fil, champ, symbole, confirmation, 
               <PlaceRepli repliee={repliee} onAfficher={basculerRepli} variante="conv" />
               <h2>{titre}</h2>
             </div>
+            <Pastille variante="ordi" />
           </div>
           {/* Marge basse de 118 px : celle des écrans 6.x, 3.x et 4.x ordinateur (2.x n'en met pas ; invisible tant que le
               fil est en haut) ; le dernier contenu ne passe pas sous le champ flottant quand le fil est défilé en bas. */}
@@ -234,14 +267,14 @@ export function VueConversationTel({ titre, fil, champ, symbole, confirmation, c
   const tresGrand = useA11yPrefs().prefs.tailleTexte === "tres-grand"
   return (
     <>
-      <main id="main-tel" tabIndex={-1} inert={Boolean(calque)} className={tresGrand ? "lecture tg-t" : "lecture"} aria-label="Conversation" style={{ outline: "none", borderRadius: "30px" }}>
+      <main id="main-tel" tabIndex={-1} inert={Boolean(calque)} className={tresGrand ? "lecture tg-t" : "lecture"} aria-label="Conversation" style={{ ...(comptesOuverts() ? { overflow: "clip" } : {}), outline: "none", borderRadius: "30px" }}>
         <h1 className="vh">Conversation avec Claire</h1>
         <div style={{ flex: "none", height: "60px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "6px", padding: "0 6px", borderBottom: "1px solid #EDE8DC" }}>
           <button className="ico" type="button" aria-label="Menu" style={{ width: "44px", height: "44px", color: "#1F3D2B" }} onClick={ouvrirMenu}>
             <IcoMenu />
           </button>
           <h2 style={{ margin: "0", flex: "1", minWidth: "0", textAlign: "center", fontSize: "15px", fontWeight: "700", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{titre}</h2>
-          <span aria-hidden="true" style={{ width: "44px", height: "44px", flex: "none" }} />
+          {comptesOuverts() ? <Pastille variante="tel" /> : <span aria-hidden="true" style={{ width: "44px", height: "44px", flex: "none" }} />}
         </div>
         {/* Marge basse de 116 px : celle des écrans 6.1 et 6.2 téléphone (2.x n'en met pas ; invisible tant que le fil est
             en haut) ; en vrai, le dernier contenu ne passe pas sous le champ flottant. */}

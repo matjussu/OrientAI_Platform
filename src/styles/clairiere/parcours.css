@@ -1,0 +1,476 @@
+/* Généré par scripts/refonte-clairiere/parcours-vers-jsx.mjs depuis l'atelier (I10-1). Ne pas modifier à la main. */
+:where([data-parcours]){margin:0}
+:where([data-parcours]) a{color:inherit}
+:where([data-parcours]) .astre, :where([data-parcours]) .cote{ transition: transform 1100ms cubic-bezier(.22,1,.36,1) }
+:where([data-parcours]) .ciel{ transition: fill 1100ms ease }
+:where([data-parcours]) .vent{ animation: vent ease-in-out infinite }
+@keyframes vent{ 0% { transform: skewX(calc(var(--a) * -.55)) } 28% { transform: skewX(var(--a)) } 46% { transform: skewX(calc(var(--a) * .25)) } 68% { transform: skewX(calc(var(--a) * .8)) } 100% { transform: skewX(calc(var(--a) * -.55)) } }
+:where([data-parcours]) .scene[data-rafale="a"] .rafale{ animation: rafale-a 1100ms ease-out }
+:where([data-parcours]) .scene[data-rafale="b"] .rafale{ animation: rafale-b 1100ms ease-out }
+@keyframes rafale-a{ 0% { transform: skewX(0) } 30% { transform: skewX(-7deg) } 60% { transform: skewX(2.5deg) } 100% { transform: skewX(0) } }
+@keyframes rafale-b{ 0% { transform: skewX(0) } 30% { transform: skewX(-7deg) } 60% { transform: skewX(2.5deg) } 100% { transform: skewX(0) } }
+:where([data-parcours]) .feuille{ position: absolute; left: -30px; opacity: 0; pointer-events: none }
+:where([data-parcours]) .scene[data-rafale="a"] .feuille{ animation: vol-a 1500ms cubic-bezier(.3,.5,.5,1) both; animation-delay: calc(var(--i) * 70ms) }
+:where([data-parcours]) .scene[data-rafale="b"] .feuille{ animation: vol-b 1500ms cubic-bezier(.3,.5,.5,1) both; animation-delay: calc(var(--i) * 70ms) }
+@keyframes vol-a{ 0% { opacity: 0; transform: translate(0, 0) rotate(0) } 12% { opacity: 1 } 85% { opacity: 1 } 100% { opacity: 0; transform: translate(calc(var(--l) * 1px), -70px) rotate(420deg) } }
+@keyframes vol-b{ 0% { opacity: 0; transform: translate(0, 0) rotate(0) } 12% { opacity: 1 } 85% { opacity: 1 } 100% { opacity: 0; transform: translate(calc(var(--l) * 1px), -70px) rotate(420deg) } }
+:where([data-parcours]) .pas{ display: block; flex: 1; height: 5px; border-radius: 3px; background: rgba(20,53,42,.16); transition: background-color 500ms ease }
+:where([data-parcours]) .ecran{ transition: opacity 170ms ease, transform 170ms ease }
+:where([data-parcours]) .ecran[data-sortie="oui"]{ opacity: 0; transform: translateY(-10px) }
+:where([data-parcours]) .entre{ animation: entre 460ms cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--i, 0) * 34ms) }
+@keyframes entre{ from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
+:where([data-parcours]) .retour{ display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 12px 0 8px; border: 0; border-radius: 12px; background: transparent; color: #14352A; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: background-color 160ms ease }
+:where([data-parcours]) .retour:hover{ background: rgba(20,53,42,.08) }
+:where([data-parcours="ordi"]) .tuile{ position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-width: 0; min-height: 58px; box-sizing: border-box; padding: 6px 10px; border: 1px solid rgba(20,53,42,.3); border-radius: 14px; background: #FFFEFA; color: #14352A; font: inherit; font-size: 16.5px; font-weight: 600; letter-spacing: -.01em; cursor: pointer; transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 160ms ease-out }
+:where([data-parcours="tel"]) .tuile{ position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-width: 0; min-height: 52px; box-sizing: border-box; padding: 6px 10px; border: 1px solid rgba(20,53,42,.3); border-radius: 14px; background: #FFFEFA; color: #14352A; font: inherit; font-size: 15px; font-weight: 600; letter-spacing: -.01em; cursor: pointer; transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 160ms ease-out }
+:where([data-parcours]) .tuile:hover{ border-color: #14352A }
+:where([data-parcours]) .tuile:active{ transform: scale(.97) }
+:where([data-parcours]) .tuile:focus-visible, :where([data-parcours]) .retour:focus-visible, :where([data-parcours]) .action:focus-visible{ outline: 2px solid #E8B04B; outline-offset: 2px }
+:where([data-parcours]) .tuile[data-on="oui"]{ background: #14352A; border-color: #14352A; color: #F4F1E8 }
+:where([data-parcours]) .ob-coche{ display: none; flex: none }
+:where([data-parcours]) .tuile[data-on="oui"] .ob-coche{ display: block; animation: entre 240ms cubic-bezier(.22,1,.36,1) both }
+:where([data-parcours]) .groupe{ margin: 0; font-size: 13.5px; font-weight: 600; color: #4A5C50 }
+:where([data-parcours]) .action{ display: flex; align-items: center; justify-content: center; width: 100%; box-sizing: border-box; height: 56px; padding: 0 26px; border: 0; border-radius: 14px; background: #14352A; color: #F4F1E8; font: inherit; font-size: 16.5px; font-weight: 600; letter-spacing: -.01em; text-decoration: none; white-space: nowrap; cursor: pointer; transition: transform 160ms ease-out, background-color 160ms ease }
+:where([data-parcours]) .vi-attente{ width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(20,53,42,.2); border-top-color: #14352A; animation: vi-tourne 900ms linear infinite }
+@keyframes vi-tourne{ to { transform: rotate(360deg) } }
+:where([data-parcours]) .action:hover{ background: #1F4A3A }
+:where([data-parcours]) .action:active{ transform: scale(.98) }
+:where([data-parcours]) .lbl{ position: relative; height: 60px }
+:where([data-parcours]) .lbl input{ position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box; padding: 0 18px; border: 0; outline: 0; border-radius: 14px; background: transparent; color: #14352A; font: inherit; font-size: 17px; letter-spacing: -.01em }
+:where([data-parcours]) .lbl fieldset{ position: absolute; inset: -7px 0 0 0; margin: 0; padding: 0 13px; border: 1px solid rgba(20,53,42,.55); border-radius: 14px; pointer-events: none; transition: border-color 220ms ease }
+:where([data-parcours]) .lbl legend{ display: block; box-sizing: border-box; height: 12px; width: 0; margin-left: 43px; padding: 0; overflow: hidden; visibility: hidden; transition: width 380ms cubic-bezier(.22,1,.36,1), margin-left 380ms cubic-bezier(.22,1,.36,1) }
+:where([data-parcours]) .lbl label{ position: absolute; left: 18px; top: 50%; font-size: 17px; line-height: 1; letter-spacing: -.01em; white-space: pre; color: #4A5C50; transform: translateY(-50%); transform-origin: left center; transition: transform 380ms cubic-bezier(.22,1,.36,1), color 220ms ease; cursor: text }
+:where([data-parcours]) .lbl input:focus ~ fieldset{ border-color: #14352A; border-width: 1.5px }
+:where([data-parcours]) .lbl input:focus ~ fieldset legend, :where([data-parcours]) .lbl input:not(:placeholder-shown) ~ fieldset legend{ width: 86px; margin-left: 0 }
+:where([data-parcours]) .lbl input:focus ~ label, :where([data-parcours]) .lbl input:not(:placeholder-shown) ~ label{ transform: translateY(-50%) translateY(-30px) scale(.76) }
+:where([data-parcours]) .lbl input:focus ~ label{ color: #14352A }
+:where([data-parcours]) .case{ display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.4; color: #4A5C50; cursor: pointer }
+:where([data-parcours]) .case input{ flex: none; width: 22px; height: 22px; margin: 0; accent-color: #14352A; cursor: pointer }
+:where([data-parcours="ordi"]) .otp{ position: relative; width: 532px; max-width: 100%; height: 74px }
+:where([data-parcours="tel"]) .otp{ position: relative; width: 326px; max-width: 100%; height: 56px }
+:where([data-parcours]) .otp-goo{ position: absolute; inset: 0; filter: url(#otp-goo) }
+:where([data-parcours="ordi"]) .otp-case{ position: absolute; left: 0; top: 0; width: 56px; height: 74px; border-radius: 14px; background: #14352A; transform: translateX(var(--x)); transition: transform 560ms cubic-bezier(.34,1.5,.64,1), border-radius 300ms ease }
+:where([data-parcours="ordi"]) .otp-capsule{ position: absolute; left: 50%; top: 0; width: 0; height: 74px; border-radius: 37px; background: #14352A; transform: translateX(-50%); transition: width 620ms cubic-bezier(.34,1.5,.64,1) 60ms }
+:where([data-parcours="ordi"]) .otp-place{ position: absolute; left: 0; top: 0; width: 56px; height: 74px; display: grid; place-items: center; transform: translateX(var(--x)); pointer-events: none; transition: opacity 160ms ease }
+:where([data-parcours="ordi"]) .otp-vide{ grid-area: 1 / 1; font-size: 19px; font-weight: 500; color: rgba(244,241,232,.42) }
+:where([data-parcours="ordi"]) .otp-chiffre{ grid-area: 1 / 1; display: block; font-size: 30px; line-height: 1; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: #F4F1E8; animation: monte 300ms cubic-bezier(.22,1,.36,1) both; transition: color 160ms ease }
+:where([data-parcours="ordi"]) .otp-curseur{ position: absolute; left: 27px; bottom: 10px; width: 26px; height: 3px; margin-left: -12px; border-radius: 2px; background: #E8B04B; opacity: 0; pointer-events: none; transition: transform 200ms cubic-bezier(.34,1.5,.64,1) }
+:where([data-parcours="tel"]) .otp-case{ position: absolute; left: 0; top: 0; width: 34px; height: 56px; border-radius: 11px; background: #14352A; transform: translateX(var(--x)); transition: transform 560ms cubic-bezier(.34,1.5,.64,1), border-radius 300ms ease }
+:where([data-parcours="tel"]) .otp-capsule{ position: absolute; left: 50%; top: 0; width: 0; height: 56px; border-radius: 28px; background: #14352A; transform: translateX(-50%); transition: width 620ms cubic-bezier(.34,1.5,.64,1) 60ms }
+:where([data-parcours="tel"]) .otp-place{ position: absolute; left: 0; top: 0; width: 34px; height: 56px; display: grid; place-items: center; transform: translateX(var(--x)); pointer-events: none; transition: opacity 160ms ease }
+:where([data-parcours="tel"]) .otp-vide{ grid-area: 1 / 1; font-size: 14px; font-weight: 500; color: rgba(244,241,232,.42) }
+:where([data-parcours="tel"]) .otp-chiffre{ grid-area: 1 / 1; display: block; font-size: 22px; line-height: 1; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: #F4F1E8; animation: monte 300ms cubic-bezier(.22,1,.36,1) both; transition: color 160ms ease }
+:where([data-parcours="tel"]) .otp-curseur{ position: absolute; left: 16px; bottom: 8px; width: 16px; height: 3px; margin-left: -7px; border-radius: 2px; background: #E8B04B; opacity: 0; pointer-events: none; transition: transform 200ms cubic-bezier(.34,1.5,.64,1) }
+:where([data-parcours]) .otp[data-phase="type"] .otp-curseur{ opacity: 1; animation: souffle 1.1s ease-in-out infinite alternate }
+:where([data-parcours="ordi"]) .otp-ok{ position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 9px; font-size: 22px; font-weight: 600; letter-spacing: -.01em; color: #F4F1E8; opacity: 0; pointer-events: none; transform: scale(.92); transition: opacity 220ms ease, transform 300ms cubic-bezier(.22,1,.36,1) }
+:where([data-parcours="tel"]) .otp-ok{ position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 9px; font-size: 16px; font-weight: 600; letter-spacing: -.01em; color: #F4F1E8; opacity: 0; pointer-events: none; transform: scale(.92); transition: opacity 220ms ease, transform 300ms cubic-bezier(.22,1,.36,1) }
+:where([data-parcours]) .otp-champ{ position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; font-size: 16px; caret-color: transparent; cursor: text }
+:where([data-parcours="ordi"]) .otp[data-phase="ok"] .otp-case{ transform: translateX(var(--milieu)); border-radius: 37px }
+:where([data-parcours="ordi"]) .otp[data-phase="ok"] .otp-capsule{ width: 230px }
+:where([data-parcours="tel"]) .otp[data-phase="ok"] .otp-case{ transform: translateX(var(--milieu)); border-radius: 28px }
+:where([data-parcours="tel"]) .otp[data-phase="ok"] .otp-capsule{ width: 170px }
+:where([data-parcours]) .otp[data-phase="ok"] .otp-place, :where([data-parcours]) .otp[data-phase="ok"] .otp-curseur{ opacity: 0 }
+:where([data-parcours]) .otp[data-phase="ok"] .otp-ok{ opacity: 1; transform: none; transition-delay: 240ms }
+:where([data-parcours]) .otp[data-phase="no"] .otp-goo, :where([data-parcours]) .otp[data-phase="no"] .otp-place{ animation: tremble 620ms ease-out }
+:where([data-parcours]) .otp[data-phase="no"] .otp-chiffre{ color: #F6B4A6 }
+@keyframes monte{ from { transform: translateY(45%) scale(.86); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes souffle{ from { opacity: 1 } to { opacity: .25 } }
+@keyframes tremble{ 0% { translate: 0 } 15% { translate: -6px } 30% { translate: 5px } 45% { translate: -4px } 60% { translate: 3px } 80% { translate: -1px } 100% { translate: 0 } }
+@media (prefers-reduced-motion: reduce){:where([data-parcours]) .scene *, :where([data-parcours]) .scene *::before{ animation: none !important; transition-duration: 1ms !important }
+:where([data-parcours]) .otp-goo{ filter: none }
+:where([data-parcours]) .feuille{ display: none }}
+:where([data-parcours="ordi"]) .scene[data-etape="1"] .astre{ transform: translateY(112px) }
+:where([data-parcours="ordi"]) .scene[data-etape="1"] .cote-g{ transform: translateX(46px) }
+:where([data-parcours="ordi"]) .scene[data-etape="1"] .cote-d{ transform: translateX(-46px) }
+:where([data-parcours="tel"]) .scene[data-etape="1"] .astre{ transform: translateY(64px) }
+:where([data-parcours="tel"]) .scene[data-etape="1"] .cote-g{ transform: translateX(20px) }
+:where([data-parcours="tel"]) .scene[data-etape="1"] .cote-d{ transform: translateX(-20px) }
+:where([data-parcours]) .scene[data-etape="1"] .ciel{ fill: #F1F0E2 }
+:where([data-parcours]) .scene[data-etape="1"] .pas:nth-child(-n+1){ background: #14352A }
+:where([data-parcours="ordi"]) .scene[data-etape="2"] .astre{ transform: translateY(78px) }
+:where([data-parcours="ordi"]) .scene[data-etape="2"] .cote-g{ transform: translateX(34px) }
+:where([data-parcours="ordi"]) .scene[data-etape="2"] .cote-d{ transform: translateX(-34px) }
+:where([data-parcours="tel"]) .scene[data-etape="2"] .astre{ transform: translateY(46px) }
+:where([data-parcours="tel"]) .scene[data-etape="2"] .cote-g{ transform: translateX(14px) }
+:where([data-parcours="tel"]) .scene[data-etape="2"] .cote-d{ transform: translateX(-14px) }
+:where([data-parcours]) .scene[data-etape="2"] .ciel{ fill: #F5F2E2 }
+:where([data-parcours]) .scene[data-etape="2"] .pas:nth-child(-n+2){ background: #14352A }
+:where([data-parcours="ordi"]) .scene[data-etape="3"] .astre{ transform: translateY(46px) }
+:where([data-parcours="ordi"]) .scene[data-etape="3"] .cote-g{ transform: translateX(22px) }
+:where([data-parcours="ordi"]) .scene[data-etape="3"] .cote-d{ transform: translateX(-22px) }
+:where([data-parcours="tel"]) .scene[data-etape="3"] .astre{ transform: translateY(28px) }
+:where([data-parcours="tel"]) .scene[data-etape="3"] .cote-g{ transform: translateX(9px) }
+:where([data-parcours="tel"]) .scene[data-etape="3"] .cote-d{ transform: translateX(-9px) }
+:where([data-parcours]) .scene[data-etape="3"] .ciel{ fill: #F8F3E2 }
+:where([data-parcours]) .scene[data-etape="3"] .pas:nth-child(-n+3){ background: #14352A }
+:where([data-parcours="ordi"]) .scene[data-etape="4"] .astre{ transform: translateY(20px) }
+:where([data-parcours="ordi"]) .scene[data-etape="4"] .cote-g{ transform: translateX(10px) }
+:where([data-parcours="ordi"]) .scene[data-etape="4"] .cote-d{ transform: translateX(-10px) }
+:where([data-parcours="tel"]) .scene[data-etape="4"] .astre{ transform: translateY(12px) }
+:where([data-parcours="tel"]) .scene[data-etape="4"] .cote-g{ transform: translateX(4px) }
+:where([data-parcours="tel"]) .scene[data-etape="4"] .cote-d{ transform: translateX(-4px) }
+:where([data-parcours]) .scene[data-etape="4"] .ciel{ fill: #FAF4E2 }
+:where([data-parcours]) .scene[data-etape="4"] .pas:nth-child(-n+4){ background: #14352A }
+:where([data-parcours="ordi"]) .scene[data-etape="5"] .astre{ transform: translateY(8px) }
+:where([data-parcours="ordi"]) .scene[data-etape="5"] .cote-g{ transform: translateX(-16px) }
+:where([data-parcours="ordi"]) .scene[data-etape="5"] .cote-d{ transform: translateX(16px) }
+:where([data-parcours="tel"]) .scene[data-etape="5"] .astre{ transform: translateY(30px) }
+:where([data-parcours="tel"]) .scene[data-etape="5"] .cote-g{ transform: translateX(-8px) }
+:where([data-parcours="tel"]) .scene[data-etape="5"] .cote-d{ transform: translateX(8px) }
+:where([data-parcours]) .scene[data-etape="5"] .ciel{ fill: #FBF4E2 }
+:where([data-parcours]) .scene[data-etape="5"] .pas:nth-child(-n+4){ background: #14352A }
+:where([data-parcours="ordi"]) .scene[data-fin="oui"] .astre{ transform: translateY(-22px) }
+:where([data-parcours="ordi"]) .scene[data-fin="oui"] .cote-g{ transform: translateX(-40px) }
+:where([data-parcours="ordi"]) .scene[data-fin="oui"] .cote-d{ transform: translateX(40px) }
+:where([data-parcours="tel"]) .scene[data-fin="oui"] .astre{ transform: translateY(16px) }
+:where([data-parcours="tel"]) .scene[data-fin="oui"] .cote-g{ transform: translateX(-16px) }
+:where([data-parcours="tel"]) .scene[data-fin="oui"] .cote-d{ transform: translateX(16px) }
+:where([data-parcours]) .otp-curseur[data-pos="0"]{ transform: translateX(0px) }
+:where([data-parcours="ordi"]) .otp-curseur[data-pos="1"]{ transform: translateX(64px) }
+:where([data-parcours="ordi"]) .otp-curseur[data-pos="2"]{ transform: translateX(142px) }
+:where([data-parcours="ordi"]) .otp-curseur[data-pos="3"]{ transform: translateX(206px) }
+:where([data-parcours="ordi"]) .otp-curseur[data-pos="4"]{ transform: translateX(284px) }
+:where([data-parcours="ordi"]) .otp-curseur[data-pos="5"]{ transform: translateX(348px) }
+:where([data-parcours="ordi"]) .otp-curseur[data-pos="6"]{ transform: translateX(412px) }
+:where([data-parcours="ordi"]) .otp-curseur[data-pos="7"]{ transform: translateX(476px) }
+:where([data-parcours="tel"]) .otp-curseur[data-pos="1"]{ transform: translateX(40px) }
+:where([data-parcours="tel"]) .otp-curseur[data-pos="2"]{ transform: translateX(86px) }
+:where([data-parcours="tel"]) .otp-curseur[data-pos="3"]{ transform: translateX(126px) }
+:where([data-parcours="tel"]) .otp-curseur[data-pos="4"]{ transform: translateX(172px) }
+:where([data-parcours="tel"]) .otp-curseur[data-pos="5"]{ transform: translateX(212px) }
+:where([data-parcours="tel"]) .otp-curseur[data-pos="6"]{ transform: translateX(252px) }
+:where([data-parcours="tel"]) .otp-curseur[data-pos="7"]{ transform: translateX(292px) }
+:where([data-parcours]) .cod-cur[data-pos="0"]{ transform: translateX(0px) }
+:where([data-parcours="ordi"]) .cod-cur[data-pos="1"]{ transform: translateX(82px) }
+:where([data-parcours="ordi"]) .cod-cur[data-pos="2"]{ transform: translateX(164px) }
+:where([data-parcours="ordi"]) .cod-cur[data-pos="3"]{ transform: translateX(246px) }
+:where([data-parcours="ordi"]) .cod-cur[data-pos="4"]{ transform: translateX(328px) }
+:where([data-parcours="ordi"]) .cod-cur[data-pos="5"]{ transform: translateX(410px) }
+:where([data-parcours="ordi"]) .pile{ display: flex; flex-direction: column; gap: 13px }
+:where([data-parcours="tel"]) .cod-cur[data-pos="1"]{ transform: translateX(54px) }
+:where([data-parcours="tel"]) .cod-cur[data-pos="2"]{ transform: translateX(108px) }
+:where([data-parcours="tel"]) .cod-cur[data-pos="3"]{ transform: translateX(162px) }
+:where([data-parcours="tel"]) .cod-cur[data-pos="4"]{ transform: translateX(216px) }
+:where([data-parcours="tel"]) .cod-cur[data-pos="5"]{ transform: translateX(270px) }
+:where([data-parcours="tel"]) .pile{ display: flex; flex-direction: column; gap: 11px }
+:where([data-parcours]) .pile > :not(h1){ width: 600px; max-width: 100%; align-self: center }
+:where([data-parcours]) .of-cartes{ position: absolute; inset: 0; pointer-events: none }
+:where([data-parcours]) .of-cartes[data-quitte="oui"]{ opacity: 0; transition: opacity 170ms ease }
+:where([data-parcours]) .of-esc{ pointer-events: auto; transform: rotate(var(--rot)); box-shadow: 0 0 0 rgba(20,53,42,0); cursor: default; transition: transform 460ms cubic-bezier(.22,1,.36,1), box-shadow 460ms ease, translate 660ms cubic-bezier(.22,1,.36,1), rotate 660ms cubic-bezier(.22,1,.36,1), height 660ms cubic-bezier(.22,1,.36,1), clip-path 660ms cubic-bezier(.22,1,.36,1), opacity 320ms ease 120ms, visibility 0s; animation: of-deal 760ms cubic-bezier(.16,1,.3,1) backwards; animation-delay: calc(var(--k) * 110ms + 200ms) }
+@keyframes of-deal{ from { opacity: 0; transform: translateY(90px) rotate(calc(var(--rot) * 5)) } }
+:where([data-parcours]) .of-b{ border: 0; font-family: inherit; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; height: 54px; padding: 0 16px; border-radius: 14px; font-size: 16.5px; font-weight: 700; letter-spacing: -.01em; text-decoration: none; white-space: nowrap; cursor: pointer; transition: transform 160ms ease-out, opacity 220ms ease }
+:where([data-parcours]) .of-b:active{ transform: scale(.97) }
+:where([data-parcours]) .of-b:focus-visible{ outline: 3px solid currentColor; outline-offset: 2px }
+:where([data-parcours]) .of-r{ display: inline-block; height: 1em; overflow: hidden; line-height: 1 }
+:where([data-parcours]) .of-rc{ display: block; transform: translateY(calc(var(--n) * -1em)); animation: roule 1200ms cubic-bezier(.16,1,.3,1) both }
+:where([data-parcours]) .of-rc > span{ display: block; height: 1em; line-height: 1 }
+@keyframes roule{ from { transform: translateY(0) } }
+:where([data-parcours]) .of-mot{ display: block; animation: of-mot 760ms cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--k) * 110ms + 420ms) }
+@keyframes of-mot{ from { clip-path: inset(0 100% 0 0); transform: translateX(-10px) } to { clip-path: inset(0 -4% 0 0) } }
+:where([data-parcours]) .of-puces{ margin: 0; padding: 0; list-style: none; font-weight: 500 }
+:where([data-parcours]) .of-puces li{ display: flex; align-items: flex-start; gap: 7px; min-width: 0; animation: of-puce 480ms cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--k) * 110ms + var(--j) * 70ms + 520ms) }
+:where([data-parcours]) .of-puces svg{ flex: none; margin-top: 2px; color: var(--puce) }
+@keyframes of-puce{ from { opacity: 0; transform: translateX(-8px) } }
+:where([data-parcours]) .of-ar{ transform-box: fill-box; transform-origin: 50% 100%; animation: of-vent ease-in-out infinite }
+@keyframes of-vent{ 0% { transform: skewX(calc(var(--a) * -1)) } 50% { transform: skewX(var(--a)) } 100% { transform: skewX(calc(var(--a) * -1)) } }
+:where([data-parcours]) .of-raf{ transform-box: fill-box; transform-origin: 50% 100%; transition: transform 900ms cubic-bezier(.22,1,.36,1); transition-delay: calc(var(--j) * 28ms) }
+:where([data-parcours]) .of-sol{ transition: transform 1000ms cubic-bezier(.22,1,.36,1) }
+:where([data-parcours]) .of-bois{ transform-origin: 50% 100%; transition: transform 660ms cubic-bezier(.22,1,.36,1) }
+:where([data-parcours]) .of-vol{ position: absolute; left: -24px; top: calc(var(--h) * 1%); opacity: 0; pointer-events: none; color: var(--puce) }
+@media (hover: hover){:where([data-parcours]) .of-esc:hover{ transform: translateY(-10px); box-shadow: 0 28px 44px -20px rgba(20,53,42,.5); z-index: 1 }
+:where([data-parcours]) .of-esc:hover .of-raf{ transform: skewX(-7deg) }
+:where([data-parcours]) .of-esc:hover .of-sol{ transform: translateY(-20px) }
+:where([data-parcours]) .of-esc:hover .of-vol{ animation: of-vol 1250ms cubic-bezier(.3,.5,.5,1) both; animation-delay: calc(var(--j) * 110ms) }
+:where([data-parcours]) .of-b:hover{ filter: brightness(1.06) }}
+@keyframes of-vol{ 0% { opacity: 0; transform: translate(0, 0) rotate(0) } 12% { opacity: 1 } 85% { opacity: 1 } 100% { opacity: 0; transform: translate(430px, -60px) rotate(400deg) } }
+:where([data-parcours]) .pa-squelette{ display: flex; flex-direction: column; gap: 10px }
+:where([data-parcours]) .pa-squelette i{ display: block; height: 50px; border-radius: 12px; background: linear-gradient(100deg, #EDE8DC 30%, #F8F5EC 50%, #EDE8DC 70%); background-size: 240% 100%; animation: pa-luit 1.5s linear infinite }
+@keyframes pa-luit{ from { background-position: 120% 0 } to { background-position: -120% 0 } }
+:where([data-parcours]) .pa-echec{ display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 16px; border-radius: 14px; background: #F4F1E8; font-size: 15px; line-height: 1.38 }
+:where([data-parcours]) .pa-echec b{ font-size: 17px; letter-spacing: -.01em }
+:where([data-parcours]) .pa-c{ --c: #127A49 }
+:where([data-parcours]) .pa-c[data-c="sup"]{ --c: #DF3A17 }
+:where([data-parcours]) .pa-c[data-c="mas"]{ --c: #5A37D6 }
+:where([data-parcours]) .pa-plan{ position: absolute; inset: 0; pointer-events: none }
+:where([data-parcours]) .pa-plan > *{ pointer-events: auto }
+:where([data-parcours]) .pa-panneau{ box-sizing: border-box; display: flex; flex-direction: column; background: #FFFEFA; color: #14352A; box-shadow: 0 30px 60px -34px rgba(20,53,42,.55); animation: pa-entre 620ms cubic-bezier(.22,1,.36,1) backwards }
+:where([data-parcours]) .pa-tuile, :where([data-parcours]) .pa-lettre{ animation: pa-entre 620ms cubic-bezier(.22,1,.36,1) backwards }
+@keyframes pa-entre{ from { opacity: 0; translate: 44px 0 } }
+:where([data-parcours]) .pa-rang{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+:where([data-parcours]) .pa-wallet{ display: flex; align-items: center; justify-content: center; gap: 6px; height: 50px; border: 0; border-radius: 12px; background: #0C1512; color: #FFFEFA; font-family: inherit; font-size: 19px; font-weight: 600; letter-spacing: -.01em; cursor: pointer; transition: transform 160ms ease-out, background-color 160ms ease }
+:where([data-parcours]) .pa-wallet:hover{ background: #1C2A25 }
+:where([data-parcours]) .pa-wallet:active, :where([data-parcours]) .pa-pay:active{ transform: scale(.98) }
+:where([data-parcours]) .pa-wallet:focus-visible, :where([data-parcours]) .pa-pay:focus-visible{ outline: 3px solid #F6C445; outline-offset: 2px }
+:where([data-parcours]) .pa-ou{ display: flex; align-items: center; gap: 10px; font-size: 13px; color: #4A5C50 }
+:where([data-parcours]) .pa-ou::before, :where([data-parcours]) .pa-ou::after{ content: ""; flex: 1; height: 1px; background: rgba(20,53,42,.18) }
+:where([data-parcours]) .pa-f{ position: relative; min-width: 0; height: 58px; border-radius: 12px; background: #FFFEFA; box-shadow: inset 0 0 0 1px rgba(20,53,42,.3); transition: box-shadow 160ms ease }
+:where([data-parcours]) .pa-f:hover{ box-shadow: inset 0 0 0 1px rgba(20,53,42,.6) }
+:where([data-parcours]) .pa-f:focus-within{ box-shadow: inset 0 0 0 1.5px #14352A, 0 0 0 3px rgba(246,196,69,.6) }
+:where([data-parcours]) .pa-f[data-err="oui"]{ box-shadow: inset 0 0 0 1.5px #B8300F }
+:where([data-parcours]) .pa-f[data-err="oui"]:focus-within{ box-shadow: inset 0 0 0 1.5px #B8300F, 0 0 0 3px rgba(184,48,15,.18) }
+:where([data-parcours]) .pa-i{ position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box; margin: 0; padding: 22px 14px 5px; border: 0; outline: 0; border-radius: 12px; background: transparent; color: #14352A; font-family: inherit; font-size: 16.5px; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: .01em; appearance: none }
+:where([data-parcours]) .pa-i::placeholder{ color: transparent; transition: color 160ms ease }
+:where([data-parcours]) .pa-i:focus::placeholder{ color: rgba(20,53,42,.36) }
+:where([data-parcours]) .pa-f[data-err="oui"] .pa-i{ color: #B8300F }
+:where([data-parcours]) .pa-f label{ position: absolute; left: 14px; top: 19px; font-size: 16px; line-height: 20px; color: #4A5C50; white-space: nowrap; transform-origin: left top; pointer-events: none; transition: transform 200ms cubic-bezier(.22,1,.36,1), color 160ms ease }
+:where([data-parcours]) .pa-i:focus ~ label, :where([data-parcours]) .pa-i:not(:placeholder-shown) ~ label, :where([data-parcours]) .pa-sel label{ transform: translateY(-11px) scale(.74) }
+:where([data-parcours]) .pa-f[data-err="oui"] label{ color: #B8300F }
+:where([data-parcours]) .pa-num .pa-i{ padding-right: 128px }
+:where([data-parcours]) .pa-marques{ position: absolute; right: 12px; top: 50%; translate: 0 -50%; display: flex; gap: 4px; pointer-events: none }
+:where([data-parcours]) .pa-m{ display: none; width: 30px; height: 20px; animation: of-pop 280ms cubic-bezier(.34,1.56,.64,1) }
+:where([data-parcours]) .pa-num[data-marque=""] .pa-m, :where([data-parcours]) .pa-num[data-marque="visa"] .m-visa, :where([data-parcours]) .pa-num[data-marque="mc"] .m-mc, :where([data-parcours]) .pa-num[data-marque="amex"] .m-amex, :where([data-parcours]) .pa-num[data-marque="cbv"] .m-cb, :where([data-parcours]) .pa-num[data-marque="cbv"] .m-visa, :where([data-parcours]) .pa-num[data-marque="cbm"] .m-cb, :where([data-parcours]) .pa-num[data-marque="cbm"] .m-mc{ display: block }
+:where([data-parcours]) .pa-num[data-marque=""] .pa-m{ animation: none }
+:where([data-parcours]) .pa-dos{ position: absolute; right: 12px; top: 50%; translate: 0 -50%; width: 30px; height: 20px; pointer-events: none }
+:where([data-parcours]) .pa-chevron{ position: absolute; right: 14px; top: 50%; translate: 0 -50%; pointer-events: none; color: #14352A }
+:where([data-parcours]) .pa-sel select{ cursor: pointer; padding-right: 36px; text-overflow: ellipsis }
+:where([data-parcours]) .pa-msg{ min-height: 18px; margin: 0; font-size: 13.5px; line-height: 18px; font-weight: 600; color: #B8300F }
+:where([data-parcours]) .pa-case{ display: flex; gap: 11px; align-items: flex-start; font-weight: 600; line-height: 1.32; cursor: pointer }
+:where([data-parcours]) .pa-case input{ flex: none; width: 22px; height: 22px; margin: 0; accent-color: #14352A; cursor: pointer }
+:where([data-parcours]) .pa-case[data-alerte="oui"]{ animation: tremble 620ms ease-out; color: #B8300F }
+:where([data-parcours]) .pa-accord{ padding: 13px 14px; border-radius: 12px; background: rgba(246,196,69,.3) }
+:where([data-parcours]) .pa-pay{ position: relative; display: block; flex: none; align-self: center; width: 100%; height: 56px; border: 0; border-radius: 14px; background: #14352A; color: #FFFEFA; font-family: inherit; font-size: 17px; font-weight: 700; cursor: pointer; transition: width 460ms cubic-bezier(.22,1,.36,1), border-radius 460ms ease, background-color 300ms ease, transform 160ms ease-out }
+:where([data-parcours]) .pa-pay:hover{ background: #1F4A3A }
+:where([data-parcours]) .pa-pay[data-pay="cours"], :where([data-parcours]) .pa-pay[data-pay="ok"], :where([data-parcours]) .pa-pay[data-pay="banque"]{ width: 56px; border-radius: 28px; cursor: default }
+:where([data-parcours]) .pa-pay[data-pay="ok"]{ background: #127A49 }
+:where([data-parcours]) .pa-pay span, :where([data-parcours]) .pa-pay i, :where([data-parcours]) .pa-pay svg{ position: absolute; inset: 0; margin: auto; transition: opacity 180ms ease }
+:where([data-parcours]) .pa-pay span{ display: flex; align-items: center; justify-content: center; white-space: nowrap }
+:where([data-parcours]) .pa-pay:not([data-pay="idle"]) span{ opacity: 0 }
+:where([data-parcours]) .pa-pay i{ width: 22px; height: 22px; box-sizing: border-box; border: 2.5px solid rgba(255,254,250,.3); border-top-color: #FFFEFA; border-radius: 50%; opacity: 0; animation: pa-tour 800ms linear infinite }
+:where([data-parcours]) .pa-pay[data-pay="cours"] i, :where([data-parcours]) .pa-pay[data-pay="banque"] i{ opacity: 1 }
+:where([data-parcours]) .pa-pay svg{ width: 24px; height: 24px; opacity: 0 }
+:where([data-parcours]) .pa-pay[data-pay="ok"] svg{ opacity: 1; animation: of-pop 420ms cubic-bezier(.34,1.56,.64,1) }
+:where([data-parcours]) .pa-panneau[data-pay="cours"], :where([data-parcours]) .pa-panneau[data-pay="ok"]{ pointer-events: none }
+:where([data-parcours]) .pa-panneau[data-pay="cours"] > :not(.pa-bas), :where([data-parcours]) .pa-panneau[data-pay="ok"] > :not(.pa-bas){ opacity: .55; transition: opacity 240ms ease }
+@keyframes pa-tour{ to { transform: rotate(360deg) } }
+@keyframes of-pop{ from { transform: scale(.4) } }
+:where([data-parcours]) .pa-bas{ display: flex; flex-direction: column; gap: 8px }
+:where([data-parcours]) .pa-pied{ margin: 0; font-size: 13px; line-height: 1.3; text-align: center; color: #4A5C50 }
+:where([data-parcours]) .pa-pied svg{ vertical-align: -2px; margin-right: 4px }
+:where([data-parcours]) .pa-pied a{ color: inherit; text-decoration: underline }
+:where([data-parcours]) .pa-banque{ position: absolute; inset: 0; z-index: 2; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 30px; border-radius: inherit; background: #FFFEFA; text-align: center; animation: entre 300ms cubic-bezier(.22,1,.36,1) both }
+:where([data-parcours]) .pa-note{ position: absolute; box-sizing: border-box; padding: 10px 11px; border: 1.5px dashed rgba(20,53,42,.5); border-radius: 10px; background: rgba(255,254,250,.86); color: #14352A; font-size: 11.5px; line-height: 1.32; font-variant-numeric: tabular-nums; pointer-events: none; animation: entre 460ms cubic-bezier(.22,1,.36,1) 600ms both }
+:where([data-parcours]) .pa-note b{ display: block; font-size: 12.5px }
+:where([data-parcours]) .pa-tuile{ box-sizing: border-box; display: flex; flex-direction: column }
+:where([data-parcours]) .pa-mail{ min-width: 0; box-sizing: border-box; height: 52px; padding: 0 14px; border: 0; border-radius: 12px; background: #FFFEFA; color: #14352A; font: inherit; font-size: 16px }
+:where([data-parcours]) .pa-mail:focus{ outline: 3px solid #F6C445; outline-offset: 1px }
+:where([data-parcours]) .pa-off{ opacity: .45; cursor: not-allowed }
+:where([data-parcours]) .pile > .pa-ok{ display: grid; place-items: center; width: 76px; height: 76px; margin: 0 auto 6px; border-radius: 50%; background: var(--c); color: #FFFEFA; animation: of-pop 560ms cubic-bezier(.34,1.56,.64,1) backwards }
+:where([data-parcours]) .pa-lien{ background: none; border: 0; padding: 6px; font-family: inherit; font-weight: 600; color: inherit; text-decoration: underline; cursor: pointer; text-align: center }
+:where([data-parcours]) .pa-lettre{ box-sizing: border-box; background: #FFFEFA; color: #14352A }
+:where([data-parcours]) .of-esc[data-souffle="a"]{ animation-name: of-deal, of-pousse-a; animation-duration: 760ms, 760ms; animation-delay: calc(var(--k) * 110ms + 200ms), 0ms; animation-fill-mode: backwards, none; animation-timing-function: cubic-bezier(.16,1,.3,1), cubic-bezier(.22,1,.36,1) }
+:where([data-parcours]) .of-esc[data-souffle="a"] .of-raf{ animation: of-rafale-a 1250ms ease-out; animation-delay: calc(var(--j) * 26ms) }
+:where([data-parcours]) .of-esc[data-souffle="a"] .of-sol{ animation: of-sol-a 1250ms cubic-bezier(.22,1,.36,1) }
+:where([data-parcours]) .of-esc[data-souffle="a"] .of-vol{ animation: of-vol-a 1150ms cubic-bezier(.3,.5,.5,1) both; animation-delay: calc(var(--j) * 80ms) }
+@keyframes of-pousse-a{ 0% { rotate: 0deg; scale: 1 } 16% { rotate: -1.3deg; scale: .985 } 55% { rotate: .5deg; scale: 1 } 100% { rotate: 0deg; scale: 1 } }
+@keyframes of-rafale-a{ 0% { transform: skewX(0) } 26% { transform: skewX(-15deg) } 58% { transform: skewX(5deg) } 100% { transform: skewX(0) } }
+@keyframes of-sol-a{ 0% { transform: translateY(0) } 30% { transform: translateY(-30px) } 100% { transform: translateY(0) } }
+@keyframes of-vol-a{ 0% { opacity: 0; transform: translate(0, 0) rotate(0) } 12% { opacity: 1 } 85% { opacity: 1 } 100% { opacity: 0; transform: translate(430px, -70px) rotate(420deg) } }
+:where([data-parcours]) .of-esc[data-souffle="b"]{ animation-name: of-deal, of-pousse-b; animation-duration: 760ms, 760ms; animation-delay: calc(var(--k) * 110ms + 200ms), 0ms; animation-fill-mode: backwards, none; animation-timing-function: cubic-bezier(.16,1,.3,1), cubic-bezier(.22,1,.36,1) }
+:where([data-parcours]) .of-esc[data-souffle="b"] .of-raf{ animation: of-rafale-b 1250ms ease-out; animation-delay: calc(var(--j) * 26ms) }
+:where([data-parcours]) .of-esc[data-souffle="b"] .of-sol{ animation: of-sol-b 1250ms cubic-bezier(.22,1,.36,1) }
+:where([data-parcours]) .of-esc[data-souffle="b"] .of-vol{ animation: of-vol-b 1150ms cubic-bezier(.3,.5,.5,1) both; animation-delay: calc(var(--j) * 80ms) }
+@keyframes of-pousse-b{ 0% { rotate: 0deg; scale: 1 } 16% { rotate: -1.3deg; scale: .985 } 55% { rotate: .5deg; scale: 1 } 100% { rotate: 0deg; scale: 1 } }
+@keyframes of-rafale-b{ 0% { transform: skewX(0) } 26% { transform: skewX(-15deg) } 58% { transform: skewX(5deg) } 100% { transform: skewX(0) } }
+@keyframes of-sol-b{ 0% { transform: translateY(0) } 30% { transform: translateY(-30px) } 100% { transform: translateY(0) } }
+@keyframes of-vol-b{ 0% { opacity: 0; transform: translate(0, 0) rotate(0) } 12% { opacity: 1 } 85% { opacity: 1 } 100% { opacity: 0; transform: translate(430px, -70px) rotate(420deg) } }
+:where([data-parcours]) .sc{ z-index: 5; visibility: hidden; pointer-events: none }
+:where([data-parcours]) .sc[data-sceau="ouvert"]{ visibility: visible }
+:where([data-parcours]) .sc-p, :where([data-parcours]) .sc-sol{ transform-box: fill-box; transform-origin: center }
+:where([data-parcours]) .sc-p{ transform: scale(0) }
+:where([data-parcours]) .sc-ext{ fill: var(--c) }
+:where([data-parcours]) .sc-int{ fill: #14352A }
+:where([data-parcours]) .sc-sol{ fill: #F6C445 }
+:where([data-parcours]) .sc-v{ fill: none; stroke: #14352A; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1 }
+:where([data-parcours]) .sc[data-sceau="ouvert"] .sc-p{ transform: none; animation: sc-point 620ms cubic-bezier(.34,1.45,.64,1) backwards, sc-vague 800ms ease-in-out; animation-delay: calc(var(--d) * 420ms + 120ms), calc(var(--d) * 520ms + 1150ms) }
+:where([data-parcours]) .sc[data-sceau="ouvert"] .sc-sol{ animation: sc-disque 680ms cubic-bezier(.22,1,.36,1) both }
+:where([data-parcours]) .sc[data-sceau="ouvert"] .sc-v{ animation: sc-trace 400ms cubic-bezier(.65,0,.35,1) 460ms both }
+@keyframes sc-point{ from { transform: scale(0) } }
+@keyframes sc-vague{ 0%, 100% { transform: none } 45% { transform: scale(1.22) } }
+@keyframes sc-disque{ from { transform: scale(3.27); fill: #14352A } 55% { fill: #14352A } to { transform: none; fill: #F6C445 } }
+@keyframes sc-trace{ to { stroke-dashoffset: 0 } }
+:where([data-parcours]) .pa-pay[data-pay="ok"]{ opacity: 0; transition: none }
+:where([data-parcours]) .scene[data-fin="oui"] .of-cartes{ opacity: 0; transform: translateX(110px) rotate(2.5deg); transition: opacity 340ms ease, transform 520ms cubic-bezier(.4,0,.7,.5) }
+:where([data-parcours]) .scene[data-fin="oui"] .ecran[data-sortie="oui"]:not(main){ opacity: 1; transform: none }
+:where([data-parcours]) .scene[data-fin="oui"] .pa-panneau{ opacity: 0; transform: translateX(150px) rotate(2deg); transition: opacity 340ms ease, transform 520ms cubic-bezier(.4,0,.7,.5) }
+:where([data-parcours]) .scene[data-fin="oui"] .pa-note{ opacity: 0; transition: opacity 160ms ease }
+:where([data-parcours]) .fin .entre{ animation-delay: calc(var(--i, 0) * 90ms + 90ms) }
+:where([data-parcours="tel"]) .of-esc{ clip-path: inset(0 0 0 0 round 18px) }
+:where([data-parcours="tel"]) .pa-tuile, :where([data-parcours="tel"]) .pa-panneau{ animation-name: pa-entre-t-tel }
+@keyframes pa-entre-t-tel{ from { opacity: 0; translate: 0 34px } }
+:where([data-parcours="tel"]) .pa-f{ height: 52px }
+:where([data-parcours="tel"]) .pa-i{ padding-top: 19px; padding-bottom: 3px; font-size: 16px }
+:where([data-parcours="tel"]) .pa-f label{ top: 16px }
+:where([data-parcours="tel"]) .pa-i:focus ~ label, :where([data-parcours="tel"]) .pa-i:not(:placeholder-shown) ~ label, :where([data-parcours="tel"]) .pa-sel label{ transform: translateY(-10px) scale(.72) }
+:where([data-parcours="tel"]) .pa-num .pa-i{ padding-right: 118px }
+:where([data-parcours="tel"]) .pa-m{ width: 26px; height: 17px }
+:where([data-parcours="tel"]) .pa-wallet{ height: 44px; font-size: 17px }
+:where([data-parcours="tel"]) .pa-pay{ height: 50px }
+:where([data-parcours="tel"]) .pa-pay[data-pay="cours"], :where([data-parcours="tel"]) .pa-pay[data-pay="ok"], :where([data-parcours="tel"]) .pa-pay[data-pay="banque"]{ width: 50px; border-radius: 25px }
+:where([data-parcours]) .of-cartes[data-vue="seul"] .of-esc{ opacity: 0; visibility: hidden; pointer-events: none; translate: 420px -46px; rotate: 10deg; transition: translate 520ms cubic-bezier(.5,0,.8,.5), rotate 520ms cubic-bezier(.5,0,.8,.5), opacity 300ms ease 140ms, visibility 0s linear 460ms }
+:where([data-parcours]) .of-cartes[data-vue="seul"] .of-ar{ animation-play-state: paused }
+:where([data-parcours]) .of-cartes[data-vue="seul"] .of-b{ opacity: 0; visibility: hidden; transition: opacity 180ms ease, visibility 0s linear 180ms }
+:where([data-parcours="ordi"]) .of-cartes[data-vue="seul"][data-choix="mois"] .of-esc[data-o="mois"]{ opacity: 1; visibility: visible; pointer-events: auto; rotate: 0deg; --rot: 0deg !important; z-index: 2; transition: transform 460ms cubic-bezier(.22,1,.36,1), box-shadow 460ms ease, translate 660ms cubic-bezier(.22,1,.36,1), rotate 660ms ease, height 660ms cubic-bezier(.22,1,.36,1), clip-path 660ms cubic-bezier(.22,1,.36,1), opacity 200ms ease, visibility 0s; translate: -288px 0; height: 640px !important }
+:where([data-parcours="tel"]) .of-cartes[data-vue="seul"][data-choix="mois"] .of-esc[data-o="mois"]{ opacity: 1; visibility: visible; pointer-events: auto; rotate: 0deg; --rot: 0deg !important; z-index: 2; transition: transform 460ms cubic-bezier(.22,1,.36,1), box-shadow 460ms ease, translate 660ms cubic-bezier(.22,1,.36,1), rotate 660ms ease, height 660ms cubic-bezier(.22,1,.36,1), clip-path 660ms cubic-bezier(.22,1,.36,1), opacity 200ms ease, visibility 0s; translate: 0 -260px; clip-path: inset(0 0 112px 0 round 18px) }
+:where([data-parcours]) .of-cartes[data-vue="seul"][data-choix="mois"] .of-esc[data-o="mois"] .of-ar{ animation-play-state: running }
+:where([data-parcours="ordi"]) .of-cartes[data-vue="seul"][data-choix="pack"] .of-esc[data-o="pack"]{ opacity: 1; visibility: visible; pointer-events: auto; rotate: 0deg; --rot: 0deg !important; z-index: 2; transition: transform 460ms cubic-bezier(.22,1,.36,1), box-shadow 460ms ease, translate 660ms cubic-bezier(.22,1,.36,1), rotate 660ms ease, height 660ms cubic-bezier(.22,1,.36,1), clip-path 660ms cubic-bezier(.22,1,.36,1), opacity 200ms ease, visibility 0s; translate: -683px 0; height: 640px !important }
+:where([data-parcours="tel"]) .of-cartes[data-vue="seul"][data-choix="pack"] .of-esc[data-o="pack"]{ opacity: 1; visibility: visible; pointer-events: auto; rotate: 0deg; --rot: 0deg !important; z-index: 2; transition: transform 460ms cubic-bezier(.22,1,.36,1), box-shadow 460ms ease, translate 660ms cubic-bezier(.22,1,.36,1), rotate 660ms ease, height 660ms cubic-bezier(.22,1,.36,1), clip-path 660ms cubic-bezier(.22,1,.36,1), opacity 200ms ease, visibility 0s; translate: 0 -474px; clip-path: inset(0 0 130px 0 round 18px) }
+:where([data-parcours]) .of-cartes[data-vue="seul"][data-choix="pack"] .of-esc[data-o="pack"] .of-ar{ animation-play-state: running }
+:where([data-parcours="ordi"]) .of-cartes[data-vue="seul"] .of-esc[data-o="mois"] .of-bois{ transform: scale(1.5) }
+:where([data-parcours="tel"]) .of-cartes[data-vue="seul"] .of-puces, :where([data-parcours="tel"]) .of-cartes[data-vue="seul"] .of-esc > p{ opacity: 0; transition: opacity 160ms ease }
+:where([data-parcours="tel"]) .of-cartes[data-vue="seul"] .of-suite{ display: none }
+:where([data-parcours="tel"]) .pa-dos{ display: none }
+:where([data-parcours="tel"]) .pa-f label{ font-size: 15px }
+:where([data-parcours]) .conv-couche{ position: absolute; inset: 0; z-index: 6; display: flex; box-sizing: border-box; background: #F4F1E8; color: #1F3D2B; transition: opacity 190ms ease, transform 190ms ease; animation: entre 420ms cubic-bezier(.22,1,.36,1) both }
+:where([data-parcours]) .conv-couche[data-sortie="oui"]{ opacity: 0; transform: scale(.985) }
+:where([data-parcours]) .scene[data-conv="oui"] .vent, :where([data-parcours]) .scene[data-conv="oui"] .rafale{ animation-play-state: paused }
+:where([data-parcours]) .conv-couche[data-partir="oui"]{ pointer-events: none; animation: vi-part 440ms cubic-bezier(.4,0,.2,1) both }
+@keyframes vi-part{ from { opacity: 1; transform: none } to { opacity: 0; transform: scale(1.015) } }
+:where([data-parcours]) .conv-couche .btn-nouvelle{ color: #1F3D2B }
+:where([data-parcours]) .mu-etat{ position: relative; flex: none; display: inline-flex; align-items: center; box-sizing: border-box; height: 42px; padding: 0 64px 0 15px; border: 0; border-radius: 13px; overflow: hidden; font-family: inherit; font-size: 14.5px; font-weight: 700; letter-spacing: -.015em; white-space: nowrap; text-decoration: none; cursor: pointer; transform: rotate(-1.2deg); box-shadow: 0 10px 20px -12px rgba(20,53,42,.65), inset 0 1px 0 rgba(255,255,255,.22); transition: transform 280ms cubic-bezier(.22,1,.36,1), box-shadow 280ms ease }
+:where([data-parcours]) .mu-etat > i{ position: absolute; right: 0; bottom: 0; width: 56px; height: 42px; display: block; pointer-events: none; transform-origin: 50% 100%; transition: transform 420ms cubic-bezier(.22,1,.36,1) }
+:where([data-parcours]) .mu-etat > i svg{ display: block; width: 100%; height: 100% }
+:where([data-parcours]) .mu-etat > span{ position: relative }
+:where([data-parcours]) .mu-etat:hover{ transform: rotate(0deg) translateY(-1px); box-shadow: 0 14px 24px -12px rgba(20,53,42,.7), inset 0 1px 0 rgba(255,255,255,.22) }
+:where([data-parcours]) .mu-etat:hover > i{ transform: skewX(-5deg) scale(1.05) }
+:where([data-parcours]) .mu-etat:active{ transform: scale(.97) }
+:where([data-parcours]) .mu-etat:focus-visible{ outline: 3px solid #14352A; outline-offset: 2px }
+:where([data-parcours]) .mu-etat[data-tel="oui"]{ height: 36px; padding: 0 42px 0 11px; font-size: 13px; border-radius: 11px; transform: none }
+:where([data-parcours]) .mu-etat[data-tel="oui"] > i{ width: 36px; height: 36px }
+@media (prefers-reduced-motion: reduce){:where([data-parcours]) .mu-etat, :where([data-parcours]) .mu-etat > i{ transition: none }}
+:where([data-parcours]) .vi-ligne{ --rot: -.5deg; --puce: #127A49; position: relative; box-sizing: border-box; overflow: hidden; margin-top: 22px; border-radius: 24px; background: #F6C445; color: #14352A; animation: vi-monte 720ms cubic-bezier(.22,1,.36,1) 180ms both }
+@keyframes vi-monte{ from { opacity: 0; translate: 0 26px; rotate: 1.2deg } }
+:where([data-parcours]) .vi-b{ background: #14352A; color: #FFFEFA }
+:where([data-parcours]) .vi-ligne .vi-l{ flex: none }
+@media (prefers-reduced-motion: reduce){:where([data-parcours]) .vi-ligne{ animation: none }}
+:where([data-parcours]) .vi-l{ height: 44px; padding: 0 4px; border: 0; background: none; color: #14352A; font-family: inherit; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer }
+:where([data-parcours]) .vi-b:focus-visible, :where([data-parcours]) .vi-l:focus-visible, :where([data-parcours]) .vi-plus:focus-visible{ outline: 3px solid #E8B04B; outline-offset: 2px }
+:where([data-parcours]) .vi-fond{ position: absolute; inset: 0; z-index: 8; background: rgba(13,28,21,0); visibility: hidden; transition: background-color 320ms ease, visibility 0s linear 320ms }
+:where([data-parcours]) .vi-fond[data-ouvert="oui"]{ background: rgba(13,28,21,.62); visibility: visible; transition: background-color 320ms ease }
+:where([data-parcours]) .vi-carte{ position: absolute; overflow: hidden; background: #F4F1E8; opacity: 0; transition: opacity 200ms ease, transform 300ms cubic-bezier(.4,0,.6,1) }
+:where([data-parcours]) .vi-fond[data-ouvert="oui"] .vi-carte{ opacity: 1; transition: opacity 240ms ease, transform 620ms cubic-bezier(.22,1,.36,1) }
+:where([data-parcours]) .vi-carte[data-tel="non"]{ left: 50%; top: 50%; width: 760px; border-radius: 26px; transform: translate(-50%, calc(-50% + 34px)) scale(.97) }
+:where([data-parcours]) .vi-fond[data-ouvert="oui"] .vi-carte[data-tel="non"]{ transform: translate(-50%, -50%) }
+:where([data-parcours]) .vi-carte[data-tel="oui"]{ left: 0; right: 0; bottom: 0; border-radius: 26px 26px 0 0; transform: translateY(100%) }
+:where([data-parcours]) .vi-fond[data-ouvert="oui"] .vi-carte[data-tel="oui"]{ transform: none }
+:where([data-parcours]) .vi-carte img{ display: block; width: 100%; object-fit: cover; object-position: 50% 100% }
+:where([data-parcours]) .vi-plus{ align-self: center; height: 40px; padding: 0 10px; border: 0; background: none; color: #4A5C50; font-family: inherit; font-size: 14.5px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; cursor: pointer }
+:where([data-parcours]) .vi-creer{ display: flex; align-items: center; justify-content: center; width: 100%; height: 56px; border: 0; border-radius: 14px; background: #14352A; color: #F4F1E8; font-family: inherit; font-size: 16.5px; font-weight: 600; letter-spacing: -.01em; cursor: pointer; transition: transform 160ms ease-out, background-color 160ms ease }
+:where([data-parcours]) .vi-creer:hover{ background: #1F4A3A }
+:where([data-parcours]) .vi-creer:active{ transform: scale(.98) }
+@media (prefers-reduced-motion: reduce){:where([data-parcours]) .vi-fond, :where([data-parcours]) .vi-carte{ transition-duration: 1ms !important }}
+:where([data-parcours]) .heros .salut{ transition: opacity 240ms ease }
+:where([data-parcours]) .heros[data-mur="oui"] .salut{ opacity: 0 }
+:where([data-parcours]) .mu-barre{ position: relative }
+:where([data-parcours]) .mu-barre > .champ{ transition: opacity 180ms ease }
+:where([data-parcours]) .mu-barre[data-mur="oui"] > .champ{ opacity: 0; pointer-events: none }
+:where([data-parcours]) .mu-carte{ --rot: 0deg; position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; overflow: hidden; background: #127A49; color: #FFFEFA; visibility: hidden; pointer-events: none; clip-path: inset(calc(100% - var(--h)) 0 0 0 round var(--r)); opacity: 0; animation: none; transition: clip-path 520ms cubic-bezier(.22,1,.36,1), opacity 160ms ease, visibility 0s linear 520ms, transform 460ms cubic-bezier(.22,1,.36,1), box-shadow 460ms ease }
+:where([data-parcours]) .mu-barre[data-mur="oui"] .mu-carte{ visibility: visible; pointer-events: auto; opacity: 1; clip-path: inset(0 0 0 0 round var(--r)); transition: clip-path 520ms cubic-bezier(.22,1,.36,1), opacity 120ms ease, visibility 0s, transform 460ms cubic-bezier(.22,1,.36,1), box-shadow 460ms ease }
+:where([data-parcours]) .mu-corps > *{ opacity: 0; transform: translateY(10px); transition: opacity 180ms ease, transform 180ms ease }
+:where([data-parcours]) .mu-barre[data-mur="oui"] .mu-corps > *{ opacity: 1; transform: none; transition: opacity 360ms ease, transform 460ms cubic-bezier(.22,1,.36,1); transition-delay: calc(var(--i) * 60ms + 150ms) }
+:where([data-parcours]) .mu-plus{ flex: none; height: 50px; padding: 0 14px; border: 0; background: none; color: inherit; font-family: inherit; font-size: 15.5px; font-weight: 600; text-decoration: underline; cursor: pointer; border-radius: 12px }
+:where([data-parcours]) .mu-plus:focus-visible{ outline: 3px solid #F6C445; outline-offset: 1px }
+:where([data-parcours]) .conv-couche .fil{ padding-bottom: 118px }
+:where([data-parcours]) .mu-attente{ animation: entre 420ms cubic-bezier(.22,1,.36,1) both }
+:where([data-parcours]) .ca-rang{ display: flex; gap: 10px; align-items: flex-end }
+:where([data-parcours]) button.ca{ position: relative; display: block; box-sizing: border-box; padding: 0; border: 0; border-radius: 20px; overflow: hidden; font-family: inherit; text-align: left; cursor: pointer }
+:where([data-parcours]) .ca-nom{ position: absolute; left: 12px; right: 8px; top: 14px; font-weight: 700; letter-spacing: -.03em; line-height: 1.06 }
+:where([data-parcours]) .ca-bois{ position: absolute; left: 0; right: 0; bottom: 0; display: block; pointer-events: none }
+:where([data-parcours]) .ca-coche{ position: absolute; right: 10px; top: 10px; display: none; width: 30px; height: 30px; align-items: center; justify-content: center; border-radius: 50%; background: #14352A; color: #FFFEFA }
+:where([data-parcours]) button.ca[data-on="oui"]{ box-shadow: 0 0 0 4px #14352A, 0 22px 36px -18px rgba(20,53,42,.6) }
+:where([data-parcours]) button.ca[data-on="oui"] .ca-coche{ display: flex; animation: entre 240ms cubic-bezier(.22,1,.36,1) both }
+:where([data-parcours]) button.ca:focus-visible{ outline: 3px solid #14352A; outline-offset: 3px }
+:where([data-parcours]) .ca-g{ display: grid; gap: 8px }
+:where([data-parcours]) .pile > .ca-tout{ max-width: none }
+:where([data-parcours]) .ca-ill{ position: absolute; right: 10px; bottom: 8px; display: block; pointer-events: none; transition: transform 460ms cubic-bezier(.22,1,.36,1) }
+:where([data-parcours]) button.ca:hover .ca-ill{ transform: translateY(-5px) rotate(-3deg) scale(1.04) }
+@media (prefers-reduced-motion: reduce){:where([data-parcours]) .ca-ill{ transition: none }}
+:where([data-parcours]) .ca-t{ min-height: 54px; padding: 6px 10px; border: 0; border-radius: 14px; background: #14352A; color: #FFFEFA; font-family: inherit; font-size: 16.5px; font-weight: 600; letter-spacing: -.01em; cursor: pointer; transition: transform 220ms cubic-bezier(.22,1,.36,1), background-color 160ms ease }
+:where([data-parcours]) .ca-t:hover{ transform: translateY(-3px); background: #127A49 }
+:where([data-parcours]) .ca-t:active{ transform: scale(.97) }
+:where([data-parcours]) .ca-t[data-on="oui"]{ background: #F6C445; color: #14352A }
+:where([data-parcours]) .ca-t:focus-visible{ outline: 3px solid #E8B04B; outline-offset: 2px }
+
+:where([data-parcours]) .bas-defile { position: absolute; inset: 0; display: flex; overflow: hidden auto; scrollbar-width: thin; -webkit-overflow-scrolling: touch }
+:where([data-parcours]) .bas-scene { flex: none; margin: auto }
+/* Sans carte de pack (Mon Master sans date, ECARTS.md) : les deux cartes restent au centre, pas dans les deux premières colonnes (199 px : 1280 moins leur largeur de 777 px, en deux, mesuré le 05/11). */
+:where([data-parcours="ordi"]) .of-cartes[data-vue]:not(:has(article[data-o="pack"])) { left: 0; right: 0; transition: left 520ms cubic-bezier(.22,1,.36,1), right 520ms cubic-bezier(.22,1,.36,1) }
+:where([data-parcours="ordi"]) .of-cartes[data-vue="choix"]:not(:has(article[data-o="pack"])) { left: 199px; right: -199px }
+:where([data-parcours]) .bas-ombre { position: absolute; left: 0; right: 0; bottom: 0; height: 34px; z-index: 7; pointer-events: none; background: linear-gradient(rgba(20,53,42,0), rgba(20,53,42,.22)) }
+:where([data-bas="oui"]) .bas-scene .retour { background: rgba(244,241,232,.88) }
+/* Recette du 05/11 (Matteo 14319, 14320) : plus aucun défilement sur un écran d'ordinateur, tout tient, bouton principal compris. Mesure de départ : scène de 790 px dans une fenêtre de 695, les 54 écrans débordaient (releve, 05/11). */
+:where([data-parcours="ordi"]) .bas-ombre { display: none }
+/* Pas de barre de défilement à l'ordinateur : l'entrée des cartes passe 90 px sous la fenêtre et faisait apparaître une barre le temps de l'animation (667 px pour 650, mesuré le 05/11).
+   Elle revient dans les deux seuls cas où le contenu peut dépasser : une erreur de saisie au paiement, et une fenêtre plus basse que 0,75 x 650 px. */
+:where([data-parcours="ordi"]) .bas-defile { overflow: hidden }
+:where([data-parcours="ordi"]) .bas-defile:has(.pa-msg:not(:empty)) { overflow: hidden auto }
+@media (max-height: 487px) { :where([data-parcours="ordi"]) .bas-defile { overflow: hidden auto } }
+/* La forêt dépasse par le bas (--foret-dy) : avec overflow hidden, un focus ou un clic pouvait faire remonter toute la scène sans barre pour revenir, retour à -49 px mesuré le 05/11. clip l'interdit. */
+:where([data-parcours="ordi"]) .scene { overflow: clip !important }
+:where([data-parcours]) .scene[data-defile] .of-esc { pointer-events: none; transform: rotate(var(--rot)) !important; box-shadow: none }
+/* La phrase sous le bouton : le message d'erreur vide ne garde plus sa place (1.png). */
+:where([data-parcours]) .pile > div > p[role="status"]:empty { min-height: 0 !important; margin-top: -12px }
+/* Le retour au bord gauche de la colonne de contenu, écran par écran : 440, 482, 600, 760 px de large au centre de 1280, et 163 px pour la carte du paiement (.of-esc, 846 - 683). */
+:where([data-parcours="ordi"]) .scene { --pa-top: 194px; --pa-h: 540px; --h-scene: 860px }
+:where([data-parcours="ordi"]) .scene[data-ecran="courriel"] { --retour-g: 420px }
+:where([data-parcours="ordi"]) .scene[data-ecran="code"] { --retour-g: 399px }
+:where([data-parcours="ordi"]) .scene[data-ecran="prenom"] { --retour-g: 340px }
+:where([data-parcours="ordi"]) .scene[data-ecran="classe"], :where([data-parcours="ordi"]) .scene[data-ecran="filiere"] { --retour-g: 260px }
+:where([data-parcours="ordi"]) .scene[data-ecran="mineur"], :where([data-parcours="ordi"]) .scene[data-ecran="paiement"], :where([data-parcours="ordi"]) .scene[data-ecran="parent"] { --retour-g: 163px }
+:where([data-parcours="ordi"]) .scene[data-ecran="bienvenue"] { --retour-g: 56px }
+/* Les hauteurs suivent la fenêtre : --t vaut 0 à 650 px et 1 à 860 px (Parcours.tsx), et à 1 on retrouve les valeurs de l'atelier. */
+:where([data-parcours="ordi"]) .scene[data-bas="oui"] { --h-scene: var(--h); --logo-top: calc(14px + 18px * var(--t)); --pas-top: calc(var(--logo-top) + 42px + 10px * var(--t)); --main-top: calc(var(--logo-top) + 58px + 26px * var(--t)); --pa-top: calc(100px + 94px * var(--t)); --pa-h: 540px; --sc-taille: calc(150px + 30px * var(--t)); --sc-top: calc(var(--logo-top) + 44px + 24px * var(--t)) }
+:where([data-parcours="ordi"]) .scene[data-bas="oui"] > [data-foret] > svg { height: calc(100% + var(--foret-dy, 0px)) !important }
+:where([data-parcours="ordi"]) .scene[data-bas="oui"][data-ecran="bienvenue"], :where([data-parcours="ordi"]) .scene[data-bas="oui"][data-ecran="paiement"], :where([data-parcours="ordi"]) .scene[data-bas="oui"][data-ecran="mineur"], :where([data-parcours="ordi"]) .scene[data-bas="oui"][data-ecran="parent"] { --main-top: calc(var(--logo-top) + 38px + 46px * var(--t)) }
+:where([data-parcours="ordi"]) [data-bas="oui"] .bas-scene > main h1 { font-size: calc(42px + 12px * var(--t)) !important }
+:where([data-parcours="ordi"]) [data-bas="oui"][data-ecran="classe"] .ca { height: calc(112px + 10px * var(--t)) !important }
+/* Les offres : l'escalier reste, moins haut, et les boutons des cartes sont dans la fenêtre (4.png). */
+:where([data-parcours="ordi"]) [data-bas="oui"] .of-cartes[data-vue="choix"] .of-esc { bottom: calc(14px + 12px * var(--t)) !important }
+:where([data-parcours="ordi"]) [data-bas="oui"] .of-cartes[data-vue="choix"] .of-esc[data-o="gratuit"] { height: calc(420px + 42px * var(--t)) !important }
+:where([data-parcours="ordi"]) [data-bas="oui"] .of-cartes[data-vue="choix"] .of-esc[data-o="mois"] { height: calc(480px + 50px * var(--t)) !important }
+:where([data-parcours="ordi"]) [data-bas="oui"] .of-cartes[data-vue="choix"] .of-esc[data-o="pack"] { height: calc(536px + 104px * var(--t)) !important }
+/* Paiement et accord d'un parent : la carte, le panneau et les tuiles ont le même haut et le même bas, à toutes les hauteurs (5.png, 7.png, 8.png). */
+:where([data-parcours="ordi"]) .of-cartes[data-vue="seul"][data-choix="mois"] .of-esc[data-o="mois"], :where([data-parcours="ordi"]) .of-cartes[data-vue="seul"][data-choix="pack"] .of-esc[data-o="pack"] { height: var(--pa-h) !important; bottom: calc(var(--h-scene) - var(--pa-top) - var(--pa-h)) !important }
+:where([data-parcours="ordi"]) .pa-panneau { top: var(--pa-top) !important; bottom: auto !important; height: auto !important; min-height: var(--pa-h); justify-content: flex-start !important }
+/* Le panneau à la mesure de son contenu : 133 px de vide restaient entre Pays et Payer au pack avec une hauteur commune (mesuré le 05/11, parcours-fenetre.verif). La phrase de Stripe sur l'abonnement prend 45 px de plus. */
+:where([data-parcours="ordi"]) .scene[data-ecran="paiement"][data-offre="pack"] { --pa-h: 454px }
+:where([data-parcours="ordi"]) .scene[data-ecran="paiement"][data-offre="mois"] { --pa-h: 499px }
+/* Une erreur prend de la place : la place vide des portefeuilles la rend, seulement à ce moment-là, et à l'écran du parent le texte d'accueil aussi quand la fenêtre est basse. */
+:where([data-parcours="ordi"]) .pa-panneau:has(.pa-msg:not(:empty)) .pa-place-wallets[data-vide="oui"] { display: none }
+:where([data-parcours="ordi"]) [data-bas="oui"][data-ecran="parent"] .pa-panneau:has(.pa-msg:not(:empty)) > p:first-child { display: none }
+:where([data-parcours="ordi"]) .of-cartes[data-vue="seul"] .of-esc[data-o="mois"] .of-bois { transform: scale(1.2) !important }
+/* Carte du pack moins haute : le dessin descend, le texte ne passe plus sur le soleil et les arbres (vu sur la capture du 05/11). */
+:where([data-parcours="ordi"]) .scene[data-ecran="paiement"] .of-cartes[data-vue="seul"] .of-esc[data-o="pack"] > div:first-child { transform: translateY(90px) }
+:where([data-parcours="ordi"]) .pa-panneau { padding-top: 18px !important; padding-bottom: 18px !important }
+:where([data-parcours]) .pa-msg:empty { min-height: 0 }
+:where([data-parcours="ordi"]) [data-bas="oui"] .pa-pay { height: 52px }
+:where([data-parcours="ordi"]) .pa-tuile { padding: 22px 28px !important }
+:where([data-parcours="ordi"]) .scene[data-ecran="mineur"] .pa-tuile:nth-of-type(1) { top: var(--pa-top) !important; height: 240px !important }
+:where([data-parcours="ordi"]) .scene[data-ecran="mineur"] .pa-tuile:nth-of-type(2) { top: calc(var(--pa-top) + 250px) !important; height: 236px !important }
+:where([data-parcours="ordi"]) .scene[data-ecran="mineur"] .pa-plan > .pa-lien { top: calc(var(--pa-top) + 490px) !important }
+/* L'écran du parent porte plus de texte : panneau plus large et « Non merci » sur la ligne de Payer, pour tenir à 650 px. */
+:where([data-parcours="ordi"]) .scene[data-ecran="parent"] { --pa-h: 600px; --retour-g: 123px }
+:where([data-parcours="ordi"]) .scene[data-bas="oui"][data-ecran="parent"] { --main-top: calc(var(--logo-top) + 32px + 52px * var(--t)); --pa-top: calc(88px + 106px * var(--t)); --pa-h: calc(552px + 48px * var(--t)) }
+:where([data-parcours="ordi"]) [data-bas="oui"][data-ecran="parent"] .bas-scene > main h1 { font-size: calc(38px + 16px * var(--t)) !important }
+:where([data-parcours="ordi"]) .scene[data-ecran="parent"] .of-cartes[data-vue="seul"][data-choix="mois"] .of-esc[data-o="mois"] { translate: -328px 0 }
+:where([data-parcours="ordi"]) .scene[data-ecran="parent"] .of-cartes[data-vue="seul"][data-choix="pack"] .of-esc[data-o="pack"] { translate: -723px 0 }
+:where([data-parcours="ordi"]) .scene[data-ecran="parent"] .pa-panneau { left: 517px !important; width: 640px !important; padding: 16px 28px !important }
+:where([data-parcours="ordi"]) .scene[data-ecran="parent"] .pa-note { left: 1164px !important }
+:where([data-parcours="ordi"]) .scene[data-ecran="parent"] .pa-accord { padding: 8px 12px }
+:where([data-parcours="ordi"]) .scene[data-ecran="parent"] .pa-bas { flex-direction: row; align-items: center; justify-content: space-between; gap: 14px }
+:where([data-parcours="ordi"]) .scene[data-ecran="parent"] .pa-bas .pa-lien { flex: none; width: auto !important }
+:where([data-parcours="ordi"]) .scene[data-ecran="parent"] .pa-pay[data-pay="idle"] { width: 56% }
+:where([data-parcours]) .pa-bas { margin-top: auto }
+:where([data-parcours]) .pa-panneau > * { flex-shrink: 0 }
+:where([data-parcours]) .pa-place-wallets { min-height: 50px }
+:where([data-parcours]) .pa-champs { position: relative; flex: none; min-height: 170.4px }
+:where([data-parcours]) [data-offre="mois"] .pa-champs { min-height: 215.4px }
+:where([data-parcours]) .pa-charge { display: flex; flex-direction: column; gap: 6px }
+:where([data-parcours]) .pa-charge i { display: flex; align-items: center; box-sizing: border-box; height: 52.8px; padding: 0 14px; border-radius: 14px; font-style: normal; font-size: 15.5px; color: #4A5C50; background: linear-gradient(100deg, #E6E0D0 30%, #F6F2E6 50%, #E6E0D0 70%); background-size: 240% 100%; animation: pa-luit 1.3s linear infinite }
+:where([data-parcours="tel"]) .pa-champs { min-height: 229px }
+:where([data-parcours="tel"]) [data-offre="mois"] .pa-champs { min-height: 274px }
+:where([data-parcours="tel"]) .pa-charge .pa-rang { grid-template-columns: 1fr }
+:where([data-parcours]) [data-emplacement="champs"][data-pret="non"] { position: absolute; inset: 0; opacity: 0; pointer-events: none }
+/* Le sceau a de l'air sous le logo, le texte reste dans le ciel (6.png). */
+:where([data-parcours="ordi"]) [data-bas="oui"] .bas-scene .sc { top: var(--sc-top) !important; width: var(--sc-taille) !important; height: var(--sc-taille) !important; margin-left: calc(var(--sc-taille) / -2) !important }
+:where([data-parcours="ordi"]) .scene[data-bas="oui"][data-fin="oui"] { --main-top: var(--sc-top) }
+:where([data-parcours="ordi"]) [data-bas="oui"] .pile.fin > div[aria-hidden="true"]:first-child { height: calc(var(--sc-taille) + 1px) !important }

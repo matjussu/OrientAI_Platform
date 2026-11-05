@@ -21,6 +21,8 @@ import {
   type StoredHistory,
   type StoredMessage,
 } from "@/lib/storage/conversations"
+import { comptesOuverts } from "@/lib/comptes/interrupteur"
+import { arrivee, effacerSurLeServeur, envoyerChangements } from "@/lib/comptes/synchro"
 
 type ConversationStatus = "idle" | "loading" | "error"
 
@@ -38,10 +40,14 @@ interface ConversationsContextValue {
     message: Omit<StoredMessage, "id" | "role" | "createdAt">,
   ) => string | null
   deleteConversation: (id: string) => void
+  /** Retire la dernière question d'une conversation : refusée à l'envoi, elle retourne dans la barre (D13 A). */
+  retirerDerniereQuestion: (id: string) => void
   renameConversation: (id: string, title: string) => void
   /** Réponse signalée (refonte Clairière, écran 4.6) ; ne change ni l'ordre ni la date de la conversation. */
   marquerSignale: (conversationId: string, messageId: string) => void
   clearAll: () => void
+  /** Une connexion vient d'avoir lieu sans chargement de page : `arrivee` ne se joue sinon qu'une fois par page. */
+  relireCompte: () => void
   setStatus: (status: ConversationStatus) => void
   /**
    * Register/clear l'AbortController du fetch en cours (e.g., stream SSE).
@@ -100,6 +106,26 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (hydrated) saveHistory(history)
   }, [history, hydrated])
+
+  // Comptes (docs/comptes/CONTRACT.md, 7.2) : première connexion, puis une écriture par conversation changée. Sans compte, rien ne part.
+  useEffect(() => {
+    // Comptes fermés : aucun appel, et surtout rien d'effacé sur un `connecte: false` qui ne dirait rien.
+    if (!hydrated || !comptesOuverts()) return
+    void arrivee(history.conversations, setHistory)
+    // Une fois par page : `arrivee` se protège elle-même, et l'envoi suit le changement ci-dessous.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated])
+  useEffect(() => {
+    if (hydrated) envoyerChangements(history.conversations)
+  }, [history, hydrated])
+  const historyRef = useRef(history)
+  useEffect(() => {
+    historyRef.current = history
+  }, [history])
+  const relireCompte = useCallback(() => {
+    if (!comptesOuverts()) return
+    void arrivee(historyRef.current.conversations, setHistory)
+  }, [])
 
   // Sync cross-tab via storage event
   useEffect(() => {
@@ -244,12 +270,23 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
     [],
   )
 
+  const retirerDerniereQuestion = useCallback((id: string) => {
+    setHistory((prev) => ({
+      ...prev,
+      conversations: prev.conversations.map((c) => {
+        if (c.id !== id || c.messages.at(-1)?.role !== "user") return c
+        return { ...c, messages: c.messages.slice(0, -1) }
+      }),
+    }))
+  }, [])
+
   const deleteConversation = useCallback(
     (id: string) => {
       setHistory((prev) => ({
         ...prev,
         conversations: prev.conversations.filter((c) => c.id !== id),
       }))
+      effacerSurLeServeur(id)
       if (activeId === id) setActiveIdState(null)
     },
     [activeId],
@@ -276,6 +313,7 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const clearAll = useCallback(() => {
+    effacerSurLeServeur("*")
     setHistory({ version: 2, conversations: [] })
     setActiveIdState(null)
     setStatus("idle")
@@ -293,9 +331,11 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
       appendUserMessage,
       appendAssistantMessage,
       deleteConversation,
+      retirerDerniereQuestion,
       renameConversation,
       marquerSignale,
       clearAll,
+      relireCompte,
       setStatus,
       registerInflightAbort,
     }),
@@ -310,9 +350,11 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
       appendUserMessage,
       appendAssistantMessage,
       deleteConversation,
+      retirerDerniereQuestion,
       renameConversation,
       marquerSignale,
       clearAll,
+      relireCompte,
       registerInflightAbort,
     ],
   )

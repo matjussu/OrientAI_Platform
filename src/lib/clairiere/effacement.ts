@@ -17,10 +17,57 @@ export function effacerTout(stockage: Storage = window.localStorage): string[] {
       restees.push(cle)
     }
   }
+  // Le parcours garde dans la session le texte de la barre et l'offre choisie (parcours/routes.ts) : ils partent aussi.
+  try {
+    const session = window.sessionStorage
+    for (const cle of Object.keys(session)) if (cle.startsWith("clairiere_")) session.removeItem(cle)
+  } catch {
+    // Session bloquée : elle ne survit pas à l'onglet, rien à signaler.
+  }
   return restees
 }
 
+export type FinDeCompte = "hors_ligne" | "efface"
+const CLE_AU_REVOIR = "clairiere_au_revoir"
+
+/**
+ * Fin de session voulue : l'appareil, puis un vrai chargement. Le stockage vide ne suffit pas : les contextes vivent dans le layout racine, la barre gardait les conversations à côté de « Cet appareil ne garde
+ * plus rien », et le prochain changement les réécrivait, sans marque, donc importables par le compte suivant (recette du 05/11, mesuré dans `appareil-partage.test.tsx`). L'écran de fin se retrouve par la session de l'onglet.
+ */
+export function quitterAppareil(fin: FinDeCompte, aller: (chemin: string) => void = (c) => window.location.assign(c)): void {
+  effacerTout()
+  try {
+    window.sessionStorage.setItem(CLE_AU_REVOIR, fin)
+  } catch {
+    // Session bloquée : la page mène à la connexion, sans l'écran de fin.
+  }
+  aller("/compte")
+}
+
+/** Depuis Réglages : même raison, même chargement. */
+export function viderCetAppareil(aller: (chemin: string) => void = (c) => window.location.assign(c)): void {
+  effacerTout()
+  aller("/reglages")
+}
+
+/** L'écran de fin à montrer, une seule fois : recharger la page ne le remontre pas. */
+export function lireAuRevoir(): FinDeCompte | null {
+  try {
+    const fin = window.sessionStorage.getItem(CLE_AU_REVOIR)
+    window.sessionStorage.removeItem(CLE_AU_REVOIR)
+    return fin === "hors_ligne" || fin === "efface" ? fin : null
+  } catch {
+    return null
+  }
+}
+
 /** « Vos 9 questions, vos 4 possibilités sauvegardées, votre prénom et vos réglages seront effacés. » (écran 9.2) */
+/** Connecté : les questions et le prénom sont sur le compte, ils reviennent au chargement suivant. Seul ce qui ne vit que sur l'appareil se perd. */
+export function phraseEffacementCompte(possibilites: number): string {
+  const avant = possibilites > 0 ? `${possibilites === 1 ? "Votre possibilité sauvegardée" : `Vos ${possibilites} possibilités sauvegardées`} et vos réglages` : "Vos réglages"
+  return `${avant} seront effacés de cet appareil. Vous ne pourrez pas les retrouver. Vos questions et votre prénom restent sur votre compte.`
+}
+
 export function phraseEffacement(questions: number, possibilites: number): string {
   const morceaux: string[] = []
   if (questions > 0) morceaux.push(questions === 1 ? "Votre question" : `Vos ${questions} questions`)

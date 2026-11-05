@@ -4,10 +4,12 @@ import Link from "next/link"
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react"
 
 import { useConversations } from "@/contexts/conversations-context"
+import { useDroits } from "@/contexts/droits-context"
 import { usePossibilites } from "@/contexts/possibilites-context"
 import { useProfile } from "@/contexts/profile-context"
 import { useA11yPrefs, type TailleTexte } from "@/hooks/use-a11y-prefs"
-import { effacerTout, phraseEffacement } from "@/lib/clairiere/effacement"
+import { phraseEffacement, phraseEffacementCompte, viderCetAppareil } from "@/lib/clairiere/effacement"
+import { modifierProfil } from "@/lib/parcours/api"
 
 import { Coquille, useCoquille } from "../Coquille"
 import { TitrePage } from "../TitrePage"
@@ -66,6 +68,9 @@ function usePage() {
   const { conversations, clearAll } = useConversations()
   const possibilites = usePossibilites()
   const { prefs, basculerDyslexie, choisirTaille } = useA11yPrefs()
+  // La page est celle d'avant les comptes (Matteo 14370) ; connecté, le prénom et les questions sont sur le compte, pas seulement sur l'appareil. Droits inconnus : comme sans compte.
+  const { moi, rafraichir } = useDroits()
+  const connecte = moi?.connecte === true
   // Valeur tapée : gardée telle quelle (espaces compris) ; le profil reçoit la valeur nettoyée.
   const [saisie, setSaisie] = useState<string | null>(null)
   const [confirmer, setConfirmer] = useState(false)
@@ -78,18 +83,32 @@ function usePage() {
     return () => clearTimeout(t)
   }, [avantEffacement])
 
+  const enregistrerPrenom = (v: string) => {
+    // Refusé : le champ revient à ce que le compte contient, il ne montre pas un prénom qui n'est pas enregistré.
+    void modifierProfil({ prenom: v.trim() }).then((r) => {
+      if (r.ok) rafraichir()
+      else setSaisie(null)
+    })
+  }
+
   const changerPrenom = (v: string) => {
     setSaisie(v)
+    if (connecte) return
     if (v.trim()) setProfile({ firstName: v, audience: profile?.audience ?? "lyceen" })
     else clearProfile()
   }
 
   return {
-    prenom: saisie ?? profile?.firstName ?? "",
+    connecte,
+    prenom: saisie ?? (connecte ? (moi?.prenom ?? "") : (profile?.firstName ?? "")),
     changerPrenom,
+    quitterPrenom: () => {
+      if (connecte && saisie !== null) enregistrerPrenom(saisie)
+    },
     retirerPrenom: () => {
       setSaisie("")
-      clearProfile()
+      if (connecte) enregistrerPrenom("")
+      else clearProfile()
     },
     prefs,
     basculerDyslexie,
@@ -117,15 +136,14 @@ function usePage() {
       }
       setAvantEffacement(null)
     },
-    phrase: phraseEffacement(conversations.length, possibilites?.pret ? possibilites.donnees.items.length : 0),
+    phrase: connecte
+      ? phraseEffacementCompte(possibilites?.pret ? possibilites.donnees.items.length : 0)
+      : phraseEffacement(conversations.length, possibilites?.pret ? possibilites.donnees.items.length : 0),
     confirmer,
     ouvrirConfirmation: () => setConfirmer(true),
     fermerConfirmation: () => setConfirmer(false),
-    toutEffacer: () => {
-      effacerTout()
-      // Rechargement complet : chaque contexte relit un stockage vide, rien ne reste en mémoire.
-      window.location.assign("/reglages")
-    },
+    // Rechargement complet : chaque contexte relit un stockage vide, rien ne reste en mémoire.
+    toutEffacer: () => viderCetAppareil(),
   }
 }
 
@@ -162,7 +180,7 @@ const FONDU_BAS = { position: "absolute", left: "0", right: "0", bottom: "0", he
 // ---------- Blocs ----------
 
 function Vous({ page, tel }: { page: Page; tel: boolean }) {
-  const champ = <input className="prenom-r" type="text" value={page.prenom} onChange={(e) => page.changerPrenom(e.target.value)} aria-label="Prénom" style={tel ? { flex: "1", width: "auto" } : undefined} />
+  const champ = <input className="prenom-r" type="text" value={page.prenom} onChange={(e) => page.changerPrenom(e.target.value)} onBlur={page.quitterPrenom} aria-label="Prénom" style={tel ? { flex: "1", width: "auto" } : undefined} />
   return (
     <section className="regl-bloc" aria-labelledby={tel ? "g-vous-tel" : "g-vous"}>
       <h2 id={tel ? "g-vous-tel" : "g-vous"}>VOUS</h2>
@@ -231,7 +249,7 @@ function Donnees({ page, tel }: { page: Page; tel: boolean }) {
   return (
     <section className="regl-bloc" aria-labelledby={id}>
       <h2 id={id}>VOS DONNÉES</h2>
-      <p className="donnees-r">Vos questions, vos formations sauvegardées et vos réglages sont stockés sur votre appareil.</p>
+      <p className="donnees-r">{page.connecte ? "Vos questions sont gardées sur votre compte. Vos formations sauvegardées et vos réglages sont stockés sur votre appareil." : "Vos questions, vos formations sauvegardées et vos réglages sont stockés sur votre appareil."}</p>
       <div className="resume-actions" style={{ marginTop: "2px" }}>
         <button className="btn-r" type="button" onClick={page.effacerHistorique}>
           <IcoCorbeille />
@@ -356,9 +374,12 @@ function Toast({ page, style }: { page: Page; style: React.CSSProperties }) {
             <path d="M5 12l5 5 9-10" />
           </svg>
           Historique effacé.
-          <button className="annuler-t" type="button" onClick={page.annulerEffacement}>
-            Annuler
-          </button>
+          {/* Connecté, le serveur a déjà effacé : Annuler ne rendrait que l'appareil, et ferait croire à un retour. */}
+          {!page.connecte && (
+            <button className="annuler-t" type="button" onClick={page.annulerEffacement}>
+              Annuler
+            </button>
+          )}
         </p>
       )}
     </div>

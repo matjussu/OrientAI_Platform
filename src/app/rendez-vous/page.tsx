@@ -1,12 +1,14 @@
 import type { Metadata } from "next"
 
 import { RendezVous } from "@/components/clairiere/rendez-vous/RendezVous"
+import { RendezVousBientot } from "@/components/parcours/RendezVousBientot"
+import { comptesOuverts } from "@/lib/comptes/interrupteur"
 
 export const metadata: Metadata = {
   title: "Rendez-vous - Clairière",
-  description: "Vingt minutes en visio avec l'équipe de Clairière.",
+  description: comptesOuverts() ? "Bientôt : vingt minutes en visio avec l'équipe de Clairière." : "Vingt minutes en visio avec l'équipe de Clairière.",
 }
 
 export default function RendezVousPage() {
-  return <RendezVous />
+  return comptesOuverts() ? <RendezVousBientot /> : <RendezVous />
 }

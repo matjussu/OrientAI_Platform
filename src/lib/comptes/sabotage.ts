@@ -1,0 +1,34 @@
+/** Leviers de falsification (règle 9), `CLAIRIERE_SABOTAGE_COMPTES`, jamais posés en prod. Chacun a un test qui exige le défaut. */
+export type Sabotage =
+  | "age_ignore" // l'âge minimum n'est plus contrôlé
+  | "refus_sans_suppression" // moins de 15 ans : refus, mais le compte reste
+  | "suppression_partielle" // la suppression du compte laisse le profil et les clés
+  | "profil_en_clair" // le prénom part en clair dans la base
+  | "courriel_prod_affiche" // le mode d'affichage reste ouvert en production
+  | "code_en_clair" // le code à 6 chiffres est stocké en clair
+  | "quota_non_atomique" // la réservation lit puis écrit
+  | "avis_non_verifie" // la signature de l'avis n'est plus contrôlée
+  | "solde_double" // un second avis solde encore
+  | "quitte_gratuit" // une question quittée une fois le texte reçu ne compte pas
+  | "sensible_stockee" // une conversation sensible reste en base
+  | "effacement_partiel" // l'effacement laisse les conversations
+  | "tache_sans_secret" // la tâche quotidienne s'ouvre à n'importe qui
+  | "tache_panne_muette" // une étape en panne se dit réussie
+  | "tache_retard_muet" // plus aucun passage, et personne n'est prévenu
+  | "rejeu_inerte" // le rejeu des effacements ne retire rien
+  | "transport_non_oublie" // un compte effacé reste dans les journaux de Brevo
+  | "courriels_ouverts" // la route des e-mails affichés ignore son drapeau
+  | "courriels_paiement_sans_garde" // un e-mail de paiement repart à chaque livraison
+  | "webhook_sans_signature" // n'importe qui ouvre un droit par le webhook
+  | "session_autre_compte" // confirmer ouvre le droit d'un autre compte
+  | "mineur_sans_accord" // un mineur paie sans l'accord d'un parent
+  | "double_achat" // un compte déjà abonné repaie
+  | "droit_sans_paiement" // une session impayée ouvre le droit
+  | "suppression_sans_resilier" // le compte part, l'abonnement continue de débiter
+  | "rappel_deux_fois" // un rappel repart à chaque passage, y compris vers un compte parti entre-temps
+  | "rappel_sans_case" // un rappel part sans la case des notifications
+  | "rappel_toute_classe" // un rappel Parcoursup part à toutes les classes
+  | "desinscription_sans_signature" // n'importe qui désinscrit n'importe quel compte
+
+/** Posé par erreur en production, un levier n'y fait rien : l'âge ou l'effacement ne tiennent pas à l'absence d'une variable. Sous vitest, le test du refus en production a besoin de `courriel_prod_affiche`. */
+export const sabotage = (s: Sabotage) => process.env.CLAIRIERE_SABOTAGE_COMPTES === s && (process.env.VERCEL_ENV !== "production" || Boolean(process.env.VITEST))

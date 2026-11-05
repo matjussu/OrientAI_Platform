@@ -1,0 +1,88 @@
+"use client"
+
+import { useRouter } from "next/navigation"
+import { useEffect, useMemo, useRef, useState } from "react"
+
+import { useConversations } from "@/contexts/conversations-context"
+import { useDroits } from "@/contexts/droits-context"
+import { type FinDeCompte, lireAuRevoir, quitterAppareil } from "@/lib/clairiere/effacement"
+import { oublierEffacementsDuCompte, viderAvantDeconnexion } from "@/lib/comptes/synchro"
+import * as api from "@/lib/parcours/api"
+
+import { PageCompte } from "./PageCompte"
+
+/** Mon compte sur le serveur : sans session, la connexion, puis retour ici ; onboarding inachevé, l'étape qui manque. */
+export function CompteReel() {
+  const router = useRouter()
+  const { rafraichir } = useDroits()
+  const [moi, setMoi] = useState<api.Moi | null | undefined>(undefined)
+  const [etat, setEtat] = useState("")
+  const [offres, setOffres] = useState<api.Offres | null>(null)
+  const [fin, setFin] = useState<FinDeCompte | null>(null)
+  const finLue = useRef<FinDeCompte | null>(null)
+  const { conversations, clearAll } = useConversations()
+  useEffect(() => {
+    // Le retour de `quitterAppareil` : l'appareil est vide, il ne reste qu'à le dire.
+    // La lecture consomme : gardée pour le second passage de l'effet en mode strict.
+    finLue.current ??= lireAuRevoir()
+    if (finLue.current) {
+      setFin(finLue.current)
+      return
+    }
+    let vivant = true
+    void api.lireMoi().then((m) => {
+      if (!vivant) return
+      if (m && !m.connecte) router.replace("/connexion?retour=%2Fcompte")
+      else if (m?.onboarding) router.replace(`/bienvenue/${m.onboarding}`)
+      else {
+        // L'état se lit avant d'afficher : la machine ne prend ses valeurs de départ qu'une fois.
+        void Promise.all([api.lireEtatPaiement(), api.lireOffres()]).then(([r, o]) => {
+          if (!vivant) return
+          if (r.ok) setEtat(r.corps.etat)
+          if (o.ok) setOffres(o.corps)
+          setMoi(m)
+        })
+      }
+    })
+    return () => {
+      vivant = false
+    }
+  }, [router])
+  const reel = useMemo(
+    () =>
+      moi
+        ? {
+            api,
+            moi,
+            etat,
+            offres,
+            rafraichir,
+            quitterAppareil,
+            viderEffacements: viderAvantDeconnexion,
+            oublierEffacements: oublierEffacementsDuCompte,
+            effacerHistorique: async () => {
+              await api.effacerConversationsServeur()
+              clearAll()
+            },
+            // Conversations locales comprises : elles n'existent que dans ce navigateur (étude v2, section 4).
+            telecharger: async () => {
+              const r = await api.lireExport()
+              if (!r.ok) return false
+              const donnees = JSON.stringify({ compte: r.corps, cet_appareil: { conversations } }, null, 2)
+              const lien = document.createElement("a")
+              lien.href = URL.createObjectURL(new Blob([donnees], { type: "application/json" }))
+              lien.download = "mes-donnees-clairiere.json"
+              lien.click()
+              URL.revokeObjectURL(lien.href)
+              return true
+            },
+          }
+        : null,
+    [moi, etat, offres, rafraichir, clearAll, conversations],
+  )
+  if (fin) return <PageCompte depart={{ [fin]: true, prenom: "" }} />
+  if (moi === undefined) return null
+  // Lecture impossible : on ne montre pas un compte inventé.
+  if (!reel) return <p role="alert" style={{ padding: 24 }}>Votre compte ne s&apos;affiche pas pour le moment. Vérifiez votre connexion, puis réessayez.</p>
+  return <PageCompte reel={reel} />
+}

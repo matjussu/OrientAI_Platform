@@ -61,7 +61,43 @@ export const REDIRECTIONS = ["/ai-grand-challenge-2026", "/onboarding", "/recit"
   permanent: true,
 }))
 
+/**
+ * Routes où Stripe s'affiche (étude v2, section 6.4) : la politique s'ouvre là seulement, et le reste du site garde la sienne.
+ * Liste du guide de sécurité de Stripe (docs.stripe.com/security/guide, lu le 04/11). `payment=` ouvert à Stripe : sinon
+ * `payment=()` interdirait les portefeuilles dans son cadre (supposé d'après la doc, à mesurer sur un vrai téléphone).
+ */
+export const ENTETES_PAIEMENT = [
+  {
+    key: "Content-Security-Policy",
+    value: [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com https://*.js.stripe.com",
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob: https://*.stripe.com",
+      "font-src 'self' data:",
+      "connect-src 'self' https://api.stripe.com https://*.stripe.com",
+      "frame-src https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com",
+      "frame-ancestors 'none'",
+      "form-action 'self'",
+      "base-uri 'self'",
+      "object-src 'none'",
+    ].join("; "),
+  },
+  { key: "Permissions-Policy", value: 'camera=(), microphone=(self), geolocation=(), payment=(self "https://js.stripe.com")' },
+] as const
+
+/**
+ * Tout le groupe du parcours, pas le seul paiement : la politique est celle du document chargé, et une navigation interne n'en change pas.
+ * Mesuré le 05/11 : arrivé sur /offres puis passé à /paiement sans rechargement, Chromium refuse js.stripe.com. Depuis le reste du site, on
+ * entre donc dans le groupe par un vrai chargement (entrerParcours, src/lib/parcours/routes.ts).
+ */
+export const ROUTES_PAIEMENT = ["/inscription/:etape*", "/connexion/:etape*", "/bienvenue/:etape*", "/offres/:etape*", "/paiement/:etape*", "/parent/:jeton*", "/essai-scene/paiement"]
+
+/** Fermés par défaut, décision 14333 : seule la valeur exacte `on` ouvre. Posée ici et nulle part ailleurs : le nom public, écrit à la main, ne contourne rien. */
+const comptesOuverts = process.env.CLAIRIERE_COMPTES === "on"
+
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_CLAIRIERE_COMPTES: comptesOuverts ? "on" : "off" },
   async redirects() {
     return REDIRECTIONS
   },
@@ -71,6 +107,10 @@ const nextConfig: NextConfig = {
         source: "/(.*)",
         headers: [...SECURITY_HEADERS],
       },
+      // Après la règle générale : pour une même clé, c'est la dernière règle qui gagne (doc de Next, à vérifier sur la route servie).
+      ...(comptesOuverts ? ROUTES_PAIEMENT.map((source) => ({ source, headers: [...ENTETES_PAIEMENT] })) : []),
+      // Le cadre de Stripe charge notre police depuis son domaine : il lui faut l'en-tête CORS.
+      ...(comptesOuverts ? [{ source: "/fonts/atkinson-hyperlegible-next/:fichier*", headers: [{ key: "Access-Control-Allow-Origin", value: "*" }] }] : []),
       // MapLibre servi par nous (F3), dans un dossier qui porte sa version : contenu immuable. Mesuré le 16/10 (relais
       // journalisé devant next start, deux ouvertures de la vue dans le même navigateur) : avec l'en-tête par défaut de
       // public/ (max-age=0), mêmes octets mais chaque fichier est revalidé, 1 requête 304 à la première ouverture et 5 à

@@ -13,4 +13,14 @@ export const CLES_STOCKAGE = [
   "orientai_possibilites_v1",
   "orientai_possibilites_v1_illisible",
   CLE_RENDEZ_VOUS,
+  // Dernière lecture de /v1/moi (contrat, section 6) : confort d'affichage, jamais une garantie.
+  "clairiere_droits_v1",
+  "orientai_compte_marque_v1",
+  "orientai_conversations_locales_v1",
 ] as const
+
+/**
+ * Écrites sur l'appareil, et que « Tout effacer » et la déconnexion ne retirent pas. Une seule : les effacements que le serveur n'a pas encore reçus. Effacer l'appareil ne doit pas annuler ce que
+ * l'élève a demandé d'effacer ailleurs : la conversation reviendrait à sa prochaine connexion. Rien de lisible dedans : des identifiants et une marque opaque, et la clé disparaît dès que la file est vide.
+ */
+export const CLES_SURVIVANTES = ["orientai_effacements_en_attente_v1"] as const

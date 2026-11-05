@@ -3,7 +3,7 @@
  * `ORIENTIA_BILLET=exige`, filtre et cerveau doublés (OrientIA scripts/comptes/faux_moteur.py). Aucun appel payant.
  *
  * Budget réglé à 0,60 USD : `gratuit` passe en pause à 0,48, et chaque tour doublé coûte 0,14.
- *   flock -o /tmp/clairiere-lourd.lock sh -c './node_modules/.bin/next build && node verify/comptes-l1.verif.mjs'
+ *   flock -o /tmp/clairiere-lourd.lock sh -c 'CLAIRIERE_COMPTES=on ./node_modules/.bin/next build && node verify/comptes-l1.verif.mjs'
  */
 import { spawn } from "node:child_process"
 

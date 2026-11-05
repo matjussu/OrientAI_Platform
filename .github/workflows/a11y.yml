@@ -8,7 +8,8 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    # chantier/comptes : brief du chantier du 05/11, les PR de lot visent cette branche d'integration.
+    branches: [main, chantier/comptes]
 
 permissions:
   contents: read
@@ -35,6 +36,10 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      # Toute la suite (37 s, mesure du 05/11) : `test:a11y` ne joue que les noms qui contiennent « a11y ». Les tests sur PostgreSQL ont leur job (comptes.yml).
+      - name: Run vitest
+        run: pnpm exec vitest run --exclude '**/comptes/__tests__/**'
 
       - name: Run vitest a11y suite
         run: pnpm test:a11y
@@ -90,13 +95,24 @@ jobs:
         if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: pnpm exec playwright install chromium --with-deps
 
+      # Comptes ouverts : le parcours du compte, plus bas, joue ces écrans. Fermé est le défaut en production (`verify/comptes-ferme.verif.mjs`).
       - name: Build app
         run: pnpm build
+        env:
+          CLAIRIERE_COMPTES: "on"
 
       - name: Run Playwright a11y E2E
         run: pnpm test:e2e
         env:
           CI: "true"
+
+      # Parcours du compte, contre une doublure au format du contrat : la logique, pas le pixel (consigne de Matteo 14300).
+      - name: Parcours du compte
+        run: |
+          pnpm exec next start -p 4421 &
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:4421/inscription && break; sleep 1; done
+          BASE=http://localhost:4421 node verify/clairiere/parcours-reel.verif.mjs
+          BASE=http://localhost:4421 node verify/clairiere/sans-defilement.verif.mjs
 
       - name: Upload Playwright report
         if: always()
