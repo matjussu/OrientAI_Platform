@@ -7,7 +7,7 @@ import { join } from "node:path"
 
 import { describe, expect, it } from "vitest"
 
-import { envoyerSignalement, MOTIFS, SignalementSchema } from "./signalement"
+import { corpsSignalement, envoyerSignalement, MOTIFS, SignalementSchema, TEXTE_RETIRE } from "./signalement"
 
 const C3 = JSON.parse(readFileSync(join(__dirname, "../../../docs/refonte-clairiere/contrats/vecteurs/C3-signalements.json"), "utf8"))
 const corps = (id: string) => C3.vecteurs.find((v: { id: string }) => v.id === id).requete.corps
@@ -31,5 +31,20 @@ describe("signalement", () => {
       throw new TypeError("Failed to fetch")
     }) as unknown as typeof fetch
     expect(await envoyerSignalement(corps("C3-02"), coupe)).toBe(false)
+  })
+})
+
+describe("signalement d'une réponse sensible (revue du 05/11)", () => {
+  const s = { conversation_id: "c", tour_id: "t", motif: "autre" as const, detail: "je vais mal", question: "je veux en finir", reponse: "numéros", version: "v2v" }
+
+  it.each([[{ crise: {} }], [{ aide: { niveau: "leger" } }], [{ sensible: true }]])("%j : le texte ne part pas, et le corps reste valide", (done) => {
+    const c = corpsSignalement(s, done)
+    expect(c).toMatchObject({ question: TEXTE_RETIRE, reponse: TEXTE_RETIRE, detail: "", tour_id: "t", motif: "autre" })
+    expect(SignalementSchema.safeParse(c).success).toBe(true)
+  })
+
+  it("une réponse ordinaire part telle quelle", () => {
+    expect(corpsSignalement(s, { sensible: false })).toEqual(s)
+    expect(corpsSignalement(s, null)).toEqual(s)
   })
 })

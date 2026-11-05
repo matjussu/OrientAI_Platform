@@ -1,6 +1,8 @@
 /**
  * Routes des comptes (docs/comptes/CONTRACT.md, section 7), montées par `src/app/api/[[...route]]/route.ts`. À part de ce fichier : il est commun aux deux Claudette.
  */
+import { timingSafeEqual } from "node:crypto"
+
 import { Hono } from "hono"
 
 import { alerterMatteo } from "./alertes"
@@ -15,7 +17,7 @@ import { courrielAncienneAdresse, courrielParentSuppression, courrielSuppression
 import { effacerInactifs } from "./inactivite"
 import { lireMoi } from "./moi"
 import { fermerDroitsExpires, outil } from "./outil"
-import { effacerCompte, modifierProfil, nettoyerAbandons, PatchProfilSchema, purgerEffacements } from "./profil"
+import { effacerCompte, modifierProfil, nettoyerAbandons, PatchProfilSchema, purgerEffacements, purgerTraces } from "./profil"
 import { resilierPourSuppression } from "./resiliation"
 import { sujetDe } from "./billet"
 import { compteDepuisSession } from "./session"
@@ -73,7 +75,8 @@ comptes.post("/v1/compte/email", async (c) => {
   try {
     await auth().api.requestEmailChangeEmailOTP({ body: { newEmail: email }, headers: c.req.raw.headers })
     return c.json({ ok: true })
-  } catch {
+  } catch (e) {
+    if ((e as { body?: { code?: string } }).body?.code === "TROP_DE_CODES") return c.json({ error: "Trop de codes demandés.", code: "TROP_DE_CODES" }, 429)
     return c.json({ error: "Adresse invalide.", code: "VALIDATION_ERROR" }, 400)
   }
 })
@@ -137,6 +140,7 @@ comptes.put("/v1/conversations/:id", async (c) => {
   const r = await ecrireConversation(compte.id, lu.data.donnees, lu.data.modifie_le)
   if (r === "sensible") return c.json({ error: "Cette conversation reste sur l'appareil.", code: "CONVERSATION_SENSIBLE" }, 409)
   if (r === "en_attente") return c.json({ error: "Réessayez dans un instant.", code: "TOUR_EN_ATTENTE" }, 423)
+  if (r === "efface") return c.json({ error: "Cette conversation a été effacée.", code: "CONVERSATION_EFFACEE" }, 410)
   return c.json({ ok: true, etat: r })
 })
 
@@ -207,8 +211,11 @@ comptes.get("/dev/courriels", async (c) => {
 /** Tâche protégée : onboardings abandonnés, hachages d'effacement périmés. Aucun cron posé (`vercel.json`) : c'est un geste de mise en service. */
 comptes.post("/v1/taches/nettoyage", async (c) => {
   const secret = process.env.CLAIRIERE_TACHES_SECRET
-  if (!secret || c.req.header("authorization") !== `Bearer ${secret}`) return c.json({ error: "Refusé.", code: "INTERNAL" }, 401)
+  const recu = Buffer.from(c.req.header("authorization") ?? "")
+  const attendu = Buffer.from(`Bearer ${secret}`)
+  if (!secret || recu.length !== attendu.length || !timingSafeEqual(recu, attendu)) return c.json({ error: "Refusé.", code: "INTERNAL" }, 401)
   const abandons = await nettoyerAbandons()
   await purgerEffacements()
+  await purgerTraces()
   return c.json({ abandons, pannes: await solderToutesPannes(), droits_fermes: await fermerDroitsExpires(), ...(await effacerInactifs()) })
 })

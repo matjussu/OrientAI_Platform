@@ -47,7 +47,7 @@ outil.get("/compte", async (c) => {
   const [droit, pause, profil, semaine] = await Promise.all([
     droitOuvert(compte.id),
     pauseActive(base(), sujet),
-    base().query("SELECT classe, voie, majeur_le, onboarding_fini_le FROM profils WHERE compte_id = $1", [compte.id]),
+    base().query("SELECT classe, voie, majeur_le > current_date AS mineur, onboarding_fini_le FROM profils WHERE compte_id = $1", [compte.id]),
     base().query(
       `SELECT count(*) FILTER (WHERE cree_le > now() - interval '1 day')::int AS tours_24h, count(*)::int AS tours_7j, coalesce(round(sum(cout_usd), 2), 0)::float AS cout_7j
        FROM tours WHERE sujet = $1 AND cree_le > now() - interval '7 days'`,

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { StoredConversation } from "@/lib/storage/conversations"
 
-import { aEnvoyer, arrivee, CLE_LOCALES, CLE_MARQUE, envoyerChangements, envoyerConversation, ESSAIS_ATTENTE_MS, fusionner, oublierSynchro } from "../synchro"
+import { aEnvoyer, arrivee, CLE_EFFACEMENTS, CLE_LOCALES, CLE_MARQUE, effacerSurLeServeur, envoyerChangements, envoyerConversation, ESSAIS_ATTENTE_MS, fusionner, oublierSynchro } from "../synchro"
 
 const conv = (id: string, maj = "2026-11-05T10:00:00.000Z", dernier: "user" | "assistant" = "assistant"): StoredConversation =>
   ({ id, title: "t", createdAt: maj, updatedAt: maj, messages: [{ id: "m", role: dernier, content: "x", createdAt: maj }] }) as StoredConversation
@@ -114,5 +114,58 @@ describe("arrivée", () => {
 
   it("panne : rien ne lève, l'appareil garde tout", async () => {
     await expect(arrivee([conv("a")], vi.fn(), vi.fn().mockRejectedValue(new Error("réseau")) as never)).resolves.toBeUndefined()
+  })
+})
+
+describe("revue à froid du 05/11", () => {
+  it("410 : effacée ailleurs, elle ne repart plus", async () => {
+    const f = vi.fn().mockResolvedValue(rep(410, { code: "CONVERSATION_EFFACEE" }))
+    expect(await envoyerConversation(conv("a"), f as never)).toBe("locale")
+    expect(aEnvoyer([conv("a")])).toEqual([])
+  })
+
+  it("sans compte : effacer reste local", () => {
+    const f = vi.fn()
+    effacerSurLeServeur("a", f as never)
+    expect(f).not.toHaveBeenCalled()
+  })
+
+  it("connecté : effacer atteint le serveur, une conversation ou toutes", async () => {
+    oublierSynchro(true)
+    const f = vi.fn().mockResolvedValue(rep(200))
+    effacerSurLeServeur("a b", f as never)
+    await vi.waitFor(() => expect(f).toHaveBeenCalledWith("/api/v1/conversations/a%20b", { method: "DELETE" }))
+    effacerSurLeServeur("*", f as never)
+    await vi.waitFor(() => expect(f).toHaveBeenCalledWith("/api/v1/conversations", { method: "DELETE" }))
+    await vi.waitFor(() => expect(JSON.parse(window.localStorage.getItem(CLE_EFFACEMENTS)!)).toEqual([]))
+  })
+
+  it("un effacement qui n'est pas passé se rejoue avant de relire, et sans lui rien ne se relit", async () => {
+    window.localStorage.setItem(CLE_EFFACEMENTS, JSON.stringify(["a"]))
+    window.localStorage.setItem(CLE_MARQUE, "compte-a")
+    const appels: string[] = []
+    let enPanne = true
+    const f = vi.fn(async (u: string, o?: RequestInit) => {
+      appels.push(`${o?.method ?? "GET"} ${u}`)
+      if (u.endsWith("/moi")) return rep(200, { connecte: true, appareil_marque: "compte-a" })
+      if (o?.method === "DELETE") return rep(enPanne ? 500 : 200)
+      return rep(200, { conversations: [conv("a")] })
+    })
+    const poser = vi.fn()
+    await arrivee([], poser, f as never)
+    expect(appels).not.toContain("GET /api/v1/conversations")
+    expect(poser).not.toHaveBeenCalled()
+    enPanne = false
+    await arrivee([], poser, f as never)
+    expect(appels.slice(-2)).toEqual(["DELETE /api/v1/conversations/a", "GET /api/v1/conversations"])
+  })
+
+  it("appareil d'un autre compte : ce qui s'y trouve n'est jamais écrit dans celui-ci", async () => {
+    window.localStorage.setItem(CLE_MARQUE, "compte-a")
+    const f = vi.fn(async (u: string) => (u.endsWith("/moi") ? rep(200, { connecte: true, appareil_marque: "compte-b" }) : rep(200, { conversations: [] })))
+    await arrivee([conv("de-a")], vi.fn(), f as never)
+    const g = vi.fn().mockResolvedValue(rep(200))
+    envoyerChangements([conv("de-a"), conv("de-b")], g as never)
+    expect(g.mock.calls.map((c) => c[0])).toEqual(["/api/v1/conversations/de-b"])
   })
 })

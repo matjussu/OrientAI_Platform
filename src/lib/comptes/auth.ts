@@ -33,6 +33,8 @@ function construire() {
   return betterAuth({
     appName: "Clairière",
     basePath: "/api/auth",
+    // Aucun mot de passe ici, et le profil passe par `PATCH /v1/profil`, qui chiffre. Ces routes du paquet enverraient des codes hors limite ou écriraient du texte libre en clair (lu dans `routes.mjs`, 1.7.17).
+    disabledPaths: ["/email-otp/request-password-reset", "/forget-password/email-otp", "/email-otp/reset-password", "/update-user", "/change-password", "/set-password"],
     baseURL: process.env.BETTER_AUTH_URL ?? (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000"),
     secret: process.env.BETTER_AUTH_SECRET,
     trustedOrigins: [process.env.BETTER_AUTH_URL, process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined, process.env.VERCEL_BRANCH_URL ? `https://${process.env.VERCEL_BRANCH_URL}` : undefined].filter((x): x is string => Boolean(x)),
@@ -72,8 +74,10 @@ function construire() {
     },
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
-        if (ctx.path !== "/email-otp/send-verification-otp") return
-        const email = String((ctx.body as { email?: unknown })?.email ?? "").toLowerCase()
+        // Toutes les routes qui envoient un code passent par ici, y compris par `auth.api`, que la limite par IP ne couvre pas (revue du 05/11 : 5 codes de suite vers une boîte tierce).
+        if (ctx.path !== "/email-otp/send-verification-otp" && ctx.path !== "/email-otp/request-email-change") return
+        const corps = ctx.body as { email?: unknown; newEmail?: unknown } | undefined
+        const email = String(corps?.newEmail ?? corps?.email ?? "").toLowerCase()
         if (email && !(await prendreEnvoiCode(email))) throw new APIError("TOO_MANY_REQUESTS", { message: "Trop de codes demandés.", code: "TROP_DE_CODES" })
       }),
     },
