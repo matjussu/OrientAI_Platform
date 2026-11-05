@@ -3,6 +3,7 @@
  */
 import { Hono } from "hono"
 
+import { alerterMatteo } from "./alertes"
 import { auth, CODES_AUTH } from "./auth"
 import { AvisSchema, avisSigneValide } from "./avis"
 import { base, transaction } from "./base"
@@ -13,12 +14,15 @@ import { envoyerCourriel, enProduction, lireCourriels } from "./courriel"
 import { courrielAncienneAdresse, courrielParentSuppression, courrielSuppression } from "./gabarits"
 import { effacerInactifs } from "./inactivite"
 import { lireMoi } from "./moi"
+import { fermerDroitsExpires, outil } from "./outil"
 import { effacerCompte, modifierProfil, nettoyerAbandons, PatchProfilSchema, purgerEffacements } from "./profil"
 import { resilierPourSuppression } from "./resiliation"
 import { sujetDe } from "./billet"
 import { compteDepuisSession } from "./session"
 
 export const comptes = new Hono()
+
+comptes.route("/v1/outil", outil)
 
 const moi = (entetes: Headers) => lireMoi(entetes, ({ compteId, premium }) => lireCompteur(entetes, compteId, premium), (id) => hacherMarque(id))
 const hacherMarque = (id: string) => sujetDe(`compte:${id}`, process.env.CLAIRIERE_SUJET_SECRET ?? "")
@@ -174,6 +178,15 @@ comptes.post("/v1/rendez-vous/prevenir", async (c) => {
   return c.json({ ok: true })
 })
 
+/** Alertes de budget du moteur, signées comme l'avis (contrat, section 5). */
+comptes.post("/v1/moteur/alerte", async (c) => {
+  const corps = await c.req.text()
+  if (!avisSigneValide(corps, c.req.header("x-clairiere-avis"))) return c.json({ error: "Refusé.", code: "INTERNAL" }, 401)
+  const { seuil, texte } = (JSON.parse(corps) ?? {}) as { seuil?: unknown; texte?: unknown }
+  if (typeof seuil !== "string" || typeof texte !== "string" || texte.length > 500) return c.json({ error: "Alerte illisible.", code: "VALIDATION_ERROR" }, 400)
+  return c.json({ ok: true, envoyee: await alerterMatteo(seuil, texte) })
+})
+
 /** Saisie d'un code premium. Un compte déjà premium ne le consomme pas. */
 comptes.post("/v1/codes/utiliser", async (c) => {
   const compte = await compteDepuisSession(c.req.raw.headers)
@@ -197,5 +210,5 @@ comptes.post("/v1/taches/nettoyage", async (c) => {
   if (!secret || c.req.header("authorization") !== `Bearer ${secret}`) return c.json({ error: "Refusé.", code: "INTERNAL" }, 401)
   const abandons = await nettoyerAbandons()
   await purgerEffacements()
-  return c.json({ abandons, pannes: await solderToutesPannes(), ...(await effacerInactifs()) })
+  return c.json({ abandons, pannes: await solderToutesPannes(), droits_fermes: await fermerDroitsExpires(), ...(await effacerInactifs()) })
 })

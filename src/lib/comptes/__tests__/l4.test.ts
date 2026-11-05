@@ -225,7 +225,7 @@ describe("import à la première connexion", () => {
     const a = await inscrire()
     const bonne = conv()
     const crise = conv(undefined, { crise: CRISE })
-    const ancienne = { ...conv(), messages: conv().messages.map(({ clairiere: _c, ...m }) => m) } as StoredConversation
+    const ancienne = { ...conv(), messages: conv().messages.map((m) => ({ ...m, clairiere: undefined })) } as StoredConversation
     const vide = { ...conv(), messages: [conv().messages[0]] } as StoredConversation
     const r = await appeler("POST", "/v1/conversations/import", { conversations: [bonne, crise, ancienne, vide] }, a.cookie)
     expect(r.corps.importees).toEqual([bonne.id])
