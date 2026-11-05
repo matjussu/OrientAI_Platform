@@ -3,7 +3,7 @@
 import { CheckoutElementsProvider, ExpressCheckoutElement, PaymentElement, useCheckoutElements } from "@stripe/react-stripe-js/checkout"
 import type { Appearance } from "@stripe/stripe-js"
 import { loadStripe } from "@stripe/stripe-js"
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { createPortal } from "react-dom"
 
 export type ResultatPaiement = { ok: true } | { ok: false; message: string }
@@ -77,13 +77,11 @@ export function StripeCadre({ clientSecret, clePublique, enfant, onExpress }: { 
   const [champs, setChamps] = useState<HTMLElement | null>(null)
   const confirmerRef = useRef<Paiement["confirmer"] | null>(null)
   const stripe = useMemo(() => loadStripe(clePublique, { locale: "fr" }), [clePublique])
-  const paiement = useMemo<Paiement>(
-    () => ({
-      emplacements: { portefeuilles: setPortefeuilles, champs: setChamps },
-      confirmer: () => (confirmerRef.current ? confirmerRef.current() : Promise.resolve({ ok: false, message: "Le paiement n'est pas encore prêt. Réessayez dans un instant." })),
-    }),
+  const confirmer = useCallback<Paiement["confirmer"]>(
+    () => (confirmerRef.current ? confirmerRef.current() : Promise.resolve({ ok: false, message: "Le paiement n'est pas encore prêt. Réessayez dans un instant." })),
     [],
   )
+  const paiement = useMemo<Paiement>(() => ({ emplacements: { portefeuilles: setPortefeuilles, champs: setChamps }, confirmer }), [confirmer])
   const options = useMemo(() => {
     const origine = typeof window === "undefined" ? "" : window.location.origin
     return { clientSecret, elementsOptions: { appearance: APPARENCE, loader: "auto" as const, fonts: ["400", "600"].map((weight) => ({ family: POLICE, src: `url(${origine}${FICHIER_POLICE})`, weight })) } }

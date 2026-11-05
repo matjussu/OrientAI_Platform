@@ -1,8 +1,12 @@
 "use client"
 
+import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useRef, useState } from "react"
 
+import type { MurOuvert } from "@/components/parcours/Mur"
+
 import { useConversations } from "@/contexts/conversations-context"
+import { useDroits } from "@/contexts/droits-context"
 import type { Formations } from "@/lib/api/forme-schemas"
 import type { ApiError, Source } from "@/lib/api/schemas"
 import { fluxAvecReprise } from "@/lib/clairiere/attente-tour"
@@ -71,11 +75,14 @@ const REPLI_MS = 240 + 80
 const reduit = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
 
 export function useTour(conversationId: string) {
-  const { activeConversation, appendUserMessage, appendAssistantMessage, renameConversation, setStatus, registerInflightAbort } = useConversations()
+  const { activeConversation, appendUserMessage, appendAssistantMessage, retirerDerniereQuestion, renameConversation, setStatus, registerInflightAbort } = useConversations()
   const [titreEnAttente, setTitreEnAttente] = useState(false)
   const [enCours, setEnCours] = useState(false)
   const [etapes, setEtapes] = useState<EtapeAffichee[]>([])
   const [panne, setPanne] = useState<Panne | null>(null)
+  const [mur, setMur] = useState<MurOuvert | null>(null)
+  const droits = useDroits()
+  const router = useRouter()
   const [arrivee, setArrivee] = useState<Arrivee>(null)
   // Le tour abandonné finit côté moteur, le nouveau attend le verrou (B365, attente-tour.ts).
   const [reprise, setReprise] = useState(false)
@@ -109,6 +116,7 @@ export function useTour(conversationId: string) {
       if (!dejaAjoutee) appendUserMessage(question)
       setEnCours(true)
       setPanne(null)
+      setMur(null)
       setEtapes([])
       setArrivee(null)
       if (minuterie.current) clearTimeout(minuterie.current)
@@ -146,6 +154,7 @@ export function useTour(conversationId: string) {
           else if (e.type === "token") contenu += e.content
           else if (e.type === "done") {
             fini = true
+            droits.rafraichir()
             if (!contenu.trim()) {
               r.arreter()
               setPanne({ genre: "vide", question })
@@ -178,14 +187,22 @@ export function useTour(conversationId: string) {
               if (!neutre) renameConversation(conversationId, t ?? deriveTitle(question))
             }
           } else if (e.type === "mur") {
-            // L1 : le moteur est en pause et rien n'est dessiné avant LC (docs/comptes/CONTRACT.md, 3.2), donc la ligne de panne.
-            // La question reste dans la conversation, Réessayer la renvoie.
+            // Refus à l'envoi (D13 A, contrat 3.2) : le texte revient dans la barre, la question sort du fil, et le serveur a déjà
+            // laissé passer une détresse. C'est le seul endroit où le mur s'ouvre : tous les points d'entrée passent par ce tour.
             fini = true
             r.arreter()
-            setPanne({ genre: "indisponible", question, erreur: { error: "Pause.", code: e.code, ...(e.request_id ? { request_id: e.request_id } : {}) } })
+            retirerDerniereQuestion(conversationId)
+            setMur({ code: e.code, motif: e.motif ?? null, aide: e.aide === true, question })
+            droits.rafraichir()
           } else if (e.type === "error") {
             fini = true
             r.arreter()
+            // Compte sans date de naissance : aucune question ne part (contrat 3.4). Retour à l'étape qui manque.
+            if (e.code === "ONBOARDING_REQUIS") {
+              retirerDerniereQuestion(conversationId)
+              router.push(`/bienvenue/${droits.moi?.onboarding ?? "naissance"}`)
+              return
+            }
             // Erreur du moteur (ORIENTIA_TIMEOUT, MODELE_EN_PANNE, INTERNAL, REPONSE_VIDE), du relais (HTTP) ou délai du
             // client : écran 4.3. Le message et l'identifiant ne sont pas montrés (README de l'atelier, Pannes) ; ils
             // restent dans l'état pour le journal du navigateur.
@@ -212,11 +229,11 @@ export function useTour(conversationId: string) {
         setStatus("idle")
       }
     },
-    [activeConversation, appendUserMessage, appendAssistantMessage, renameConversation, conversationId, registerInflightAbort, setStatus],
+    [activeConversation, appendUserMessage, appendAssistantMessage, renameConversation, conversationId, registerInflightAbort, setStatus, retirerDerniereQuestion, droits, router],
   )
 
   const arreter = useCallback(() => abort.current?.abort(), [])
   /** Réessayer, Relancer (4.2 à 4.4) : la question en panne, déjà dans la conversation, sans nouvelle bulle. */
   const reessayer = useCallback((question: string) => void lancer(question, true), [lancer])
-  return { lancer, arreter, reessayer, enCours, etapes, panne, titreEnAttente, arrivee, reprise, phrase }
+  return { lancer, arreter, reessayer, enCours, etapes, panne, mur, fermerMur: () => setMur(null), titreEnAttente, arrivee, reprise, phrase }
 }

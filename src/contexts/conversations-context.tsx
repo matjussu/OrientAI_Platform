@@ -38,6 +38,8 @@ interface ConversationsContextValue {
     message: Omit<StoredMessage, "id" | "role" | "createdAt">,
   ) => string | null
   deleteConversation: (id: string) => void
+  /** Retire la dernière question d'une conversation : refusée à l'envoi, elle retourne dans la barre (D13 A). */
+  retirerDerniereQuestion: (id: string) => void
   renameConversation: (id: string, title: string) => void
   /** Réponse signalée (refonte Clairière, écran 4.6) ; ne change ni l'ordre ni la date de la conversation. */
   marquerSignale: (conversationId: string, messageId: string) => void
@@ -244,6 +246,16 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
     [],
   )
 
+  const retirerDerniereQuestion = useCallback((id: string) => {
+    setHistory((prev) => ({
+      ...prev,
+      conversations: prev.conversations.map((c) => {
+        if (c.id !== id || c.messages.at(-1)?.role !== "user") return c
+        return { ...c, messages: c.messages.slice(0, -1) }
+      }),
+    }))
+  }, [])
+
   const deleteConversation = useCallback(
     (id: string) => {
       setHistory((prev) => ({
@@ -293,6 +305,7 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
       appendUserMessage,
       appendAssistantMessage,
       deleteConversation,
+      retirerDerniereQuestion,
       renameConversation,
       marquerSignale,
       clearAll,
@@ -310,6 +323,7 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
       appendUserMessage,
       appendAssistantMessage,
       deleteConversation,
+      retirerDerniereQuestion,
       renameConversation,
       marquerSignale,
       clearAll,

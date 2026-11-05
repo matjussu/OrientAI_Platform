@@ -11,6 +11,7 @@ import { SymboleVoyageur } from "@/components/clairiere/conversation/SymboleVoya
 import { ChampConversation, Etapes, VueConversationOrdi, VueConversationTel, type EtapeAffichee } from "@/components/clairiere/conversation/VueConversation"
 import { prendreEnAttente, useTour } from "@/components/clairiere/conversation/use-tour"
 import { useConversations } from "@/contexts/conversations-context"
+import { useDroits } from "@/contexts/droits-context"
 import { ETAPE_REPRISE } from "@/lib/clairiere/attente-tour"
 import { espacesFines } from "@/lib/clairiere/corps"
 import { modeleReponse } from "@/lib/clairiere/reponse"
@@ -51,6 +52,22 @@ export function PageConversation() {
   const conversation = conversations.find((c) => c.id === id) ?? null
   const existe = conversation !== null
   const tour = useTour(id)
+  const droits = useDroits()
+  const { deleteConversation } = useConversations()
+  // COMPTE_REQUIS : l'invitation (17.2). Mur sur une conversation restée vide, donc parti de l'accueil : retour à l'accueil, la carte s'y
+  // ouvre avec le texte dans la barre (19.5). La détresse n'arrive jamais ici : le moteur la sert avant tout refus (contrat, 3.3).
+  useEffect(() => {
+    const mur = tour.mur
+    if (!mur) return
+    const vide = !conversations.find((c) => c.id === id)?.messages.length
+    if (vide) {
+      deleteConversation(id)
+      router.replace(`/?question=${encodeURIComponent(mur.question ?? "")}&mur=${mur.code}${mur.motif ? `&motif=${mur.motif}` : ""}`)
+      return
+    }
+    if (mur.code === "COMPTE_REQUIS") droits.ouvrirInvitation({ retour: `/conversation/${id}` })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- une fois par mur ouvert
+  }, [tour.mur])
   const lance = useRef(false)
   // Vrai une fois décidé s'il y a une question de l'accueil à lancer : avant, une question sans réponse est peut-être
   // celle qui va partir, et sa ligne de panne ne doit pas apparaître le temps d'une image.
@@ -222,6 +239,8 @@ export function PageConversation() {
           )}
         </div>
       )}
+      {/* Filtre en panne à quota vide : personne ne peut dire s'il s'agit d'une détresse (contrat, 3.3). Texte de Matteo 12358, AIDE_DOUX du moteur. */}
+      {tour.mur?.aide && <p className="doux">Si c&apos;est lourd en ce moment, tu peux en parler au psy de ton lycée ou de ta fac, ou à une personne de confiance.</p>}
       {!scene && panne && <LignePanne genre={panne.genre} onReessayer={() => tour.reessayer(panne.question)} />}
     </>
   )
@@ -231,7 +250,7 @@ export function PageConversation() {
   const derniereReponse = messages.findLast((m) => m.role === "assistant")
   const apresCrise = Boolean(derniereReponse && messages.at(-1) === derniereReponse && donneesDone(derniereReponse).crise)
   const champ = (variante: Variante) => (
-    <ChampConversation variante={variante} enCours={tour.enCours} apresCrise={apresCrise} onEnvoyer={(q) => void tour.lancer(q)} onArreter={tour.arreter} />
+    <ChampConversation variante={variante} enCours={tour.enCours} apresCrise={apresCrise} onEnvoyer={(q) => void tour.lancer(q)} onArreter={tour.arreter} mur={tour.mur} onFermerMur={tour.fermerMur} retour={`/conversation/${id}`} />
   )
   const calque = (variante: Variante) =>
     signal ? <FenetreSignaler key={signal.messageId} variante={variante} etat={signal.etat} onFini={finSignal} onEnvoyer={(motif, detail) => void envoyer(motif, detail)} /> : undefined

@@ -1,0 +1,43 @@
+"use client"
+
+import { useCallback } from "react"
+
+import { Coquille, useCoquille } from "@/components/clairiere/Coquille"
+
+import CompteOrdi from "./gen/CompteOrdi.gen"
+import CompteTel from "./gen/CompteTel.gen"
+import { MachineCompte as MachineBrute } from "./MachineCompte"
+
+// La machine vient de l'atelier, sans types, jusqu'à son branchement au réel (LD).
+const Machine = MachineBrute as unknown as React.ComponentType<Record<string, unknown>>
+
+type Vals = Record<string, unknown>
+
+function Tel({ v }: { v: Vals }) {
+  const { ouvrirMenu } = useCoquille()
+  return <CompteTel v={{ ...v, ouvrir_menu: ouvrirMenu }} />
+}
+
+/** Mon compte vit dans la coquille du site (étude v2, section 6.1), sans scène : une machine, deux mises en page. */
+function Vue({ v }: { v: Vals }) {
+  return (
+    <Coquille
+      ordi={
+        <main data-compte="ordi" style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
+          <CompteOrdi v={v} />
+        </main>
+      }
+      tel={
+        <div data-compte="tel" style={{ display: "contents" }}>
+          <Tel v={v} />
+        </div>
+      }
+      styleTel={{ position: "relative", overflow: "hidden", background: "#F4F1E8", padding: "8px", display: "flex", flexDirection: "column", color: "#1F3D2B" }}
+    />
+  )
+}
+
+export function PageCompte({ depart, reel }: { depart?: Vals; reel?: unknown }) {
+  const VueStable = useCallback(({ v }: { v: Vals }) => <Vue v={v} />, [])
+  return <Machine key={depart ? JSON.stringify(depart) : "reel"} depart={depart} reel={reel} Vue={VueStable} />
+}

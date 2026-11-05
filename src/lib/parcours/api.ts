@@ -50,3 +50,11 @@ export async function lireMoi(): Promise<Moi | null> {
     return null
   }
 }
+
+export const demanderChangementEmail = (email: string) => appel("/api/v1/compte/email", { method: "POST", body: JSON.stringify({ email }) })
+export const confirmerEmail = (email: string, code: string) => appel("/api/v1/compte/email/confirmer", { method: "POST", body: JSON.stringify({ email, code }) })
+export const supprimerCompte = () => appel("/api/v1/compte", { method: "DELETE" })
+export const seDeconnecter = () => appel("/api/auth/sign-out", { method: "POST", body: "{}" })
+export const utiliserCode = (code: string) => appel("/api/v1/codes/utiliser", { method: "POST", body: JSON.stringify({ code }) })
+export const resilier = () => appel("/api/v1/abonnement/resilier", { method: "POST", body: "{}" })
+export const reprendre = () => appel("/api/v1/abonnement/reprendre", { method: "POST", body: "{}" })

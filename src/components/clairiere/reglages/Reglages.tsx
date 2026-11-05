@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react"
 
 import { useConversations } from "@/contexts/conversations-context"
+import { useDroits } from "@/contexts/droits-context"
 import { usePossibilites } from "@/contexts/possibilites-context"
 import { useProfile } from "@/contexts/profile-context"
 import { useA11yPrefs, type TailleTexte } from "@/hooks/use-a11y-prefs"
@@ -246,6 +247,53 @@ function Donnees({ page, tel }: { page: Page; tel: boolean }) {
   )
 }
 
+/** Écrans Reg-1 (connecté) et 19.24 (sans compte, décision D19) : le compte vit dans Mon compte, l'appareil se vide ici tant qu'on n'est pas connecté. */
+function VotreCompte({ tel, connecte }: { tel: boolean; connecte: boolean }) {
+  const id = tel ? "g-compte-tel" : "g-compte"
+  const [vide, setVide] = useState(false)
+  return (
+    <section className="regl-bloc" aria-labelledby={id}>
+      <h2 id={id}>VOTRE COMPTE</h2>
+      <div className="regl-carte">
+        <Link className="regl-ligne lien" href={connecte ? "/compte" : "/connexion?retour=%2Freglages"}>
+          <span>
+            <b>{connecte ? "Mon compte" : "Se connecter"}</b>
+            <small>{connecte ? "Vos informations, votre abonnement, vos données." : "Ou créer un compte gratuit."}</small>
+          </span>
+          <IcoSuite />
+        </Link>
+        {!connecte && !vide && (
+          <div className="regl-ligne">
+            <span>
+              <b>Effacer cet appareil</b>
+              <small>Votre question et vos formations gardées ici.</small>
+            </span>
+            <button
+              type="button"
+              className="co-l"
+              onClick={() => {
+                effacerTout()
+                setVide(true)
+              }}
+              style={{ padding: "0", border: "0", background: "none", color: "#A92409", font: "inherit", fontSize: "15px", fontWeight: "600", textDecoration: "underline", cursor: "pointer" }}
+            >
+              Effacer
+            </button>
+          </div>
+        )}
+        {!connecte && vide && (
+          <div className="regl-ligne">
+            <span>
+              <b>Cet appareil est vide</b>
+              <small>Il ne garde plus rien.</small>
+            </span>
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
 function APropos({ tel }: { tel: boolean }) {
   const id = tel ? "g-propos-tel" : "g-propos"
   const reportee = (titre: string) => (
@@ -382,11 +430,11 @@ function PageOrdi({ page }: { page: Page }) {
             </div>
             <div className="regl-grille">
               <div className="regl-col">
-                <Vous page={page} tel={false} />
+                {!moi && <Vous page={page} tel={false} />}
                 <Lecture page={page} tel={false} />
               </div>
               <div className="regl-col">
-                <Donnees page={page} tel={false} />
+                {moi ? <VotreCompte tel={false} connecte={moi.connecte} /> : <Donnees page={page} tel={false} />}
                 <APropos tel={false} />
               </div>
             </div>
@@ -421,9 +469,9 @@ function PageTel({ page }: { page: Page }) {
         </div>
         <div style={{ flex: "1", minHeight: "0", overflow: "hidden", position: "relative" }}>
           <div ref={ref} className="ech-page regl-defile" style={{ position: "absolute", inset: "0", overflowY: "auto", scrollbarWidth: "none", padding: "18px 16px 24px", display: "flex", flexDirection: "column", gap: "24px" }}>
-            <Vous page={page} tel />
+            {!moi && <Vous page={page} tel />}
             <Lecture page={page} tel />
-            <Donnees page={page} tel />
+            {moi ? <VotreCompte tel connecte={moi.connecte} /> : <Donnees page={page} tel />}
             <APropos tel />
           </div>
           {fondus.haut && <div aria-hidden="true" data-fondu="haut" style={FONDU_HAUT} />}
@@ -438,6 +486,8 @@ function PageTel({ page }: { page: Page }) {
 
 function Contenu({ vue }: { vue: "ordi" | "tel" }): ReactNode {
   const page = usePage()
+  // Droits inconnus ou en panne : la page d'avant, qui ne promet rien sur un compte.
+  const { moi } = useDroits()
   return vue === "ordi" ? <PageOrdi page={page} /> : <PageTel page={page} />
 }
 

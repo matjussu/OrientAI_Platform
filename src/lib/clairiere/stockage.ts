@@ -13,4 +13,6 @@ export const CLES_STOCKAGE = [
   "orientai_possibilites_v1",
   "orientai_possibilites_v1_illisible",
   CLE_RENDEZ_VOUS,
+  // Dernière lecture de /v1/moi (contrat, section 6) : confort d'affichage, jamais une garantie.
+  "clairiere_droits_v1",
 ] as const

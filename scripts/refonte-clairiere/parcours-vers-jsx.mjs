@@ -252,6 +252,12 @@ function compte(cote) {
   const Nom = cote === "ordi" ? "CompteOrdi" : "CompteTel"
   const menu = lecture.querySelector('button[aria-label="Menu"]')
   if (menu) menu.setAttribute("onclick", "{{ ouvrir_menu }}")
+  // Changement d'adresse : le contrat passe par un code, l'atelier dessine un lien. Même encart, un champ en plus, noté dans ECARTS.md.
+  const avis = lecture.querySelector(".co-avis-l")
+  const consigne = avis?.querySelector("small")
+  if (!consigne) throw new Error("encart du changement d'adresse introuvable")
+  consigne.textContent = "Un code vient de partir à {{ mail_lien }}. Votre adresse change quand vous le saisissez ici. Sans code, rien ne change."
+  avis.querySelector("span").insertAdjacentHTML("afterend", '<div style="display: flex; align-items: center; gap: 10px"><input class="co-f" style="width: 150px" type="text" inputmode="numeric" autocomplete="one-time-code" aria-label="Code à 6 chiffres" value="{{ mail_code }}" onchange="{{ s_mail_code }}"><button type="button" class="co-l" onclick="{{ confirme_mail }}" style="font-size: 15px">Confirmer</button></div><small role="status">{{ mail_err }}</small>')
   const dedans = [lecture, ...feuilles].map((c) => noeud(c, 3)).join("\n")
   writeFileSync(join(sortie, `${Nom}.gen.tsx`), `/* eslint-disable */
 // @ts-nocheck
@@ -264,6 +270,28 @@ ${dedans}
   )
 }
 `)
+}
+
+// ---- Les morceaux du mur, posés dans la vraie conversation et le vrai accueil (LC). ----
+function morceaux(cote) {
+  const s = lire(`I10-1-${cote}.dc.html`)
+  const corps = s.match(/<\/helmet>([\s\S]*?)<\/x-dc>/)[1]
+  const doc = new JSDOM(`<!doctype html><body>${corps}</body>`).window.document
+  const barres = [...doc.querySelectorAll(".mu-barre")]
+  if (barres.length !== 2) throw new Error(`deux barres attendues, ${barres.length} lues`)
+  const carte = (b) => b.querySelector("article.mu-carte")
+  const invitation = doc.querySelector(".vi-fond")
+  const pastilles = [...doc.querySelectorAll("sc-if")].filter((c) => c.querySelector(":scope > button.mu-etat")).filter((c, i, t) => t.findIndex((x) => x.getAttribute("value") === c.getAttribute("value")) === i)
+  if (!pastilles.length) throw new Error("aucune pastille lue")
+  const Nom = cote === "ordi" ? "MurOrdi" : "MurTel"
+  const fn = (nom, jsx) => `export function ${nom}({ v }: { v: any }) {\n  return (\n    <>\n${jsx}\n    </>\n  )\n}\n`
+  writeFileSync(join(sortie, `${Nom}.gen.tsx`), `/* eslint-disable */
+// @ts-nocheck
+// Généré par scripts/refonte-clairiere/parcours-vers-jsx.mjs depuis l'atelier (I10-1-${cote}). Ne pas modifier à la main.
+${fn("CarteAccueil", noeud(carte(barres[0]), 3))}
+${fn("CarteConversation", noeud(carte(barres[1]), 3))}
+${fn("Invitation", noeud(invitation, 3))}
+${fn("Pastilles", pastilles.map((c) => noeud(c, 3)).join("\n"))}`)
 }
 
 // L'état de départ de Mon compte, par son vrai constructeur : il pose encore des champs après le littéral.
@@ -285,5 +313,7 @@ scene("tel")
 style()
 compte("ordi")
 compte("tel")
+morceaux("ordi")
+morceaux("tel")
 style({ base: "Compte-2", attr: "data-compte", fichier: "compte.css", suffixe: "\n" })
 console.log(`écrans du parcours : ${etats()}, de Mon compte : ${etatsCompte()}`)

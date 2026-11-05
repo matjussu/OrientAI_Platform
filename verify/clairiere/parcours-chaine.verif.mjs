@@ -122,6 +122,123 @@ const a3 = adresse(3)
   await ctx.close()
 }
 
+// ---- LC : le mur, sur le vrai compteur et le faux moteur. ----
+const COMPTE = (a) => sql(`select id from comptes where lower(email) = '${a}'`)
+async function poser(p, q, variante = ".cq-tel") {
+  const barre = p.locator(variante).getByLabel("Votre question")
+  await barre.fill(q)
+  await p.locator(variante).getByRole("button", { name: "Envoyer" }).click()
+}
+const bulle = (p, q) => p.locator(".cq-tel .bulle-moi").filter({ hasText: q })
+
+// 5. Sans compte : une question servie, la suivante ouvre l'invitation, le texte reste.
+{
+  const { ctx, page: p, erreurs } = await ouvrir()
+  await p.goto(`${BASE}/`)
+  await poser(p, "Quelles licences de maths à Rennes ?")
+  await p.waitForURL(/\/conversation\//, { timeout: 20000 })
+  await p.locator(".cq-tel .claire").first().waitFor({ timeout: 25000 })
+  await p.getByRole("button", { name: "S'inscrire" }).waitFor({ timeout: 10000 })
+  check(true, "5. sans compte : la première question est servie, la pastille dit S'inscrire")
+  await p.locator(".cq-tel").getByRole("button", { name: "Envoyer" }).waitFor({ timeout: 25000 })
+  await poser(p, "Et les débouchés de cette licence ?")
+  await p.getByRole("dialog", { name: "Inscrivez-vous" }).waitFor({ timeout: 25000 })
+  check(await p.locator(".cq-tel").getByLabel("Votre question").inputValue() === "Et les débouchés de cette licence ?", "5. COMPTE_REQUIS : l'invitation s'ouvre, le texte reste dans la barre")
+  check(await bulle(p, "Et les débouchés").count() === 0, "5. la question refusée sort du fil")
+  const conv = new URL(p.url()).pathname
+  await p.getByRole("button", { name: "Créez votre compte gratuitement" }).click()
+  await p.waitForURL("**/inscription?retour=*", { timeout: 15000 })
+  check(new URL(p.url()).searchParams.get("retour") === conv, "5. créer un compte garde l'adresse de retour")
+  check(!erreurs.length, `5. aucune erreur de page (${erreurs[0] ?? ""})`)
+  await ctx.close()
+}
+
+// 6 à 9 : un compte gratuit, connecté par le vrai parcours.
+const a6 = adresse(6)
+{
+  const { ctx, page: p, erreurs } = await ouvrir()
+  await jusquAuCode(p, a6)
+  await p.waitForURL("**/bienvenue/naissance", { timeout: 20000 })
+  await p.getByLabel(/Date de naissance/).fill("14032005")
+  await p.waitForURL("**/bienvenue/classe", { timeout: 20000 })
+  await p.getByRole("button", { name: "Terminale" }).click()
+  await p.waitForURL("**/bienvenue/filiere", { timeout: 20000 })
+  await p.getByRole("button", { name: "Générale", exact: true }).click()
+  await p.waitForURL("**/bienvenue/prenom", { timeout: 20000 })
+  await p.getByLabel("Votre prénom").fill("Léa")
+  await p.getByRole("button", { name: "Continuer" }).click()
+  await p.waitForURL("**/offres", { timeout: 20000 })
+  await p.getByRole("link", { name: "Continuer gratuitement" }).click()
+  await p.waitForURL(`${BASE}/`, { timeout: 20000 })
+  // Cinq questions réelles au compteur, sur le faux moteur.
+  await poser(p, "Question numéro un sur les licences ?")
+  await p.waitForURL(/\/conversation\//, { timeout: 20000 })
+  await p.locator(".cq-tel").getByRole("button", { name: "Envoyer" }).waitFor({ timeout: 25000 })
+  for (const n of ["deux", "trois", "quatre", "cinq"]) {
+    await poser(p, `Question numéro ${n} sur les licences ?`)
+    await p.locator(".cq-tel .claire").nth(["deux", "trois", "quatre", "cinq"].indexOf(n) + 1).waitFor({ timeout: 25000 })
+    await p.locator(".cq-tel").getByRole("button", { name: "Envoyer" }).waitFor({ timeout: 25000 })
+  }
+  const reste = async () => (await (await p.request.get(`${BASE}/api/v1/moi`)).json()).reste
+  await p.waitForTimeout(1500)
+  check((await reste()) === 0, `6. cinq questions soldées par le serveur (reste ${await reste()})`)
+  await p.getByRole("button", { name: "Voir les offres" }).first().waitFor({ timeout: 10000 })
+  check(true, "6. la pastille dit Voir les offres")
+
+  // 6. Sixième question : refus à l'envoi, le texte reste.
+  await poser(p, "Une sixième question sur les bourses ?")
+  const carte = p.getByRole("dialog", { name: "Vous avez épuisé votre nombre de questions" }).locator("visible=true")
+  await carte.waitFor({ timeout: 25000 })
+  check(await p.locator(".cq-tel").getByLabel("Votre question").inputValue() === "Une sixième question sur les bourses ?", "6. QUOTA_EPUISE : la carte s'ouvre, le texte reste dans la barre")
+  check(await bulle(p, "Une sixième").count() === 0, "6. la question refusée sort du fil")
+  await p.locator('.cq-tel button:has-text("Plus tard")').click()
+  await p.waitForTimeout(500)
+  check(await p.locator('.cq-tel .mu-barre[data-mur="oui"]').count() === 0, "6. Plus tard referme la carte")
+
+  // 7. La détresse passe toujours : le filtre tourne avant le mur.
+  await poser(p, "faux:crise je n'en peux plus")
+  // La crise structurée affiche les numéros, pas le texte du moteur (Reponse.tsx, Crise).
+  await p.locator('.cq-tel a[href="tel:3114"]').first().waitFor({ timeout: 25000 })
+  check(await p.locator('.cq-tel .mu-barre[data-mur="oui"]').count() === 0, "7. crise à quota vide : servie, sans mur")
+  await p.locator(".cq-tel").getByRole("button", { name: "Envoyer" }).waitFor({ timeout: 25000 })
+
+  // 8. Filtre en panne à quota vide : la carte, et l'aide douce avec.
+  await poser(p, "faux:filtre une question normale")
+  await carte.waitFor({ timeout: 25000 })
+  check(await p.locator(".cq-tel").getByText("tu peux en parler au psy de ton lycée").isVisible(), "8. filtre en panne à quota vide : l'aide douce s'affiche avec le mur")
+  await p.locator('.cq-tel button:has-text("Plus tard")').click()
+  await p.waitForTimeout(400)
+
+  // 9. Depuis le mur : les offres, et retour à la conversation.
+  const conv = new URL(p.url()).pathname
+  await p.getByRole("button", { name: "Voir les offres" }).first().click()
+  await p.waitForURL("**/offres?depuis=mur*", { timeout: 15000 })
+  await titre(p, "Continuer maintenant")
+  await p.getByRole("button", { name: "Attendre samedi" }).click()
+  await p.waitForURL(`**${conv}`, { timeout: 15000 })
+  check(true, "9. offres depuis le mur, Attendre samedi ramène à la conversation")
+
+  // 10. Mur depuis l'accueil : la carte s'ouvre sur l'accueil, conversation vide retirée.
+  await p.goto(`${BASE}/`)
+  await poser(p, "Une question depuis l'accueil, au mur ?")
+  await carte.waitFor({ timeout: 25000 })
+  await p.waitForURL((u) => u.pathname === "/" && !u.search, { timeout: 5000 })
+  check(await p.locator(".cq-tel").getByLabel("Votre question").inputValue() === "Une question depuis l'accueil, au mur ?", "10. mur depuis l'accueil (19.5) : la carte y est, le texte aussi")
+  check(!new URL(p.url()).search, "10. l'adresse est nettoyée : un rechargement ne rouvre rien")
+
+  // 11. Pause à 40 par jour, posée en base : la carte de pause, sans offres.
+  const id = COMPTE(a6)
+  check(Boolean(id), "11. compte retrouvé en base")
+  sql(`insert into pauses (compte_id, motif) values ('${id}', 'quarante')`)
+  await p.goto(`${BASE}/`)
+  await poser(p, "Encore une question un jour de pause ?")
+  const pause = p.getByRole("dialog", { name: "Vous avez beaucoup demandé à Claire aujourd'hui" }).locator("visible=true")
+  await pause.waitFor({ timeout: 25000 })
+  check(await p.locator('.cq-tel button:has-text("Compris")').count() === 1, "11. PAUSE quarante : 19.6, avec Compris et sans offres")
+  check(!erreurs.length, `6 à 11. aucune erreur de page (${erreurs[0] ?? ""})`)
+  await ctx.close()
+}
+
 await nav.close()
 if (!total) throw new Error("aucun contrôle joué")
 console.log(`${total - echecs} verts sur ${total}`)

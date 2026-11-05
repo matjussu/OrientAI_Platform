@@ -63,7 +63,11 @@ function Dedans() {
       retour,
       naviguer: (e: string, mode: string) => {
         const c = cheminDeLEtape(e, mode)
-        if (c) router.push(depuis ? `${c}?depuis=${depuis}` : retour !== "/" ? `${c}?retour=${encodeURIComponent(retour)}` : c)
+        if (!c) return
+        const q = new URLSearchParams()
+        if (depuis) q.set("depuis", depuis)
+        if (retour !== "/") q.set("retour", retour)
+        router.push(q.size ? `${c}?${q}` : c)
       },
       sortir: (c: string) => router.push(c),
     }),

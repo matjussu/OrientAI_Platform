@@ -523,7 +523,7 @@ export class Machine extends Component {
     v.code_refuse = s.code_phase === 'no'; v.code_attente = s.code_phase === 'type' || s.code_phase === 'check';
     v.courriel_aff = s.courriel.trim() || 'lea@exemple.fr';
     v.changer_adresse = () => this.avancer('courriel');
-    v.pick_retour = () => { this.redresser(); this.setState({ sans_compte: false, invit: false }); this.avancer('retour'); };
+    v.pick_retour = () => { this.redresser(); if (this.props.reel) { this.props.reel.sortir(this.props.reel.retour); return; } this.setState({ sans_compte: false, invit: false }); this.avancer('retour'); };
     v.q_hors = s.q_hors;
     v.conv_scene = v.avec_conv ? 'oui' : 'non';
     v.en_mur = s.ctx === 'mur'; v.en_visite = s.ctx === 'visite'; v.hors_mur = s.ctx !== 'mur' && s.ctx !== 'visite';
@@ -544,9 +544,9 @@ export class Machine extends Component {
     v.voir_offres = () => this.voirOffres();
     v.fermer_mur = (e) => { e.stopPropagation(); this.fermerMur(); };
     v.touche_mur = (e) => { if (e.key === 'Escape') this.fermerMur(); };
-    v.pick_attendre = () => { this.redresser(); this.avancer('epuise'); };
+    v.pick_attendre = () => { this.redresser(); if (this.props.reel) { this.props.reel.sortir(this.props.reel.retour); return; } this.avancer('epuise'); };
     /* sa question écrite l'attend dans la barre */
-    v.voir_reponse = () => { this.setState((st) => ({ q: st.q || QUESTION_6 })); this.avancer('premium'); };
+    v.voir_reponse = () => { if (this.props.reel) { this.props.reel.sortir(this.props.reel.retour); return; } this.setState((st) => ({ q: st.q || QUESTION_6 })); this.avancer('premium'); };
     v.pense = s.pense; v.repondu = !s.pense;
     v.avec_pas = ['naissance', 'classe', 'filiere', 'prenom'].includes(s.etape);
     v.avec_retour = ['classe', 'filiere', 'prenom', 'mineur', 'paiement', 'courriel', 'code'].includes(s.etape) || (s.etape === 'bienvenue' && s.ctx === 'mur');
