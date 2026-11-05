@@ -58,6 +58,7 @@ export function RendezVousBientot() {
     <Coquille
       ordi={
         <main data-rdv="ordi" data-parcours="ordi" style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
+          <h1 className="vh">Rendez-vous</h1>
           <RdvOrdi v={v} />
         </main>
       }
