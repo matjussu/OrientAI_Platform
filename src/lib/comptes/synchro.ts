@@ -4,7 +4,7 @@
  *
  * Sans compte : aucun appel. Panne de la lecture ou de l'écriture : rien ne bloque l'élève, l'appareil garde tout.
  */
-import { CLES_STOCKAGE } from "@/lib/clairiere/stockage"
+import { effacerTout } from "@/lib/clairiere/effacement"
 import type { StoredConversation, StoredHistory } from "@/lib/storage/conversations"
 
 export const CLE_MARQUE = "orientai_compte_marque_v1"
@@ -14,14 +14,8 @@ export const CLE_LOCALES = "orientai_conversations_locales_v1"
  * Rangés par compte, sous sa marque opaque : un `*` en attente, rejoué sur le compte suivant de l'appareil, effacerait les conversations d'un autre élève. Survit à la déconnexion (`CLES_SURVIVANTES`).
  */
 export const CLE_EFFACEMENTS = "orientai_effacements_en_attente_v1"
-/**
- * Ce qu'un compte a laissé sur l'appareil quand sa session est morte sans déconnexion, rangé sous sa marque, et rendu à lui seul. Effacé par « Tout effacer » et par la déconnexion du compte suivant, comme le reste.
- * Ranger et non effacer : une conversation de détresse n'existe que sur l'appareil (décision de Matteo, 14272), et une session qui expire n'est pas une demande d'effacer.
- */
-export const CLE_RANGE = "orientai_appareil_range_v1"
-const CLE_HISTORIQUE = "orientai_history_v2"
-/** Toute autre clé du site se range d'office : une clé ajoutée demain ne resterait pas sous les yeux du compte suivant. L'accessibilité est un réglage de l'appareil. */
-const HORS_RANGEMENT = new Set<string>(["orientai_a11y_prefs_v1", CLE_MARQUE, CLE_RANGE])
+/** Un réglage de l'appareil, pas une donnée du compte : quelqu'un qui lit en police adaptée n'a rien demandé d'autre que de garder son réglage. */
+const CLE_ACCESSIBILITE = "orientai_a11y_prefs_v1"
 const LOT = 10
 export const ESSAIS_ATTENTE_MS = [2_000, 5_000, 15_000, 30_000, 60_000]
 
@@ -52,52 +46,14 @@ const marquerLocale = (id: string) => {
   poser(CLE_LOCALES, JSON.stringify([...s]))
 }
 
-type Range = Record<string, Record<string, string>>
-const lireRange = (): Range => {
-  try {
-    const v = JSON.parse(lire(CLE_RANGE) ?? "{}") as unknown
-    return v && typeof v === "object" && !Array.isArray(v) ? (v as Range) : {}
-  } catch {
-    return {}
-  }
-}
-const retirer = (c: string) => {
-  try {
-    window.localStorage.removeItem(c)
-  } catch {}
-}
-
-/** Retire d'abord, écrit ensuite : le rangement ne demande jamais deux fois la place. Stockage plein : le compte perd ce qui était là, le suivant ne le lit pas. C'est l'ordre voulu. */
-function rangerLAppareil(marque: string): void {
-  const valeurs: Record<string, string> = {}
-  for (const c of CLES_STOCKAGE) {
-    if (HORS_RANGEMENT.has(c)) continue
-    const v = lire(c)
-    if (v !== null) valeurs[c] = v
-    retirer(c)
-  }
-  retirer(CLE_MARQUE)
-  poser(CLE_RANGE, JSON.stringify({ ...lireRange(), [marque]: valeurs }))
-}
-
-/** Rend à ce compte ce qui était rangé pour lui. Ce qui est déjà sur l'appareil est plus récent et reste. Rend vrai si quelque chose est revenu : les contextes ont déjà lu le stockage, il faut recharger. */
-function reprendreLAppareil(marque: string): boolean {
-  const range = lireRange()
-  const valeurs = range[marque]
-  if (!valeurs) return false
-  for (const [c, v] of Object.entries(valeurs)) {
-    const ici = lire(c)
-    if (ici === null) poser(c, v)
-    else if (c === CLE_LOCALES) poser(c, JSON.stringify([...new Set([...(JSON.parse(ici) as string[]), ...(JSON.parse(v) as string[])])]))
-    else if (c === CLE_HISTORIQUE) {
-      const h = JSON.parse(ici) as StoredHistory
-      poser(c, JSON.stringify({ ...h, conversations: fusionner(h.conversations, (JSON.parse(v) as StoredHistory).conversations) }))
-    }
-  }
-  delete range[marque]
-  if (Object.keys(range).length) poser(CLE_RANGE, JSON.stringify(range))
-  else retirer(CLE_RANGE)
-  return true
+/**
+ * La session d'un compte est morte sans déconnexion : ce qu'il a laissé s'efface, détresse comprise (décision 14331 de Matteo). Une conversation synchronisée revient du serveur à son retour, une locale est perdue.
+ * Les effacements en attente restent (`CLES_SURVIVANTES`) : des identifiants sous une marque opaque, aucun texte, qui ne partent que sur ce compte, avant toute relecture.
+ */
+function effacerLAppareil(): void {
+  const accessibilite = lire(CLE_ACCESSIBILITE)
+  effacerTout()
+  if (accessibilite !== null) poser(CLE_ACCESSIBILITE, accessibilite)
 }
 
 let connecte = false
@@ -231,9 +187,9 @@ export function fusionner(local: StoredConversation[], serveur: StoredConversati
 /**
  * À chaque page, et après une connexion : lit l'état, importe une fois, relit le serveur.
  *
- * L'appareil porte la marque d'un compte qui n'est plus celui qui parle (session expirée à 30 jours, compte supprimé ailleurs) : ce qu'il a laissé se range, puis la page recharge pour que chaque contexte relise un stockage vide.
+ * L'appareil porte la marque d'un compte qui n'est plus celui qui parle (session expirée à 30 jours, compte supprimé ailleurs) : ce qu'il a laissé s'efface (`effacerLAppareil`), puis la page recharge pour que chaque contexte relise un stockage vide.
  * Laisser ces conversations en les marquant locales les mettait dans la barre du compte suivant (recette du 05/11), et devant tout visiteur du navigateur. Il reste un instant, entre la lecture du stockage et la réponse de `/moi`, où elles s'affichent au premier chargement.
- * Une panne de `/moi` ne range rien : elle ne dit pas qui parle.
+ * Une panne de `/moi` n'efface rien : elle ne dit pas qui parle, et le serveur n'y répond pas 200 (mesuré dans `l3.test.ts`, base injoignable).
  */
 export async function arrivee(
   conversations: StoredConversation[],
@@ -251,7 +207,7 @@ export async function arrivee(
       // Rien ne part plus d'ici avant le rechargement : la mémoire de la page tient encore ces conversations.
       connecte = false
       marqueCourante = null
-      rangerLAppareil(marque)
+      effacerLAppareil()
       // Marque restée, stockage en panne : recharger ne changerait rien, et recommencerait.
       if (lire(CLE_MARQUE) === null) recharger()
       return
@@ -269,11 +225,6 @@ export async function arrivee(
       }
     }
     poser(CLE_MARQUE, moi.appareil_marque)
-    // Après l'import : ce qui était rangé est déjà passé au serveur, ou n'a pas à y aller.
-    if (marque === null && reprendreLAppareil(moi.appareil_marque)) {
-      recharger()
-      return
-    }
     const { conversations: serveur } = (await (await fetchImpl("/api/v1/conversations", { cache: "no-store" })).json()) as { conversations?: StoredConversation[] }
     if (serveur?.length) {
       for (const c of serveur) envoyes.set(c.id, c.updatedAt)

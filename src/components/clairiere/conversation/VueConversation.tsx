@@ -12,6 +12,7 @@ import { PlaceRepli } from "../PlaceRepli"
 import { useDictee } from "../use-dictee"
 import { IcoMenu } from "../icones"
 import { BarreMur, Pastille, type MurOuvert } from "@/components/parcours/Mur"
+import { comptesOuverts } from "@/lib/comptes/interrupteur"
 import { reprendreTexte } from "@/lib/parcours/routes"
 
 import { MentionIA } from "./MentionIA"
@@ -222,7 +223,7 @@ export function VueConversationOrdi({ titre, fil, champ, symbole, confirmation, 
       <main id="main" tabIndex={-1} data-vt-logo="" inert={Boolean(calque)} style={{ outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: fiche ? "row" : "column", gap: "12px" }}>
         {/* Titre de page pour les lecteurs d'écran (axe page-has-heading-one) ; l'atelier n'en a pas : masqué (.vh). */}
         <h1 className="vh">Conversation avec Claire</h1>
-        <section className={tresGrand ? "lecture tg-o" : "lecture"} aria-label="Conversation" style={{ overflow: "clip" }}>
+        <section className={tresGrand ? "lecture tg-o" : "lecture"} aria-label="Conversation" style={comptesOuverts() ? { overflow: "clip" } : undefined}>
           {/* Barre repliée : l'en-tête de l'atelier 2.4 (seul écran qui dessine la conversation repliée), une pastille
               avec le symbole et « Afficher le menu ». Toujours rendue (PlaceRepli) : sa taille et le padding de l'en-tête suivent la
               colonne de la barre (coquille.css, « Place du symbole ») ; repliée, symbole commun en (32 ; 36,5), bouton en
@@ -266,14 +267,14 @@ export function VueConversationTel({ titre, fil, champ, symbole, confirmation, c
   const tresGrand = useA11yPrefs().prefs.tailleTexte === "tres-grand"
   return (
     <>
-      <main id="main-tel" tabIndex={-1} inert={Boolean(calque)} className={tresGrand ? "lecture tg-t" : "lecture"} aria-label="Conversation" style={{ overflow: "clip", outline: "none", borderRadius: "30px" }}>
+      <main id="main-tel" tabIndex={-1} inert={Boolean(calque)} className={tresGrand ? "lecture tg-t" : "lecture"} aria-label="Conversation" style={{ ...(comptesOuverts() ? { overflow: "clip" } : {}), outline: "none", borderRadius: "30px" }}>
         <h1 className="vh">Conversation avec Claire</h1>
         <div style={{ flex: "none", height: "60px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "6px", padding: "0 6px", borderBottom: "1px solid #EDE8DC" }}>
           <button className="ico" type="button" aria-label="Menu" style={{ width: "44px", height: "44px", color: "#1F3D2B" }} onClick={ouvrirMenu}>
             <IcoMenu />
           </button>
           <h2 style={{ margin: "0", flex: "1", minWidth: "0", textAlign: "center", fontSize: "15px", fontWeight: "700", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{titre}</h2>
-          <Pastille variante="tel" />
+          {comptesOuverts() ? <Pastille variante="tel" /> : <span aria-hidden="true" style={{ width: "44px", height: "44px", flex: "none" }} />}
         </div>
         {/* Marge basse de 116 px : celle des écrans 6.1 et 6.2 téléphone (2.x n'en met pas ; invisible tant que le fil est
             en haut) ; en vrai, le dernier contenu ne passe pas sous le champ flottant. */}

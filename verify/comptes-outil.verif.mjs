@@ -1,6 +1,6 @@
 /**
  * L'outil de Matteo, en vraie ligne de commande contre un vrai build et un vrai PostgreSQL. Pas de navigateur : il n'a pas d'écran.
- *   flock -o /tmp/clairiere-lourd.lock sh -c './node_modules/.bin/next build && node verify/comptes-outil.verif.mjs'
+ *   flock -o /tmp/clairiere-lourd.lock sh -c 'CLAIRIERE_COMPTES=on ./node_modules/.bin/next build && node verify/comptes-outil.verif.mjs'
  */
 import { execFileSync, spawn, spawnSync } from "node:child_process"
 

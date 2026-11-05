@@ -3,7 +3,7 @@
  * vrai filtre, vrai cerveau, vrai avis signé. Six tours au plus, plafond dur de 2 USD posé dans le moteur. Messages écrits pour ce témoin, aucun message réel, aucun e-mail réel.
  * S'arrête après le premier tour si l'artefact attendu manque (avis signé, coût, décompte).
  *
- *   flock -o /tmp/clairiere-lourd.lock sh -c './node_modules/.bin/next build && node verify/comptes-chaine-reelle.verif.mjs'
+ *   flock -o /tmp/clairiere-lourd.lock sh -c 'CLAIRIERE_COMPTES=on ./node_modules/.bin/next build && node verify/comptes-chaine-reelle.verif.mjs'
  *
  * Variables : BASE_C (chemin de la base), LANCEUR (scripts du moteur, lit les clés dans `.env` sans les afficher), SORTIE (fichier de relevé JSON).
  */

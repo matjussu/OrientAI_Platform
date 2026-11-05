@@ -1,7 +1,7 @@
 /**
  * Appareil partagé : un compte ne voit jamais ce que le précédent a laissé. Joué dans Chromium sur un build, sur de vrais comptes, sans vider la base : la session morte est une vraie expiration en base.
  * Vraie session, vrai PostgreSQL, faux moteur. Rien de payant. Mesure du 05/11 : 16 échecs sur un build d'avant #142 (fait à 06:31, avant dd72b45), 32 sur 32 sur #142.
- *   flock -o /tmp/clairiere-lourd.lock sh -c './node_modules/.bin/next build && node verify/comptes-appareil-partage.verif.mjs'
+ *   flock -o /tmp/clairiere-lourd.lock sh -c 'CLAIRIERE_COMPTES=on ./node_modules/.bin/next build && node verify/comptes-appareil-partage.verif.mjs'
  */
 import { execFileSync, spawn } from "node:child_process"
 
@@ -88,8 +88,19 @@ const poserIci = async (p, question) => {
   return new URL(p.url()).pathname.split("/").pop()
 }
 const barre = (p) => p.locator(".cq-ordi").locator('a[href^="/conversation/"]').evaluateAll((l) => l.map((a) => a.getAttribute("href").split("/").pop()))
-const stockage = (p) => p.evaluate(() => JSON.stringify(Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)]))))
-const historique = (p) => p.evaluate(() => localStorage.getItem("orientai_history_v2") ?? "")
+const stockage = (p) => lirePage(p, () => JSON.stringify(Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)]))))
+/** La page recharge d'elle-même à la mort d'une session : une lecture tombée pendant ce rechargement se refait, elle ne dit rien. */
+const lirePage = async (p, f) => {
+  for (let i = 0; ; i++) {
+    try {
+      return await p.evaluate(f)
+    } catch (e) {
+      if (i >= 10 || !/Execution context was destroyed|navigation/i.test(String(e))) throw e
+      await p.waitForLoadState("domcontentloaded").catch(() => {})
+    }
+  }
+}
+const historique = (p) => lirePage(p, () => localStorage.getItem("orientai_history_v2") ?? "")
 const enBase = (email) => lireBase(`SELECT count(*) FROM conversations c JOIN comptes o ON o.id = c.compte_id WHERE o.email = '${email}'`)
 const expirerSession = (email) => lireBase(`UPDATE sessions SET expire_le = now() - interval '1 minute' WHERE compte_id = (SELECT id FROM comptes WHERE email = '${email}') RETURNING 1`)
 const deconnecterAlEcran = async (p) => {
@@ -177,7 +188,7 @@ try {
     await p.waitForTimeout(500)
     check(!(await barre(p)).includes(idC), "2. visiteur sur ce navigateur : la conversation de C n'est plus dans la barre")
     check(!(await historique(p)).includes(idC), "2. visiteur : elle n'est plus dans l'historique de l'appareil")
-    check((await stockage(p)).includes(idC), "2. elle est rangée, pas perdue")
+    check(!(await stockage(p)).includes(idC), "2. elle n'est plus nulle part sur l'appareil, aucune clé ne la garde (décision 14331)")
 
     await connecterAlEcran(p, D)
     await p.waitForTimeout(1_500)
@@ -190,7 +201,7 @@ try {
 
     check(expirerSession(D).includes("1"), "2. la session de D expire à son tour")
     await connecterAlEcran(p, C)
-    check(await jusqua(async () => (await barre(p)).includes(idC)), "2. C revient : il retrouve sa conversation")
+    check(await jusqua(async () => (await barre(p)).includes(idC)), "2. C revient : le serveur lui rend sa conversation")
     check(enBase(C) === "1", `2. C : toujours une seule conversation en base (${enBase(C)})`)
     await s.close()
     pages.length = 0

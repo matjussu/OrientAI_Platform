@@ -19,6 +19,7 @@ import type { EtatCompteur } from "./moi"
 import { lireProfil } from "./profil"
 import { reglages } from "./reglages"
 import { sabotage } from "./sabotage"
+import { compteurActif } from "./interrupteur"
 
 type Client = Pick<PoolClient, "query">
 
@@ -138,10 +139,10 @@ function billetDe(entree: string, classe: ClasseBillet, mode: ModeBillet, motif:
 
 /**
  * Le déroulé de l'étude du 03/11, 6.2, étapes 1 à 3. Base injoignable : mode `pause`, motif `indisponible` : le filtre tourne, la détresse reste servie, et rien ne part
- * au cerveau sans compter. Sans `DATABASE_URL`, c'est L1 seul : pas de compteur.
+ * au cerveau sans compter. Comptes fermés ou sans `DATABASE_URL`, c'est L1 seul : pas de compteur.
  */
 export async function reserverTour(entetes: Headers, tourCle: string, cid: string): Promise<Reservation> {
-  if (!process.env.DATABASE_URL) {
+  if (!compteurActif()) {
     const b = billetDe(entreeAdresse(entetes), "gratuit", "complet", null, tourCle, cid)
     return { refus: false, billet: b.billet, tourId: b.tourId, classe: "gratuit", mode: "complet", motif: null, identite: null, suivi: false, alerte: null }
   }
@@ -267,12 +268,15 @@ export interface Avis {
   erreur: string | null
   secours: string
   sensible: boolean
+  texte_envoye?: boolean
   cout_usd: number | null
 }
 
 /** La règle du contrat, 4.3 : elle tient ici, et nulle part ailleurs côté site. */
-export function solde(a: Pick<Avis, "fin" | "court_circuit" | "erreur" | "secours" | "sensible">): { commercial: 0 | 1; cout: 0 | 1 } {
-  const vraie = a.fin === "normale" && !a.court_circuit && !a.erreur && a.secours === "aucun" && !a.sensible
+export function solde(a: Pick<Avis, "fin" | "court_circuit" | "erreur" | "secours" | "sensible" | "texte_envoye">): { commercial: 0 | 1; cout: 0 | 1 } {
+  // Quittée une fois le texte envoyé, elle est reçue : elle compte (décision 14329). Un tour ne se solde qu'une fois (`solderAvis`), donc une reprise ne compte pas deux fois.
+  const recue = a.fin === "normale" || (a.fin === "quitte" && Boolean(a.texte_envoye) && !sabotage("quitte_gratuit"))
+  const vraie = recue && !a.court_circuit && !a.erreur && a.secours === "aucun" && !a.sensible
   return { commercial: vraie ? 1 : 0, cout: a.fin === "mur" || a.fin === "aide_seule" || a.court_circuit ? 0 : 1 }
 }
 

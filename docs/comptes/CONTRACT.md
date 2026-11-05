@@ -162,7 +162,7 @@ façon atomique, avec le quota du moment. Elle ne consomme jamais deux fois. Un 
 
 ```json
 { "v": 1, "tour_id": "...", "sujet": "...", "fin": "normale", "court_circuit": false, "erreur": null,
-  "secours": "aucun", "sensible": false, "cout_usd": 0.1834, "version": "v2v", "latence_s": 21.4 }
+  "secours": "aucun", "sensible": false, "texte_envoye": true, "cout_usd": 0.1834, "version": "v2v", "latence_s": 21.4 }
 ```
 
 | Champ | Valeurs |
@@ -170,6 +170,7 @@ façon atomique, avec le quota du moment. Elle ne consomme jamais deux fois. Un 
 | `fin` | `normale` (`done` émis), `erreur` (trame `error`), `quitte` (flux quitté avant `done`), `mur`, `aide_seule` |
 | `erreur` | null, ou le code de la trame `error` |
 | `secours` | `trace.secours` |
+| `texte_envoye` | Vrai dès que la trame `token` de la réponse est partie, même si le flux est quitté ensuite. Absent : faux, en faveur de l'élève |
 | `cout_usd` | `cout_facture`, ou null si un tarif manque. **Le moteur compte alors 0,50 USD dans son budget** (supposé pessimiste, 0,16 à 0,23 mesuré sur 3 témoins le 02/11) |
 
 Réponse : 200 si traité ou déjà traité, 404 si le tour est inconnu (le moteur n'insiste pas), 401 si la signature est fausse. **Idempotent : le premier
@@ -181,10 +182,10 @@ Vrai si `filtre.label == "urgent"` ou `filtre.mal_etre` vaut `leger` ou `fort` (
 
 ### 4.3 Le solde : la règle, dans un seul fichier de chaque côté
 
-`commercial` = 1 si et seulement si `fin == normale`, pas de `court_circuit`, pas d'`erreur`, `secours == aucun`, pas `sensible`.
-`cout` = 1 sauf si `fin` vaut `mur` ou `aide_seule`, ou si `court_circuit` est vrai. Table complète : vecteurs `soldes` (12 cas).
+`commercial` = 1 si et seulement si `fin == normale`, ou `fin == quitte` avec `texte_envoye`, et pas de `court_circuit`, pas d'`erreur`, `secours == aucun`, pas `sensible`.
+`cout` = 1 sauf si `fin` vaut `mur` ou `aide_seule`, ou si `court_circuit` est vrai. Table complète : vecteurs `soldes` (16 cas).
 
-Conséquence, D2 : une question arrêtée ne compte pas pour l'élève et compte dans le coût. **Le plafond par adresse et le plafond global suivent `cout`, pas `commercial`** : ils bornent la dépense (revue du 05/11). Un avis perdu sur un tour lancé (solde de panne) rend la question à l'élève, et garde le compteur de coût et les plafonds.
+Conséquence, D2 tranchée par Matteo (14329, 05/11) : une question quittée **compte dès que du texte de réponse a été envoyé**, et compte dans le coût dans tous les cas. Quittée avant, elle ne compte pas pour l'élève. Une panne de notre côté ne compte pas, la détresse non plus. Un tour se solde une seule fois : une reprise ou un second avis ne comptent pas deux fois. **Le plafond par adresse et le plafond global suivent `cout`, pas `commercial`** : ils bornent la dépense (revue du 05/11). Un avis perdu sur un tour lancé (solde de panne) rend la question à l'élève, et garde le compteur de coût et les plafonds.
 
 ## 5. Budget, titre, résumé
 
@@ -285,7 +286,7 @@ Une conversation sensible n'est jamais en base : dès l'avis `sensible: true`, l
 
 **Une question sans réponse ne s'écrit jamais (revue du 05/11) :** le serveur la retire avant de chiffrer. Moteur en panne, mur, flux coupé : elle n'a peut-être jamais vu le filtre, et rien ne dirait que c'était une détresse. Une réponse arrivée porte ses marques : `crise`, `aide`, ou `sensible` si le filtre est resté muet (section 4.2). L'avis perdu ne change donc rien à cette garantie.
 
-**Appareil partagé (05/11) :** un compte ne voit pas ce que le précédent a laissé. Déconnexion et suppression rechargent la page (`quitterAppareil`). Session morte sans déconnexion : au chargement ou après la connexion, ce que la marque désigne se range sous elle (`orientai_appareil_range_v1`), et revient au seul retour de ce compte. Déconnexion du compte suivant ou « Tout effacer » : le rangement part aussi.
+**Appareil partagé (05/11, décision 14331) :** un compte ne voit pas ce que le précédent a laissé. Déconnexion et suppression rechargent la page (`quitterAppareil`). Session morte sans déconnexion : au chargement ou après la connexion, les données de l'appareil **s'effacent, détresse comprise**, puis la page recharge. Une conversation synchronisée revient du serveur au retour du compte, une locale est perdue. Restent le réglage d'accessibilité et la file d'effacements, sans aucun texte, qui ne part que sur ce compte.
 
 **Effacer (revue du 05/11) :** le navigateur appelle `DELETE`, et rejoue avant toute relecture ce qui n'est pas passé (`effacerSurLeServeur`). **Cette file est rangée par compte, sous sa marque, et survit à la déconnexion (05/11) :** un effacement en attente ne part que sur le compte qui l'a demandé. Le hachage de l'id reste tant que vit le compte, 2 000 au plus par compte.
 

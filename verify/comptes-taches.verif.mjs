@@ -1,7 +1,7 @@
 /**
  * La tâche quotidienne, telle que Vercel l'appellera : un vrai build, un vrai PostgreSQL, un GET portant `vercel-cron/1.0` et `Authorization: Bearer`, sans suivre de redirection (doc Vercel lue le 05/11).
  * Et la route des e-mails affichés, sur ce même build, fermée sans son drapeau. Pas de navigateur : ni l'un ni l'autre n'a d'écran.
- *   flock -o /tmp/clairiere-lourd.lock sh -c './node_modules/.bin/next build && node verify/comptes-taches.verif.mjs'
+ *   flock -o /tmp/clairiere-lourd.lock sh -c 'CLAIRIERE_COMPTES=on ./node_modules/.bin/next build && node verify/comptes-taches.verif.mjs'
  * Ce que ce témoin n'établit pas : que Vercel appelle réellement. Les crons ne partent que sur la production (même doc) : c'est le témoin de la fiche de mise en service.
  */
 import { execFileSync, spawn } from "node:child_process"

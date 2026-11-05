@@ -87,8 +87,8 @@ async function poserEtSolder(cookie: string, s: Record<string, unknown> = {}) {
 }
 
 describe("règles écrites dans le contrat", () => {
-  it("le solde suit les 12 cas du vecteur", () => {
-    expect(V.soldes).toHaveLength(12)
+  it("le solde suit les 16 cas du vecteur", () => {
+    expect(V.soldes).toHaveLength(16)
     for (const c of V.soldes) expect([c.cas, solde(c)]).toEqual([c.cas, { commercial: c.commercial, cout: c.cout }])
   })
 
@@ -215,6 +215,32 @@ describe("compte gratuit", () => {
     expect((await moi(c.cookie)).reste).toBe(5)
   })
 
+  it("élève parti une fois le texte envoyé : la question compte (décision 14329)", async () => {
+    const c = await inscrire()
+    await poserEtSolder(c.cookie, { fin: "quitte", texte_envoye: true })
+    expect((await moi(c.cookie)).reste).toBe(4)
+  })
+
+  it("parti avant le texte, ou moteur qui ne dit rien : elle ne compte pas", async () => {
+    const c = await inscrire()
+    await poserEtSolder(c.cookie, { fin: "quitte", texte_envoye: false })
+    await poserEtSolder(c.cookie, { fin: "quitte" })
+    expect((await moi(c.cookie)).reste).toBe(5)
+  })
+
+  it("parti après le texte : une panne de notre côté, une détresse, une salutation ne comptent toujours pas", async () => {
+    const c = await inscrire()
+    for (const s of [{ secours: "echeance" }, { sensible: true }, { court_circuit: true }, { erreur: "MODELE_EN_PANNE" }]) await poserEtSolder(c.cookie, { fin: "quitte", texte_envoye: true, ...s })
+    expect((await moi(c.cookie)).reste).toBe(5)
+  })
+
+  it("levier quitte_gratuit : le texte reçu ne compte plus (la garantie sait échouer)", async () => {
+    const c = await inscrire()
+    sabotage("quitte_gratuit")
+    await poserEtSolder(c.cookie, { fin: "quitte", texte_envoye: true })
+    expect((await moi(c.cookie)).reste).toBe(5)
+  })
+
   it("le compteur de coût, lui, garde ce qui a coûté : 4 sur 6", async () => {
     const c = await inscrire()
     const q = await question(c.cookie)
@@ -320,6 +346,47 @@ describe("avis de fin de tour", () => {
     expect((await moi(c.cookie)).reste).toBe(5)
     expect((await avis(q.billet!.tour_id, { court_circuit: true })).corps.etat).toBe("deja")
     expect((await moi(c.cookie)).reste).toBe(5)
+  })
+
+  describe("un tour rejoué ne compte qu'une fois", () => {
+    const quitte = { fin: "quitte", texte_envoye: true }
+
+    it("deux avis du même tour quitté après le texte", async () => {
+      const c = await inscrire()
+      const q = await question(c.cookie)
+      expect((await avis(q.billet!.tour_id, quitte)).corps.etat).toBe("solde")
+      expect((await avis(q.billet!.tour_id, quitte)).corps.etat).toBe("deja")
+      expect((await moi(c.cookie)).reste).toBe(4)
+    })
+
+    it("la même question renvoyée après coup : refusée, sans compter de nouveau", async () => {
+      const c = await inscrire()
+      const q = await question(c.cookie)
+      await avis(q.billet!.tour_id, quitte)
+      const encore = await question(c.cookie, q.tourCle)
+      expect(encore.corps.code).toBe("BILLET_DEJA_UTILISE")
+      expect((await moi(c.cookie)).reste).toBe(4)
+    })
+
+    it("réservation rendue sur un 409, puis l'avis du tour que le moteur avait lancé quand même", async () => {
+      const c = await inscrire()
+      reponseMoteur = () => new Response(JSON.stringify({ code: "CONVERSATION_OCCUPEE", error: "x" }), { status: 409, headers: { "content-type": "application/json" } })
+      const q = await question(c.cookie)
+      expect((await moi(c.cookie)).reste).toBe(5)
+      expect((await avis(q.billet!.tour_id, quitte)).corps.etat).toBe("solde")
+      expect((await moi(c.cookie)).reste).toBe(4)
+      expect((await avis(q.billet!.tour_id, quitte)).corps.etat).toBe("deja")
+      expect((await moi(c.cookie)).reste).toBe(4)
+    })
+
+    it("un avis qui arrive après le solde de panne ne compte pas", async () => {
+      const c = await inscrire()
+      const q = await question(c.cookie)
+      await base().query("UPDATE tours SET cree_le = now() - interval '11 minutes' WHERE tour_id = $1", [q.billet!.tour_id])
+      expect((await moi(c.cookie)).reste).toBe(5)
+      expect((await avis(q.billet!.tour_id, quitte)).corps.etat).toBe("deja")
+      expect((await moi(c.cookie)).reste).toBe(5)
+    })
   })
 
   it("levier solde_double : le second avis rend une seconde fois (la garantie sait échouer)", async () => {
@@ -430,6 +497,22 @@ describe("base injoignable", () => {
       const r = await question(null)
       expect(r.statut).toBe(200)
       expect(r.billet).toMatchObject({ classe: "sans_compte", mode: "pause", motif_pause: "indisponible" })
+    } finally {
+      await fermerBase()
+      process.env.DATABASE_URL = url
+      oublierAuth()
+    }
+  }, 30_000)
+
+  it("mesure : un compte connecté, base injoignable, `/moi` ne dit pas « pas de session »", async () => {
+    const c = await inscrire()
+    const { fermerBase } = await import("../base")
+    await fermerBase()
+    process.env.DATABASE_URL = "postgres://clairiere:clairiere@localhost:1/rien"
+    oublierAuth()
+    try {
+      // Le navigateur efface l'appareil sur un `connecte: false` rendu en 200 (décision 14331) : une panne ne doit jamais le dire.
+      expect((await appeler("GET", "/v1/moi", undefined, c.cookie)).statut).toBeGreaterThanOrEqual(500)
     } finally {
       await fermerBase()
       process.env.DATABASE_URL = url

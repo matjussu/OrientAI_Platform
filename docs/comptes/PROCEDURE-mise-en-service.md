@@ -2,7 +2,7 @@
 
 **Rien de ce fichier n'a été joué en réel.** Aucun compte Scaleway, aucun vrai e-mail, aucune base de prod à ce jour (05/11). Ce qui a été joué en local est dit à chaque étape, le reste est marqué « jamais joué ». Le paiement réel a sa dernière étape.
 
-**C'est `DATABASE_URL` qui ouvre, pas la fusion.** Sans elle, le code fusionné ne montre aucun compte : `/api/v1/moi` rend 500, et l'écran retombe sur la page d'avant (mesuré sur un build le 05/11). Avec elle, la fusion ouvre aussitôt : aucun autre interrupteur. **Ce qui change quand même sans base :** `/rendez-vous` affiche « bientôt » à la place de la page actuelle, `/connexion`, `/inscription`, `/offres`, `/compte` et `/paiement` répondent à qui connaît l'adresse, sans aboutir, et chaque page journalise un 500 sur `/api/v1/moi`. Voir `QUESTIONS-MATTEO.md`, 14. **Une variable ne s'applique qu'au déploiement suivant** (doc Vercel `environment-variables`, lue le 05/11) : basculer demande un redéploiement.
+**C'est `CLAIRIERE_COMPTES=on` qui ouvre, et rien d'autre (décision 14333 de Matteo).** Absente ou autre valeur que `on` exact : fermé. Le code peut donc partir sur `main` avant tout le reste, et la vraie base peut être posée et vérifiée sans que le site la lise. Fermé, le site est celui de `main` : mêmes écrans, mêmes appels, même billet (mesure : `verify/comptes-ferme.verif.mjs`), et les adresses du compte répondent 404. **Elle se fige au build :** basculer demande un redéploiement (doc Vercel `environment-variables`, lue le 05/11). **Limite :** après le premier paiement réel, refermer couperait l'accès à des élèves qui ont payé.
 
 ## 0. Avant de commencer
 
@@ -32,7 +32,8 @@
 
 | Nom | Valeur | Si elle manque |
 |---|---|---|
-| `DATABASE_URL` | URL de la base | Mode `pause`, motif `indisponible` |
+| `CLAIRIERE_COMPTES` | `on`, **posée en dernier, à l'étape 6** : c'est l'ouverture. `next.config.ts` en tire `NEXT_PUBLIC_CLAIRIERE_COMPTES`, à ne jamais poser à la main | Comptes fermés |
+| `DATABASE_URL` | URL de la base. Lue seulement une fois ouvert | Ouvert : mode `pause`, motif `indisponible` |
 | `CLAIRIERE_BASE_CA` | Certificat de la base. Sans lui, le TLS n'est pas vérifié | |
 | `CLAIRIERE_BASE_CONNEXIONS` | Facultatif, 5 par instance (supposé) | |
 | `BETTER_AUTH_SECRET` | Secret | Connexion impossible |
@@ -68,7 +69,11 @@ Domaine vérifié chez Scaleway, SPF, DKIM, DMARC dans le DNS. **Le transport es
 
 ## 6. Le site : c'est l'ouverture
 
-Fusion `chantier/comptes` vers `main` du site, `DATABASE_URL` posée. Le cron de `vercel.json` part avec elle : les crons ne tournent que sur la production (doc `cron-jobs`, lue le 05/11).
+La fusion de `chantier/comptes` vers `main` du site peut se faire à tout moment, fermée, sans ouvrir : le témoin est `/api/v1/moi` en 404 et `/rendez-vous` qui garde sa page. **Le cron de `vercel.json` part avec la fusion** (doc `cron-jobs`, lue le 05/11) : fermé, il reçoit un 404 par jour, sans effet.
+
+**L'ouverture :** `CLAIRIERE_COMPTES=on` en Production seulement, `DATABASE_URL` posée, puis un redéploiement. **Témoin d'avant :** `curl -i https://<domaine>/api/v1/moi` passe de 404 à 200.
+
+**Retour arrière avant le premier paiement :** retirer la variable, redéployer. Le navigateur n'efface rien tant que les comptes sont fermés.
 
 **Témoins, dans l'ordre :**
 

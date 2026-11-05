@@ -29,6 +29,8 @@ export const AvisSchema = z.object({
   erreur: z.string().nullable(),
   secours: z.string(),
   sensible: z.boolean(),
+  // Absent : un moteur d'avant ce champ. Rien ne dit que l'élève a reçu le texte, la question lui est rendue.
+  texte_envoye: z.boolean().optional().default(false),
   cout_usd: z.number().nonnegative().nullable(),
   version: z.string().nullable().optional(),
   latence_s: z.number().nullable().optional(),

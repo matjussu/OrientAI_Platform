@@ -7,6 +7,7 @@ import type { MurOuvert } from "@/components/parcours/Mur"
 
 import { useConversations } from "@/contexts/conversations-context"
 import { useDroits } from "@/contexts/droits-context"
+import { comptesOuverts } from "@/lib/comptes/interrupteur"
 import type { Formations } from "@/lib/api/forme-schemas"
 import type { ApiError, Source } from "@/lib/api/schemas"
 import { fluxAvecReprise } from "@/lib/clairiere/attente-tour"
@@ -191,9 +192,13 @@ export function useTour(conversationId: string) {
             // laissé passer une détresse. C'est le seul endroit où le mur s'ouvre : tous les points d'entrée passent par ce tour.
             fini = true
             r.arreter()
-            retirerDerniereQuestion(conversationId)
-            setMur({ code: e.code, motif: e.motif ?? null, aide: e.aide === true, question })
-            droits.rafraichir()
+            // Comptes fermés : rien n'est dessiné pour ce refus (pause du moteur, L1), donc la ligne de panne. La question reste dans la conversation, Réessayer la renvoie.
+            if (!comptesOuverts()) setPanne({ genre: "indisponible", question, erreur: { error: "Pause.", code: e.code, ...(e.request_id ? { request_id: e.request_id } : {}) } })
+            else {
+              retirerDerniereQuestion(conversationId)
+              setMur({ code: e.code, motif: e.motif ?? null, aide: e.aide === true, question })
+              droits.rafraichir()
+            }
           } else if (e.type === "error") {
             fini = true
             r.arreter()

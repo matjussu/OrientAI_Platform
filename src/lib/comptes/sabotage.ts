@@ -9,6 +9,7 @@ export type Sabotage =
   | "quota_non_atomique" // la réservation lit puis écrit
   | "avis_non_verifie" // la signature de l'avis n'est plus contrôlée
   | "solde_double" // un second avis solde encore
+  | "quitte_gratuit" // une question quittée une fois le texte reçu ne compte pas
   | "sensible_stockee" // une conversation sensible reste en base
   | "effacement_partiel" // l'effacement laisse les conversations
   | "tache_sans_secret" // la tâche quotidienne s'ouvre à n'importe qui

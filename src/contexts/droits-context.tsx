@@ -4,6 +4,7 @@ import dynamic from "next/dynamic"
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react"
 
 import { lireMoi, type Moi } from "@/lib/parcours/api"
+import { comptesOuverts } from "@/lib/comptes/interrupteur"
 
 const CLE = "clairiere_droits_v1"
 const Invitation = dynamic(() => import("@/components/parcours/InvitationGlobale"), { ssr: false })
@@ -31,6 +32,8 @@ export function DroitsProvider({ children }: { children: ReactNode }) {
   const [moi, setMoi] = useState<Moi | null>(null)
   const [invitation, setInvitation] = useState<{ retour?: string; sessionExpiree?: boolean } | null>(null)
   const rafraichir = useCallback(() => {
+    // Comptes fermés : ni appel ni droits, donc partout la page d'avant.
+    if (!comptesOuverts()) return
     void lireMoi().then((m) => {
       if (!m) return
       setMoi(m)
@@ -42,6 +45,7 @@ export function DroitsProvider({ children }: { children: ReactNode }) {
     })
   }, [])
   useEffect(() => {
+    if (!comptesOuverts()) return
     const garde = lireGarde()
     if (garde) queueMicrotask(() => setMoi(garde))
     rafraichir()
