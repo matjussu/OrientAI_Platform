@@ -4,15 +4,25 @@
 import { Hono } from "hono"
 
 import { auth, CODES_AUTH } from "./auth"
+import { AvisSchema, avisSigneValide } from "./avis"
 import { transaction } from "./base"
+import { utiliserCode } from "./codes"
+import { lireCompteur, solderAvis, solderToutesPannes } from "./compteur"
 import { envoyerCourriel, enProduction, lireCourriels } from "./courriel"
 import { courrielAncienneAdresse, courrielParentSuppression, courrielSuppression } from "./gabarits"
 import { lireMoi } from "./moi"
 import { effacerCompte, modifierProfil, nettoyerAbandons, PatchProfilSchema, purgerEffacements } from "./profil"
 import { resilierPourSuppression } from "./resiliation"
+import { sujetDe } from "./billet"
 import { compteDepuisSession } from "./session"
 
 export const comptes = new Hono()
+
+const moi = (entetes: Headers) => lireMoi(entetes, ({ compteId, premium }) => lireCompteur(entetes, compteId, premium), (id) => hacherMarque(id))
+const hacherMarque = (id: string) => sujetDe(`compte:${id}`, process.env.CLAIRIERE_SUJET_SECRET ?? "")
+
+/** L4 branchera ici le retrait de la conversation sensible : aucune conversation n'est encore stockée en L3. */
+const conversationSensible = undefined
 
 const SESSION_REQUISE = { error: "Connexion requise.", code: "SESSION_REQUISE" } as const
 const COOKIES_SESSION = ["better-auth.session_token", "__Secure-better-auth.session_token"]
@@ -36,7 +46,7 @@ comptes.on(["GET", "POST"], "/auth/*", async (c) => {
 
 comptes.get("/v1/moi", async (c) => {
   c.header("cache-control", "no-store")
-  return c.json(await lireMoi(c.req.raw.headers))
+  return c.json(await moi(c.req.raw.headers))
 })
 
 comptes.patch("/v1/profil", async (c) => {
@@ -49,7 +59,7 @@ comptes.patch("/v1/profil", async (c) => {
     if (r.supprime) effacerCookies(c)
     return c.json({ error: r.message, code: r.code }, r.statut)
   }
-  return c.json(await lireMoi(c.req.raw.headers))
+  return c.json(await moi(c.req.raw.headers))
 })
 
 /** Code à la nouvelle adresse. Le greffon ne dit pas si l'adresse existe déjà : pas d'énumération (lu dans `routes.mjs`, 1.7.17). */
@@ -93,6 +103,33 @@ comptes.delete("/v1/compte", async (c) => {
   return c.json({ ok: true })
 })
 
+/** Avis de fin de tour du moteur (contrat, section 4). 200 traité ou déjà traité, 404 inconnu, 401 signature fausse. */
+comptes.post("/v1/moteur/avis", async (c) => {
+  const corps = await c.req.text()
+  if (!avisSigneValide(corps, c.req.header("x-clairiere-avis"))) return c.json({ error: "Refusé.", code: "INTERNAL" }, 401)
+  let brut: unknown
+  try {
+    brut = JSON.parse(corps)
+  } catch {
+    return c.json({ error: "Avis illisible.", code: "VALIDATION_ERROR" }, 400)
+  }
+  const lu = AvisSchema.safeParse(brut)
+  if (!lu.success) return c.json({ error: "Avis illisible.", code: "VALIDATION_ERROR" }, 400)
+  const r = await solderAvis(lu.data, conversationSensible)
+  return r === "inconnu" ? c.json({ error: "Tour inconnu.", code: "TOUR_INCONNU" }, 404) : c.json({ ok: true, etat: r })
+})
+
+/** Saisie d'un code premium. Un compte déjà premium ne le consomme pas. */
+comptes.post("/v1/codes/utiliser", async (c) => {
+  const compte = await compteDepuisSession(c.req.raw.headers)
+  if (!compte) return c.json(SESSION_REQUISE, 401)
+  const { code } = ((await c.req.json().catch(() => ({}))) ?? {}) as { code?: unknown }
+  if (typeof code !== "string" || code.length > 40) return c.json({ error: "Code invalide.", code: "CODE_INVALIDE" }, 400)
+  const r = await utiliserCode(compte.id, code)
+  if (!r.ok) return c.json({ error: r.raison === "deja_premium" ? "Votre accès est déjà ouvert." : "Code invalide.", code: "CODE_INVALIDE" }, 400)
+  return c.json(await moi(c.req.raw.headers))
+})
+
 /** E-mails affichés sans envoi (contrat, section 9). Refusée en production, et ce refus a son test. */
 comptes.get("/dev/courriels", async (c) => {
   if (enProduction() || (process.env.CLAIRIERE_COURRIEL ?? "affiche") !== "affiche") return c.json({ error: "Not found", code: "INTERNAL" }, 404)
@@ -105,5 +142,5 @@ comptes.post("/v1/taches/nettoyage", async (c) => {
   if (!secret || c.req.header("authorization") !== `Bearer ${secret}`) return c.json({ error: "Refusé.", code: "INTERNAL" }, 401)
   const abandons = await nettoyerAbandons()
   await purgerEffacements()
-  return c.json({ abandons })
+  return c.json({ abandons, pannes: await solderToutesPannes() })
 })

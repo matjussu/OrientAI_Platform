@@ -5,6 +5,8 @@ import { z } from "zod"
 
 import { QuestionInputSchema } from "@/lib/api/schemas"
 import { billetDuTour, entreeAdresse } from "@/lib/comptes/billet"
+import { marquerLance, rendreTour, reserverTour } from "@/lib/comptes/compteur"
+import { identiteDe } from "@/lib/comptes/identite"
 import { comptes } from "@/lib/comptes/routes"
 import {
   COUNSELOR_SUMMARY_SYSTEM_PROMPT,
@@ -174,16 +176,17 @@ app.post(
       )
     }
 
-    // Billet du tour (docs/comptes/CONTRACT.md, section 2). L1, sans comptes : sujet par adresse, classe gratuit, mode complet.
+    // Réservation et billet du tour (docs/comptes/CONTRACT.md, 3.4). Sans `DATABASE_URL`, c'est L1 seul : billet sans compteur.
     // Sans `tour_cle` (onglet ouvert avant ce déploiement) : une clé tirée ici, la reprise après 409 créera alors un autre tour.
-    const { billet, tourId } = billetDuTour({
-      tourCle: input.tour_cle ?? crypto.randomUUID(),
-      cid: input.conversation_id,
-      entreeSujet: entreeAdresse(c.req.raw.headers),
-      classe: "gratuit",
-      mode: "complet",
-    })
+    const reservation = await reserverTour(c.req.raw.headers, input.tour_cle ?? crypto.randomUUID(), input.conversation_id)
+    if (reservation.identite?.cookieAPoser) c.header("set-cookie", reservation.identite.cookieAPoser, { append: true })
+    if (reservation.refus) return c.json({ error: reservation.message, code: reservation.code, request_id: crypto.randomUUID() }, reservation.statut)
+    const { billet, tourId, suivi, alerte } = reservation
     const requestId = tourId
+    if (alerte) console.warn(JSON.stringify({ level: "warn", route: "/api/v1/ask/stream", alerte }))
+    const rendre = async () => {
+      if (suivi) await rendreTour(tourId).catch((e) => console.error(JSON.stringify({ route: "/api/v1/ask/stream", rendre: (e as Error).name })))
+    }
 
     if (!apiUrl) {
       console.error(
@@ -228,6 +231,8 @@ app.post(
       // au format JSON (pas SSE) — le client distinguera content-type pour parser.
       if (!upstream.ok) {
         const upstreamBody = await upstream.text().catch(() => "")
+        // Le moteur n'a pas lancé le tour : la réservation revient (contrat, 3.4), la reprise après 409 la reprendra.
+        await rendre()
 
         // Codes du backend v2 transmis tels quels : conversation occupée (409), v2 non démarré (503).
         if (upstream.status === 409 || upstream.status === 503) {
@@ -314,6 +319,7 @@ app.post(
       }
 
       if (!upstream.body) {
+        await rendre()
         console.error(
           JSON.stringify({
             level: "error",
@@ -342,19 +348,21 @@ app.post(
         }),
       )
 
+      if (suivi) await marquerLance(tourId).catch((e) => console.error(JSON.stringify({ route: "/api/v1/ask/stream", lance: (e as Error).name })))
+
       // Pass-through direct du ReadableStream upstream → client.
       // Vercel Fluid Compute Node.js runtime supporte le streaming natif.
-      return new Response(upstream.body, {
-        status: 200,
-        headers: {
-          "content-type": "text/event-stream",
-          "cache-control": "no-cache, no-transform",
-          connection: "keep-alive",
-          "x-request-id": requestId,
-          "x-orientia-backend": "v2",
-        },
+      const entetesFlux = new Headers({
+        "content-type": "text/event-stream",
+        "cache-control": "no-cache, no-transform",
+        connection: "keep-alive",
+        "x-request-id": requestId,
+        "x-orientia-backend": "v2",
       })
+      if (reservation.identite?.cookieAPoser) entetesFlux.append("set-cookie", reservation.identite.cookieAPoser)
+      return new Response(upstream.body, { status: 200, headers: entetesFlux })
     } catch (error) {
+      await rendre()
       console.error(
         JSON.stringify({
           level: "error",
@@ -389,6 +397,16 @@ app.post(
 const SUMMARIZE_TIMEOUT_MS = 20_000
 
 class ResumeDelaiDepasse extends Error {}
+
+/** Le sujet d'un appel court : celui du tour. Sans base, l'adresse, comme L1 (`reserverTour`). */
+async function entreeDe(entetes: Headers): Promise<string> {
+  if (!process.env.DATABASE_URL) return entreeAdresse(entetes)
+  try {
+    return (await identiteDe(entetes)).entree
+  } catch {
+    return entreeAdresse(entetes)
+  }
+}
 
 /**
  * Titre et résumé passent par le moteur (docs/comptes/CONTRACT.md, section 5) : le coût entre dans son budget, et un titre exige
@@ -472,7 +490,7 @@ app.post(
       const { billet } = billetDuTour({
         tourCle: requestId,
         cid: requestId.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64),
-        entreeSujet: entreeAdresse(c.req.raw.headers),
+        entreeSujet: await entreeDe(c.req.raw.headers),
         classe: "gratuit",
         mode: "complet",
       })
@@ -598,7 +616,8 @@ app.post("/v1/titre", zValidator("json", TitreInputSchema, (r, c) => (r.success 
   if (!process.env.ORIENTIA_API_URL) return c.json({ error: "Service de titre non configuré.", code: "INTERNAL" }, 500)
   const debut = Date.now()
   try {
-    const { billet, tourId } = billetDuTour({ tourCle: tour_cle, cid: conversation_id, entreeSujet: entreeAdresse(c.req.raw.headers), classe: "gratuit", mode: "complet" })
+    // Même identité que le tour : sinon le `tour_id` calculé ne serait pas celui du billet du flux.
+    const { billet, tourId } = billetDuTour({ tourCle: tour_cle, cid: conversation_id, entreeSujet: await entreeDe(c.req.raw.headers), classe: "gratuit", mode: "complet" })
     const r = await appelCourt("titre", TITRE_SYSTEM_PROMPT, question, billet, tourId)
     const titre = nettoyerTitre(r.text)
     console.info(JSON.stringify({ level: "info", route: "/api/v1/titre", latency_ms: Date.now() - debut, model: r.model }))

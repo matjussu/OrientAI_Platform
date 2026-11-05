@@ -1,0 +1,310 @@
+/**
+ * Le compteur (docs/comptes/CONTRACT.md, sections 3.4 et 4.3). Deux compteurs : le commercial (5 par semaine, mur) et le coût (40 par jour, pause).
+ *
+ * Toutes les réservations sont des écritures conditionnelles sur une seule ligne : `... DO UPDATE ... WHERE utilises < limite RETURNING`. Deux onglets à une
+ * question restante : PostgreSQL verrouille la ligne, le second relit la valeur à jour, une seule écriture passe (mémoire `feedback_check_before_write_vs_conditional_write`).
+ * Le levier `quota_non_atomique` remet une lecture suivie d'une écriture : le test de concurrence doit alors rougir.
+ *
+ * Le navigateur ne décide de rien. Une ligne sans avis après 10 minutes est soldée comme panne, en faveur de l'élève.
+ */
+import { createHash } from "node:crypto"
+
+import type { PoolClient } from "pg"
+
+import { base, transaction } from "./base"
+import { billetDuTour, entreeAdresse, jourDeParis, sujetDe, tourIdDe, type ClasseBillet, type ModeBillet, type MotifPause } from "./billet"
+import { droitOuvert } from "./droits"
+import { identiteDe, type Identite } from "./identite"
+import type { EtatCompteur } from "./moi"
+import { lireProfil } from "./profil"
+import { reglages } from "./reglages"
+import { sabotage } from "./sabotage"
+
+type Client = Pick<PoolClient, "query">
+
+export const hacher = (texte: string) => createHash("sha256").update(texte).digest("hex")
+const secretSujet = () => {
+  const s = process.env.CLAIRIERE_SUJET_SECRET
+  if (!s) throw new Error("CLAIRIERE_SUJET_SECRET absente")
+  return s
+}
+/** Fenêtre unique d'un visiteur : sa question ne revient pas le samedi. */
+const FENETRE_VISITEUR = "2000-01-01T00:00:00Z"
+
+async function prendreQuota(c: Client, sujet: string, fenetre: string | Date, limite: number): Promise<boolean> {
+  if (sabotage("quota_non_atomique")) {
+    const { rows } = await c.query("SELECT utilises FROM quotas WHERE sujet = $1 AND fenetre = $2", [sujet, fenetre])
+    if ((rows[0]?.utilises ?? 0) >= limite) return false
+    await new Promise((r) => setTimeout(r, 30))
+    await base().query("INSERT INTO quotas (sujet, fenetre, utilises) VALUES ($1, $2, 1) ON CONFLICT (sujet, fenetre) DO UPDATE SET utilises = quotas.utilises + 1", [sujet, fenetre])
+    return true
+  }
+  const { rows } = await c.query(
+    `INSERT INTO quotas (sujet, fenetre, utilises) SELECT $1, $2, 1 WHERE $3::int > 0
+     ON CONFLICT (sujet, fenetre) DO UPDATE SET utilises = quotas.utilises + 1 WHERE quotas.utilises < $3
+     RETURNING utilises`,
+    [sujet, fenetre, limite],
+  )
+  return rows.length === 1
+}
+const rendreQuota = (c: Client, sujet: string, fenetre: string | Date) => c.query("UPDATE quotas SET utilises = utilises - 1 WHERE sujet = $1 AND fenetre = $2 AND utilises > 0", [sujet, fenetre])
+
+async function prendreCout(c: Client, sujet: string, jour: string, limite: number): Promise<boolean> {
+  const { rows } = await c.query(
+    `INSERT INTO couts_jour (sujet, jour, tours) VALUES ($1, $2, 1)
+     ON CONFLICT (sujet, jour) DO UPDATE SET tours = couts_jour.tours + 1 WHERE couts_jour.tours < $3
+     RETURNING tours`,
+    [sujet, jour, limite],
+  )
+  return rows.length === 1
+}
+const rendreCout = (c: Client, sujet: string, jour: string) => c.query("UPDATE couts_jour SET tours = tours - 1 WHERE sujet = $1 AND jour = $2 AND tours > 0", [sujet, jour])
+
+async function prendrePlafond(c: Client, cle: string, jour: string, limite: number): Promise<boolean> {
+  const { rows } = await c.query(
+    `INSERT INTO plafonds_visiteurs (cle, jour, tours) VALUES ($1, $2, 1)
+     ON CONFLICT (cle, jour) DO UPDATE SET tours = plafonds_visiteurs.tours + 1 WHERE plafonds_visiteurs.tours < $3
+     RETURNING tours`,
+    [cle, jour, limite],
+  )
+  return rows.length === 1
+}
+const rendrePlafond = (c: Client, cle: string, jour: string) => c.query("UPDATE plafonds_visiteurs SET tours = tours - 1 WHERE cle = $1 AND jour = $2 AND tours > 0", [cle, jour])
+
+interface LigneTour {
+  tour_id: string
+  sujet: string
+  compte_id: string | null
+  classe: string
+  etat: string
+  reserve_commercial: boolean
+  reserve_cout: boolean
+  reserve_plafond: boolean
+  fenetre: Date | null
+  jour: Date | string
+  adresse_hachee: string | null
+  conversation_hache: string | null
+}
+
+const jourDe = (j: Date | string) => (typeof j === "string" ? j.slice(0, 10) : new Intl.DateTimeFormat("sv-SE", { timeZone: "UTC" }).format(j))
+
+/** Rend ce que le tour avait réservé. `commercial` ou `cout` à faux : on garde cette partie. */
+async function rendreReservations(c: Client, t: LigneTour, parties: { commercial: boolean; cout: boolean; plafond: boolean }) {
+  if (parties.commercial && t.reserve_commercial && t.fenetre) await rendreQuota(c, t.sujet, t.fenetre)
+  if (parties.cout && t.reserve_cout) await rendreCout(c, t.sujet, jourDe(t.jour))
+  if (parties.plafond && t.reserve_plafond) {
+    if (t.adresse_hachee) await rendrePlafond(c, `adresse:${t.adresse_hachee}`, jourDe(t.jour))
+    await rendrePlafond(c, "global", jourDe(t.jour))
+  }
+}
+
+async function solderPannes(c: Client, sujet: string | null, minutes: number): Promise<number> {
+  const { rows } = await c.query<LigneTour>(
+    `UPDATE tours SET etat = 'panne', commercial = 0, solde_le = now()
+     WHERE etat IN ('reserve', 'lance') AND cree_le < now() - ($1 || ' minutes')::interval AND ($2::text IS NULL OR sujet = $2)
+     RETURNING *`,
+    [String(minutes), sujet],
+  )
+  // Le coût réel n'est pas connu : l'élève ne paie rien, le compteur de coût garde le tour s'il a été lancé.
+  for (const t of rows) await rendreReservations(c, t, { commercial: true, cout: t.etat !== "lance", plafond: true })
+  return rows.length
+}
+
+/** Pour une tâche planifiée : les sujets qui ne reviennent pas gardent sinon leurs réservations. */
+export const solderToutesPannes = () => solderPannes(base(), null, reglages().soldePanneMinutes)
+
+export async function pauseActive(c: Client, sujet: string): Promise<{ motif: "quarante" | "blocage"; leve_le: Date | null } | null> {
+  const { rows } = await c.query(`SELECT motif, leve_le FROM pauses WHERE sujet = $1 AND (leve_le IS NULL OR leve_le > now()) ORDER BY id DESC LIMIT 1`, [sujet])
+  return rows[0] ?? null
+}
+
+/** Minuit à Paris, le lendemain (D16 : levée seule à minuit, sauf blocage). */
+const LENDEMAIN_PARIS = `(date_trunc('day', now() AT TIME ZONE 'Europe/Paris') + interval '1 day') AT TIME ZONE 'Europe/Paris'`
+
+export type Reservation =
+  | { refus: true; statut: 403 | 409; code: "ONBOARDING_REQUIS" | "BILLET_DEJA_UTILISE"; message: string; identite: Identite | null }
+  | { refus: false; billet: string | null; tourId: string; classe: ClasseBillet; mode: ModeBillet; motif: MotifPause | null; identite: Identite | null; suivi: boolean; alerte: string | null }
+
+function billetDe(entree: string, classe: ClasseBillet, mode: ModeBillet, motif: MotifPause | null, tourCle: string, cid: string) {
+  return billetDuTour({ entreeSujet: entree, classe, mode, tourCle, cid, ...(motif ? { motifPause: motif } : {}) })
+}
+
+/**
+ * Le déroulé de l'étude du 03/11, 6.2, étapes 1 à 3. Base injoignable : mode `pause`, motif `indisponible` : le filtre tourne, la détresse reste servie, et rien ne part
+ * au cerveau sans compter. Sans `DATABASE_URL`, c'est L1 seul : pas de compteur.
+ */
+export async function reserverTour(entetes: Headers, tourCle: string, cid: string): Promise<Reservation> {
+  if (!process.env.DATABASE_URL) {
+    const b = billetDe(entreeAdresse(entetes), "gratuit", "complet", null, tourCle, cid)
+    return { refus: false, billet: b.billet, tourId: b.tourId, classe: "gratuit", mode: "complet", motif: null, identite: null, suivi: false, alerte: null }
+  }
+  let identite: Identite | null = null
+  try {
+    identite = await identiteDe(entetes)
+    return await reserverAvecBase(identite, entetes, tourCle, cid)
+  } catch (e) {
+    console.error(JSON.stringify({ route: "reserverTour", erreur: (e as Error).name, message: (e as Error).message.slice(0, 200) }))
+    const b = billetDe(identite?.entree ?? entreeAdresse(entetes), "sans_compte", "pause", "indisponible", tourCle, cid)
+    return { refus: false, billet: b.billet, tourId: b.tourId, classe: "sans_compte", mode: "pause", motif: "indisponible", identite, suivi: false, alerte: null }
+  }
+}
+
+async function reserverAvecBase(identite: Identite, entetes: Headers, tourCle: string, cid: string): Promise<Reservation> {
+  const R = reglages()
+  const secret = secretSujet()
+  const sujet = sujetDe(identite.entree, secret)
+  const tourId = tourIdDe(sujet, tourCle, secret)
+  const compteId = identite.compte?.id ?? null
+  let classe: ClasseBillet = "sans_compte"
+  if (compteId) {
+    const profil = await lireProfil(compteId)
+    if (!profil?.naissance_chiffree) return { refus: true, statut: 403, code: "ONBOARDING_REQUIS", message: "Aucune question ne part sans âge connu.", identite }
+    classe = (await droitOuvert(compteId)) ? "premium" : "gratuit"
+  }
+  const jour = jourDeParis()
+  const adresse = classe === "sans_compte" ? sujetDe(entreeAdresse(entetes), secret) : null
+
+  return transaction(async (c) => {
+    // Un seul passage à la fois pour un même tour : la reprise après 409 et un double envoi ne réservent jamais deux fois.
+    await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [tourId])
+    await solderPannes(c, sujet, R.soldePanneMinutes)
+    const { rows: existants } = await c.query<LigneTour>("SELECT * FROM tours WHERE tour_id = $1", [tourId])
+    const existant = existants[0]
+    if (existant && !["reserve", "rendu"].includes(existant.etat)) return { refus: true as const, statut: 409 as const, code: "BILLET_DEJA_UTILISE" as const, message: "Cette question a déjà été envoyée.", identite }
+    if (existant?.etat === "reserve") await rendreReservations(c, existant, { commercial: true, cout: true, plafond: true })
+
+    let mode: ModeBillet = "complet"
+    let motif: MotifPause | null = null
+    let reserveCommercial = false, reserveCout = false, reservePlafond = false, alerte: string | null = null
+    let fenetre: string | Date | null = null
+
+    const pause = await pauseActive(c, sujet)
+    if (pause) {
+      mode = "pause"
+      motif = pause.motif
+    } else if (classe === "sans_compte") {
+      fenetre = FENETRE_VISITEUR
+      reserveCommercial = await prendreQuota(c, sujet, fenetre, R.questionsSansCompte)
+      if (reserveCommercial) {
+        const parAdresse = await prendrePlafond(c, `adresse:${adresse}`, jour, R.parAdresseJour)
+        const global = parAdresse && (await prendrePlafond(c, "global", jour, R.visiteursJour))
+        if (parAdresse && !global) await rendrePlafond(c, `adresse:${adresse}`, jour)
+        if (!global) {
+          await rendreQuota(c, sujet, fenetre)
+          reserveCommercial = false
+        }
+        reservePlafond = global
+      }
+      if (!reserveCommercial) mode = "quota"
+      else reserveCout = await prendreCout(c, sujet, jour, R.seuilJour)
+    } else {
+      reserveCout = await prendreCout(c, sujet, jour, R.seuilJour)
+      if (!reserveCout) {
+        // Le seuil de 40 : la pause s'écrit et s'annonce une seule fois, levée à minuit sauf blocage (D16).
+        await c.query(`INSERT INTO pauses (compte_id, sujet, motif, leve_le) VALUES ($1, $2, 'quarante', ${LENDEMAIN_PARIS})`, [compteId, sujet])
+        mode = "pause"
+        motif = "quarante"
+        alerte = `Compte en pause : ${R.seuilJour} tours aujourd'hui.`
+      } else if (classe === "gratuit") {
+        const { rows } = await c.query<{ f: Date }>("SELECT fenetre_samedi(now(), $1) AS f", [R.samediHeure])
+        fenetre = rows[0].f
+        reserveCommercial = await prendreQuota(c, sujet, fenetre, R.quotaSemaine)
+        if (!reserveCommercial) mode = "quota"
+      }
+    }
+
+    await c.query(
+      `INSERT INTO tours (tour_id, sujet, compte_id, tour_cle, conversation_hache, classe, mode, etat, reserve_commercial, reserve_cout, reserve_plafond, fenetre, jour, adresse_hachee)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, 'reserve', $8, $9, $10, $11, $12, $13)
+       ON CONFLICT (tour_id) DO UPDATE SET etat = 'reserve', classe = $6, mode = $7, reserve_commercial = $8, reserve_cout = $9, reserve_plafond = $10, fenetre = $11, jour = $12, adresse_hachee = $13, cree_le = now()`,
+      [tourId, sujet, compteId, tourCle, hacher(cid), classe, mode, reserveCommercial, reserveCout, reservePlafond, fenetre, jour, adresse],
+    )
+    const b = billetDe(identite.entree, classe, mode, motif, tourCle, cid)
+    return { refus: false as const, billet: b.billet, tourId, classe, mode, motif, identite, suivi: true, alerte }
+  })
+}
+
+/** Le moteur a accepté : le tour est lancé. */
+export async function marquerLance(tourId: string): Promise<void> {
+  await base().query("UPDATE tours SET etat = 'lance' WHERE tour_id = $1 AND etat = 'reserve'", [tourId])
+}
+
+/** Le moteur a refusé (409, panne avant le flux) : la réservation revient, la tentative suivante la reprend (contrat, 3.4). */
+export async function rendreTour(tourId: string): Promise<void> {
+  await transaction(async (c) => {
+    const { rows } = await c.query<LigneTour>("UPDATE tours SET etat = 'rendu' WHERE tour_id = $1 AND etat = 'reserve' RETURNING *", [tourId])
+    if (rows[0]) {
+      await rendreReservations(c, rows[0], { commercial: true, cout: true, plafond: true })
+      await c.query("UPDATE tours SET reserve_commercial = false, reserve_cout = false, reserve_plafond = false WHERE tour_id = $1", [tourId])
+    }
+  })
+}
+
+export interface Avis {
+  tour_id: string
+  fin: "normale" | "erreur" | "quitte" | "mur" | "aide_seule"
+  court_circuit: boolean
+  erreur: string | null
+  secours: string
+  sensible: boolean
+  cout_usd: number | null
+}
+
+/** La règle du contrat, 4.3 : elle tient ici, et nulle part ailleurs côté site. */
+export function solde(a: Pick<Avis, "fin" | "court_circuit" | "erreur" | "secours" | "sensible">): { commercial: 0 | 1; cout: 0 | 1 } {
+  const vraie = a.fin === "normale" && !a.court_circuit && !a.erreur && a.secours === "aucun" && !a.sensible
+  return { commercial: vraie ? 1 : 0, cout: a.fin === "mur" || a.fin === "aide_seule" || a.court_circuit ? 0 : 1 }
+}
+
+export type ResultatAvis = "solde" | "deja" | "inconnu"
+
+/** Idempotent : le premier avis solde, les suivants ne changent rien. Un avis après le solde de panne met à jour le coût, jamais le compteur commercial. */
+export async function solderAvis(a: Avis, apres?: (c: PoolClient, t: LigneTour) => Promise<void>): Promise<ResultatAvis> {
+  return transaction(async (c) => {
+    const s = solde(a)
+    const condition = sabotage("solde_double") ? "" : "AND etat IN ('reserve', 'lance')"
+    const { rows } = await c.query<LigneTour>(
+      `UPDATE tours SET etat = 'solde', fin = $2, commercial = $3, cout = $4, cout_usd = $5, sensible = $6, solde_le = now() WHERE tour_id = $1 ${condition} RETURNING *`,
+      [a.tour_id, a.fin, s.commercial, s.cout, a.cout_usd, a.sensible],
+    )
+    const t = rows[0]
+    if (!t) {
+      const { rowCount } = await c.query("UPDATE tours SET cout_usd = COALESCE($2, cout_usd), sensible = COALESCE(sensible, false) OR $3 WHERE tour_id = $1", [a.tour_id, a.cout_usd, a.sensible])
+      if (rowCount === 0) return "inconnu"
+      if (a.sensible && apres) {
+        const { rows: l } = await c.query<LigneTour>("SELECT * FROM tours WHERE tour_id = $1", [a.tour_id])
+        await apres(c, l[0])
+      }
+      return "deja"
+    }
+    await rendreReservations(c, t, { commercial: s.commercial === 0, cout: s.cout === 0, plafond: s.commercial === 0 })
+    if (apres) await apres(c, t)
+    return "solde"
+  })
+}
+
+/** `/moi` (contrat, section 6). Lu sans rien réserver. Ne pose pas de cookie : un visiteur neuf a sa question. */
+export async function lireCompteur(entetes: Headers, compteId: string | null, premium: boolean): Promise<EtatCompteur> {
+  const R = reglages()
+  const secret = secretSujet()
+  if (!compteId) {
+    const { visiteurDuCookie } = await import("./identite")
+    const id = visiteurDuCookie(entetes)
+    if (!id) return { reste: R.questionsSansCompte, retour_le: null, pause: null }
+    const { rows } = await base().query("SELECT utilises FROM quotas WHERE sujet = $1 AND fenetre = $2", [sujetDe(`visiteur:${id}`, secret), FENETRE_VISITEUR])
+    return { reste: Math.max(0, R.questionsSansCompte - (rows[0]?.utilises ?? 0)), retour_le: null, pause: null }
+  }
+  const sujet = sujetDe(`compte:${compteId}`, secret)
+  await solderPannes(base(), sujet, R.soldePanneMinutes)
+  const pause = await pauseActive(base(), sujet)
+  const etatPause = pause ? { motif: pause.motif, leve_le: pause.leve_le ? new Date(pause.leve_le).toISOString() : null } : null
+  if (premium) return { reste: null, retour_le: null, pause: etatPause }
+  const { rows } = await base().query<{ f: Date; retour: Date; utilises: number | null }>(
+    `SELECT f.f, (f.f AT TIME ZONE 'Europe/Paris' + interval '7 days') AT TIME ZONE 'Europe/Paris' AS retour, q.utilises
+     FROM (SELECT fenetre_samedi(now(), $2) AS f) f LEFT JOIN quotas q ON q.sujet = $1 AND q.fenetre = f.f`,
+    [sujet, R.samediHeure],
+  )
+  return { reste: Math.max(0, R.quotaSemaine - (rows[0].utilises ?? 0)), retour_le: new Date(rows[0].retour).toISOString(), pause: etatPause }
+}
+
+export { hacher as hacherId, tourIdDe }
