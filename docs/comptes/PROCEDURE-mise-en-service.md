@@ -55,11 +55,11 @@ Preuve : `node verify/comptes-tls-railway.verif.mjs`, 15 contrôles sur la vraie
 
 ### Les gestes
 
-1. `railway init --name clairiere-base`, puis `railway add --database postgres`, puis `railway scale --service Postgres eu-west=1`. Jamais joué : **témoin :** `volumeInstances.region` à `europe-west4-drams3a` dans `railway api`. Si non, supprimer le service, il est vide, et recommencer.
-2. `railway tcp-proxy create --service Postgres --port 5432` : crée `DATABASE_PUBLIC_URL`.
+1. `railway init --name clairiere-base`, puis `railway add --database postgres`, puis `railway scale --service Postgres eu-west=1 us-east=0`. Joué le 05/11 : `eu-west=1` seul ajoute la région sans retirer `us-east`, le volume reste alors en `us-east4` ; avec `us-east=0`, il migre en une minute. `railway add --service` est ignoré pour une base (nom aléatoire) : `postgres-repetition` se renomme par `serviceUpdate`. **Témoin :** `volumeInstances.region` à `europe-west4-drams3a` dans `railway api`. Si non, supprimer le service, il est vide, et recommencer.
+2. `railway tcp-proxy create --service Postgres --port 5432`. **Ne crée pas `DATABASE_PUBLIC_URL`** (mesuré le 05/11, CLI 5.71) : seulement `RAILWAY_TCP_PROXY_DOMAIN` et `RAILWAY_TCP_PROXY_PORT`. L'URL se compose avec `PGUSER`, `PGPASSWORD` et `PGDATABASE`, sans l'afficher.
 3. `railway postgres pitr schedule set --daily --service Postgres`. **Témoin :** `railway postgres pitr schedule list` ne montre que la quotidienne, `pitr status` dit PITR éteint.
 4. L'autorité : `railway ssh --service Postgres cat /var/lib/postgresql/data/certs/root.crt > ~/.config/clairiere/base-ca.crt`. **Elle expire 820 jours après la création** (`SSL_CERT_DAYS`, relevé sur l'image). À 30 jours de la fin, l'image en régénère une au démarrage suivant (`init-ssl.sh`), et le site perd la base jusqu'à ce que `CLAIRIERE_BASE_CA` soit reposée. Noter la date, `openssl x509 -enddate`, et poser un rappel 45 jours avant. Geste de reprise : refaire cette ligne, poser la variable, redéployer.
-5. `DATABASE_URL=<DATABASE_PUBLIC_URL> CLAIRIERE_BASE_CA="$(cat ~/.config/clairiere/base-ca.crt)" node scripts/comptes/migrer.mjs`. **Témoin :** `SELECT count(*) FROM _migrations` rend le nombre de fichiers de `db/migrations`, et `SELECT reussi_le FROM taches_passages` rend une ligne à la date du geste, point de départ du retard de la tâche quotidienne.
+5. `DATABASE_URL=<URL composée au geste 2> CLAIRIERE_BASE_CA="$(cat ~/.config/clairiere/base-ca.crt)" node scripts/comptes/migrer.mjs`. **Témoin :** `SELECT count(*) FROM _migrations` rend le nombre de fichiers de `db/migrations`, et `SELECT reussi_le FROM taches_passages` rend une ligne à la date du geste, point de départ du retard de la tâche quotidienne.
 6. `railway usage limit set --target workspace --soft 20` : une alerte par e-mail. **Pas de limite dure :** elle arrête les services, donc aussi le moteur (doc `pricing/cost-control`).
 
 ## 3. Les variables
@@ -71,7 +71,7 @@ Preuve : `node verify/comptes-tls-railway.verif.mjs`, 15 contrôles sur la vraie
 | Nom | Valeur | Si elle manque |
 |---|---|---|
 | `CLAIRIERE_COMPTES` | `on`, **posée en dernier, à l'étape 6** : c'est l'ouverture. `next.config.ts` en tire `NEXT_PUBLIC_CLAIRIERE_COMPTES`, à ne jamais poser à la main | Comptes fermés |
-| `DATABASE_URL` | `DATABASE_PUBLIC_URL` du service Postgres. Lue seulement une fois ouvert | Ouvert sans elle : L1 seul, aucun compteur (`l3.test.ts`) |
+| `DATABASE_URL` | L'URL publique composée à la section 2, geste 2. Lue seulement une fois ouvert | Ouvert sans elle : L1 seul, aucun compteur (`l3.test.ts`) |
 | `CLAIRIERE_BASE_CA` | Contenu de `base-ca.crt`, section 2. Pas un secret : `--no-sensitive` | Base distante refusée, jamais en clair : mode `pause`, motif `indisponible`, et `/moi` en erreur (`l3.test.ts`) |
 | `CLAIRIERE_BASE_CONNEXIONS` | Facultatif, 5 par instance (supposé) | |
 | `BETTER_AUTH_SECRET` | Secret | Connexion impossible |
