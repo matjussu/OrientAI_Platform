@@ -226,6 +226,9 @@ function style({ base = "I10-1", attr = "data-parcours", fichier = "parcours.css
   const bas = suffixe || `
 :where([data-parcours]) .bas-defile { position: absolute; inset: 0; display: flex; overflow: hidden auto; scrollbar-width: thin; -webkit-overflow-scrolling: touch }
 :where([data-parcours]) .bas-scene { flex: none; margin: auto }
+/* Sans carte de pack (Mon Master sans date, ECARTS.md) : les deux cartes restent au centre, pas dans les deux premières colonnes (199 px : 1280 moins leur largeur de 777 px, en deux, mesuré le 05/11). */
+:where([data-parcours="ordi"]) .of-cartes[data-vue]:not(:has(article[data-o="pack"])) { left: 0; right: 0; transition: left 520ms cubic-bezier(.22,1,.36,1), right 520ms cubic-bezier(.22,1,.36,1) }
+:where([data-parcours="ordi"]) .of-cartes[data-vue="choix"]:not(:has(article[data-o="pack"])) { left: 199px; right: -199px }
 :where([data-parcours]) .bas-ombre { position: absolute; left: 0; right: 0; bottom: 0; height: 34px; z-index: 7; pointer-events: none; background: linear-gradient(rgba(20,53,42,0), rgba(20,53,42,.22)) }
 :where([data-bas="oui"]) .bas-scene .retour { background: rgba(244,241,232,.88) }
 :where([data-parcours="ordi"]) :where([data-bas="oui"]) .bas-scene > main h1 { font-size: 42px !important }

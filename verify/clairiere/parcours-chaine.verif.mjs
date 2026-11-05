@@ -350,6 +350,28 @@ const parent = `parent.${process.pid}@exemple.fr`
   await ctx.close()
 }
 
+// 16. Supérieur : sans date 2027, la carte Mon Master n'est pas proposée.
+{
+  const { ctx, page: p } = await ouvrir()
+  const a = adresse(16)
+  await jusquAuCode(p, a)
+  await p.waitForURL("**/bienvenue/naissance", { timeout: 20000 })
+  await p.getByLabel(/Date de naissance/).fill("14032003")
+  await p.waitForURL("**/bienvenue/classe", { timeout: 20000 })
+  await p.getByRole("button", { name: "Licence 3" }).click()
+  await p.waitForURL("**/bienvenue/filiere", { timeout: 20000 })
+  await p.getByRole("button", { name: "Droit" }).click()
+  await p.waitForURL("**/bienvenue/prenom", { timeout: 20000 })
+  await p.getByLabel("Votre prénom").fill("Léa")
+  await p.getByRole("button", { name: "Continuer" }).click()
+  await p.waitForURL("**/offres", { timeout: 20000 })
+  await titre(p, "Bienvenue, Léa.")
+  await p.getByRole("button", { name: "Choisir au mois" }).waitFor({ timeout: 10000 })
+  check(await p.getByText("Pack Mon Master").count() === 0 && (await p.locator("body").innerText()).indexOf("[date]") < 0, "16. pas de carte Mon Master, aucun « [date] » à l'écran")
+  await p.screenshot({ path: process.env.CAPTURE_SUP ?? "/dev/null" }).catch(() => {})
+  await ctx.close()
+}
+
 // 15. À l'ordinateur aussi, la conversation ne se décale pas (oracle du 05/11 : barre remontée de 124 px, en-tête disparu).
 {
   const { ctx, page: p } = await ouvrir({ width: 1280, height: 860 })
