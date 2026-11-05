@@ -9,7 +9,7 @@ import { fluxAvecReprise } from "@/lib/clairiere/attente-tour"
 import { lent, RYTHME } from "@/lib/clairiere/mouvement"
 import { DoneClairiereSchema, modeleReponse } from "@/lib/clairiere/reponse"
 import { RythmeEtapes } from "@/lib/clairiere/rythme-etapes"
-import { deriveTitle } from "@/lib/storage/conversations"
+import { deriveTitle, generateId } from "@/lib/storage/conversations"
 import { askOrientiaStream } from "@/lib/orientia-stream-client"
 
 import type { GenrePanne } from "./LignePanne"
@@ -40,12 +40,12 @@ export const prendreEnAttente = (conversationId: string) => {
 const TITRE_DELAI_MS = 8000
 
 /** Titre court par le relais (Q17, /api/v1/titre) ; null s'il échoue ou tarde : le site garde la question coupée. */
-async function demanderTitre(question: string): Promise<string | null> {
+async function demanderTitre(question: string, tourCle: string, conversationId: string): Promise<string | null> {
   try {
     const r = await fetch("/api/v1/titre", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ question }),
+      body: JSON.stringify({ question, tour_cle: tourCle, conversation_id: conversationId }),
       signal: AbortSignal.timeout(TITRE_DELAI_MS),
     })
     if (!r.ok) return null
@@ -99,10 +99,13 @@ export function useTour(conversationId: string) {
       const messages = activeConversation?.messages ?? []
       const avant = dejaAjoutee ? messages.slice(0, -1) : messages
       const history = avant.slice(-6).map((m) => ({ role: m.role, content: m.content }))
-      // Première question de la conversation : son titre est demandé en parallèle du tour (un appel par conversation).
+      // Une clé par question, la même à chaque reprise après un 409 (docs/comptes/CONTRACT.md, 2.2).
+      const tourCle = generateId().replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64)
+      // Première question de la conversation : son titre part à la première trame du flux, en parallèle de la suite. Le moteur
+      // n'accepte un titre que pour un tour lancé (contrat, section 5) : plus tôt, il répondrait « tour inconnu ».
       const premiere = avant.every((m) => m.role !== "user")
-      const titre = premiere ? demanderTitre(question) : null
-      if (titre) setTitreEnAttente(true)
+      let titre: Promise<string | null> | null = null
+      if (premiere) setTitreEnAttente(true)
       if (!dejaAjoutee) appendUserMessage(question)
       setEnCours(true)
       setPanne(null)
@@ -128,11 +131,12 @@ export function useTour(conversationId: string) {
         for await (const e of fluxAvecReprise(
           () =>
             askOrientiaStream(
-              { question, conversation_id: conversationId, ...(history.length ? { history } : {}) },
+              { question, conversation_id: conversationId, tour_cle: tourCle, ...(history.length ? { history } : {}) },
               { endpointUrl: STREAM_ENDPOINT, signal: controller.signal, timeoutMs: STREAM_TIMEOUT_MS },
             ),
           { signal: controller.signal, surReprise: setReprise },
         )) {
+          if (premiere && !titre && e.type !== "error" && e.type !== "mur") titre = demanderTitre(question, tourCle, conversationId)
           if (e.type === "etape") r.ajouter({ n: e.n ?? r.recues.length + 1, texte: e.texte, fin: null })
           else if (e.type === "etape_fin") {
             if (typeof e.n === "number") r.finir(e.n, e.texte || null)
@@ -173,6 +177,12 @@ export function useTour(conversationId: string) {
               const t = await titre
               if (!neutre) renameConversation(conversationId, t ?? deriveTitle(question))
             }
+          } else if (e.type === "mur") {
+            // L1 : le moteur est en pause et rien n'est dessiné avant LC (docs/comptes/CONTRACT.md, 3.2), donc la ligne de panne.
+            // La question reste dans la conversation, Réessayer la renvoie.
+            fini = true
+            r.arreter()
+            setPanne({ genre: "indisponible", question, erreur: { error: "Pause.", code: e.code, ...(e.request_id ? { request_id: e.request_id } : {}) } })
           } else if (e.type === "error") {
             fini = true
             r.arreter()
