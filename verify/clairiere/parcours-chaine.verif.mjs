@@ -24,7 +24,8 @@ const ouvrir = async (device = { width: 390, height: 844 }) => {
   const ctx = await nav.newContext({ viewport: device })
   const page = await ctx.newPage()
   const erreurs = []
-  page.on("pageerror", (e) => erreurs.push(String(e)))
+  // L'adresse et la pile disent d'où vient l'erreur : une erreur de page ne se filtre jamais, elle s'explique.
+  page.on("pageerror", (e) => erreurs.push(`${String(e)} [${page.url()}] ${(e.stack ?? "").split("\n").slice(1, 3).join(" ")}`))
   return { ctx, page, erreurs }
 }
 const titre = (p, t) => p.locator("main h1").filter({ hasText: t }).waitFor({ timeout: 20000 })
