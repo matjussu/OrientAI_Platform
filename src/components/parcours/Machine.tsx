@@ -639,7 +639,8 @@ export class Machine extends Component {
     v.avec_parcoursup = lyc;
     v.etat_sup = !s.sans_compte && dans_conv && s.offre === 'pack' && lyc;
     v.etat_mas = !s.sans_compte && dans_conv && s.offre === 'pack' && !lyc;
-    v.avec_master = !lyc;
+    /* Pas de date 2027 pour Mon Master (étude v2, 8.1) : la carte ne promet pas « jusqu'au [date] », et le serveur refuse la vente. Premier sacrifice du plan. */
+    v.avec_master = !lyc && (!this.props.reel || !!this.props.reel.offres?.fin?.pack_monmaster);
     v.pick_mois = () => this.choisirOffre('mois');
     v.pick_pack = () => this.choisirOffre('pack');
     const mois = s.offre !== 'pack', date_pack = lyc ? '9 septembre 2027' : '[date]';
