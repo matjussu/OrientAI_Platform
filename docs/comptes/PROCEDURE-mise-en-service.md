@@ -71,8 +71,8 @@ Preuve : `node verify/comptes-tls-railway.verif.mjs`, 15 contrôles sur la vraie
 | Nom | Valeur | Si elle manque |
 |---|---|---|
 | `CLAIRIERE_COMPTES` | `on`, **posée en dernier, à l'étape 6** : c'est l'ouverture. `next.config.ts` en tire `NEXT_PUBLIC_CLAIRIERE_COMPTES`, à ne jamais poser à la main | Comptes fermés |
-| `DATABASE_URL` | `DATABASE_PUBLIC_URL` du service Postgres. Lue seulement une fois ouvert | Ouvert : mode `pause`, motif `indisponible` |
-| `CLAIRIERE_BASE_CA` | Contenu de `base-ca.crt`, section 2. Pas un secret : `--no-sensitive` | Base distante refusée, même effet que `DATABASE_URL` absente une fois ouvert |
+| `DATABASE_URL` | `DATABASE_PUBLIC_URL` du service Postgres. Lue seulement une fois ouvert | Ouvert sans elle : L1 seul, aucun compteur (`l3.test.ts`) |
+| `CLAIRIERE_BASE_CA` | Contenu de `base-ca.crt`, section 2. Pas un secret : `--no-sensitive` | Base distante refusée, jamais en clair : mode `pause`, motif `indisponible`, et `/moi` en erreur (`l3.test.ts`) |
 | `CLAIRIERE_BASE_CONNEXIONS` | Facultatif, 5 par instance (supposé) | |
 | `BETTER_AUTH_SECRET` | Secret | Connexion impossible |
 | `BETTER_AUTH_URL` | `https://clairiere.eu` | Repli sur l'URL de déploiement : liens et cookies faux |
