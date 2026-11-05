@@ -87,6 +87,17 @@ describe("relais signé", () => {
     expect(appels[0].entetes["x-clairiere-billet"]).toBeUndefined()
   })
 
+  it("un refus du moteur n'écrit jamais le texte de l'élève au journal (revue du 05/11)", async () => {
+    const espion = vi.spyOn(console, "error").mockImplementation(() => {})
+    const texte = "PHRASE-DE-DETRESSE-DANS-LE-JOURNAL"
+    for (const statut of [422, 500]) {
+      vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ detail: [{ type: "string_too_long", input: texte }] }), { status: statut })))
+      await poster()
+    }
+    expect(espion).toHaveBeenCalled()
+    expect(JSON.stringify(espion.mock.calls)).not.toContain(texte)
+  })
+
   it("une clé mal formée est refusée sans appeler le moteur", async () => {
     expect((await poster({ tour_cle: "a b" })).status).toBe(400)
     expect(appels).toHaveLength(0)
