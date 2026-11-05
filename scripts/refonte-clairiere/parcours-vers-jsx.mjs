@@ -32,6 +32,37 @@ const BLOBS = {
 
 const EVENEMENTS = { onclick: "onClick", onchange: "onChange", oninput: "onInput", onblur: "onBlur", onkeydown: "onKeyDown", onmousemove: "onMouseMove", onmouseleave: "onMouseLeave", onfocus: "onFocus" }
 const ATTR = { class: "className", for: "htmlFor", tabindex: "tabIndex", readonly: "readOnly", autocomplete: "autoComplete", autocapitalize: "autoCapitalize", maxlength: "maxLength", spellcheck: "spellCheck", inputmode: "inputMode", colspan: "colSpan", rowspan: "rowSpan", "xlink:href": "xlinkHref", viewbox: "viewBox" }
+// Les marques de l'atelier que le réel remplit (recette du 05/11 : « Jusqu'au [date] » à l'écran après une résiliation). Sans le champ, le texte de l'atelier : la page d'essai ne bouge pas.
+// Une marque absente de toute la mise en page fait échouer la génération : un remplacement qui ne trouve plus rien ne doit pas passer en silence.
+function brancher(jsx, table, cote, facultatives = []) {
+  for (const [texte, champ] of table) {
+    const litteral = `{${JSON.stringify(texte)}}`
+    if (!jsx.includes(litteral)) {
+      if (facultatives.includes(texte)) continue
+      throw new Error(`marque introuvable (${cote}) : ${texte}`)
+    }
+    jsx = jsx.replaceAll(litteral, `{v.${champ} ?? ${JSON.stringify(texte)}}`)
+  }
+  return jsx
+}
+const MARQUES_COMPTE = [
+  ["Jusqu'au [date]", "txt_jusquau"],
+  ["La banque a refusé le paiement du [date]. Premium reste actif pendant que nous réessayons. Sans nouvelle carte, il s'arrête le [date].", "txt_refus"],
+  ["Premium est offert jusqu'au [date]. Rien ne sera débité.", "txt_offert"],
+  ["Prochain paiement le [date]. Votre parent a sa carte et ses reçus.", "txt_parent_paie"],
+  ["Visa se terminant par 4242", "txt_carte"],
+  ["Votre accès Premium s'est terminé le [date]", "txt_termine"],
+  ["Vous gardez Premium jusqu'au [date]. Rien ne sera plus débité. Ensuite vous repassez en gratuit, sans rien perdre.", "txt_garde"],
+  ["[Prix]", "txt_recu_prix"],
+  ["[date]", "txt_recu_date"],
+]
+const MARQUES_SCENE = [
+  [" garde Premium jusqu'au [date]. Rien ne sera plus débité. Ensuite, retour au gratuit sans rien perdre.", "txt_parent_garde"],
+  [" garde l'accès jusqu'au [date]. Vous allez recevoir une confirmation par e-mail.", "txt_parent_fait"],
+  ["[Prix]", "prix_parcoursup"],
+  ["[date]", "date_monmaster"],
+]
+
 const camel = (s) => s.replace(/-([a-z])/g, (_, c) => c.toUpperCase())
 const nom = (n) => EVENEMENTS[n] ?? ATTR[n] ?? (n.startsWith("aria-") || n.startsWith("data-") ? n : camel(n))
 const chaine = (s) => JSON.stringify(s)
@@ -146,6 +177,7 @@ function scene(cote) {
     jsx = jsx.replace('left: "28px", top: "26px"', 'left: "28px", top: v.bas ? "10px" : "26px"')
     jsx = jsx.replace('left: "50%", top: "116px", width: "760px"', 'left: "50%", top: v.bas ? "56px" : "116px", width: "760px"')
   }
+  jsx = brancher(jsx, MARQUES_SCENE, cote, ["[Prix]"])
   const attrs = attributs(racineScene).filter((a) => !a.startsWith("style="))
   const Nom = cote === "ordi" ? "SceneOrdi" : "SceneTel"
   writeFileSync(join(sortie, `${Nom}.gen.tsx`), `/* eslint-disable */
@@ -279,7 +311,7 @@ function compte(cote) {
     if (t === "Modifier" || t === "Télécharger") b.setAttribute("onclick", "{{ portail }}")
     if (t === "Télécharger mes données") b.setAttribute("onclick", "{{ telecharger }}")
   }
-  const dedans = [lecture, ...feuilles].map((c) => noeud(c, 3)).join("\n")
+  const dedans = brancher([lecture, ...feuilles].map((c) => noeud(c, 3)).join("\n"), MARQUES_COMPTE, cote)
   writeFileSync(join(sortie, `${Nom}.gen.tsx`), `/* eslint-disable */
 // @ts-nocheck
 // Généré par scripts/refonte-clairiere/parcours-vers-jsx.mjs depuis l'atelier (Compte-2-${cote}). Ne pas modifier à la main.

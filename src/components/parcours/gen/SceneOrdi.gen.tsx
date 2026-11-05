@@ -229,7 +229,7 @@ export default function SceneOrdi({ v, foret }: { v: any; foret: ReactNode }) {
                               {"Pack Parcoursup"}
                             </span>
                             <span style={{ marginLeft: "auto", fontSize: "17px", fontWeight: "700", whiteSpace: "nowrap" }}>
-                              {"[Prix]"}
+                              {v.prix_parcoursup ?? "[Prix]"}
                             </span>
                           </div>
                           <div style={{ marginTop: "14px", fontSize: "92px", fontWeight: "700", lineHeight: ".95", letterSpacing: "-.055em" }}>
@@ -495,7 +495,7 @@ export default function SceneOrdi({ v, foret }: { v: any; foret: ReactNode }) {
                           <p style={{ margin: "4px 0 0", fontSize: "15.5px", lineHeight: "1.35", fontWeight: "500" }}>
                             {"Ce pack vous donne accès à l'offre premium jusqu'au "}
                             <b>
-                              {"[date]"}
+                              {v.date_monmaster ?? "[date]"}
                             </b>
                             {" pour vous aider pendant toute la période Mon Master"}
                           </p>
@@ -604,7 +604,7 @@ export default function SceneOrdi({ v, foret }: { v: any; foret: ReactNode }) {
                   </h1>
                   <p className="entre" style={{ "--i": "1", margin: "0", fontSize: "17.5px", lineHeight: "1.42", color: "#4A5C50", textAlign: "center", textWrap: "balance" }}>
                     {v.nom_eleve}
-                    {" garde Premium jusqu'au [date]. Rien ne sera plus débité. Ensuite, retour au gratuit sans rien perdre."}
+                    {v.txt_parent_garde ?? " garde Premium jusqu'au [date]. Rien ne sera plus débité. Ensuite, retour au gratuit sans rien perdre."}
                   </p>
                   <button type="button" className="action entre" onClick={v.vers_parent_ok} style={{ "--i": "2", margin: "8px auto 0", maxWidth: "320px" }}>
                     {"Résilier"}
@@ -624,7 +624,7 @@ export default function SceneOrdi({ v, foret }: { v: any; foret: ReactNode }) {
                   <p className="entre" style={{ "--i": "1", margin: "0", fontSize: "17.5px", lineHeight: "1.42", color: "#4A5C50", textAlign: "center", textWrap: "balance" }}>
                     {"Premium ne sera plus débité. "}
                     {v.nom_eleve}
-                    {" garde l'accès jusqu'au [date]. Vous allez recevoir une confirmation par e-mail."}
+                    {v.txt_parent_fait ?? " garde l'accès jusqu'au [date]. Vous allez recevoir une confirmation par e-mail."}
                   </p>
                 </div>
               </>
