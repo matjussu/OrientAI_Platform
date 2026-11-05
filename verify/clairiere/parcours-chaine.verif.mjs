@@ -1,6 +1,7 @@
 /**
  * LB sur le vrai serveur : Better Auth, PostgreSQL local, e-mail affiché sans envoi, dans Chromium, sur un build. Rien de payant.
  *   DATABASE_URL=... BASE=http://localhost:4421 node verify/clairiere/parcours-chaine.verif.mjs
+ * Le serveur visé doit tourner avec `CLAIRIERE_DEV_COURRIELS=1` : sans ce drapeau, la route qui rend les codes est fermée (05/11).
  * Levier de falsification : SABOTAGE=suppression cherche un compte qui existe, le contrôle doit rougir. La suppression elle-même est falsifiée au serveur (L2).
  */
 import { execFileSync } from "node:child_process"
