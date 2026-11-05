@@ -5,7 +5,7 @@ import type { ReactNode } from "react"
 
 export default function SceneTel({ v, foret }: { v: any; foret: ReactNode }) {
   return (
-    <div className="scene" data-etape={v.numero} data-rafale={v.rafale} data-fin={v.fin_scene} data-conv={v.conv_scene} data-bas={v.bas ? "oui" : "non"} style={{ position: "fixed", inset: 0, overflow: "hidden", background: "#F4F1E8", fontFamily: "'Atkinson Hyperlegible Next', system-ui, sans-serif" }}>
+    <div className="scene" data-etape={v.numero} data-rafale={v.rafale} data-fin={v.fin_scene} data-conv={v.conv_scene} data-bas={v.bas ? "oui" : "non"} data-ecran={v.ecran} style={{ position: "fixed", inset: 0, overflow: "hidden", background: "#F4F1E8", fontFamily: "'Atkinson Hyperlegible Next', system-ui, sans-serif" }}>
     {foret}
     <div aria-hidden="true" style={{ position: "absolute", inset: "0", overflow: "hidden", pointerEvents: "none", zIndex: v.bas ? "0" : "4" }}>
       <span className="feuille" style={{ top: "52%", "--i": "0", "--l": "570" }}>
@@ -1400,7 +1400,7 @@ export default function SceneTel({ v, foret }: { v: any; foret: ReactNode }) {
                         {v.conditions}
                       </p>
                     </div>
-                    {v.stripe ? <div ref={v.stripe.portefeuilles} data-emplacement="portefeuilles" style={{ display: "contents" }} /> : null}
+                    {v.stripe ? <div ref={v.stripe.portefeuilles} data-emplacement="portefeuilles" className="pa-place-wallets" /> : null}
                     {!v.stripe && v.pa_wallets ? (
                       <>
                         <div className="pa-rang">
@@ -1418,7 +1418,7 @@ export default function SceneTel({ v, foret }: { v: any; foret: ReactNode }) {
                         </div>
                       </>
                     ) : null}
-                    {v.stripe ? <div ref={v.stripe.champs} data-emplacement="champs" style={{ display: "contents" }} /> : null}
+                    {v.stripe ? <div className="pa-champs">{v.stripe_charge ? <div className="pa-charge" role="status" aria-label="Chargement du paiement"><i data-l="num"><span>{"Numéro de carte"}</span></i><div className="pa-rang"><i><span>{"Date d'expiration"}</span></i><i><span>{"Code de sécurité"}</span></i></div><i><span>{"Pays"}</span></i></div> : null}<div ref={v.stripe.champs} data-emplacement="champs" data-pret={v.stripe_charge ? "non" : "oui"} /></div> : null}
                     {!v.stripe && v.pa_champs ? (
                       <>
                         <div className="pa-f pa-num" data-err={v.e_num} data-marque={v.marque}>
@@ -1577,7 +1577,7 @@ export default function SceneTel({ v, foret }: { v: any; foret: ReactNode }) {
                         {"Je suis son parent ou responsable légal et je suis d'accord pour cet achat"}
                       </span>
                     </label>
-                    {v.stripe ? <div ref={v.stripe.portefeuilles} data-emplacement="portefeuilles" style={{ display: "contents" }} /> : null}
+                    {v.stripe ? <div ref={v.stripe.portefeuilles} data-emplacement="portefeuilles" className="pa-place-wallets" /> : null}
                     {!v.stripe && v.pa_wallets ? (
                       <>
                         <div className="pa-rang">
@@ -1595,7 +1595,7 @@ export default function SceneTel({ v, foret }: { v: any; foret: ReactNode }) {
                         </div>
                       </>
                     ) : null}
-                    {v.stripe ? <div ref={v.stripe.champs} data-emplacement="champs" style={{ display: "contents" }} /> : null}
+                    {v.stripe ? <div className="pa-champs">{v.stripe_charge ? <div className="pa-charge" role="status" aria-label="Chargement du paiement"><i data-l="num"><span>{"Numéro de carte"}</span></i><div className="pa-rang"><i><span>{"Date d'expiration"}</span></i><i><span>{"Code de sécurité"}</span></i></div><i><span>{"Pays"}</span></i></div> : null}<div ref={v.stripe.champs} data-emplacement="champs" data-pret={v.stripe_charge ? "non" : "oui"} /></div> : null}
                     {!v.stripe && v.pa_champs ? (
                       <>
                         <div className="pa-f pa-num" data-err={v.e_num} data-marque={v.marque}>

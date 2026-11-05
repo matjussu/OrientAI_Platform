@@ -13,21 +13,38 @@ const SceneOrdi = dynamic(() => import("./gen/SceneOrdi.gen"), { ssr: false })
 const SceneTel = dynamic(() => import("./gen/SceneTel.gen"), { ssr: false })
 
 /**
- * Tailles réelles, décision D14 A (Matteo 14254, écrans 16.x de l'atelier) : la forêt reste en fond et s'adapte, le contenu
- * garde ses dimensions et défile. Seuil de 1280 px : la mise en page d'ordinateur fait 1280 px de large et serait coupée
- * en dessous (cadre coupé de 93 px à 1024 x 768, étude v2, section 6.2) ; entre 768 et 1279 px, la colonne du téléphone
- * tient au milieu de la forêt. Écart noté dans ECARTS.md.
+ * Plus aucun défilement sur un écran d'ordinateur courant (Matteo 14319, 14320, 05/11), ce qui remplace le défilement de D14 A.
+ * La scène prend la hauteur de la fenêtre et ses écrans se resserrent (--t, de 0 à 650 px à 1 à 860 px). Sous 650 px, tout se
+ * réduit d'un bloc, jusqu'à 0,75 ; en dessous seulement, le défilement revient en dernier recours. Seuil de 1280 px : la mise en page d'ordinateur fait
+ * 1280 px de large et serait coupée en dessous (cadre coupé de 93 px à 1024 x 768, étude v2, section 6.2) ; entre 768 et 1279 px,
+ * la colonne du téléphone tient au milieu de la forêt. Écarts notés dans ECARTS.md.
  */
 type Fenetre = { w: number; h: number }
+
+const H_MINI = 650
+const H_ATELIER = 860
+/** La forêt est calée sur le bas et remplit la largeur : sur une fenêtre large, l'horizon (y = 609 sur 860, relevé du dessin) monte dans le texte (6.png). */
+const HORIZON_ATELIER = 609
+const HORIZON_VISE = 0.7
+
+export function decalageForet({ w, h }: Fenetre) {
+  const echelle = Math.max(w / 1280, h / H_ATELIER)
+  const horizon = h - (H_ATELIER - HORIZON_ATELIER) * echelle
+  return Math.max(0, Math.round(h * HORIZON_VISE - horizon))
+}
 
 export function dispositionScene({ w, h }: Fenetre) {
   const cote = w >= 1280 ? ("ordi" as const) : ("tel" as const)
   if (cote === "ordi") {
-    const bas = h < 860
-    return { cote, bas, scene: { width: "1280px", height: bas ? "790px" : "860px" } }
+    const bas = h < H_ATELIER
+    const utile = Math.min(Math.max(h, H_MINI), H_ATELIER)
+    const zoom = h < H_MINI ? Math.max(h / H_MINI, 0.75) : 1
+    const t = (utile - H_MINI) / (H_ATELIER - H_MINI)
+    const scene = { width: "1280px", height: `${utile}px`, ...(zoom < 1 ? { zoom } : {}) }
+    return { cote, bas, scene, vars: { "--h": `${utile}px`, "--t": String(Math.round(t * 1000) / 1000), "--foret-dy": `${decalageForet({ w, h })}px` } }
   }
   const bas = h < 844
-  return { cote, bas, scene: { width: `${Math.min(w, 390)}px`, height: "844px" } }
+  return { cote, bas, scene: { width: `${Math.min(w, 390)}px`, height: "844px" }, vars: {} }
 }
 
 type Props = { depart?: Record<string, unknown>; reel?: unknown; machineRef?: React.Ref<unknown>; paiement?: unknown }
@@ -43,7 +60,7 @@ export function Parcours({ depart, reel, machineRef, paiement }: Props) {
   if (!fenetre) return null
   const d = dispositionScene(fenetre)
   return (
-    <div data-parcours={d.cote} style={{ display: "contents" }}>
+    <div data-parcours={d.cote} style={{ display: "contents", ...d.vars } as React.CSSProperties}>
       <Machine
         key={reel ? "reel" : JSON.stringify(depart ?? {})}
         ref={machineRef}

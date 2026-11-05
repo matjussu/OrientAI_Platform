@@ -176,3 +176,14 @@
 :where([data-compte]) .co-carte a.co-b, :where([data-compte]) .co-carte a.co-b:hover{ color: #FFFEFA }
 @media (prefers-reduced-motion: reduce){:where([data-compte]) .co-carte *, :where([data-compte]) .co-feuille, :where([data-compte]) .co-boite{ animation: none !important }}
 
+:where([data-compte="ordi"]) .co-grille { grid-template-columns: 300px minmax(0, 1fr) !important; gap: 20px !important; padding: 14px 22px !important }
+:where([data-compte="ordi"]) .co-gauche { gap: 12px !important }
+:where([data-compte="ordi"]) .co-gauche .co-carte { height: 400px !important }
+:where([data-compte="ordi"]) .co-droite { display: block !important; columns: 2; column-gap: 16px; padding-top: 0 !important }
+:where([data-compte="ordi"]) .co-droite > * { break-inside: avoid; margin-bottom: 10px }
+:where([data-compte="ordi"]) .co-droite .co-avis { padding: 10px 14px; font-size: 14px; line-height: 1.3 }
+:where([data-compte="ordi"]) .regl-bloc { gap: 5px }
+:where([data-compte="ordi"]) .regl-ligne { min-height: 44px; padding: 5px 12px; gap: 10px; font-size: 14.5px }
+:where([data-compte="ordi"]) .regl-ligne > span { min-width: 0; overflow-wrap: anywhere }
+:where([data-compte="ordi"]) .co-f { height: 34px; max-width: 150px }
+:where([data-compte="ordi"]) .co-recu + .co-recu { margin-top: 2px }

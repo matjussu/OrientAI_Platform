@@ -15,6 +15,8 @@ export type Paiement = {
   /** Résultat d'un portefeuille : il se confirme hors du bouton Payer. */
   ecouter: (f: (r: ResultatPaiement) => void) => void
   permettrePortefeuilles: (oui: boolean) => void
+  /** Faux tant que les champs de Stripe ne sont pas dessinés : la scène montre leur forme, en chargement (recette du 05/11, 8.png). */
+  pret: boolean
 }
 
 const POLICE = "Atkinson Hyperlegible Next"
@@ -51,11 +53,13 @@ export type Cadre = {
   poser: (c: Paiement["confirmer"]) => void
   signaler: (r: ResultatPaiement) => void
   permis: boolean
+  marquerPret: () => void
 }
 
 /** Les emplacements et la confirmation vivent hors du fournisseur de Stripe : la scène ne se remonte pas quand la session arrive. */
 export function useCadreStripe(portefeuillesPermis = true): Cadre {
   const [permis, setPermis] = useState(portefeuillesPermis)
+  const [pret, setPret] = useState(false)
   const [portefeuilles, setPortefeuilles] = useState<HTMLElement | null>(null)
   const [champs, setChamps] = useState<HTMLElement | null>(null)
   const confirmerRef = useRef<Paiement["confirmer"] | null>(null)
@@ -64,28 +68,30 @@ export function useCadreStripe(portefeuillesPermis = true): Cadre {
     () => (confirmerRef.current ? confirmerRef.current() : Promise.resolve({ ok: false, message: "Le paiement n'est pas encore prêt. Réessayez dans un instant." })),
     [],
   )
+  const emplacements = useMemo(() => ({ portefeuilles: setPortefeuilles, champs: setChamps }), [])
   const paiement = useMemo<Paiement>(
     () => ({
-      emplacements: { portefeuilles: setPortefeuilles, champs: setChamps },
+      emplacements,
+      pret,
       confirmer,
       ecouter: (f) => {
         ecouteur.current = f
       },
       permettrePortefeuilles: setPermis,
     }),
-    [confirmer],
+    [confirmer, emplacements, pret],
   )
   const poser = useCallback((c: Paiement["confirmer"]) => {
     confirmerRef.current = c
   }, [])
   const signaler = useCallback((r: ResultatPaiement) => ecouteur.current?.(r), [])
-  return { paiement, portefeuilles, champs, poser, signaler, permis }
+  return { paiement, portefeuilles, champs, poser, signaler, permis, marquerPret: () => setPret(true) }
 }
 
 function Elements({ cadre, apres }: { cadre: Cadre; apres?: (id: string) => Promise<ResultatPaiement> }) {
   const r = useCheckoutElements()
   const checkout = r.type === "success" ? r.checkout : null
-  const { poser, portefeuilles, champs, signaler, permis } = cadre
+  const { poser, portefeuilles, champs, signaler, permis, marquerPret } = cadre
   const fin = useCallback(
     async (res: Awaited<ReturnType<NonNullable<typeof checkout>["confirm"]>>): Promise<ResultatPaiement> => {
       if (res.type !== "success") return { ok: false, message: res.error.message }
@@ -96,6 +102,11 @@ function Elements({ cadre, apres }: { cadre: Cadre; apres?: (id: string) => Prom
   useEffect(() => {
     if (checkout) poser(async () => fin(await checkout.confirm({ redirect: "if_required" })))
   }, [checkout, poser, fin])
+  const enErreur = r.type === "error"
+  useEffect(() => {
+    if (enErreur) marquerPret()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- marquerPret ne change que de nom, il pose le même état
+  }, [enErreur])
   if (r.type === "error") return champs ? createPortal(<p role="alert" className="pa-msg">{r.error.message}</p>, champs) : null
   if (!checkout) return null
   return (
@@ -113,7 +124,7 @@ function Elements({ cadre, apres }: { cadre: Cadre; apres?: (id: string) => Prom
             portefeuilles,
           )
         : null}
-      {champs ? createPortal(<PaymentElement options={{ layout: "tabs", wallets: { applePay: "never", googlePay: "never", link: "never" }, fields: { billingDetails: { address: { country: "auto" } } } }} />, champs) : null}
+      {champs ? createPortal(<PaymentElement onReady={marquerPret} options={{ layout: "tabs", wallets: { applePay: "never", googlePay: "never", link: "never" }, fields: { billingDetails: { address: { country: "auto" } } } }} />, champs) : null}
     </>
   )
 }
@@ -123,7 +134,7 @@ export function StripeCadre({ clientSecret, clePublique, cadre, apres }: { clien
   const stripe = useMemo(() => loadStripe(clePublique, { locale: "fr" }), [clePublique])
   const options = useMemo(() => {
     const origine = typeof window === "undefined" ? "" : window.location.origin
-    return { clientSecret, elementsOptions: { appearance: APPARENCE, loader: "auto" as const, fonts: ["400", "600"].map((weight) => ({ family: POLICE, src: `url(${origine}${FICHIER_POLICE})`, weight })) } }
+    return { clientSecret, elementsOptions: { appearance: APPARENCE, loader: "never" as const, fonts: ["400", "600"].map((weight) => ({ family: POLICE, src: `url(${origine}${FICHIER_POLICE})`, weight })) } }
   }, [clientSecret])
   return (
     <CheckoutElementsProvider stripe={stripe} options={options}>
