@@ -4,6 +4,7 @@ import { zValidator } from "@hono/zod-validator"
 import { z } from "zod"
 
 import { QuestionInputSchema } from "@/lib/api/schemas"
+import { billetDuTour, entreeAdresse } from "@/lib/comptes/billet"
 import {
   COUNSELOR_SUMMARY_SYSTEM_PROMPT,
   formatConversationForSummary,
@@ -155,20 +156,30 @@ app.post(
   }),
   async (c) => {
     const input = c.req.valid("json")
-    const requestId = crypto.randomUUID()
-    const apiUrl = process.env.ORIENTIA_API_URL
     const startedAt = Date.now()
+    const apiUrl = process.env.ORIENTIA_API_URL
 
     if (!input.conversation_id) {
       return c.json(
         {
           error: "Identifiant de conversation manquant.",
           code: "VALIDATION_ERROR",
-          request_id: requestId,
+          request_id: crypto.randomUUID(),
         },
         400,
       )
     }
+
+    // Billet du tour (docs/comptes/CONTRACT.md, section 2). L1, sans comptes : sujet par adresse, classe gratuit, mode complet.
+    // Sans `tour_cle` (onglet ouvert avant ce déploiement) : une clé tirée ici, la reprise après 409 créera alors un autre tour.
+    const { billet, tourId } = billetDuTour({
+      tourCle: input.tour_cle ?? crypto.randomUUID(),
+      cid: input.conversation_id,
+      entreeSujet: entreeAdresse(c.req.raw.headers),
+      classe: "gratuit",
+      mode: "complet",
+    })
+    const requestId = tourId
 
     if (!apiUrl) {
       console.error(
@@ -197,6 +208,7 @@ app.post(
           "content-type": "application/json",
           accept: "text/event-stream",
           "x-request-id": requestId,
+          ...(billet ? { "x-clairiere-billet": billet } : {}),
           ...(process.env.ORIENTIA_API_KEY
             ? { authorization: `Bearer ${process.env.ORIENTIA_API_KEY}` }
             : {}),
@@ -244,7 +256,6 @@ app.post(
               route: "/api/v1/ask/stream",
               request_id: requestId,
               error_type: "validation_upstream",
-              body: upstreamBody.slice(0, 500),
             }),
           )
           return c.json(
@@ -284,7 +295,6 @@ app.post(
             request_id: requestId,
             error_type: "unavailable_upstream",
             status: upstream.status,
-            body: upstreamBody.slice(0, 200),
           }),
         )
         return c.json(
@@ -346,7 +356,7 @@ app.post(
           request_id: requestId,
           latency_ms: Date.now() - startedAt,
           error_type: "fetch_failed",
-          message: error instanceof Error ? error.message : String(error),
+          message: error instanceof Error ? error.name : "inconnue",
         }),
       )
       return c.json(
@@ -363,41 +373,41 @@ app.post(
 
 /**
  * POST /api/v1/summarize — résumé d'une conversation OrientAI à destination
- * d'un conseiller d'orientation, généré par Mistral Small appelé en direct sur son point d'accès UE (ordre
- * 2026-09-28-1525, choix C6 : plus de Vercel AI Gateway, intermédiaire américain ; modèle épinglé, plus de -latest).
- * Point d'accès déjà utilisé par le backend v2 aux bancs (OrientIA src/v2/pipeline.py, SERVEUR).
+ * d'un conseiller d'orientation, généré par Mistral Small sur son point d'accès UE, à travers le moteur
+ * (docs/comptes/CONTRACT.md, section 5 ; modèle épinglé dans OrientIA src/api/court.py).
  *
  * Pattern : le client envoie les messages depuis localStorage (les conversations
  * ne sont pas en DB). On limite à 20 messages × 8000 caractères pour borner les
  * coûts gateway. Anti-hallu : prompt système strict, temperature 0.2.
  */
 const SUMMARIZE_TIMEOUT_MS = 20_000
-const SUMMARIZE_MODEL = "mistral-small-2603"
-const MISTRAL_EU_CHAT_URL = "https://api.eu.mistral.ai/v1/chat/completions"
 
 class ResumeDelaiDepasse extends Error {}
 
-/** Appel direct à Mistral (UE), sans SDK : même forme de requête que l'API chat de Mistral. */
-async function resumerMistral(
-  cle: string,
+/**
+ * Titre et résumé passent par le moteur (docs/comptes/CONTRACT.md, section 5) : le coût entre dans son budget, et un titre exige
+ * un tour réellement lancé. Avant, cette route appelait Mistral en direct, sans identité ni limite (étude du 03/11, section 2.1).
+ */
+async function appelCourt(
+  usage: "titre" | "resume",
   system: string,
   prompt: string,
-  fetchImpl: typeof fetch = fetch,
-): Promise<{ text: string; totalTokens?: number }> {
+  billet: string | null,
+  requestId: string,
+): Promise<{ text: string; model: string; statut: number }> {
+  const apiUrl = process.env.ORIENTIA_API_URL
+  if (!apiUrl) throw new Error("ORIENTIA_API_URL absente")
   let reponse: Response
   try {
-    reponse = await fetchImpl(MISTRAL_EU_CHAT_URL, {
+    reponse = await fetch(`${apiUrl.replace(/\/$/, "")}/v2/court`, {
       method: "POST",
-      headers: { "content-type": "application/json", authorization: `Bearer ${cle}` },
-      body: JSON.stringify({
-        model: SUMMARIZE_MODEL,
-        temperature: 0.2,
-        max_tokens: 350,
-        messages: [
-          { role: "system", content: system },
-          { role: "user", content: prompt },
-        ],
-      }),
+      headers: {
+        "content-type": "application/json",
+        "x-request-id": requestId,
+        ...(billet ? { "x-clairiere-billet": billet } : {}),
+        ...(process.env.ORIENTIA_API_KEY ? { authorization: `Bearer ${process.env.ORIENTIA_API_KEY}` } : {}),
+      },
+      body: JSON.stringify({ usage, systeme: system, texte: prompt, max_tokens: 350 }),
       signal: AbortSignal.timeout(SUMMARIZE_TIMEOUT_MS),
     })
   } catch (err) {
@@ -406,14 +416,9 @@ async function resumerMistral(
     }
     throw err
   }
-  if (!reponse.ok) {
-    throw new Error(`Mistral HTTP ${reponse.status}`)
-  }
-  const json = (await reponse.json()) as {
-    choices?: { message?: { content?: string } }[]
-    usage?: { total_tokens?: number }
-  }
-  return { text: json.choices?.[0]?.message?.content ?? "", totalTokens: json.usage?.total_tokens }
+  if (!reponse.ok) throw new Error(`Moteur HTTP ${reponse.status}`)
+  const json = (await reponse.json()) as { texte?: string; modele?: string }
+  return { text: json.texte ?? "", model: json.modele ?? "", statut: reponse.status }
 }
 
 app.post(
@@ -437,14 +442,13 @@ app.post(
     const requestId = crypto.randomUUID()
     const startedAt = Date.now()
 
-    const cleMistral = process.env.MISTRAL_API_KEY
-    if (!cleMistral) {
+    if (!process.env.ORIENTIA_API_URL) {
       console.error(
         JSON.stringify({
           level: "error",
           route: "/api/v1/summarize",
           request_id: requestId,
-          error: "MISTRAL_API_KEY not configured",
+          error: "ORIENTIA_API_URL not configured",
         }),
       )
       return c.json(
@@ -458,10 +462,20 @@ app.post(
     }
 
     try {
-      const result = await resumerMistral(
-        cleMistral,
+      // Le résumé n'appartient à aucun tour : tour et conversation tirés ici, le plafond est par sujet (contrat, section 5).
+      const { billet } = billetDuTour({
+        tourCle: requestId,
+        cid: requestId.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64),
+        entreeSujet: entreeAdresse(c.req.raw.headers),
+        classe: "gratuit",
+        mode: "complet",
+      })
+      const result = await appelCourt(
+        "resume",
         COUNSELOR_SUMMARY_SYSTEM_PROMPT,
         formatConversationForSummary(input.messages),
+        billet,
+        requestId,
       )
 
       const summary = result.text.trim()
@@ -493,17 +507,15 @@ app.post(
           route: "/api/v1/summarize",
           request_id: requestId,
           latency_ms: latency,
-          model: SUMMARIZE_MODEL,
-          tokens_used: result.totalTokens,
+          model: result.model,
           input_messages: input.messages.length,
         }),
       )
 
       return c.json({
         summary,
-        model: SUMMARIZE_MODEL,
+        model: result.model,
         latency_ms: latency,
-        tokens_used: result.totalTokens,
       })
     } catch (error) {
       const latency = Date.now() - startedAt
@@ -553,7 +565,7 @@ app.post(
 
 /**
  * POST /api/v1/titre — titre court d'une nouvelle conversation (refonte Clairière, lot 1b ; Q17, décision de Matteo
- * 12739 du 15/10). Même appel direct que /api/v1/summarize : Mistral Small épinglé, point d'accès UE. Un appel par
+ * 12739 du 15/10). Même chemin que /api/v1/summarize : le moteur, Mistral Small épinglé, point d'accès UE. Un appel par
  * NOUVELLE conversation, pas par tour. Le site n'affiche ce titre qu'à la fin du premier tour, et jamais après une
  * crise (src/lib/clairiere/titre-conversation.ts) ; s'il échoue, il garde la question coupée.
  */
@@ -568,19 +580,24 @@ Règles :
 - réponds par le titre seul, sans guillemets ni point final.
 Exemples de titres :
 ${TITRES_ATELIER.map((t) => `- ${t}`).join("\n")}`
-const TitreInputSchema = z.object({ question: z.string().trim().min(3).max(2000) })
+// `tour_cle` et `conversation_id` : ceux du tour lancé. Le moteur n'accepte qu'un titre par tour (docs/comptes/CONTRACT.md, section 5).
+const TitreInputSchema = z.object({
+  question: z.string().trim().min(3).max(2000),
+  tour_cle: z.string().regex(/^[A-Za-z0-9_-]{8,64}$/),
+  conversation_id: z.string().regex(/^[A-Za-z0-9_-]{8,64}$/),
+})
 
 app.post("/v1/titre", zValidator("json", TitreInputSchema, (r, c) => (r.success ? undefined : c.json({ error: "Question invalide.", code: "VALIDATION_ERROR" }, 400))), async (c) => {
-  const { question } = c.req.valid("json")
-  const cle = process.env.MISTRAL_API_KEY
-  if (!cle) return c.json({ error: "Service de titre non configuré.", code: "INTERNAL" }, 500)
+  const { question, tour_cle, conversation_id } = c.req.valid("json")
+  if (!process.env.ORIENTIA_API_URL) return c.json({ error: "Service de titre non configuré.", code: "INTERNAL" }, 500)
   const debut = Date.now()
   try {
-    const r = await resumerMistral(cle, TITRE_SYSTEM_PROMPT, question)
+    const { billet, tourId } = billetDuTour({ tourCle: tour_cle, cid: conversation_id, entreeSujet: entreeAdresse(c.req.raw.headers), classe: "gratuit", mode: "complet" })
+    const r = await appelCourt("titre", TITRE_SYSTEM_PROMPT, question, billet, tourId)
     const titre = nettoyerTitre(r.text)
-    console.info(JSON.stringify({ level: "info", route: "/api/v1/titre", latency_ms: Date.now() - debut, model: SUMMARIZE_MODEL, tokens_used: r.totalTokens }))
+    console.info(JSON.stringify({ level: "info", route: "/api/v1/titre", latency_ms: Date.now() - debut, model: r.model }))
     if (!titre) return c.json({ error: "Titre vide.", code: "INTERNAL" }, 502)
-    return c.json({ titre, model: SUMMARIZE_MODEL, tokens_used: r.totalTokens })
+    return c.json({ titre, model: r.model })
   } catch (e) {
     const delai = e instanceof ResumeDelaiDepasse
     console.error(JSON.stringify({ level: "error", route: "/api/v1/titre", latency_ms: Date.now() - debut, error_type: delai ? "timeout" : "mistral_error" }))
