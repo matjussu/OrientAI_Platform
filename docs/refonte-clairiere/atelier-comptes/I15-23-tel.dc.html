@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>19.23 Rendez-vous, bientôt</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./clairiere.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}a{color:#1F3D2B}a:hover{color:#2A4C37}
+@keyframes entre { from { opacity: 0; transform: translateY(14px) } }
+.m-b { display: flex; align-items: center; justify-content: center; box-sizing: border-box; height: 54px; padding: 0 26px; border: 0; border-radius: 14px; font-family: inherit; font-size: 16.5px; font-weight: 700; letter-spacing: -.01em; cursor: pointer; transition: transform 160ms ease-out, filter 160ms ease }
+.m-b:hover { filter: brightness(1.06) }
+.m-b:active { transform: scale(.98) }
+.m-b:focus-visible { outline: 3px solid #E8B04B; outline-offset: 2px }
+
+.of-cartes { position: absolute; inset: 0; pointer-events: none }
+.of-cartes[data-quitte="oui"] { opacity: 0; transition: opacity 170ms ease }
+.of-esc { pointer-events: auto; transform: rotate(var(--rot)); box-shadow: 0 0 0 rgba(20,53,42,0); cursor: default; transition: transform 460ms cubic-bezier(.22,1,.36,1), box-shadow 460ms ease, translate 660ms cubic-bezier(.22,1,.36,1), rotate 660ms cubic-bezier(.22,1,.36,1), height 660ms cubic-bezier(.22,1,.36,1), clip-path 660ms cubic-bezier(.22,1,.36,1), opacity 320ms ease 120ms, visibility 0s; animation: of-deal 760ms cubic-bezier(.16,1,.3,1) backwards; animation-delay: calc(var(--k) * 110ms + 200ms) }
+@keyframes of-deal { from { opacity: 0; transform: translateY(90px) rotate(calc(var(--rot) * 5)) } }
+.of-b { border: 0; font-family: inherit; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; height: 54px; padding: 0 16px; border-radius: 14px; font-size: 16.5px; font-weight: 700; letter-spacing: -.01em; text-decoration: none; white-space: nowrap; cursor: pointer; transition: transform 160ms ease-out, opacity 220ms ease }
+.of-b:active { transform: scale(.97) }
+.of-b:focus-visible { outline: 3px solid currentColor; outline-offset: 2px }
+.of-r { display: inline-block; height: 1em; overflow: hidden; line-height: 1 }
+.of-rc { display: block; transform: translateY(calc(var(--n) * -1em)); animation: roule 1200ms cubic-bezier(.16,1,.3,1) both }
+.of-rc > span { display: block; height: 1em; line-height: 1 }
+@keyframes roule { from { transform: translateY(0) } }
+.of-mot { display: block; animation: of-mot 760ms cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--k) * 110ms + 420ms) }
+@keyframes of-mot { from { clip-path: inset(0 100% 0 0); transform: translateX(-10px) } to { clip-path: inset(0 -4% 0 0) } }
+.of-puces { margin: 0; padding: 0; list-style: none; font-weight: 500 }
+.of-puces li { display: flex; align-items: flex-start; gap: 7px; min-width: 0; animation: of-puce 480ms cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--k) * 110ms + var(--j) * 70ms + 520ms) }
+.of-puces svg { flex: none; margin-top: 2px; color: var(--puce) }
+@keyframes of-puce { from { opacity: 0; transform: translateX(-8px) } }
+.of-ar { transform-box: fill-box; transform-origin: 50% 100%; animation: of-vent ease-in-out infinite }
+@keyframes of-vent { 0% { transform: skewX(calc(var(--a) * -1)) } 50% { transform: skewX(var(--a)) } 100% { transform: skewX(calc(var(--a) * -1)) } }
+.of-raf { transform-box: fill-box; transform-origin: 50% 100%; transition: transform 900ms cubic-bezier(.22,1,.36,1); transition-delay: calc(var(--j) * 28ms) }
+.of-sol { transition: transform 1000ms cubic-bezier(.22,1,.36,1) }
+.of-bois { transform-origin: 50% 100%; transition: transform 660ms cubic-bezier(.22,1,.36,1) }
+.of-vol { position: absolute; left: -24px; top: calc(var(--h) * 1%); opacity: 0; pointer-events: none; color: var(--puce) }
+@media (hover: hover) {
+  .of-esc:hover { transform: translateY(-10px); box-shadow: 0 28px 44px -20px rgba(20,53,42,.5); z-index: 1 }
+  .of-esc:hover .of-raf { transform: skewX(-7deg) }
+  .of-esc:hover .of-sol { transform: translateY(-20px) }
+  .of-esc:hover .of-vol { animation: of-vol 1250ms cubic-bezier(.3,.5,.5,1) both; animation-delay: calc(var(--j) * 110ms) }
+  .of-b:hover { filter: brightness(1.06) }
+}
+@keyframes of-vol { 0% { opacity: 0; transform: translate(0, 0) rotate(0) } 12% { opacity: 1 } 85% { opacity: 1 } 100% { opacity: 0; transform: translate(430px, -60px) rotate(400deg) } }
+
+.pa-squelette { display: flex; flex-direction: column; gap: 10px }
+.pa-squelette i { display: block; height: 50px; border-radius: 12px; background: linear-gradient(100deg, #EDE8DC 30%, #F8F5EC 50%, #EDE8DC 70%); background-size: 240% 100%; animation: pa-luit 1.5s linear infinite }
+@keyframes pa-luit { from { background-position: 120% 0 } to { background-position: -120% 0 } }
+.pa-echec { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 16px; border-radius: 14px; background: #F4F1E8; font-size: 15px; line-height: 1.38 }
+.pa-echec b { font-size: 17px; letter-spacing: -.01em }
+.pa-c { --c: #127A49 }
+.pa-c[data-c="sup"] { --c: #DF3A17 }
+.pa-c[data-c="mas"] { --c: #5A37D6 }
+.pa-plan { position: absolute; inset: 0; pointer-events: none }
+.pa-plan > * { pointer-events: auto }
+.pa-panneau { box-sizing: border-box; display: flex; flex-direction: column; background: #FFFEFA; color: #14352A; box-shadow: 0 30px 60px -34px rgba(20,53,42,.55); animation: pa-entre 620ms cubic-bezier(.22,1,.36,1) backwards }
+.pa-tuile, .pa-lettre { animation: pa-entre 620ms cubic-bezier(.22,1,.36,1) backwards }
+@keyframes pa-entre { from { opacity: 0; translate: 44px 0 } }
+.pa-rang { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+.pa-wallet { display: flex; align-items: center; justify-content: center; gap: 6px; height: 50px; border: 0; border-radius: 12px; background: #0C1512; color: #FFFEFA; font-family: inherit; font-size: 19px; font-weight: 600; letter-spacing: -.01em; cursor: pointer; transition: transform 160ms ease-out, background-color 160ms ease }
+.pa-wallet:hover { background: #1C2A25 }
+.pa-wallet:active, .pa-pay:active { transform: scale(.98) }
+.pa-wallet:focus-visible, .pa-pay:focus-visible { outline: 3px solid #F6C445; outline-offset: 2px }
+.pa-ou { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #4A5C50 }
+.pa-ou::before, .pa-ou::after { content: ""; flex: 1; height: 1px; background: rgba(20,53,42,.18) }
+.pa-f { position: relative; min-width: 0; height: 58px; border-radius: 12px; background: #FFFEFA; box-shadow: inset 0 0 0 1px rgba(20,53,42,.3); transition: box-shadow 160ms ease }
+.pa-f:hover { box-shadow: inset 0 0 0 1px rgba(20,53,42,.6) }
+.pa-f:focus-within { box-shadow: inset 0 0 0 1.5px #14352A, 0 0 0 3px rgba(246,196,69,.6) }
+.pa-f[data-err="oui"] { box-shadow: inset 0 0 0 1.5px #B8300F }
+.pa-f[data-err="oui"]:focus-within { box-shadow: inset 0 0 0 1.5px #B8300F, 0 0 0 3px rgba(184,48,15,.18) }
+.pa-i { position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box; margin: 0; padding: 22px 14px 5px; border: 0; outline: 0; border-radius: 12px; background: transparent; color: #14352A; font-family: inherit; font-size: 16.5px; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: .01em; appearance: none }
+.pa-i::placeholder { color: transparent; transition: color 160ms ease }
+.pa-i:focus::placeholder { color: rgba(20,53,42,.36) }
+.pa-f[data-err="oui"] .pa-i { color: #B8300F }
+.pa-f label { position: absolute; left: 14px; top: 19px; font-size: 16px; line-height: 20px; color: #4A5C50; white-space: nowrap; transform-origin: left top; pointer-events: none; transition: transform 200ms cubic-bezier(.22,1,.36,1), color 160ms ease }
+.pa-i:focus ~ label, .pa-i:not(:placeholder-shown) ~ label, .pa-sel label { transform: translateY(-11px) scale(.74) }
+.pa-f[data-err="oui"] label { color: #B8300F }
+.pa-num .pa-i { padding-right: 128px }
+.pa-marques { position: absolute; right: 12px; top: 50%; translate: 0 -50%; display: flex; gap: 4px; pointer-events: none }
+.pa-m { display: none; width: 30px; height: 20px; animation: of-pop 280ms cubic-bezier(.34,1.56,.64,1) }
+.pa-num[data-marque=""] .pa-m, .pa-num[data-marque="visa"] .m-visa, .pa-num[data-marque="mc"] .m-mc, .pa-num[data-marque="amex"] .m-amex, .pa-num[data-marque="cbv"] .m-cb, .pa-num[data-marque="cbv"] .m-visa, .pa-num[data-marque="cbm"] .m-cb, .pa-num[data-marque="cbm"] .m-mc { display: block }
+.pa-num[data-marque=""] .pa-m { animation: none }
+.pa-dos { position: absolute; right: 12px; top: 50%; translate: 0 -50%; width: 30px; height: 20px; pointer-events: none }
+.pa-chevron { position: absolute; right: 14px; top: 50%; translate: 0 -50%; pointer-events: none; color: #14352A }
+.pa-sel select { cursor: pointer; padding-right: 36px; text-overflow: ellipsis }
+.pa-msg { min-height: 18px; margin: 0; font-size: 13.5px; line-height: 18px; font-weight: 600; color: #B8300F }
+.pa-case { display: flex; gap: 11px; align-items: flex-start; font-weight: 600; line-height: 1.32; cursor: pointer }
+.pa-case input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: #14352A; cursor: pointer }
+.pa-case[data-alerte="oui"] { animation: tremble 620ms ease-out; color: #B8300F }
+.pa-accord { padding: 13px 14px; border-radius: 12px; background: rgba(246,196,69,.3) }
+.pa-pay { position: relative; display: block; flex: none; align-self: center; width: 100%; height: 56px; border: 0; border-radius: 14px; background: #14352A; color: #FFFEFA; font-family: inherit; font-size: 17px; font-weight: 700; cursor: pointer; transition: width 460ms cubic-bezier(.22,1,.36,1), border-radius 460ms ease, background-color 300ms ease, transform 160ms ease-out }
+.pa-pay:hover { background: #1F4A3A }
+.pa-pay[data-pay="cours"], .pa-pay[data-pay="ok"], .pa-pay[data-pay="banque"] { width: 56px; border-radius: 28px; cursor: default }
+.pa-pay[data-pay="ok"] { background: #127A49 }
+.pa-pay span, .pa-pay i, .pa-pay svg { position: absolute; inset: 0; margin: auto; transition: opacity 180ms ease }
+.pa-pay span { display: flex; align-items: center; justify-content: center; white-space: nowrap }
+.pa-pay:not([data-pay="idle"]) span { opacity: 0 }
+.pa-pay i { width: 22px; height: 22px; box-sizing: border-box; border: 2.5px solid rgba(255,254,250,.3); border-top-color: #FFFEFA; border-radius: 50%; opacity: 0; animation: pa-tour 800ms linear infinite }
+.pa-pay[data-pay="cours"] i, .pa-pay[data-pay="banque"] i { opacity: 1 }
+.pa-pay svg { width: 24px; height: 24px; opacity: 0 }
+.pa-pay[data-pay="ok"] svg { opacity: 1; animation: of-pop 420ms cubic-bezier(.34,1.56,.64,1) }
+.pa-panneau[data-pay="cours"], .pa-panneau[data-pay="ok"] { pointer-events: none }
+.pa-panneau[data-pay="cours"] > :not(.pa-bas), .pa-panneau[data-pay="ok"] > :not(.pa-bas) { opacity: .55; transition: opacity 240ms ease }
+@keyframes pa-tour { to { transform: rotate(360deg) } }
+@keyframes of-pop { from { transform: scale(.4) } }
+.pa-bas { display: flex; flex-direction: column; gap: 8px }
+.pa-pied { margin: 0; font-size: 13px; line-height: 1.3; text-align: center; color: #4A5C50 }
+.pa-pied svg { vertical-align: -2px; margin-right: 4px }
+.pa-pied a { color: inherit; text-decoration: underline }
+.pa-banque { position: absolute; inset: 0; z-index: 2; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 30px; border-radius: inherit; background: #FFFEFA; text-align: center; animation: entre 300ms cubic-bezier(.22,1,.36,1) both }
+.pa-note { position: absolute; box-sizing: border-box; padding: 10px 11px; border: 1.5px dashed rgba(20,53,42,.5); border-radius: 10px; background: rgba(255,254,250,.86); color: #14352A; font-size: 11.5px; line-height: 1.32; font-variant-numeric: tabular-nums; pointer-events: none; animation: entre 460ms cubic-bezier(.22,1,.36,1) 600ms both }
+.pa-note b { display: block; font-size: 12.5px }
+.pa-tuile { box-sizing: border-box; display: flex; flex-direction: column }
+.pa-mail { min-width: 0; box-sizing: border-box; height: 52px; padding: 0 14px; border: 0; border-radius: 12px; background: #FFFEFA; color: #14352A; font: inherit; font-size: 16px }
+.pa-mail:focus { outline: 3px solid #F6C445; outline-offset: 1px }
+.pa-off { opacity: .45; cursor: not-allowed }
+.pile > .pa-ok { display: grid; place-items: center; width: 76px; height: 76px; margin: 0 auto 6px; border-radius: 50%; background: var(--c); color: #FFFEFA; animation: of-pop 560ms cubic-bezier(.34,1.56,.64,1) backwards }
+.pa-lien { background: none; border: 0; padding: 6px; font-family: inherit; font-weight: 600; color: inherit; text-decoration: underline; cursor: pointer; text-align: center }
+.pa-lettre { box-sizing: border-box; background: #FFFEFA; color: #14352A }
+
+.of-esc[data-souffle="a"] { animation-name: of-deal, of-pousse-a; animation-duration: 760ms, 760ms; animation-delay: calc(var(--k) * 110ms + 200ms), 0ms; animation-fill-mode: backwards, none; animation-timing-function: cubic-bezier(.16,1,.3,1), cubic-bezier(.22,1,.36,1) }
+.of-esc[data-souffle="a"] .of-raf { animation: of-rafale-a 1250ms ease-out; animation-delay: calc(var(--j) * 26ms) }
+.of-esc[data-souffle="a"] .of-sol { animation: of-sol-a 1250ms cubic-bezier(.22,1,.36,1) }
+.of-esc[data-souffle="a"] .of-vol { animation: of-vol-a 1150ms cubic-bezier(.3,.5,.5,1) both; animation-delay: calc(var(--j) * 80ms) }
+@keyframes of-pousse-a { 0% { rotate: 0deg; scale: 1 } 16% { rotate: -1.3deg; scale: .985 } 55% { rotate: .5deg; scale: 1 } 100% { rotate: 0deg; scale: 1 } }
+@keyframes of-rafale-a { 0% { transform: skewX(0) } 26% { transform: skewX(-15deg) } 58% { transform: skewX(5deg) } 100% { transform: skewX(0) } }
+@keyframes of-sol-a { 0% { transform: translateY(0) } 30% { transform: translateY(-30px) } 100% { transform: translateY(0) } }
+@keyframes of-vol-a { 0% { opacity: 0; transform: translate(0, 0) rotate(0) } 12% { opacity: 1 } 85% { opacity: 1 } 100% { opacity: 0; transform: translate(430px, -70px) rotate(420deg) } }
+
+.of-esc[data-souffle="b"] { animation-name: of-deal, of-pousse-b; animation-duration: 760ms, 760ms; animation-delay: calc(var(--k) * 110ms + 200ms), 0ms; animation-fill-mode: backwards, none; animation-timing-function: cubic-bezier(.16,1,.3,1), cubic-bezier(.22,1,.36,1) }
+.of-esc[data-souffle="b"] .of-raf { animation: of-rafale-b 1250ms ease-out; animation-delay: calc(var(--j) * 26ms) }
+.of-esc[data-souffle="b"] .of-sol { animation: of-sol-b 1250ms cubic-bezier(.22,1,.36,1) }
+.of-esc[data-souffle="b"] .of-vol { animation: of-vol-b 1150ms cubic-bezier(.3,.5,.5,1) both; animation-delay: calc(var(--j) * 80ms) }
+@keyframes of-pousse-b { 0% { rotate: 0deg; scale: 1 } 16% { rotate: -1.3deg; scale: .985 } 55% { rotate: .5deg; scale: 1 } 100% { rotate: 0deg; scale: 1 } }
+@keyframes of-rafale-b { 0% { transform: skewX(0) } 26% { transform: skewX(-15deg) } 58% { transform: skewX(5deg) } 100% { transform: skewX(0) } }
+@keyframes of-sol-b { 0% { transform: translateY(0) } 30% { transform: translateY(-30px) } 100% { transform: translateY(0) } }
+@keyframes of-vol-b { 0% { opacity: 0; transform: translate(0, 0) rotate(0) } 12% { opacity: 1 } 85% { opacity: 1 } 100% { opacity: 0; transform: translate(430px, -70px) rotate(420deg) } }
+
+.sc { z-index: 5; visibility: hidden; pointer-events: none }
+.sc[data-sceau="ouvert"] { visibility: visible }
+.sc-p, .sc-sol { transform-box: fill-box; transform-origin: center }
+.sc-p { transform: scale(0) }
+.sc-ext { fill: var(--c) }
+.sc-int { fill: #14352A }
+.sc-sol { fill: #F6C445 }
+.sc-v { fill: none; stroke: #14352A; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1 }
+.sc[data-sceau="ouvert"] .sc-p { transform: none; animation: sc-point 620ms cubic-bezier(.34,1.45,.64,1) backwards, sc-vague 800ms ease-in-out; animation-delay: calc(var(--d) * 420ms + 120ms), calc(var(--d) * 520ms + 1150ms) }
+.sc[data-sceau="ouvert"] .sc-sol { animation: sc-disque 680ms cubic-bezier(.22,1,.36,1) both }
+.sc[data-sceau="ouvert"] .sc-v { animation: sc-trace 400ms cubic-bezier(.65,0,.35,1) 460ms both }
+@keyframes sc-point { from { transform: scale(0) } }
+@keyframes sc-vague { 0%, 100% { transform: none } 45% { transform: scale(1.22) } }
+@keyframes sc-disque { from { transform: scale(3.27); fill: #14352A } 55% { fill: #14352A } to { transform: none; fill: #F6C445 } }
+@keyframes sc-trace { to { stroke-dashoffset: 0 } }
+.pa-pay[data-pay="ok"] { opacity: 0; transition: none }
+.scene[data-fin="oui"] .of-cartes { opacity: 0; transform: translateX(110px) rotate(2.5deg); transition: opacity 340ms ease, transform 520ms cubic-bezier(.4,0,.7,.5) }
+.scene[data-fin="oui"] .ecran[data-sortie="oui"]:not(main) { opacity: 1; transform: none }
+.scene[data-fin="oui"] .pa-panneau { opacity: 0; transform: translateX(150px) rotate(2deg); transition: opacity 340ms ease, transform 520ms cubic-bezier(.4,0,.7,.5) }
+.scene[data-fin="oui"] .pa-note { opacity: 0; transition: opacity 160ms ease }
+.fin .entre { animation-delay: calc(var(--i, 0) * 90ms + 90ms) }
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; padding: 8px; display: flex; flex-direction: column; overflow: hidden; background: #F4F1E8; color: #1F3D2B; font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif"><section class="lecture" style="border-radius: 30px"><div style="flex: none; height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 6px; border-bottom: 1px solid #EDE8DC; background: #FBF9F3"><button class="ico" type="button" aria-label="Menu" style="width: 44px; height: 44px; color: #1F3D2B"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"></path></svg></button><h1 style="margin: 0; flex: 1; text-align: center; font-size: 15px; font-weight: 700">Rendez-vous</h1><span aria-hidden="true" style="width: 44px; height: 44px"></span></div><div style="flex: 1; min-height: 0; overflow-y: auto; padding: 14px"><article class="of-esc" onClick="{{ souffle }}" style="--k: 0; --rot: 0deg; --puce: #F6C445; position: relative; overflow: hidden; box-sizing: border-box; height: 660px; border-radius: 22px; background: #127A49; color: #FFFEFA"><div class="of-bois" aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 200px"><svg aria-hidden="true" preserveAspectRatio="xMidYMax meet" style="display: block; width: 100%; height: 100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 200"><defs><clipPath id="rvc1"><ellipse cx="265.2" cy="81.0" rx="60.4" ry="64.0"></ellipse></clipPath><clipPath id="rvc2"><ellipse cx="195.1" cy="83.7" rx="59.0" ry="62.5"></ellipse></clipPath></defs><circle class="of-sol" cx="300" cy="70" r="34" fill="#F6C445"></circle><g class="of-raf" style="--j: 0"><g class="of-ar" style="--a: 2.8deg; animation-duration: 2.8s; animation-delay: -0.0s"><path d="M260.7 200.0 C262.3 158.1 263.0 116.2 263.4 116.2 L267.1 116.2 C267.4 116.2 268.2 158.1 269.8 200.0Z" fill="#0A4A2C"></path><ellipse cx="265.2" cy="81.0" rx="60.4" ry="64.0" fill="#0B5733"></ellipse><g clip-path="url(#rvc1)"><ellipse cx="247.1" cy="70.8" rx="60.4" ry="64.0" fill="#0E6A3E"></ellipse></g><g stroke="#3F9A69" stroke-width="1.6" fill="none" stroke-linecap="round"><path d="M265.2 145.0 L265.2 43.9"></path><path d="M265.2 124.5 Q284.0 119.4 302.7 102.8"></path><path d="M265.2 107.9 Q244.1 102.8 223.0 86.1"></path><path d="M265.2 95.1 Q283.3 90.0 301.5 73.3"></path><path d="M265.2 82.3 Q248.3 77.2 231.4 60.5"></path><path d="M265.2 68.2 Q276.1 63.1 287.0 46.4"></path></g></g></g><g class="of-raf" style="--j: 1"><g class="of-ar" style="--a: 3.5deg; animation-duration: 3.2s; animation-delay: -0.7s"><path d="M190.7 200.0 C192.3 159.1 193.0 118.1 193.3 118.1 L196.9 118.1 C197.3 118.1 198.0 159.1 199.6 200.0Z" fill="#0A4A2C"></path><ellipse cx="195.1" cy="83.7" rx="59.0" ry="62.5" fill="#0B5733"></ellipse><g clip-path="url(#rvc2)"><ellipse cx="177.4" cy="73.7" rx="59.0" ry="62.5" fill="#0E6A3E"></ellipse></g><g stroke="#3F9A69" stroke-width="1.5" fill="none" stroke-linecap="round"><path d="M195.1 146.3 L195.1 47.5"></path><path d="M195.1 126.3 Q213.4 121.3 231.7 105.0"></path><path d="M195.1 110.0 Q174.5 105.0 153.8 88.7"></path><path d="M195.1 97.5 Q212.8 92.5 230.5 76.2"></path><path d="M195.1 85.0 Q178.6 80.0 162.1 63.7"></path><path d="M195.1 71.2 Q205.8 66.2 216.4 50.0"></path></g></g></g><g class="of-raf" style="--j: 2"><g class="of-ar" style="--a: 4.2deg; animation-duration: 3.6s; animation-delay: -1.4s"><path d="M99.1 200.0 C100.2 184.6 100.8 169.1 101.0 169.1 L103.6 169.1 C103.9 169.1 104.4 184.6 105.6 200.0Z" fill="#0A4A2C"></path><path d="M102.3 45.6 C147.8 90.2 143.0 158.5 102.3 176.8 C61.6 158.5 56.8 90.2 102.3 45.6Z" fill="#0B5733"></path><path d="M102.3 45.6 C147.8 90.2 143.0 158.5 102.3 176.8Z" fill="#0E6A3E"></path><g stroke="#3F9A69" stroke-width="1.3" fill="none" stroke-linecap="round"><path d="M102.3 176.8 L102.3 58.7" ></path><path d="M102.3 158.9 Q90.6 152.3 81.0 143.8"></path><path d="M102.3 158.9 Q114.0 152.3 123.6 143.8"></path><path d="M102.3 133.2 Q86.7 126.7 74.0 118.1"></path><path d="M102.3 133.2 Q117.9 126.7 130.6 118.1"></path><path d="M102.3 107.6 Q87.7 101.0 75.7 92.5"></path><path d="M102.3 107.6 Q117.0 101.0 129.0 92.5"></path><path d="M102.3 81.9 Q93.4 75.3 86.0 66.8"></path><path d="M102.3 81.9 Q111.3 75.3 118.6 66.8"></path></g></g></g><g class="of-raf" style="--j: 3"><g class="of-ar" style="--a: 2.8deg; animation-duration: 4.0s; animation-delay: -2.1s"><path d="M34.7 200.0 C35.6 192.1 36.0 184.3 36.3 184.3 L38.3 184.3 C38.5 184.3 38.9 192.1 39.8 200.0Z" fill="#0A4A2C"></path><path d="M37.3 139.1 L62.1 197.3 Q37.3 203.7 12.5 197.3Z" fill="#0B5733"></path><path d="M37.3 139.1 L62.1 197.3 Q49.7 200.5 37.3 200.5Z" fill="#0E6A3E"></path><path d="M37.3 119.0 L56.5 169.4 Q37.3 174.4 18.0 169.4Z" fill="#0B5733"></path><path d="M37.3 119.0 L56.5 169.4 Q46.9 171.9 37.3 171.9Z" fill="#0E6A3E"></path><path d="M37.3 99.0 L50.9 141.6 Q37.3 145.1 23.6 141.6Z" fill="#0B5733"></path><path d="M37.3 99.0 L50.9 141.6 Q44.1 143.4 37.3 143.4Z" fill="#0E6A3E"></path><path d="M37.3 78.9 L45.4 113.7 Q37.3 115.8 29.2 113.7Z" fill="#0B5733"></path><path d="M37.3 78.9 L45.4 113.7 Q41.3 114.8 37.3 114.8Z" fill="#0E6A3E"></path></g></g><g class="of-raf" style="--j: 4"><g class="of-ar" style="--a: 3.5deg; animation-duration: 2.8s; animation-delay: -2.8s"><path d="M359.6 200.0 C360.4 190.1 360.7 180.3 360.9 180.3 L362.5 180.3 C362.7 180.3 363.0 190.1 363.8 200.0Z" fill="#0A4A2C"></path><path d="M361.7 101.4 C381.4 129.9 379.3 173.5 361.7 185.2 C344.1 173.5 342.0 129.9 361.7 101.4Z" fill="#0B5733"></path><path d="M361.7 101.4 C342.0 129.9 344.1 173.5 361.7 185.2Z" fill="#0E6A3E"></path><g stroke="#3F9A69" stroke-width="0.9" fill="none" stroke-linecap="round"><path d="M361.7 185.2 L361.7 109.7" ></path><path d="M361.7 170.4 Q356.1 166.2 351.5 160.7"></path><path d="M361.7 170.4 Q367.3 166.2 371.8 160.7"></path><path d="M361.7 149.2 Q354.9 145.0 349.3 139.5"></path><path d="M361.7 149.2 Q368.5 145.0 374.0 139.5"></path><path d="M361.7 127.9 Q357.1 123.8 353.4 118.3"></path><path d="M361.7 127.9 Q366.2 123.8 370.0 118.3"></path></g></g></g></svg></div><div style="position: relative; box-sizing: border-box; padding: 24px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start"><h2 style="margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -.04em; line-height: 1.02; max-width: 640px">Les rendez-vous arrivent bientôt</h2><p style="margin: 0; font-size: 17px; font-weight: 500; line-height: 1.36; max-width: 500px">Vous pourrez bientôt échanger avec un conseiller. Nous vous écrivons dès que c&#39;est ouvert.</p><sc-if value="{{ pas_prevenu }}" hint-placeholder-val="{{ true }}"><button type="button" class="m-b" onClick="{{ prevenir }}" style="margin-top: 10px; background: #FFFEFA; color: #127A49">Me prévenir</button></sc-if><sc-if value="{{ prevenu }}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 10px 0 0; padding: 14px 18px; border-radius: 14px; background: #FFFEFA; color: #14352A; font-size: 16px; font-weight: 600; animation: entre 420ms cubic-bezier(.22,1,.36,1) both">C&#39;est noté. Nous vous écrirons à lea@exemple.fr.</p></sc-if></div></article></div></section></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { ok: false }; }
+  renderVals() {
+    const a = {
+      pas_prevenu: !this.state.ok, prevenu: !!this.state.ok, prevenir: (e) => { e.stopPropagation(); this.setState({ ok: true }); },
+      penche: (e) => { const c = e.target.closest('.of-esc'); if (!c || !window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) return; const r = c.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; c.style.transform = 'perspective(1400px) translateY(-4px) rotateX(' + (-y * 2).toFixed(2) + 'deg) rotateY(' + (x * 2.4).toFixed(2) + 'deg)'; },
+      repos: (e) => { const c = e.target.closest('.of-esc'); if (c) c.style.transform = ''; },
+      souffle: (e) => { const c = e.target.closest('.of-esc'); if (!c) return; const l = c.dataset.souffle === 'a' ? 'b' : 'a'; c.dataset.souffle = l; }
+    };
+    return a;
+  }
+}
+</script>
+</body>
+</html>

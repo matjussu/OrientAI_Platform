@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>19.24 Réglages, sans compte</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./clairiere.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}a{color:#1F3D2B}a:hover{color:#2A4C37}</style>
+</helmet>
+
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F4F1E8; padding: 8px; display: flex; flex-direction: column; gap: 8px; font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; color: #1F3D2B">
+
+  <section class="lecture" aria-labelledby="regl-titre" style="border-radius: 30px">
+    <div style="flex: none; height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 6px; border-bottom: 1px solid #EDE8DC; position: relative; z-index: 3; background: #FBF9F3">
+      <button class="ico" type="button" aria-label="Menu" style="width: 44px; height: 44px; color: #1F3D2B"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"></path></svg></button>
+      <h1 id="regl-titre" style="margin: 0; flex: 1; min-width: 0; text-align: center; font-size: 15px; font-weight: 700">Réglages</h1>
+      <span aria-hidden="true" style="width: 44px; height: 44px; flex: none"></span>
+    </div>
+    <div class="ech-page" style="flex: 1; min-height: 0; overflow: hidden; position: relative; padding: 18px 16px 24px; display: flex; flex-direction: column; gap: 24px">
+<section class="regl-bloc" aria-labelledby="g-lecture"><h2 id="g-lecture">LECTURE</h2><div class="regl-carte"><div class="regl-ligne pile"><span><b>Taille du texte</b><small>Pour vos questions et les réponses de Claire.</small></span><div class="segment-r" role="group" aria-label="Taille du texte"><button type="button" aria-pressed="true" style="font-size: 14px">Normal</button><button type="button" aria-pressed="false" style="font-size: 15.5px">Grand</button><button type="button" aria-pressed="false" style="font-size: 17px">Très grand</button></div></div><div class="regl-ligne"><span><b>Police adaptée à la dyslexie</b><small>Lettres plus distinctes, espacements plus grands.</small></span><button class="inter-r" type="button" role="switch" aria-checked="false" aria-label="Police adaptée à la dyslexie"></button></div></div></section><section class="regl-bloc" aria-labelledby="g-compte"><h2 id="g-compte">VOTRE COMPTE</h2><div class="regl-carte"><a class="regl-ligne lien" href="I13-1-tel.dc.html"><span><b>Se connecter</b><small>Ou créer un compte gratuit.</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a><sc-if value="{{ pas_efface }}" hint-placeholder-val="{{ true }}"><div class="regl-ligne"><span><b>Effacer cet appareil</b><small>Votre question et vos formations gardées ici.</small></span><button type="button" class="co-l" onClick="{{ effacer }}" style="padding: 0; border: 0; background: none; color: #A92409; font: inherit; font-size: 15px; font-weight: 600; text-decoration: underline; cursor: pointer">Effacer</button></div></sc-if><sc-if value="{{ efface }}" hint-placeholder-val="{{ false }}"><div class="regl-ligne"><span><b>Cet appareil est vide</b><small>Il ne garde plus rien.</small></span></div></sc-if></div></section><section class="regl-bloc" aria-labelledby="g-propos"><h2 id="g-propos">À PROPOS</h2><div class="regl-carte"><a class="regl-ligne lien" href="#"><span><b>Comment Claire répond&nbsp;?</b></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a><a class="regl-ligne lien" href="#"><span><b>Confidentialité</b></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a><a class="regl-ligne lien" href="#"><span><b>Accessibilité</b></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a></div></section>
+    </div>
+  </section>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { vide: false }; }
+  renderVals() {
+    return { pas_efface: !this.state.vide, efface: !!this.state.vide, effacer: () => this.setState({ vide: true }) };
+  }
+}
+</script>
+</body>
+</html>
