@@ -29,7 +29,7 @@ export function BarreLaterale({ classe }: { classe?: string } = {}) {
   const { moi, ouvrirInvitation } = useDroits()
   const { conversations, setActiveId, startNewConversation } = useConversations()
   const possibilites = usePossibilites()
-  const { basculerRepli, aujourdhui, recent } = useCoquille()
+  const { basculerRepli, aujourdhui, recent, version } = useCoquille()
   const pathname = usePathname()
   const router = useRouter()
   const [recherche, setRecherche] = useState(false)
@@ -56,7 +56,7 @@ export function BarreLaterale({ classe }: { classe?: string } = {}) {
       <div className="side-haut" style={{ position: "relative" }}>
         <Link href="/" aria-label="Clairière, accueil" style={{ display: "flex" }} onClick={nouvelle}>
           {/* eslint-disable-next-line @next/next/no-img-element -- logo officiel servi tel quel, tailles de l'atelier */}
-          <img src={recent ? "/clairiere/maquette/lockup-variante-sombre.svg" : "/clairiere/lockup-sombre.svg"} alt="" style={{ height: "27px", width: "117px" }} />
+          <img src={version === 2 ? "/clairiere/maquette/lockup-variante-clair.svg" : recent ? "/clairiere/maquette/lockup-variante-sombre.svg" : "/clairiere/lockup-sombre.svg"} alt="" style={{ height: "27px", width: "117px" }} />
         </Link>
         <button className="ico" type="button" aria-label="Replier le menu" onClick={basculerRepli}>
           <IcoReplier />

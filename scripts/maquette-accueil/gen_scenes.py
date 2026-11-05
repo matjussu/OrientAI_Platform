@@ -26,6 +26,10 @@ scenes = {
     # le champ, le soleil derrière la lisière de droite. Tons : TONS_BLOC ci-dessus.
     "gauche": o.foret(400, 470, 51, TONS_BLOC, 6, 170, 430, prefixe="acg", xmin=-.08, xmax=.78),
     "droite": o.foret(460, 470, 52, TONS_BLOC, 7, 180, 450, sol=(250, 150, 92), prefixe="acd", xmin=.18, xmax=1.06),
+    # Version 2 : une rangée de forêt sur toute la largeur, au bas d'un bloc jaune, dans les tons de la carte « Gratuit ».
+    "v2_rangee": o.foret(1280, 150, 61, o.TONS_F[o.SOLEIL], 30, 26, 96, prefixe="v2r", xmin=-.02, xmax=1.02),
+    # Version 3 : de petits sapins et feuillus posés sur la crête la plus proche du vallon.
+    "v3_crete": o.foret(1280, 110, 62, ("#0A4A2C", "#0B5733", "#2F8A5A", "#083F26"), 34, 18, 58, prefixe="v3c", xmin=-.02, xmax=1.02),
 }
 sortie = ICI / "src/components/clairiere/accueil-recent/scene.gen.ts"
 corps = "".join(f"export const LISIERE_{k.upper()} = {json.dumps(v, ensure_ascii=False)}\n" for k, v in scenes.items())

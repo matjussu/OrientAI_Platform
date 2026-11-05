@@ -14,6 +14,7 @@ import { CLE_RENDEZ_VOUS, lireRendezVous, type RendezVous } from "@/lib/clairier
 import { noterEnvoi } from "@/lib/clairiere/scene"
 
 import { CarteSansCompte, FeuilleJalon, LisieresAccueil } from "./accueil-recent/AccueilRecent"
+import { RangeeV2, SapinJalon, SoleilJalon, ValleeV3 } from "./accueil-recent/Versions"
 import { useCoquille } from "./Coquille"
 import { Grain, Halo } from "./Decor"
 import { IcoChevron, IcoEnvoyer, IcoMenu, IcoMicro, IcoReplier, IcoVerifie } from "./icones"
@@ -151,7 +152,7 @@ function Salut({ taille, centre }: { taille: string; centre: boolean }) {
 }
 
 export function AccueilOrdi({ onSubmit }: Props) {
-  const { repliee, basculerRepli, aujourdhui, recent } = useCoquille()
+  const { repliee, basculerRepli, aujourdhui, recent, version } = useCoquille()
   const { moi } = useDroits()
   // Maquette au style récent (ordre 2026-11-05-1950) : sans compte, la carte « Vos dates » reste, sans frise.
   const sansFrise = recent && !moi?.connecte
@@ -166,7 +167,11 @@ export function AccueilOrdi({ onSubmit }: Props) {
   return (
     <main id="main" tabIndex={-1} data-vt-logo="" style={{ outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: "column", gap: "12px" }}>
       <section className="heros" data-vt-centre="" style={{ flex: "1", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "22px", padding: "40px", background: "linear-gradient(165deg, #2A4C37 0%, #1F3D2B 40%, #182F21 100%)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.09), 0 1px 2px rgba(31,61,43,.18), 0 18px 40px -18px rgba(31,61,43,.45)" }}>
-        {recent ? (
+        {version === 2 ? (
+          <RangeeV2 />
+        ) : version === 3 ? (
+          <ValleeV3 />
+        ) : recent ? (
           <LisieresAccueil />
         ) : (
           <>
@@ -240,7 +245,7 @@ export function AccueilOrdi({ onSubmit }: Props) {
         <ol className="jalons" style={{ listStyle: "none", margin: "22px 0 0", padding: "0" }}>
           {dates.map((d, i) => (
             <li key={d.date + d.quoi} className={i === 0 ? "jalon proche" : "jalon"}>
-              <span className="pt">{recent && <FeuilleJalon />}</span>
+              <span className="pt">{version === 2 ? <SapinJalon /> : version === 3 ? <SoleilJalon /> : recent && <FeuilleJalon />}</span>
               <span className="date">{d.libelle}</span>
               <span className="quoi">{d.quoi}</span>
               {d.demarche === "rendez-vous" && rdv?.heure && <span className="dans">{heureAffichee(rdv.heure)}</span>}

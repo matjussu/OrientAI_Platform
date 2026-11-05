@@ -50,6 +50,8 @@ interface ContexteCoquille {
   poserFicheTel: (ouverte: boolean) => void
   /** Maquette de l'accueil au style récent (ordre 2026-11-05-1950), absente partout ailleurs. */
   recent?: boolean
+  /** Version de la maquette (avenant de l'ordre 1950, Matteo 14461) : 1, 2 ou 3. */
+  version?: 1 | 2 | 3
 }
 
 const Contexte = createContext<ContexteCoquille | null>(null)
@@ -69,11 +71,12 @@ interface Props {
   tel: ReactNode
   /** Conteneur de la page du téléphone (l'atelier le varie : 1.1 en ligne, 5.1 en colonne). */
   styleTel?: CSSProperties
-  /** Maquette de l'accueil au style récent (ordre 2026-11-05-1950). */
-  recent?: boolean
+  /** Maquette de l'accueil au style récent (ordre 2026-11-05-1950) : version 1, 2 ou 3. */
+  version?: 1 | 2 | 3
 }
 
-function Fournisseur({ children, recent }: { children: ReactNode; recent?: boolean }) {
+function Fournisseur({ children, version }: { children: ReactNode; version?: 1 | 2 | 3 }) {
+  const recent = Boolean(version)
   const [menuOuvert, setMenuOuvert] = useState(false)
   const [menuSortie, setMenuSortie] = useState(false)
   const [repliee, setRepliee] = useState(false)
@@ -140,8 +143,8 @@ function Fournisseur({ children, recent }: { children: ReactNode; recent?: boole
   }, [router])
 
   const valeur = useMemo(
-    () => ({ menuOuvert, ouvrirMenu, fermerMenu, menuSortie, finSortieMenu, repliee, basculerRepli, ouvrirReglages, aujourdhui, pageEnRecul, poserFicheTel: setFicheTel, recent }),
-    [menuOuvert, ouvrirMenu, fermerMenu, menuSortie, finSortieMenu, repliee, basculerRepli, ouvrirReglages, aujourdhui, pageEnRecul, recent],
+    () => ({ menuOuvert, ouvrirMenu, fermerMenu, menuSortie, finSortieMenu, repliee, basculerRepli, ouvrirReglages, aujourdhui, pageEnRecul, poserFicheTel: setFicheTel, recent, version }),
+    [menuOuvert, ouvrirMenu, fermerMenu, menuSortie, finSortieMenu, repliee, basculerRepli, ouvrirReglages, aujourdhui, pageEnRecul, recent, version],
   )
 
   return (
@@ -153,17 +156,17 @@ function Fournisseur({ children, recent }: { children: ReactNode; recent?: boole
 
 export function Coquille(props: Props) {
   return (
-    <Fournisseur recent={props.recent}>
+    <Fournisseur version={props.version}>
       <CoquilleAtelier {...props} />
     </Fournisseur>
   )
 }
 
-function CoquilleAtelier({ ordi, tel, recent, styleTel = { background: "#F4F1E8", padding: "8px", display: "flex" } }: Props) {
+function CoquilleAtelier({ ordi, tel, version, styleTel = { background: "#F4F1E8", padding: "8px", display: "flex" } }: Props) {
   const { menuOuvert, repliee, pageEnRecul } = useCoquille()
   return (
     <>
-      <div className="cq-ordi" data-recent={recent || undefined} style={{ width: "100%", height: "100dvh", background: "#F4F1E8", padding: "12px", display: "flex", gap: "12px", fontFamily: POLICE, color: "#1F3D2B" }}>
+      <div className="cq-ordi" data-recent={version === 1 || undefined} data-version={version} style={{ width: "100%", height: "100dvh", background: "#F4F1E8", padding: "12px", display: "flex", gap: "12px", fontFamily: POLICE, color: "#1F3D2B" }}>
         <ColonneBarre repliee={repliee} />
         <SymboleReplie repliee={repliee} />
         {/* Zone de contenu nommée : transitions entre pages (src/lib/clairiere/scene.ts). Aucun élément ajouté ; seule une
@@ -201,12 +204,12 @@ function ColonneBarre({ repliee, classe }: { repliee: boolean; classe?: string }
  * Les mini-barres des pages lui gardent sa place (.logo-place). Deux teintes : sombre sur le héros de l'accueil.
  */
 function SymboleReplie({ repliee }: { repliee: boolean }) {
-  const { recent } = useCoquille()
+  const { recent, version } = useCoquille()
   const dossier = recent ? "/clairiere/maquette/symbole-variante" : "/clairiere/symbole"
   return (
     <Link className="logo-coin" href="/" aria-label="Clairière, accueil" data-visible={repliee || undefined}>
       {/* eslint-disable-next-line @next/next/no-img-element -- logo officiel servi tel quel, tailles de l'atelier */}
-      <img className="logo-coin-sombre" src={`${dossier}-sombre.svg`} alt="" width={27} height={27} />
+      <img className="logo-coin-sombre" src={version === 2 ? `${dossier}-jaune.svg` : `${dossier}-sombre.svg`} alt="" width={27} height={27} />
       {/* eslint-disable-next-line @next/next/no-img-element -- logo officiel servi tel quel, tailles de l'atelier */}
       <img className="logo-coin-clair" src={`${dossier}-clair.svg`} alt="" width={27} height={27} />
     </Link>

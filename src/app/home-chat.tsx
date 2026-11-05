@@ -14,10 +14,10 @@ import { DroitsForces } from "@/contexts/droits-context"
  * (/conversation/<id>, lot 1b) ; c'est cette page qui joue le tour avec le moteur (use-tour.ts). Avant le lot 1b, la
  * conversation de fb1ca08 s'ouvrait sur l'accueil même.
  *
- * Maquette (ordre 2026-11-05-1950) : `recent` habille le même accueil au style récent ; `compte` force l'état du compte,
+ * Maquette (ordre 2026-11-05-1950 et son avenant) : `version` habille le même accueil au style récent (1, 2 ou 3) ; `compte` force l'état du compte,
  * sans session ni base. Le téléphone reste celui de main.
  */
-export function HomeChat({ recent = false, compte }: { recent?: boolean; compte?: "oui" | "non" }) {
+export function HomeChat({ version, compte }: { version?: 1 | 2 | 3; compte?: "oui" | "non" }) {
   const router = useRouter()
   const { startNewConversation, appendUserMessage } = useConversations()
 
@@ -28,6 +28,6 @@ export function HomeChat({ recent = false, compte }: { recent?: boolean; compte?
     router.push(`/conversation/${conversationId}`)
   }
 
-  const page = <Coquille recent={recent} ordi={<AccueilOrdi onSubmit={poser} />} tel={<AccueilTel onSubmit={poser} />} />
+  const page = <Coquille version={version} ordi={<AccueilOrdi onSubmit={poser} />} tel={<AccueilTel onSubmit={poser} />} />
   return compte ? <DroitsForces moi={droitsMaquette(compte === "oui")}>{page}</DroitsForces> : page
 }

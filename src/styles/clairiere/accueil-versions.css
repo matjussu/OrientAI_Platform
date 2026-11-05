@@ -1,0 +1,127 @@
+/* Versions 2 et 3 de l'accueil au style récent (avenant de l'ordre 2026-11-05-1950, Matteo 14461). La version 1 vit dans
+   accueil-recent.css sous [data-recent] et n'est pas touchée ici. Valeurs du récent : offres_a.py (VERT, SOLEIL, FORET,
+   BLANC, TONS_F) et fonds relevés sur les captures du 05/11 (#FBF4E2 bienvenue, #FBF9F3 compte). Aucun dégradé, halo,
+   grain ni carte qui se soulève : au survol, seuls les éléments intérieurs bougent. */
+.cq-ordi[data-version="2"], .cq-ordi[data-version="3"] {
+  --r-vert: #127A49; --r-vert-2: #0E6A3E; --r-vert-3: #0B5733; --r-soleil: #F6C445; --r-encre: #14352A;
+  --r-blanc: #FFFEFA; --r-encre-2: #4A5C50;
+  color: var(--r-encre) !important;
+}
+:is(.cq-ordi[data-version="2"], .cq-ordi[data-version="3"]) .side { box-shadow: none !important; }
+:is(.cq-ordi[data-version="2"], .cq-ordi[data-version="3"]) .side .grain { display: none; }
+:is(.cq-ordi[data-version="2"], .cq-ordi[data-version="3"]) :is(.side .nav a i, .side .carte-compte, .btn-nouvelle) { box-shadow: none !important; }
+:is(.cq-ordi[data-version="2"], .cq-ordi[data-version="3"]) .btn-nouvelle { border-radius: 14px; font-weight: 700; }
+:is(.cq-ordi[data-version="2"], .cq-ordi[data-version="3"]) .heros { box-shadow: none !important; }
+:is(.cq-ordi[data-version="2"], .cq-ordi[data-version="3"]) .heros form.champ { box-shadow: none !important; border-radius: 18px; background: var(--r-blanc); }
+:is(.cq-ordi[data-version="2"], .cq-ordi[data-version="3"]) .heros .champ textarea::placeholder { color: var(--r-encre-2); }
+:is(.cq-ordi[data-version="2"], .cq-ordi[data-version="3"]) .heros :is(.envoyer, .micro) { border-radius: 12px; }
+:is(.cq-ordi[data-version="2"], .cq-ordi[data-version="3"]) .frise { background: var(--r-blanc); border: 0; }
+:is(.cq-ordi[data-version="2"], .cq-ordi[data-version="3"]) .jalon .pt { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+:is(.cq-ordi[data-version="2"], .cq-ordi[data-version="3"]) :is(.puce, .envoyer, .micro, .frise-tete a):focus-visible { outline: 3px solid var(--r-encre); outline-offset: 2px; }
+.cq-ordi[data-version="3"] .heros :is(.puce):focus-visible { outline-color: var(--r-blanc); }
+
+/* ---------- Version 2 : plein soleil ---------- */
+.cq-ordi[data-version="2"] { background: #FBF4E2 !important; }
+.cq-ordi[data-version="2"] .side { --sur-foret: #14352A; --sur-foret-2: #4A5C50; --sur-foret-3: #4A5C50; --foret-2: rgba(20,53,42,.07); --foret-3: rgba(20,53,42,.12); background: var(--r-blanc) !important; color: var(--r-encre); }
+.cq-ordi[data-version="2"] .side :is(.side-lib, .side-vide, small, .compte) { color: var(--r-encre-2) !important; }
+.cq-ordi[data-version="2"] .side .nav a i { background: var(--r-soleil) !important; color: var(--r-encre); }
+.cq-ordi[data-version="2"] .side .nav a i svg { transition: transform 300ms cubic-bezier(.34,1.5,.64,1); }
+.cq-ordi[data-version="2"] .side .nav a:hover i svg { transform: scale(1.18); }
+.cq-ordi[data-version="2"] .side .side-sep { background: rgba(20,53,42,.14) !important; }
+.cq-ordi[data-version="2"] .side .carte-compte { background: #FBF4E2 !important; }
+.cq-ordi[data-version="2"] .side .carte-compte .ico { color: var(--r-encre) !important; }
+.cq-ordi[data-version="2"] .side .avatar { background: var(--r-vert) !important; color: var(--r-blanc); }
+.cq-ordi[data-version="2"] .side-haut .ico { color: var(--r-encre); }
+.cq-ordi[data-version="2"] .btn-nouvelle { background: var(--r-encre); color: var(--r-blanc); }
+
+.cq-ordi[data-version="2"] .heros { background: var(--r-soleil) !important; color: var(--r-encre); padding-bottom: 76px !important; }
+.cq-ordi[data-version="2"] .heros .mini-barre { background: rgba(20,53,42,.1) !important; box-shadow: none !important; }
+.cq-ordi[data-version="2"] .heros .mini-barre .ico { color: var(--r-encre) !important; }
+.cq-ordi[data-version="2"] .heros .salut { color: var(--r-encre); }
+.cq-ordi[data-version="2"] .heros .salut span { color: var(--r-vert) !important; }
+.cq-ordi[data-version="2"] .heros form.champ { box-shadow: inset 0 0 0 1.5px var(--r-encre) !important; }
+.cq-ordi[data-version="2"] .heros .badge-sources svg { color: var(--r-vert); }
+.cq-ordi[data-version="2"] .heros .envoyer { background: var(--r-encre); color: var(--r-blanc); }
+.cq-ordi[data-version="2"] .heros .micro { background: transparent; border: 1.5px solid var(--r-encre); color: var(--r-encre); }
+.cq-ordi[data-version="2"] .heros .puce { border-radius: 12px; background: var(--r-blanc); color: var(--r-encre); font-weight: 600; transition: background-color 160ms ease, color 160ms ease; }
+.cq-ordi[data-version="2"] .heros .puce:hover { background: var(--r-encre); color: var(--r-blanc); }
+.v2-scene { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: inherit; }
+.v2-rangee { position: absolute; left: 0; right: 0; bottom: -2px; width: 100%; aspect-ratio: 1280 / 150; }
+.v2-rangee svg { width: 100%; height: 100%; }
+.v2-rangee .of-raf { transform-box: fill-box; transform-origin: 50% 100%; animation: v2-pousse 620ms cubic-bezier(.34,1.4,.64,1) backwards; animation-delay: calc(var(--j) * 34ms + 120ms); transition: transform 700ms cubic-bezier(.22,1,.36,1); }
+@keyframes v2-pousse { from { transform: scaleY(0); } }
+.v2-rangee .of-ar { transform-box: fill-box; transform-origin: 50% 100%; animation: v2-vent ease-in-out infinite; }
+@keyframes v2-vent { 0% { transform: skewX(calc(var(--a) * -1)); } 50% { transform: skewX(var(--a)); } 100% { transform: skewX(calc(var(--a) * -1)); } }
+/* Survol d'une suggestion ou d'Envoyer : une rafale couche la rangée. */
+.cq-ordi[data-version="2"] .heros:has(.puce:hover, .envoyer:hover) .v2-rangee .of-raf { transform: skewX(-8deg); }
+
+.cq-ordi[data-version="2"] .frise h2 { color: var(--r-encre); font-size: 18px; }
+.cq-ordi[data-version="2"] .frise-tete a { position: relative; color: var(--r-encre); font-weight: 700; }
+.cq-ordi[data-version="2"] .frise-tete a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 3px; background: var(--r-soleil); transform: scaleX(.35); transform-origin: 0 50%; transition: transform 320ms cubic-bezier(.22,1,.36,1); }
+.cq-ordi[data-version="2"] .frise-tete a:hover::after { transform: scaleX(1); }
+.cq-ordi[data-version="2"] .jalons::before { background: rgba(20,53,42,.16); top: 18px; }
+.cq-ordi[data-version="2"] .jalon .pt { width: 22px; height: 26px; margin-bottom: 8px; color: #6AA675; }
+.cq-ordi[data-version="2"] .jalon .pt svg { width: 100%; height: 100%; transform-origin: 50% 100%; transition: transform 500ms cubic-bezier(.34,1.5,.64,1); }
+.cq-ordi[data-version="2"] .jalon:hover .pt svg { transform: rotate(8deg); }
+.cq-ordi[data-version="2"] .jalon.proche .pt { color: var(--r-vert); }
+.cq-ordi[data-version="2"] .jalon .date { font-size: 24px; letter-spacing: -.035em; color: var(--r-encre); }
+.cq-ordi[data-version="2"] .jalon.proche .date { align-self: flex-start; padding: 0 7px; margin-left: -7px; border-radius: 7px; background: var(--r-soleil); }
+.cq-ordi[data-version="2"] .jalon .quoi { color: var(--r-encre); }
+.cq-ordi[data-version="2"] .jalon.proche .dans { color: var(--r-encre); font-weight: 700; }
+
+/* ---------- Version 3 : vallon vif ---------- */
+.cq-ordi[data-version="3"] { background: #FBF9F3 !important; }
+.cq-ordi[data-version="3"] .side { background: var(--r-encre) !important; }
+.cq-ordi[data-version="3"] .side .nav a i { background: var(--r-vert) !important; }
+.cq-ordi[data-version="3"] .side .nav a { transition: padding-left 260ms cubic-bezier(.22,1,.36,1), background-color 160ms ease; }
+.cq-ordi[data-version="3"] .side .nav a:hover { background: #1F4A3A; padding-left: 14px; }
+.cq-ordi[data-version="3"] .side .ico:hover { background: #1F4A3A; }
+.cq-ordi[data-version="3"] .side .side-sep { background: #1F4A3A !important; }
+.cq-ordi[data-version="3"] .side .carte-compte { background: #1F4A3A !important; }
+.cq-ordi[data-version="3"] .side .avatar { background: var(--r-vert) !important; color: var(--r-blanc); }
+.cq-ordi[data-version="3"] .btn-nouvelle { background: var(--r-vert); color: var(--r-blanc); }
+
+.cq-ordi[data-version="3"] .heros { background: var(--r-vert) !important; padding-bottom: 64px !important; }
+.cq-ordi[data-version="3"] .heros .mini-barre { background: var(--r-vert-3) !important; box-shadow: none !important; }
+.cq-ordi[data-version="3"] .heros .salut { color: var(--r-blanc); }
+.cq-ordi[data-version="3"] .heros .salut span { color: #CFEBD9 !important; }
+.cq-ordi[data-version="3"] .heros .badge-sources svg { color: var(--r-vert); }
+.cq-ordi[data-version="3"] .heros .envoyer { background: var(--r-vert); color: var(--r-blanc); }
+.cq-ordi[data-version="3"] .heros .envoyer svg { transition: transform 300ms cubic-bezier(.22,1,.36,1); }
+.cq-ordi[data-version="3"] .heros .envoyer:hover svg { transform: translate(2px, -2px) rotate(45deg); }
+.cq-ordi[data-version="3"] .heros .micro { background: transparent; border: 1.5px solid rgba(18,122,73,.45); color: var(--r-vert); }
+.cq-ordi[data-version="3"] .heros .puce { border-radius: 12px; background: var(--r-vert); box-shadow: inset 0 0 0 1.5px rgba(255,254,250,.6); color: var(--r-blanc); font-weight: 600; transition: background-color 180ms ease, color 180ms ease; }
+.cq-ordi[data-version="3"] .heros .puce:hover { background: var(--r-blanc); color: var(--r-vert); }
+/* Mur de l'accueil (19.5) : il a la couleur de ce bloc, il passe à l'encre ici seulement (avenant, accord de Jarvis). */
+.cq-ordi[data-version="3"] .heros .mu-carte { background: var(--r-encre) !important; }
+
+.v3-scene { --px: 0; position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: inherit; }
+.v3-plan { position: absolute; left: -28px; width: calc(100% + 56px); bottom: 0; display: block; transition: translate 900ms cubic-bezier(.22,1,.36,1); }
+.v3-loin { height: 38%; translate: calc(var(--px) * -6px) 0; animation: v3-monte 900ms cubic-bezier(.22,1,.36,1) 80ms backwards; }
+.v3-milieu { height: 25%; translate: calc(var(--px) * -14px) 0; animation: v3-monte 900ms cubic-bezier(.22,1,.36,1) 200ms backwards; }
+.v3-pres { height: 14%; translate: calc(var(--px) * -24px) 0; animation: v3-monte 900ms cubic-bezier(.22,1,.36,1) 320ms backwards; }
+.v3-arbres { bottom: 2%; height: auto; aspect-ratio: 1280 / 110; translate: calc(var(--px) * -24px) 0; animation: v3-monte 900ms cubic-bezier(.22,1,.36,1) 320ms backwards; }
+.v3-arbres svg { width: 100%; height: 100%; }
+@keyframes v3-monte { from { transform: translateY(60%); } }
+.v3-soleil { position: absolute; left: 13%; bottom: 12%; width: 150px; height: 150px; margin-left: -75px; translate: calc(var(--px) * -10px) 0; animation: v3-soleil 1300ms cubic-bezier(.22,1,.36,1) 520ms backwards; transition: transform 1000ms cubic-bezier(.22,1,.36,1), translate 900ms cubic-bezier(.22,1,.36,1); }
+@keyframes v3-soleil { from { transform: translateY(120px); } }
+.cq-ordi[data-version="3"] .heros:has(textarea:focus) .v3-soleil { transform: translateY(-34px); }
+.v3-arbres .of-ar { transform-box: fill-box; transform-origin: 50% 100%; animation: v3-vent ease-in-out infinite; }
+@keyframes v3-vent { 0% { transform: skewX(calc(var(--a) * -1)); } 50% { transform: skewX(var(--a)); } 100% { transform: skewX(calc(var(--a) * -1)); } }
+
+.cq-ordi[data-version="3"] .frise h2 { color: var(--r-encre); font-size: 18px; }
+.cq-ordi[data-version="3"] .frise-tete a { color: var(--r-vert); font-weight: 700; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; transition: text-underline-offset 220ms ease; }
+.cq-ordi[data-version="3"] .frise-tete a:hover { text-underline-offset: 7px; }
+.cq-ordi[data-version="3"] .jalons::before { background: var(--r-vert); top: 13px; height: 2px; }
+.cq-ordi[data-version="3"] .jalon .pt { width: 26px; height: 13px; margin-bottom: 14px; overflow: hidden; color: var(--r-vert); }
+.cq-ordi[data-version="3"] .jalon .pt svg { width: 26px; height: 26px; display: block; transform: translateY(0); transition: transform 520ms cubic-bezier(.34,1.4,.64,1); }
+.cq-ordi[data-version="3"] .jalon:hover .pt svg { transform: translateY(-4px); }
+.cq-ordi[data-version="3"] .jalon.proche .pt { color: var(--r-soleil); }
+.cq-ordi[data-version="3"] .jalon .date { font-size: 24px; letter-spacing: -.035em; color: var(--r-encre); }
+.cq-ordi[data-version="3"] .jalon.proche .date { color: var(--r-vert); }
+.cq-ordi[data-version="3"] .jalon .quoi { color: var(--r-encre); }
+.cq-ordi[data-version="3"] .jalon.proche .dans { color: var(--r-vert); font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+  .v2-rangee .of-raf, .v2-rangee .of-ar, .v3-plan, .v3-soleil, .v3-arbres .of-ar { animation: none; transition: none; }
+}
