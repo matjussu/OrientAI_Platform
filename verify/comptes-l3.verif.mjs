@@ -11,7 +11,6 @@ import { freePort, killPort, launchPage, makeCheck } from "/home/matteo_linux/pr
 const { check, done } = makeCheck()
 const MOTEUR_DIR = process.env.MOTEUR_DIR || "/home/matteo_linux/projets/OrientIA-wt-comptes-serveur"
 const PY = process.env.PY || "/home/matteo_linux/projets/OrientIA/.venv/bin/python"
-const ADMIN = "postgres://clairiere:clairiere@localhost:5433/clairiere_serveur"
 const NOM = `clairiere_verif_${process.pid}`
 const DB = `postgres://clairiere:clairiere@localhost:5433/${NOM}`
 const portMoteur = await freePort(8921)
