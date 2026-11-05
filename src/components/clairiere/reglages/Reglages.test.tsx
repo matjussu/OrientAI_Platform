@@ -6,7 +6,9 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-const etat = vi.hoisted(() => ({ moi: null as { connecte: boolean } | null, clearAll: vi.fn() }))
+const etat = vi.hoisted(() => ({ moi: null as { connecte: boolean } | null, clearAll: vi.fn(), vider: vi.fn() }))
+
+vi.mock("@/lib/clairiere/effacement", async (original) => ({ ...(await original<typeof import("@/lib/clairiere/effacement")>()), viderCetAppareil: () => etat.vider() }))
 
 vi.mock("@/contexts/droits-context", () => ({ useDroits: () => ({ moi: etat.moi, rafraichir: () => {}, ouvrirInvitation: () => {} }) }))
 vi.mock("@/contexts/conversations-context", () => ({ useConversations: () => ({ conversations: [{ id: "a" }], clearAll: etat.clearAll }) }))
@@ -46,6 +48,23 @@ describe("Effacer l'historique", () => {
     render(<Reglages />)
     expect(screen.queryAllByText(/Effacer l'historique/)).toEqual([])
     expect(screen.getAllByText("Effacer cet appareil").length).toBeGreaterThan(0)
+  })
+
+  it("sans compte, Effacer passe par un vrai chargement : la mémoire de la page ne survit pas", () => {
+    etat.moi = { connecte: false }
+    etat.vider = vi.fn()
+    render(<Reglages />)
+    fireEvent.click(screen.getAllByRole("button", { name: "Effacer" })[0])
+    expect(etat.vider).toHaveBeenCalledTimes(1)
+  })
+
+  it("au retour du chargement, la page dit que l'appareil est vide, et plus rien à effacer", () => {
+    etat.moi = { connecte: false }
+    window.history.pushState({}, "", "/reglages?vide=1")
+    render(<Reglages />)
+    expect(screen.getAllByText("Cet appareil est vide").length).toBeGreaterThan(0)
+    expect(screen.queryAllByText("Effacer cet appareil")).toEqual([])
+    window.history.pushState({}, "", "/reglages")
   })
 
   it("droits inconnus : le bloc d'avant, Annuler y rend l'historique sur l'appareil", () => {

@@ -108,7 +108,7 @@ describe("arrivée", () => {
     window.localStorage.setItem(CLE_MARQUE, "compte-a")
     const f = moteur({ connecte: true, appareil_marque: "compte-b" }, [conv("s")])
     const poser = vi.fn()
-    await arrivee([conv("a")], poser, f as never)
+    await arrivee([conv("a")], poser, f as never, vi.fn())
     expect(f.mock.calls.map(([u]) => u)).toEqual(["/api/v1/moi"])
     expect(poser).not.toHaveBeenCalled()
   })
@@ -164,10 +164,11 @@ describe("revue à froid du 05/11", () => {
   it("appareil d'un autre compte : ce qui s'y trouve n'est jamais écrit dans celui-ci", async () => {
     window.localStorage.setItem(CLE_MARQUE, "compte-a")
     const f = vi.fn(async (u: string) => (u.endsWith("/moi") ? rep(200, { connecte: true, appareil_marque: "compte-b" }) : rep(200, { conversations: [] })))
-    await arrivee([conv("de-a")], vi.fn(), f as never)
+    await arrivee([conv("de-a")], vi.fn(), f as never, vi.fn())
+    // La page recharge aussitôt (`appareil-partage.test.tsx`) : d'ici là, rien ne part.
     const g = vi.fn().mockResolvedValue(rep(200))
-    envoyerChangements([conv("de-a"), conv("de-b")], g as never)
-    expect(g.mock.calls.map((c) => c[0])).toEqual(["/api/v1/conversations/de-b"])
+    envoyerChangements([conv("de-a")], g as never)
+    expect(g).not.toHaveBeenCalled()
   })
 })
 

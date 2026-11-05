@@ -3,12 +3,23 @@
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation"
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react"
 
+import { useConversations } from "@/contexts/conversations-context"
 import { useDroits } from "@/contexts/droits-context"
 import * as api from "@/lib/parcours/api"
 import { cheminDeLEtape, etapeDuChemin, modeDuChemin, retourSur } from "@/lib/parcours/routes"
 
 import { Parcours } from "./Parcours"
 import { StripeCadre, useCadreStripe, type ResultatPaiement } from "./StripeCadre"
+
+/** Le parcours continue sans chargement de page : sans cette relecture, le compte précédent restait dans la barre, et rien ne se synchronisait jusqu'au chargement suivant. */
+export const apiAvecRelecture = (relireCompte: () => void) => ({
+  ...api,
+  verifierCode: async (...a: Parameters<typeof api.verifierCode>) => {
+    const r = await api.verifierCode(...a)
+    if (r.ok) relireCompte()
+    return r
+  },
+})
 
 /** Ce que l'élève peut voir sans session. */
 const SANS_SESSION = new Set(["courriel", "code", "refus"])
@@ -31,6 +42,7 @@ function Dedans() {
   const params = useParams<{ jeton?: string }>()
   const jeton = params.jeton
   const droits = useDroits()
+  const { relireCompte } = useConversations()
   const etapeUrl = etapeDuChemin(chemin) ?? (jeton ? "parent" : "courriel")
   const retour = retourSur(q.get("retour"))
   const depuis = q.get("depuis") ?? ""
@@ -129,7 +141,7 @@ function Dedans() {
   const idSession = session?.sessionId
   const reel = useMemo(
     () => ({
-      api,
+      api: apiAvecRelecture(relireCompte),
       moi,
       offres,
       retour,
@@ -161,7 +173,7 @@ function Dedans() {
       },
       sortir: (c: string) => router.push(c),
     }),
-    [moi, offres, retour, depuis, router, droits.rafraichir, jeton, idSession],
+    [moi, offres, retour, depuis, router, droits.rafraichir, jeton, idSession, relireCompte],
   )
 
   const moiLu = moi !== undefined

@@ -8,7 +8,7 @@ import { useDroits } from "@/contexts/droits-context"
 import { usePossibilites } from "@/contexts/possibilites-context"
 import { useProfile } from "@/contexts/profile-context"
 import { useA11yPrefs, type TailleTexte } from "@/hooks/use-a11y-prefs"
-import { effacerTout, phraseEffacement } from "@/lib/clairiere/effacement"
+import { effacerTout, phraseEffacement, viderCetAppareil } from "@/lib/clairiere/effacement"
 
 import { Coquille, useCoquille } from "../Coquille"
 import { TitrePage } from "../TitrePage"
@@ -251,6 +251,11 @@ function Donnees({ page, tel }: { page: Page; tel: boolean }) {
 function VotreCompte({ tel, connecte }: { tel: boolean; connecte: boolean }) {
   const id = tel ? "g-compte-tel" : "g-compte"
   const [vide, setVide] = useState(false)
+  // L'adresse n'existe pas au rendu serveur : elle se lit au montage.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (new URLSearchParams(window.location.search).has("vide")) setVide(true)
+  }, [])
   return (
     <section className="regl-bloc" aria-labelledby={id}>
       <h2 id={id}>VOTRE COMPTE</h2>
@@ -271,10 +276,7 @@ function VotreCompte({ tel, connecte }: { tel: boolean; connecte: boolean }) {
             <button
               type="button"
               className="co-l"
-              onClick={() => {
-                effacerTout()
-                setVide(true)
-              }}
+              onClick={() => viderCetAppareil()}
               style={{ padding: "0", border: "0", background: "none", color: "#A92409", font: "inherit", fontSize: "15px", fontWeight: "600", textDecoration: "underline", cursor: "pointer" }}
             >
               Effacer

@@ -135,7 +135,7 @@ export class MachineCompte extends Component {
       reel.api.supprimerCompte().then((r) => {
         if (!r.ok) { this.setState({ feuille: '' }); this.noter("Cela n'a pas marché. Réessayez."); return; }
         reel.oublierEffacements();
-        reel.effacerAppareil();
+        reel.quitterAppareil('efface');
         this.setState({ feuille: '', efface: true });
       });
     };
@@ -143,7 +143,7 @@ export class MachineCompte extends Component {
       if (!reel) { this.setState({ feuille: '', hors_ligne: true }); return; }
       /* Avant de fermer la session : après, le serveur ne prendrait plus un effacement resté en attente. */
       reel.viderEffacements().then(() => reel.api.seDeconnecter()).then(() => {
-        reel.effacerAppareil();
+        reel.quitterAppareil('hors_ligne');
         this.setState({ feuille: '', hors_ligne: true });
       });
     };
