@@ -1,0 +1,283 @@
+#!/usr/bin/env node
+// Transpose la scène du parcours (écrans verrouillés de l'atelier, version 284) en composants React, par programme :
+// classes, styles en ligne, attributs et textes restent ceux de l'atelier. Écrit :
+//   src/components/parcours/gen/SceneOrdi.gen.tsx, SceneTel.gen.tsx   le gabarit, sans la forêt
+//   src/components/parcours/gen/etats-ecrans.gen.json                 l'état de départ de chaque écran
+//   src/styles/clairiere/parcours.css                                  le style, enfermé sous [data-parcours]
+//   public/clairiere/parcours/foret-{ordi,tel}.svg                     la forêt, servie à part (étude v2, section 6.1)
+//
+// Les écarts voulus avec l'atelier sont ici, nommés, et aucun autre : voir ECARTS plus bas.
+// Usage : node scripts/refonte-clairiere/parcours-vers-jsx.mjs
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
+import { dirname, join } from "node:path"
+import { fileURLToPath } from "node:url"
+import { JSDOM } from "jsdom"
+import { styleVersObjet } from "./vers-jsx.mjs"
+
+const ici = dirname(fileURLToPath(import.meta.url))
+const racine = join(ici, "../..")
+const atelier = join(racine, "docs/refonte-clairiere/atelier-comptes")
+const sortie = join(racine, "src/components/parcours/gen")
+mkdirSync(sortie, { recursive: true })
+mkdirSync(join(racine, "public/clairiere/parcours"), { recursive: true })
+
+const BLOBS = {
+  "2304b1eef6a00866159ab01a512cf036": "/clairiere/symbole-clair.svg",
+  f1680cd359f21400d359e3ad28185be5: "/clairiere/lockup-sombre.svg",
+  "6e925716a704b787457986259ead549e": "/clairiere/symbole-sombre.svg",
+  "8e84b098ff58af243d9b79abaad8b508": "/clairiere/lockup-clair.svg",
+  "9bbf3673db43e84a0f5c182311e7c255": "/clairiere/parcours/bande-ordi.svg",
+  "90f0f72d96faab8d2736f1164a298386": "/clairiere/parcours/bande-tel.svg",
+}
+
+const EVENEMENTS = { onclick: "onClick", onchange: "onChange", oninput: "onInput", onblur: "onBlur", onkeydown: "onKeyDown", onmousemove: "onMouseMove", onmouseleave: "onMouseLeave", onfocus: "onFocus" }
+const ATTR = { class: "className", for: "htmlFor", tabindex: "tabIndex", readonly: "readOnly", autocomplete: "autoComplete", autocapitalize: "autoCapitalize", maxlength: "maxLength", spellcheck: "spellCheck", inputmode: "inputMode", colspan: "colSpan", rowspan: "rowSpan", "xlink:href": "xlinkHref", viewbox: "viewBox" }
+const camel = (s) => s.replace(/-([a-z])/g, (_, c) => c.toUpperCase())
+const nom = (n) => EVENEMENTS[n] ?? ATTR[n] ?? (n.startsWith("aria-") || n.startsWith("data-") ? n : camel(n))
+const chaine = (s) => JSON.stringify(s)
+const PUR = /^\{\{\s*(\w+)\s*\}\}$/
+const gabarit = (s) => "`" + s.replace(/[`\\$]/g, "\\$&").replace(/\{\{\s*(\w+)\s*\}\}/g, (_, x) => "${v." + x + "}") + "`"
+
+function valeurAttr(n, value) {
+  const pur = value.match(PUR)
+  if (pur) {
+    // aria-invalid="oui" n'existe pas en ARIA : l'atelier ne le voyait pas, un lecteur d'écran si.
+    if (n === "aria-invalid") return `{v.${pur[1]} === "oui"}`
+    return `{v.${pur[1]}}`
+  }
+  if (value.includes("{{")) return `{${gabarit(value)}}`
+  return chaine(value)
+}
+
+function attributs(el) {
+  const out = []
+  for (const a of el.attributes) {
+    let { name, value } = a
+    if (name === "hint-placeholder-val") continue
+    if (name === "style") {
+      const p = styleVersObjet(value)
+      out.push(`style={{ ${p.map(([k, val]) => `${/^[a-zA-Z]+$/.test(k) ? k : chaine(k)}: ${chaine(val)}`).join(", ")} }}`)
+      continue
+    }
+    if (name === "src" && value.startsWith("/_blob/")) {
+      const id = value.slice(7)
+      if (!(id in BLOBS)) throw new Error(`image /_blob/ inconnue : ${id}`)
+      value = BLOBS[id]
+    }
+    // Les liens de sortie de l'atelier mènent à un autre écran : l'adresse réelle vient de la machine.
+    if (name === "href" && value.endsWith(".dc.html")) { out.push("href={v.lien_conversation}"); continue }
+    out.push(`${nom(name)}=${valeurAttr(name, value)}`)
+  }
+  return out
+}
+
+const sansGabarit = (el) => !el.outerHTML.includes("{{")
+
+function noeud(n, ind) {
+  const pad = "  ".repeat(ind)
+  if (n.nodeType === 3) {
+    const t = n.textContent
+    if (!/[^ \t\n\r\f]/.test(t)) return t ? `${pad}{" "}` : ""
+    const morceaux = t.replace(/[ \t\n\r\f]+/g, " ").split(/(\{\{\s*\w+\s*\}\})/)
+    return morceaux.filter(Boolean).map((m) => (PUR.test(m) ? `${pad}{v.${m.match(PUR)[1]}}` : `${pad}{${chaine(m)}}`)).join("\n")
+  }
+  if (n.nodeType !== 1) return ""
+  const tag = n.localName
+  if (tag === "sc-if") {
+    const cond = n.getAttribute("value").match(PUR)[1]
+    const enfants = [...n.childNodes].map((c) => noeud(c, ind + 2)).filter(Boolean)
+    return `${pad}{v.${cond} ? (\n${pad}  <>\n${enfants.join("\n")}\n${pad}  </>\n${pad}) : null}`
+  }
+  if (tag.startsWith("sc-")) throw new Error(`élément inconnu : ${tag}`)
+  const at = attributs(n)
+  // Un dessin sans valeur dynamique : son contenu part tel quel, sans un nœud React par tracé (1 854 sur l'ordinateur, étude v2, 6.1).
+  if (tag === "svg" && sansGabarit(n) && n.children.length) {
+    return `${pad}<svg ${at.join(" ")} dangerouslySetInnerHTML={{ __html: ${chaine(n.innerHTML)} }} />`
+  }
+  if (tag === "textarea") return `${pad}<textarea ${at.join(" ")} />`
+  const ouverture = `<${tag}${at.length ? " " + at.join(" ") : ""}`
+  const enfants = [...n.childNodes].map((c) => noeud(c, ind + 1)).filter(Boolean)
+  if (!enfants.length) return `${pad}${ouverture} />`
+  return `${pad}${ouverture}>\n${enfants.join("\n")}\n${pad}</${tag}>`
+}
+
+const lire = (f) => readFileSync(join(atelier, f), "utf8")
+
+function scene(cote) {
+  const s = lire(`I10-1-${cote}.dc.html`)
+  const corps = s.match(/<\/helmet>([\s\S]*?)<\/x-dc>/)[1]
+  const dom = new JSDOM(`<!doctype html><body>${corps}</body>`)
+  const racineScene = dom.window.document.querySelector(".scene")
+  // La forêt : première image de la scène, servie à part, insérée une fois par <Foret>.
+  const foret = racineScene.querySelector(":scope > svg")
+  writeFileSync(join(racine, `public/clairiere/parcours/foret-${cote}.svg`), foret.outerHTML.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace(/ xmlns="[^"]*"(?= [^>]* xmlns=)/, ""))
+  foret.remove()
+  const enfants = [...racineScene.childNodes]
+  const feuilles = enfants.find((c) => c.nodeType === 1 && c.getAttribute("aria-hidden") === "true")
+  // ECART 1, D14 A : le contenu vit dans une colonne qui défile, la forêt reste en fond (écrans 16.x, gen_inscription9.py:811).
+  const dedans = enfants.filter((c) => c !== feuilles)
+  const interieur = dedans.map((c) => noeud(c, 5)).filter(Boolean).join("\n")
+  // Les feuilles passent derrière le contenu sur écran bas, comme dans l'atelier (z-index 0 au lieu de 4).
+  let jsx = `${noeud(feuilles, 2).replace('zIndex: "4"', 'zIndex: v.bas ? "0" : "4"')}\n    <div className="bas-defile">\n      <div className="bas-scene" style={{ position: "relative", ...v.scene }}>\n${interieur}\n      </div>\n    </div>\n    {v.bas ? <div className="bas-ombre" aria-hidden="true" /> : null}`
+  // Le compte à rebours du renvoi : une image dans l'atelier (« 24 s »), réel ici, et un lien une fois à zéro.
+  const avant = jsx
+  jsx = jsx.replace(/\{"Rien reçu \? Regardez vos indésirables\. Renvoyer dans "\}\s*<b>\s*\{"24 s"\}\s*<\/b>/, `{"Rien reçu ? Regardez vos indésirables. "}{v.renvoi_attente ? <>{"Renvoyer dans "}<b>{v.renvoi_s}{" s"}</b></> : <button type="button" className="pa-lien" onClick={v.renvoyer} style={{ display: "inline", height: "auto", minHeight: "0", padding: "0", color: "#14352A", fontSize: "inherit" }}>{"Renvoyer"}</button>}`)
+  if (jsx === avant) throw new Error("compte à rebours du renvoi introuvable dans le gabarit")
+  if (cote === "ordi") {
+    // ECART 2, D14 A : sur portable bas, logo, retour et titre remontent (16.x, top_main, top_logo, top_ret).
+    jsx = jsx.replace('top: "32px", height: "32px"', 'top: v.bas ? "14px" : "32px", height: "32px"')
+    jsx = jsx.replace('left: "28px", top: "26px"', 'left: "28px", top: v.bas ? "10px" : "26px"')
+    jsx = jsx.replace('left: "50%", top: "116px", width: "760px"', 'left: "50%", top: v.bas ? "56px" : "116px", width: "760px"')
+  }
+  const attrs = attributs(racineScene).filter((a) => !a.startsWith("style="))
+  const Nom = cote === "ordi" ? "SceneOrdi" : "SceneTel"
+  writeFileSync(join(sortie, `${Nom}.gen.tsx`), `/* eslint-disable */
+// @ts-nocheck
+// Généré par scripts/refonte-clairiere/parcours-vers-jsx.mjs depuis l'atelier (I10-1-${cote}). Ne pas modifier à la main.
+import type { ReactNode } from "react"
+
+export default function ${Nom}({ v, foret }: { v: any; foret: ReactNode }) {
+  return (
+    <div ${attrs.join(" ")} data-bas={v.bas ? "oui" : "non"} style={{ position: "fixed", inset: 0, overflow: "hidden", background: "#F4F1E8", fontFamily: "'Atkinson Hyperlegible Next', system-ui, sans-serif" }}>
+    {foret}
+${jsx}
+    </div>
+  )
+}
+`)
+  return { styleForet: foret.getAttribute("style") }
+}
+
+// ---- Le style. Tout passe sous :where([data-parcours]) : spécificité inchangée, donc cascade identique à l'atelier. ----
+function regles(texte) {
+  // Découpe de premier niveau : { sélecteur ou at-règle, corps }.
+  const out = []
+  let i = 0
+  while (i < texte.length) {
+    const a = texte.indexOf("{", i)
+    if (a < 0) break
+    let prof = 1, j = a + 1
+    while (j < texte.length && prof) { if (texte[j] === "{") prof++; if (texte[j] === "}") prof--; j++ }
+    out.push({ tete: texte.slice(i, a).trim(), corps: texte.slice(a + 1, j - 1) })
+    i = j
+  }
+  return out
+}
+const dansCommentaire = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "")
+const prefixer = (tete, cote, attr) =>
+  tete.split(/,(?![^(]*\))/).map((sel) => {
+    const t = sel.trim()
+    const p = cote ? `:where([${attr}="${cote}"])` : `:where([${attr}])`
+    if (t === "body") return p
+    return `${p} ${t}`
+  }).join(", ")
+
+function style({ base = "I10-1", attr = "data-parcours", fichier = "parcours.css", suffixe = "" } = {}) {
+  const helmet = (f) => lire(f).match(/<helmet>([\s\S]*?)<\/helmet>/)[1]
+  const css = (f) => dansCommentaire([...helmet(f).matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join("\n"))
+  const ordi = regles(css(`${base}-ordi.dc.html`))
+  const tel = regles(css(`${base}-tel.dc.html`))
+  const clef = (r) => r.tete + "{" + r.corps.replace(/\s+/g, " ").trim() + "}"
+  const clesO = new Set(ordi.map(clef)), clesT = new Set(tel.map(clef))
+  const sortir = (r, cote) => {
+    if (r.tete.startsWith("@keyframes")) {
+      // Une même animation, deux dessins : le nom porte le côté, et les règles qui s'en servent sont réécrites plus bas.
+      return `${r.tete}${cote ? "-" + cote : ""}{${r.corps}}`
+    }
+    if (r.tete.startsWith("@media") || r.tete.startsWith("@supports")) return `${r.tete}{${regles(r.corps).map((x) => sortir(x, cote)).join("\n")}}`
+    if (r.tete.startsWith("@")) return `${r.tete}{${r.corps}}`
+    return `${prefixer(r.tete, cote, attr)}{${r.corps}}`
+  }
+  const lignes = []
+  const anim = new Set()
+  for (const r of ordi) if (r.tete.startsWith("@keyframes") && !clesT.has(clef(r))) anim.add(r.tete.slice(11).trim())
+  for (const r of tel) if (r.tete.startsWith("@keyframes") && !clesO.has(clef(r))) anim.add(r.tete.slice(11).trim())
+  const renommer = (t, cote) => { let s = t; for (const a of anim) s = s.replace(new RegExp(`(animation(?:-name)?:[^;}]*?)\\b${a}\\b`, "g"), `$1${a}-${cote}`); return s }
+  // Ordre de l'atelier (celui de l'ordinateur) : une règle propre à un côté reste à sa place, pour que la cascade ne change pas.
+  const fusion = []
+  let t = 0
+  for (const r of ordi) {
+    if (clesT.has(clef(r))) {
+      while (t < tel.length && clef(tel[t]) !== clef(r)) { if (!clesO.has(clef(tel[t]))) fusion.push([tel[t], "tel"]); t++ }
+      t++
+      fusion.push([r, null])
+    } else fusion.push([r, "ordi"])
+  }
+  while (t < tel.length) { if (!clesO.has(clef(tel[t]))) fusion.push([tel[t], "tel"]); t++ }
+  for (const [r, cote] of fusion) lignes.push(cote ? renommer(sortir(r, cote), cote) : sortir(r, null))
+  // Base de l'atelier : body{margin:0}, a{color:inherit} sont déjà dedans. Colonne qui défile et règles des écrans bas (D14 A).
+  const bas = suffixe || `
+:where([data-parcours]) .bas-defile { position: absolute; inset: 0; display: flex; overflow: hidden auto; scrollbar-width: thin; -webkit-overflow-scrolling: touch }
+:where([data-parcours]) .bas-scene { flex: none; margin: auto }
+:where([data-parcours]) .bas-ombre { position: absolute; left: 0; right: 0; bottom: 0; height: 34px; z-index: 7; pointer-events: none; background: linear-gradient(rgba(20,53,42,0), rgba(20,53,42,.22)) }
+:where([data-bas="oui"]) .bas-scene .retour { background: rgba(244,241,232,.88) }
+:where([data-parcours="ordi"]) :where([data-bas="oui"]) .bas-scene > main h1 { font-size: 42px !important }
+:where([data-parcours="ordi"]) :where([data-bas="oui"]) .bas-scene .sc { top: 40px !important }
+`
+  writeFileSync(join(racine, "src/styles/clairiere", fichier), `/* Généré par scripts/refonte-clairiere/parcours-vers-jsx.mjs depuis l'atelier (${base}). Ne pas modifier à la main. */\n${lignes.join("\n")}\n${bas}`)
+}
+
+// ---- L'état de départ de chaque écran : lu dans l'atelier, jamais retapé. ----
+function etats() {
+  const tout = {}
+  for (const f of readdirSync(atelier).filter((n) => /^I(9|10|11|12|13|15)-.*\.dc\.html$/.test(n))) {
+    const s = lire(f)
+    const m = s.match(/this\.state = (\{[\s\S]*?\});\n/)
+    const a = s.match(/Object\.assign\(this\.state, (\{[\s\S]*?\}), (\{[\s\S]*?\})\);/)
+    if (!m || !a) continue
+    const ev = (t) => new Function(`return (${t})`)()
+    const etat = { ...ev(m[1]), ...ev(a[1]), ...ev(a[2]) }
+    // Vides dans l'atelier parce que son constructeur les calcule ensuite : les garder écraserait ce calcul.
+    for (const k of ["q", "q5", "q6"]) if (etat[k] === "") delete etat[k]
+    tout[f.replace(".dc.html", "")] = etat
+  }
+  writeFileSync(join(sortie, "etats-ecrans.gen.json"), JSON.stringify(tout, null, 0))
+  return Object.keys(tout).length
+}
+
+// ---- Mon compte (LD) : la page vit dans la coquille du site, la barre latérale de l'atelier n'est donc pas reprise. ----
+function compte(cote) {
+  const s = lire(`Compte-2-${cote}.dc.html`)
+  const corps = s.match(/<\/helmet>([\s\S]*?)<\/x-dc>/)[1]
+  const dom = new JSDOM(`<!doctype html><body>${corps}</body>`)
+  const rac = dom.window.document.body.firstElementChild
+  const lecture = rac.querySelector("section.lecture")
+  const feuilles = [...rac.children].filter((c) => c.localName === "sc-if")
+  const Nom = cote === "ordi" ? "CompteOrdi" : "CompteTel"
+  const menu = lecture.querySelector('button[aria-label="Menu"]')
+  if (menu) menu.setAttribute("onclick", "{{ ouvrir_menu }}")
+  const dedans = [lecture, ...feuilles].map((c) => noeud(c, 3)).join("\n")
+  writeFileSync(join(sortie, `${Nom}.gen.tsx`), `/* eslint-disable */
+// @ts-nocheck
+// Généré par scripts/refonte-clairiere/parcours-vers-jsx.mjs depuis l'atelier (Compte-2-${cote}). Ne pas modifier à la main.
+export default function ${Nom}({ v }: { v: any }) {
+  return (
+    <>
+${dedans}
+    </>
+  )
+}
+`)
+}
+
+// L'état de départ de Mon compte, par son vrai constructeur : il pose encore des champs après le littéral.
+function etatsCompte() {
+  const tout = {}
+  for (const f of readdirSync(atelier).filter((n) => n.endsWith(".dc.html"))) {
+    const s = lire(f)
+    const j = s.match(/<script type="text\/x-dc"[^>]*>([\s\S]*?)<\/script>/)?.[1] ?? ""
+    if (!j.includes("this.state = { plan")) continue
+    const C = new Function("DCLogic", `${j}\nreturn Component`)(class {})
+    tout[f.replace(".dc.html", "")] = new C({}).state
+  }
+  writeFileSync(join(sortie, "etats-compte.gen.json"), JSON.stringify(tout))
+  return Object.keys(tout).length
+}
+
+scene("ordi")
+scene("tel")
+style()
+compte("ordi")
+compte("tel")
+style({ base: "Compte-2", attr: "data-compte", fichier: "compte.css", suffixe: "\n" })
+console.log(`écrans du parcours : ${etats()}, de Mon compte : ${etatsCompte()}`)
