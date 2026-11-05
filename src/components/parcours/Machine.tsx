@@ -49,6 +49,8 @@ export class Machine extends Component {
   componentWillUnmount() {
     this.minuteries.forEach(clearTimeout);
     clearInterval(this.renvoi);
+    clearTimeout(this.finDefilement);
+    if (this.surDefilement) document.removeEventListener('scroll', this.surDefilement, { capture: true });
   }
   plusTard(fn, ms) {
     this.minuteries.push(setTimeout(fn, ms));
@@ -318,7 +320,38 @@ export class Machine extends Component {
     this.props.reel?.rafraichir?.();
     this.conclure(suite, true);
   }
+  /* Le curseur est prêt dès l'arrivée, sans clic (recette du 05/11, 2.png). La scène se charge à part : on attend que le champ existe. Sur iPhone, Safari refuse d'ouvrir le clavier sans geste, le champ a seulement le focus. */
+  focusPremierChamp() {
+    const selecteur = { courriel: '#courriel', code: '.otp-champ', naissance: '.otp-champ', prenom: '#prenom' }[this.state.etape];
+    if (!selecteur) return;
+    const etape = this.state.etape;
+    let essais = 0;
+    const essayer = () => {
+      if (this.state.etape !== etape) return;
+      const el = document.querySelector(selecteur);
+      if (el) {
+        const actif = document.activeElement;
+        if (!actif || actif === document.body) el.focus({ preventScroll: true });
+        return;
+      }
+      if (essais++ < 40) this.plusTard(essayer, 50);
+    };
+    essayer();
+  }
+  componentDidUpdate(_, avant) {
+    if (avant.etape !== this.state.etape) this.focusPremierChamp();
+  }
   componentDidMount() {
+    this.focusPremierChamp();
+    /* Là où le défilement reste (fenêtre étroite, téléphone) : une carte sous le pointeur se soulevait et penchait pendant qu'on défilait, mesuré le 05/11 (10 px de plus que ses voisines). */
+    this.surDefilement = () => {
+      const sc = document.querySelector('.scene');
+      if (!sc) return;
+      sc.setAttribute('data-defile', 'oui');
+      clearTimeout(this.finDefilement);
+      this.finDefilement = setTimeout(() => sc.removeAttribute('data-defile'), 160);
+    };
+    document.addEventListener('scroll', this.surDefilement, { capture: true, passive: true });
     const p = this.props.paiement;
     if (!p) return;
     p.ecouter((r) => this.apresPaiement(r, this.state.etape === 'parent' ? 'parent_ok' : 'merci'));
@@ -719,6 +752,9 @@ export class Machine extends Component {
       if (of?.fin?.pack_monmaster) v.date_monmaster = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }).format(new Date(of.fin.pack_monmaster));
     } else { v.prix_du = '[Prix]'; v.rappels_txt = 'Les rappels de vos dates importantes par e-mail'; }
     v.stripe = this.props.paiement?.emplacements;
+    v.stripe_charge = !!this.props.paiement && !this.props.paiement.pret && s.pa_etat !== 'echec';
+    v.wallets_vide = this.props.paiement?.sansPortefeuille ? 'oui' : 'non';
+    v.ecran = s.etape;
     return v;
   }
   render() {

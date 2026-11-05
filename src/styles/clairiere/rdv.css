@@ -148,3 +148,5 @@
 :where([data-rdv]) .scene[data-fin="oui"] .pa-note{ opacity: 0; transition: opacity 160ms ease }
 :where([data-rdv]) .fin .entre{ animation-delay: calc(var(--i, 0) * 90ms + 90ms) }
 
+:where([data-rdv="ordi"]) .lecture > div { display: flex; padding: 12px !important; overflow: hidden !important }
+:where([data-rdv="ordi"]) .lecture > div > .of-esc { flex: 1; height: auto !important }

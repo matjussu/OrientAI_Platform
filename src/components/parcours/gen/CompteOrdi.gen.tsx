@@ -8,8 +8,8 @@ export default function CompteOrdi({ v }: { v: any }) {
         <div className="co-page">
           {v.compte_la ? (
             <>
-              <div style={{ display: "grid", gridTemplateColumns: "420px 1fr", gap: "24px", alignItems: "start", padding: "24px 28px 34px" }}>
-                <div style={{ display: "flex", flexDirection: "column", gap: "22px" }}>
+              <div className="co-grille" style={{ display: "grid", gridTemplateColumns: "420px 1fr", gap: "24px", alignItems: "start", padding: "24px 28px 34px" }}>
+                <div className="co-gauche" style={{ display: "flex", flexDirection: "column", gap: "22px" }}>
                   <h1 style={{ margin: "0", fontSize: "34px", fontWeight: "700", letterSpacing: "-.03em", lineHeight: "1.1" }}>
                     {"Mon compte"}
                   </h1>
@@ -120,7 +120,7 @@ export default function CompteOrdi({ v }: { v: any }) {
                     {"Se déconnecter"}
                   </button>
                 </div>
-                <div style={{ display: "flex", flexDirection: "column", gap: "22px", paddingTop: "12px" }}>
+                <div className="co-droite" style={{ display: "flex", flexDirection: "column", gap: "22px", paddingTop: "12px" }}>
                   {v.av_attente ? (
                     <>
                       <div className="co-avis" role="status" style={{ background: "#FBEFC9", color: "#14352A" }}>

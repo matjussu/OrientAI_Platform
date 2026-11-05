@@ -5,7 +5,7 @@ import type { ReactNode } from "react"
 
 export default function SceneOrdi({ v, foret }: { v: any; foret: ReactNode }) {
   return (
-    <div className="scene" data-etape={v.numero} data-rafale={v.rafale} data-fin={v.fin_scene} data-conv={v.conv_scene} data-bas={v.bas ? "oui" : "non"} style={{ position: "fixed", inset: 0, overflow: "hidden", background: "#F4F1E8", fontFamily: "'Atkinson Hyperlegible Next', system-ui, sans-serif" }}>
+    <div className="scene" data-etape={v.numero} data-rafale={v.rafale} data-fin={v.fin_scene} data-conv={v.conv_scene} data-bas={v.bas ? "oui" : "non"} data-ecran={v.ecran} data-offre={v.choix} style={{ position: "fixed", inset: 0, overflow: "hidden", background: "#F4F1E8", fontFamily: "'Atkinson Hyperlegible Next', system-ui, sans-serif" }}>
     {foret}
     <div aria-hidden="true" style={{ position: "absolute", inset: "0", overflow: "hidden", pointerEvents: "none", zIndex: v.bas ? "0" : "4" }}>
       <span className="feuille" style={{ top: "52%", "--i": "0", "--l": "1500" }}>
@@ -513,9 +513,9 @@ export default function SceneOrdi({ v, foret }: { v: any; foret: ReactNode }) {
             </>
           ) : null}
           {" "}
-          <img src="/clairiere/lockup-clair.svg" alt="Clairière" style={{ position: "absolute", left: "50%", top: v.bas ? "14px" : "32px", height: "32px", width: "139px", marginLeft: "-69px" }} />
+          <img src="/clairiere/lockup-clair.svg" alt="Clairière" style={{ position: "absolute", left: "50%", top: "var(--logo-top, 32px)", height: "32px", width: "139px", marginLeft: "-69px" }} />
           {" "}
-          <div style={{ position: "absolute", left: "28px", top: v.bas ? "10px" : "26px" }}>
+          <div className="cale-retour" style={{ position: "absolute", left: "var(--retour-g, 28px)", top: "calc(var(--logo-top, 32px) - 6px)" }}>
             {v.avec_retour ? (
               <>
                 <button type="button" className="retour" onClick={v.retour}>
@@ -528,7 +528,7 @@ export default function SceneOrdi({ v, foret }: { v: any; foret: ReactNode }) {
           {" "}
           {v.avec_pas ? (
             <>
-              <div role="img" aria-label={`Étape ${v.numero} sur 4`} style={{ position: "absolute", left: "50%", top: "84px", width: "200px", marginLeft: "-100px", display: "flex", gap: "6px" }}>
+              <div role="img" aria-label={`Étape ${v.numero} sur 4`} style={{ position: "absolute", left: "50%", top: "var(--pas-top, 84px)", width: "200px", marginLeft: "-100px", display: "flex", gap: "6px" }}>
                 <span className="pas" />
                 <span className="pas" />
                 <span className="pas" />
@@ -537,7 +537,7 @@ export default function SceneOrdi({ v, foret }: { v: any; foret: ReactNode }) {
             </>
           ) : null}
           {" "}
-          <main className="ecran" data-sortie={v.sortie} style={{ position: "absolute", left: "50%", top: v.bas ? "56px" : "116px", width: "760px", marginLeft: "-380px" }}>
+          <main className="ecran" data-sortie={v.sortie} style={{ position: "absolute", left: "50%", top: "var(--main-top, 116px)", width: "760px", marginLeft: "-380px" }}>
             {v.est_activation ? (
               <>
                 <div className="pile">
@@ -1455,7 +1455,7 @@ export default function SceneOrdi({ v, foret }: { v: any; foret: ReactNode }) {
                         {v.conditions}
                       </p>
                     </div>
-                    {v.stripe ? <div ref={v.stripe.portefeuilles} data-emplacement="portefeuilles" style={{ display: "contents" }} /> : null}
+                    {v.stripe ? <div ref={v.stripe.portefeuilles} data-emplacement="portefeuilles" data-vide={v.wallets_vide} className="pa-place-wallets" /> : null}
                     {!v.stripe && v.pa_wallets ? (
                       <>
                         <div className="pa-rang">
@@ -1473,7 +1473,7 @@ export default function SceneOrdi({ v, foret }: { v: any; foret: ReactNode }) {
                         </div>
                       </>
                     ) : null}
-                    {v.stripe ? <div ref={v.stripe.champs} data-emplacement="champs" style={{ display: "contents" }} /> : null}
+                    {v.stripe ? <div className="pa-champs">{v.stripe_charge ? <div className="pa-charge" role="status" aria-label="Chargement du paiement"><i data-l="num"><span>{"Numéro de carte"}</span></i><div className="pa-rang"><i><span>{"Date d'expiration"}</span></i><i><span>{"Code de sécurité"}</span></i></div><i><span>{"Pays"}</span></i></div> : null}<div ref={v.stripe.champs} data-emplacement="champs" data-pret={v.stripe_charge ? "non" : "oui"} /></div> : null}
                     {!v.stripe && v.pa_champs ? (
                       <>
                         <div className="pa-f pa-num" data-err={v.e_num} data-marque={v.marque}>
@@ -1659,7 +1659,7 @@ export default function SceneOrdi({ v, foret }: { v: any; foret: ReactNode }) {
                         {"Je suis son parent ou responsable légal et je suis d'accord pour cet achat"}
                       </span>
                     </label>
-                    {v.stripe ? <div ref={v.stripe.portefeuilles} data-emplacement="portefeuilles" style={{ display: "contents" }} /> : null}
+                    {v.stripe ? <div ref={v.stripe.portefeuilles} data-emplacement="portefeuilles" data-vide={v.wallets_vide} className="pa-place-wallets" /> : null}
                     {!v.stripe && v.pa_wallets ? (
                       <>
                         <div className="pa-rang">
@@ -1677,7 +1677,7 @@ export default function SceneOrdi({ v, foret }: { v: any; foret: ReactNode }) {
                         </div>
                       </>
                     ) : null}
-                    {v.stripe ? <div ref={v.stripe.champs} data-emplacement="champs" style={{ display: "contents" }} /> : null}
+                    {v.stripe ? <div className="pa-champs">{v.stripe_charge ? <div className="pa-charge" role="status" aria-label="Chargement du paiement"><i data-l="num"><span>{"Numéro de carte"}</span></i><div className="pa-rang"><i><span>{"Date d'expiration"}</span></i><i><span>{"Code de sécurité"}</span></i></div><i><span>{"Pays"}</span></i></div> : null}<div ref={v.stripe.champs} data-emplacement="champs" data-pret={v.stripe_charge ? "non" : "oui"} /></div> : null}
                     {!v.stripe && v.pa_champs ? (
                       <>
                         <div className="pa-f pa-num" data-err={v.e_num} data-marque={v.marque}>
