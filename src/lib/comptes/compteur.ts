@@ -35,8 +35,8 @@ async function prendreQuota(c: Client, sujet: string, fenetre: string | Date, li
   if (sabotage("quota_non_atomique")) {
     const { rows } = await c.query("SELECT utilises FROM quotas WHERE sujet = $1 AND fenetre = $2", [sujet, fenetre])
     if ((rows[0]?.utilises ?? 0) >= limite) return false
-    await new Promise((r) => setTimeout(r, 30))
-    await base().query("INSERT INTO quotas (sujet, fenetre, utilises) VALUES ($1, $2, 1) ON CONFLICT (sujet, fenetre) DO UPDATE SET utilises = quotas.utilises + 1", [sujet, fenetre])
+    await new Promise((r) => setTimeout(r, 400))
+    await c.query("INSERT INTO quotas (sujet, fenetre, utilises) VALUES ($1, $2, 1) ON CONFLICT (sujet, fenetre) DO UPDATE SET utilises = quotas.utilises + 1", [sujet, fenetre])
     return true
   }
   const { rows } = await c.query(
@@ -81,12 +81,12 @@ interface LigneTour {
   reserve_cout: boolean
   reserve_plafond: boolean
   fenetre: Date | null
-  jour: Date | string
+  jour: string
   adresse_hachee: string | null
   conversation_hache: string | null
 }
 
-const jourDe = (j: Date | string) => (typeof j === "string" ? j.slice(0, 10) : new Intl.DateTimeFormat("sv-SE", { timeZone: "UTC" }).format(j))
+const jourDe = (j: string) => j.slice(0, 10)
 
 /** Rend ce que le tour avait réservé. `commercial` ou `cout` à faux : on garde cette partie. */
 async function rendreReservations(c: Client, t: LigneTour, parties: { commercial: boolean; cout: boolean; plafond: boolean }) {
@@ -198,7 +198,9 @@ async function reserverAvecBase(identite: Identite, entetes: Headers, tourCle: s
       if (!reserveCommercial) mode = "quota"
       else reserveCout = await prendreCout(c, sujet, jour, R.seuilJour)
     } else {
-      reserveCout = await prendreCout(c, sujet, jour, R.seuilJour)
+      // Cette écriture verrouille déjà la ligne du sujet jusqu'au COMMIT : deux onglets passent l'un après l'autre. La garantie tient donc deux fois, et le levier doit retirer
+      // les deux écritures conditionnelles pour la faire rougir (mesuré le 05/11 : sans ça, il restait vert).
+      reserveCout = sabotage("quota_non_atomique") ? true : await prendreCout(c, sujet, jour, R.seuilJour)
       if (!reserveCout) {
         // Le seuil de 40 : la pause s'écrit et s'annonce une seule fois, levée à minuit sauf blocage (D16).
         await c.query(`INSERT INTO pauses (compte_id, sujet, motif, leve_le) VALUES ($1, $2, 'quarante', ${LENDEMAIN_PARIS})`, [compteId, sujet])
