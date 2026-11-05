@@ -115,32 +115,82 @@ describe("session morte sans déconnexion (expirée à 30 jours, compte supprim�
     expect(g).not.toHaveBeenCalled()
   })
 
-  it("A revient : il retrouve tout, ses conversations locales comprises, et elles ne partent pas au serveur", async () => {
+  it("A revient : l'appareil ne lui rend rien, détresse comprise (décision 14331), seul le serveur le fait", async () => {
     lePrecedentALaisse()
     await arrivee([conv("de-a")], vi.fn(), serveur(B).f, vi.fn())
-    // L'appareil est reparti de zéro, B s'en va sans se déconnecter, A revient.
     oublierSynchro()
-    const parA = serveur(A)
+    const parA = serveur(A, [conv("sur-le-serveur")])
     const recharger = vi.fn()
-    await arrivee([], vi.fn(), parA.f, recharger)
-    expect(ids()).toEqual(["de-a"])
-    expect(JSON.parse(localStorage.getItem(LOCALES)!)).toEqual(["de-a"])
-    expect(JSON.parse(localStorage.getItem(PROFIL)!)).toEqual({ prenom: "Alice" })
+    const poser = vi.fn()
+    await arrivee([], poser, parA.f, recharger)
+    expect(ids()).toEqual([])
+    expect(localStorage.getItem(LOCALES)).toBeNull()
+    expect(localStorage.getItem(PROFIL)).toBeNull()
     expect(localStorage.getItem(MARQUE)).toBe("compte-a")
     expect(parA.corpsImport.join("")).not.toContain("de-a")
-    expect(recharger).toHaveBeenCalledTimes(1)
+    expect(recharger).not.toHaveBeenCalled()
+    expect(poser).toHaveBeenCalledTimes(1)
+    expect(parA.appels).toContain("GET /api/v1/conversations")
   })
 
-  it("A revient après une visite : les questions du visiteur restent, et A retrouve les siennes", async () => {
+  it("rien de A ne reste lisible sur l'appareil, dans aucune clé", async () => {
+    lePrecedentALaisse()
+    await arrivee([conv("de-a")], vi.fn(), serveur(VISITEUR).f, vi.fn())
+    const reste = Object.keys(localStorage).map((k) => `${k}=${localStorage.getItem(k)}`).join("\n")
+    expect(reste).not.toContain("de-a")
+    expect(reste).not.toContain("Alice")
+    expect(reste).not.toContain("licence-a")
+    expect(Object.keys(localStorage).sort()).toEqual([A11Y])
+  })
+
+  it("la session de l'onglet part aussi", async () => {
+    lePrecedentALaisse()
+    sessionStorage.setItem("clairiere_barre:/", "le brouillon de A")
+    await arrivee([conv("de-a")], vi.fn(), serveur(B).f, vi.fn())
+    expect(sessionStorage.getItem("clairiere_barre:/")).toBeNull()
+  })
+
+  describe("un effacement que A a demandé et que le serveur n'a pas reçu", () => {
+    const FILE = "orientai_effacements_en_attente_v1"
+    const leA = () => {
+      lePrecedentALaisse()
+      localStorage.setItem(FILE, JSON.stringify({ "compte-a": ["de-a"] }))
+    }
+
+    it("survit à la mort de la session, sans aucun texte, et ne touche pas B", async () => {
+      leA()
+      await arrivee([conv("de-a")], vi.fn(), serveur(B).f, vi.fn())
+      expect(JSON.parse(localStorage.getItem(FILE)!)).toEqual({ "compte-a": ["de-a"] })
+      oublierSynchro()
+      const parB = serveur(B)
+      await arrivee([], vi.fn(), parB.f, vi.fn())
+      expect(parB.appels.filter((a) => a.startsWith("DELETE"))).toEqual([])
+    })
+
+    it("part au retour de A, avant toute relecture : sa conversation ne revient pas du serveur", async () => {
+      leA()
+      await arrivee([conv("de-a")], vi.fn(), serveur(VISITEUR).f, vi.fn())
+      oublierSynchro()
+      const parA = serveur(A)
+      await arrivee([], vi.fn(), parA.f, vi.fn())
+      expect(parA.appels.indexOf("DELETE /api/v1/conversations/de-a")).toBeGreaterThan(-1)
+      expect(parA.appels.indexOf("DELETE /api/v1/conversations/de-a")).toBeLessThan(parA.appels.indexOf("GET /api/v1/conversations"))
+      expect(localStorage.getItem(FILE)).toBeNull()
+    })
+  })
+
+  it("une visite après la mort de la session : le compte importe ce que le visiteur a posé, rien de A", async () => {
     lePrecedentALaisse()
     await arrivee([conv("de-a")], vi.fn(), serveur(VISITEUR).f, vi.fn())
     poserHistorique(conv("du-visiteur"))
     oublierSynchro()
-    await arrivee([conv("du-visiteur")], vi.fn(), serveur(A).f, vi.fn())
-    expect(ids().sort()).toEqual(["de-a", "du-visiteur"])
+    const parA = serveur(A)
+    await arrivee([conv("du-visiteur")], vi.fn(), parA.f, vi.fn())
+    expect(ids()).toEqual(["du-visiteur"])
+    expect(parA.corpsImport.join("")).toContain("du-visiteur")
   })
 
-  it("B ne reçoit jamais ce que A a rangé", async () => {
+  it("B ne reçoit jamais ce que A a laissé", async () => {
     lePrecedentALaisse()
     await arrivee([conv("de-a")], vi.fn(), serveur(B).f, vi.fn())
     oublierSynchro()
@@ -149,15 +199,6 @@ describe("session morte sans déconnexion (expirée à 30 jours, compte supprim�
     expect(ids()).toEqual([])
     expect(parB.corpsImport.join("")).not.toContain("de-a")
     expect(localStorage.getItem(MARQUE)).toBe("compte-b")
-  })
-
-  it("« Tout effacer » retire aussi ce qui a été rangé", async () => {
-    lePrecedentALaisse()
-    await arrivee([conv("de-a")], vi.fn(), serveur(B).f, vi.fn())
-    effacerTout()
-    const reste = Object.keys(localStorage).map((k) => `${k}=${localStorage.getItem(k)}`).join("\n")
-    expect(reste).not.toContain("de-a")
-    expect(reste).not.toContain("Alice")
   })
 
   it("témoins : un visiteur sans marque et un compte qui revient sur son appareil ne rechargent rien", async () => {

@@ -177,7 +177,7 @@ try {
     await p.waitForTimeout(500)
     check(!(await barre(p)).includes(idC), "2. visiteur sur ce navigateur : la conversation de C n'est plus dans la barre")
     check(!(await historique(p)).includes(idC), "2. visiteur : elle n'est plus dans l'historique de l'appareil")
-    check((await stockage(p)).includes(idC), "2. elle est rangée, pas perdue")
+    check(!(await stockage(p)).includes(idC), "2. elle n'est plus nulle part sur l'appareil, aucune clé ne la garde (décision 14331)")
 
     await connecterAlEcran(p, D)
     await p.waitForTimeout(1_500)
@@ -190,7 +190,7 @@ try {
 
     check(expirerSession(D).includes("1"), "2. la session de D expire à son tour")
     await connecterAlEcran(p, C)
-    check(await jusqua(async () => (await barre(p)).includes(idC)), "2. C revient : il retrouve sa conversation")
+    check(await jusqua(async () => (await barre(p)).includes(idC)), "2. C revient : le serveur lui rend sa conversation")
     check(enBase(C) === "1", `2. C : toujours une seule conversation en base (${enBase(C)})`)
     await s.close()
     pages.length = 0
