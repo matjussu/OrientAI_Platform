@@ -44,6 +44,12 @@ export function quitterAppareil(fin: FinDeCompte, aller: (chemin: string) => voi
   aller("/compte")
 }
 
+/** Sans compte, depuis Réglages : même raison, même chargement. L'adresse porte le message, qui ne se relit donc qu'ici. */
+export function viderCetAppareil(aller: (chemin: string) => void = (c) => window.location.assign(c)): void {
+  effacerTout()
+  aller("/reglages?vide=1")
+}
+
 /** L'écran de fin à montrer, une seule fois : recharger la page ne le remontre pas. */
 export function lireAuRevoir(): FinDeCompte | null {
   try {

@@ -11,7 +11,7 @@ import { CompteReel } from "@/components/parcours/CompteReel"
 import { MachineCompte } from "@/components/parcours/MachineCompte"
 import { apiAvecRelecture } from "@/components/parcours/ParcoursRoute"
 import { ConversationsProvider, useConversations } from "@/contexts/conversations-context"
-import { effacerTout, lireAuRevoir, quitterAppareil } from "@/lib/clairiere/effacement"
+import { effacerTout, lireAuRevoir, quitterAppareil, viderCetAppareil } from "@/lib/clairiere/effacement"
 import type { StoredConversation } from "@/lib/storage/conversations"
 
 import { arrivee, envoyerChangements, oublierSynchro } from "../synchro"
@@ -238,6 +238,14 @@ describe("la fin de session", () => {
     expect(aller).toHaveBeenCalledWith("/compte")
     expect(lireAuRevoir()).toBe("hors_ligne")
     expect(lireAuRevoir()).toBeNull()
+  })
+
+  it("sans compte, depuis Réglages : l'appareil se vide, puis un vrai chargement", () => {
+    poserHistorique(conv("du-visiteur"))
+    const aller = vi.fn()
+    viderCetAppareil(aller)
+    expect(localStorage.getItem(HISTORIQUE)).toBeNull()
+    expect(aller).toHaveBeenCalledWith("/reglages?vide=1")
   })
 
   it("au retour, Mon compte dit au revoir sans demander de session ni renvoyer à la connexion", async () => {
