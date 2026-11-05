@@ -6,6 +6,10 @@ import { execFileSync } from "node:child_process"
 import { randomBytes } from "node:crypto"
 
 import pg from "pg"
+import { vi } from "vitest"
+
+// Ces tests jouent de vraies transactions : sous la suite complète, sur cette machine, une inscription dépasse parfois les 5 s par défaut (mesuré le 05/11).
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 60_000 })
 
 import { fermerBase } from "../base"
 import { oublierAuth } from "../auth"

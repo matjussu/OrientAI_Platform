@@ -258,7 +258,7 @@ describe("reprise et réservation", () => {
     const c = await inscrire()
     reponseMoteur = verrou()
     const cle = "tour-cle-reprise-01"
-    for (const _ of [1, 2, 3]) {
+    for (let i = 0; i < 3; i++) {
       const r = await question(c.cookie, cle)
       expect([r.statut, r.corps.code]).toEqual([409, "CONVERSATION_OCCUPEE"])
       expect((await moi(c.cookie)).reste).toBe(5)

@@ -5,6 +5,7 @@ import { z } from "zod"
 
 import { QuestionInputSchema } from "@/lib/api/schemas"
 import { billetDuTour, entreeAdresse } from "@/lib/comptes/billet"
+import { alerterMatteo } from "@/lib/comptes/alertes"
 import { marquerLance, rendreTour, reserverTour } from "@/lib/comptes/compteur"
 import { identiteDe } from "@/lib/comptes/identite"
 import { comptes } from "@/lib/comptes/routes"
@@ -183,7 +184,7 @@ app.post(
     if (reservation.refus) return c.json({ error: reservation.message, code: reservation.code, request_id: crypto.randomUUID() }, reservation.statut)
     const { billet, tourId, suivi, alerte } = reservation
     const requestId = tourId
-    if (alerte) console.warn(JSON.stringify({ level: "warn", route: "/api/v1/ask/stream", alerte }))
+    if (alerte) void alerterMatteo("seuil de questions", alerte)
     const rendre = async () => {
       if (suivi) await rendreTour(tourId).catch((e) => console.error(JSON.stringify({ route: "/api/v1/ask/stream", rendre: (e as Error).name })))
     }

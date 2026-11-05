@@ -53,7 +53,10 @@ export function valeursBrutes(source: string, css: boolean): string[] {
 // Fichiers écartés du contrôle : la copie de l'atelier et la source, par leur NOM. Motif ancré au nom (signalé par
 // Claudette 2 le 17/10, mesuré sur copie jetable : sans ancrage, une ligne en dur dans « fiche-mouvement.css » laissait
 // le test vert, la même dans appui.css le rougissait).
-export const ecarte = (f: string) => /(^|\/)(clairiere|mouvement)\.css$/.test(f)
+// parcours.css et compte.css : même nature que clairiere.css, générés depuis les écrans verrouillés de l'atelier par
+// parcours-vers-jsx.mjs (exigence de Matteo : reconstruction à l'identique, 05/11). Leurs durées sont celles de l'atelier, pas de la
+// charte du site : les réécrire en jetons casserait l'identique, sans jeton équivalent pour 106 d'entre elles (compte du 05/11).
+export const ecarte = (f: string) => /(^|\/)(clairiere|mouvement|parcours|compte)\.css$/.test(f)
 
 // [fichier, fragment de la ligne permise, raison]
 const EXCEPTIONS: [string, string, string][] = [
@@ -90,6 +93,9 @@ describe("source unique du mouvement", () => {
     expect(ecarte("src/styles/clairiere/clairiere.css")).toBe(true)
     expect(ecarte("src/styles/clairiere/fiche-mouvement.css")).toBe(false)
     expect(ecarte("src/styles/clairiere/ma-clairiere.css")).toBe(false)
+    expect(ecarte("src/styles/clairiere/parcours.css")).toBe(true)
+    expect(ecarte("src/styles/clairiere/compte.css")).toBe(true)
+    expect(ecarte("src/styles/clairiere/mon-parcours.css")).toBe(false)
   })
 
   it("le détecteur voit une valeur brute (témoin positif)", () => {

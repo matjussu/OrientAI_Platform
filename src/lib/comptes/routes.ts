@@ -3,14 +3,18 @@
  */
 import { Hono } from "hono"
 
+import { alerterMatteo } from "./alertes"
 import { auth, CODES_AUTH } from "./auth"
 import { AvisSchema, avisSigneValide } from "./avis"
-import { transaction } from "./base"
+import { base, transaction } from "./base"
 import { utiliserCode } from "./codes"
 import { lireCompteur, solderAvis, solderToutesPannes } from "./compteur"
+import { EcritureSchema, ecrireConversation, exporterDonnees, importerConversations, ImportSchema, lireConversations, retirerSiSensible, supprimerConversation, supprimerConversations } from "./conversations"
 import { envoyerCourriel, enProduction, lireCourriels } from "./courriel"
 import { courrielAncienneAdresse, courrielParentSuppression, courrielSuppression } from "./gabarits"
+import { effacerInactifs } from "./inactivite"
 import { lireMoi } from "./moi"
+import { fermerDroitsExpires, outil } from "./outil"
 import { effacerCompte, modifierProfil, nettoyerAbandons, PatchProfilSchema, purgerEffacements } from "./profil"
 import { resilierPourSuppression } from "./resiliation"
 import { sujetDe } from "./billet"
@@ -18,11 +22,10 @@ import { compteDepuisSession } from "./session"
 
 export const comptes = new Hono()
 
+comptes.route("/v1/outil", outil)
+
 const moi = (entetes: Headers) => lireMoi(entetes, ({ compteId, premium }) => lireCompteur(entetes, compteId, premium), (id) => hacherMarque(id))
 const hacherMarque = (id: string) => sujetDe(`compte:${id}`, process.env.CLAIRIERE_SUJET_SECRET ?? "")
-
-/** L4 branchera ici le retrait de la conversation sensible : aucune conversation n'est encore stockée en L3. */
-const conversationSensible = undefined
 
 const SESSION_REQUISE = { error: "Connexion requise.", code: "SESSION_REQUISE" } as const
 const COOKIES_SESSION = ["better-auth.session_token", "__Secure-better-auth.session_token"]
@@ -115,8 +118,73 @@ comptes.post("/v1/moteur/avis", async (c) => {
   }
   const lu = AvisSchema.safeParse(brut)
   if (!lu.success) return c.json({ error: "Avis illisible.", code: "VALIDATION_ERROR" }, 400)
-  const r = await solderAvis(lu.data, conversationSensible)
+  const r = await solderAvis(lu.data, retirerSiSensible)
   return r === "inconnu" ? c.json({ error: "Tour inconnu.", code: "TOUR_INCONNU" }, 404) : c.json({ ok: true, etat: r })
+})
+
+comptes.get("/v1/conversations", async (c) => {
+  const compte = await compteDepuisSession(c.req.raw.headers)
+  if (!compte) return c.json(SESSION_REQUISE, 401)
+  c.header("cache-control", "no-store")
+  return c.json({ conversations: await lireConversations(compte.id) })
+})
+
+comptes.put("/v1/conversations/:id", async (c) => {
+  const compte = await compteDepuisSession(c.req.raw.headers)
+  if (!compte) return c.json(SESSION_REQUISE, 401)
+  const lu = EcritureSchema.safeParse(await c.req.json().catch(() => null))
+  if (!lu.success || lu.data.donnees.id !== c.req.param("id")) return c.json({ error: "Conversation invalide.", code: "VALIDATION_ERROR" }, 400)
+  const r = await ecrireConversation(compte.id, lu.data.donnees, lu.data.modifie_le)
+  if (r === "sensible") return c.json({ error: "Cette conversation reste sur l'appareil.", code: "CONVERSATION_SENSIBLE" }, 409)
+  if (r === "en_attente") return c.json({ error: "Réessayez dans un instant.", code: "TOUR_EN_ATTENTE" }, 423)
+  return c.json({ ok: true, etat: r })
+})
+
+comptes.post("/v1/conversations/import", async (c) => {
+  const compte = await compteDepuisSession(c.req.raw.headers)
+  if (!compte) return c.json(SESSION_REQUISE, 401)
+  const lu = ImportSchema.safeParse(await c.req.json().catch(() => null))
+  if (!lu.success) return c.json({ error: "Import invalide.", code: "VALIDATION_ERROR" }, 400)
+  return c.json(await importerConversations(compte.id, lu.data.conversations))
+})
+
+comptes.delete("/v1/conversations/:id", async (c) => {
+  const compte = await compteDepuisSession(c.req.raw.headers)
+  if (!compte) return c.json(SESSION_REQUISE, 401)
+  await supprimerConversation(compte.id, c.req.param("id"))
+  return c.json({ ok: true })
+})
+
+comptes.delete("/v1/conversations", async (c) => {
+  const compte = await compteDepuisSession(c.req.raw.headers)
+  if (!compte) return c.json(SESSION_REQUISE, 401)
+  return c.json({ ok: true, effacees: await supprimerConversations(compte.id) })
+})
+
+comptes.get("/v1/donnees/export", async (c) => {
+  const compte = await compteDepuisSession(c.req.raw.headers)
+  if (!compte) return c.json(SESSION_REQUISE, 401)
+  c.header("cache-control", "no-store")
+  return c.json(await exporterDonnees(compte.id, compte.email))
+})
+
+/** Rendez-vous masqué : « Me prévenir » (décision du 03/11). */
+comptes.post("/v1/rendez-vous/prevenir", async (c) => {
+  const compte = await compteDepuisSession(c.req.raw.headers)
+  const { email } = ((await c.req.json().catch(() => ({}))) ?? {}) as { email?: unknown }
+  const adresse = compte?.email ?? (typeof email === "string" ? email.trim().toLowerCase() : "")
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(adresse) || adresse.length > 200) return c.json({ error: "Adresse invalide.", code: "VALIDATION_ERROR" }, 400)
+  await base().query("INSERT INTO me_prevenir (compte_id, email) VALUES ($1, $2) ON CONFLICT (email) DO NOTHING", [compte?.id ?? null, adresse])
+  return c.json({ ok: true })
+})
+
+/** Alertes de budget du moteur, signées comme l'avis (contrat, section 5). */
+comptes.post("/v1/moteur/alerte", async (c) => {
+  const corps = await c.req.text()
+  if (!avisSigneValide(corps, c.req.header("x-clairiere-avis"))) return c.json({ error: "Refusé.", code: "INTERNAL" }, 401)
+  const { seuil, texte } = (JSON.parse(corps) ?? {}) as { seuil?: unknown; texte?: unknown }
+  if (typeof seuil !== "string" || typeof texte !== "string" || texte.length > 500) return c.json({ error: "Alerte illisible.", code: "VALIDATION_ERROR" }, 400)
+  return c.json({ ok: true, envoyee: await alerterMatteo(seuil, texte) })
 })
 
 /** Saisie d'un code premium. Un compte déjà premium ne le consomme pas. */
@@ -142,5 +210,5 @@ comptes.post("/v1/taches/nettoyage", async (c) => {
   if (!secret || c.req.header("authorization") !== `Bearer ${secret}`) return c.json({ error: "Refusé.", code: "INTERNAL" }, 401)
   const abandons = await nettoyerAbandons()
   await purgerEffacements()
-  return c.json({ abandons, pannes: await solderToutesPannes() })
+  return c.json({ abandons, pannes: await solderToutesPannes(), droits_fermes: await fermerDroitsExpires(), ...(await effacerInactifs()) })
 })

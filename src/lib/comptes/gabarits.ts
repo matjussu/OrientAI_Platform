@@ -57,4 +57,7 @@ export const courrielParentConfirmation = (a: string, lienResiliation: string) =
   message(a, "parent_confirmation", "Votre règlement est confirmé", ["Votre règlement est confirmé. Vous ne voyez jamais les conversations.", `Pour résilier : ${lienResiliation}`],
     ["Votre règlement est confirmé. Vous ne voyez jamais les conversations.", `<a href="${echapper(lienResiliation)}" style="color:#127A49">Résilier</a>`])
 
+export const courrielAvantEffacement = (a: string, le: string) =>
+  message(a, "avant_effacement", "Votre compte sera bientôt effacé", [`Sans connexion d'ici le ${le}, votre compte Clairière et vos données seront effacés, comme prévu après 12 mois sans connexion.`, "Pour le garder, il suffit de vous connecter."])
+
 export const courrielAlerteMatteo = (a: string, sujet: string, texte: string) => message(a, "alerte", `Clairière : ${sujet}`, [texte])
