@@ -1,0 +1,44 @@
+# Comptes et abonnements (docs/comptes/CONTRACT.md) : les tests qui protègent l'âge, le budget et l'effacement jouent sur un vrai PostgreSQL. Ajouté le
+# 05/11, validé par le brief du chantier : sans base, ces tests échouent, ils ne s'ignorent pas.
+name: comptes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main, chantier/comptes]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: tests des comptes sur PostgreSQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: clairiere
+          POSTGRES_PASSWORD: clairiere
+          POSTGRES_DB: clairiere_ci
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U clairiere"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      CLAIRIERE_TEST_BASE: postgres://clairiere:clairiere@localhost:5433/clairiere_ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: ./node_modules/.bin/tsc --noEmit -p .
+      - run: ./node_modules/.bin/vitest run --dir src/lib/comptes
+      - run: ./node_modules/.bin/vitest run --dir src/app/api

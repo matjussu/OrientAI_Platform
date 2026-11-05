@@ -114,3 +114,20 @@ describe("pause", () => {
     await expect(pause(60_000, c.signal)).rejects.toMatchObject({ name: "AbortError" })
   })
 })
+
+describe("verrou de compte (docs/comptes/CONTRACT.md, 2.3)", () => {
+  it("COMPTE_OCCUPE attend et relance comme CONVERSATION_OCCUPEE", async () => {
+    const done: StreamEvent = { type: "done", latency_ms: 1 }
+    const reponses: StreamEvent[][] = [[{ type: "error", error: "occupé", code: "COMPTE_OCCUPE" }], [done]]
+    let appels = 0
+    const recu: StreamEvent[] = []
+    for await (const e of fluxAvecReprise(
+      async function* () {
+        yield* reponses[appels++]
+      },
+      { surReprise: () => {}, attendre: async () => {} },
+    )) recu.push(e)
+    expect(appels).toBe(2)
+    expect(recu).toEqual([done])
+  })
+})
