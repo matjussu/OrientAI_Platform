@@ -1,0 +1,15 @@
+/** Leviers de falsification (règle 9), `CLAIRIERE_SABOTAGE_COMPTES`, jamais posés en prod. Chacun a un test qui exige le défaut. */
+export type Sabotage =
+  | "age_ignore" // l'âge minimum n'est plus contrôlé
+  | "refus_sans_suppression" // moins de 15 ans : refus, mais le compte reste
+  | "suppression_partielle" // la suppression du compte laisse le profil et les clés
+  | "profil_en_clair" // le prénom part en clair dans la base
+  | "courriel_prod_affiche" // le mode d'affichage reste ouvert en production
+  | "code_en_clair" // le code à 6 chiffres est stocké en clair
+  | "quota_non_atomique" // la réservation lit puis écrit
+  | "avis_non_verifie" // la signature de l'avis n'est plus contrôlée
+  | "solde_double" // un second avis solde encore
+  | "sensible_stockee" // une conversation sensible reste en base
+  | "effacement_partiel" // l'effacement laisse les conversations
+
+export const sabotage = (s: Sabotage) => process.env.CLAIRIERE_SABOTAGE_COMPTES === s

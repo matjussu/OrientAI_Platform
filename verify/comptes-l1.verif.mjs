@@ -49,6 +49,9 @@ try {
     ORIENTIA_API_URL: MOTEUR, CLAIRIERE_BILLET_SECRET: SECRET, CLAIRIERE_SUJET_SECRET: SUJET,
   })
   await attendre(`${BASE}/api/health`)
+  // `next dev` compile à la première demande : bien plus que les 30 s d'un `goto`, sur cette machine chargée.
+  await attendre(`${BASE}/`, 240_000)
+  await attendre(`${BASE}/conversation/temoin-prechauffage`, 240_000)
 
   const s0 = await sante()
   check(s0.billet.etat === "exige" && s0.billet.secret === true && s0.budget.plafond_usd === 0.6, "moteur en exige, budget de 0,60 USD")
