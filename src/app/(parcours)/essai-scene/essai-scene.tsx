@@ -1,14 +1,14 @@
 "use client"
 
 import { useSearchParams } from "next/navigation"
-import { Suspense, useEffect, useMemo, useRef, useState } from "react"
+import { Suspense, useEffect, useMemo, useState } from "react"
 
 import { Parcours } from "@/components/parcours/Parcours"
 import etats from "@/components/parcours/gen/etats-ecrans.gen.json"
 
 /** Recette sur téléphone : scénarios fixes, dans l'ordre, pour que deux passages se comparent (protocole de /verify-web, section 8). */
 const SCENARIOS: [string, string, string][] = [
-  ["1", "Date de naissance : tapez 14032005", "I9-1"],
+  ["1", "Date de naissance : complétez avec 2005", "I9-1"],
   ["2", "Classe : touchez Licence 3, le vent passe", "I9-2"],
   ["3", "Offres : faites défiler, touchez une carte", "I9-5"],
   ["4", "Paiement : touchez le numéro de carte, le clavier s'ouvre", "I10-1"],
@@ -41,10 +41,7 @@ function useImagesParSeconde() {
 function Panneau({ ecran, choisir }: { ecran: string; choisir: (e: string) => void }) {
   const [ouvert, setOuvert] = useState(true)
   const { ips, p95 } = useImagesParSeconde()
-  const reduit = useRef(false)
-  useEffect(() => {
-    reduit.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  }, [])
+  const [reduit] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
   const socle: React.CSSProperties = { position: "fixed", zIndex: 50, right: 8, bottom: 8, maxWidth: 320, borderRadius: 12, background: "#14352A", color: "#F4F1E8", font: "600 13px/1.35 system-ui, sans-serif" }
   if (!ouvert)
     return (
@@ -55,12 +52,12 @@ function Panneau({ ecran, choisir }: { ecran: string; choisir: (e: string) => vo
   return (
     <div style={{ ...socle, padding: 12 }}>
       <p style={{ margin: "0 0 6px" }}>
-        {ips} images/s, p95 {p95} ms{reduit.current ? ", mouvement réduit" : ""}
+        {ips} images/s, p95 {p95} ms{reduit ? ", mouvement réduit" : ""}
       </p>
       <ol style={{ margin: 0, padding: 0, listStyle: "none", display: "grid", gap: 4 }}>
         {SCENARIOS.map(([n, texte, e]) => (
           <li key={n}>
-            <button type="button" aria-pressed={ecran.startsWith(e)} onClick={() => choisir(e)} style={{ width: "100%", minHeight: 36, padding: "4px 8px", border: 0, borderRadius: 8, textAlign: "left", font: "inherit", cursor: "pointer", background: ecran.startsWith(e) ? "#F6C445" : "rgba(244,241,232,.14)", color: ecran.startsWith(e) ? "#14352A" : "inherit" }}>
+            <button type="button" aria-pressed={ecran.startsWith(e)} onClick={() => { choisir(e); setOuvert(false) }} style={{ width: "100%", minHeight: 36, padding: "4px 8px", border: 0, borderRadius: 8, textAlign: "left", font: "inherit", cursor: "pointer", background: ecran.startsWith(e) ? "#F6C445" : "rgba(244,241,232,.14)", color: ecran.startsWith(e) ? "#14352A" : "inherit" }}>
               {n}. {texte}
             </button>
           </li>

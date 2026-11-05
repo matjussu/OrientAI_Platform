@@ -1,5 +1,5 @@
-// @ts-nocheck
 /* eslint-disable */
+// @ts-nocheck
 "use client"
 
 // La machine à états du parcours, reprise telle quelle de l'atelier (DCLogic de I10-1), puis branchée au réel lot par lot.

@@ -126,8 +126,8 @@ function scene(cote) {
   }
   const attrs = attributs(racineScene).filter((a) => !a.startsWith("style="))
   const Nom = cote === "ordi" ? "SceneOrdi" : "SceneTel"
-  writeFileSync(join(sortie, `${Nom}.gen.tsx`), `// @ts-nocheck
-/* eslint-disable */
+  writeFileSync(join(sortie, `${Nom}.gen.tsx`), `/* eslint-disable */
+// @ts-nocheck
 // Généré par scripts/refonte-clairiere/parcours-vers-jsx.mjs depuis l'atelier (I10-1-${cote}). Ne pas modifier à la main.
 import type { ReactNode } from "react"
 
