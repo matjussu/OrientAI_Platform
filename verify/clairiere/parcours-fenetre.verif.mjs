@@ -123,6 +123,9 @@ async function controlerPaiement(p, nom, capture) {
   await p.waitForTimeout(700)
   const apres = await lire()
   check(Math.abs(avant.payer - apres.payer) <= 1 && Math.abs(avant.champs - apres.champs) <= 1 && Math.abs(avant.panneau - apres.panneau) <= 1, `${nom} : rien ne saute à l'arrivée de Stripe (${JSON.stringify({ avant, apres })})`)
+  // Carte, Apple Pay et Google Pay seulement (Matteo 14346, 14348) : aucun autre moyen du compte dans le cadre.
+  const autres = await carte(p).getByText(/Klarna|Amazon Pay|PayPal|Bancontact|Revolut/).count()
+  check(autres === 0, `${nom} : aucun autre moyen de paiement dans le cadre`)
   // Moins de vide : 139 px entre Pays et Payer sur ses captures (5.png), 133 px encore avec une hauteur commune aux offres.
   const vide = apres.payer - apres.champs - apres.hChamps
   check(vide <= 60, `${nom} : ${Math.round(vide)} px entre les champs et Payer`)
