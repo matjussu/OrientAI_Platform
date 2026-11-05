@@ -19,6 +19,7 @@ import type { EtatCompteur } from "./moi"
 import { lireProfil } from "./profil"
 import { reglages } from "./reglages"
 import { sabotage } from "./sabotage"
+import { compteurActif } from "./interrupteur"
 
 type Client = Pick<PoolClient, "query">
 
@@ -138,10 +139,10 @@ function billetDe(entree: string, classe: ClasseBillet, mode: ModeBillet, motif:
 
 /**
  * Le déroulé de l'étude du 03/11, 6.2, étapes 1 à 3. Base injoignable : mode `pause`, motif `indisponible` : le filtre tourne, la détresse reste servie, et rien ne part
- * au cerveau sans compter. Sans `DATABASE_URL`, c'est L1 seul : pas de compteur.
+ * au cerveau sans compter. Comptes fermés ou sans `DATABASE_URL`, c'est L1 seul : pas de compteur.
  */
 export async function reserverTour(entetes: Headers, tourCle: string, cid: string): Promise<Reservation> {
-  if (!process.env.DATABASE_URL) {
+  if (!compteurActif()) {
     const b = billetDe(entreeAdresse(entetes), "gratuit", "complet", null, tourCle, cid)
     return { refus: false, billet: b.billet, tourId: b.tourId, classe: "gratuit", mode: "complet", motif: null, identite: null, suivi: false, alerte: null }
   }

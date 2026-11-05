@@ -93,7 +93,11 @@ export const ENTETES_PAIEMENT = [
  */
 export const ROUTES_PAIEMENT = ["/inscription/:etape*", "/connexion/:etape*", "/bienvenue/:etape*", "/offres/:etape*", "/paiement/:etape*", "/parent/:jeton*", "/essai-scene/paiement"]
 
+/** Fermés par défaut, décision 14333 : seule la valeur exacte `on` ouvre. Posée ici et nulle part ailleurs : le nom public, écrit à la main, ne contourne rien. */
+const comptesOuverts = process.env.CLAIRIERE_COMPTES === "on"
+
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_CLAIRIERE_COMPTES: comptesOuverts ? "on" : "off" },
   async redirects() {
     return REDIRECTIONS
   },
@@ -104,9 +108,9 @@ const nextConfig: NextConfig = {
         headers: [...SECURITY_HEADERS],
       },
       // Après la règle générale : pour une même clé, c'est la dernière règle qui gagne (doc de Next, à vérifier sur la route servie).
-      ...ROUTES_PAIEMENT.map((source) => ({ source, headers: [...ENTETES_PAIEMENT] })),
+      ...(comptesOuverts ? ROUTES_PAIEMENT.map((source) => ({ source, headers: [...ENTETES_PAIEMENT] })) : []),
       // Le cadre de Stripe charge notre police depuis son domaine : il lui faut l'en-tête CORS.
-      { source: "/fonts/atkinson-hyperlegible-next/:fichier*", headers: [{ key: "Access-Control-Allow-Origin", value: "*" }] },
+      ...(comptesOuverts ? [{ source: "/fonts/atkinson-hyperlegible-next/:fichier*", headers: [{ key: "Access-Control-Allow-Origin", value: "*" }] }] : []),
       // MapLibre servi par nous (F3), dans un dossier qui porte sa version : contenu immuable. Mesuré le 16/10 (relais
       // journalisé devant next start, deux ouvertures de la vue dans le même navigateur) : avec l'en-tête par défaut de
       // public/ (max-age=0), mêmes octets mais chaque fichier est revalidé, 1 requête 304 à la première ouverture et 5 à

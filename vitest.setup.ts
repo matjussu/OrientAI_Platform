@@ -3,6 +3,9 @@ import * as matchers from "vitest-axe/matchers"
 
 expect.extend(matchers)
 
+// Les tests portent le code ouvert. Fermé, c'est le défaut en production : `comptes/__tests__/interrupteur.test.tsx` et `verify/comptes-ferme.verif.mjs`.
+process.env.NEXT_PUBLIC_CLAIRIERE_COMPTES ??= "on"
+
 // jsdom n'implémente pas matchMedia → motion/react bénéficie de
 // prefers-reduced-motion = true (animations rendues à leur état final
 // instantanément, hydration prévisible pour les tests).

@@ -1,6 +1,6 @@
 /**
  * Un effacement demandé ne se perd pas : joué dans Chromium sur un build, sur un seul appareil et deux comptes. Vraie session, vrai PostgreSQL, vrai serveur du moteur (filtre et cerveau doublés), vrai avis signé. Aucun appel payant.
- *   flock -o /tmp/clairiere-lourd.lock sh -c './node_modules/.bin/next build && node verify/comptes-effacements.verif.mjs'
+ *   flock -o /tmp/clairiere-lourd.lock sh -c 'CLAIRIERE_COMPTES=on ./node_modules/.bin/next build && node verify/comptes-effacements.verif.mjs'
  */
 import { execFileSync, spawn } from "node:child_process"
 

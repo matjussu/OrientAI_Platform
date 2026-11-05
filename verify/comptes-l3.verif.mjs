@@ -2,7 +2,7 @@
  * L3 du chantier comptes, joué dans Chromium sur un build : vraie session par code, vrai compteur sur PostgreSQL, vrai billet, vrai serveur du moteur (filtre et cerveau doublés)
  * et vrai avis signé du moteur vers le site. Aucun appel payant. Les écrans de compte arrivent avec Claudette 2 (LB, LC) : la session se pose ici par les routes, le mur s'affiche
  * encore en ligne de panne.
- *   flock -o /tmp/clairiere-lourd.lock sh -c './node_modules/.bin/next build && node verify/comptes-l3.verif.mjs'
+ *   flock -o /tmp/clairiere-lourd.lock sh -c 'CLAIRIERE_COMPTES=on ./node_modules/.bin/next build && node verify/comptes-l3.verif.mjs'
  */
 import { execFileSync, spawn } from "node:child_process"
 

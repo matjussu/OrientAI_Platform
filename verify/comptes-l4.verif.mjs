@@ -1,7 +1,7 @@
 /**
  * L4 du chantier comptes, joué dans Chromium sur un build, sur deux appareils : une conversation normale suit le compte et n'est jamais en clair en base, une conversation de détresse reste sur son appareil.
  * Vraie session, vrai PostgreSQL, vrai serveur du moteur (filtre et cerveau doublés), vrai avis signé. Aucun appel payant.
- *   flock -o /tmp/clairiere-lourd.lock sh -c './node_modules/.bin/next build && node verify/comptes-l4.verif.mjs'
+ *   flock -o /tmp/clairiere-lourd.lock sh -c 'CLAIRIERE_COMPTES=on ./node_modules/.bin/next build && node verify/comptes-l4.verif.mjs'
  */
 import { execFileSync, spawn } from "node:child_process"
 

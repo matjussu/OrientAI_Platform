@@ -229,3 +229,10 @@ ferme avec la mesure qui le ferme.
 | Aucun e-mail, aucun outil pour Matteo (étude v2, section 4) | **Pas en prod** (ordre 2026-11-05-0135) : 12 gabarits indispensables, alertes à Matteo, fin d'accès, outil protégé en ligne de commande (`scripts/comptes/outil.mjs`). Parent, résiliation et refus de paiement : gabarits écrits, déclenchés par L5. **Aucun vrai e-mail n'est parti, le transport Scaleway n'a jamais été joué.** Aucune tâche planifiée : à poser à la mise en service |
 
 | « Jusqu'au [date] », « [Prix] par mois », Visa 4242 écrite en dur et `[Prix]` sur le Pack Parcoursup, chaîne verte (recette du 05/11, Chrome Windows) | la chaîne ne lisait que `/moi`, jamais le texte de l'écran. Générateur : `brancher()` remplit les marques, et échoue si une marque disparaît ; contrôle `sansMarque` dans `parcours-chaine.verif.mjs`, falsifié sur le build 3766fb9. Écarts dans ECARTS.md |
+
+## Comptes, décisions de Matteo du 05/11 (14329, 14331, 14333)
+
+- **Fait :** question quittée comptée dès le texte envoyé ; appareil effacé à la mort d'une session ; `CLAIRIERE_COMPTES` fermé par défaut, comparé à un build de `main` (`verify/comptes-ferme.verif.mjs`, à rejouer avant de fusionner vers `main`).
+- **Intermittent, cause non établie :** `parcours-chaine`, contrôle 13 « sans la case, Payer ne part pas » : rouge sur 1 passe, vert sur la suivante, même build (05/11). Le contrôle laisse 800 ms au message après le clic ; supposé trop court sous charge, non démontré. `Machine.tsx` n'a pas changé dans ce lot.
+- **À faire :** le témoin fermé compare au `main` du jour : à rejouer si `main` bouge. `main` porte L1 par ses propres commits, non contenus dans `chantier/comptes` : prévoir leur fusion avant la bascule.
+- **Préversions :** fermées aussi par défaut. Pour y voir le parcours : `CLAIRIERE_COMPTES=on` en scope Preview, ou build local.

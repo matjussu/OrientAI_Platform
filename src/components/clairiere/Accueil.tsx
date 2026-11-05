@@ -2,6 +2,7 @@
 
 import { BarreMur, type MurOuvert } from "@/components/parcours/Mur"
 import { useDroits } from "@/contexts/droits-context"
+import { comptesOuverts } from "@/lib/comptes/interrupteur"
 import Link from "next/link"
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent, type ReactNode } from "react"
 
@@ -57,7 +58,7 @@ function useChamp(onSubmit: (q: string) => void) {
   // Retour d'une navigation interne (mur depuis l'accueil, 19.5) : l'adresse n'est pas encore à jour au premier rendu.
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("question")?.slice(0, 500)
-    if (!q) return
+    if (!q || !comptesOuverts()) return
     const t = setTimeout(() => setValeur((v) => v || q), 0)
     return () => clearTimeout(t)
   }, [])
@@ -71,7 +72,7 @@ function useMurAccueil() {
   useEffect(() => {
     const q = new URLSearchParams(window.location.search)
     const code = q.get("mur")
-    if (code !== "QUOTA_EPUISE" && code !== "PAUSE" && code !== "COMPTE_REQUIS") return
+    if ((code !== "QUOTA_EPUISE" && code !== "PAUSE" && code !== "COMPTE_REQUIS") || !comptesOuverts()) return
     // Après coup : les deux mises en page, ordinateur et téléphone, lisent la même adresse au même moment.
     setTimeout(() => window.history.replaceState(null, "", "/"), 0)
     setTimeout(() => {

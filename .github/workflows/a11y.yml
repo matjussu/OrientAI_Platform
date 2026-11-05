@@ -95,8 +95,11 @@ jobs:
         if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: pnpm exec playwright install chromium --with-deps
 
+      # Comptes ouverts : le parcours du compte, plus bas, joue ces écrans. Fermé est le défaut en production (`verify/comptes-ferme.verif.mjs`).
       - name: Build app
         run: pnpm build
+        env:
+          CLAIRIERE_COMPTES: "on"
 
       - name: Run Playwright a11y E2E
         run: pnpm test:e2e

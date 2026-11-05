@@ -8,6 +8,7 @@ import { billetDuTour, entreeAdresse } from "@/lib/comptes/billet"
 import { alerterMatteo } from "@/lib/comptes/alertes"
 import { marquerLance, rendreTour, reserverTour } from "@/lib/comptes/compteur"
 import { identiteDe } from "@/lib/comptes/identite"
+import { compteurActif, comptesOuverts } from "@/lib/comptes/interrupteur"
 import { comptes } from "@/lib/comptes/routes"
 import { paiement } from "@/lib/comptes/routes-paiement"
 import {
@@ -35,8 +36,10 @@ const V1_RETIRE = "Le v1 est retiré depuis le 01/10/2026 ; la plateforme utilis
 const app = new Hono().basePath("/api")
 
 // Comptes et abonnements (docs/comptes/CONTRACT.md, section 7) : Better Auth et les routes du compte.
-app.route("/", comptes)
-app.route("/", paiement)
+if (comptesOuverts()) {
+  app.route("/", comptes)
+  app.route("/", paiement)
+}
 
 app.get("/health", (c) =>
   c.json({ ok: true, service: "orientai-platform", time: new Date().toISOString() }),
@@ -179,7 +182,7 @@ app.post(
       )
     }
 
-    // Réservation et billet du tour (docs/comptes/CONTRACT.md, 3.4). Sans `DATABASE_URL`, c'est L1 seul : billet sans compteur.
+    // Réservation et billet du tour (docs/comptes/CONTRACT.md, 3.4). Comptes fermés ou sans base, c'est L1 seul : billet sans compteur.
     // Sans `tour_cle` (onglet ouvert avant ce déploiement) : une clé tirée ici, la reprise après 409 créera alors un autre tour.
     const reservation = await reserverTour(c.req.raw.headers, input.tour_cle ?? crypto.randomUUID(), input.conversation_id)
     if (reservation.identite?.cookieAPoser) c.header("set-cookie", reservation.identite.cookieAPoser, { append: true })
@@ -416,7 +419,7 @@ class ResumeDelaiDepasse extends Error {}
 
 /** Le sujet d'un appel court : celui du tour. Sans base, l'adresse, comme L1 (`reserverTour`). */
 async function entreeDe(entetes: Headers): Promise<string> {
-  if (!process.env.DATABASE_URL) return entreeAdresse(entetes)
+  if (!compteurActif()) return entreeAdresse(entetes)
   try {
     // Sans cookie, `identiteDe` tire un visiteur neuf à chaque appel : le plafond de résumés et la limite de débit par sujet ne bornaient plus rien (revue du 05/11). C'est donc l'adresse.
     const identite = await identiteDe(entetes)
@@ -428,7 +431,7 @@ async function entreeDe(entetes: Headers): Promise<string> {
 
 /** Le résumé : un compte, sinon l'adresse. Un cookie de visiteur s'obtient d'un appel à la question, et chaque cookie aurait valu 5 résumés. */
 async function entreeResume(entetes: Headers): Promise<string> {
-  if (!process.env.DATABASE_URL) return entreeAdresse(entetes)
+  if (!compteurActif()) return entreeAdresse(entetes)
   try {
     const identite = await identiteDe(entetes)
     return identite.compte ? identite.entree : entreeAdresse(entetes)

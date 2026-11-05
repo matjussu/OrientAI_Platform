@@ -21,6 +21,7 @@ import {
   type StoredHistory,
   type StoredMessage,
 } from "@/lib/storage/conversations"
+import { comptesOuverts } from "@/lib/comptes/interrupteur"
 import { arrivee, effacerSurLeServeur, envoyerChangements } from "@/lib/comptes/synchro"
 
 type ConversationStatus = "idle" | "loading" | "error"
@@ -108,7 +109,8 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
 
   // Comptes (docs/comptes/CONTRACT.md, 7.2) : première connexion, puis une écriture par conversation changée. Sans compte, rien ne part.
   useEffect(() => {
-    if (!hydrated) return
+    // Comptes fermés : aucun appel, et surtout rien d'effacé sur un `connecte: false` qui ne dirait rien.
+    if (!hydrated || !comptesOuverts()) return
     void arrivee(history.conversations, setHistory)
     // Une fois par page : `arrivee` se protège elle-même, et l'envoi suit le changement ci-dessous.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -121,6 +123,7 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
     historyRef.current = history
   }, [history])
   const relireCompte = useCallback(() => {
+    if (!comptesOuverts()) return
     void arrivee(historyRef.current.conversations, setHistory)
   }, [])
 
