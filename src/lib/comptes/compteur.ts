@@ -267,12 +267,15 @@ export interface Avis {
   erreur: string | null
   secours: string
   sensible: boolean
+  texte_envoye?: boolean
   cout_usd: number | null
 }
 
 /** La règle du contrat, 4.3 : elle tient ici, et nulle part ailleurs côté site. */
-export function solde(a: Pick<Avis, "fin" | "court_circuit" | "erreur" | "secours" | "sensible">): { commercial: 0 | 1; cout: 0 | 1 } {
-  const vraie = a.fin === "normale" && !a.court_circuit && !a.erreur && a.secours === "aucun" && !a.sensible
+export function solde(a: Pick<Avis, "fin" | "court_circuit" | "erreur" | "secours" | "sensible" | "texte_envoye">): { commercial: 0 | 1; cout: 0 | 1 } {
+  // Quittée une fois le texte envoyé, elle est reçue : elle compte (décision 14329). Un tour ne se solde qu'une fois (`solderAvis`), donc une reprise ne compte pas deux fois.
+  const recue = a.fin === "normale" || (a.fin === "quitte" && Boolean(a.texte_envoye) && !sabotage("quitte_gratuit"))
+  const vraie = recue && !a.court_circuit && !a.erreur && a.secours === "aucun" && !a.sensible
   return { commercial: vraie ? 1 : 0, cout: a.fin === "mur" || a.fin === "aide_seule" || a.court_circuit ? 0 : 1 }
 }
 
