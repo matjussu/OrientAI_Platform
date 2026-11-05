@@ -120,7 +120,13 @@ function noeud(n, ind) {
     const bloc = `${pad}{v.${cond} ? (\n${pad}  <>\n${enfants.join("\n")}\n${pad}  </>\n${pad}) : null}`
     // Le paiement réel : les champs et les portefeuilles de la maquette cèdent la place à ceux de Stripe, posés par un portail.
     const emplacement = { pa_wallets: "portefeuilles", pa_champs: "champs" }[cond]
-    if (emplacement) return `${pad}{v.stripe ? <div ref={v.stripe.${emplacement}} data-emplacement="${emplacement}" style={{ display: "contents" }} /> : null}\n${pad}{!v.stripe && v.${cond} ? (\n${pad}  <>\n${enfants.join("\n")}\n${pad}  </>\n${pad}) : null}`
+    if (emplacement) {
+      // Recette du 05/11 (5.png, 8.png) : les portefeuilles ont leur place d'avance, les champs ont un chargement à leur forme, et rien ne saute quand Stripe arrive.
+      const reel = emplacement === "portefeuilles"
+        ? `<div ref={v.stripe.portefeuilles} data-emplacement="portefeuilles" data-vide={v.wallets_vide} className="pa-place-wallets" />`
+        : `<div className="pa-champs">{v.stripe_charge ? <div className="pa-charge" role="status" aria-label="Chargement du paiement"><i data-l="num"><span>{"Numéro de carte"}</span></i><div className="pa-rang"><i><span>{"Date d'expiration"}</span></i><i><span>{"Code de sécurité"}</span></i></div><i><span>{"Pays"}</span></i></div> : null}<div ref={v.stripe.champs} data-emplacement="champs" data-pret={v.stripe_charge ? "non" : "oui"} /></div>`
+      return `${pad}{v.stripe ? ${reel} : null}\n${pad}{!v.stripe && v.${cond} ? (\n${pad}  <>\n${enfants.join("\n")}\n${pad}  </>\n${pad}) : null}`
+    }
     return bloc
   }
   if (tag.startsWith("sc-")) throw new Error(`élément inconnu : ${tag}`)
@@ -137,6 +143,11 @@ function noeud(n, ind) {
 }
 
 const lire = (f) => readFileSync(join(atelier, f), "utf8")
+// Un remplacement qui ne trouve plus rien ne doit pas passer en silence.
+function exiger(jsx, avant, apres) {
+  if (!jsx.includes(avant)) throw new Error(`gabarit introuvable : ${avant}`)
+  return jsx.replace(avant, apres)
+}
 
 function scene(cote) {
   const s = lire(`I10-1-${cote}.dc.html`)
@@ -172,10 +183,13 @@ function scene(cote) {
   jsx = jsx.replace(/\{"Rien reçu \? Regardez vos indésirables\. Renvoyer dans "\}\s*<b>\s*\{"24 s"\}\s*<\/b>/, `{"Rien reçu ? Regardez vos indésirables. "}{v.renvoi_attente ? <>{"Renvoyer dans "}<b>{v.renvoi_s}{" s"}</b></> : <button type="button" className="pa-lien" onClick={v.renvoyer} style={{ display: "inline", height: "auto", minHeight: "0", padding: "0", color: "#14352A", fontSize: "inherit" }}>{"Renvoyer"}</button>}`)
   if (jsx === avant) throw new Error("compte à rebours du renvoi introuvable dans le gabarit")
   if (cote === "ordi") {
-    // ECART 2, D14 A : sur portable bas, logo, retour et titre remontent (16.x, top_main, top_logo, top_ret).
-    jsx = jsx.replace('top: "32px", height: "32px"', 'top: v.bas ? "14px" : "32px", height: "32px"')
-    jsx = jsx.replace('left: "28px", top: "26px"', 'left: "28px", top: v.bas ? "10px" : "26px"')
-    jsx = jsx.replace('left: "50%", top: "116px", width: "760px"', 'left: "50%", top: v.bas ? "56px" : "116px", width: "760px"')
+    // Plus aucun défilement sur un écran d'ordinateur (Matteo 14319, 14320) : les hauteurs viennent de variables, posées dans le style plus bas.
+    jsx = exiger(jsx, 'top: "32px", height: "32px"', 'top: "var(--logo-top, 32px)", height: "32px"')
+    // Le retour au bord gauche de la colonne de contenu, sur la ligne du logo (recette du 05/11, 1.png).
+    jsx = exiger(jsx, 'style={{ position: "absolute", left: "28px", top: "26px" }}', 'className="cale-retour" style={{ position: "absolute", left: "var(--retour-g, 28px)", top: "calc(var(--logo-top, 32px) - 6px)" }}')
+    // La barre de progression a sa place : avant, le titre remontait à 56 px et la barre restait à 84 px, au travers (2.png, 3.png).
+    jsx = exiger(jsx, 'left: "50%", top: "84px", width: "200px"', 'left: "50%", top: "var(--pas-top, 84px)", width: "200px"')
+    jsx = exiger(jsx, 'left: "50%", top: "116px", width: "760px"', 'left: "50%", top: "var(--main-top, 116px)", width: "760px"')
   }
   jsx = brancher(jsx, MARQUES_SCENE, cote, ["[Prix]"])
   const attrs = attributs(racineScene).filter((a) => !a.startsWith("style="))
@@ -187,7 +201,7 @@ import type { ReactNode } from "react"
 
 export default function ${Nom}({ v, foret }: { v: any; foret: ReactNode }) {
   return (
-    <div ${attrs.join(" ")} data-bas={v.bas ? "oui" : "non"} style={{ position: "fixed", inset: 0, overflow: "hidden", background: "#F4F1E8", fontFamily: "'Atkinson Hyperlegible Next', system-ui, sans-serif" }}>
+    <div ${attrs.join(" ")} data-bas={v.bas ? "oui" : "non"} data-ecran={v.ecran} data-offre={v.choix} style={{ position: "fixed", inset: 0, overflow: "hidden", background: "#F4F1E8", fontFamily: "'Atkinson Hyperlegible Next', system-ui, sans-serif" }}>
     {foret}
 ${jsx}
     </div>
@@ -263,8 +277,83 @@ function style({ base = "I10-1", attr = "data-parcours", fichier = "parcours.css
 :where([data-parcours="ordi"]) .of-cartes[data-vue="choix"]:not(:has(article[data-o="pack"])) { left: 199px; right: -199px }
 :where([data-parcours]) .bas-ombre { position: absolute; left: 0; right: 0; bottom: 0; height: 34px; z-index: 7; pointer-events: none; background: linear-gradient(rgba(20,53,42,0), rgba(20,53,42,.22)) }
 :where([data-bas="oui"]) .bas-scene .retour { background: rgba(244,241,232,.88) }
-:where([data-parcours="ordi"]) :where([data-bas="oui"]) .bas-scene > main h1 { font-size: 42px !important }
-:where([data-parcours="ordi"]) :where([data-bas="oui"]) .bas-scene .sc { top: 40px !important }
+/* Recette du 05/11 (Matteo 14319, 14320) : plus aucun défilement sur un écran d'ordinateur, tout tient, bouton principal compris. Mesure de départ : scène de 790 px dans une fenêtre de 695, les 54 écrans débordaient (releve, 05/11). */
+:where([data-parcours="ordi"]) .bas-ombre { display: none }
+/* Pas de barre de défilement à l'ordinateur : l'entrée des cartes passe 90 px sous la fenêtre et faisait apparaître une barre le temps de l'animation (667 px pour 650, mesuré le 05/11).
+   Elle revient dans les deux seuls cas où le contenu peut dépasser : une erreur de saisie au paiement, et une fenêtre plus basse que 0,75 x 650 px. */
+:where([data-parcours="ordi"]) .bas-defile { overflow: hidden }
+:where([data-parcours="ordi"]) .bas-defile:has(.pa-msg:not(:empty)) { overflow: hidden auto }
+@media (max-height: 487px) { :where([data-parcours="ordi"]) .bas-defile { overflow: hidden auto } }
+/* La forêt dépasse par le bas (--foret-dy) : avec overflow hidden, un focus ou un clic pouvait faire remonter toute la scène sans barre pour revenir, retour à -49 px mesuré le 05/11. clip l'interdit. */
+:where([data-parcours="ordi"]) .scene { overflow: clip !important }
+:where([data-parcours]) .scene[data-defile] .of-esc { pointer-events: none; transform: rotate(var(--rot)) !important; box-shadow: none }
+/* La phrase sous le bouton : le message d'erreur vide ne garde plus sa place (1.png). */
+:where([data-parcours]) .pile > div > p[role="status"]:empty { min-height: 0 !important; margin-top: -12px }
+/* Le retour au bord gauche de la colonne de contenu, écran par écran : 440, 482, 600, 760 px de large au centre de 1280, et 163 px pour la carte du paiement (.of-esc, 846 - 683). */
+:where([data-parcours="ordi"]) .scene { --pa-top: 194px; --pa-h: 540px; --h-scene: 860px }
+:where([data-parcours="ordi"]) .scene[data-ecran="courriel"] { --retour-g: 420px }
+:where([data-parcours="ordi"]) .scene[data-ecran="code"] { --retour-g: 399px }
+:where([data-parcours="ordi"]) .scene[data-ecran="prenom"] { --retour-g: 340px }
+:where([data-parcours="ordi"]) .scene[data-ecran="classe"], :where([data-parcours="ordi"]) .scene[data-ecran="filiere"] { --retour-g: 260px }
+:where([data-parcours="ordi"]) .scene[data-ecran="mineur"], :where([data-parcours="ordi"]) .scene[data-ecran="paiement"], :where([data-parcours="ordi"]) .scene[data-ecran="parent"] { --retour-g: 163px }
+:where([data-parcours="ordi"]) .scene[data-ecran="bienvenue"] { --retour-g: 56px }
+/* Les hauteurs suivent la fenêtre : --t vaut 0 à 650 px et 1 à 860 px (Parcours.tsx), et à 1 on retrouve les valeurs de l'atelier. */
+:where([data-parcours="ordi"]) .scene[data-bas="oui"] { --h-scene: var(--h); --logo-top: calc(14px + 18px * var(--t)); --pas-top: calc(var(--logo-top) + 42px + 10px * var(--t)); --main-top: calc(var(--logo-top) + 58px + 26px * var(--t)); --pa-top: calc(100px + 94px * var(--t)); --pa-h: 540px; --sc-taille: calc(150px + 30px * var(--t)); --sc-top: calc(var(--logo-top) + 44px + 24px * var(--t)) }
+:where([data-parcours="ordi"]) .scene[data-bas="oui"] > [data-foret] > svg { height: calc(100% + var(--foret-dy, 0px)) !important }
+:where([data-parcours="ordi"]) .scene[data-bas="oui"][data-ecran="bienvenue"], :where([data-parcours="ordi"]) .scene[data-bas="oui"][data-ecran="paiement"], :where([data-parcours="ordi"]) .scene[data-bas="oui"][data-ecran="mineur"], :where([data-parcours="ordi"]) .scene[data-bas="oui"][data-ecran="parent"] { --main-top: calc(var(--logo-top) + 38px + 46px * var(--t)) }
+:where([data-parcours="ordi"]) [data-bas="oui"] .bas-scene > main h1 { font-size: calc(42px + 12px * var(--t)) !important }
+:where([data-parcours="ordi"]) [data-bas="oui"][data-ecran="classe"] .ca { height: calc(112px + 10px * var(--t)) !important }
+/* Les offres : l'escalier reste, moins haut, et les boutons des cartes sont dans la fenêtre (4.png). */
+:where([data-parcours="ordi"]) [data-bas="oui"] .of-cartes[data-vue="choix"] .of-esc { bottom: calc(14px + 12px * var(--t)) !important }
+:where([data-parcours="ordi"]) [data-bas="oui"] .of-cartes[data-vue="choix"] .of-esc[data-o="gratuit"] { height: calc(420px + 42px * var(--t)) !important }
+:where([data-parcours="ordi"]) [data-bas="oui"] .of-cartes[data-vue="choix"] .of-esc[data-o="mois"] { height: calc(480px + 50px * var(--t)) !important }
+:where([data-parcours="ordi"]) [data-bas="oui"] .of-cartes[data-vue="choix"] .of-esc[data-o="pack"] { height: calc(536px + 104px * var(--t)) !important }
+/* Paiement et accord d'un parent : la carte, le panneau et les tuiles ont le même haut et le même bas, à toutes les hauteurs (5.png, 7.png, 8.png). */
+:where([data-parcours="ordi"]) .of-cartes[data-vue="seul"][data-choix="mois"] .of-esc[data-o="mois"], :where([data-parcours="ordi"]) .of-cartes[data-vue="seul"][data-choix="pack"] .of-esc[data-o="pack"] { height: var(--pa-h) !important; bottom: calc(var(--h-scene) - var(--pa-top) - var(--pa-h)) !important }
+:where([data-parcours="ordi"]) .pa-panneau { top: var(--pa-top) !important; bottom: auto !important; height: auto !important; min-height: var(--pa-h); justify-content: flex-start !important }
+/* Le panneau à la mesure de son contenu : 133 px de vide restaient entre Pays et Payer au pack avec une hauteur commune (mesuré le 05/11, parcours-fenetre.verif). La phrase de Stripe sur l'abonnement prend 45 px de plus. */
+:where([data-parcours="ordi"]) .scene[data-ecran="paiement"][data-offre="pack"] { --pa-h: 454px }
+:where([data-parcours="ordi"]) .scene[data-ecran="paiement"][data-offre="mois"] { --pa-h: 499px }
+/* Une erreur prend de la place : la place vide des portefeuilles la rend, seulement à ce moment-là, et à l'écran du parent le texte d'accueil aussi quand la fenêtre est basse. */
+:where([data-parcours="ordi"]) .pa-panneau:has(.pa-msg:not(:empty)) .pa-place-wallets[data-vide="oui"] { display: none }
+:where([data-parcours="ordi"]) [data-bas="oui"][data-ecran="parent"] .pa-panneau:has(.pa-msg:not(:empty)) > p:first-child { display: none }
+:where([data-parcours="ordi"]) .of-cartes[data-vue="seul"] .of-esc[data-o="mois"] .of-bois { transform: scale(1.2) !important }
+/* Carte du pack moins haute : le dessin descend, le texte ne passe plus sur le soleil et les arbres (vu sur la capture du 05/11). */
+:where([data-parcours="ordi"]) .scene[data-ecran="paiement"] .of-cartes[data-vue="seul"] .of-esc[data-o="pack"] > div:first-child { transform: translateY(90px) }
+:where([data-parcours="ordi"]) .pa-panneau { padding-top: 18px !important; padding-bottom: 18px !important }
+:where([data-parcours]) .pa-msg:empty { min-height: 0 }
+:where([data-parcours="ordi"]) [data-bas="oui"] .pa-pay { height: 52px }
+:where([data-parcours="ordi"]) .pa-tuile { padding: 22px 28px !important }
+:where([data-parcours="ordi"]) .scene[data-ecran="mineur"] .pa-tuile:nth-of-type(1) { top: var(--pa-top) !important; height: 240px !important }
+:where([data-parcours="ordi"]) .scene[data-ecran="mineur"] .pa-tuile:nth-of-type(2) { top: calc(var(--pa-top) + 250px) !important; height: 236px !important }
+:where([data-parcours="ordi"]) .scene[data-ecran="mineur"] .pa-plan > .pa-lien { top: calc(var(--pa-top) + 490px) !important }
+/* L'écran du parent porte plus de texte : panneau plus large et « Non merci » sur la ligne de Payer, pour tenir à 650 px. */
+:where([data-parcours="ordi"]) .scene[data-ecran="parent"] { --pa-h: 600px; --retour-g: 123px }
+:where([data-parcours="ordi"]) .scene[data-bas="oui"][data-ecran="parent"] { --main-top: calc(var(--logo-top) + 32px + 52px * var(--t)); --pa-top: calc(88px + 106px * var(--t)); --pa-h: calc(552px + 48px * var(--t)) }
+:where([data-parcours="ordi"]) [data-bas="oui"][data-ecran="parent"] .bas-scene > main h1 { font-size: calc(38px + 16px * var(--t)) !important }
+:where([data-parcours="ordi"]) .scene[data-ecran="parent"] .of-cartes[data-vue="seul"][data-choix="mois"] .of-esc[data-o="mois"] { translate: -328px 0 }
+:where([data-parcours="ordi"]) .scene[data-ecran="parent"] .of-cartes[data-vue="seul"][data-choix="pack"] .of-esc[data-o="pack"] { translate: -723px 0 }
+:where([data-parcours="ordi"]) .scene[data-ecran="parent"] .pa-panneau { left: 517px !important; width: 640px !important; padding: 16px 28px !important }
+:where([data-parcours="ordi"]) .scene[data-ecran="parent"] .pa-note { left: 1164px !important }
+:where([data-parcours="ordi"]) .scene[data-ecran="parent"] .pa-accord { padding: 8px 12px }
+:where([data-parcours="ordi"]) .scene[data-ecran="parent"] .pa-bas { flex-direction: row; align-items: center; justify-content: space-between; gap: 14px }
+:where([data-parcours="ordi"]) .scene[data-ecran="parent"] .pa-bas .pa-lien { flex: none; width: auto !important }
+:where([data-parcours="ordi"]) .scene[data-ecran="parent"] .pa-pay[data-pay="idle"] { width: 56% }
+:where([data-parcours]) .pa-bas { margin-top: auto }
+:where([data-parcours]) .pa-panneau > * { flex-shrink: 0 }
+:where([data-parcours]) .pa-place-wallets { min-height: 50px }
+:where([data-parcours]) .pa-champs { position: relative; flex: none; min-height: 170.4px }
+:where([data-parcours]) [data-offre="mois"] .pa-champs { min-height: 215.4px }
+:where([data-parcours]) .pa-charge { display: flex; flex-direction: column; gap: 6px }
+:where([data-parcours]) .pa-charge i { display: flex; align-items: center; box-sizing: border-box; height: 52.8px; padding: 0 14px; border-radius: 14px; font-style: normal; font-size: 15.5px; color: #4A5C50; background: linear-gradient(100deg, #E6E0D0 30%, #F6F2E6 50%, #E6E0D0 70%); background-size: 240% 100%; animation: pa-luit 1.3s linear infinite }
+:where([data-parcours="tel"]) .pa-champs { min-height: 229px }
+:where([data-parcours="tel"]) [data-offre="mois"] .pa-champs { min-height: 274px }
+:where([data-parcours="tel"]) .pa-charge .pa-rang { grid-template-columns: 1fr }
+:where([data-parcours]) [data-emplacement="champs"][data-pret="non"] { position: absolute; inset: 0; opacity: 0; pointer-events: none }
+/* Le sceau a de l'air sous le logo, le texte reste dans le ciel (6.png). */
+:where([data-parcours="ordi"]) [data-bas="oui"] .bas-scene .sc { top: var(--sc-top) !important; width: var(--sc-taille) !important; height: var(--sc-taille) !important; margin-left: calc(var(--sc-taille) / -2) !important }
+:where([data-parcours="ordi"]) .scene[data-bas="oui"][data-fin="oui"] { --main-top: var(--sc-top) }
+:where([data-parcours="ordi"]) [data-bas="oui"] .pile.fin > div[aria-hidden="true"]:first-child { height: calc(var(--sc-taille) + 1px) !important }
 `
   writeFileSync(join(racine, "src/styles/clairiere", fichier), `/* Généré par scripts/refonte-clairiere/parcours-vers-jsx.mjs depuis l'atelier (${base}). Ne pas modifier à la main. */\n${lignes.join("\n")}\n${bas}`)
 }
@@ -311,7 +400,13 @@ function compte(cote) {
     if (t === "Modifier" || t === "Télécharger") b.setAttribute("onclick", "{{ portail }}")
     if (t === "Télécharger mes données") b.setAttribute("onclick", "{{ telecharger }}")
   }
-  const dedans = brancher([lecture, ...feuilles].map((c) => noeud(c, 3)).join("\n"), MARQUES_COMPTE, cote)
+  let dedans = brancher([lecture, ...feuilles].map((c) => noeud(c, 3)).join("\n"), MARQUES_COMPTE, cote)
+  if (cote === "ordi") {
+    // Plus aucun défilement (Matteo 14319, 14320) : trois colonnes, voir le style de Mon compte plus bas.
+    dedans = exiger(dedans, '<div style={{ display: "grid", gridTemplateColumns: "420px 1fr"', '<div className="co-grille" style={{ display: "grid", gridTemplateColumns: "420px 1fr"')
+    dedans = exiger(dedans, '<div style={{ display: "flex", flexDirection: "column", gap: "22px" }}>', '<div className="co-gauche" style={{ display: "flex", flexDirection: "column", gap: "22px" }}>')
+    dedans = exiger(dedans, '<div style={{ display: "flex", flexDirection: "column", gap: "22px", paddingTop: "12px" }}>', '<div className="co-droite" style={{ display: "flex", flexDirection: "column", gap: "22px", paddingTop: "12px" }}>')
+  }
   writeFileSync(join(sortie, `${Nom}.gen.tsx`), `/* eslint-disable */
 // @ts-nocheck
 // Généré par scripts/refonte-clairiere/parcours-vers-jsx.mjs depuis l'atelier (Compte-2-${cote}). Ne pas modifier à la main.
@@ -385,11 +480,30 @@ scene("ordi")
 scene("tel")
 rendezVous("ordi")
 rendezVous("tel")
-style({ base: "I15-23", attr: "data-rdv", fichier: "rdv.css", suffixe: "\n" })
+// Rendez-vous à l'ordinateur : la carte de 680 px remplit la place au lieu de déborder (736 px pour 669, mesuré le 05/11 à 1536 x 695).
+const RDV_ORDI = `
+:where([data-rdv="ordi"]) .lecture > div { display: flex; padding: 12px !important; overflow: hidden !important }
+:where([data-rdv="ordi"]) .lecture > div > .of-esc { flex: 1; height: auto !important }
+`
+style({ base: "I15-23", attr: "data-rdv", fichier: "rdv.css", suffixe: RDV_ORDI })
 style()
 compte("ordi")
 compte("tel")
 morceaux("ordi")
 morceaux("tel")
-style({ base: "Compte-2", attr: "data-compte", fichier: "compte.css", suffixe: "\n" })
+// Mon compte à l'ordinateur : la colonne de droite passait à 1 275 px au pire (I15-18, mesuré le 05/11 à 1536 x 695). Elle se partage en deux colonnes équilibrées et les lignes se resserrent.
+const COMPTE_ORDI = `
+:where([data-compte="ordi"]) .co-grille { grid-template-columns: 300px minmax(0, 1fr) !important; gap: 20px !important; padding: 14px 22px !important }
+:where([data-compte="ordi"]) .co-gauche { gap: 12px !important }
+:where([data-compte="ordi"]) .co-gauche .co-carte { height: 400px !important }
+:where([data-compte="ordi"]) .co-droite { display: block !important; columns: 2; column-gap: 16px; padding-top: 0 !important }
+:where([data-compte="ordi"]) .co-droite > * { break-inside: avoid; margin-bottom: 10px }
+:where([data-compte="ordi"]) .co-droite .co-avis { padding: 10px 14px; font-size: 14px; line-height: 1.3 }
+:where([data-compte="ordi"]) .regl-bloc { gap: 5px }
+:where([data-compte="ordi"]) .regl-ligne { min-height: 44px; padding: 5px 12px; gap: 10px; font-size: 14.5px }
+:where([data-compte="ordi"]) .regl-ligne > span { min-width: 0; overflow-wrap: anywhere }
+:where([data-compte="ordi"]) .co-f { height: 34px; max-width: 150px }
+:where([data-compte="ordi"]) .co-recu + .co-recu { margin-top: 2px }
+`
+style({ base: "Compte-2", attr: "data-compte", fichier: "compte.css", suffixe: COMPTE_ORDI })
 console.log(`écrans du parcours : ${etats()}, de Mon compte : ${etatsCompte()}`)

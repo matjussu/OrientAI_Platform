@@ -45,10 +45,11 @@ export async function creerSessionPaiement(o: { offre: Offre; email?: string; or
   const parametres: Stripe.Checkout.SessionCreateParams = {
     ui_mode: "elements",
     // Managed Payments, actif par défaut sur ce compte, refuse `elements` (erreur Stripe mesurée le 05/11, req_6xyMzm5t6jI8Ot) : or le
-    // paiement dans notre page, tel qu'il est dessiné, passe par `elements`. Choix à confirmer par Matteo, QUESTIONS-MATTEO.md.
+    // paiement dans notre page, tel qu'il est dessiné, passe par `elements`. Coupé par décision de Matteo (14327), à reconsidérer avec l'avis juridique.
     managed_payments: { enabled: false },
     mode: mois ? "subscription" : "payment",
-    // Carte seulement : Apple Pay et Google Pay passent par elle. Sans ça, Klarna et d'autres s'ajoutent aux champs (mesuré le 05/11, cadre de 945 px).
+    // Carte seulement, dans le code et non par ce que le compte active (Matteo 14346, 14348) : Apple Pay et Google Pay passent par elle.
+    // Sans ça, Klarna et d'autres s'ajoutent aux champs (mesuré le 05/11, cadre de 945 px).
     allowed_payment_method_types: ["card"],
     // Link ajoute un formulaire d'inscription sous la carte (e-mail, téléphone, nom : 400 px, mesuré le 05/11).
     wallet_options: { link: { display: "never" } },

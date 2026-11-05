@@ -63,10 +63,13 @@ describe("session de paiement", () => {
     const creer = doublerSession()
     const r = await appeler("POST", "/v1/paiement/session", { offre: "mois" }, cookie)
     expect(r.statut).toBe(200)
-    const p = creer.mock.calls[0][0] as unknown as { metadata: Record<string, string>; ui_mode: string; mode: string }
+    const p = creer.mock.calls[0][0] as unknown as { metadata: Record<string, string>; ui_mode: string; mode: string; allowed_payment_method_types: string[]; managed_payments: { enabled: boolean } }
     expect(p.metadata.compte_id).toBe(id)
     expect(p.ui_mode).toBe("elements")
     expect(p.mode).toBe("subscription")
+    // Carte, donc Apple Pay et Google Pay, et rien de ce que le compte active par défaut (Matteo 14346, 14348). Le vrai cadre : parcours-fenetre.verif.mjs.
+    expect(p.allowed_payment_method_types).toEqual(["card"])
+    expect(p.managed_payments.enabled).toBe(false)
   })
   it("sans session : refus", async () => {
     expect((await appeler("POST", "/v1/paiement/session", { offre: "mois" })).statut).toBe(401)
