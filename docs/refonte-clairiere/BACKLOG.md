@@ -242,10 +242,19 @@ ferme avec la mesure qui le ferme.
 - **À faire :** le témoin fermé compare au `main` du jour : à rejouer si `main` bouge. `main` porte L1 par ses propres commits, non contenus dans `chantier/comptes` : prévoir leur fusion avant la bascule.
 - **Préversions :** fermées aussi par défaut. Pour y voir le parcours : `CLAIRIERE_COMPTES=on` en scope Preview, ou build local.
 
+## Rappels de dates, ordre 2026-11-05-1345 (14292, D22)
+
+- **Fait, éteint :** 8 rappels Parcoursup pour la Terminale, dans la tâche quotidienne, `CLAIRIERE_RAPPELS` absente : rien ne part et les offres disent « bientôt ». Dates relues dans le calendrier officiel (`docs/comptes/sources/`), confrontées par `rappels.test.ts`. Témoin : `verify/comptes-rappels.verif.mjs`.
+- **À faire, Matteo :** tester, puis poser `CLAIRIERE_RAPPELS=on` et redéployer. Question 18 de `QUESTIONS-MATTEO.md` : qui reçoit.
+- **Non construit, faute de source :** bourse, Crous, CVEC, inscription, aide à la mobilité, fin de l'apprentissage (dates de démo, item « Dates de démo » ci-dessus) ; Mon Master (aucune date 2027, étude v2, 8.1). Une date officielle relue s'ajoute à `rappels-dates.ts`, avec sa classe.
+- **À faire avant la campagne 2028 :** la liste s'arrête au 09/09/2027, et la carte retombe alors sur « bientôt » d'elle-même (`resteUnRappel`). Calendrier 2028 à relire, jamais à déduire.
+- **Intermittent, antérieur à ce lot :** `interrupteur.test.tsx` dépasse les 5 s de vitest au premier import à froid. Mesuré le 05/11 sur 5b2f406 sans ce lot : `GET /v1/moi` à 5 999 ms, rouge ; avec ce lot, seul : 3 916 ms, vert ; 3 rouges de ce type dans la suite complète. Délai non modifié.
+- **Non établi :** aucun envoi réel, rendu dans une vraie boîte, en-tête `List-Unsubscribe` et suivi des clics chez Brevo, lien au pare-feu de Vercel (fiche, section 4). Plafond de 150 par jour et durées des fenêtres : supposés.
+
 ## Mise en service réelle, ordre 2026-11-05-1140 (14346, 14348, 14359, 14361, 14363)
 
 - **Fait :** connexion à une base Railway, TLS réel et pool qui survit à une coupure (`verify/comptes-tls-railway.verif.mjs`, vraie image) ; transport Brevo, jamais joué ; fiche réécrite. Liste : `GESTES-MATTEO-mise-en-service.md`, dossier du chantier.
-- **Bloquant avant d'ouvrir, à Matteo :** exception au pare-feu Vercel, sans elle le quota ne compte rien (fiche, section 6) ; région de la base ; pages légales absentes ; rappels de dates non construits.
+- **Bloquant avant d'ouvrir, à Matteo :** exception au pare-feu Vercel, sans elle le quota ne compte rien (fiche, section 6) ; région de la base ; pages légales absentes .
 - **À faire :** certificat de la base à renouveler 820 jours après sa création, aucun renouvellement sans coupure. CI en PostgreSQL 17 contre 18 en prod : à aligner quand on touche à `comptes.yml`. Répétition de restauration à J+8.
 | Recette du 05/11 : plus aucun défilement à l'ordinateur, barre au travers du titre, retour sur les arbres, offres et paiement coupés, cadre de paiement blanc, sceau sur le logo | ordre 2026-11-05-0935. Cause mesurée : scène de 790 px dans une fenêtre de 695, et titre remonté à 56 px sous une barre restée à 84 px. `sans-defilement.verif.mjs` : ancienne version 2 verts sur 80 à 1536 x 695. Leviers `SABOTAGE=hauteur`, `barre`, `focus`, `saut` |
 | Carte qui se soulève sous le pointeur pendant le défilement (là où il reste) | mesuré le 05/11 sur l'ancienne version : 10 px de plus que ses voisines, et elle penche. Supposé être le bug signalé par Matteo sur les offres (4.png), non confirmé par lui. `data-defile` coupe le survol pendant le défilement, contrôle dans `sans-defilement.verif.mjs`, rouge sur l'ancienne version |

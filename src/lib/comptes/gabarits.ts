@@ -3,6 +3,7 @@
  * restent hors de ce lot. Chaque texte reste à relire par Matteo avec l'avis juridique, qui porte sur la lettre au parent (étude v2, 3.3).
  */
 import type { Courriel } from "./courriel"
+import { LIEN_PARCOURSUP, type RappelDate } from "./rappels-dates"
 
 const echapper = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
 const pied = "Clairière, l'orientation après le bac."
@@ -74,4 +75,18 @@ export const courrielParentConfirmation = (a: string, lienResiliation: string) =
 export const courrielAvantEffacement = (a: string, le: string) =>
   message(a, "avant_effacement", "Votre compte sera bientôt effacé", [`Sans connexion d'ici le ${le}, votre compte Clairière et vos données seront effacés, comme prévu après 12 mois sans connexion.`, "Pour le garder, il suffit de vous connecter."])
 
-export const courrielAlerteMatteo = (a: string, sujet: string, texte: string) => message(a, "alerte", `Clairière : ${sujet}`, [texte])
+/** Reçoit l'adresse, un rappel de la liste et le lien, rien d'autre : aucun contenu de conversation ne peut y arriver. Le texte de la désinscription reste à relire avec l'avis juridique. */
+export const courrielRappel = (a: string, r: RappelDate, lienDesinscription: string) =>
+  message(
+    a,
+    "rappel_date",
+    r.sujet,
+    [...r.lignes, `Parcoursup : ${LIEN_PARCOURSUP}`, "Vous recevez ce message parce que vous avez accepté les notifications par e-mail.", `Ne plus les recevoir : ${lienDesinscription}`],
+    [
+      ...r.lignes.map(echapper),
+      `<a href="${echapper(LIEN_PARCOURSUP)}" style="color:#127A49">Ouvrir Parcoursup</a>`,
+      `<span style="font-size:14px;color:#4A5C50">Vous recevez ce message parce que vous avez accepté les notifications par e-mail. <a href="${echapper(lienDesinscription)}" style="color:#127A49">Ne plus les recevoir</a></span>`,
+    ],
+  )
+
+export const courrielAlerteMatteo =(a: string, sujet: string, texte: string) => message(a, "alerte", `Clairière : ${sujet}`, [texte])

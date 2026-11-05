@@ -6,6 +6,7 @@
 // Chaque écart avec l'atelier se note dans ECARTS.md du chantier.
 import { Component } from "react"
 
+import { rappelsPourClasse } from "@/lib/comptes/rappels-dates"
 import { dateIso } from "@/lib/parcours/routes"
 
 
@@ -744,8 +745,8 @@ export class Machine extends Component {
       v.offre_prix = mois ? v.prix_mois : lyc ? v.prix_parcoursup : v.prix_monmaster;
       v.prix_du = mois ? (of?.prix?.mois ?? '[Prix]') : lyc ? v.prix_parcoursup : v.prix_monmaster;
       v.payer_txt = 'Payer ' + v.prix_du;
-      /* Une ligne, comme l'atelier : la carte a une hauteur fixe. */
-      v.rappels_txt = 'Les rappels de vos dates par e-mail : bientôt';
+      /* « bientôt » tant que le réglage du serveur n'est pas posé, et pour une classe sans rappel : Mon Master n'a aucune date, la carte ne promet rien de vide. Le texte sans « bientôt » est celui de l'atelier. */
+      v.rappels_txt = of?.rappels && rappelsPourClasse(s.classe) ? 'Les rappels de vos dates importantes par e-mail' : 'Les rappels de vos dates par e-mail : bientôt';
       /* Le mois payé n'est pas connu de la page du parent : une phrase vraie plutôt qu'une marque (recette du 05/11). */
       v.txt_parent_garde = " garde Premium jusqu'à la fin du mois payé. Rien ne sera plus débité. Ensuite, retour au gratuit sans rien perdre.";
       v.txt_parent_fait = " garde l'accès jusqu'à la fin du mois payé. Vous allez recevoir une confirmation par e-mail.";

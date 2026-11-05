@@ -13,6 +13,7 @@ import { envoyerCourriel } from "./courriel"
 import { lireProfilPourPaiement } from "./paiement-profil"
 import { courrielLienParent, courrielParentAConfirme } from "./gabarits-parent"
 import * as p from "./paiement"
+import { rappelsPromis } from "./rappels"
 import { compteDepuisSession } from "./session"
 import { sabotage } from "./sabotage"
 import { clePublique, CleStripeRefusee, creerSessionPaiement, stripe, type Offre } from "./stripe"
@@ -31,11 +32,11 @@ paiement.get("/v1/offres", async (c) => {
   try {
     const prix = await p.prixAffiches()
     const fin = async (o: Offre) => (await p.finDeCampagne(o))?.toISOString() ?? null
-    return c.json({ prix, fin: { pack_parcoursup: await fin("pack_parcoursup"), pack_monmaster: await fin("pack_monmaster") } })
+    return c.json({ prix, fin: { pack_parcoursup: await fin("pack_parcoursup"), pack_monmaster: await fin("pack_monmaster") }, rappels: rappelsPromis() })
   } catch (e) {
     // Stripe en panne ou non configuré : les cartes s'affichent sans montant, rien n'est vendu tant qu'une session n'est pas créée.
     console.error(JSON.stringify({ route: "/v1/offres", erreur: (e as Error).message }))
-    return c.json({ prix: null, fin: null })
+    return c.json({ prix: null, fin: null, rappels: rappelsPromis() })
   }
 })
 

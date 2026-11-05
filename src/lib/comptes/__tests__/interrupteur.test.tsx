@@ -64,7 +64,7 @@ describe("le relais, fermé", () => {
     return methode === "GET" ? GET(r) : POST(r)
   }
 
-  it.each([["GET", "/v1/moi"], ["GET", "/auth/get-session"], ["POST", "/v1/moteur/avis"], ["GET", "/v1/taches/quotidienne"], ["GET", "/v1/conversations"], ["POST", "/v1/paiement/session"], ["GET", "/dev/courriels"]])("%s %s : 404", async (m, c) => {
+  it.each([["GET", "/v1/moi"], ["GET", "/auth/get-session"], ["POST", "/v1/moteur/avis"], ["GET", "/v1/taches/quotidienne"], ["GET", "/v1/conversations"], ["POST", "/v1/paiement/session"], ["GET", "/dev/courriels"], ["GET", "/v1/rappels/desinscription"], ["POST", "/v1/rappels/desinscription"]])("%s %s : 404", async (m, c) => {
     expect((await appeler(m, c, m === "POST" ? {} : undefined)).status).toBe(404)
   })
 
