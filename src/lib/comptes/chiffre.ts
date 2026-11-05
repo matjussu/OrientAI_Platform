@@ -1,6 +1,6 @@
 /**
  * Chiffrement applicatif (étude du 03/11, section 7.2) : AES-256-GCM, une clé par compte, elle-même chiffrée par une clé maîtresse. Une fuite de
- * la base ne donne ni les conversations, ni le prénom, ni la date de naissance.
+ * la base ne donne ni les conversations, ni le prénom, ni le jour de naissance : `majeur_le`, en clair, en dit le mois et l'année (`profil.ts`, `auMoisSuivant`).
  *
  * Clé maîtresse : `CLAIRIERE_CLE_MAITRESSE` (32 octets en base64). En service réel, Scaleway Key Manager prendra sa place derrière `envelopper` et
  * `desenvelopper` (non construit, non essayé : aucun compte Scaleway à ce jour). Absente : tout échoue, jamais de repli en clair.

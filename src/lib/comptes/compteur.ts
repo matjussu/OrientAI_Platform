@@ -99,14 +99,19 @@ async function rendreReservations(c: Client, t: LigneTour, parties: { commercial
 }
 
 async function solderPannes(c: Client, sujet: string | null, minutes: number): Promise<number> {
-  const { rows } = await c.query<LigneTour>(
-    `UPDATE tours SET etat = 'panne', commercial = 0, solde_le = now()
-     WHERE etat IN ('reserve', 'lance') AND cree_le < now() - ($1 || ' minutes')::interval AND ($2::text IS NULL OR sujet = $2)
-     RETURNING *`,
+  // `RETURNING` rend la ligne APRÈS l'écriture : l'état d'avant se lit à part. Avant la revue du 05/11, `etat` valait toujours `panne` ici, et un tour lancé rendait son coût.
+  const { rows } = await c.query<LigneTour & { etat_avant: string }>(
+    `WITH avant AS (
+       SELECT tour_id, etat FROM tours
+       WHERE etat IN ('reserve', 'lance') AND cree_le < now() - ($1 || ' minutes')::interval AND ($2::text IS NULL OR sujet = $2)
+       FOR UPDATE
+     )
+     UPDATE tours t SET etat = 'panne', commercial = 0, solde_le = now() FROM avant WHERE t.tour_id = avant.tour_id
+     RETURNING t.*, avant.etat AS etat_avant`,
     [String(minutes), sujet],
   )
-  // Le coût réel n'est pas connu : l'élève ne paie rien, le compteur de coût garde le tour s'il a été lancé.
-  for (const t of rows) await rendreReservations(c, t, { commercial: true, cout: t.etat !== "lance", plafond: true })
+  // Le coût réel n'est pas connu : l'élève ne paie rien, mais un tour lancé a pu coûter. Il reste au compteur de coût et au plafond des visiteurs.
+  for (const t of rows) await rendreReservations(c, t, { commercial: true, cout: t.etat_avant !== "lance", plafond: t.etat_avant !== "lance" })
   return rows.length
 }
 
@@ -123,10 +128,12 @@ const LENDEMAIN_PARIS = `(date_trunc('day', now() AT TIME ZONE 'Europe/Paris') +
 
 export type Reservation =
   | { refus: true; statut: 403 | 409; code: "ONBOARDING_REQUIS" | "BILLET_DEJA_UTILISE"; message: string; identite: Identite | null }
-  | { refus: false; billet: string | null; tourId: string; classe: ClasseBillet; mode: ModeBillet; motif: MotifPause | null; identite: Identite | null; suivi: boolean; alerte: string | null }
+  | { refus: false; billet: string | null; tourId: string; classe: ClasseBillet; mode: ModeBillet; motif: MotifPause | null; identite: Identite | null; suivi: boolean; alerte: string | null; murLocal?: false }
+  /** Rafale d'une adresse sans compte : le relais répond sans appeler le moteur, avec l'encart d'aide (contrat, 3.4). */
+  | { refus: false; murLocal: true; identite: Identite | null }
 
-function billetDe(entree: string, classe: ClasseBillet, mode: ModeBillet, motif: MotifPause | null, tourCle: string, cid: string) {
-  return billetDuTour({ entreeSujet: entree, classe, mode, tourCle, cid, ...(motif ? { motifPause: motif } : {}) })
+function billetDe(entree: string, classe: ClasseBillet, mode: ModeBillet, motif: MotifPause | null, tourCle: string, cid: string, sansCerveau = false) {
+  return billetDuTour({ entreeSujet: entree, classe, mode, tourCle, cid, ...(motif ? { motifPause: motif } : {}), ...(sansCerveau ? { sansCerveau } : {}) })
 }
 
 /**
@@ -137,6 +144,11 @@ export async function reserverTour(entetes: Headers, tourCle: string, cid: strin
   if (!process.env.DATABASE_URL) {
     const b = billetDe(entreeAdresse(entetes), "gratuit", "complet", null, tourCle, cid)
     return { refus: false, billet: b.billet, tourId: b.tourId, classe: "gratuit", mode: "complet", motif: null, identite: null, suivi: false, alerte: null }
+  }
+  // Sans secret, pas de billet, et un moteur en `verifie` servirait `gratuit` en `complet`, quoi que le compteur ait décidé (revue du 05/11). Une erreur de configuration ne rouvre rien.
+  if (!process.env.CLAIRIERE_BILLET_SECRET || !process.env.CLAIRIERE_SUJET_SECRET) {
+    console.error(JSON.stringify({ route: "reserverTour", erreur: "secret du billet absent" }))
+    return { refus: false, murLocal: true, identite: null }
   }
   let identite: Identite | null = null
   try {
@@ -168,6 +180,9 @@ async function reserverAvecBase(identite: Identite, entetes: Headers, tourCle: s
     // Un seul passage à la fois pour un même tour : la reprise après 409 et un double envoi ne réservent jamais deux fois.
     await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [tourId])
     await solderPannes(c, sujet, R.soldePanneMinutes)
+    // Sans cookie, chaque appel est un visiteur neuf : ni verrou, ni limite de débit par sujet au moteur. Une rafale paierait le filtre sans fin, et le budget du jour avec (revue du 05/11).
+    // Avant toute écriture sur le tour : ce refus ne touche à rien de réservé.
+    if (classe === "sans_compte" && !(await prendrePlafond(c, `minute:${adresse}:${Math.floor(Date.now() / 60_000)}`, jour, R.visiteursParMinute))) return { refus: false as const, murLocal: true as const, identite: null }
     const { rows: existants } = await c.query<LigneTour>("SELECT * FROM tours WHERE tour_id = $1", [tourId])
     const existant = existants[0]
     if (existant && !["reserve", "rendu"].includes(existant.etat)) return { refus: true as const, statut: 409 as const, code: "BILLET_DEJA_UTILISE" as const, message: "Cette question a déjà été envoyée.", identite }
@@ -175,7 +190,7 @@ async function reserverAvecBase(identite: Identite, entetes: Headers, tourCle: s
 
     let mode: ModeBillet = "complet"
     let motif: MotifPause | null = null
-    let reserveCommercial = false, reserveCout = false, reservePlafond = false, alerte: string | null = null
+    let reserveCommercial = false, reserveCout = false, reservePlafond = false, sansCerveau = false, alerte: string | null = null
     let fenetre: string | Date | null = null
 
     const pause = await pauseActive(c, sujet)
@@ -195,8 +210,11 @@ async function reserverAvecBase(identite: Identite, entetes: Headers, tourCle: s
         }
         reservePlafond = global
       }
-      if (!reserveCommercial) mode = "quota"
-      else reserveCout = await prendreCout(c, sujet, jour, R.seuilJour)
+      if (!reserveCommercial) {
+        mode = "quota"
+        // Une détresse au mur va au cerveau (contrat, 3.3), et personne ne compte ces tours d'un visiteur sans lendemain : au-delà du plafond de l'adresse, l'aide seule (D1).
+        sansCerveau = !(await prendrePlafond(c, `mur:${adresse}`, jour, R.parAdresseJour))
+      } else reserveCout = await prendreCout(c, sujet, jour, R.seuilJour)
     } else {
       // Cette écriture verrouille déjà la ligne du sujet jusqu'au COMMIT : deux onglets passent l'un après l'autre. La garantie tient donc deux fois, et le levier doit retirer
       // les deux écritures conditionnelles pour la faire rougir (mesuré le 05/11 : sans ça, il restait vert).
@@ -218,10 +236,10 @@ async function reserverAvecBase(identite: Identite, entetes: Headers, tourCle: s
     await c.query(
       `INSERT INTO tours (tour_id, sujet, compte_id, tour_cle, conversation_hache, classe, mode, etat, reserve_commercial, reserve_cout, reserve_plafond, fenetre, jour, adresse_hachee)
        VALUES ($1, $2, $3, $4, $5, $6, $7, 'reserve', $8, $9, $10, $11, $12, $13)
-       ON CONFLICT (tour_id) DO UPDATE SET etat = 'reserve', classe = $6, mode = $7, reserve_commercial = $8, reserve_cout = $9, reserve_plafond = $10, fenetre = $11, jour = $12, adresse_hachee = $13, cree_le = now()`,
+       ON CONFLICT (tour_id) DO UPDATE SET etat = 'reserve', conversation_hache = $5, classe = $6, mode = $7, reserve_commercial = $8, reserve_cout = $9, reserve_plafond = $10, fenetre = $11, jour = $12, adresse_hachee = $13, cree_le = now()`,
       [tourId, sujet, compteId, tourCle, hacher(cid), classe, mode, reserveCommercial, reserveCout, reservePlafond, fenetre, jour, adresse],
     )
-    const b = billetDe(identite.entree, classe, mode, motif, tourCle, cid)
+    const b = billetDe(identite.entree, classe, mode, motif, tourCle, cid, sansCerveau)
     return { refus: false as const, billet: b.billet, tourId, classe, mode, motif, identite, suivi: true, alerte }
   })
 }
@@ -260,11 +278,29 @@ export function solde(a: Pick<Avis, "fin" | "court_circuit" | "erreur" | "secour
 
 export type ResultatAvis = "solde" | "deja" | "inconnu"
 
+/** Le tour avait été rendu, et le moteur l'a lancé quand même (réponse perdue entre les deux) : l'avis fait foi. Sans condition de plafond, le tour a eu lieu. */
+async function recompter(c: Client, t: LigneTour, s: { commercial: 0 | 1; cout: 0 | 1 }) {
+  if (s.commercial && t.fenetre) await c.query("INSERT INTO quotas (sujet, fenetre, utilises) VALUES ($1, $2, 1) ON CONFLICT (sujet, fenetre) DO UPDATE SET utilises = quotas.utilises + 1", [t.sujet, t.fenetre])
+  if (!s.cout) return
+  await c.query("INSERT INTO couts_jour (sujet, jour, tours) VALUES ($1, $2, 1) ON CONFLICT (sujet, jour) DO UPDATE SET tours = couts_jour.tours + 1", [t.sujet, jourDe(t.jour)])
+  if (t.classe === "sans_compte" && t.adresse_hachee) {
+    for (const cle of [`adresse:${t.adresse_hachee}`, "global"]) await c.query("INSERT INTO plafonds_visiteurs (cle, jour, tours) VALUES ($1, $2, 1) ON CONFLICT (cle, jour) DO UPDATE SET tours = plafonds_visiteurs.tours + 1", [cle, jourDe(t.jour)])
+  }
+}
+
+/**
+ * Une détresse ne laisse pas de trace qui remonte à l'élève (D4, revue du 05/11). La ligne de coût reste, pour la dépense et pour refuser un rejeu ; elle ne dit plus de qui elle vient.
+ * Le tableau de bord de Matteo compte donc un tour de moins pour ce compte : c'est voulu.
+ */
+const anonymiser = (c: Client, tourId: string) =>
+  c.query("UPDATE tours SET compte_id = NULL, sujet = 'anonyme:' || tour_id, tour_cle = tour_id, conversation_hache = NULL, adresse_hachee = NULL WHERE tour_id = $1", [tourId])
+
 /** Idempotent : le premier avis solde, les suivants ne changent rien. Un avis après le solde de panne met à jour le coût, jamais le compteur commercial. */
 export async function solderAvis(a: Avis, apres?: (c: PoolClient, t: LigneTour) => Promise<void>): Promise<ResultatAvis> {
   return transaction(async (c) => {
     const s = solde(a)
-    const condition = sabotage("solde_double") ? "" : "AND etat IN ('reserve', 'lance')"
+    const { rows: avant } = await c.query<{ etat: string }>("SELECT etat FROM tours WHERE tour_id = $1 FOR UPDATE", [a.tour_id])
+    const condition = sabotage("solde_double") ? "" : "AND etat IN ('reserve', 'lance', 'rendu')"
     const { rows } = await c.query<LigneTour>(
       `UPDATE tours SET etat = 'solde', fin = $2, commercial = $3, cout = $4, cout_usd = $5, sensible = $6, solde_le = now() WHERE tour_id = $1 ${condition} RETURNING *`,
       [a.tour_id, a.fin, s.commercial, s.cout, a.cout_usd, a.sensible],
@@ -273,14 +309,18 @@ export async function solderAvis(a: Avis, apres?: (c: PoolClient, t: LigneTour) 
     if (!t) {
       const { rowCount } = await c.query("UPDATE tours SET cout_usd = COALESCE($2, cout_usd), sensible = COALESCE(sensible, false) OR $3 WHERE tour_id = $1", [a.tour_id, a.cout_usd, a.sensible])
       if (rowCount === 0) return "inconnu"
-      if (a.sensible && apres) {
+      if (a.sensible) {
         const { rows: l } = await c.query<LigneTour>("SELECT * FROM tours WHERE tour_id = $1", [a.tour_id])
-        await apres(c, l[0])
+        if (apres) await apres(c, l[0])
+        await anonymiser(c, a.tour_id)
       }
       return "deja"
     }
-    await rendreReservations(c, t, { commercial: s.commercial === 0, cout: s.cout === 0, plafond: s.commercial === 0 })
+    if (avant[0]?.etat === "rendu") await recompter(c, t, s)
+    // Le plafond des visiteurs borne la dépense, pas la question de l'élève : il suit le coût. Avant la revue du 05/11, il suivait le compteur commercial : quitter le flux le rendait.
+    else await rendreReservations(c, t, { commercial: s.commercial === 0, cout: s.cout === 0, plafond: s.cout === 0 })
     if (apres) await apres(c, t)
+    if (a.sensible) await anonymiser(c, a.tour_id)
     return "solde"
   })
 }

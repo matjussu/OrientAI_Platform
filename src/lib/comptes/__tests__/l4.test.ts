@@ -186,9 +186,11 @@ describe("détresse hors stockage", () => {
     await avis(await tour(a.cookie, c.id), { sensible: true })
     expect(await lister(a.cookie)).toEqual([])
     expect((await ecrire(c, a.cookie, "2027-01-01T00:00:00.000Z")).corps.code).toBe("CONVERSATION_SENSIBLE")
-    const { rows } = await base().query("SELECT id_hache FROM conversations_sensibles WHERE compte_id = $1", [a.id])
-    expect(rows).toEqual([{ id_hache: hacher(c.id) }])
-    expect(JSON.stringify(rows)).not.toContain(c.id)
+    // La clé ne redonne ni le compte, ni la conversation, ni le hachage de son id (revue du 05/11).
+    const { rows } = await base().query("SELECT * FROM conversations_sensibles")
+    expect(rows.length).toBeGreaterThan(0)
+    expect(Object.keys(rows[0]).sort()).toEqual(["cle", "depuis"])
+    for (const interdit of [c.id, hacher(c.id), a.id]) expect(JSON.stringify(rows)).not.toContain(interdit)
   })
 
   it("un avis sensible arrivé après le solde de panne retire quand même", async () => {
@@ -213,10 +215,11 @@ describe("détresse hors stockage", () => {
     expect((await ecrire(conv(undefined, { crise: CRISE }), a.cookie)).statut).toBe(200)
   })
 
-  it("un visiteur sans compte : rien à stocker, et l'avis n'échoue pas", async () => {
+  it("un visiteur sans compte : l'avis n'échoue pas, et aucune ligne ne dit qui il était", async () => {
     const r = await appeler("POST", "/v1/ask/stream", { question: "Quelles licences ?", conversation_id: "conversation-visiteur", tour_cle: "tour-cle-visiteur" })
-    await avis(r.brut.headers.get("x-request-id") as string, { sensible: true })
-    expect((await base().query("SELECT count(*)::int AS n FROM conversations_sensibles WHERE id_hache = $1", [hacher("conversation-visiteur")])).rows[0].n).toBe(0)
+    const tourId = r.brut.headers.get("x-request-id") as string
+    await avis(tourId, { sensible: true })
+    expect((await base().query("SELECT sujet, conversation_hache FROM tours WHERE tour_id = $1", [tourId])).rows[0]).toEqual({ sujet: `anonyme:${tourId}`, conversation_hache: null })
   })
 })
 

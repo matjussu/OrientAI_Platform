@@ -8,6 +8,8 @@ import type { StoredConversation, StoredHistory } from "@/lib/storage/conversati
 
 export const CLE_MARQUE = "orientai_compte_marque_v1"
 export const CLE_LOCALES = "orientai_conversations_locales_v1"
+/** Effacements pas encore reçus par le serveur : `fusionner` ferait sinon revenir la conversation à la page suivante. `*` : tout effacer. */
+export const CLE_EFFACEMENTS = "orientai_effacements_en_attente_v1"
 const LOT = 10
 export const ESSAIS_ATTENTE_MS = [2_000, 5_000, 15_000, 30_000, 60_000]
 
@@ -41,6 +43,39 @@ const marquerLocale = (id: string) => {
 let connecte = false
 const envoyes = new Map<string, string>()
 
+const effacementsEnAttente = (): string[] => {
+  try {
+    return JSON.parse(lire(CLE_EFFACEMENTS) ?? "[]") as string[]
+  } catch {
+    return []
+  }
+}
+
+/** Rejoue ce qui attend. Rend vrai si plus rien n'attend. Sans compte : rien, ce sont des conversations de l'appareil. */
+async function viderEffacements(fetchImpl: typeof fetch): Promise<boolean> {
+  let reste = effacementsEnAttente()
+  for (const id of [...reste]) {
+    try {
+      const r = await fetchImpl(id === "*" ? "/api/v1/conversations" : `/api/v1/conversations/${encodeURIComponent(id)}`, { method: "DELETE" })
+      if (!r.ok) continue
+      reste = reste.filter((x) => x !== id)
+    } catch {
+      // Réseau coupé : la prochaine page rejoue.
+    }
+  }
+  poser(CLE_EFFACEMENTS, JSON.stringify(reste))
+  return reste.length === 0
+}
+
+/** L'élève efface une conversation, ou toutes (`*`). L'effacement local ne suffisait pas : elle restait en base, et revenait à la page suivante (revue du 05/11). */
+export function effacerSurLeServeur(id: string | "*", fetchImpl: typeof fetch = fetch): void {
+  if (!connecte) return
+  if (id === "*") envoyes.clear()
+  else envoyes.delete(id)
+  poser(CLE_EFFACEMENTS, JSON.stringify([...new Set([...effacementsEnAttente(), id])]))
+  void viderEffacements(fetchImpl)
+}
+
 export interface ArriveeOptions {
   fetchImpl?: typeof fetch
 }
@@ -58,7 +93,8 @@ export async function envoyerConversation(c: StoredConversation, fetchImpl: type
       statut = 0
     }
     if (statut === 200) return "ok"
-    if (statut === 409) {
+    // 409 : sensible. 410 : effacée depuis un autre appareil. Dans les deux cas elle n'ira plus au serveur.
+    if (statut === 409 || statut === 410) {
       marquerLocale(c.id)
       return "locale"
     }
@@ -105,6 +141,8 @@ export async function arrivee(conversations: StoredConversation[], poserHistoriq
     const moi = (await (await fetchImpl("/api/v1/moi", { cache: "no-store" })).json()) as { connecte?: boolean; appareil_marque?: string | null; onboarding?: string | null }
     connecte = Boolean(moi.connecte)
     if (!moi.connecte || !moi.appareil_marque) return
+    // Avant la relecture : un effacement qui n'est pas passé reviendrait par `fusionner`. S'il échoue encore, on ne relit pas.
+    if (!(await viderEffacements(fetchImpl))) return
     const marque = lire(CLE_MARQUE)
     if (marque === null) {
       const exclues = locales()
@@ -116,7 +154,11 @@ export async function arrivee(conversations: StoredConversation[], poserHistoriq
       }
     }
     poser(CLE_MARQUE, moi.appareil_marque)
-    if (marque !== null && marque !== moi.appareil_marque) return
+    if (marque !== null && marque !== moi.appareil_marque) {
+      // Ce qui est sur l'appareil vient d'un autre compte : sans cette ligne, `envoyerChangements` l'écrivait dans celui-ci au premier changement (revue du 05/11).
+      for (const c of conversations) marquerLocale(c.id)
+      return
+    }
     const { conversations: serveur } = (await (await fetchImpl("/api/v1/conversations", { cache: "no-store" })).json()) as { conversations?: StoredConversation[] }
     if (serveur?.length) {
       for (const c of serveur) envoyes.set(c.id, c.updatedAt)

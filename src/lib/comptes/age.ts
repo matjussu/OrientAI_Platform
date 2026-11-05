@@ -2,6 +2,8 @@
  * Âge minimum (décision du 03/11 : à partir de 15 ans). Contrôlé côté serveur, à l'heure de Paris. L'âge n'est jamais demandé au navigateur.
  * Né un 29 février : l'anniversaire tombe le 1er mars les années non bissextiles (choix : le jour où l'âge est certainement atteint).
  */
+import { sabotage } from "./sabotage"
+
 export const AGE_MINIMUM = 15
 export const AGE_MAJORITE = 18
 
@@ -31,7 +33,7 @@ export function jugerNaissance(naissance: string, aujourdhui = aujourdhuiParis()
   if (!lireDate(naissance)) return { ok: false, raison: "format" }
   if (naissance > aujourdhui) return { ok: false, raison: "futur" }
   if (anniversaire(naissance, 120) < aujourdhui) return { ok: false, raison: "trop_ancien" }
-  if (anniversaire(naissance, AGE_MINIMUM) > aujourdhui && process.env.CLAIRIERE_SABOTAGE_COMPTES !== "age_ignore") return { ok: false, raison: "trop_jeune" }
+  if (anniversaire(naissance, AGE_MINIMUM) > aujourdhui && !sabotage("age_ignore")) return { ok: false, raison: "trop_jeune" }
   const majeurLe = anniversaire(naissance, AGE_MAJORITE)
   return { ok: true, mineur: majeurLe > aujourdhui, majeurLe }
 }
