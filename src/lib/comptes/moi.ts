@@ -1,0 +1,66 @@
+/**
+ * `GET /api/v1/moi` (docs/comptes/CONTRACT.md, section 6). Sans cache : la barre lit cette réponse, le serveur garde le dernier mot.
+ * L2 : compte, profil, droit. L3 ajoute le compteur (`reste`, `retour_le`, `pause`) par `lireCompteur`.
+ */
+import { base } from "./base"
+import { droitOuvert } from "./droits"
+import { etapeDe, lireProfil, prenomDe } from "./profil"
+import { compteDepuisSession } from "./session"
+
+export interface EtatCompteur {
+  reste: number | null
+  retour_le: string | null
+  pause: null | { motif: "quarante" | "blocage" | "budget" | "indisponible"; leve_le: string | null }
+}
+
+export interface Moi extends EtatCompteur {
+  connecte: boolean
+  offre: "gratuit" | "mois" | "pack"
+  mineur: boolean | null
+  payeur: "eleve" | "parent" | null
+  resiliation_le: string | null
+  fin_le: string | null
+  onboarding: "naissance" | "classe" | "filiere" | "prenom" | null
+  email: string | null
+  prenom: string | null
+  classe: string | null
+  voie: string | null
+  notifications: boolean
+  appareil_marque: string | null
+}
+
+const iso = (d: Date | null | undefined) => (d ? new Date(d).toISOString() : null)
+
+export const MOI_SANS_COMPTE: Moi = {
+  connecte: false, offre: "gratuit", reste: 1, retour_le: null, pause: null, mineur: null, payeur: null, resiliation_le: null, fin_le: null,
+  onboarding: null, email: null, prenom: null, classe: null, voie: null, notifications: false, appareil_marque: null,
+}
+
+export async function lireMoi(
+  entetes: Headers,
+  compteur: (c: { compteId: string | null; premium: boolean }) => Promise<EtatCompteur> = async ({ premium }) => ({ reste: premium ? null : 5, retour_le: null, pause: null }),
+  marque: (compteId: string) => string | null = () => null,
+): Promise<Moi> {
+  const compte = await compteDepuisSession(entetes)
+  if (!compte) return { ...MOI_SANS_COMPTE, ...(await compteur({ compteId: null, premium: false })) }
+  const [profil, droit] = await Promise.all([lireProfil(compte.id), droitOuvert(compte.id)])
+  // Une seule écriture par jour au plus : sert à l'effacement après 12 mois sans connexion.
+  await base().query("UPDATE profils SET derniere_activite = now() WHERE compte_id = $1 AND derniere_activite < now() - interval '1 day'", [compte.id])
+  const majeurLe = profil?.majeur_le ? new Date(`${profil.majeur_le}T00:00:00+01:00`) : null
+  return {
+    connecte: true,
+    offre: droit?.offre ?? "gratuit",
+    ...(await compteur({ compteId: compte.id, premium: Boolean(droit) })),
+    mineur: majeurLe ? majeurLe.getTime() > Date.now() : null,
+    payeur: droit?.payeur ?? null,
+    resiliation_le: iso(droit?.fin_prevue),
+    fin_le: iso(droit?.fin_le),
+    onboarding: etapeDe(profil),
+    email: compte.email,
+    prenom: await prenomDe(compte.id, profil?.prenom_chiffre ?? null),
+    classe: profil?.classe ?? null,
+    voie: profil?.voie ?? null,
+    notifications: profil?.notifications ?? false,
+    appareil_marque: marque(compte.id),
+  }
+}

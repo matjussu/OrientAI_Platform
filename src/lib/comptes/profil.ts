@@ -1,0 +1,141 @@
+/**
+ * Profil et onboarding (docs/comptes/CONTRACT.md, section 7). Prénom et date de naissance chiffrés ; `majeur_le` en clair pour les règles sans déchiffrer.
+ * Refus sous 15 ans : le compte vient d'être créé par le code (l'e-mail passe avant la date), il est supprimé dans la même transaction, sans trace nominative.
+ */
+import { createHash } from "node:crypto"
+
+import type { PoolClient } from "pg"
+import { z } from "zod"
+
+import { jugerNaissance } from "./age"
+import { base, transaction } from "./base"
+import { chiffrer, cleDuCompte, dechiffrer } from "./chiffre"
+import { CLASSES, voiesDe } from "./listes"
+import { sabotage } from "./sabotage"
+
+export type Etape = "naissance" | "classe" | "filiere" | "prenom" | null
+
+export interface LigneProfil {
+  naissance_chiffree: string | null
+  prenom_chiffre: string | null
+  majeur_le: string | null
+  classe: string | null
+  voie: string | null
+  onboarding_fini_le: Date | null
+  notifications: boolean
+}
+
+export const etapeDe = (p: LigneProfil | null): Etape => {
+  if (!p?.naissance_chiffree) return "naissance"
+  if (!p.classe) return "classe"
+  if (!p.voie) return "filiere"
+  return p.onboarding_fini_le ? null : "prenom"
+}
+
+export const PatchProfilSchema = z
+  .object({
+    naissance: z.string().optional(),
+    classe: z.enum(CLASSES).optional(),
+    voie: z.string().max(60).optional(),
+    prenom: z.string().trim().max(40).optional(),
+    notifications: z.boolean().optional(),
+    fini: z.literal(true).optional(),
+  })
+  .strict()
+export type PatchProfil = z.infer<typeof PatchProfilSchema>
+
+export type ResultatProfil =
+  | { ok: true; profil: LigneProfil }
+  | { ok: false; statut: 400 | 403 | 409; code: "VALIDATION_ERROR" | "AGE_REFUSE"; message: string; supprime?: boolean }
+
+const hacherCompte = (id: string) => createHash("sha256").update(`compte:${id}`).digest("hex")
+
+/** Supprime le compte et tout ce qui en dépend (clés étrangères en cascade). `effacements` garde le seul hachage, 8 jours (étude du 03/11, 7.4). */
+export async function effacerCompte(client: Pick<PoolClient, "query">, compteId: string, email: string): Promise<void> {
+  await client.query("INSERT INTO effacements (compte_hache, purger_le) VALUES ($1, now() + interval '8 days') ON CONFLICT (compte_hache) DO NOTHING", [hacherCompte(compteId)])
+  if (sabotage("suppression_partielle")) {
+    await client.query("DELETE FROM sessions WHERE compte_id = $1", [compteId])
+    return
+  }
+  await client.query("DELETE FROM codes WHERE identifiant LIKE $1", [`%${email.toLowerCase()}%`])
+  await client.query("DELETE FROM envois_codes WHERE cle = $1", [email.toLowerCase()])
+  await client.query("DELETE FROM comptes WHERE id = $1", [compteId])
+}
+
+export async function modifierProfil(compteId: string, email: string, p: PatchProfil): Promise<ResultatProfil> {
+  return transaction(async (client) => {
+    await client.query("INSERT INTO profils (compte_id) VALUES ($1) ON CONFLICT (compte_id) DO NOTHING", [compteId])
+    const { rows } = await client.query<LigneProfil>("SELECT * FROM profils WHERE compte_id = $1 FOR UPDATE", [compteId])
+    const actuel = rows[0]
+    const cle = await cleDuCompte(client, compteId)
+    const sets: string[] = []
+    const vals: unknown[] = []
+    const poser = (colonne: string, valeur: unknown) => {
+      vals.push(valeur)
+      sets.push(`${colonne} = $${vals.length + 1}`)
+    }
+
+    if (p.naissance !== undefined) {
+      if (actuel.naissance_chiffree) return { ok: false as const, statut: 409 as const, code: "VALIDATION_ERROR" as const, message: "Date de naissance déjà renseignée." }
+      const verdict = jugerNaissance(p.naissance)
+      if (!verdict.ok) {
+        if (verdict.raison === "trop_jeune") {
+          if (!sabotage("refus_sans_suppression")) await effacerCompte(client, compteId, email)
+          return { ok: false as const, statut: 403 as const, code: "AGE_REFUSE" as const, message: "Clairière est ouvert à partir de 15 ans.", supprime: !sabotage("refus_sans_suppression") }
+        }
+        return { ok: false as const, statut: 400 as const, code: "VALIDATION_ERROR" as const, message: "Date de naissance invalide." }
+      }
+      poser("naissance_chiffree", chiffrer(p.naissance, cle, `naissance:${compteId}`))
+      poser("majeur_le", verdict.majeurLe)
+    }
+    const classe = p.classe ?? actuel.classe
+    if (p.classe !== undefined) {
+      poser("classe", p.classe)
+      // Changer de classe peut rendre la voie invalide : elle se redemande.
+      if (actuel.voie && !voiesDe(p.classe).includes(actuel.voie)) poser("voie", null)
+    }
+    if (p.voie !== undefined) {
+      if (!classe || !voiesDe(classe).includes(p.voie)) return { ok: false as const, statut: 400 as const, code: "VALIDATION_ERROR" as const, message: "Voie invalide pour cette classe." }
+      poser("voie", p.voie)
+    }
+    if (p.prenom !== undefined) poser("prenom_chiffre", p.prenom ? (sabotage("profil_en_clair") ? p.prenom : chiffrer(p.prenom, cle, `prenom:${compteId}`)) : null)
+    if (p.notifications !== undefined) {
+      poser("notifications", p.notifications)
+      await client.query("INSERT INTO consentements (compte_id, sujet, version_texte, valeur) VALUES ($1, 'notifications', 'v1', $2)", [compteId, p.notifications])
+    }
+    if (p.fini) {
+      const apres = { ...actuel, naissance_chiffree: actuel.naissance_chiffree ?? (p.naissance ? "x" : null), classe, voie: p.voie ?? actuel.voie }
+      if (etapeDe(apres) !== "prenom") return { ok: false as const, statut: 400 as const, code: "VALIDATION_ERROR" as const, message: "Onboarding incomplet." }
+      sets.push("onboarding_fini_le = now()")
+    }
+    if (!sets.length) return { ok: true as const, profil: actuel }
+    const { rows: maj } = await client.query<LigneProfil>(`UPDATE profils SET ${sets.join(", ")}, modifie_le = now() WHERE compte_id = $1 RETURNING *`, [compteId, ...vals])
+    return { ok: true as const, profil: maj[0] }
+  })
+}
+
+export async function lireProfil(compteId: string): Promise<LigneProfil | null> {
+  const { rows } = await base().query<LigneProfil>("SELECT * FROM profils WHERE compte_id = $1", [compteId])
+  return rows[0] ?? null
+}
+
+export async function prenomDe(compteId: string, chiffre: string | null): Promise<string | null> {
+  if (!chiffre) return null
+  return dechiffrer(chiffre, await cleDuCompte(base(), compteId), `prenom:${compteId}`)
+}
+
+/** Onboarding abandonné : aucune question ne part sans âge connu, et le compte s'efface après 7 jours (supposé, étude v2, section 4). */
+export async function nettoyerAbandons(jours = 7): Promise<number> {
+  const { rows } = await base().query<{ id: string; email: string }>(
+    `SELECT c.id, c.email FROM comptes c LEFT JOIN profils p ON p.compte_id = c.id
+     WHERE c.cree_le < now() - ($1 || ' days')::interval AND (p.compte_id IS NULL OR p.naissance_chiffree IS NULL)`,
+    [String(jours)],
+  )
+  for (const c of rows) await transaction((client) => effacerCompte(client, c.id, c.email))
+  return rows.length
+}
+
+/** Rejoué après une restauration de sauvegarde (étude du 03/11, 7.4), et purge des hachages passés 8 jours. */
+export async function purgerEffacements(): Promise<void> {
+  await base().query("DELETE FROM effacements WHERE purger_le < now()")
+}

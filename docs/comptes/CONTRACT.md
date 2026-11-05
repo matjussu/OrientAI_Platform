@@ -239,10 +239,10 @@ Toutes sous `/api`, Hono, `basePath` existant. **C1** = Claudette 1, **C2** = Cl
 
 | Route | Auteur | Note |
 |---|---|---|
-| `/api/auth/*` | C1 | Better Auth. `POST /api/auth/email-otp/send-verification-otp` `{email, type:"sign-in"}`, `POST /api/auth/sign-in/email-otp` `{email, otp}`. Codes d'échec : section 8 |
+| `/api/auth/*` | C1 | Better Auth 1.7.17. `POST /api/auth/email-otp/send-verification-otp` `{email, type:"sign-in"}`, `POST /api/auth/sign-in/email-otp` `{email, otp}`, `POST /api/auth/sign-out`. **Joué sur PostgreSQL le 05/11.** Codes d'échec : section 8 |
 | `GET /v1/moi` | C1 | Section 6 |
-| `PATCH /v1/profil` | C1 | `{naissance?, classe?, voie?, prenom?, notifications?}`, `naissance` au format `AAAA-MM-JJ`. Moins de 15 ans : **compte supprimé dans la transaction**, session révoquée, 403 `AGE_REFUSE`. Date déjà posée : 409 |
-| `POST /v1/compte/email`, `/v1/compte/email/confirmer` | C1 | Code maison à la nouvelle adresse, avis à l'ancienne. Stripe suit par événement (C2 s'y branche) |
+| `PATCH /v1/profil` | C1 | `{naissance?, classe?, voie?, prenom?, notifications?, fini?}`, `naissance` au format `AAAA-MM-JJ`, `fini: true` clôt l'étape du prénom, qui reste facultatif. Rend le même corps que `/moi`. Plusieurs champs à la fois sont acceptés. Moins de 15 ans : **compte supprimé dans la transaction**, session révoquée, 403 `AGE_REFUSE`. Date déjà posée : 409 |
+| `POST /v1/compte/email` `{email}`, `/v1/compte/email/confirmer` `{email, code}` | C1 | Code à la nouvelle adresse par le greffon (`changeEmail`, présent en 1.7.17, contrairement à l'étude v2), avis à l'ancienne. Une adresse déjà prise reçoit la même réponse, sans code. Stripe suit par événement (C2 s'y branche) |
 | `POST /v1/session/deconnexion` | C1 | `/api/auth/sign-out` suffit, le site efface l'appareil |
 | `DELETE /v1/compte` | C1 | Résiliation par `resilierPourSuppression()`, écrite par C2. Parent prévenu |
 | `GET /v1/conversations`, `PUT /v1/conversations/:id`, `DELETE /v1/conversations/:id`, `DELETE /v1/conversations`, `POST /v1/conversations/import` | C1 | Section 7.2 |
@@ -291,7 +291,7 @@ C'est C1 qui les ajoute dans `src/lib/api/schemas.ts`, premier commit sur le sit
 
 - **Base :** conteneur `clairiere-dev`, postgres 17, port 5433, posé par C1. `postgres://clairiere:clairiere@localhost:5433/<base>`. C1 : `clairiere_serveur`. C2 : `clairiere_ecran`. Tests : une base jetable par passe. Migrations : `pnpm db:migrer`.
 - **E-mails affichés sans envoi :** `CLAIRIERE_COURRIEL=affiche`, seul mode possible hors prod, par défaut hors prod. `GET /api/dev/courriels?a=<adresse>` rend les derniers messages, code compris. **Refusée quand `VERCEL_ENV=production`, et ce refus a son test.** Le mode réel exige `CLAIRIERE_COURRIEL=scaleway` et sa clé.
-- **Faux moteur :** `scripts/comptes/faux-moteur.mjs` dans le site, port 8901. Il vérifie le vrai billet par les vecteurs, rejoue `mur`, `done`, `error`, et envoie un vrai avis signé. Son comportement se règle par la question : « faux:crise », « faux:mal_etre », « faux:panne », « faux:lent ». `ORIENTIA_API_URL=http://localhost:8901`.
+- **Faux moteur :** `scripts/comptes/faux_moteur.py` du dépôt moteur, port 8901. C'est le vrai serveur de `src/api`, filtre et cerveau doublés : vrai billet, vrais verrous, vrai budget, vrai avis signé, aucun appel payant. La question règle le scénario : « faux:crise », « faux:mal_etre », « faux:leger », « faux:bonjour », « faux:panne », « faux:lent », « faux:filtre ». `ORIENTIA_API_URL=http://localhost:8901`.
 
 ## 10. Ce qui bouge par rapport à l'étude v2
 
@@ -306,7 +306,7 @@ C'est C1 qui les ajoute dans `src/lib/api/schemas.ts`, premier commit sur le sit
 
 ## 11. Ce que ce contrat n'établit pas
 
-- **Better Auth :** chemins et codes de la section 7 lus dans sa doc le 03/11 et le 04/11, jamais joués. À corriger ici à la première mesure de L2.
+- **Boîtes réelles :** aucun vrai e-mail n'est parti. Le transport Scaleway est écrit d'après sa doc, jamais joué.
 - **Vercel Preview protégée :** l'avis du moteur vers une préversion protégée n'a pas été essayé (supposé : jeton de contournement). Le faux moteur couvre le local.
 - **Délais de l'avis et plafond de 20 tours en vol :** supposés.
 - **Stripe :** rien ne dépend de lui dans ce contrat, hormis les signatures de `droits.ts`.

@@ -5,6 +5,7 @@ import { z } from "zod"
 
 import { QuestionInputSchema } from "@/lib/api/schemas"
 import { billetDuTour, entreeAdresse } from "@/lib/comptes/billet"
+import { comptes } from "@/lib/comptes/routes"
 import {
   COUNSELOR_SUMMARY_SYSTEM_PROMPT,
   formatConversationForSummary,
@@ -28,6 +29,9 @@ export const maxDuration = 300
 const V1_RETIRE = "Le v1 est retiré depuis le 01/10/2026 ; la plateforme utilise /v2/answer/stream."
 
 const app = new Hono().basePath("/api")
+
+// Comptes et abonnements (docs/comptes/CONTRACT.md, section 7) : Better Auth et les routes du compte.
+app.route("/", comptes)
 
 app.get("/health", (c) =>
   c.json({ ok: true, service: "orientai-platform", time: new Date().toISOString() }),
@@ -651,3 +655,6 @@ app.post(
 
 export const GET = handle(app)
 export const POST = handle(app)
+export const PATCH = handle(app)
+export const PUT = handle(app)
+export const DELETE = handle(app)

@@ -3,7 +3,7 @@
  * `ORIENTIA_BILLET=exige`, filtre et cerveau doublés (OrientIA scripts/comptes/faux_moteur.py). Aucun appel payant.
  *
  * Budget réglé à 0,60 USD : `gratuit` passe en pause à 0,48, et chaque tour doublé coûte 0,14.
- *   flock -o /tmp/clairiere-lourd.lock node verify/comptes-l1.verif.mjs
+ *   flock -o /tmp/clairiere-lourd.lock sh -c './node_modules/.bin/next build && node verify/comptes-l1.verif.mjs'
  */
 import { spawn } from "node:child_process"
 
@@ -39,13 +39,15 @@ const attendre = async (url, ms = 180_000) => {
 const sante = async () => (await fetch(`${MOTEUR}/health`)).json()
 
 let code = 1
+const appels = []
 try {
   lancer(PY, ["scripts/comptes/faux_moteur.py"], MOTEUR_DIR, {
     PORT: String(portMoteur), PYTHONPATH: ".", ORIENTIA_BILLET: "exige", CLAIRIERE_BILLET_SECRET: SECRET, ORIENTIA_BUDGET_JOUR_USD: "0.6",
     ORIENTIA_ETAT_DIR: ETAT, ORIENTIA_SIGNALEMENTS_DIR: ETAT,
   })
   await attendre(`${MOTEUR}/health`)
-  lancer("./node_modules/.bin/next", ["dev", "--port", String(portSite)], process.cwd(), {
+  // Un build, pas `next dev` : son double montage (React StrictMode) déclenche le nettoyage de `useTour`, qui arrête le tour dès le départ (mesuré le 05/11).
+  lancer("./node_modules/.bin/next", ["start", "--port", String(portSite)], process.cwd(), {
     ORIENTIA_API_URL: MOTEUR, CLAIRIERE_BILLET_SECRET: SECRET, CLAIRIERE_SUJET_SECRET: SUJET,
   })
   await attendre(`${BASE}/api/health`)
@@ -55,11 +57,12 @@ try {
   const sansBillet = await fetch(`${MOTEUR}/v2/answer/stream`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question: "Quelles licences ?", conversation_id: "conversation-directe" }) })
   check(sansBillet.status === 401, `appel direct sans billet : ${sansBillet.status}`)
 
-  const s = await launchPage({ device: { width: 1280, height: 860 } })
+  var s = await launchPage({ device: { width: 1280, height: 860 } })
   const p = s.page
   const zone = p.locator(".cq-ordi")
-  const appels = []
   p.on("response", (r) => { if (/\/api\/v1\/(titre|ask\/stream)/.test(r.url())) appels.push([new URL(r.url()).pathname, r.status()]) })
+  p.on("requestfailed", (r) => { if (/\/api\/v1\//.test(r.url())) appels.push([new URL(r.url()).pathname, r.failure()?.errorText]) })
+  p.on("request", (r) => { if (r.url().endsWith("/titre")) appels.push(["demande titre", r.postData()]) })
 
   const accueil = async (question) => {
     await p.goto(`${BASE}/`)
@@ -99,10 +102,21 @@ try {
 
   // 4. La détresse reste servie, budget atteint.
   await accueil("faux:crise je veux en finir")
-  await zone.getByText("Texte de crise du faux moteur").first().waitFor({ timeout: 30_000 })
-  check(true, "crise servie, budget atteint")
+  // Le site montre la crise en écran structuré (`done.crise`, contrat C1), pas le texte du jeton.
+  await zone.getByText("3114").first().waitFor({ timeout: 30_000 })
+  check((await zone.getByText(/détresse importante/).count()) > 0, "crise servie avec ses numéros, budget atteint")
   await accueil("faux:mal_etre je me sens nul, une autre licence ?")
   await zone.getByText(/Besoin d'en parler/).first().waitFor({ timeout: 30_000 })
+  // Playwright compte comme visible un élément à opacité 0 : la garantie porte sur ce que l'élève lit, une fois l'arrivée finie (oracle vision du 05/11).
+  await p.waitForTimeout(4_000)
+  const aide = await zone.getByText(/Besoin d'en parler/).first().evaluate((n) => {
+    let o = 1
+    for (let e = n; e; e = e.parentElement) o = Math.min(o, Number(getComputedStyle(e).opacity))
+    const r = n.getBoundingClientRect()
+    return { opacite: o, hauteur: r.height, numero: document.querySelector(".cq-ordi")?.innerText.includes("3114") }
+  })
+  check(aide.opacite === 1 && aide.hauteur > 0, `l'aide se lit vraiment à l'écran : opacité ${aide.opacite}, hauteur ${aide.hauteur}`)
+  check(aide.numero === true, "le numéro 3114 est à l'écran")
   check((await zone.getByText("Réponse du faux moteur").count()) === 0, "mal-être servi avec l'aide seule, sans cerveau")
 
   const graves = s.consoleErrors.filter((e) => !/409|Failed to load resource/.test(e))
@@ -110,6 +124,15 @@ try {
   await p.screenshot({ path: "verify/captures/comptes-l1-detresse.png" })
   await s.close()
   code = 0
+} catch (e) {
+  // L'état réel de la page au moment de l'échec : sans lui, on ne sait pas si le défaut est dans le produit ou dans le scénario.
+  if (s) {
+    await s.page.screenshot({ path: "verify/captures/comptes-l1-echec.png" }).catch(() => {})
+    console.error("console :", JSON.stringify(s.consoleErrors.slice(0, 8)))
+    console.error("appels :", JSON.stringify(appels))
+    console.error("page :", (await s.page.evaluate(() => document.body.innerText).catch(() => "")).slice(0, 800))
+  }
+  throw e
 } finally {
   for (const c of enfants) c.kill("SIGTERM")
   // Par le port : `next dev` a un enfant `next-server` qui survivrait, et garderait le verrou lourd hérité de `flock`.
