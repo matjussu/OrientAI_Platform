@@ -11,6 +11,11 @@ export type Sabotage =
   | "solde_double" // un second avis solde encore
   | "sensible_stockee" // une conversation sensible reste en base
   | "effacement_partiel" // l'effacement laisse les conversations
+  | "tache_sans_secret" // la tâche quotidienne s'ouvre à n'importe qui
+  | "tache_panne_muette" // une étape en panne se dit réussie
+  | "tache_retard_muet" // plus aucun passage, et personne n'est prévenu
+  | "rejeu_inerte" // le rejeu des effacements ne retire rien
+  | "courriels_ouverts" // la route des e-mails affichés ignore son drapeau
 
 /** Posé par erreur en production, un levier n'y fait rien : l'âge ou l'effacement ne tiennent pas à l'absence d'une variable. Sous vitest, le test du refus en production a besoin de `courriel_prod_affiche`. */
 export const sabotage = (s: Sabotage) => process.env.CLAIRIERE_SABOTAGE_COMPTES === s && (process.env.VERCEL_ENV !== "production" || Boolean(process.env.VITEST))

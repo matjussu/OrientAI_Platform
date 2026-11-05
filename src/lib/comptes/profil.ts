@@ -136,17 +136,35 @@ export async function prenomDe(compteId: string, chiffre: string | null): Promis
 }
 
 /** Onboarding abandonné : aucune question ne part sans âge connu, et le compte s'efface après 7 jours (supposé, étude v2, section 4). */
-export async function nettoyerAbandons(jours = 7): Promise<number> {
+export async function nettoyerAbandons(jours = 7, reste: () => boolean = () => true): Promise<number> {
   const { rows } = await base().query<{ id: string; email: string }>(
     `SELECT c.id, c.email FROM comptes c LEFT JOIN profils p ON p.compte_id = c.id
      WHERE c.cree_le < now() - ($1 || ' days')::interval AND (p.compte_id IS NULL OR p.naissance_chiffree IS NULL)`,
     [String(jours)],
   )
+  let n = 0
+  for (const c of rows) {
+    if (!reste()) break
+    await transaction((client) => effacerCompte(client, c.id, c.email))
+    n++
+  }
+  return n
+}
+
+/**
+ * Ce qui avait été effacé le redevient (étude du 03/11, 7.4) : même effacement complet qu'à la demande, adresses et codes compris. Rend le nombre de comptes retirés, 0 en temps normal : un id n'est jamais réattribué.
+ * **`effacements` vit dans la base restaurée** : un instantané ne connaît pas les effacements faits après lui, et seul l'export pris avant la restauration les rend (`reinjecterEffacements`, mesuré dans `taches.test.ts`).
+ */
+export async function rejouerEffacements(): Promise<number> {
+  if (sabotage("rejeu_inerte")) return 0
+  const { rows } = await base().query<{ id: string; email: string }>(
+    `SELECT c.id, c.email FROM comptes c JOIN effacements e ON e.compte_hache = encode(sha256(convert_to('compte:' || c.id, 'UTF8')), 'hex')`,
+  )
   for (const c of rows) await transaction((client) => effacerCompte(client, c.id, c.email))
   return rows.length
 }
 
-/** Rejoué après une restauration de sauvegarde (étude du 03/11, 7.4), et purge des hachages passés 8 jours. */
+/** Les hachages passés 8 jours : les instantanés en gardent 7 (étude du 03/11, 7.4). */
 export async function purgerEffacements(): Promise<void> {
   await base().query("DELETE FROM effacements WHERE purger_le < now()")
 }
@@ -158,4 +176,13 @@ export async function purgerTraces(): Promise<void> {
   await base().query("DELETE FROM limites WHERE dernier_appel < $1", [Date.now() - 86_400_000])
   await base().query("DELETE FROM plafonds_visiteurs WHERE jour < (now() AT TIME ZONE 'Europe/Paris')::date - 1")
   await base().query("DELETE FROM conversations_sensibles WHERE depuis < now() - interval '13 months'")
+  // Rétention du 05/11 (ordre 2026-11-05-0535) : ces tables n'avaient aucune purge. Durées supposées, sauf les lignes qui ne servent plus à rien, à relire avec l'avis juridique (QUESTIONS-MATTEO, 12).
+  await base().query("DELETE FROM sessions WHERE expire_le < now()") // IP et navigateur d'une session morte
+  await base().query("DELETE FROM quotas WHERE fenetre < now() - interval '14 days'") // la fenêtre court du samedi au samedi
+  await base().query("DELETE FROM couts_jour WHERE jour < (now() AT TIME ZONE 'Europe/Paris')::date - 7") // seul le jour courant est lu
+  await base().query("UPDATE tours SET adresse_hachee = NULL WHERE adresse_hachee IS NOT NULL AND etat NOT IN ('reserve', 'lance') AND jour < (now() AT TIME ZONE 'Europe/Paris')::date - 1") // ne sert qu'à rendre le plafond du jour
+  await base().query("DELETE FROM tours WHERE cree_le < now() - interval '13 months'")
+  await base().query("DELETE FROM pauses WHERE leve_le < now() - interval '13 months'")
+  await base().query("DELETE FROM evenements_stripe WHERE recu_le < now() - interval '90 days'")
+  await base().query("DELETE FROM me_prevenir WHERE cree_le < now() - interval '12 months'")
 }

@@ -13,7 +13,8 @@ import { creerCode } from "./codes"
 import { pauseActive, solderToutesPannes } from "./compteur"
 import { droitOuvert, fermerDroit, ouvrirDroit } from "./droits"
 import { envoyerCourriel } from "./courriel"
-import { courrielDroitOuvert, courrielFinAcces } from "./gabarits"
+import { courrielDroitOuvert } from "./gabarits"
+import { etatTacheQuotidienne } from "./taches"
 
 export const outil = new Hono()
 
@@ -119,16 +120,5 @@ outil.get("/jour", async (c) => {
     `SELECT count(*)::int AS tours, count(*) FILTER (WHERE commercial = 1)::int AS questions, coalesce(round(sum(cout_usd), 2), 0)::float AS cout_usd, count(DISTINCT sujet)::int AS sujets
      FROM tours WHERE jour = (now() AT TIME ZONE 'Europe/Paris')::date`,
   )
-  return c.json({ ...rows[0], pannes_soldees: await solderToutesPannes() })
+  return c.json({ ...rows[0], pannes_soldees: await solderToutesPannes(), tache_quotidienne: await etatTacheQuotidienne() })
 })
-
-/** Fin d'accès atteinte : retour au gratuit, e-mail une seule fois (étude v2, section 4). Tâche planifiée. */
-export async function fermerDroitsExpires(): Promise<number> {
-  const { rows } = await base().query<{ email: string }>(
-    `UPDATE droits d SET ferme_le = now(), motif_fermeture = 'fin' FROM comptes c
-     WHERE c.id = d.compte_id AND d.ferme_le IS NULL AND d.fin_le IS NOT NULL AND d.fin_le <= now()
-     RETURNING c.email`,
-  )
-  for (const r of rows) await envoyerCourriel(courrielFinAcces(r.email)).catch((e) => console.error(JSON.stringify({ tache: "fin_acces", erreur: (e as Error).message.slice(0, 160) })))
-  return rows.length
-}

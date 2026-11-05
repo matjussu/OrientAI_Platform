@@ -77,7 +77,7 @@ try {
   await attendre(`${MOTEUR}/health`)
   lancer("./node_modules/.bin/next", ["start", "--port", String(portSite)], process.cwd(), {
     ORIENTIA_API_URL: MOTEUR, CLAIRIERE_SUJET_SECRET: "verif-sujet", DATABASE_URL: DB, BETTER_AUTH_SECRET: "verif-better-auth-au-moins-32-octets-ici", BETTER_AUTH_URL: BASE,
-    CLAIRIERE_CLE_MAITRESSE: Buffer.alloc(32, 9).toString("base64"), CLAIRIERE_COURRIEL: "affiche", ...SECRETS,
+    CLAIRIERE_CLE_MAITRESSE: Buffer.alloc(32, 9).toString("base64"), CLAIRIERE_COURRIEL: "affiche", CLAIRIERE_DEV_COURRIELS: "1", ...SECRETS,
   })
   await attendre(`${BASE}/api/health`)
 

@@ -7,7 +7,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { oublierAuth } from "../auth"
 import * as G from "../gabarits"
 import { ouvrirDroit } from "../droits"
-import { fermerDroitsExpires } from "../outil"
+import { fermerDroitsExpires } from "../droits"
 import { creerBaseDeTest, monterEnv } from "./base-test"
 import { adresse, appeler, inscrire } from "./parcours"
 

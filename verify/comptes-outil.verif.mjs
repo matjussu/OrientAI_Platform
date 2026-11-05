@@ -21,7 +21,7 @@ let site, code = 1
 try {
   psql(`CREATE DATABASE ${NOM}`)
   execFileSync("node", ["scripts/comptes/migrer.mjs"], { env: { ...process.env, DATABASE_URL: DB }, stdio: "pipe" })
-  site = spawn("./node_modules/.bin/next", ["start", "--port", String(portSite)], { env: { ...process.env, DATABASE_URL: DB, BETTER_AUTH_SECRET: "verif-better-auth-au-moins-32-octets-ici", BETTER_AUTH_URL: BASE, CLAIRIERE_SUJET_SECRET: "verif-sujet", CLAIRIERE_BILLET_SECRET: "verif-billet", CLAIRIERE_AVIS_SECRET: "verif-avis", CLAIRIERE_CLE_MAITRESSE: Buffer.alloc(32, 9).toString("base64"), CLAIRIERE_COURRIEL: "affiche", CLAIRIERE_OUTIL_SECRET: SECRET, ORIENTIA_API_URL: "http://127.0.0.1:1" }, stdio: "ignore" })
+  site = spawn("./node_modules/.bin/next", ["start", "--port", String(portSite)], { env: { ...process.env, DATABASE_URL: DB, BETTER_AUTH_SECRET: "verif-better-auth-au-moins-32-octets-ici", BETTER_AUTH_URL: BASE, CLAIRIERE_SUJET_SECRET: "verif-sujet", CLAIRIERE_BILLET_SECRET: "verif-billet", CLAIRIERE_AVIS_SECRET: "verif-avis", CLAIRIERE_CLE_MAITRESSE: Buffer.alloc(32, 9).toString("base64"), CLAIRIERE_COURRIEL: "affiche", CLAIRIERE_DEV_COURRIELS: "1", CLAIRIERE_OUTIL_SECRET: SECRET, ORIENTIA_API_URL: "http://127.0.0.1:1" }, stdio: "ignore" })
   for (let i = 0; i < 120; i++) {
     try {
       if ((await fetch(`${BASE}/api/health`)).ok) break

@@ -6,6 +6,8 @@
 import type { PoolClient } from "pg"
 
 import { base } from "./base"
+import { envoyerCourriel } from "./courriel"
+import { courrielFinAcces } from "./gabarits"
 
 export type Offre = "mois" | "pack"
 export type Payeur = "eleve" | "parent"
@@ -76,4 +78,15 @@ export async function programmerFin(p: { compteId: string; finLe: Date | null })
 export async function evenementDejaTraite(idStripe: string): Promise<boolean> {
   const { rowCount } = await base().query("INSERT INTO evenements_stripe (id) VALUES ($1) ON CONFLICT DO NOTHING", [idStripe])
   return rowCount === 0
+}
+
+/** Fin d'accès atteinte : retour au gratuit, e-mail une seule fois (étude v2, section 4). Tâche planifiée. */
+export async function fermerDroitsExpires(): Promise<number> {
+  const { rows } = await base().query<{ email: string }>(
+    `UPDATE droits d SET ferme_le = now(), motif_fermeture = 'fin' FROM comptes c
+     WHERE c.id = d.compte_id AND d.ferme_le IS NULL AND d.fin_le IS NOT NULL AND d.fin_le <= now()
+     RETURNING c.email`,
+  )
+  for (const r of rows) await envoyerCourriel(courrielFinAcces(r.email)).catch((e) => console.error(JSON.stringify({ tache: "fin_acces", erreur: (e as Error).message.slice(0, 160) })))
+  return rows.length
 }
