@@ -57,7 +57,7 @@ Le navigateur tire un `tour_cle` (UUID) **par question**, et le renvoie à l'ide
 
 - C'est aussi le `x-request-id` envoyé au moteur, donc le `done.tour_id` déjà lu par les signalements (contrat C3). Une seule identité par tour.
 - Le navigateur le connaît sans que le relais ait à le lui dire : il a `tour_cle`, le titre le passe tel quel (section 5).
-- `tour_cle` absent : le relais rend 400 `VALIDATION_ERROR`. **Sauf pendant le déploiement de L1** : voir la procédure de la PR.
+- `tour_cle` absent (onglet ouvert avant le déploiement) : le relais en tire une, le tour part quand même. Sa reprise après 409 sera un autre tour : la réservation est rendue à chaque 409, donc rien n'est consommé deux fois.
 
 ### 2.3 Refus par le moteur
 
