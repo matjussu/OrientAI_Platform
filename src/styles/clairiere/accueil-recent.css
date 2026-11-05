@@ -1,0 +1,89 @@
+/* Accueil au style récent, ordre 2026-11-05-1950 : structure de main, habillage du récent. Valeurs reprises de offres_a.py
+   (VERT, SOLEIL, FORET, BLANC, TONS_F) et du fond de la bienvenue (#FBF4E2, relevé sur la capture du 05/11). Aucun dégradé,
+   halo, grain ni carte qui se soulève : au survol, seuls les éléments à l'intérieur bougent. */
+.cq-ordi[data-recent] {
+  --r-vert: #127A49; --r-vert-2: #0E6A3E; --r-vert-3: #0B5733; --r-nervure: #3F9A69;
+  --r-soleil: #F6C445; --r-encre: #14352A; --r-blanc: #FFFEFA; --r-creme: #FBF4E2; --r-encre-2: #4A5C50;
+  background: var(--r-creme) !important; color: var(--r-encre) !important;
+}
+
+/* Barre latérale : aplat, plus de dégradé ni de grain. */
+.cq-ordi[data-recent] .side { background: var(--r-vert-3) !important; box-shadow: none !important; }
+.cq-ordi[data-recent] .side .grain { display: none; }
+.cq-ordi[data-recent] .side .nav a i { background: var(--r-vert-2) !important; box-shadow: none !important; }
+.cq-ordi[data-recent] .side .nav a:hover, .cq-ordi[data-recent] .side .ico:hover { background: var(--r-vert-2); }
+.cq-ordi[data-recent] .side .nav a:hover i svg { transform: rotate(-8deg); }
+.cq-ordi[data-recent] .side .nav a i svg { transition: transform 260ms cubic-bezier(.22,1,.36,1); }
+.cq-ordi[data-recent] .side .side-sep { background: var(--r-vert-2) !important; }
+.cq-ordi[data-recent] .side .carte-compte { background: var(--r-vert-2) !important; box-shadow: none !important; }
+.cq-ordi[data-recent] .side .avatar { background: var(--r-soleil) !important; color: var(--r-encre); }
+.cq-ordi[data-recent] .btn-nouvelle { background: var(--r-blanc); color: var(--r-encre); box-shadow: none !important; border-radius: 14px; font-weight: 700; }
+.cq-ordi[data-recent] .btn-nouvelle svg { transition: transform 260ms cubic-bezier(.22,1,.36,1); }
+.cq-ordi[data-recent] .btn-nouvelle:hover svg { transform: rotate(90deg); }
+
+/* Bloc du haut : l'aplat du mur et la scène à la place du dégradé et des halos. */
+.cq-ordi[data-recent] .heros { background: var(--r-vert-2) !important; box-shadow: none !important; }
+.ar-scene { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: inherit; }
+.ar-lisiere { position: absolute; bottom: 0; width: clamp(150px, calc((100% - 720px) / 2 + 24px), 520px); max-height: 92%; }
+.ar-lisiere svg { width: 100%; height: 100%; }
+.ar-gauche { left: -6px; aspect-ratio: 400 / 470; }
+.ar-droite { right: -6px; aspect-ratio: 460 / 470; }
+.ar-sol { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 44px; display: block; }
+.ar-droite .of-sol { animation: ar-leve 1100ms cubic-bezier(.22,1,.36,1) 120ms backwards; transition: transform 1000ms cubic-bezier(.22,1,.36,1); }
+@keyframes ar-leve { from { transform: translateY(120px); } }
+.cq-ordi[data-recent] .heros:has(textarea:focus) .ar-droite .of-sol { transform: translateY(-18px); }
+.ar-scene .of-ar { transform-box: fill-box; transform-origin: 50% 100%; animation: ar-vent ease-in-out infinite; }
+@keyframes ar-vent { 0% { transform: skewX(calc(var(--a) * -1)); } 50% { transform: skewX(var(--a)); } 100% { transform: skewX(calc(var(--a) * -1)); } }
+
+.cq-ordi[data-recent] .heros .salut { color: var(--r-blanc); }
+.cq-ordi[data-recent] .heros .salut span { color: var(--r-soleil) !important; }
+.cq-ordi[data-recent] .heros .mini-barre { background: var(--r-vert-3) !important; box-shadow: none !important; }
+
+/* Champ : un seul aplat, sans anneau ni ombre ; boutons rectangulaires du récent. */
+.cq-ordi[data-recent] .heros form.champ { background: var(--r-blanc); border-radius: 18px; box-shadow: none !important; }
+.cq-ordi[data-recent] .heros .champ textarea::placeholder { color: var(--r-encre-2); }
+.cq-ordi[data-recent] .heros .badge-sources svg { color: var(--r-vert); }
+.cq-ordi[data-recent] .heros .micro { border-radius: 13px; background: transparent; border-color: rgba(20,53,42,.28); color: var(--r-encre); }
+.cq-ordi[data-recent] .heros .envoyer { border-radius: 13px; background: var(--r-soleil); color: var(--r-encre); padding: 0 20px; min-height: 46px; }
+.cq-ordi[data-recent] .heros .envoyer svg { transition: transform 260ms cubic-bezier(.22,1,.36,1); }
+.cq-ordi[data-recent] .heros .envoyer:hover svg { transform: translateY(-3px); }
+
+/* Suggestions : plaques d'aplat, plus de pilules. */
+.cq-ordi[data-recent] .heros .puce { border-radius: 12px; background: var(--r-vert-3); color: var(--r-blanc); font-weight: 600; transition: background-color 160ms ease; }
+.cq-ordi[data-recent] .heros .puce:hover { background: var(--r-encre); color: var(--r-blanc); }
+
+/* Carte « Vos dates » : aplat blanc, feuilles des offres à la place des pastilles. */
+.cq-ordi[data-recent] .frise { background: var(--r-blanc); border: 0; color: var(--r-encre); }
+.cq-ordi[data-recent] .frise-tete { align-items: center; }
+.cq-ordi[data-recent] .frise h2 { color: var(--r-encre); font-size: 18px; letter-spacing: -.02em; }
+.cq-ordi[data-recent] .frise-tete a { color: var(--r-vert); font-weight: 700; font-size: 14.5px; }
+.cq-ordi[data-recent] .frise-tete .fleche { display: inline-block; transition: transform 260ms cubic-bezier(.22,1,.36,1); }
+.cq-ordi[data-recent] .frise-tete a:hover .fleche { transform: translateX(5px); }
+.cq-ordi[data-recent] .jalons::before { background: rgba(18,122,73,.28); top: 9px; }
+.cq-ordi[data-recent] .jalon .pt { width: 20px; height: 20px; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--r-vert); display: grid; place-items: center; }
+.cq-ordi[data-recent] .jalon .pt::before { content: ""; position: absolute; inset: 2px; border-radius: 50%; background: var(--r-blanc); z-index: -1; }
+.cq-ordi[data-recent] .jalon .pt svg { position: relative; width: 20px; height: 20px; transform-origin: 50% 100%; transition: transform 420ms cubic-bezier(.34,1.5,.64,1); }
+.cq-ordi[data-recent] .jalon:hover .pt svg { transform: rotate(-16deg) scale(1.12); }
+.cq-ordi[data-recent] .jalon.proche .pt { color: var(--r-soleil); }
+.cq-ordi[data-recent] .jalon.proche .pt svg { width: 24px; height: 24px; }
+.cq-ordi[data-recent] .jalon .date { color: var(--r-encre); font-size: 24px; letter-spacing: -.035em; }
+.cq-ordi[data-recent] .jalon.proche .date { color: var(--r-vert); }
+.cq-ordi[data-recent] .jalon .quoi { color: var(--r-encre); }
+.cq-ordi[data-recent] .jalon .dans { color: var(--r-encre-2); }
+.cq-ordi[data-recent] .jalon.proche .dans { color: var(--r-vert); font-weight: 700; }
+
+/* Sans compte : même carte, même grille, sans ligne de temps. */
+.ar-sans-compte .ar-apports::before { display: none; }
+.ar-sans-compte-texte { margin: 4px 0 0; font-size: 14.5px; color: var(--r-encre-2); }
+.ar-sans-compte .jalon .pt { margin-bottom: 10px; }
+.ar-sans-compte .jalon .quoi { font-size: 17px; font-weight: 700; letter-spacing: -.02em; }
+.ar-creer { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--r-vert); color: var(--r-blanc); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; transition: background-color 160ms ease; }
+.ar-creer:hover { background: var(--r-vert-3); }
+.ar-creer:active { transform: scale(.97); }
+.cq-ordi[data-recent] :is(.ar-creer, .puce, .envoyer, .micro, .frise-tete a):focus-visible { outline: 3px solid var(--r-encre); outline-offset: 2px; }
+.cq-ordi[data-recent] .heros :is(.puce, .envoyer, .micro):focus-visible { outline-color: var(--r-soleil); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ar-scene .of-ar, .ar-droite .of-sol { animation: none; }
+  .ar-droite .of-sol, .cq-ordi[data-recent] :is(.jalon .pt svg, .fleche, .envoyer svg, .btn-nouvelle svg, .nav a i svg) { transition: none; }
+}

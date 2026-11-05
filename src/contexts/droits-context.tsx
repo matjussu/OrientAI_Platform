@@ -63,3 +63,10 @@ export function DroitsProvider({ children }: { children: ReactNode }) {
     </Contexte.Provider>
   )
 }
+
+/** Maquette de l'accueil (ordre 2026-11-05-1915) seulement : un état de compte forcé par l'adresse, sans session ni base. */
+export function DroitsForces({ moi, children }: { moi: Moi; children: ReactNode }) {
+  const parent = useDroits()
+  const valeur = useMemo(() => ({ ...parent, moi }), [parent, moi])
+  return <Contexte.Provider value={valeur}>{children}</Contexte.Provider>
+}

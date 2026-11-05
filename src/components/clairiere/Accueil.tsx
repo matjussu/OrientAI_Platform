@@ -13,6 +13,7 @@ import { prenomAffiche } from "@/lib/clairiere/prenom"
 import { CLE_RENDEZ_VOUS, lireRendezVous, type RendezVous } from "@/lib/clairiere/rendez-vous"
 import { noterEnvoi } from "@/lib/clairiere/scene"
 
+import { CarteSansCompte, FeuilleJalon, LisieresAccueil } from "./accueil-recent/AccueilRecent"
 import { useCoquille } from "./Coquille"
 import { Grain, Halo } from "./Decor"
 import { IcoChevron, IcoEnvoyer, IcoMenu, IcoMicro, IcoReplier, IcoVerifie } from "./icones"
@@ -150,7 +151,10 @@ function Salut({ taille, centre }: { taille: string; centre: boolean }) {
 }
 
 export function AccueilOrdi({ onSubmit }: Props) {
-  const { repliee, basculerRepli, aujourdhui } = useCoquille()
+  const { repliee, basculerRepli, aujourdhui, recent } = useCoquille()
+  const { moi } = useDroits()
+  // Maquette au style récent (ordre 2026-11-05-1950) : sans compte, la carte « Vos dates » reste, sans frise.
+  const sansFrise = recent && !moi?.connecte
   const champ = useChamp(onSubmit)
   const dictee = useDictee(champ.setValeur)
   const id = useId()
@@ -162,9 +166,15 @@ export function AccueilOrdi({ onSubmit }: Props) {
   return (
     <main id="main" tabIndex={-1} data-vt-logo="" style={{ outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: "column", gap: "12px" }}>
       <section className="heros" data-vt-centre="" style={{ flex: "1", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "22px", padding: "40px", background: "linear-gradient(165deg, #2A4C37 0%, #1F3D2B 40%, #182F21 100%)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.09), 0 1px 2px rgba(31,61,43,.18), 0 18px 40px -18px rgba(31,61,43,.45)" }}>
-        <Halo nom="accueil-ordi-vert" />
-        <Halo nom="accueil-ordi-or" />
-        <Grain style={{ opacity: ".16" }} />
+        {recent ? (
+          <LisieresAccueil />
+        ) : (
+          <>
+            <Halo nom="accueil-ordi-vert" />
+            <Halo nom="accueil-ordi-or" />
+            <Grain style={{ opacity: ".16" }} />
+          </>
+        )}
         {/* Mini-barre barre repliée, toujours rendue et passée en fondu (coquille.css, « Symbole commun ») : elle garde la
             place du symbole commun, posé par la coquille en (32 ; 36,5), 27 px, au pixel du lockup de la barre ouverte ;
             l'atelier la posait en 16 et 17 avec un symbole de 26 px, 6 et 3 px plus loin. */}
@@ -214,6 +224,8 @@ export function AccueilOrdi({ onSubmit }: Props) {
 
       {dates === null ? (
         <div aria-hidden="true" style={{ height: "196px", flex: "none" }} />
+      ) : sansFrise ? (
+        <CarteSansCompte />
       ) : dates.length === 0 ? (
         <Raccourcis />
       ) : (
@@ -222,13 +234,13 @@ export function AccueilOrdi({ onSubmit }: Props) {
           <h2 id={`fr-${id}`}>Vos dates</h2>
           <Link href="/echeances">
             {"Calendrier complet "}
-            <span aria-hidden="true">→</span>
+            <span aria-hidden="true" className="fleche">→</span>
           </Link>
         </div>
         <ol className="jalons" style={{ listStyle: "none", margin: "22px 0 0", padding: "0" }}>
           {dates.map((d, i) => (
             <li key={d.date + d.quoi} className={i === 0 ? "jalon proche" : "jalon"}>
-              <span className="pt" />
+              <span className="pt">{recent && <FeuilleJalon />}</span>
               <span className="date">{d.libelle}</span>
               <span className="quoi">{d.quoi}</span>
               {d.demarche === "rendez-vous" && rdv?.heure && <span className="dans">{heureAffichee(rdv.heure)}</span>}
