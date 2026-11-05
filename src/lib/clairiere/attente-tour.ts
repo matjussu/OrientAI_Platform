@@ -39,6 +39,8 @@ export type NiveauSilence = "premier" | "second" | null
  * pendant toute la durée du tour, puis 200.
  */
 export const CODE_OCCUPEE = "CONVERSATION_OCCUPEE"
+/** Même attente quand une autre conversation du même compte tient le verrou (docs/comptes/CONTRACT.md, 2.3 et section 8). */
+export const CODE_COMPTE_OCCUPE = "COMPTE_OCCUPE"
 
 /**
  * Pas entre deux tentatives. Chaque tentative compte dans le quota du moteur (server.py : 10 requêtes par minute, contrôlé
@@ -95,7 +97,7 @@ export async function* fluxAvecReprise(lancer: () => AsyncIterable<StreamEvent>,
   for (;;) {
     let occupee: StreamEvent | null = null
     for await (const e of lancer()) {
-      if (e.type === "error" && e.code === code) {
+      if (e.type === "error" && (e.code === code || e.code === CODE_COMPTE_OCCUPE)) {
         occupee = e
         break
       }

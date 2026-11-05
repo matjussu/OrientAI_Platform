@@ -31,6 +31,11 @@ export const QuestionInputSchema = z.object({
     .string()
     .regex(/^[A-Za-z0-9_-]{8,64}$/)
     .optional(),
+  /** Clé tirée par le navigateur pour une question, renvoyée telle quelle à chaque reprise (docs/comptes/CONTRACT.md, 2.2). */
+  tour_cle: z
+    .string()
+    .regex(/^[A-Za-z0-9_-]{8,64}$/)
+    .optional(),
 })
 
 /**
@@ -98,6 +103,23 @@ export const ApiErrorSchema = z.object({
     "V2_INDISPONIBLE",
     "MODELE_EN_PANNE",
     "REPONSE_VIDE",
+    // Comptes et abonnements (docs/comptes/CONTRACT.md, section 8)
+    "COMPTE_REQUIS",
+    "QUOTA_EPUISE",
+    "PAUSE",
+    "COMPTE_OCCUPE",
+    "BILLET_INVALIDE",
+    "BILLET_DEJA_UTILISE",
+    "TOUR_INCONNU",
+    "ONBOARDING_REQUIS",
+    "AGE_REFUSE",
+    "SESSION_REQUISE",
+    "CONVERSATION_SENSIBLE",
+    "TOUR_EN_ATTENTE",
+    "CODE_INVALIDE",
+    "CODE_EXPIRE",
+    "TROP_D_ESSAIS",
+    "TROP_DE_CODES",
   ]),
   request_id: z.string().optional(),
 })
@@ -110,6 +132,14 @@ export const ApiErrorSchema = z.object({
  * génère ces événements depuis les seeds locaux.
  */
 export const StreamEventSchema = z.discriminatedUnion("type", [
+  // `mur` (docs/comptes/CONTRACT.md, 3.2) : terminal, comme `error`, jamais sur une détresse. `aide` : le filtre est en panne.
+  z.object({
+    type: z.literal("mur"),
+    code: z.enum(["COMPTE_REQUIS", "QUOTA_EPUISE", "PAUSE"]),
+    motif: z.enum(["quarante", "blocage", "budget", "indisponible"]).nullable().optional(),
+    aide: z.boolean().optional(),
+    request_id: z.string().optional(),
+  }),
   z.object({
     type: z.literal("token"),
     content: z.string(),
