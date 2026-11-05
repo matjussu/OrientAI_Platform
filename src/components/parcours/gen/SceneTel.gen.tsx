@@ -97,8 +97,7 @@ export default function SceneTel({ v, foret }: { v: any; foret: ReactNode }) {
                       <li style={{ "--j": "2" }}>
                         <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" dangerouslySetInnerHTML={{ __html: "<path d=\"M12 1.5C19 7 20 15.5 12 22.5C4 15.5 5 7 12 1.5Z\" fill=\"currentColor\"></path>" }} />
                         <span>
-                          {"Les rappels de vos dates importantes par e-mail"}
-                          {v.rappels_suite}
+                          {v.rappels_txt}
                         </span>
                       </li>
                     </ul>
@@ -164,8 +163,7 @@ export default function SceneTel({ v, foret }: { v: any; foret: ReactNode }) {
                       <li style={{ "--j": "2" }}>
                         <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" dangerouslySetInnerHTML={{ __html: "<path d=\"M12 1.5C19 7 20 15.5 12 22.5C4 15.5 5 7 12 1.5Z\" fill=\"currentColor\"></path>" }} />
                         <span>
-                          {"Les rappels de vos dates importantes par e-mail"}
-                          {v.rappels_suite}
+                          {v.rappels_txt}
                         </span>
                       </li>
                     </ul>

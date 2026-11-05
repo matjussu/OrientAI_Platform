@@ -121,7 +121,7 @@ function scene(cote) {
     else if (x === "[Prix]" && carte?.querySelector('span')?.textContent.includes("Parcoursup")) t.textContent = "{{ prix_parcoursup }}"
     else if (x === "[Prix]" && carte?.textContent.includes("Mon Master")) t.textContent = "{{ prix_monmaster }}"
     else if (x === "[Prix]" && t.closest(".pa-panneau")) t.textContent = "{{ prix_du }}"
-    else if (x === "Les rappels de vos dates importantes par e-mail") t.textContent = `${x}{{ rappels_suite }}`
+    else if (x === "Les rappels de vos dates importantes par e-mail") t.textContent = "{{ rappels_txt }}"
   }
   // La forêt : première image de la scène, servie à part, insérée une fois par <Foret>.
   const foret = racineScene.querySelector(":scope > svg")

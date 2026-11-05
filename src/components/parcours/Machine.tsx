@@ -710,8 +710,9 @@ export class Machine extends Component {
       v.offre_prix = mois ? v.prix_mois : lyc ? v.prix_parcoursup : v.prix_monmaster;
       v.prix_du = mois ? (of?.prix?.mois ?? '[Prix]') : lyc ? v.prix_parcoursup : v.prix_monmaster;
       v.payer_txt = 'Payer ' + v.prix_du;
-      v.rappels_suite = ', bientôt';
-    } else { v.prix_du = '[Prix]'; v.rappels_suite = ''; }
+      /* Une ligne, comme l'atelier : la carte a une hauteur fixe. */
+      v.rappels_txt = 'Les rappels de vos dates par e-mail : bientôt';
+    } else { v.prix_du = '[Prix]'; v.rappels_txt = 'Les rappels de vos dates importantes par e-mail'; }
     v.stripe = this.props.paiement?.emplacements;
     return v;
   }
