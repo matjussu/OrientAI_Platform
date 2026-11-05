@@ -187,4 +187,5 @@ export async function purgerTraces(): Promise<void> {
   await base().query("DELETE FROM pauses WHERE leve_le < now() - interval '13 months'")
   await base().query("DELETE FROM evenements_stripe WHERE recu_le < now() - interval '90 days'")
   await base().query("DELETE FROM me_prevenir WHERE cree_le < now() - interval '12 months'")
+  await base().query("DELETE FROM rappels_envoyes WHERE envoye_le < now() - interval '13 months'") // durée supposée, comme `tours` : une fenêtre d'envoi tient en quelques jours
 }

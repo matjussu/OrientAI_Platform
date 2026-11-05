@@ -73,7 +73,7 @@ async function lireJson<T>(chemin: string, init?: RequestInit): Promise<{ ok: tr
   }
 }
 
-export type Offres = { prix: { mois: string | null; pack_parcoursup: string | null; pack_monmaster: string | null } | null; fin: { pack_parcoursup: string | null; pack_monmaster: string | null } | null }
+export type Offres = { prix: { mois: string | null; pack_parcoursup: string | null; pack_monmaster: string | null } | null; fin: { pack_parcoursup: string | null; pack_monmaster: string | null } | null; rappels?: boolean }
 export const lireOffres = () => lireJson<Offres>("/api/v1/offres", { cache: "no-store" })
 export const creerSession = (offre: string, accord: boolean) => lireJson<SessionPaiement>("/api/v1/paiement/session", { method: "POST", body: JSON.stringify({ offre, accord }) })
 export const confirmerPaiement = (session: string, jeton?: string) => lireJson<{ actif: boolean }>("/api/v1/paiement/confirmer", { method: "POST", body: JSON.stringify({ session, jeton }) })

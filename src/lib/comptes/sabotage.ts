@@ -25,6 +25,10 @@ export type Sabotage =
   | "double_achat" // un compte déjà abonné repaie
   | "droit_sans_paiement" // une session impayée ouvre le droit
   | "suppression_sans_resilier" // le compte part, l'abonnement continue de débiter
+  | "rappel_deux_fois" // un rappel repart à chaque passage, y compris vers un compte parti entre-temps
+  | "rappel_sans_case" // un rappel part sans la case des notifications
+  | "rappel_toute_classe" // un rappel Parcoursup part à toutes les classes
+  | "desinscription_sans_signature" // n'importe qui désinscrit n'importe quel compte
 
 /** Posé par erreur en production, un levier n'y fait rien : l'âge ou l'effacement ne tiennent pas à l'absence d'une variable. Sous vitest, le test du refus en production a besoin de `courriel_prod_affiche`. */
 export const sabotage = (s: Sabotage) => process.env.CLAIRIERE_SABOTAGE_COMPTES === s && (process.env.VERCEL_ENV !== "production" || Boolean(process.env.VITEST))

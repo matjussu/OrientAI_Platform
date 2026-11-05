@@ -25,7 +25,7 @@ execFileSync("mkdir", ["-p", SORTIE])
 const SECRETS = { CLAIRIERE_BILLET_SECRET: "verif-billet", CLAIRIERE_AVIS_SECRET: "verif-avis" }
 const PAGES = ["/", "/reglages", "/echeances", "/mes-possibilites", "/rendez-vous", "/accessibilite", "/calendrier", "/questions", "/?question=une%20question&mur=PAUSE&motif=budget", "/reglages?vide=1"]
 const ABSENTES = ["/compte", "/connexion", "/connexion/code", "/inscription", "/bienvenue/naissance", "/offres", "/offres/parent", "/paiement", "/paiement/merci", "/parent/abc", "/essai-scene", "/essai-scene/compte", "/essai-scene/paiement"]
-const API_ABSENTES = [["GET", "/api/v1/moi"], ["GET", "/api/auth/get-session"], ["GET", "/api/v1/conversations"], ["GET", "/api/v1/taches/quotidienne"], ["POST", "/api/v1/moteur/avis"], ["POST", "/api/v1/paiement/session"], ["GET", "/api/dev/courriels"], ["POST", "/api/essai-stripe"]]
+const API_ABSENTES = [["GET", "/api/v1/moi"], ["GET", "/api/auth/get-session"], ["GET", "/api/v1/conversations"], ["GET", "/api/v1/taches/quotidienne"], ["POST", "/api/v1/moteur/avis"], ["POST", "/api/v1/paiement/session"], ["GET", "/api/dev/courriels"], ["GET", "/api/v1/rappels/desinscription"], ["POST", "/api/essai-stripe"]]
 const ENTETES = ["content-security-policy", "permissions-policy", "x-frame-options", "x-content-type-options", "referrer-policy", "strict-transport-security", "access-control-allow-origin"]
 const VUES = [["ordi", { width: 1280, height: 860 }], ["tel", { width: 390, height: 844 }]]
 

@@ -18,6 +18,7 @@ import { courrielAncienneAdresse, courrielParentSuppression, courrielSuppression
 import { lireMoi } from "./moi"
 import { outil } from "./outil"
 import { effacerCompte, modifierProfil, PatchProfilSchema } from "./profil"
+import { desinscriptionValide, desinscrire } from "./rappels"
 import { resilierPourSuppression } from "./resiliation"
 import { sabotage } from "./sabotage"
 import { sujetDe } from "./billet"
@@ -183,6 +184,33 @@ comptes.post("/v1/rendez-vous/prevenir", async (c) => {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(adresse) || adresse.length > 200) return c.json({ error: "Adresse invalide.", code: "VALIDATION_ERROR" }, 400)
   await base().query("INSERT INTO me_prevenir (compte_id, email) VALUES ($1, $2) ON CONFLICT (email) DO NOTHING", [compte?.id ?? null, adresse])
   return c.json({ ok: true })
+})
+
+const pageRappels = (titre: string, corps: string) =>
+  `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${titre}</title></head>` +
+  `<body style="margin:0;padding:32px 16px;background:#F4F1E8;color:#14352A;font-family:Arial,sans-serif;font-size:16px;line-height:1.5"><main style="max-width:520px;margin:0 auto"><h1 style="font-size:22px;margin:0 0 16px">${titre}</h1>${corps}</main></body></html>`
+
+/**
+ * Le lien des rappels. **GET ne change rien** : un antivirus de messagerie ouvre les liens d'un e-mail, et désinscrirait l'élève sans qu'il le sache. Le geste est le POST du bouton.
+ * Une signature fausse et un compte inconnu ne se distinguent pas d'une page qui n'existe pas.
+ */
+comptes.get("/v1/rappels/desinscription", (c) => {
+  c.header("cache-control", "no-store")
+  if (!desinscriptionValide(c.req.query("c"), c.req.query("s"))) return c.html(pageRappels("Page introuvable", "<p>Ce lien n'est pas valable.</p>"), 404)
+  return c.html(
+    pageRappels(
+      "Ne plus recevoir les notifications",
+      `<p>Vous ne recevrez plus de notifications par e-mail, dont les rappels de dates. Les e-mails indispensables, comme les codes de connexion et ceux du paiement, continuent.</p><form method="post"><button type="submit" style="padding:12px 20px;background:#14352A;color:#F4F1E8;border:0;border-radius:8px;font-size:16px;cursor:pointer">Ne plus les recevoir</button></form>`,
+    ),
+  )
+})
+
+comptes.post("/v1/rappels/desinscription", async (c) => {
+  c.header("cache-control", "no-store")
+  const id = c.req.query("c")
+  if (!id || !desinscriptionValide(id, c.req.query("s"))) return c.html(pageRappels("Page introuvable", "<p>Ce lien n'est pas valable.</p>"), 404)
+  await desinscrire(id)
+  return c.html(pageRappels("C'est fait", "<p>Vous ne recevrez plus de notifications par e-mail. Vous pouvez les réactiver dans les réglages de votre compte.</p>"))
 })
 
 /** Alertes de budget du moteur, signées comme l'avis (contrat, section 5). */

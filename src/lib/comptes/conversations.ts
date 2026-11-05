@@ -170,6 +170,7 @@ export async function exporterDonnees(compteId: string, email: string) {
       : null,
     droits,
     consentements,
+    rappels_envoyes: (await base().query("SELECT rappel, envoye_le FROM rappels_envoyes WHERE compte_id = $1 ORDER BY envoye_le", [compteId])).rows,
     conversations: await lireConversations(compteId),
   }
 }
