@@ -58,3 +58,27 @@ export const seDeconnecter = () => appel("/api/auth/sign-out", { method: "POST",
 export const utiliserCode = (code: string) => appel("/api/v1/codes/utiliser", { method: "POST", body: JSON.stringify({ code }) })
 export const resilier = () => appel("/api/v1/abonnement/resilier", { method: "POST", body: "{}" })
 export const reprendre = () => appel("/api/v1/abonnement/reprendre", { method: "POST", body: "{}" })
+
+export const envoyerLienParent = (offre: "mois" | "pack", email: string) => appel("/api/v1/parent/lien", { method: "POST", body: JSON.stringify({ offre, email }) })
+
+export type SessionPaiement = { clientSecret: string; clePublique: string; sessionId: string }
+
+async function lireJson<T>(chemin: string, init?: RequestInit): Promise<{ ok: true; corps: T } | { ok: false; code: string }> {
+  try {
+    const r = await fetch(chemin, { ...init, headers: { "content-type": "application/json", ...init?.headers } })
+    const corps = await r.json().catch(() => null)
+    return r.ok ? { ok: true, corps: corps as T } : { ok: false, code: corps?.code ?? corps?.error?.code ?? `HTTP_${r.status}` }
+  } catch {
+    return { ok: false, code: "RESEAU" }
+  }
+}
+
+export type Offres = { prix: { mois: string | null; pack_parcoursup: string | null; pack_monmaster: string | null } | null; fin: { pack_parcoursup: string | null; pack_monmaster: string | null } | null }
+export const lireOffres = () => lireJson<Offres>("/api/v1/offres", { cache: "no-store" })
+export const creerSession = (offre: string, accord: boolean) => lireJson<SessionPaiement>("/api/v1/paiement/session", { method: "POST", body: JSON.stringify({ offre, accord }) })
+export const confirmerPaiement = (session: string, jeton?: string) => lireJson<{ actif: boolean }>("/api/v1/paiement/confirmer", { method: "POST", body: JSON.stringify({ session, jeton }) })
+export type LienParent = { etat: "ouvert" | "expire" | "utilise" | "refuse"; prenom: string | null; offre: string; classe: string | null }
+export const lireLienParent = (jeton: string) => lireJson<LienParent>(`/api/v1/parent/${encodeURIComponent(jeton)}`, { cache: "no-store" })
+export const creerSessionParent = (jeton: string) => lireJson<SessionPaiement>(`/api/v1/parent/${encodeURIComponent(jeton)}/session`, { method: "POST", body: "{}" })
+export const refuserLienParent = (jeton: string) => appel(`/api/v1/parent/${encodeURIComponent(jeton)}/refus`, { method: "POST", body: "{}" })
+export const resilierParent = (jeton: string) => appel(`/api/v1/parent/${encodeURIComponent(jeton)}/resilier`, { method: "POST", body: "{}" })

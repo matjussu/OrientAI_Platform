@@ -416,6 +416,8 @@ function Toast({ page, style }: { page: Page; style: React.CSSProperties }) {
 // ---------- Ordinateur ----------
 
 function PageOrdi({ page }: { page: Page }) {
+  // Droits inconnus ou en panne : la page d'avant, qui ne promet rien sur un compte.
+  const { moi } = useDroits()
   const ref = useRef<HTMLDivElement>(null)
   const fondus = useFondus(ref)
   return (
@@ -452,6 +454,7 @@ function PageOrdi({ page }: { page: Page }) {
 // ---------- Téléphone ----------
 
 function PageTel({ page }: { page: Page }) {
+  const { moi } = useDroits()
   const { ouvrirMenu } = useCoquille()
   const ref = useRef<HTMLDivElement>(null)
   const fondus = useFondus(ref)
@@ -486,8 +489,6 @@ function PageTel({ page }: { page: Page }) {
 
 function Contenu({ vue }: { vue: "ordi" | "tel" }): ReactNode {
   const page = usePage()
-  // Droits inconnus ou en panne : la page d'avant, qui ne promet rien sur un compte.
-  const { moi } = useDroits()
   return vue === "ordi" ? <PageOrdi page={page} /> : <PageTel page={page} />
 }
 

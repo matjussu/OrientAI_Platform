@@ -54,6 +54,7 @@ export function PageConversation() {
   const tour = useTour(id)
   const droits = useDroits()
   const { deleteConversation } = useConversations()
+  const versAccueil = useRef(false)
   // COMPTE_REQUIS : l'invitation (17.2). Mur sur une conversation restée vide, donc parti de l'accueil : retour à l'accueil, la carte s'y
   // ouvre avec le texte dans la barre (19.5). La détresse n'arrive jamais ici : le moteur la sert avant tout refus (contrat, 3.3).
   useEffect(() => {
@@ -61,6 +62,7 @@ export function PageConversation() {
     if (!mur) return
     const vide = !conversations.find((c) => c.id === id)?.messages.length
     if (vide) {
+      versAccueil.current = true
       deleteConversation(id)
       router.replace(`/?question=${encodeURIComponent(mur.question ?? "")}&mur=${mur.code}${mur.motif ? `&motif=${mur.motif}` : ""}`)
       return
@@ -103,7 +105,8 @@ export function PageConversation() {
   useEffect(() => {
     if (!hydrated) return
     if (!existe) {
-      router.replace("/")
+      // Conversation retirée pour un mur parti de l'accueil : son adresse de retour est déjà posée, et elle porte le texte.
+      if (!versAccueil.current) router.replace("/")
       return
     }
     if (activeId !== id) setActiveId(id)

@@ -112,6 +112,17 @@ function scene(cote) {
   const corps = s.match(/<\/helmet>([\s\S]*?)<\/x-dc>/)[1]
   const dom = new JSDOM(`<!doctype html><body>${corps}</body>`)
   const racineScene = dom.window.document.querySelector(".scene")
+  // Montants lus au serveur (LC, L5) : l'atelier écrit « [Prix] », la machine le rend tant qu'elle n'en sait pas plus. Rappels : « bientôt » (Matteo 14292).
+  for (const t of [...racineScene.querySelectorAll("span, b, p")]) {
+    if (t.children.length) continue
+    const x = t.textContent.trim()
+    const carte = t.closest("article[data-o]")
+    if (x === "[Prix] par mois" && carte) t.textContent = "{{ prix_mois }}"
+    else if (x === "[Prix]" && carte?.querySelector('span')?.textContent.includes("Parcoursup")) t.textContent = "{{ prix_parcoursup }}"
+    else if (x === "[Prix]" && carte?.textContent.includes("Mon Master")) t.textContent = "{{ prix_monmaster }}"
+    else if (x === "[Prix]" && t.closest(".pa-panneau")) t.textContent = "{{ prix_du }}"
+    else if (x === "Les rappels de vos dates importantes par e-mail") t.textContent = `${x}{{ rappels_suite }}`
+  }
   // La forêt : première image de la scène, servie à part, insérée une fois par <Foret>.
   const foret = racineScene.querySelector(":scope > svg")
   writeFileSync(join(racine, `public/clairiere/parcours/foret-${cote}.svg`), foret.outerHTML.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace(/ xmlns="[^"]*"(?= [^>]* xmlns=)/, ""))

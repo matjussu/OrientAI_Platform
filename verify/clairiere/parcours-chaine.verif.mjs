@@ -4,6 +4,7 @@
  * Levier de falsification : SABOTAGE=suppression cherche un compte qui existe, le contrôle doit rougir. La suppression elle-même est falsifiée au serveur (L2).
  */
 import { execFileSync } from "node:child_process"
+import { createHmac } from "node:crypto"
 
 import { chromium } from "@playwright/test"
 
@@ -229,13 +230,129 @@ const a6 = adresse(6)
   // 11. Pause à 40 par jour, posée en base : la carte de pause, sans offres.
   const id = COMPTE(a6)
   check(Boolean(id), "11. compte retrouvé en base")
-  sql(`insert into pauses (compte_id, motif) values ('${id}', 'quarante')`)
+  // Sujet du contrat, section 2.1 : le compteur lit la pause par sujet.
+  const sujet = createHmac("sha256", process.env.CLAIRIERE_SUJET_SECRET ?? "essai-sujet").update(`compte:${id}`).digest("base64url").slice(0, 32)
+  sql(`insert into pauses (compte_id, sujet, motif) values ('${id}', '${sujet}', 'quarante')`)
   await p.goto(`${BASE}/`)
   await poser(p, "Encore une question un jour de pause ?")
   const pause = p.getByRole("dialog", { name: "Vous avez beaucoup demandé à Claire aujourd'hui" }).locator("visible=true")
   await pause.waitFor({ timeout: 25000 })
   check(await p.locator('.cq-tel button:has-text("Compris")').count() === 1, "11. PAUSE quarante : 19.6, avec Compris et sans offres")
   check(!erreurs.length, `6 à 11. aucune erreur de page (${erreurs[0] ?? ""})`)
+  await ctx.close()
+}
+
+// ---- L5 : Stripe en mode test, vrai cadre, vraie session, vrai droit. Gratuit : cartes de test. ----
+const carte = (p) => p.frameLocator('[data-emplacement="champs"] iframe').first()
+async function payerCarte(p, numero = "4242424242424242") {
+  await carte(p).locator('input[name="number"]').waitFor({ timeout: 40000 })
+  await carte(p).locator('input[name="number"]').fill(numero)
+  await carte(p).locator('input[name="expiry"]').fill("12 / 34")
+  await carte(p).locator('input[name="cvc"]').fill("123")
+  await p.waitForTimeout(600)
+  await p.locator(".pa-pay").click()
+}
+async function jusquAuxOffres(p, a, naissance) {
+  await jusquAuCode(p, a)
+  await p.waitForURL("**/bienvenue/naissance", { timeout: 20000 })
+  await p.getByLabel(/Date de naissance/).fill(naissance)
+  await p.waitForURL("**/bienvenue/classe", { timeout: 20000 })
+  await p.getByRole("button", { name: "Terminale" }).click()
+  await p.waitForURL("**/bienvenue/filiere", { timeout: 20000 })
+  await p.getByRole("button", { name: "Générale", exact: true }).click()
+  await p.waitForURL("**/bienvenue/prenom", { timeout: 20000 })
+  await p.getByLabel("Votre prénom").fill("Léa")
+  await p.getByRole("button", { name: "Continuer" }).click()
+  await p.waitForURL("**/offres", { timeout: 20000 })
+  await titre(p, "Bienvenue, Léa.")
+}
+const moiDe = async (p) => (await p.request.get(`${BASE}/api/v1/moi`)).json()
+
+// 12. Un majeur paie au mois : droit ouvert, Mon compte, résiliation et reprise chez Stripe, suppression.
+const a12 = adresse(12)
+{
+  const { ctx, page: p, erreurs } = await ouvrir()
+  await jusquAuxOffres(p, a12, "14032005")
+  check(await p.getByText("9,90 € par mois").first().isVisible(), "12. les cartes affichent le montant lu chez Stripe")
+  check(await p.getByText(/importantes par e-mail, bientôt/).first().isVisible(), "12. la ligne des rappels dit bientôt")
+  await p.getByRole("button", { name: "Choisir au mois" }).click()
+  await p.waitForURL("**/paiement", { timeout: 20000 })
+  await titre(p, "Votre paiement")
+  await payerCarte(p, "4000000000000002")
+  await p.locator(".pa-msg").filter({ hasText: "refusée" }).waitFor({ timeout: 30000 })
+  check(await p.locator(".pa-pay").getAttribute("data-pay") === "idle", "12. carte refusée : le message de Stripe, le bouton revient")
+  check((await moiDe(p)).offre === "gratuit", "12. carte refusée : aucun droit ouvert")
+  await payerCarte(p)
+  await titre(p, "C'est bon, Léa.")
+  check(true, "12. carte acceptée : le sceau")
+  const m = await moiDe(p)
+  check(m.offre === "mois" && m.reste === null && m.payeur === "eleve", `12. droit ouvert par le serveur (${m.offre}, ${m.payeur})`)
+  await p.goto(`${BASE}/paiement`)
+  await p.waitForTimeout(1500)
+  await p.goto(`${BASE}/compte`)
+  await p.locator(".cq-tel .co-page").getByText("Premium").first().waitFor({ timeout: 20000 })
+  check(true, "12. Mon compte dit Premium")
+  await p.locator(".cq-tel").getByRole("button", { name: /^Résilier/ }).first().click()
+  await p.locator(".cq-tel .co-feuille").getByRole("button", { name: /Résilier/ }).first().click()
+  await p.waitForTimeout(2500)
+  check(Boolean((await moiDe(p)).resiliation_le), "12. résilier : la date de fin vient de Stripe, et l'accès reste")
+  check((await moiDe(p)).offre === "mois", "12. résilié : l'accès court jusqu'à la fin")
+  await p.locator(".cq-tel").getByRole("button", { name: /Reprendre/ }).first().click()
+  await p.waitForTimeout(2500)
+  check(!(await moiDe(p)).resiliation_le, "12. reprendre : plus de date de fin")
+  check(!erreurs.length, `12. aucune erreur de page (${erreurs[0] ?? ""})`)
+  await ctx.close()
+}
+
+// 13. Un mineur : le parent paie par son lien, sans compte.
+const a13 = adresse(13)
+const parent = `parent.${process.pid}@exemple.fr`
+{
+  const { ctx, page: p } = await ouvrir()
+  await jusquAuxOffres(p, a13, `1403${new Date().getFullYear() - 16}`)
+  await p.getByRole("button", { name: "Choisir au mois" }).click()
+  await p.waitForURL("**/offres/parent", { timeout: 20000 })
+  await titre(p, "L'accord d'un parent")
+  await p.getByLabel("E-mail de votre parent").fill(parent)
+  await p.getByRole("button", { name: "Envoyer le lien" }).click()
+  await p.waitForURL("**/offres/parent/envoye", { timeout: 20000 })
+  await titre(p, "Lien envoyé")
+  const r = await p.request.get(`${BASE}/api/dev/courriels?a=${encodeURIComponent(parent)}`)
+  const texte = (await r.json()).courriels[0].texte
+  const lien = texte.match(/https?:\/\/\S*\/parent\/[A-Za-z0-9_-]+/)?.[0]
+  check(Boolean(lien) && texte.includes("Léa"), "13. l'e-mail au parent porte le lien et le prénom")
+  const ctxParent = await nav.newContext({ viewport: { width: 390, height: 844 } })
+  const q = await ctxParent.newPage()
+  await q.goto(lien)
+  await titre(q, "L'offre de Léa")
+  check(true, "13. le parent ouvre sa page, sans compte")
+  await carte(q).locator('input[name="number"]').waitFor({ timeout: 40000 })
+  await q.locator(".pa-pay").click()
+  await q.waitForTimeout(800)
+  check(/Cochez d'abord la case/.test(await q.locator(".pa-msg").innerText()), "13. sans la case, Payer ne part pas")
+  await q.getByRole("checkbox").check()
+  await payerCarte(q)
+  await titre(q, "Merci")
+  const m = await moiDe(p)
+  check(m.offre === "mois" && m.payeur === "parent" && m.mineur === true, `13. le droit s'ouvre chez l'élève (${m.offre}, payé par ${m.payeur})`)
+  await q.goto(lien)
+  await titre(q, "Ce lien a déjà servi")
+  check(true, "13. le lien sert une seule fois")
+  await q.goto(`${lien}?action=resilier`)
+  await titre(q, "Résilier Premium")
+  await q.getByRole("button", { name: "Résilier" }).click()
+  await titre(q, "C'est fait")
+  check(Boolean((await moiDe(p)).resiliation_le), "13. le parent résilie par son lien, sans compte")
+  await ctxParent.close()
+  await ctx.close()
+}
+
+// 14. Lien d'un mineur refusé, et lien inconnu.
+{
+  const { ctx, page: p } = await ouvrir()
+  await p.goto(`${BASE}/parent/jeton-qui-n-existe-pas`)
+  await titre(p, "Ce lien a expiré")
+  check(true, "14. un jeton inconnu : lien expiré, rien de révélé")
   await ctx.close()
 }
 

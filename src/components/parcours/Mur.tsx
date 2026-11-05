@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation"
 import { useEffect, useState, type ReactNode } from "react"
 
 import { useDroits } from "@/contexts/droits-context"
+import { entrerParcours } from "@/lib/parcours/routes"
 
 import { CarteAccueil as AccueilOrdi, CarteConversation as ConvOrdi, Pastilles as PastillesOrdi } from "./gen/MurOrdi.gen"
 import { CarteAccueil as AccueilTel, CarteConversation as ConvTel, Pastilles as PastillesTel } from "./gen/MurTel.gen"
@@ -46,7 +47,6 @@ const repos = (e: React.MouseEvent<HTMLElement>) => {
 
 /** La barre ouverte en carte (14.3, 19.5, 19.6). La carte ne s'ouvre qu'à l'envoi (D13 A), jamais à la prise de focus. */
 export function BarreMur({ mur, variante, lieu, retour, onFermer, children, style }: { mur: MurOuvert; variante: "ordi" | "tel"; lieu: "conversation" | "accueil"; retour: string; onFermer: () => void; children: ReactNode; style?: React.CSSProperties }) {
-  const router = useRouter()
   const [ouvert, setOuvert] = useState(false)
   useEffect(() => {
     const id = requestAnimationFrame(() => setOuvert(true))
@@ -67,7 +67,7 @@ export function BarreMur({ mur, variante, lieu, retour, onFermer, children, styl
     mur_txt: texte,
     mur_offres: mur.code !== "PAUSE",
     mur_pause: mur.code === "PAUSE",
-    voir_offres: () => router.push(`/offres?depuis=mur&retour=${encodeURIComponent(retour)}`),
+    voir_offres: () => entrerParcours(`/offres?depuis=mur&retour=${encodeURIComponent(retour)}`, { retour, texte: mur.question }),
     fermer_mur: fermer,
     touche_mur: (e: React.KeyboardEvent) => {
       if (e.key === "Escape") fermer()
@@ -101,7 +101,7 @@ export function Pastille({ variante, classeLycee }: { variante: "ordi" | "tel"; 
     etat_sup: moi.connecte && moi.offre === "pack" && lyc,
     etat_mas: moi.connecte && moi.offre === "pack" && !lyc,
     voir_invit: () => ouvrirInvitation({ retour }),
-    voir_offres: () => router.push(`/offres?depuis=${moi.reste === 0 ? "mur" : "visite"}&retour=${encodeURIComponent(retour)}`),
+    voir_offres: () => entrerParcours(`/offres?depuis=${moi.reste === 0 ? "mur" : "visite"}&retour=${encodeURIComponent(retour)}`),
     voir_compte: () => router.push("/compte"),
   }
   const Vue = variante === "ordi" ? PastillesOrdi : PastillesTel

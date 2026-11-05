@@ -86,7 +86,12 @@ export const ENTETES_PAIEMENT = [
   { key: "Permissions-Policy", value: 'camera=(), microphone=(self), geolocation=(), payment=(self "https://js.stripe.com")' },
 ] as const
 
-export const ROUTES_PAIEMENT = ["/paiement", "/paiement/:etape*", "/parent/:jeton*", "/essai-scene/paiement"]
+/**
+ * Tout le groupe du parcours, pas le seul paiement : la politique est celle du document chargé, et une navigation interne n'en change pas.
+ * Mesuré le 05/11 : arrivé sur /offres puis passé à /paiement sans rechargement, Chromium refuse js.stripe.com. Depuis le reste du site, on
+ * entre donc dans le groupe par un vrai chargement (entrerParcours, src/lib/parcours/routes.ts).
+ */
+export const ROUTES_PAIEMENT = ["/inscription/:etape*", "/connexion/:etape*", "/bienvenue/:etape*", "/offres/:etape*", "/paiement/:etape*", "/parent/:jeton*", "/essai-scene/paiement"]
 
 const nextConfig: NextConfig = {
   async redirects() {

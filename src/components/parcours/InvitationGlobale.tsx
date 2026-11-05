@@ -2,7 +2,7 @@
 
 import "@/styles/clairiere/parcours.css"
 
-import { useRouter } from "next/navigation"
+import { entrerParcours } from "@/lib/parcours/routes"
 import { useEffect, useRef, useState } from "react"
 
 import { Invitation as InvitationOrdi } from "./gen/MurOrdi.gen"
@@ -10,7 +10,6 @@ import { Invitation as InvitationTel } from "./gen/MurTel.gen"
 
 /** L'invitation (17.2, 19.4) par-dessus n'importe quelle page. Le texte de l'élève reste dans sa barre, derrière. */
 export default function InvitationGlobale({ retour, sessionExpiree, onFermer }: { retour?: string; sessionExpiree?: boolean; onFermer: () => void }) {
-  const router = useRouter()
   const [ouvert, setOuvert] = useState(false)
   // Chargée côté navigateur seulement (droits-context.tsx) : la fenêtre existe toujours ici.
   const [tel] = useState(() => window.innerWidth < 768)
@@ -33,8 +32,7 @@ export default function InvitationGlobale({ retour, sessionExpiree, onFermer }: 
   }
   const aller = (chemin: string) => {
     const r = retour ?? window.location.pathname
-    onFermer()
-    router.push(`${chemin}?retour=${encodeURIComponent(r)}`)
+    entrerParcours(`${chemin}?retour=${encodeURIComponent(r)}`)
   }
   const v = {
     invit_ouverte: ouvert ? "oui" : "non",

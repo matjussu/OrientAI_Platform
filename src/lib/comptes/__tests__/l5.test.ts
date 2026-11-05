@@ -1,0 +1,289 @@
+/**
+ * L5 sur le vrai PostgreSQL, Stripe doublé à la frontière du SDK : aucun appel réseau. La CLI Stripe a été refusée (05/11) : les webhooks
+ * passent par des charges signées localement avec le vrai vérificateur du SDK. La livraison réelle reste non établie (docs/comptes/MESURES-STRIPE.md).
+ */
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
+
+import { base } from "../base"
+import { droitOuvert } from "../droits"
+import { etatDuLien, hacherJeton, lireLien } from "../paiement"
+import { stripe } from "../stripe"
+import { creerBaseDeTest, monterEnv } from "./base-test"
+import { appeler, inscrire } from "./parcours"
+
+const SECRET_WEBHOOK = "whsec_test_clairiere"
+const session = (o: Record<string, unknown> = {}) => ({ id: "cs_test_a", object: "checkout.session", status: "complete", payment_status: "paid", subscription: "sub_1", customer: "cus_1", metadata: {}, ...o })
+
+let supprimer: () => Promise<void>
+let url: string
+beforeAll(async () => {
+  const b = await creerBaseDeTest()
+  url = b.url
+  supprimer = b.supprimer
+  monterEnv(url)
+})
+afterAll(async () => supprimer())
+beforeEach(() => {
+  monterEnv(url)
+  process.env.STRIPE_SECRET_KEY = `sk_test_${"x".repeat(24)}`
+  process.env.STRIPE_PUBLISHABLE_KEY = `pk_test_${"x".repeat(24)}`
+  process.env.STRIPE_WEBHOOK_SECRET = SECRET_WEBHOOK
+})
+afterEach(() => vi.restoreAllMocks())
+
+async function eleve(naissance: string) {
+  const c = await inscrire(naissance)
+  return { email: c.email, cookie: c.cookie, id: c.id }
+}
+const MAJEUR = "2000-03-14"
+const annee = new Date().getFullYear()
+const MINEUR = `${annee - 16}-03-14`
+
+function doublerSession() {
+  return vi.spyOn(stripe().checkout.sessions, "create").mockImplementation((async (p: { metadata: Record<string, string> }) => ({ id: "cs_test_cree", client_secret: "cs_secret", metadata: p.metadata })) as never)
+}
+function doublerPrix() {
+  return vi.spyOn(stripe().prices, "list").mockResolvedValue({ data: [{ id: "price_1", lookup_key: "clairiere_mois", unit_amount: 990, currency: "eur" }] } as never)
+}
+function webhook(evenement: object, secret = SECRET_WEBHOOK) {
+  const corps = JSON.stringify(evenement)
+  const signature = stripe().webhooks.generateTestHeaderString({ payload: corps, secret })
+  return fetchWebhook(corps, signature)
+}
+async function fetchWebhook(corps: string, signature: string) {
+  const { paiement } = await import("../routes-paiement")
+  return paiement.request("/webhooks/stripe", { method: "POST", body: corps, headers: { "stripe-signature": signature } })
+}
+
+describe("session de paiement", () => {
+  it("un majeur obtient une session, le serveur fixe l'offre et le compte", async () => {
+    const { cookie, id } = await eleve(MAJEUR)
+    doublerPrix()
+    const creer = doublerSession()
+    const r = await appeler("POST", "/v1/paiement/session", { offre: "mois" }, cookie)
+    expect(r.statut).toBe(200)
+    const p = creer.mock.calls[0][0] as unknown as { metadata: Record<string, string>; ui_mode: string; mode: string }
+    expect(p.metadata.compte_id).toBe(id)
+    expect(p.ui_mode).toBe("elements")
+    expect(p.mode).toBe("subscription")
+  })
+  it("sans session : refus", async () => {
+    expect((await appeler("POST", "/v1/paiement/session", { offre: "mois" })).statut).toBe(401)
+  })
+  it("un mineur sans accord : refus, sans rien créer chez Stripe", async () => {
+    const { cookie } = await eleve(MINEUR)
+    const creer = doublerSession()
+    const r = await appeler("POST", "/v1/paiement/session", { offre: "mois" }, cookie)
+    expect(r.statut).toBe(403)
+    expect(r.corps.code).toBe("ACCORD_PARENT_REQUIS")
+    expect(creer).not.toHaveBeenCalled()
+  })
+  it("un mineur avec son accord : session, et l'accord est tracé", async () => {
+    const { cookie, id } = await eleve(MINEUR)
+    doublerPrix()
+    doublerSession()
+    expect((await appeler("POST", "/v1/paiement/session", { offre: "mois", accord: true }, cookie)).statut).toBe(200)
+    const { rows } = await base().query("SELECT valeur FROM consentements WHERE compte_id = $1 AND sujet = 'accord_parent'", [id])
+    expect(rows).toEqual([{ valeur: true }])
+  })
+  it("double achat : refusé avant tout débit", async () => {
+    const { cookie, id } = await eleve(MAJEUR)
+    await base().query("INSERT INTO droits (compte_id, source, offre, cle_idempotence) VALUES ($1, 'paiement', 'mois', $2)", [id, `d-${id}`])
+    const creer = doublerSession()
+    const r = await appeler("POST", "/v1/paiement/session", { offre: "mois" }, cookie)
+    expect(r.statut).toBe(409)
+    expect(r.corps.code).toBe("DEJA_ABONNE")
+    expect(creer).not.toHaveBeenCalled()
+  })
+  it("un pack sans date de fin n'est pas vendu", async () => {
+    const { cookie, id } = await eleve(MAJEUR)
+    await base().query("UPDATE profils SET classe = 'Licence 3' WHERE compte_id = $1", [id])
+    await base().query("DELETE FROM campagnes WHERE pack = 'pack_monmaster'")
+    const creer = doublerSession()
+    const r = await appeler("POST", "/v1/paiement/session", { offre: "pack" }, cookie)
+    expect(r.corps.code).toBe("PACK_INDISPONIBLE")
+    expect(creer).not.toHaveBeenCalled()
+  })
+})
+
+describe("ouverture du droit", () => {
+  it("confirmer ouvre le droit une seule fois, même rejoué", async () => {
+    const { cookie, id } = await eleve(MAJEUR)
+    vi.spyOn(stripe().checkout.sessions, "retrieve").mockResolvedValue(session({ id: "cs_un", metadata: { compte_id: id, offre_stripe: "mois", payeur: "eleve" } }) as never)
+    for (let i = 0; i < 3; i++) expect((await appeler("POST", "/v1/paiement/confirmer", { session: "cs_un" }, cookie)).corps.actif).toBe(true)
+    const { rows } = await base().query("SELECT count(*)::int AS n FROM droits WHERE compte_id = $1", [id])
+    expect(rows[0].n).toBe(1)
+    expect((await appeler("GET", "/v1/moi", undefined, cookie)).corps.offre).toBe("mois")
+  })
+  it("une session non payée n'ouvre rien", async () => {
+    const { cookie, id } = await eleve(MAJEUR)
+    vi.spyOn(stripe().checkout.sessions, "retrieve").mockResolvedValue(session({ id: "cs_impaye", status: "open", payment_status: "unpaid", metadata: { compte_id: id, offre_stripe: "mois" } }) as never)
+    expect((await appeler("POST", "/v1/paiement/confirmer", { session: "cs_impaye" }, cookie)).corps.actif).toBe(false)
+    expect(await droitOuvert(id)).toBeNull()
+  })
+  it("la session d'un autre compte est refusée", async () => {
+    const a = await eleve(MAJEUR)
+    const b = await eleve(MAJEUR)
+    vi.spyOn(stripe().checkout.sessions, "retrieve").mockResolvedValue(session({ id: "cs_autre", metadata: { compte_id: a.id, offre_stripe: "mois" } }) as never)
+    expect((await appeler("POST", "/v1/paiement/confirmer", { session: "cs_autre" }, b.cookie)).statut).toBe(403)
+    expect(await droitOuvert(a.id)).toBeNull()
+  })
+})
+
+describe("webhook", () => {
+  const evenement = (id: string, type: string, objet: object) => ({ id, object: "event", type, data: { object: objet } })
+  it("signature fausse : refus, aucun droit", async () => {
+    const { id } = await eleve(MAJEUR)
+    const r = await webhook(evenement("evt_faux", "checkout.session.completed", session({ id: "cs_f", metadata: { compte_id: id, offre_stripe: "mois" } })), "whsec_autre")
+    expect(r.status).toBe(400)
+    expect(await droitOuvert(id)).toBeNull()
+  })
+  it("sans signature : refus", async () => {
+    const { paiement } = await import("../routes-paiement")
+    expect((await paiement.request("/webhooks/stripe", { method: "POST", body: "{}" })).status).toBe(400)
+  })
+  it("le webhook et le retour de page n'ouvrent qu'un seul droit", async () => {
+    const { cookie, id } = await eleve(MAJEUR)
+    const s = session({ id: "cs_deux", metadata: { compte_id: id, offre_stripe: "mois" } })
+    vi.spyOn(stripe().checkout.sessions, "retrieve").mockResolvedValue(s as never)
+    await appeler("POST", "/v1/paiement/confirmer", { session: "cs_deux" }, cookie)
+    expect((await webhook(evenement("evt_deux", "checkout.session.completed", s))).status).toBe(200)
+    const { rows } = await base().query("SELECT count(*)::int AS n FROM droits WHERE compte_id = $1", [id])
+    expect(rows[0].n).toBe(1)
+  })
+  it("fin d'abonnement et remboursement ferment le droit, un même événement ne joue qu'une fois", async () => {
+    const { id } = await eleve(MAJEUR)
+    const sub = `sub_${id}`
+    await webhook(evenement(`evt_o_${id}`, "checkout.session.completed", session({ id: `cs_${id}`, subscription: sub, customer: `cus_${id}`, metadata: { compte_id: id, offre_stripe: "mois" } })))
+    expect(await droitOuvert(id)).not.toBeNull()
+    await webhook(evenement(`evt_d_${id}`, "customer.subscription.deleted", { id: sub }))
+    expect(await droitOuvert(id)).toBeNull()
+    // Rejoué après une réouverture : l'événement déjà vu ne ferme plus rien.
+    await base().query("UPDATE droits SET ferme_le = NULL WHERE compte_id = $1", [id])
+    await webhook(evenement(`evt_d_${id}`, "customer.subscription.deleted", { id: sub }))
+    expect(await droitOuvert(id)).not.toBeNull()
+    await webhook(evenement(`evt_r_${id}`, "charge.refunded", { id: "ch_1", customer: `cus_${id}` }))
+    expect(await droitOuvert(id)).toBeNull()
+  })
+})
+
+describe("lien du parent", () => {
+  async function lien() {
+    const e = await eleve(MINEUR)
+    expect((await appeler("POST", "/v1/parent/lien", { offre: "mois", email: "parent@exemple.test" }, e.cookie)).statut).toBe(200)
+    const { rows } = await base().query<{ texte: string }>("SELECT texte FROM courriels_affiches WHERE a = 'parent@exemple.test' ORDER BY cree_le DESC LIMIT 1")
+    const jeton = rows[0].texte.match(/\/parent\/([A-Za-z0-9_-]+)/)![1]
+    return { ...e, jeton }
+  }
+  it("le jeton n'est jamais en clair en base", async () => {
+    const { jeton, id } = await lien()
+    const { rows } = await base().query("SELECT jeton_hache FROM liens_parent WHERE compte_id = $1", [id])
+    expect(rows[0].jeton_hache).toBe(hacherJeton(jeton))
+    expect(rows[0].jeton_hache).not.toBe(jeton)
+  })
+  it("un majeur n'envoie pas de lien", async () => {
+    const { cookie } = await eleve(MAJEUR)
+    expect((await appeler("POST", "/v1/parent/lien", { offre: "mois", email: "p@exemple.test" }, cookie)).statut).toBe(403)
+  })
+  it("les envois sont bornés par jour", async () => {
+    const { cookie } = await eleve(MINEUR)
+    for (let i = 0; i < 3; i++) expect((await appeler("POST", "/v1/parent/lien", { offre: "mois", email: `p${i}@exemple.test` }, cookie)).statut).toBe(200)
+    expect((await appeler("POST", "/v1/parent/lien", { offre: "mois", email: "p9@exemple.test" }, cookie)).corps.code).toBe("TROP_DE_LIENS")
+  })
+  it("un jeton faux ne lit rien et ne paie rien", async () => {
+    expect((await appeler("GET", "/v1/parent/faux-jeton")).statut).toBe(404)
+    expect((await appeler("POST", "/v1/parent/faux-jeton/session", {})).statut).toBe(404)
+  })
+  it("un lien périmé ne crée plus de session, un refus non plus", async () => {
+    const { jeton, id } = await lien()
+    const creer = doublerSession()
+    await base().query("UPDATE liens_parent SET expire_le = now() - interval '1 minute' WHERE compte_id = $1", [id])
+    expect((await appeler("GET", `/v1/parent/${jeton}`)).corps.etat).toBe("expire")
+    expect((await appeler("POST", `/v1/parent/${jeton}/session`, {})).statut).toBe(409)
+    expect(creer).not.toHaveBeenCalled()
+    const l = await lireLien(jeton)
+    expect(etatDuLien({ ...l!, expire_le: new Date(Date.now() + 1000) })).toBe("ouvert")
+  })
+  it("le paiement du parent ouvre le droit de l'élève, payeur parent, et le lien sert une fois", async () => {
+    const { jeton, id } = await lien()
+    const { rows } = await base().query<{ id: string }>("SELECT id FROM liens_parent WHERE compte_id = $1", [id])
+    vi.spyOn(stripe().checkout.sessions, "retrieve").mockResolvedValue(session({ id: `cs_p_${id}`, metadata: { compte_id: id, offre_stripe: "mois", payeur: "parent", lien_id: rows[0].id } }) as never)
+    expect((await appeler("POST", "/v1/paiement/confirmer", { session: `cs_p_${id}`, jeton })).corps.actif).toBe(true)
+    expect((await droitOuvert(id))?.payeur).toBe("parent")
+    expect((await appeler("GET", `/v1/parent/${jeton}`)).corps.etat).toBe("utilise")
+  })
+  it("le jeton d'un autre lien ne confirme pas cette session", async () => {
+    const a = await lien()
+    const b = await lien()
+    const { rows } = await base().query<{ id: string }>("SELECT id FROM liens_parent WHERE compte_id = $1", [a.id])
+    vi.spyOn(stripe().checkout.sessions, "retrieve").mockResolvedValue(session({ id: "cs_x", metadata: { compte_id: a.id, offre_stripe: "mois", lien_id: rows[0].id } }) as never)
+    expect((await appeler("POST", "/v1/paiement/confirmer", { session: "cs_x", jeton: b.jeton })).statut).toBe(403)
+    expect(await droitOuvert(a.id)).toBeNull()
+  })
+})
+
+describe("suppression d'un compte payant", () => {
+  it("résilie chez Stripe avant d'effacer, et n'efface pas si Stripe refuse", async () => {
+    const { cookie, id } = await eleve(MAJEUR)
+    await base().query("INSERT INTO droits (compte_id, source, offre, stripe_abonnement, cle_idempotence) VALUES ($1, 'paiement', 'mois', 'sub_z', $2)", [id, `z-${id}`])
+    const annuler = vi.spyOn(stripe().subscriptions, "cancel").mockRejectedValueOnce(new Error("Stripe en panne"))
+    expect((await appeler("DELETE", "/v1/compte", undefined, cookie)).statut).toBeGreaterThanOrEqual(500)
+    const { rows } = await base().query("SELECT count(*)::int AS n FROM comptes WHERE id = $1", [id])
+    expect(rows[0].n).toBe(1)
+    annuler.mockResolvedValue({} as never)
+    expect((await appeler("DELETE", "/v1/compte", undefined, cookie)).statut).toBe(200)
+    expect(annuler).toHaveBeenCalledWith("sub_z")
+  })
+})
+
+/** Règle 9 : sous chaque levier, le dégât doit se produire. Si un de ces tests rougit, le contrôle d'au-dessus ne prouve plus rien. */
+describe("falsification", () => {
+  const saboter = (s: string) => {
+    process.env.CLAIRIERE_SABOTAGE_COMPTES = s
+  }
+  it("mineur_sans_accord : le mineur obtient une session", async () => {
+    const { cookie } = await eleve(MINEUR)
+    doublerPrix()
+    doublerSession()
+    saboter("mineur_sans_accord")
+    expect((await appeler("POST", "/v1/paiement/session", { offre: "mois" }, cookie)).statut).toBe(200)
+  })
+  it("double_achat : un compte abonné repaie", async () => {
+    const { cookie, id } = await eleve(MAJEUR)
+    await base().query("INSERT INTO droits (compte_id, source, offre, cle_idempotence) VALUES ($1, 'paiement', 'mois', $2)", [id, `f-${id}`])
+    doublerPrix()
+    doublerSession()
+    saboter("double_achat")
+    expect((await appeler("POST", "/v1/paiement/session", { offre: "mois" }, cookie)).statut).toBe(200)
+  })
+  it("session_autre_compte : le droit d'un autre s'ouvre", async () => {
+    const a = await eleve(MAJEUR)
+    const b = await eleve(MAJEUR)
+    vi.spyOn(stripe().checkout.sessions, "retrieve").mockResolvedValue(session({ id: `cs_s_${a.id}`, metadata: { compte_id: a.id, offre_stripe: "mois" } }) as never)
+    saboter("session_autre_compte")
+    await appeler("POST", "/v1/paiement/confirmer", { session: `cs_s_${a.id}` }, b.cookie)
+    expect(await droitOuvert(a.id)).not.toBeNull()
+  })
+  it("droit_sans_paiement : une session impayée ouvre le droit", async () => {
+    const { cookie, id } = await eleve(MAJEUR)
+    vi.spyOn(stripe().checkout.sessions, "retrieve").mockResolvedValue(session({ id: `cs_i_${id}`, status: "open", payment_status: "unpaid", metadata: { compte_id: id, offre_stripe: "mois" } }) as never)
+    saboter("droit_sans_paiement")
+    await appeler("POST", "/v1/paiement/confirmer", { session: `cs_i_${id}` }, cookie)
+    expect(await droitOuvert(id)).not.toBeNull()
+  })
+  it("webhook_sans_signature : une fausse signature ouvre le droit", async () => {
+    const { id } = await eleve(MAJEUR)
+    saboter("webhook_sans_signature")
+    const r = await webhook({ id: `evt_s_${id}`, object: "event", type: "checkout.session.completed", data: { object: session({ id: `cs_w_${id}`, metadata: { compte_id: id, offre_stripe: "mois" } }) } }, "whsec_autre")
+    expect(r.status).toBe(200)
+    expect(await droitOuvert(id)).not.toBeNull()
+  })
+  it("suppression_sans_resilier : le compte part, l'abonnement n'est pas résilié", async () => {
+    const { cookie, id } = await eleve(MAJEUR)
+    await base().query("INSERT INTO droits (compte_id, source, offre, stripe_abonnement, cle_idempotence) VALUES ($1, 'paiement', 'mois', 'sub_f', $2)", [id, `sf-${id}`])
+    const annuler = vi.spyOn(stripe().subscriptions, "cancel").mockResolvedValue({} as never)
+    saboter("suppression_sans_resilier")
+    expect((await appeler("DELETE", "/v1/compte", undefined, cookie)).statut).toBe(200)
+    expect(annuler).not.toHaveBeenCalled()
+  })
+})

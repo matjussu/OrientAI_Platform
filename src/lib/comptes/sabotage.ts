@@ -11,5 +11,11 @@ export type Sabotage =
   | "solde_double" // un second avis solde encore
   | "sensible_stockee" // une conversation sensible reste en base
   | "effacement_partiel" // l'effacement laisse les conversations
+  | "webhook_sans_signature" // n'importe qui ouvre un droit par le webhook
+  | "session_autre_compte" // confirmer ouvre le droit d'un autre compte
+  | "mineur_sans_accord" // un mineur paie sans l'accord d'un parent
+  | "double_achat" // un compte déjà abonné repaie
+  | "droit_sans_paiement" // une session impayée ouvre le droit
+  | "suppression_sans_resilier" // le compte part, l'abonnement continue de débiter
 
 export const sabotage = (s: Sabotage) => process.env.CLAIRIERE_SABOTAGE_COMPTES === s

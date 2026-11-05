@@ -12,6 +12,7 @@ import { PlaceRepli } from "../PlaceRepli"
 import { useDictee } from "../use-dictee"
 import { IcoMenu } from "../icones"
 import { BarreMur, Pastille, type MurOuvert } from "@/components/parcours/Mur"
+import { reprendreTexte } from "@/lib/parcours/routes"
 
 import { MentionIA } from "./MentionIA"
 import { useSuiviFil, type Suivi } from "./use-suivi-fil"
@@ -109,6 +110,13 @@ export function ChampConversation({ variante, enCours, apresCrise = false, onEnv
   const [valeur, setValeur] = useState("")
   // Refusée à l'envoi, la question revient dans la barre : l'élève ne perd pas ce qu'il a écrit (D13 A, 14.3).
   const rendue = mur?.question
+  // Retour des offres : la question écrite attend dans la barre (14.5).
+  useEffect(() => {
+    const t = reprendreTexte(window.location.pathname)
+    if (!t) return
+    const id = setTimeout(() => setValeur((v) => v || t), 0)
+    return () => clearTimeout(id)
+  }, [])
   const [rendueVue, setRendueVue] = useState(rendue)
   if (rendue !== rendueVue) {
     setRendueVue(rendue)

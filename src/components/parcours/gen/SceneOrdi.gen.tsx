@@ -112,6 +112,7 @@ export default function SceneOrdi({ v, foret }: { v: any; foret: ReactNode }) {
                           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" dangerouslySetInnerHTML={{ __html: "<path d=\"M12 1.5C19 7 20 15.5 12 22.5C4 15.5 5 7 12 1.5Z\" fill=\"currentColor\"></path>" }} />
                           <span>
                             {"Les rappels de vos dates importantes par e-mail"}
+                            {v.rappels_suite}
                           </span>
                         </li>
                       </ul>
@@ -162,7 +163,7 @@ export default function SceneOrdi({ v, foret }: { v: any; foret: ReactNode }) {
                           {"Premium"}
                         </span>
                         <span style={{ marginLeft: "auto", fontSize: "17px", fontWeight: "700", whiteSpace: "nowrap" }}>
-                          {"[Prix] par mois"}
+                          {v.prix_mois}
                         </span>
                       </div>
                       <div style={{ marginTop: "6px", fontWeight: "700", lineHeight: ".95" }}>
@@ -192,6 +193,7 @@ export default function SceneOrdi({ v, foret }: { v: any; foret: ReactNode }) {
                           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" dangerouslySetInnerHTML={{ __html: "<path d=\"M12 1.5C19 7 20 15.5 12 22.5C4 15.5 5 7 12 1.5Z\" fill=\"currentColor\"></path>" }} />
                           <span>
                             {"Les rappels de vos dates importantes par e-mail"}
+                            {v.rappels_suite}
                           </span>
                         </li>
                       </ul>
@@ -382,7 +384,7 @@ export default function SceneOrdi({ v, foret }: { v: any; foret: ReactNode }) {
                               {"Pack Mon Master"}
                             </span>
                             <span style={{ marginLeft: "auto", fontSize: "17px", fontWeight: "700", whiteSpace: "nowrap" }}>
-                              {"[Prix]"}
+                              {v.prix_monmaster}
                             </span>
                           </div>
                           <div style={{ marginTop: "14px", fontSize: "92px", fontWeight: "700", lineHeight: ".95", letterSpacing: "-.055em" }}>
@@ -1448,7 +1450,7 @@ export default function SceneOrdi({ v, foret }: { v: any; foret: ReactNode }) {
                           {"À payer aujourd'hui"}
                         </span>
                         <span style={{ fontSize: "34px", fontWeight: "700", letterSpacing: "-.03em", lineHeight: "1" }}>
-                          {"[Prix]"}
+                          {v.prix_du}
                         </span>
                       </div>
                       <p style={{ margin: "5px 0 0", fontSize: "14.5px", lineHeight: "1.3", color: "#4A5C50" }}>
@@ -1646,7 +1648,7 @@ export default function SceneOrdi({ v, foret }: { v: any; foret: ReactNode }) {
                           {"À payer aujourd'hui"}
                         </span>
                         <span style={{ fontSize: "34px", fontWeight: "700", letterSpacing: "-.03em", lineHeight: "1" }}>
-                          {"[Prix]"}
+                          {v.prix_du}
                         </span>
                       </div>
                       <p style={{ margin: "5px 0 0", fontSize: "14.5px", lineHeight: "1.3", color: "#4A5C50" }}>

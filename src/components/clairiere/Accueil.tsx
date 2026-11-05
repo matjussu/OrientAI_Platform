@@ -54,6 +54,13 @@ function useChamp(onSubmit: (q: string) => void) {
   const touche = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) envoyer(e)
   }
+  // Retour d'une navigation interne (mur depuis l'accueil, 19.5) : l'adresse n'est pas encore à jour au premier rendu.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("question")?.slice(0, 500)
+    if (!q) return
+    const t = setTimeout(() => setValeur((v) => v || q), 0)
+    return () => clearTimeout(t)
+  }, [])
   return { valeur, setValeur, envoyer, touche }
 }
 

@@ -3,14 +3,18 @@
 import { CheckoutElementsProvider, ExpressCheckoutElement, PaymentElement, useCheckoutElements } from "@stripe/react-stripe-js/checkout"
 import type { Appearance } from "@stripe/stripe-js"
 import { loadStripe } from "@stripe/stripe-js"
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 
-export type ResultatPaiement = { ok: true } | { ok: false; message: string }
+/** `actif` faux : payé, mais le droit n'est pas encore lisible (19.10). */
+export type ResultatPaiement = { ok: true; actif?: boolean } | { ok: false; message: string }
 
 export type Paiement = {
   emplacements: { portefeuilles: (el: HTMLElement | null) => void; champs: (el: HTMLElement | null) => void }
   confirmer: () => Promise<ResultatPaiement>
+  /** Résultat d'un portefeuille : il se confirme hors du bouton Payer. */
+  ecouter: (f: (r: ResultatPaiement) => void) => void
+  permettrePortefeuilles: (oui: boolean) => void
 }
 
 const POLICE = "Atkinson Hyperlegible Next"
@@ -40,27 +44,70 @@ const APPARENCE: Appearance = {
   },
 }
 
-function Elements({ portefeuilles, champs, poser, onExpress }: { portefeuilles: HTMLElement | null; champs: HTMLElement | null; poser: (c: Paiement["confirmer"]) => void; onExpress?: (etat: { wallets: number }) => void }) {
+export type Cadre = {
+  paiement: Paiement
+  portefeuilles: HTMLElement | null
+  champs: HTMLElement | null
+  poser: (c: Paiement["confirmer"]) => void
+  signaler: (r: ResultatPaiement) => void
+  permis: boolean
+}
+
+/** Les emplacements et la confirmation vivent hors du fournisseur de Stripe : la scène ne se remonte pas quand la session arrive. */
+export function useCadreStripe(portefeuillesPermis = true): Cadre {
+  const [permis, setPermis] = useState(portefeuillesPermis)
+  const [portefeuilles, setPortefeuilles] = useState<HTMLElement | null>(null)
+  const [champs, setChamps] = useState<HTMLElement | null>(null)
+  const confirmerRef = useRef<Paiement["confirmer"] | null>(null)
+  const ecouteur = useRef<((r: ResultatPaiement) => void) | null>(null)
+  const confirmer = useCallback<Paiement["confirmer"]>(
+    () => (confirmerRef.current ? confirmerRef.current() : Promise.resolve({ ok: false, message: "Le paiement n'est pas encore prêt. Réessayez dans un instant." })),
+    [],
+  )
+  const paiement = useMemo<Paiement>(
+    () => ({
+      emplacements: { portefeuilles: setPortefeuilles, champs: setChamps },
+      confirmer,
+      ecouter: (f) => {
+        ecouteur.current = f
+      },
+      permettrePortefeuilles: setPermis,
+    }),
+    [confirmer],
+  )
+  const poser = useCallback((c: Paiement["confirmer"]) => {
+    confirmerRef.current = c
+  }, [])
+  const signaler = useCallback((r: ResultatPaiement) => ecouteur.current?.(r), [])
+  return { paiement, portefeuilles, champs, poser, signaler, permis }
+}
+
+function Elements({ cadre, apres }: { cadre: Cadre; apres?: (id: string) => Promise<ResultatPaiement> }) {
   const r = useCheckoutElements()
   const checkout = r.type === "success" ? r.checkout : null
+  const { poser, portefeuilles, champs, signaler, permis } = cadre
+  const fin = useCallback(
+    async (res: Awaited<ReturnType<NonNullable<typeof checkout>["confirm"]>>): Promise<ResultatPaiement> => {
+      if (res.type !== "success") return { ok: false, message: res.error.message }
+      return apres ? apres(res.session.id) : { ok: true }
+    },
+    [apres],
+  )
   useEffect(() => {
-    if (!checkout) return
-    poser(async () => {
-      const res = await checkout.confirm({ redirect: "if_required" })
-      return res.type === "success" ? { ok: true } : { ok: false, message: res.error.message }
-    })
-  }, [checkout, poser])
-  if (r.type === "error") return champs ? createPortal(<p role="alert" className="pa-echec-texte">{r.error.message}</p>, champs) : null
+    if (checkout) poser(async () => fin(await checkout.confirm({ redirect: "if_required" })))
+  }, [checkout, poser, fin])
+  if (r.type === "error") return champs ? createPortal(<p role="alert" className="pa-msg">{r.error.message}</p>, champs) : null
   if (!checkout) return null
   return (
     <>
-      {portefeuilles
+      {/* Dans ce mode, l'élément n'a pas d'événement `click` (types du SDK 7.0.1, 05/11) : la case du parent ne peut pas retenir un portefeuille
+          après coup. Repli de l'étude v2, 5.2 : les boutons n'apparaissent qu'une fois la case cochée. */}
+      {portefeuilles && permis
         ? createPortal(
             <ExpressCheckoutElement
               options={{ buttonHeight: 50, buttonTheme: { applePay: "black", googlePay: "black" }, buttonType: { applePay: "plain", googlePay: "plain" }, paymentMethodOrder: ["apple_pay", "google_pay"], layout: { maxColumns: 2, maxRows: 1 }, paymentMethods: { applePay: "auto", googlePay: "auto", link: "never", paypal: "never", klarna: "never", amazonPay: "never" } }}
-              onReady={(e) => onExpress?.({ wallets: Object.values(e.availablePaymentMethods ?? {}).filter(Boolean).length })}
               onConfirm={async (evenement) => {
-                await checkout.confirm({ expressCheckoutConfirmEvent: evenement, redirect: "if_required" })
+                signaler(await fin(await checkout.confirm({ expressCheckoutConfirmEvent: evenement, redirect: "if_required" })))
               }}
             />,
             portefeuilles,
@@ -71,26 +118,16 @@ function Elements({ portefeuilles, champs, poser, onExpress }: { portefeuilles: 
   )
 }
 
-/** Enveloppe : les éléments de Stripe vivent dans la scène par des portails, pour que changer d'étape ne remonte jamais la scène. */
-export function StripeCadre({ clientSecret, clePublique, enfant, onExpress }: { clientSecret: string; clePublique: string; enfant: (p: Paiement) => ReactNode; onExpress?: (etat: { wallets: number }) => void }) {
-  const [portefeuilles, setPortefeuilles] = useState<HTMLElement | null>(null)
-  const [champs, setChamps] = useState<HTMLElement | null>(null)
-  const confirmerRef = useRef<Paiement["confirmer"] | null>(null)
+/** Le fournisseur de Stripe, à côté de la scène : les éléments y entrent par des portails. */
+export function StripeCadre({ clientSecret, clePublique, cadre, apres }: { clientSecret: string; clePublique: string; cadre: Cadre; apres?: (id: string) => Promise<ResultatPaiement> }) {
   const stripe = useMemo(() => loadStripe(clePublique, { locale: "fr" }), [clePublique])
-  const confirmer = useCallback<Paiement["confirmer"]>(
-    () => (confirmerRef.current ? confirmerRef.current() : Promise.resolve({ ok: false, message: "Le paiement n'est pas encore prêt. Réessayez dans un instant." })),
-    [],
-  )
-  const paiement = useMemo<Paiement>(() => ({ emplacements: { portefeuilles: setPortefeuilles, champs: setChamps }, confirmer }), [confirmer])
   const options = useMemo(() => {
     const origine = typeof window === "undefined" ? "" : window.location.origin
     return { clientSecret, elementsOptions: { appearance: APPARENCE, loader: "auto" as const, fonts: ["400", "600"].map((weight) => ({ family: POLICE, src: `url(${origine}${FICHIER_POLICE})`, weight })) } }
   }, [clientSecret])
-  const poser = useMemo(() => (c: Paiement["confirmer"]) => { confirmerRef.current = c }, [])
   return (
     <CheckoutElementsProvider stripe={stripe} options={options}>
-      {enfant(paiement)}
-      <Elements portefeuilles={portefeuilles} champs={champs} poser={poser} onExpress={onExpress} />
+      <Elements cadre={cadre} apres={apres} />
     </CheckoutElementsProvider>
   )
 }

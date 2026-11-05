@@ -126,6 +126,7 @@ export class Machine extends Component {
   choisirOffre(offre) {
     this.redresser();
     this.setState({ offre, vue: 'seul', consent: false, accord: false, pay: 'idle', alerte: 'non', erreur_mail: '' });
+    this.props.reel?.choisir?.({ offre, accord: false });
     const reel = this.props.reel;
     if (reel) {
       /* L'âge est relu au serveur au moment du choix : la valeur lue à l'arrivée date d'avant la date de naissance. Inconnu : le chemin du parent, le plus prudent. */
@@ -288,10 +289,7 @@ export class Machine extends Component {
     if (paiement) {
       /* Stripe saisit et contrôle la carte : ici, seul le résultat de confirm compte (étude v2, section 5.3). */
       this.setState({ pay: 'cours', message: '' });
-      paiement.confirmer().then((r) => {
-        if (r.ok) this.conclure(suite, true);
-        else this.setState({ pay: 'idle', message: r.message });
-      });
+      paiement.confirmer().then((r) => this.apresPaiement(r, suite));
       return;
     }
     const e = this.erreursCarte();
@@ -308,6 +306,23 @@ export class Machine extends Component {
     if (d === '4000000000003220') { this.suite = suite; this.plusTard(() => this.setState({ pay: 'banque' }), 900); return; }
     this.conclure(suite);
   }
+  /* Payé mais pas encore lisible : 19.10, jamais une carte débitée sans suite. */
+  apresPaiement(r, suite) {
+    if (!r.ok) { this.setState({ pay: 'idle', message: r.message }); return; }
+    if (r.actif === false) {
+      this.setState({ pay: 'idle' });
+      this.avancer('activation');
+      this.props.reel?.attendreActivation?.().then(() => { this.props.reel?.rafraichir?.(); this.setState({ fin: true, sceau: 'ouvert' }); this.avancer(suite); });
+      return;
+    }
+    this.props.reel?.rafraichir?.();
+    this.conclure(suite, true);
+  }
+  componentDidMount() {
+    const p = this.props.paiement;
+    if (!p) return;
+    p.ecouter((r) => this.apresPaiement(r, this.state.etape === 'parent' ? 'parent_ok' : 'merci'));
+  }
   payerPortefeuille(suite, parent) {
     if (this.state.pay !== 'idle' || this.accordManquant(parent)) return;
     this.setState({ pay: 'cours', message: '' });
@@ -316,6 +331,14 @@ export class Machine extends Component {
   envoyerLien() {
     if (!/^[^@ ]+@[^@ ]+[.][^@ ]+$/.test(this.state.mail.trim())) {
       this.setState({ erreur_mail: 'Vérifiez cette adresse e-mail.' });
+      return;
+    }
+    const reel = this.props.reel;
+    if (reel) {
+      reel.api.envoyerLienParent(this.state.offre === 'pack' ? 'pack' : 'mois', this.state.mail.trim()).then((r) => {
+        if (r.ok) this.avancer('envoye');
+        else this.setState({ erreur_mail: r.code === 'TROP_DE_LIENS' ? 'Vous avez envoyé plusieurs liens. Réessayez demain.' : 'Vérifiez cette adresse e-mail.' });
+      });
       return;
     }
     this.avancer('envoye');
@@ -494,7 +517,11 @@ export class Machine extends Component {
     v.renvoi_s = s.renvoi ?? 24; v.renvoi_attente = v.renvoi_s > 0; v.renvoi_pret = !v.renvoi_attente;
     v.renvoyer = () => this.renvoyerCode();
     v.code_nouveau = () => (this.props.reel ? this.renvoyerCode() : this.setState({ code_etat: '', code: '', code_phase: 'type' }));
-    v.vers_parent_ok = () => this.avancer('parent_resil_ok');
+    v.vers_parent_ok = () => {
+      const reel = this.props.reel;
+      if (!reel?.resilierParent) { this.avancer('parent_resil_ok'); return; }
+      reel.resilierParent().then((r) => { if (r.ok) this.avancer('parent_resil_ok'); });
+    };
     v.partir = s.partir ? 'oui' : 'non';
     v.est_derniere = !!s.partir || s.etape === 'derniere' || s.etape === 'retour' || (s.etape === 'visite' && !s.hors);
     v.est_avec_q5 = (s.etape === 'epuise' && !s.hors) || s.etape === 'premium';
@@ -633,7 +660,7 @@ export class Machine extends Component {
     v.parent_ok_txt = v.offre_nom + ' est actif pour ' + v.nom_min + (mois ? '. Votre reçu arrive par e-mail, avec un lien pour résilier à tout moment.' : '. Votre reçu arrive par e-mail.');
     v.titre_parent = "L'offre de " + v.nom_min;
     v.mail = s.mail; v.erreur_mail = s.erreur_mail; v.accord = s.accord; v.consent = s.consent; v.alerte = s.alerte; v.pay = s.pay;
-    v.bascule_consent = (e) => this.setState({ consent: e.target.checked, alerte: 'non', message: '' });
+    v.bascule_consent = (e) => { this.props.paiement?.permettrePortefeuilles(e.target.checked); this.setState({ consent: e.target.checked, alerte: 'non', message: '' }); };
     v.marque = s.marque; v.e_num = s.err_num ? 'oui' : 'non'; v.e_exp = s.err_exp ? 'oui' : 'non'; v.e_cvc = s.err_cvc ? 'oui' : 'non';
     v.message = s.err_num || s.err_exp || s.err_cvc || s.message;
     v.cvc_ex = s.marque === 'amex' ? '1234' : '123';
@@ -654,14 +681,18 @@ export class Machine extends Component {
     v.saisie_mail = (e) => this.setState({ mail: e.target.value, erreur_mail: '' });
     v.envoyer = () => this.envoyerLien();
     v.classe_accord = s.accord ? '' : 'pa-off';
-    v.avec_accord = () => { if (this.state.accord) this.avancer('paiement'); };
+    v.avec_accord = () => {
+      if (!this.state.accord) return;
+      this.props.reel?.choisir?.({ offre: this.state.offre, accord: true });
+      this.avancer('paiement');
+    };
     v.payer = () => this.payer('merci', false);
     v.payer_w = () => this.payerPortefeuille('merci', false);
     v.payer_parent = () => this.payer('parent_ok', true);
     v.payer_parent_w = () => this.payerPortefeuille('parent_ok', true);
     v.voir_lettre = () => this.avancer('lettre');
     v.voir_offre = () => { this.setState({ pay: 'idle', consent: false }); this.avancer('parent'); };
-    v.non_merci = () => this.avancer('parent_non');
+    v.non_merci = () => { this.props.reel?.refuserLien?.(); this.avancer('parent_non'); };
     v.salut = s.ctx === 'mur' ? 'Continuer maintenant' : s.ctx === 'compte' ? 'Votre abonnement' : prenom ? 'Bienvenue, ' + prenom + '.' : 'Bienvenue.';
     v.sous_titre = 'Choisissez votre abonnement :';
     v.sous_titre_t = v.sous_titre;
@@ -670,6 +701,17 @@ export class Machine extends Component {
     v.bas = this.props.bas;
     v.scene = this.props.scene;
     v.lien_conversation = this.props.reel?.retour ?? '/';
+    /* Montants et dates du serveur ; sans lui, les marques de l'atelier. */
+    const of = this.props.reel?.offres;
+    v.prix_mois = of?.prix?.mois ? of.prix.mois + ' par mois' : '[Prix] par mois';
+    v.prix_parcoursup = of?.prix?.pack_parcoursup ?? '[Prix]';
+    v.prix_monmaster = of?.prix?.pack_monmaster ?? '[Prix]';
+    if (this.props.reel) {
+      v.offre_prix = mois ? v.prix_mois : lyc ? v.prix_parcoursup : v.prix_monmaster;
+      v.prix_du = mois ? (of?.prix?.mois ?? '[Prix]') : lyc ? v.prix_parcoursup : v.prix_monmaster;
+      v.payer_txt = 'Payer ' + v.prix_du;
+      v.rappels_suite = ', bientôt';
+    } else { v.prix_du = '[Prix]'; v.rappels_suite = ''; }
     v.stripe = this.props.paiement?.emplacements;
     return v;
   }

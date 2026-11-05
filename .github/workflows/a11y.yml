@@ -37,6 +37,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # Toute la suite (37 s, mesure du 05/11) : `test:a11y` ne joue que les noms qui contiennent « a11y ». Les tests sur PostgreSQL ont leur job (comptes.yml).
+      - name: Run vitest
+        run: pnpm exec vitest run --exclude '**/comptes/__tests__/**'
+
       - name: Run vitest a11y suite
         run: pnpm test:a11y
 

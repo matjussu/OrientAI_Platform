@@ -9,6 +9,7 @@ import { alerterMatteo } from "@/lib/comptes/alertes"
 import { marquerLance, rendreTour, reserverTour } from "@/lib/comptes/compteur"
 import { identiteDe } from "@/lib/comptes/identite"
 import { comptes } from "@/lib/comptes/routes"
+import { paiement } from "@/lib/comptes/routes-paiement"
 import {
   COUNSELOR_SUMMARY_SYSTEM_PROMPT,
   formatConversationForSummary,
@@ -35,6 +36,7 @@ const app = new Hono().basePath("/api")
 
 // Comptes et abonnements (docs/comptes/CONTRACT.md, section 7) : Better Auth et les routes du compte.
 app.route("/", comptes)
+app.route("/", paiement)
 
 app.get("/health", (c) =>
   c.json({ ok: true, service: "orientai-platform", time: new Date().toISOString() }),
