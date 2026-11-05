@@ -145,12 +145,12 @@ describe("fin d'accès", () => {
 describe("gabarits", () => {
   const liste = [
     G.courrielCode("a@b.c", "123456"), G.courrielCodeNouvelleAdresse("a@b.c", "123456"), G.courrielAncienneAdresse("a@b.c"), G.courrielSuppression("a@b.c"), G.courrielParentSuppression("a@b.c"),
-    G.courrielDroitOuvert("a@b.c", "pack"), G.courrielResiliation("a@b.c", "05/12/2026"), G.courrielFinAcces("a@b.c"), G.courrielRefusRenouvellement("a@b.c"),
+    G.courrielDroitOuvert("a@b.c", "pack"), G.courrielResiliation("a@b.c", "05/12/2026"), G.courrielFinAcces("a@b.c"), G.courrielRefusRenouvellement("a@b.c"), G.courrielRefusRenouvellement("a@b.c", true), G.courrielParentRefus("a@b.c"), G.courrielParentResiliation("a@b.c", "05/12/2026"), G.courrielParentFin("a@b.c"),
     G.courrielLienParent("a@b.c", "https://clairiere.eu/parent/j"), G.courrielParentConfirmation("a@b.c", "https://clairiere.eu/parent/j"), G.courrielAvantEffacement("a@b.c", "05/12/2027"),
   ]
 
-  it("les 12 : sujet, texte et HTML, sans emoji ni tiret long", () => {
-    expect(liste).toHaveLength(12)
+  it("les 16 : sujet, texte et HTML, sans emoji ni tiret long", () => {
+    expect(liste).toHaveLength(16)
     for (const m of liste) {
       expect(m.sujet.length).toBeGreaterThan(5)
       expect(m.texte).toContain("Clairière")

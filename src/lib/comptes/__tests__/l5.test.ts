@@ -5,11 +5,12 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { base } from "../base"
-import { droitOuvert } from "../droits"
+import { droitOuvert, fermerDroitsExpires } from "../droits"
 import { etatDuLien, hacherJeton, lireLien } from "../paiement"
 import { stripe } from "../stripe"
 import { creerBaseDeTest, monterEnv } from "./base-test"
 import { appeler, inscrire } from "./parcours"
+import REELS from "./stripe-evenements-reels.json"
 
 const SECRET_WEBHOOK = "whsec_test_clairiere"
 const session = (o: Record<string, unknown> = {}) => ({ id: "cs_test_a", object: "checkout.session", status: "complete", payment_status: "paid", subscription: "sub_1", customer: "cus_1", metadata: {}, ...o })
@@ -287,3 +288,134 @@ describe("falsification", () => {
     expect(annuler).not.toHaveBeenCalled()
   })
 })
+
+/**
+ * Les e-mails de paiement, sur les événements réels d'un abonnement de test (sonde du 05/11, API 2026-10-28, horloge de test Stripe, carte qui échoue au débit). Seuls l'identifiant de l'événement et celui de
+ * l'abonnement sont remplacés. Une forme inventée aurait pris `invoice.subscription`, qui n'existe plus.
+ */
+describe("e-mails de paiement", () => {
+  type Reel = keyof typeof REELS
+  let suite = 0
+  const reel = (nom: Reel, sub: string) => {
+    const brut = REELS[nom].data.object.object === "invoice" ? (REELS[nom].data.object as { parent: { subscription_details: { subscription: string } } }).parent.subscription_details.subscription : (REELS[nom].data.object as { id: string }).id
+    return { ...(JSON.parse(JSON.stringify(REELS[nom]).split(brut).join(sub)) as object), id: `evt_${nom}_${++suite}` }
+  }
+  const lire = async (a: string) => (await appeler("GET", `/dev/courriels?a=${encodeURIComponent(a)}`)).corps.courriels as { genre: string; texte: string }[]
+  const genres = async (a: string, genre: string) => (await lire(a)).filter((m) => m.genre === genre)
+  async function abonne() {
+    const e = await eleve(MAJEUR)
+    const sub = `sub_mail_${e.id}`
+    await webhook({ id: `evt_o_${e.id}`, object: "event", type: "checkout.session.completed", data: { object: session({ id: `cs_m_${e.id}`, subscription: sub, customer: `cus_m_${e.id}`, metadata: { compte_id: e.id, offre_stripe: "mois" } }) } })
+    return { ...e, sub }
+  }
+
+  it("renouvellement refusé : un e-mail, qui parle de changer de carte, et le droit reste", async () => {
+    const a = await abonne()
+    expect((await webhook(reel("refus", a.sub))).status).toBe(200)
+    const m = await genres(a.email, "renouvellement_refuse")
+    expect(m).toHaveLength(1)
+    expect(m[0].texte).toContain("changer de carte")
+    expect(await droitOuvert(a.id)).not.toBeNull()
+  })
+
+  it("les relances d'une même facture et un premier paiement refusé n'envoient rien", async () => {
+    const a = await abonne()
+    const relance = reel("refus", a.sub) as unknown as { data: { object: { attempt_count: number } } }
+    relance.data.object.attempt_count = 2
+    await webhook(relance)
+    const premier = reel("refus", a.sub) as unknown as { data: { object: { billing_reason: string } } }
+    premier.data.object.billing_reason = "subscription_create"
+    await webhook(premier)
+    expect(await genres(a.email, "renouvellement_refuse")).toEqual([])
+  })
+
+  it("résiliation : un e-mail avec la date ; la reprise et un autre changement n'en envoient pas", async () => {
+    const a = await abonne()
+    await webhook(reel("autre_changement", a.sub))
+    await webhook(reel("reprise", a.sub))
+    expect(await genres(a.email, "resiliation")).toEqual([])
+    await webhook(reel("resiliation", a.sub))
+    const m = await genres(a.email, "resiliation")
+    expect(m).toHaveLength(1)
+    expect(m[0].texte).toMatch(/prendra fin le \d{2}\/\d{2}\/\d{4}/)
+  })
+
+  it("fin d'accès : un e-mail, et le droit se ferme", async () => {
+    const a = await abonne()
+    await webhook(reel("fin", a.sub))
+    expect(await droitOuvert(a.id)).toBeNull()
+    expect(await genres(a.email, "fin_acces")).toHaveLength(1)
+  })
+
+  it("une seule fin d'accès, que la tâche quotidienne ou le webhook arrive le premier", async () => {
+    const a = await abonne()
+    await base().query("UPDATE droits SET fin_le = now() - interval '1 minute' WHERE compte_id = $1", [a.id])
+    await fermerDroitsExpires()
+    await webhook(reel("fin", a.sub))
+    expect(await genres(a.email, "fin_acces")).toHaveLength(1)
+    const b = await abonne()
+    await webhook(reel("fin", b.sub))
+    await base().query("UPDATE droits SET fin_le = now() - interval '1 minute' WHERE compte_id = $1", [b.id])
+    await fermerDroitsExpires()
+    expect(await genres(b.email, "fin_acces")).toHaveLength(1)
+  })
+
+  it("la même livraison deux fois, ou deux ensemble : un seul e-mail", async () => {
+    const a = await abonne()
+    const e = reel("resiliation", a.sub)
+    await webhook(e)
+    await webhook(e)
+    const b = await abonne()
+    const f = reel("refus", b.sub)
+    await Promise.all([webhook(f), webhook(f)])
+    expect(await genres(a.email, "resiliation")).toHaveLength(1)
+    expect(await genres(b.email, "renouvellement_refuse")).toHaveLength(1)
+  })
+
+  it("levier : `courriels_paiement_sans_garde` envoie à chaque livraison concurrente ou tardive", async () => {
+    const a = await abonne()
+    process.env.CLAIRIERE_SABOTAGE_COMPTES = "courriels_paiement_sans_garde"
+    await webhook(reel("fin", a.sub))
+    await webhook(reel("fin", a.sub))
+    delete process.env.CLAIRIERE_SABOTAGE_COMPTES
+    expect((await genres(a.email, "fin_acces")).length).toBeGreaterThan(1)
+  })
+
+  it("un parent paie : il est prévenu, et l'élève ne reçoit pas de geste qu'il ne peut pas faire", async () => {
+    const e = await eleve(MINEUR)
+    const sub = `sub_p_${e.id}`
+    const parent = `parent-${e.id.slice(0, 8)}@exemple.test`.toLowerCase()
+    await base().query("INSERT INTO liens_parent (id, jeton_hache, compte_id, email_parent, offre, expire_le, etat) VALUES ($1, $2, $3, $4, 'mois', now() + interval '7 days', 'paye')", [`lien-${e.id}`, `h-${e.id}`, e.id, parent])
+    await webhook({ id: `evt_op_${e.id}`, object: "event", type: "checkout.session.completed", data: { object: session({ id: `cs_p_${e.id}`, subscription: sub, customer: `cus_p_${e.id}`, metadata: { compte_id: e.id, offre_stripe: "mois", payeur: "parent" } }) } })
+    await webhook(reel("refus", sub))
+    await webhook(reel("resiliation", sub))
+    await webhook(reel("fin", sub))
+    expect((await lire(parent)).map((m) => m.genre).sort()).toEqual(["parent_fin_acces", "parent_renouvellement_refuse", "parent_resiliation"])
+    const refus = await genres(e.email, "renouvellement_refuse")
+    expect(refus).toHaveLength(1)
+    expect(refus[0].texte).not.toContain("changer de carte")
+  })
+
+  it("le transport en panne : le droit est à jour, Stripe ne rejoue pas, Matteo est prévenu au journal", async () => {
+    const a = await abonne()
+    const journal = vi.spyOn(console, "warn").mockImplementation(() => {})
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    process.env.CLAIRIERE_COURRIEL = "scaleway"
+    delete process.env.SCALEWAY_TEM_CLE
+    const r = await webhook(reel("fin", a.sub))
+    process.env.CLAIRIERE_COURRIEL = "affiche"
+    expect(r.status).toBe(200)
+    expect(await droitOuvert(a.id)).toBeNull()
+    const alerte = journal.mock.calls.map((c) => String(c[0])).find((l) => l.includes("courriel-paiement"))
+    expect(alerte).toContain("fin_acces")
+    expect(alerte).not.toContain(a.email)
+  })
+
+  it("un compte supprimé entre-temps : personne à prévenir, aucune erreur", async () => {
+    const a = await abonne()
+    await base().query("DELETE FROM comptes WHERE id = $1", [a.id])
+    expect((await webhook(reel("fin", a.sub))).status).toBe(200)
+    expect(await lire(a.email)).toEqual(expect.not.arrayContaining([expect.objectContaining({ genre: "fin_acces" })]))
+  })
+})
+

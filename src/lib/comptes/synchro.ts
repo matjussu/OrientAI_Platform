@@ -8,7 +8,10 @@ import type { StoredConversation, StoredHistory } from "@/lib/storage/conversati
 
 export const CLE_MARQUE = "orientai_compte_marque_v1"
 export const CLE_LOCALES = "orientai_conversations_locales_v1"
-/** Effacements pas encore reçus par le serveur : `fusionner` ferait sinon revenir la conversation à la page suivante. `*` : tout effacer. */
+/**
+ * Effacements pas encore reçus par le serveur : `fusionner` ferait sinon revenir la conversation à la page suivante. `*` : tout effacer.
+ * Rangés par compte, sous sa marque opaque : un `*` en attente, rejoué sur le compte suivant de l'appareil, effacerait les conversations d'un autre élève. Survit à la déconnexion (`CLES_SURVIVANTES`).
+ */
 export const CLE_EFFACEMENTS = "orientai_effacements_en_attente_v1"
 const LOT = 10
 export const ESSAIS_ATTENTE_MS = [2_000, 5_000, 15_000, 30_000, 60_000]
@@ -43,37 +46,73 @@ const marquerLocale = (id: string) => {
 let connecte = false
 const envoyes = new Map<string, string>()
 
-const effacementsEnAttente = (): string[] => {
+/** Le compte auquel le navigateur parle, connu après `arrivee`. */
+let marqueCourante: string | null = null
+const proprietaire = () => marqueCourante ?? lire(CLE_MARQUE)
+
+type File = Record<string, string[]>
+const lireFile = (): File => {
   try {
-    return JSON.parse(lire(CLE_EFFACEMENTS) ?? "[]") as string[]
+    const v = JSON.parse(lire(CLE_EFFACEMENTS) ?? "{}") as unknown
+    return v && typeof v === "object" && !Array.isArray(v) ? (v as File) : {}
   } catch {
-    return []
+    return {}
   }
 }
+const ecrireFile = (f: File) => {
+  for (const m of Object.keys(f)) if (!f[m].length) delete f[m]
+  if (Object.keys(f).length) return poser(CLE_EFFACEMENTS, JSON.stringify(f))
+  try {
+    window.localStorage.removeItem(CLE_EFFACEMENTS)
+  } catch {}
+}
 
-/** Rejoue ce qui attend. Rend vrai si plus rien n'attend. Sans compte : rien, ce sont des conversations de l'appareil. */
-async function viderEffacements(fetchImpl: typeof fetch): Promise<boolean> {
-  let reste = effacementsEnAttente()
-  for (const id of [...reste]) {
+/**
+ * Rejoue ce qui attend pour ce compte. Rend vrai si plus rien n'attend. La file se relit après chaque appel : un effacement demandé pendant l'attente réseau ne doit pas être écrasé par la liste d'avant.
+ */
+async function viderEffacements(marque: string, fetchImpl: typeof fetch): Promise<boolean> {
+  for (const id of lireFile()[marque] ?? []) {
     try {
       const r = await fetchImpl(id === "*" ? "/api/v1/conversations" : `/api/v1/conversations/${encodeURIComponent(id)}`, { method: "DELETE" })
       if (!r.ok) continue
-      reste = reste.filter((x) => x !== id)
+      const f = lireFile()
+      f[marque] = (f[marque] ?? []).filter((x) => x !== id)
+      ecrireFile(f)
     } catch {
       // Réseau coupé : la prochaine page rejoue.
     }
   }
-  poser(CLE_EFFACEMENTS, JSON.stringify(reste))
-  return reste.length === 0
+  return !(lireFile()[marque] ?? []).length
 }
 
-/** L'élève efface une conversation, ou toutes (`*`). L'effacement local ne suffisait pas : elle restait en base, et revenait à la page suivante (revue du 05/11). */
+/**
+ * L'élève efface une conversation, ou toutes (`*`). L'effacement local ne suffisait pas : elle restait en base, et revenait à la page suivante (revue du 05/11).
+ * Session expirée ou serveur pas encore lu : la marque de l'appareil dit à qui elle était, et l'effacement attend ce compte. Sans marque, rien n'est jamais monté d'ici.
+ */
 export function effacerSurLeServeur(id: string | "*", fetchImpl: typeof fetch = fetch): void {
-  if (!connecte) return
+  const marque = proprietaire()
+  if (!marque) return
   if (id === "*") envoyes.clear()
   else envoyes.delete(id)
-  poser(CLE_EFFACEMENTS, JSON.stringify([...new Set([...effacementsEnAttente(), id])]))
-  void viderEffacements(fetchImpl)
+  const f = lireFile()
+  f[marque] = [...new Set([...(f[marque] ?? []), id])]
+  ecrireFile(f)
+  if (connecte && marque === marqueCourante) void viderEffacements(marque, fetchImpl)
+}
+
+/** Avant de fermer la session : après, le serveur ne prendra plus rien. Ce qui échoue reste dans la file, et attend le retour de ce compte. */
+export async function viderAvantDeconnexion(fetchImpl: typeof fetch = fetch): Promise<boolean> {
+  const marque = proprietaire()
+  return marque ? viderEffacements(marque, fetchImpl) : true
+}
+
+/** Le compte est supprimé : plus rien à effacer pour lui, et rien ne doit rester sur l'appareil. À appeler avant d'effacer l'appareil, qui retire la marque. */
+export function oublierEffacementsDuCompte(): void {
+  const marque = proprietaire()
+  if (!marque) return
+  const f = lireFile()
+  delete f[marque]
+  ecrireFile(f)
 }
 
 export interface ArriveeOptions {
@@ -140,9 +179,10 @@ export async function arrivee(conversations: StoredConversation[], poserHistoriq
   try {
     const moi = (await (await fetchImpl("/api/v1/moi", { cache: "no-store" })).json()) as { connecte?: boolean; appareil_marque?: string | null; onboarding?: string | null }
     connecte = Boolean(moi.connecte)
+    marqueCourante = moi.connecte ? (moi.appareil_marque ?? null) : null
     if (!moi.connecte || !moi.appareil_marque) return
-    // Avant la relecture : un effacement qui n'est pas passé reviendrait par `fusionner`. S'il échoue encore, on ne relit pas.
-    if (!(await viderEffacements(fetchImpl))) return
+    // Avant la relecture : un effacement qui n'est pas passé reviendrait par `fusionner`. S'il échoue encore, on ne relit pas. Seulement ceux de ce compte.
+    if (!(await viderEffacements(moi.appareil_marque, fetchImpl))) return
     const marque = lire(CLE_MARQUE)
     if (marque === null) {
       const exclues = locales()
@@ -170,7 +210,8 @@ export async function arrivee(conversations: StoredConversation[], poserHistoriq
 }
 
 /** Pour les tests. */
-export function oublierSynchro(etat = false): void {
+export function oublierSynchro(etat = false, marque: string | null = etat ? "compte-a" : null): void {
   connecte = etat
+  marqueCourante = marque
   envoyes.clear()
 }

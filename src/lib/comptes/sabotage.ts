@@ -16,6 +16,7 @@ export type Sabotage =
   | "tache_retard_muet" // plus aucun passage, et personne n'est prévenu
   | "rejeu_inerte" // le rejeu des effacements ne retire rien
   | "courriels_ouverts" // la route des e-mails affichés ignore son drapeau
+  | "courriels_paiement_sans_garde" // un e-mail de paiement repart à chaque livraison
   | "webhook_sans_signature" // n'importe qui ouvre un droit par le webhook
   | "session_autre_compte" // confirmer ouvre le droit d'un autre compte
   | "mineur_sans_accord" // un mineur paie sans l'accord d'un parent

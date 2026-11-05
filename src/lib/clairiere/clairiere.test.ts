@@ -13,7 +13,7 @@ import { describe, expect, it } from "vitest"
 
 import { JALONS_ACCUEIL, JOUR_FICTIF_ACCUEIL, phraseDate, prochainesDates } from "./dates"
 import { grouperHistorique, libelleJour } from "./historique"
-import { CLES_STOCKAGE } from "./stockage"
+import { CLES_STOCKAGE, CLES_SURVIVANTES } from "./stockage"
 
 const SABOTAGE = process.env.CLAIRIERE_SABOTAGE
 const racine = process.cwd()
@@ -30,7 +30,7 @@ describe("clairiere.css", () => {
 })
 
 describe("clés de stockage", () => {
-  it("CLES_STOCKAGE contient toutes les clés écrites par le code (Tout effacer, lot 3)", () => {
+  it("CLES_STOCKAGE et CLES_SURVIVANTES contiennent toutes les clés écrites par le code (Tout effacer, lot 3)", () => {
     const vues = new Set<string>()
     const parcourir = (d: string) => {
       for (const n of readdirSync(d)) {
@@ -45,7 +45,7 @@ describe("clés de stockage", () => {
     parcourir(join(racine, "src"))
     if (SABOTAGE === "cle") vues.add("orientai_cle_oubliee_v1")
     expect(vues.size).toBeGreaterThan(5) // un balayage qui ne trouve rien ne prouverait rien
-    expect([...vues].sort()).toEqual([...CLES_STOCKAGE].sort())
+    expect([...vues].sort()).toEqual([...CLES_STOCKAGE, ...CLES_SURVIVANTES].sort())
   })
 })
 

@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import { effacerTout } from "@/lib/clairiere/effacement"
 import type { StoredConversation } from "@/lib/storage/conversations"
 
-import { aEnvoyer, arrivee, CLE_EFFACEMENTS, CLE_LOCALES, CLE_MARQUE, effacerSurLeServeur, envoyerChangements, envoyerConversation, ESSAIS_ATTENTE_MS, fusionner, oublierSynchro } from "../synchro"
+import { aEnvoyer, arrivee, CLE_EFFACEMENTS, CLE_LOCALES, CLE_MARQUE, effacerSurLeServeur, envoyerChangements, envoyerConversation, ESSAIS_ATTENTE_MS, fusionner, oublierEffacementsDuCompte, oublierSynchro, viderAvantDeconnexion } from "../synchro"
 
 const conv = (id: string, maj = "2026-11-05T10:00:00.000Z", dernier: "user" | "assistant" = "assistant"): StoredConversation =>
   ({ id, title: "t", createdAt: maj, updatedAt: maj, messages: [{ id: "m", role: dernier, content: "x", createdAt: maj }] }) as StoredConversation
@@ -137,11 +138,11 @@ describe("revue à froid du 05/11", () => {
     await vi.waitFor(() => expect(f).toHaveBeenCalledWith("/api/v1/conversations/a%20b", { method: "DELETE" }))
     effacerSurLeServeur("*", f as never)
     await vi.waitFor(() => expect(f).toHaveBeenCalledWith("/api/v1/conversations", { method: "DELETE" }))
-    await vi.waitFor(() => expect(JSON.parse(window.localStorage.getItem(CLE_EFFACEMENTS)!)).toEqual([]))
+    await vi.waitFor(() => expect(window.localStorage.getItem(CLE_EFFACEMENTS)).toBeNull())
   })
 
   it("un effacement qui n'est pas passé se rejoue avant de relire, et sans lui rien ne se relit", async () => {
-    window.localStorage.setItem(CLE_EFFACEMENTS, JSON.stringify(["a"]))
+    window.localStorage.setItem(CLE_EFFACEMENTS, JSON.stringify({ "compte-a": ["a"] }))
     window.localStorage.setItem(CLE_MARQUE, "compte-a")
     const appels: string[] = []
     let enPanne = true
@@ -167,5 +168,80 @@ describe("revue à froid du 05/11", () => {
     const g = vi.fn().mockResolvedValue(rep(200))
     envoyerChangements([conv("de-a"), conv("de-b")], g as never)
     expect(g.mock.calls.map((c) => c[0])).toEqual(["/api/v1/conversations/de-b"])
+  })
+})
+
+describe("un effacement demandé ne se perd pas", () => {
+  const file = () => JSON.parse(window.localStorage.getItem(CLE_EFFACEMENTS) ?? "null") as Record<string, string[]> | null
+  const panne = () => vi.fn().mockRejectedValue(new Error("réseau")) as never
+  const moi = (marque: string, appels: string[] = []) =>
+    vi.fn(async (u: string, o?: RequestInit) => {
+      appels.push(`${o?.method ?? "GET"} ${u}`)
+      if (u.endsWith("/moi")) return rep(200, { connecte: true, appareil_marque: marque })
+      return o?.method === "DELETE" ? rep(200) : rep(200, { conversations: [] })
+    })
+
+  it("effacer l'appareil garde la file : la conversation ne revient pas au retour du compte", async () => {
+    window.localStorage.setItem(CLE_MARQUE, "compte-a")
+    oublierSynchro(true, "compte-a")
+    effacerSurLeServeur("a", panne())
+    await vi.waitFor(() => expect(file()).toEqual({ "compte-a": ["a"] }))
+    effacerTout()
+    expect(window.localStorage.getItem(CLE_MARQUE)).toBeNull()
+    expect(file()).toEqual({ "compte-a": ["a"] })
+    // Le retour du compte : rejeu avant toute relecture.
+    oublierSynchro()
+    const appels: string[] = []
+    await arrivee([], vi.fn(), moi("compte-a", appels) as never)
+    expect(appels).toContain("DELETE /api/v1/conversations/a")
+    expect(appels.indexOf("DELETE /api/v1/conversations/a")).toBeLessThan(appels.indexOf("GET /api/v1/conversations"))
+    expect(window.localStorage.getItem(CLE_EFFACEMENTS)).toBeNull()
+  })
+
+  it("un `*` en attente du compte A n'efface jamais le compte B qui se connecte ensuite", async () => {
+    window.localStorage.setItem(CLE_EFFACEMENTS, JSON.stringify({ "compte-a": ["*"] }))
+    const appels: string[] = []
+    await arrivee([], vi.fn(), moi("compte-b", appels) as never)
+    expect(appels.filter((a) => a.startsWith("DELETE"))).toEqual([])
+    expect(file()).toEqual({ "compte-a": ["*"] })
+  })
+
+  it("avant la déconnexion, la file passe tant que la session vit ; sinon elle reste", async () => {
+    oublierSynchro(true, "compte-a")
+    effacerSurLeServeur("a", panne())
+    await vi.waitFor(() => expect(file()).toEqual({ "compte-a": ["a"] }))
+    expect(await viderAvantDeconnexion(panne())).toBe(false)
+    expect(file()).toEqual({ "compte-a": ["a"] })
+    const f = vi.fn().mockResolvedValue(rep(200))
+    expect(await viderAvantDeconnexion(f as never)).toBe(true)
+    expect(f).toHaveBeenCalledWith("/api/v1/conversations/a", { method: "DELETE" })
+    expect(window.localStorage.getItem(CLE_EFFACEMENTS)).toBeNull()
+  })
+
+  it("session expirée : l'élève efface sur l'appareil, le compte le reçoit à son retour", async () => {
+    window.localStorage.setItem(CLE_MARQUE, "compte-a")
+    oublierSynchro(false, null)
+    const f = vi.fn()
+    effacerSurLeServeur("a", f as never)
+    expect(f).not.toHaveBeenCalled()
+    expect(file()).toEqual({ "compte-a": ["a"] })
+  })
+
+  it("deux effacements rapprochés : la fin du premier n'efface pas le second de la file", async () => {
+    oublierSynchro(true, "compte-a")
+    let liberer: (r: Response) => void = () => {}
+    const lent = vi.fn(() => new Promise<Response>((r) => (liberer = r)))
+    effacerSurLeServeur("a", lent as never)
+    effacerSurLeServeur("b", panne())
+    await vi.waitFor(() => expect(file()).toEqual({ "compte-a": ["a", "b"] }))
+    liberer(rep(200))
+    await vi.waitFor(() => expect(file()).toEqual({ "compte-a": ["b"] }))
+  })
+
+  it("le compte supprimé : plus rien à effacer pour lui, les autres gardent les leurs", () => {
+    window.localStorage.setItem(CLE_EFFACEMENTS, JSON.stringify({ "compte-a": ["a"], "compte-b": ["b"] }))
+    oublierSynchro(true, "compte-a")
+    oublierEffacementsDuCompte()
+    expect(file()).toEqual({ "compte-b": ["b"] })
   })
 })

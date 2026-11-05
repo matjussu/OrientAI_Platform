@@ -66,8 +66,10 @@ export async function ouvrirDroit(d: OuvrirDroit): Promise<Droit> {
   throw new Error("droit non écrit")
 }
 
-export async function fermerDroit(f: { compteId: string; motif: "resilie" | "rembourse" | "litige" | "fin"; cleIdempotence: string }): Promise<void> {
-  await base().query(`UPDATE droits SET ferme_le = now(), motif_fermeture = $2 WHERE compte_id = $1 AND ferme_le IS NULL`, [f.compteId, f.motif])
+/** Rend vrai si un droit vient d'être fermé par cet appel : l'e-mail de fin d'accès ne part qu'une fois, que le webhook ou la tâche quotidienne arrive le premier. */
+export async function fermerDroit(f: { compteId: string; motif: "resilie" | "rembourse" | "litige" | "fin"; cleIdempotence: string }): Promise<boolean> {
+  const { rowCount } = await base().query(`UPDATE droits SET ferme_le = now(), motif_fermeture = $2 WHERE compte_id = $1 AND ferme_le IS NULL`, [f.compteId, f.motif])
+  return (rowCount ?? 0) > 0
 }
 
 /** `cancel_at_period_end` : une date programme la fin, null la retire (reprise). */
