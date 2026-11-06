@@ -1,0 +1,113 @@
+/* Fiche formation au style de l'accueil retenu (V3 « vallon vif », ordre 2026-11-06-1603, D). Atelier : Conv-5-fiche
+   (ordinateur). Structure de main (Fiche.tsx, HoteFiche.tsx, CarteAgrandie.tsx) ; seuls changent couleurs, coins, motifs,
+   mouvement et survols.
+
+   Portée : toute page hôte portée en V3 (.cq-ordi[data-version="3"][data-ecran]), car la fiche s'ouvre depuis deux
+   écrans (Mes possibilités, la conversation) et doit y être la même. Hors V3, aucune règle ne s'applique.
+
+   Langue de la V3 (accueil-versions.css, base-v3.css) : surfaces de lecture blanches sans contour, coins de 22 pour un
+   bloc et de 12 pour un bouton, vert pour les accents et les boutons forts, aucune ombre floue. Le repère de la carte
+   passe du point cerclé d'un halo à un petit soleil plein (motif de l'accueil). Graphiques : le vert porte la valeur
+   (contraste 5,6 sur blanc ; le soleil à 1,6 ne se lit pas comme donnée). Interdits : dégradé, halo, verre, texture. */
+
+/* ---------- Colonne ---------- */
+.cq-ordi[data-version="3"][data-ecran] .fiche { background: var(--v3-blanc); border: 0; border-radius: var(--v3-r-bloc); box-shadow: none; color: var(--v3-encre); }
+.cq-ordi[data-version="3"][data-ecran] .fiche-tete .sur { color: var(--v3-vert); }
+.cq-ordi[data-version="3"][data-ecran] .fiche-tete .ico { color: var(--v3-encre) !important; border-radius: var(--v3-r-bouton); transition: background-color var(--v3-court) ease; }
+.cq-ordi[data-version="3"][data-ecran] .fiche-tete .ico svg { transition: transform 360ms var(--v3-ressort); }
+.cq-ordi[data-version="3"][data-ecran] .fiche h3 { letter-spacing: -.035em; color: var(--v3-encre); }
+.cq-ordi[data-version="3"][data-ecran] .fiche .lieu-f { color: var(--v3-encre-2); }
+.cq-ordi[data-version="3"][data-ecran] .fiche-corps2 { scrollbar-color: var(--v3-ligne) transparent; }
+
+/* Étiquettes : pastilles douces, coins de 7 (les coins carrés de la V3, à l'échelle d'une étiquette de 22 px). */
+.cq-ordi[data-version="3"][data-ecran] .fiche .etiq { background: #EEF6F0; color: var(--v3-vert-3); border-radius: 7px; }
+.cq-ordi[data-version="3"][data-ecran] .fiche .etiq.info { transition: background-color var(--v3-court) ease; }
+
+/* ---------- Vignette de la carte : la France en blanc sur le vert pâle, le lieu marqué d'un soleil ---------- */
+.cq-ordi[data-version="3"][data-ecran] .fiche .f-carte { background: #EEF6F0; border-radius: var(--v3-r-champ); }
+.cq-ordi[data-version="3"][data-ecran] .fiche .f-carte svg path { fill: var(--v3-blanc); stroke: var(--v3-pale); }
+.cq-ordi[data-version="3"][data-ecran] .fiche .f-carte svg circle:first-of-type { fill: var(--v3-soleil); transform-box: fill-box; transform-origin: center; transition: transform 420ms var(--v3-ressort); }
+.cq-ordi[data-version="3"][data-ecran] .fiche .f-carte svg circle:last-of-type { fill: var(--v3-encre); stroke: var(--v3-soleil); }
+.cq-ordi[data-version="3"][data-ecran] .fiche .f-carte span { background: var(--v3-blanc); color: var(--v3-encre); border-radius: 7px; }
+
+/* ---------- Sections ---------- */
+.cq-ordi[data-version="3"][data-ecran] .fiche .f-section h4 { color: var(--v3-encre-2); }
+/* Admission : bloc vert pâle, anneau vert sur blanc, dernière année en vert. Le remplissage de l'anneau (conic-gradient
+   à arrêts nets, fiche-ouverture.css) est un graphique en secteur, pas un dégradé de décor. */
+.cq-ordi[data-version="3"][data-ecran] .fiche .f-acces { background: #EEF6F0; border-radius: var(--v3-r-champ); }
+.cq-ordi[data-version="3"][data-ecran] .fiche .anneau { background: conic-gradient(var(--v3-vert) 0 var(--taux), var(--v3-blanc) var(--taux) 100%); }
+.cq-ordi[data-version="3"][data-ecran] .fiche .anneau::after { background: #EEF6F0; }
+.cq-ordi[data-version="3"][data-ecran] .fiche .anneau b { color: var(--v3-encre); letter-spacing: -.035em; }
+.cq-ordi[data-version="3"][data-ecran] .fiche .f-acces small { color: var(--v3-encre-2); }
+.cq-ordi[data-version="3"][data-ecran] .fiche .tendance-lib { color: var(--v3-encre-2); }
+.cq-ordi[data-version="3"][data-ecran] .fiche .tendance-lib[style] { color: var(--v3-encre) !important; }
+.cq-ordi[data-version="3"][data-ecran] .fiche .tendance i { background: var(--v3-pale); border-radius: 6px 6px 2px 2px; }
+.cq-ordi[data-version="3"][data-ecran] .fiche .tendance i.der { background: var(--v3-vert); }
+
+/* Qui est admis : la barre des mentions en quatre verts de la palette, du pâle à l'encre (teintes en ligne dans main,
+   dans l'ordre de COULEURS_MENTIONS : le rang suffit). */
+.cq-ordi[data-version="3"][data-ecran] .fiche { --v3f-m1: var(--v3-pale); --v3f-m2: color-mix(in srgb, var(--v3-vert) 50%, var(--v3-blanc)); --v3f-m3: var(--v3-vert); --v3f-m4: var(--v3-encre); }
+.cq-ordi[data-version="3"][data-ecran] .fiche .barre-empilee { border-radius: 7px; }
+.cq-ordi[data-version="3"][data-ecran] .fiche .barre-empilee i:nth-child(1), .cq-ordi[data-version="3"][data-ecran] .fiche .legende span:nth-child(1) i { background: var(--v3f-m1) !important; }
+.cq-ordi[data-version="3"][data-ecran] .fiche .barre-empilee i:nth-child(2), .cq-ordi[data-version="3"][data-ecran] .fiche .legende span:nth-child(2) i { background: var(--v3f-m2) !important; }
+.cq-ordi[data-version="3"][data-ecran] .fiche .barre-empilee i:nth-child(3), .cq-ordi[data-version="3"][data-ecran] .fiche .legende span:nth-child(3) i { background: var(--v3f-m3) !important; }
+.cq-ordi[data-version="3"][data-ecran] .fiche .barre-empilee i:nth-child(4), .cq-ordi[data-version="3"][data-ecran] .fiche .legende span:nth-child(4) i { background: var(--v3f-m4) !important; }
+.cq-ordi[data-version="3"][data-ecran] .fiche .legende { color: var(--v3-encre); }
+
+/* Chiffres : cases blanches au contour fin (repos 1 de la base), chiffre serré comme les dates de l'accueil. */
+.cq-ordi[data-version="3"][data-ecran] .fiche .fait { background: var(--v3-blanc); box-shadow: inset 0 0 0 1.5px var(--v3-ligne); border-radius: var(--v3-r-bouton); }
+.cq-ordi[data-version="3"][data-ecran] .fiche .fait strong { letter-spacing: -.035em; color: var(--v3-encre); }
+.cq-ordi[data-version="3"][data-ecran] .fiche .fait span { color: var(--v3-encre-2); }
+.cq-ordi[data-version="3"][data-ecran] .fiche .f-vide { border-color: rgba(18,122,73,.35); color: var(--v3-encre-2); border-radius: var(--v3-r-bouton); }
+.cq-ordi[data-version="3"][data-ecran] .fiche .note-chiffres { color: var(--v3-encre-2); }
+/* Liens « voir la page » (selon l'université) : le lien de la V3. */
+.cq-ordi[data-version="3"][data-ecran] .fiche .f-section a { color: var(--v3-vert); font-weight: 700; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; transition: text-underline-offset 220ms ease; }
+
+/* ---------- Pied : le bouton vert et le bouton contour de la V3 ---------- */
+.cq-ordi[data-version="3"][data-ecran] .fiche-pied { background: var(--v3-blanc); border-top-color: var(--v3-ligne); }
+.cq-ordi[data-version="3"][data-ecran] .fiche .btn-f { border-radius: var(--v3-r-bouton); }
+.cq-ordi[data-version="3"][data-ecran] .fiche .btn-f.plein { background: var(--v3-vert); color: var(--v3-blanc); transition: background-color var(--v3-court) ease, transform var(--d-instant) var(--c-sortie); }
+.cq-ordi[data-version="3"][data-ecran] .fiche .btn-f.ligne { border-color: rgba(18,122,73,.45); color: var(--v3-vert); transition: border-color var(--v3-court) ease, transform var(--d-instant) var(--c-sortie); }
+.cq-ordi[data-version="3"][data-ecran] .fiche .btn-f svg { transition: transform 300ms var(--v3-sortie), fill var(--d-court) var(--c-doux); }
+.cq-ordi[data-version="3"][data-ecran] .fiche :is(.btn-f, .f-carte, .etiq.info, .fiche-tete .ico, .f-section a):focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
+
+/* ---------- Vue agrandie de la carte (CarteAgrandie) ---------- */
+.cq-ordi[data-version="3"][data-ecran] .fiche .carte-grande { background: var(--v3-blanc); }
+.cq-ordi[data-version="3"][data-ecran] .fiche .cg-tete { color: var(--v3-encre); }
+.cq-ordi[data-version="3"][data-ecran] .fiche .cg-zoom .ico { border-color: var(--v3-ligne); border-radius: var(--v3-r-bouton); }
+.cq-ordi[data-version="3"][data-ecran] .fiche .cg-scene { background: #EEF6F0; border-radius: var(--v3-r-champ); }
+.cq-ordi[data-version="3"][data-ecran] .fiche .cg-pin .etiquette { background: var(--v3-blanc); color: var(--v3-encre); box-shadow: inset 0 0 0 1.5px var(--v3-ligne); }
+.cq-ordi[data-version="3"][data-ecran] .fiche .cg-pin .etiquette small { color: var(--v3-encre-2); }
+.cq-ordi[data-version="3"][data-ecran] .fiche .cg-pin .point { background: var(--v3-soleil); border-color: var(--v3-encre); box-shadow: none; }
+.cq-ordi[data-version="3"][data-ecran] .fiche .cg-echelle { color: var(--v3-encre); }
+.cq-ordi[data-version="3"][data-ecran] .fiche .cg-echelle i { border-color: var(--v3-encre); }
+.cq-ordi[data-version="3"][data-ecran] .fiche .cg-osm { background: var(--v3-blanc); color: var(--v3-encre-2); }
+
+/* ---------- Survols (souris seulement) ---------- */
+@media (hover: hover) {
+  .cq-ordi[data-version="3"][data-ecran] .fiche-tete .ico:hover { background: #EEF6F0; }
+  .cq-ordi[data-version="3"][data-ecran] .fiche .etiq.info:hover { background: var(--v3-pale); }
+  .cq-ordi[data-version="3"][data-ecran] .fiche .btn-f.plein:hover { background: var(--v3-vert-2); }
+  .cq-ordi[data-version="3"][data-ecran] .fiche .btn-f.ligne:hover { border-color: var(--v3-vert); }
+  .cq-ordi[data-version="3"][data-ecran] .fiche .f-section a:hover { text-underline-offset: 7px; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  /* Fermer : la croix tourne d'un quart ; Sauvegarder : le signet saute d'un rien ; Parcoursup : la flèche part en
+     diagonale, comme celle d'Envoyer sur l'accueil ; vignette : le soleil grossit sur le lieu. */
+  .cq-ordi[data-version="3"][data-ecran] .fiche-tete .ico:hover svg { transform: rotate(90deg); }
+  .cq-ordi[data-version="3"][data-ecran] .fiche .btn-f.plein:hover svg { transform: translateY(-2px); }
+  .cq-ordi[data-version="3"][data-ecran] .fiche .btn-f.ligne:hover svg { transform: translate(2px, -2px); }
+  .cq-ordi[data-version="3"][data-ecran] .fiche .f-carte:hover svg circle:first-of-type { transform: scale(1.35); }
+}
+
+/* ---------- Arrivée : les blocs de la fiche montent l'un après l'autre (.v3-arrivee de la base) ----------
+   Ordinateur seulement, à l'ouverture ; joue avec l'entrée de la colonne de main (fiche-ouverture.css). */
+@media (prefers-reduced-motion: no-preference) {
+  .cq-ordi[data-version="3"][data-ecran] .fiche-col .fiche-corps2 > * { animation: v3b-monte 600ms var(--v3-sortie) backwards; animation-delay: 120ms; }
+  .cq-ordi[data-version="3"][data-ecran] .fiche-col .fiche-corps2 > :nth-child(2) { animation-delay: 190ms; }
+  .cq-ordi[data-version="3"][data-ecran] .fiche-col .fiche-corps2 > :nth-child(3) { animation-delay: 260ms; }
+  .cq-ordi[data-version="3"][data-ecran] .fiche-col .fiche-corps2 > :nth-child(n + 4) { animation-delay: 330ms; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cq-ordi[data-version="3"][data-ecran] :is(.fiche-tete .ico, .fiche-tete .ico svg, .btn-f, .btn-f svg, .f-carte svg circle, .etiq.info, .f-section a) { transition: none; }
+}
