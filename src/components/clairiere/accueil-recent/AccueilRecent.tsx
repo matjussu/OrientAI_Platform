@@ -78,7 +78,9 @@ function apports({ questionsSansCompte: n, quotaSemaine: q }: ChiffresCompte) {
 
 /**
  * La carte « Vos dates » d'un visiteur : même place, même titre, sans frise. Ce qu'apporte un compte, sur la grille des
- * jalons ; `point` est le repère de la version (la feuille par défaut, le soleil de la frise en V3).
+ * jalons ; `point` est le repère de la version (la feuille par défaut). Servie aux V1 et V2 ; la V3 sans compte montre
+ * depuis l'ordre 2026-11-06-1535 les trois cartes de la maquette (RaccourcisV3), et cette carte y est gardée de côté :
+ * plus personne ne passe `point` (le soleil de la frise, essayé au lot 1509, refusé par Matteo 14507).
  */
 export function CarteSansCompte({ point = <FeuilleJalon /> }: { point?: ReactNode }) {
   const { ouvrirInvitation } = useDroits()

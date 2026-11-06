@@ -14,7 +14,7 @@ import { CLE_RENDEZ_VOUS, lireRendezVous, type RendezVous } from "@/lib/clairier
 import { noterEnvoi } from "@/lib/clairiere/scene"
 
 import { CarteSansCompte, FeuilleJalon, LisieresAccueil } from "./accueil-recent/AccueilRecent"
-import { FondV3, RangeeV2, SapinJalon, SoleilJalon, ValleeV3 } from "./accueil-recent/Versions"
+import { FondV3, RaccourcisV3, RangeeV2, SapinJalon, SoleilJalon, ValleeV3 } from "./accueil-recent/Versions"
 import { useCoquille } from "./Coquille"
 import { Grain, Halo } from "./Decor"
 import { IcoChevron, IcoEnvoyer, IcoMenu, IcoMicro, IcoReplier, IcoVerifie } from "./icones"
@@ -232,7 +232,9 @@ export function AccueilOrdi({ onSubmit }: Props) {
       {dates === null ? (
         <div aria-hidden="true" style={{ height: "196px", flex: "none" }} />
       ) : sansFrise ? (
-        <CarteSansCompte {...(version === 3 && { point: <SoleilJalon /> })} />
+        // V3 sans compte : les trois cartes de la maquette (ordre 2026-11-06-1535) ; la carte des avantages du compte
+        // (CarteSansCompte) reste celle des V1 et V2, gardée de côté pour la V3.
+        version === 3 ? <RaccourcisV3 /> : <CarteSansCompte />
       ) : dates.length === 0 ? (
         <Raccourcis />
       ) : (
