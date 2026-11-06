@@ -46,7 +46,8 @@ export function BarreLaterale({ classe }: { classe?: string } = {}) {
 
   const nouvelle = () => {
     startNewConversation()
-    router.push("/")
+    // Maquette V3 : l'écouteur de la coquille mène déjà à l'accueil au même style (vague 1 de l'ordre 2026-11-06-1603).
+    if (version !== 3) router.push("/")
   }
 
 

@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation"
 
+import { avecStyleV3 } from "@/lib/clairiere/maquette"
+
 import { AccueilOrdi, AccueilTel } from "@/components/clairiere/Accueil"
 import { type ChiffresCompte, ChiffresCompteContext, droitsMaquette } from "@/components/clairiere/accueil-recent/AccueilRecent"
 import { Coquille } from "@/components/clairiere/Coquille"
@@ -25,7 +27,8 @@ export function HomeChat({ version, fond, compte, chiffres }: { version?: 1 | 2 
     startNewConversation()
     const { conversationId } = appendUserMessage(question)
     mettreEnAttente(conversationId, question)
-    router.push(`/conversation/${conversationId}`)
+    // Maquette V3 : la conversation s'ouvre au même style (vague 1 de l'ordre 2026-11-06-1603).
+    router.push(version === 3 ? avecStyleV3(`/conversation/${conversationId}`) : `/conversation/${conversationId}`)
   }
 
   const page = <Coquille version={version} fond={fond} ordi={<AccueilOrdi onSubmit={poser} />} tel={<AccueilTel onSubmit={poser} />} />

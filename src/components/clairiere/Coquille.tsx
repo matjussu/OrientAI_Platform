@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 
+import { avecStyleV3 } from "@/lib/clairiere/maquette"
 import { DUREES } from "@/lib/clairiere/mouvement"
 import { auPartageDuContenu } from "@/lib/clairiere/scene"
 import "@/styles/clairiere/reglages.css"
@@ -105,6 +106,27 @@ function Fournisseur({ children, version, fond }: { children: ReactNode; version
   useEffect(() => {
     document.documentElement.dataset.coquille = "prete"
   }, [])
+
+  // Maquette V3 (vague 1 de l'ordre 2026-11-06-1603) : un clic sur un lien interne garde ?style=recent3, sinon l'écran
+  // suivant repasse à main. Écoute en capture sur la fenêtre, avant React et Link ; rien hors de la V3.
+  const routeur = useRouter()
+  useEffect(() => {
+    if (version !== 3) return
+    const clic = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      const a = (e.target as Element | null)?.closest?.("a[href]")
+      const href = a?.getAttribute("href")
+      if (!a || !href || a.getAttribute("target") === "_blank") return
+      const cible = avecStyleV3(href)
+      if (cible === href) return
+      // preventDefault seul : les onClick des liens jouent encore, et Link, qui voit l'événement empêché, ne navigue pas
+      // (next/dist/client/app-dir/link.js, test de defaultPrevented, relu le 06/11).
+      e.preventDefault()
+      routeur.push(cible)
+    }
+    window.addEventListener("click", clic, true)
+    return () => window.removeEventListener("click", clic, true)
+  }, [version, routeur])
 
   const ouvrirMenu = useCallback(() => {
     setMenuSortie(false)
