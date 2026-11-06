@@ -5,11 +5,17 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 
 import { useConversations } from "@/contexts/conversations-context"
 import { useDroits } from "@/contexts/droits-context"
+import { avecStyleV3 } from "@/lib/clairiere/maquette"
 import * as api from "@/lib/parcours/api"
 import { cheminDeLEtape, etapeDuChemin, modeDuChemin, retourSur } from "@/lib/parcours/routes"
 
 import { Parcours } from "./Parcours"
 import { StripeCadre, useCadreStripe, type ResultatPaiement } from "./StripeCadre"
+import { IllustrationsClassesV3 } from "./v3/IllustrationsClassesV3"
+
+// Inscription au style de la V3 (ordre 2026-11-06-1826, vague 2) : toutes ses règles vivent sous [data-v3-inscription],
+// posé seulement sous ?style=recent3. Sans le paramètre, la feuille ne touche rien (témoin du chantier).
+import "@/styles/clairiere/v3-inscription.css"
 
 /** Le parcours continue sans chargement de page : sans cette relecture, le compte précédent restait dans la barre, et rien ne se synchronisait jusqu'au chargement suivant. */
 export const apiAvecRelecture = (relireCompte: () => void) => ({
@@ -46,6 +52,9 @@ function Dedans() {
   const etapeUrl = etapeDuChemin(chemin) ?? (jeton ? "parent" : "courriel")
   const retour = retourSur(q.get("retour"))
   const depuis = q.get("depuis") ?? ""
+  // Maquette V3 : ?style=recent3 se garde d'une étape à l'autre, et vers la sortie du parcours (avecStyleV3).
+  const v3 = q.get("style") === "recent3"
+  const garde = (c: string) => (v3 ? avecStyleV3(c) : c)
   const [moi, setMoi] = useState<api.Moi | null | undefined>(undefined)
   const [offres, setOffres] = useState<api.Offres | null>(null)
   const [lien, setLien] = useState<api.LienParent | null>(null)
@@ -76,16 +85,16 @@ function Dedans() {
       setMoi(m)
       if (!m) return
       if (!m.connecte && !SANS_SESSION.has(etapeUrl)) {
-        router.replace(`/connexion?retour=${encodeURIComponent(chemin)}`)
+        router.replace(garde(`/connexion?retour=${encodeURIComponent(chemin)}`))
         return
       }
       if (m.connecte && m.onboarding && m.onboarding !== etapeUrl && etapeUrl !== "refus") {
-        router.replace(cheminDeLEtape(m.onboarding, "inscrire"))
+        router.replace(garde(cheminDeLEtape(m.onboarding, "inscrire")))
         return
       }
-      if (m.connecte && !m.onboarding && (etapeUrl === "courriel" || etapeUrl === "code" || ETAPES_ONBOARDING.has(etapeUrl))) router.replace(retour)
+      if (m.connecte && !m.onboarding && (etapeUrl === "courriel" || etapeUrl === "code" || ETAPES_ONBOARDING.has(etapeUrl))) router.replace(garde(retour))
       // Paiement rechargé sans offre choisie : retour aux offres plutôt qu'un cadre vide.
-      if (etapeUrl === "paiement" && !lireChoix()) router.replace("/offres")
+      if (etapeUrl === "paiement" && !lireChoix()) router.replace(garde("/offres"))
     })
     return () => {
       vivant = false
@@ -169,11 +178,12 @@ function Dedans() {
         const p = new URLSearchParams()
         if (depuis) p.set("depuis", depuis)
         if (retour !== "/") p.set("retour", retour)
+        if (v3) p.set("style", "recent3")
         router.push(p.size ? `${c}?${p}` : c)
       },
-      sortir: (c: string) => router.push(c),
+      sortir: (c: string) => router.push(v3 ? avecStyleV3(c) : c),
     }),
-    [moi, offres, retour, depuis, router, droits.rafraichir, jeton, idSession, relireCompte],
+    [moi, offres, retour, depuis, router, droits.rafraichir, jeton, idSession, relireCompte, v3],
   )
 
   const moiLu = moi !== undefined
@@ -187,11 +197,18 @@ function Dedans() {
   }, [moiLu, lienLu])
 
   if (jeton ? !lien : moi === undefined) return null
-  return (
+  const contenu = (
     <>
       <Parcours depart={depart} reel={reel} machineRef={machine} paiement={cadre.paiement} />
       {session ? <StripeCadre clientSecret={session.clientSecret} clePublique={session.clePublique} cadre={cadre} apres={apres} /> : null}
     </>
+  )
+  if (!v3) return contenu
+  return (
+    <div data-v3-inscription="" style={{ display: "contents" }}>
+      {contenu}
+      <IllustrationsClassesV3 />
+    </div>
   )
 }
 
