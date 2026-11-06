@@ -1,0 +1,220 @@
+/* Compte, réglages et offres au style de l'accueil retenu (V3 « vallon vif », fond 11 vert), ordre 2026-11-06-1826,
+   vague 2, chantier b. La structure de main ne change pas (CompteOrdi.gen.tsx, Reglages.tsx d'avant #148, SceneOrdi.gen.tsx) :
+   couleurs, coins, mouvement, et la répartition de Mon compte en deux colonnes (demande 1 de Matteo).
+   Deux portées, sans lesquelles rien ici ne s'applique :
+   - dans la coquille : .cq-ordi[data-version="3"][data-ecran="compte" | "reglages"] (base-v3.css pose les variables) ;
+   - dans le parcours (hors coquille) : [data-parcours="ordi"][data-version="3"], posé par Parcours.tsx sous ?style=recent3.
+   Interdits de Matteo : dégradé, halo, verre, photo, gravure, texture ; ombres en socles pleins, sans flou. */
+
+/* ======================================================================================================================
+   1. Blocs communs à Mon compte et à Réglages (mêmes classes regl-* : écran 9.1 de l'atelier, repris par Compte-2)
+   ====================================================================================================================== */
+.cq-ordi[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) {
+  --v3c-ligne-fine: rgba(20,53,42,.22);
+}
+/* Cadre : les blocs se posent sur le crème de la coquille, comme l'accueil (même geste qu'Échéances en vague 1). */
+.cq-ordi[data-version="3"][data-ecran="compte"] .lecture,
+.cq-ordi[data-version="3"][data-ecran="reglages"] .poss { background: var(--v3-creme); border: 0; border-radius: var(--v3-r-bloc); }
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-page { background: var(--v3-creme); }
+/* Les fondus de Réglages sont des dégradés (style en ligne, data-fondu) : retirés, la page se coupe net. */
+.cq-ordi[data-version="3"][data-ecran="reglages"] [data-fondu] { display: none; }
+
+/* Titres de bloc : l'étiquette de main (capitales espacées) gardée, à l'encre seconde de la V3. */
+.cq-ordi[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .regl-bloc > h2 { font-size: 12.5px; letter-spacing: .08em; color: var(--v3-encre-2); }
+/* Surfaces de lecture : blanches, contour fin, coins de 18 (le champ de la base). */
+.cq-ordi[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .regl-carte { background: var(--v3-blanc); border: 1px solid var(--v3-ligne); border-radius: var(--v3-r-champ); overflow: hidden; }
+.cq-ordi[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .regl-ligne { color: var(--v3-encre); }
+.cq-ordi[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .regl-ligne + .regl-ligne { border-top-color: var(--v3-ligne); }
+.cq-ordi[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .regl-ligne b { color: var(--v3-encre); letter-spacing: -.01em; }
+.cq-ordi[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .regl-ligne small { color: var(--v3-encre-2); }
+/* Ligne-lien (Mon compte, À propos) : le fond s'éclaircit en vert doux, la flèche avance. */
+.cq-ordi[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) a.regl-ligne.lien { transition: background-color var(--v3-court) ease; }
+.cq-ordi[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) a.regl-ligne.lien:hover { background: var(--v3-vert-doux); }
+.cq-ordi[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .regl-ligne.lien > svg { color: var(--v3-vert); transition: transform 260ms var(--v3-sortie); }
+.cq-ordi[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) a.regl-ligne.lien:hover > svg { transform: translateX(4px); }
+.cq-ordi[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) a.regl-ligne.lien:focus-visible { outline: 3px solid var(--v3-encre); outline-offset: -3px; }
+
+/* Interrupteur : vert de la V3 quand il est ouvert. */
+.cq-ordi[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .inter-r { background: var(--v3-gris); box-shadow: inset 0 0 0 1.5px var(--v3c-ligne-fine); transition: background-color var(--v3-court) ease; }
+.cq-ordi[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .inter-r::after { box-shadow: 0 1px 0 rgba(20,53,42,.25); transition: left var(--v3-moyen) var(--v3-ressort); }
+.cq-ordi[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .inter-r[aria-checked="true"] { background: var(--v3-vert); box-shadow: none; }
+.cq-ordi[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .inter-r:focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
+
+/* ======================================================================================================================
+   2. Mon compte (demande 1 : deux colonnes, mêmes blocs)
+   Colonne de gauche : titre, carte de l'offre, « Se déconnecter » (la colonne de 420 px des maquettes Compte-1 à 7), puis
+   Code, descendu sous la carte : un code active un accès, il va avec l'offre, et c'est ce qui laisse la colonne de droite
+   tenir sans défilement en gratuit et en Premium à 1536 x 695 (mesures du rapport).
+   Colonne de droite : avis, Vous, Paiement, Notifications, Vos données, dans l'ordre des maquettes.
+   main (bc3356c) répartissait la droite en deux colonnes CSS pour tenir sans défilement : c'est la troisième colonne.
+   Le DOM ne change pas : Code reste à sa place dans la colonne de droite (ordre de lecture des maquettes), il est posé
+   à gauche par la mise en page, sous « Se déconnecter » (hauteurs fixes : titre 36, carte 400, bouton 50, écarts 18).
+   ====================================================================================================================== */
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-grille { position: relative; grid-template-columns: 400px minmax(0, 1fr) !important; gap: 32px !important; padding: 26px 30px 24px !important; }
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-droite > .regl-bloc[aria-labelledby="g-code"] { position: absolute; left: 30px; top: calc(26px + 36px + 18px + 400px + 18px + 50px + 18px); width: 400px; }
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-gauche { padding-bottom: 96px; }
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-gauche { gap: 18px !important; }
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-gauche h1 { font-size: 34px !important; letter-spacing: -.035em !important; line-height: 1.06 !important; color: var(--v3-encre); }
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-droite { display: flex !important; flex-direction: column; columns: auto !important; gap: 12px !important; padding-top: 0 !important; max-width: 760px; }
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-droite > * { margin-bottom: 0 !important; }
+.cq-ordi[data-version="3"][data-ecran="compte"] .regl-ligne { min-height: 44px; padding: 5px 16px; }
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-f { max-width: 240px; height: 36px; border: 0; box-shadow: inset 0 0 0 1.5px var(--v3c-ligne-fine); border-radius: var(--v3-r-bouton); background-color: var(--v3-blanc); color: var(--v3-encre); }
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-f:focus { outline: 3px solid var(--v3-encre); outline-offset: 1px; }
+
+/* Carte de l'offre : coins de la V3 ; les couleurs par offre restent celles des maquettes (soleil, vert, Parcoursup,
+   Mon Master), comme sur l'écran des offres ; son survol (14214) est celui de main, inchangé. */
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-carte { height: 400px !important; border-radius: var(--v3-r-bloc) !important; }
+/* Boutons : coins de 12 ; le plein garde sa couleur, « Se déconnecter » prend le contour vert de la base. */
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-b { border-radius: var(--v3-r-bouton); transition: background-color var(--v3-court) ease, color var(--v3-court) ease, box-shadow var(--v3-court) ease; }
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-gauche > .co-b { box-shadow: inset 0 0 0 1.5px rgba(18,122,73,.45) !important; color: var(--v3-vert) !important; }
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-gauche > .co-b:hover { box-shadow: inset 0 0 0 1.5px var(--v3-vert) !important; background: var(--v3-vert-doux) !important; filter: none; }
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-b:focus-visible { outline: 3px solid var(--v3-encre); }
+/* Liens d'action : le lien de la base (vert, soulignement qui descend au survol). Supprimer reste rouge. */
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-l { color: var(--v3-vert); font-weight: 700; text-decoration-thickness: 1.5px; text-underline-offset: 4px; transition: text-underline-offset 220ms ease; }
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-l:hover { text-underline-offset: 7px; }
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-l.co-danger { color: #A92409; }
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-l:focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-enregistre { color: var(--v3-vert); }
+/* Avis : coins de 18, sans changer leur teinte (elle porte le sens : attente, accord, refus, fin). */
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-avis { border-radius: var(--v3-r-champ); padding: 12px 16px; font-size: 14.5px; }
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-avis-l { border-radius: var(--v3-r-bouton); }
+/* Fenêtres : voile d'encre, boîte blanche aux coins de la V3, sans ombre floue. */
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-feuille { background: rgba(20,53,42,.42); }
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-boite { background: var(--v3-blanc); color: var(--v3-encre); border-radius: var(--v3-r-bloc) !important; }
+
+/* Arrivée : les deux colonnes montent de leur place, la droite bloc par bloc (keyframes v3b-monte de la base). */
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-gauche > * { animation: v3b-monte 700ms var(--v3-sortie) backwards; animation-delay: 60ms; }
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-gauche > .co-carte { animation: v3b-monte 700ms var(--v3-sortie) backwards; animation-delay: 120ms; }
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-droite > * { animation: v3b-monte 700ms var(--v3-sortie) backwards; }
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-droite > :nth-child(1) { animation-delay: 150ms; }
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-droite > :nth-child(2) { animation-delay: 210ms; }
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-droite > :nth-child(3) { animation-delay: 270ms; }
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-droite > :nth-child(4) { animation-delay: 330ms; }
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-droite > :nth-child(n+5) { animation-delay: 390ms; }
+
+/* ======================================================================================================================
+   3. Réglages (demande 2 : l'aspect d'avant #148, au style V3)
+   ====================================================================================================================== */
+.cq-ordi[data-version="3"][data-ecran="reglages"] .poss-tete h1 { font-size: 34px; letter-spacing: -.035em; line-height: 1.06; color: var(--v3-encre); }
+/* Taille du texte : boutons de 12, le choix plein d'encre (comme les filtres d'Échéances en V3). */
+.cq-ordi[data-version="3"][data-ecran="reglages"] .segment-r { border-radius: 14px; background: var(--v3-gris-doux); padding: 4px; gap: 4px; }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .segment-r button { border-radius: var(--v3-r-bouton); color: var(--v3-encre-2); transition: background-color var(--v3-court) ease, color var(--v3-court) ease; }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .segment-r button:hover { color: var(--v3-vert); }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .segment-r button[aria-pressed="true"] { background: var(--v3-encre); color: var(--v3-blanc); box-shadow: none; }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .segment-r button:focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
+/* Prénom (sans compte) : le champ de la base, clair. */
+.cq-ordi[data-version="3"][data-ecran="reglages"] .prenom-r { border: 0; box-shadow: inset 0 0 0 1.5px var(--v3c-ligne-fine); border-radius: var(--v3-r-bouton); background: var(--v3-blanc); color: var(--v3-encre); }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .prenom-r:focus { outline: 3px solid var(--v3-encre); outline-offset: 1px; }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .btn-lien { color: var(--v3-vert); font-weight: 700; text-decoration-thickness: 1.5px; text-underline-offset: 4px; transition: text-underline-offset 220ms ease; }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .btn-lien:hover { text-underline-offset: 7px; }
+/* Vos données (sans compte) : boutons de 12 cerclés ; « Tout effacer » cerclé de soleil. */
+.cq-ordi[data-version="3"][data-ecran="reglages"] .donnees-r { color: var(--v3-encre); }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .btn-r { border: 0; border-radius: var(--v3-r-bouton); background: var(--v3-blanc); box-shadow: inset 0 0 0 1.5px var(--v3c-ligne-fine); color: var(--v3-encre); transition: box-shadow var(--v3-court) ease, color var(--v3-court) ease; }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .btn-r:hover { box-shadow: inset 0 0 0 1.5px var(--v3-vert); color: var(--v3-vert); }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .btn-r.fort { box-shadow: inset 0 0 0 1.5px var(--v3-soleil-fort); color: #7A5410; }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .btn-r.fort:hover { background: var(--v3-soleil-doux); color: #7A5410; }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .btn-r svg { transition: transform var(--v3-moyen) var(--v3-ressort); }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .btn-r:hover svg { transform: rotate(-8deg) scale(1.1); }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .btn-r:focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
+/* Votre compte, connecté : « Effacer » reste un lien rouge (style en ligne de main). Le soulignement descend au survol. */
+.cq-ordi[data-version="3"][data-ecran="reglages"] .regl-ligne .co-l { text-decoration-thickness: 1.5px !important; text-underline-offset: 4px; transition: text-underline-offset 220ms ease; }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .regl-ligne .co-l:hover { text-underline-offset: 7px; }
+/* Confirmation « Tout effacer » et avis : voile d'encre, boîte blanche, sans ombre floue. */
+.cq-ordi[data-version="3"][data-ecran="reglages"] .voile { background: rgba(20,53,42,.42); }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .signal { background: var(--v3-blanc); color: var(--v3-encre); box-shadow: none !important; border-radius: var(--v3-r-bloc) !important; }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .btn-sig { border-radius: var(--v3-r-bouton); }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .btn-sig.envoyer-sig { background: var(--v3-encre); }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .toast { border-radius: 14px; background: var(--v3-encre); box-shadow: 0 3px 0 var(--v3-vert-3); }
+
+/* Arrivée : les deux colonnes montent, bloc par bloc. */
+.cq-ordi[data-version="3"][data-ecran="reglages"] .regl-col > * { animation: v3b-monte 700ms var(--v3-sortie) backwards; animation-delay: 80ms; }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .regl-col > :nth-child(2) { animation-delay: 170ms; }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .regl-col + .regl-col > :nth-child(1) { animation-delay: 140ms; }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .regl-col + .regl-col > :nth-child(2) { animation-delay: 230ms; }
+
+/* Mouvement réduit : rien ne se déplace, seules les couleurs changent. */
+@media (prefers-reduced-motion: reduce) {
+  .cq-ordi[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) :is(.co-gauche > *, .co-droite > *, .regl-col > *) { animation: none !important; }
+  .cq-ordi[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) :is(.regl-ligne.lien > svg, .btn-r svg, .inter-r::after) { transition: none !important; transform: none !important; }
+  .cq-ordi[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) :is(.co-l, .btn-lien, .regl-ligne .co-l) { transition: none; }
+}
+
+/* ======================================================================================================================
+   4. Offres et paiement du parcours (hors coquille)
+   La scène n'est pas dans .cq-ordi : les variables de la base n'y existent pas. Mêmes valeurs, recopiées ici (« À remonter
+   dans la base » du rapport). Portée limitée aux étapes de ce chantier (offres, parent, paiement, merci) : les étapes de
+   l'inscription sont celles d'un autre chantier.
+   ====================================================================================================================== */
+[data-parcours="ordi"][data-version="3"] {
+  --v3-vert: #127A49; --v3-vert-2: #0E6A3E; --v3-vert-3: #0B5733; --v3-loin: #2E8C5B; --v3-pale: #CFEBD9;
+  --v3-soleil: #F6C445; --v3-chemin: #E9D48C; --v3-encre: #14352A; --v3-encre-2: #4A5C50; --v3-blanc: #FFFEFA;
+  --v3-creme: #FBF9F3; --v3-ligne: #DCE8DF; --v3-r-bloc: 22px; --v3-r-bouton: 12px;
+  --v3-sortie: cubic-bezier(.22,1,.36,1); --v3-court: 180ms;
+}
+[data-parcours="ordi"][data-version="3"] .scene:is([data-ecran="bienvenue"], [data-ecran="mineur"], [data-ecran="paiement"], [data-ecran="merci"], [data-ecran="envoye"], [data-ecran="activation"], [data-ecran="deja"]) {
+  background: var(--v3-creme) !important;
+  /* Le ciel prend le crème de la page ; le soleil devient un disque plein, sans ses deux anneaux de halo. */
+  & .ciel { fill: var(--v3-creme); }
+  & .astre circle:not(:last-child) { display: none; }
+  & .astre circle:last-child { fill: var(--v3-soleil); }
+  /* La forêt aux teintes du vallon de l'accueil : le lointain pâle, le proche vert plein. Les teintes de main sont posées
+     en attribut fill dans le dessin (foret-ordi.svg) : chacune est remplacée par sa voisine de la V3, profondeur gardée. */
+  & [fill="#F0DFA8"] { fill: var(--v3-chemin); }
+  & [fill="#DAE4B2"] { fill: #E4F3E9; }
+  & [fill="#CBD79F"] { fill: var(--v3-pale); }
+  & [fill="#B2C288"] { fill: #BCE0C8; }
+  & [fill="#B1CF98"] { fill: #AFD9BD; }
+  & [fill="#A2C89B"] { fill: #9DCFAE; }
+  & [fill="#9DBF85"] { fill: #8DC6A1; }
+  & [fill="#98BC78"] { fill: #7EBD95; }
+  & [fill="#8CB786"] { fill: #6CB287; }
+  & [fill="#80A670"] { fill: #4A9E6D; }
+  & [fill="#6F9C6E"] { fill: var(--v3-loin); }
+  & [fill="#6AA675"] { fill: var(--v3-loin); }
+  & [fill="#558E62"] { fill: #1F8150; }
+  & [fill="#3A7A56"] { fill: var(--v3-vert); }
+  & [fill="#3F7450"] { fill: var(--v3-vert-2); }
+  & [fill="#2B6345"] { fill: var(--v3-vert-2); }
+  & [fill="#1F4E36"] { fill: var(--v3-vert-3); }
+  & [fill="#1B4535"] { fill: var(--v3-vert-3); }
+  & [fill="#123328"] { fill: var(--v3-encre); }
+  & [fill="#0C261D"] { fill: #0E2A20; }
+  /* Titre et sous-titre : l'encre de la V3. */
+  & h1 { color: var(--v3-encre) !important; letter-spacing: -.035em !important; }
+  /* Cartes : coins de 22 (base), boutons de 12. Leurs couleurs (soleil, vert, Parcoursup, Mon Master) et leur survol
+     (Matteo 14214) sont ceux de main : inchangés. */
+  & .of-esc:not(.ca) { border-radius: var(--v3-r-bloc) !important; }
+  & .of-b { border-radius: var(--v3-r-bouton); }
+  & .of-b:focus-visible { outline-offset: 3px; }
+}
+/* Mon Master sans prix ni date de fin (demande 3) : la note de ce qui manque, blanche et pleine sur la carte, et le
+   bouton qui ne mène nulle part se dit comme tel (contour, sans plein). */
+[data-parcours="ordi"][data-version="3"] .of-manque { margin: 10px 0 0; padding: 9px 12px; border-radius: 10px; background: var(--v3-blanc); color: var(--v3-encre); font-size: 14px; font-weight: 700; line-height: 1.35; }
+[data-parcours="ordi"][data-version="3"] .of-b[aria-disabled="true"] { background: transparent !important; color: var(--v3-blanc) !important; box-shadow: inset 0 0 0 1.5px rgba(255,254,250,.7); cursor: not-allowed; filter: none !important; }
+[data-parcours="ordi"][data-version="3"] .of-b[aria-disabled="true"]:active { transform: none; }
+
+/* ======================================================================================================================
+   5. Invitation (InvitationGlobale, par-dessus une page en V3) : voile d'encre, carte blanche, bouton vert de la base.
+   La bande dessinée du haut (bande-ordi.svg, une image) est celle du mur : gardée telle quelle (voir le rapport).
+   ====================================================================================================================== */
+[data-parcours="ordi"][data-version="3"] .vi-fond[data-ouvert="oui"] { background: rgba(20,53,42,.42); }
+[data-parcours="ordi"][data-version="3"] .vi-carte { background: var(--v3-blanc); border-radius: var(--v3-r-bloc) !important; }
+[data-parcours="ordi"][data-version="3"] .vi-carte h2 { color: var(--v3-encre) !important; letter-spacing: -.04em !important; }
+[data-parcours="ordi"][data-version="3"] .vi-carte p { color: var(--v3-encre-2) !important; }
+[data-parcours="ordi"][data-version="3"] .vi-creer { border-radius: var(--v3-r-bouton); background: var(--v3-vert); color: var(--v3-blanc); transition: background-color var(--v3-court) ease; }
+[data-parcours="ordi"][data-version="3"] .vi-creer:hover { background: var(--v3-vert-2); }
+[data-parcours="ordi"][data-version="3"] .vi-l { color: var(--v3-vert); font-weight: 700; text-decoration-thickness: 1.5px; text-underline-offset: 4px; transition: text-underline-offset 220ms ease; }
+[data-parcours="ordi"][data-version="3"] .vi-l:hover { text-underline-offset: 7px; }
+[data-parcours="ordi"][data-version="3"] .vi-plus { color: var(--v3-encre-2); }
+[data-parcours="ordi"][data-version="3"] :is(.vi-creer, .vi-l, .vi-plus):focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
+
+/* ======================================================================================================================
+   6. Passage entre le site et les offres (demande 4, sortie-v3.ts) : fondu doux vers le crème, sans flou ni déplacement.
+   ====================================================================================================================== */
+html[data-sortie-v3], html[data-entree-v3] { background: #FBF9F3; }
+html[data-sortie-v3] body { opacity: 0; transition: opacity 200ms cubic-bezier(.4,0,1,1); pointer-events: none; }
+html[data-entree-v3] body { animation: v3c-entree 320ms cubic-bezier(.22,1,.36,1) both; }
+@keyframes v3c-entree { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  html[data-sortie-v3] body, html[data-entree-v3] body { opacity: 1; transition: none; animation: none; }
+}

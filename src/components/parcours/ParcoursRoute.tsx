@@ -5,6 +5,8 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 
 import { useConversations } from "@/contexts/conversations-context"
 import { useDroits } from "@/contexts/droits-context"
+import { avecStyleV3 } from "@/lib/clairiere/maquette"
+import { sortieDouce } from "@/lib/clairiere/sortie-v3"
 import * as api from "@/lib/parcours/api"
 import { cheminDeLEtape, etapeDuChemin, modeDuChemin, retourSur } from "@/lib/parcours/routes"
 
@@ -46,6 +48,8 @@ function Dedans() {
   const etapeUrl = etapeDuChemin(chemin) ?? (jeton ? "parent" : "courriel")
   const retour = retourSur(q.get("retour"))
   const depuis = q.get("depuis") ?? ""
+  // Maquette V3 (ordre 2026-11-06-1826, b) : ?style=recent3 porte la scène au style de l'accueil retenu, et se garde d'une étape à l'autre.
+  const v3 = q.get("style") === "recent3"
   const [moi, setMoi] = useState<api.Moi | null | undefined>(undefined)
   const [offres, setOffres] = useState<api.Offres | null>(null)
   const [lien, setLien] = useState<api.LienParent | null>(null)
@@ -144,7 +148,8 @@ function Dedans() {
       api: apiAvecRelecture(relireCompte),
       moi,
       offres,
-      retour,
+      // V3 : le lien « Continuer gratuitement » et les sorties ramènent à la page d'origine en V3.
+      retour: v3 ? avecStyleV3(retour) : retour,
       rafraichir: droits.rafraichir,
       choisir: (c: { offre: string; accord: boolean }) => {
         try {
@@ -169,11 +174,13 @@ function Dedans() {
         const p = new URLSearchParams()
         if (depuis) p.set("depuis", depuis)
         if (retour !== "/") p.set("retour", retour)
+        if (v3) p.set("style", "recent3")
         router.push(p.size ? `${c}?${p}` : c)
       },
-      sortir: (c: string) => router.push(c),
+      // V3 : la scène s'efface doucement avant de rendre la page du site (sortie-v3.ts).
+      sortir: (c: string) => (v3 ? sortieDouce(() => router.push(avecStyleV3(c)), true) : router.push(c)),
     }),
-    [moi, offres, retour, depuis, router, droits.rafraichir, jeton, idSession, relireCompte],
+    [moi, offres, retour, depuis, router, droits.rafraichir, jeton, idSession, relireCompte, v3],
   )
 
   const moiLu = moi !== undefined
@@ -189,7 +196,7 @@ function Dedans() {
   if (jeton ? !lien : moi === undefined) return null
   return (
     <>
-      <Parcours depart={depart} reel={reel} machineRef={machine} paiement={cadre.paiement} />
+      <Parcours depart={depart} reel={reel} machineRef={machine} paiement={cadre.paiement} version={v3 ? 3 : undefined} />
       {session ? <StripeCadre clientSecret={session.clientSecret} clePublique={session.clePublique} cadre={cadre} apres={apres} /> : null}
     </>
   )

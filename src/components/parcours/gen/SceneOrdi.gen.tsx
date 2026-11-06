@@ -499,8 +499,10 @@ export default function SceneOrdi({ v, foret }: { v: any; foret: ReactNode }) {
                             </b>
                             {" pour vous aider pendant toute la période Mon Master"}
                           </p>
+                          {/* Édité à la main (ordre 2026-11-06-1826, b) : la note de ce qui manque, posée par Machine.tsx en V3 seulement ; en main, rien n'est rendu. */}
+                          {v.master_manque ? <p className="of-manque" role="note">{v.master_manque}</p> : null}
                           <div style={{ marginTop: "auto" }}>
-                            <button type="button" className="of-b" onClick={v.pick_pack} style={{ background: "#F6C445", color: "#14352A" }}>
+                            <button type="button" className="of-b" onClick={v.pick_pack} aria-disabled={v.master_manque ? true : undefined} style={{ background: "#F6C445", color: "#14352A" }}>
                               {"Choisir le pack"}
                             </button>
                           </div>
