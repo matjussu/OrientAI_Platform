@@ -2,6 +2,7 @@
 
 import "@/styles/clairiere/parcours.css"
 import "@/styles/clairiere/rdv.css"
+import "@/styles/clairiere/v3-rdv.css"
 
 import { useState } from "react"
 
@@ -23,7 +24,8 @@ function Tel({ v }: { v: Vals }) {
  * Rendez-vous masqué (décision du 03/11, écran 19.23) : l'outil d'agenda n'existe pas encore, la page complète reste dans le dépôt.
  * Sans compte, « Me prévenir » passe par l'invitation : on ne demande pas une adresse de plus dans un champ que l'atelier ne dessine pas.
  */
-export function RendezVousBientot() {
+/** `version` : maquette au style de l'accueil retenu (page.tsx, ?style=recent3, ordre 2026-11-06-1826) ; sans elle, main. */
+export function RendezVousBientot({ version }: { version?: 3 } = {}) {
   const { moi, ouvrirInvitation } = useDroits()
   const [ok, setOk] = useState(false)
   const v: Vals = {
@@ -38,6 +40,8 @@ export function RendezVousBientot() {
       void prevenirRendezVous().then((r) => r.ok && setOk(true))
     },
     penche: (e: React.MouseEvent<HTMLElement>) => {
+      // En V3, le survol de la base (v3-rdv.css) remplace l'inclinaison qui suit la souris.
+      if (version === 3) return
       const c = (e.target as HTMLElement).closest<HTMLElement>(".of-esc")
       if (!c || !window.matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) return
       const r = c.getBoundingClientRect()
@@ -56,6 +60,8 @@ export function RendezVousBientot() {
   }
   return (
     <Coquille
+      version={version}
+      ecran="rendez-vous"
       ordi={
         <main data-rdv="ordi" data-parcours="ordi" style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
           <h1 className="vh">Rendez-vous</h1>

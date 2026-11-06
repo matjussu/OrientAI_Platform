@@ -2,6 +2,8 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react"
 
+import "@/styles/clairiere/v3-rdv.css"
+
 import { useConversations } from "@/contexts/conversations-context"
 import { useSummarize } from "@/hooks/use-summarize"
 import { serviceCreneaux, PERSONNES, DUREE_MINUTES, type IdPersonne, type Jour } from "@/lib/clairiere/creneaux"
@@ -793,11 +795,14 @@ function PageTel() {
   )
 }
 
-export function RendezVous() {
+/** `version` : maquette au style de l'accueil retenu (page.tsx, ?style=recent3) ; sans elle, l'écran de main. */
+export function RendezVous({ version }: { version?: 3 } = {}) {
   const page = usePage()
   return (
     <ContextePage.Provider value={page}>
       <Coquille
+        version={version}
+        ecran="rendez-vous"
         ordi={<PageOrdi />}
         tel={<PageTel />}
         styleTel={{ position: "relative", overflow: "hidden", background: "#F4F1E8", padding: "8px", display: "flex", flexDirection: "column", gap: "8px" }}
