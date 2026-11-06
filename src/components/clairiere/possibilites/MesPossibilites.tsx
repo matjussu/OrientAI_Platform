@@ -11,6 +11,8 @@ import {
 } from "@/lib/clairiere/possibilites"
 import { lieuLisible } from "@/lib/panneau/noms"
 import type { Item } from "@/lib/storage/possibilites"
+// Style de l'accueil retenu (ordre 2026-11-06-1603, D) : tout y est sous [data-version="3"][data-ecran="possibilites"].
+import "@/styles/clairiere/v3-possibilites.css"
 
 import { Coquille, useCoquille } from "../Coquille"
 import { TitrePage } from "../TitrePage"
@@ -298,11 +300,14 @@ function Barre({ f, ligne, page }: { f: Formation; ligne: number; page: Page }) 
 }
 
 function Legende({ page }: { page: Page }) {
+  // V3 seulement : la famille de la pastille, que la feuille V3 teinte (la teinte de main est en ligne). Sans maquette,
+  // aucun attribut : le balisage de main reste le même.
+  const v3 = useCoquille().version === 3
   return (
     <div className="legende-p">
       {legende(page.items.map((i) => i.instantane.type)).map((l) => (
         <span key={l.famille}>
-          <i style={TEINTE_LEGENDE[l.famille]} />
+          <i style={TEINTE_LEGENDE[l.famille]} data-famille={v3 ? l.famille : undefined} />
           {l.libelle}
         </span>
       ))}
@@ -440,9 +445,12 @@ function Contenu({ vue }: { vue: "ordi" | "tel" }): ReactNode {
   return vue === "ordi" ? <PageOrdi page={page} /> : <PageTel page={page} />
 }
 
-export function MesPossibilites() {
+/** `version={3}` : maquette au style de l'accueil retenu (page, ?style=recent3) ; sans elle, l'écran de main. */
+export function MesPossibilites({ version }: { version?: 3 } = {}) {
   return (
     <Coquille
+      version={version}
+      ecran={version ? "possibilites" : undefined}
       ordi={<Contenu vue="ordi" />}
       tel={<Contenu vue="tel" />}
       styleTel={{ position: "relative", overflow: "hidden", background: "#F4F1E8", padding: "8px", display: "flex", flexDirection: "column", gap: "8px" }}
