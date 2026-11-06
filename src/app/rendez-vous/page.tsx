@@ -16,5 +16,5 @@ export const metadata: Metadata = {
  */
 export default async function RendezVousPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const version = versionMaquette(await searchParams)
-  return comptesOuverts() ? <RendezVousBientot /> : <RendezVous version={version} />
+  return comptesOuverts() ? <RendezVousBientot version={version} /> : <RendezVous version={version} />
 }

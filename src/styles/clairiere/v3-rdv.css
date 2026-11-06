@@ -142,3 +142,48 @@
   .cq-ordi[data-version="3"][data-ecran="rendez-vous"] .mois-nav-r .ico:not(:disabled):is(:first-child, :last-child):hover svg { transform: none; }
   .cq-ordi[data-version="3"][data-ecran="rendez-vous"] span:has(> .conv-choix):hover > .conv-choix svg { transform: none; }
 }
+
+/* ==========================================================================================================================
+   Comptes ouverts : « Les rendez-vous arrivent bientôt » (RendezVousBientot, RdvOrdi.gen.tsx, écran 19.23, décision du
+   03/11). Même écran, même feuille : tout sous main[data-rdv="ordi"], que seule cette page porte. Le dessin de l'atelier est
+   déjà aux couleurs de la V3 (vert #127A49, plans #0E6A3E et #0B5733, soleil #F6C445) : restent le cadre, les coins, le
+   bouton, l'horizon et le mouvement. Le fichier généré n'est pas touché ; ses styles en ligne se reprennent ici
+   (!important seulement là où main les pose en ligne).
+   ========================================================================================================================== */
+
+/* Cadre : sur le crème, sans bordure, comme la page de réservation. */
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] main[data-rdv="ordi"] .lecture { background: var(--v3-creme); border: 0; border-radius: var(--v3-r-bloc); }
+/* Le bloc fort : coins de la base (22 au lieu des 28 en ligne), aucune ombre floue. L'arrivée de main (la carte qui tombe
+   de 90 px en tournant) devient la montée de la base ; le « souffle » au clic (data-souffle) garde sa poussée. */
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] main[data-rdv="ordi"] .of-esc { border-radius: var(--v3-r-bloc) !important; box-shadow: none; animation: v3b-monte 700ms var(--v3-sortie) backwards; transition: transform 500ms var(--v3-sortie), box-shadow 500ms var(--v3-sortie); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] main[data-rdv="ordi"] .of-esc[data-souffle="a"] { animation: of-pousse-a 760ms var(--v3-sortie); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] main[data-rdv="ordi"] .of-esc[data-souffle="b"] { animation: of-pousse-b 760ms var(--v3-sortie); }
+/* L'horizon du vallon en bas du bloc, comme le récapitulatif et « C'est réservé » : les arbres y prennent pied. */
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] main[data-rdv="ordi"] .of-esc::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 18px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 18' preserveAspectRatio='none'%3E%3Cpath d='M0 10C160 2 330 4 520 9S880 15 1040 7 1200 6 1200 6V18H0Z' fill='%230E6A3E'/%3E%3Cpath d='M0 15C220 9 420 11 640 14S1000 17 1200 12V18H0Z' fill='%230B5733'/%3E%3C/svg%3E") 0 100% / 100% 100% no-repeat;
+}
+/* Survol : celui de la base à la place de l'inclinaison qui suivait la souris (RendezVousBientot ne la pose plus en V3).
+   Le bloc se lève de 4 px sur un socle plat vert profond ; une seule petite vie : le soleil se lève. Les arbres ne
+   penchent plus au survol (ils gardent leur balancement, comme les arbres de l'accueil). */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .cq-ordi[data-version="3"][data-ecran="rendez-vous"] main[data-rdv="ordi"] .of-esc:hover { transform: translateY(-4px); box-shadow: 0 4px 0 var(--v3-vert-3); }
+  .cq-ordi[data-version="3"][data-ecran="rendez-vous"] main[data-rdv="ordi"] .of-esc:hover .of-raf { transform: none; }
+  .cq-ordi[data-version="3"][data-ecran="rendez-vous"] main[data-rdv="ordi"] .of-esc:hover .of-sol { transform: translateY(-10px); }
+}
+@media (hover: hover) {
+  .cq-ordi[data-version="3"][data-ecran="rendez-vous"] main[data-rdv="ordi"] .of-esc:hover { box-shadow: 0 4px 0 var(--v3-vert-3); }
+}
+/* « Me prévenir » : le bouton plein blanc des blocs verts (coins de 12), pâle au survol ; fond et couleur sont en ligne. */
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] main[data-rdv="ordi"] .m-b { border-radius: var(--v3-r-bouton); transition: background-color var(--v3-court) ease, color var(--v3-court) ease, transform 160ms ease-out; }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] main[data-rdv="ordi"] .m-b:hover { filter: none; background: var(--v3-pale) !important; color: var(--v3-vert-3) !important; }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] main[data-rdv="ordi"] .m-b:focus-visible { outline: 3px solid var(--v3-blanc); outline-offset: 2px; }
+/* « C'est noté » : surface blanche aux coins du bouton Nouvelle question. */
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] main[data-rdv="ordi"] [role="status"] { border-radius: var(--v3-r-nouvelle) !important; }
+
+/* Mouvement réduit : rien n'arrive, rien ne balance, rien ne souffle, rien ne se lève ; le survol ne garde que son socle. */
+@media (prefers-reduced-motion: reduce) {
+  .cq-ordi[data-version="3"][data-ecran="rendez-vous"] main[data-rdv="ordi"] :is(.of-esc, .of-esc[data-souffle], .of-ar, .of-raf, .of-sol) { animation: none !important; }
+  .cq-ordi[data-version="3"][data-ecran="rendez-vous"] main[data-rdv="ordi"] :is(.of-esc:hover, .of-esc:hover .of-raf, .of-esc:hover .of-sol, .m-b:active) { transform: none; }
+  .cq-ordi[data-version="3"][data-ecran="rendez-vous"] main[data-rdv="ordi"] [role="status"] { animation: none !important; }
+}
