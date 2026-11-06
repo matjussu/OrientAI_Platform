@@ -378,6 +378,11 @@ export class Machine extends Component {
     this.avancer('envoye');
   }
   retourEtape() {
+    /* Correction du mélange au retour des offres (ordre 2026-11-06-1826, b, demande 4), en V3 seulement sur cette branche. Cause mesurée le 06/11
+       (bug2.mjs, build de 669dfcb) : arrivé sur les offres depuis le mur, la flèche de retour remettait l'étape d'avant de l'atelier (« epuise »),
+       qui n'a pas d'adresse ; l'adresse restait /offres et la scène dessinait la conversation de démonstration de l'atelier sur la forêt. Dans le
+       réel, revenir, c'est sortir vers la page d'où l'on vient. La cause est dans main : la même ligne, sans la condition de version, la corrige. */
+    if (this.props.version === 3 && this.props.reel && this.state.etape === 'bienvenue' && this.state.ctx) { this.redresser(); this.props.reel.sortir(this.props.reel.retour); return; }
     const prec = { code: 'courriel', courriel: 'visite', classe: 'naissance', filiere: 'classe', prenom: 'filiere', mineur: 'bienvenue', paiement: (this.props.reel ? this.mineur : this.age() < 18) ? 'mineur' : 'bienvenue', bienvenue: this.state.ctx ? this.state.avant : '' }[this.state.etape];
     if (prec === 'naissance') this.setState({ date: '', phase: 'type' });
     if (prec === 'bienvenue') { this.redresser(); this.setState({ vue: 'choix' }); }
@@ -677,6 +682,18 @@ export class Machine extends Component {
     v.avec_master = !lyc && (!this.props.reel || !!this.props.reel.offres?.fin?.pack_monmaster);
     v.pick_mois = () => this.choisirOffre('mois');
     v.pick_pack = () => this.choisirOffre('pack');
+    /* Maquette V3 (?style=recent3, Matteo, ordre 2026-11-06-1826, b, demande 3) : Mon Master à toute classe hors lycée, sans exception. Sans prix
+       ni date de fin lus au serveur, la carte s'affiche quand même, dit ce qui manque, et ne mène pas au paiement : le serveur refuserait la vente
+       (PACK_INDISPONIBLE, routes-paiement.ts). Aucun prix, produit ou identifiant n'est écrit ici. */
+    if (this.props.version === 3 && !lyc) {
+      const of_ = this.props.reel?.offres;
+      const enVente = !!of_?.fin?.pack_monmaster && !!of_?.prix?.pack_monmaster;
+      v.avec_master = true;
+      if (!enVente) {
+        v.master_manque = "Pas encore en vente : le prix et la date de fin de ce pack ne sont pas encore fixés.";
+        v.pick_pack = () => {};
+      }
+    }
     const mois = s.offre !== 'pack', date_pack = lyc ? '9 septembre 2027' : '[date]';
     v.est_pack = !mois;
     v.couleur_offre = mois ? 'mois' : (lyc ? 'sup' : 'mas');

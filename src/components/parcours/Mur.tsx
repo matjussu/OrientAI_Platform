@@ -1,15 +1,26 @@
 "use client"
 
 import "@/styles/clairiere/parcours.css"
+import "@/styles/clairiere/v3-compte.css"
 
 import { useRouter } from "next/navigation"
 import { useEffect, useState, type ReactNode } from "react"
 
 import { useDroits } from "@/contexts/droits-context"
+import { avecStyleV3 } from "@/lib/clairiere/maquette"
+import { sortieDouce } from "@/lib/clairiere/sortie-v3"
 import { entrerParcours } from "@/lib/parcours/routes"
 
 import { CarteAccueil as AccueilOrdi, CarteConversation as ConvOrdi, Pastilles as PastillesOrdi } from "./gen/MurOrdi.gen"
 import { CarteAccueil as AccueilTel, CarteConversation as ConvTel, Pastilles as PastillesTel } from "./gen/MurTel.gen"
+
+/**
+ * Maquette V3 (ordre 2026-11-06-1826, b) : depuis une page en ?style=recent3, les offres s'ouvrent aussi en V3, après une
+ * sortie douce de la page (sortie-v3.ts). Sinon l'adresse et le geste de main, inchangés.
+ */
+const enV3 = () => new URLSearchParams(window.location.search).get("style") === "recent3"
+const versOffres = (chemin: string, garde?: { retour: string; texte?: string }) =>
+  enV3() ? sortieDouce(() => entrerParcours(avecStyleV3(chemin), garde)) : entrerParcours(chemin, garde)
 
 export type MurOuvert = { code: "COMPTE_REQUIS" | "QUOTA_EPUISE" | "PAUSE"; motif?: string | null; aide?: boolean; question?: string }
 
@@ -67,7 +78,7 @@ export function BarreMur({ mur, variante, lieu, retour, onFermer, children, styl
     mur_txt: texte,
     mur_offres: mur.code !== "PAUSE",
     mur_pause: mur.code === "PAUSE",
-    voir_offres: () => entrerParcours(`/offres?depuis=mur&retour=${encodeURIComponent(retour)}`, { retour, texte: mur.question }),
+    voir_offres: () => versOffres(`/offres?depuis=mur&retour=${encodeURIComponent(retour)}`, { retour, texte: mur.question }),
     fermer_mur: fermer,
     touche_mur: (e: React.KeyboardEvent) => {
       if (e.key === "Escape") fermer()
@@ -101,7 +112,7 @@ export function Pastille({ variante, classeLycee }: { variante: "ordi" | "tel"; 
     etat_sup: moi.connecte && moi.offre === "pack" && lyc,
     etat_mas: moi.connecte && moi.offre === "pack" && !lyc,
     voir_invit: () => ouvrirInvitation({ retour }),
-    voir_offres: () => entrerParcours(`/offres?depuis=${moi.reste === 0 ? "mur" : "visite"}&retour=${encodeURIComponent(retour)}`),
+    voir_offres: () => versOffres(`/offres?depuis=${moi.reste === 0 ? "mur" : "visite"}&retour=${encodeURIComponent(retour)}`),
     voir_compte: () => router.push("/compte"),
   }
   const Vue = variante === "ordi" ? PastillesOrdi : PastillesTel

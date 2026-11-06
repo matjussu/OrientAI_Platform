@@ -3,6 +3,8 @@
 import dynamic from "next/dynamic"
 import { useEffect, useState } from "react"
 
+import "@/styles/clairiere/v3-compte.css"
+
 import { Foret } from "./Foret"
 import { Machine as MachineBrute } from "./Machine"
 
@@ -47,9 +49,10 @@ export function dispositionScene({ w, h }: Fenetre) {
   return { cote, bas, scene: { width: `${Math.min(w, 390)}px`, height: "844px" }, vars: {} }
 }
 
-type Props = { depart?: Record<string, unknown>; reel?: unknown; machineRef?: React.Ref<unknown>; paiement?: unknown }
+/** `version` 3 : maquette V3 (?style=recent3, ordre 2026-11-06-1826) ; l'attribut data-version n'est posé qu'alors, le DOM de main ne change pas. */
+type Props = { depart?: Record<string, unknown>; reel?: unknown; machineRef?: React.Ref<unknown>; paiement?: unknown; version?: 3 }
 
-export function Parcours({ depart, reel, machineRef, paiement }: Props) {
+export function Parcours({ depart, reel, machineRef, paiement, version }: Props) {
   const [fenetre, setFenetre] = useState<Fenetre | null>(null)
   useEffect(() => {
     const lire = () => setFenetre({ w: window.innerWidth, h: window.innerHeight })
@@ -60,13 +63,14 @@ export function Parcours({ depart, reel, machineRef, paiement }: Props) {
   if (!fenetre) return null
   const d = dispositionScene(fenetre)
   return (
-    <div data-parcours={d.cote} style={{ display: "contents", ...d.vars } as React.CSSProperties}>
+    <div data-parcours={d.cote} data-version={version} style={{ display: "contents", ...d.vars } as React.CSSProperties}>
       <Machine
         key={reel ? "reel" : JSON.stringify(depart ?? {})}
         ref={machineRef}
         depart={depart}
         reel={reel}
         paiement={paiement}
+        version={version}
         bas={d.bas}
         scene={d.scene}
         Scene={d.cote === "ordi" ? SceneOrdi : SceneTel}
