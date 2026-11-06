@@ -2,8 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react"
 
+import "@/styles/clairiere/v3-echeances.css"
+
 import { useCompletions } from "@/contexts/completions-context"
+import { useDroits } from "@/contexts/droits-context"
 import { jourIso } from "@/lib/clairiere/dates"
+import { campagneDe, type Campagne } from "@/lib/clairiere/echeances-classe"
 import {
   ETAPES,
   FILTRES,
@@ -24,6 +28,8 @@ import {
   type Tete,
 } from "@/lib/clairiere/echeances"
 
+import { PastilleV3 } from "../base/cartes"
+import { ICONES_V3, MOTIFS_ARBRES, Motif } from "../base/motifs"
 import { Coquille, useCoquille } from "../Coquille"
 import { TitrePage } from "../TitrePage"
 import { IcoMenu } from "../icones"
@@ -304,10 +310,41 @@ function LigneOrdi({ page, etape }: { page: Page; etape: Etape }) {
   )
 }
 
-function PageOrdi({ page }: { page: Page }) {
+/**
+ * Classe sans aucune date dans Clairière (Mon Master, maquette V3 seulement) : à la place des filtres, de la tête, de la
+ * frise et de la liste, un bloc qui dit ce qui manque. Aucune date ni aucun lien ajouté : rappels-dates.ts et
+ * l'inventaire du 05/11 (ligne 123) ne connaissent aucune date Mon Master 2027. Libellés proposés, à valider par Matteo.
+ */
+function SansDates() {
+  return (
+    <section className="v3-bloc v3e-vide" aria-labelledby="ech-vide-titre">
+      <PastilleV3 ton="soleil">{ICONES_V3.echeances}</PastilleV3>
+      <h2 id="ech-vide-titre" className="v3-titre-bloc">
+        Mon Master
+      </h2>
+      <p className="v3-texte">Les dates de Mon Master 2027 ne sont pas encore dans Clairière. Elles s&apos;afficheront ici une fois relevées sur le calendrier officiel.</p>
+      <Motif>{MOTIFS_ARBRES.echeances}</Motif>
+    </section>
+  )
+}
+
+function PageOrdi({ page, campagne }: { page: Page; campagne: Campagne | null }) {
   const ref = useRef<HTMLDivElement>(null)
   const fondus = useFondus(ref)
   const t = page.tete
+  if (campagne === "monmaster")
+    return (
+      <main id="main" tabIndex={-1} data-vt-logo="" style={{ position: "relative", outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: "column" }}>
+        <section className="poss" aria-labelledby="ech-titre" style={{ gap: "22px" }}>
+          <div ref={ref} className="ech-page ech-defile" style={{ position: "absolute", inset: "0", overflowY: "auto", scrollbarWidth: "none", padding: "30px 30px 24px", display: "flex", flexDirection: "column", gap: "22px" }}>
+            <div className="ech-tete">
+              <TitrePage id="ech-titre">Échéances</TitrePage>
+            </div>
+            {page.pret && <SansDates />}
+          </div>
+        </section>
+      </main>
+    )
   return (
     <main id="main" tabIndex={-1} data-vt-logo="" style={{ position: "relative", outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: "column" }}>
       <section className="poss" aria-labelledby="ech-titre" style={{ gap: "22px" }}>
@@ -477,15 +514,25 @@ function PageTel({ page }: { page: Page }) {
   )
 }
 
-function Contenu({ vue }: { vue: "ordi" | "tel" }): ReactNode {
+/**
+ * Selon la classe (maquette V3, ordinateur) : la classe forcée par l'adresse, sinon celle du profil (useDroits). Hors V3,
+ * ou classe inconnue, la page de main pour tous.
+ */
+function Contenu({ vue, classe }: { vue: "ordi" | "tel"; classe?: string }): ReactNode {
   const page = usePage()
-  return vue === "ordi" ? <PageOrdi page={page} /> : <PageTel page={page} />
+  const { version } = useCoquille()
+  const { moi } = useDroits()
+  const campagne = version === 3 ? campagneDe(classe ?? moi?.classe) : null
+  return vue === "ordi" ? <PageOrdi page={page} campagne={campagne} /> : <PageTel page={page} />
 }
 
-export function Echeances() {
+/** `version` et `classe` : maquette au style de l'accueil retenu (page.tsx, ?style=recent3 et ?classe=). */
+export function Echeances({ version, classe }: { version?: 3; classe?: string } = {}) {
   return (
     <Coquille
-      ordi={<Contenu vue="ordi" />}
+      version={version}
+      ecran="echeances"
+      ordi={<Contenu vue="ordi" classe={classe} />}
       tel={<Contenu vue="tel" />}
       styleTel={{ position: "relative", overflow: "hidden", background: "#F4F1E8", padding: "8px", display: "flex", flexDirection: "column", gap: "8px" }}
     />
