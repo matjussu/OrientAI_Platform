@@ -33,6 +33,13 @@
 [data-v3-inscription] [data-parcours="ordi"] .scene:is([data-ecran="bienvenue"], [data-ecran="mineur"], [data-ecran="envoye"]) .astre { transform: translateY(-26px); }
 [data-v3-inscription] [data-parcours="ordi"] .scene[data-ecran="paiement"] .astre { transform: translateY(-38px); }
 [data-v3-inscription] [data-parcours="ordi"] .scene[data-fin="oui"] .astre { transform: translateY(-60px); }
+/* Derrière une grille de cartes (classes, filières, offres), le soleil levé passait dans les espaces entre les cartes et
+   sous leur bas : une bande et un liseré jaunes, lus comme un défaut (relecture de Claudette, 06/11, captures apres/).
+   Sur ces trois écrans il s'efface (opacité, aucun aplat ajouté) tout en continuant de monter à son cran : à l'écran
+   ouvert suivant, il réapparaît plus haut. La montée reste visible sur l'e-mail, le code, la date et le prénom, et le
+   long des passages. Opacité en 500 ms, la montée garde les 1100 ms de main. */
+[data-v3-inscription] [data-parcours="ordi"] .scene .astre { transition: transform 1100ms cubic-bezier(.22,1,.36,1), opacity 500ms ease; }
+[data-v3-inscription] [data-parcours="ordi"] .scene:is([data-ecran="classe"], [data-ecran="filiere"], [data-ecran="bienvenue"]) .astre { opacity: 0; }
 
 /* ---------- Commun aux cartes de classe et de filière ----------
    Coins de 22 (cartes de l'accueil), cartes droites (la rotation de main, --rot, passe à 0), et le survol 2 retenu par
