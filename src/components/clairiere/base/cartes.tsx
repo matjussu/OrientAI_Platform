@@ -13,9 +13,9 @@ export type { Repos, Survol } from "./essais"
  * Même balisage que l'accueil (classes raccourcis, r3, raccourci de clairiere.css et accueil-versions.css), si bien
  * que l'accueil les utilise sans que son DOM change (témoin du lot).
  *
- * Place de l'effet retenu : `survol` (1, 2 ou 3, base-v3.css, « Cartes : repos et survol ») et `repos` (1, 2 ou 3) sont
- * des attributs du conteneur. Quand Matteo aura choisi, le retenu deviendra la valeur par défaut ici, et toutes les
- * cartes de toutes les pages le prendront d'un coup.
+ * Effet de survol et repos : attributs du conteneur (base-v3.css, « Cartes : repos et survol »). Matteo a retenu le
+ * repos 1 et le survol 2 (14524) : ce sont les valeurs par défaut ici, toutes les cartes les prennent ; 3 reste
+ * essayable par l'adresse.
  */
 
 /** Teinte de la pastille : les trois de la maquette (vert pâle, soleil, encre) et le vert plein. */
@@ -61,9 +61,11 @@ function useSuitSouris(nav: RefObject<HTMLElement | null>, actif: boolean) {
 /** Rangée de cartes : grille de trois colonnes (clairiere.css, .raccourcis), au style de la V3 (.r3). */
 export function CartesV3({ label, style, famille, survol, repos, children }: { label: string; style?: CSSProperties; famille?: string; survol?: Survol | null; repos?: Repos | null; children: ReactNode }) {
   const nav = useRef<HTMLElement>(null)
-  useSuitSouris(nav, survol === "1" || survol === "2")
+  // Choix de Matteo (14524) : repos 1 (contour fin) et survol 2 (plans en profondeur, corrigé) par défaut.
+  const s = survol ?? "2", r = repos ?? "1"
+  useSuitSouris(nav, s === "1" || s === "2")
   return (
-    <nav ref={nav} className="raccourcis r3" aria-label={label} style={style} data-cartes={famille} data-survol={survol ?? undefined} data-repos={repos ?? undefined}>
+    <nav ref={nav} className="raccourcis r3" aria-label={label} style={style} data-cartes={famille} data-survol={s} data-repos={r}>
       {children}
     </nav>
   )

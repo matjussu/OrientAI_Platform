@@ -145,7 +145,7 @@ function Planche({ famille, survol, repos }: { famille: Famille; survol: Survol 
         <div className="v3-bloc" style={{ paddingBottom: "14px" }}>
           <h2 className="v3-titre-bloc">Cartes</h2>
           <p style={s.note}>
-            Celles de l&apos;accueil sans compte (CartesV3, CarteV3). Place réservée pour l&apos;effet retenu : attributs repos et survol du conteneur. Essais sur cette page : ?repos=1 à 3, ?survol=1 à 3, ?cartes=montagne... Ici : famille {famille}, repos {repos ?? "aucun"}, survol {survol ?? "par défaut"}.
+            Celles de l&apos;accueil sans compte (CartesV3, CarteV3). Place réservée pour l&apos;effet retenu : attributs repos et survol du conteneur. Essais sur cette page : ?repos=1 à 3, ?survol=1 à 3, ?cartes=montagne... Ici : famille {famille}, repos {repos ?? "1 (retenu)"}, survol {survol ?? "2 (retenu)"}.
           </p>
         </div>
         <CartesV3 label="Cartes de démonstration" style={{ height: "196px", flex: "none" }} famille={famille} survol={survol} repos={repos}>

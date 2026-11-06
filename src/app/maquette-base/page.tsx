@@ -11,5 +11,5 @@ export default async function MaquetteBasePage({ searchParams }: { searchParams:
   const q = await searchParams
   const un = (v: string | string[] | undefined) => (typeof v === "string" ? v : null)
   const c = un(q.cartes)
-  return <MaquetteBase famille={estFamille(c) ? c : "arbres"} survol={lireNiveau(un(q.survol))} repos={lireNiveau(un(q.repos))} />
+  return <MaquetteBase famille={estFamille(c) ? c : "mer"} survol={lireNiveau(un(q.survol))} repos={lireNiveau(un(q.repos))} />
 }

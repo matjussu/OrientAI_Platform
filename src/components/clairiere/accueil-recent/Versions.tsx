@@ -7,7 +7,7 @@ import { useEffect, useRef } from "react"
 
 import { CarteV3, CartesV3 } from "../base/cartes"
 import { lireNiveau } from "../base/essais"
-import { estFamille, FAMILLES, ICONES_V3, MOTIFS_ARBRES } from "../base/motifs"
+import { estFamille, FAMILLES, ICONES_V3 } from "../base/motifs"
 
 import { FONDS_V3 } from "./fonds-v3.gen"
 import { LISIERE_V2_RANGEE as V2_RANGEE, LISIERE_V3_CRETE as V3_CRETE } from "./scene.gen"
@@ -147,22 +147,21 @@ const CARTES = [
 /**
  * Essais de l'ordre 2026-11-06-1603 (B), lus dans l'adresse : ?repos=1|2|3 détache les cartes du fond au repos,
  * ?survol=1|2|3 choisit l'effet 3D (base-v3.css, « Cartes : repos et survol »), ?cartes= la famille de motifs. Sans
- * ces paramètres, le rendu est celui du lot 1535 (aux textes près).
+ * eux, les choix de Matteo (14524) : mer, repos 1, survol 2.
  */
 function useEssaisCartes() {
   const q = useSearchParams()
   const c = q.get("cartes")
-  const famille = estFamille(c) ? c : null
-  const survol = lireNiveau(q.get("survol")), repos = lireNiveau(q.get("repos"))
-  return { famille, survol, repos, essai: Boolean(famille || survol || repos) }
+  // Famille retenue par Matteo (14524) : la mer. Les autres restent essayables par ?cartes=.
+  return { famille: estFamille(c) ? c : "mer", survol: lireNiveau(q.get("survol")), repos: lireNiveau(q.get("repos")) }
 }
 
 export function RaccourcisV3() {
-  const { famille, survol, repos, essai } = useEssaisCartes()
+  const { famille, survol, repos } = useEssaisCartes()
   return (
-    <CartesV3 label="Pour commencer" style={{ height: "196px", flex: "none" }} famille={essai ? (famille ?? "arbres") : undefined} survol={survol} repos={repos}>
+    <CartesV3 label="Pour commencer" style={{ height: "196px", flex: "none" }} famille={famille} survol={survol} repos={repos}>
       {CARTES.map((c) => (
-        <CarteV3 key={c.cle} cle={c.cle} href={c.href} titre={c.titre} texte={c.texte} lien={c.lien} icone={ICONES_V3[c.cle]} motif={essai ? FAMILLES[famille ?? "arbres"][c.cle] : MOTIFS_ARBRES[c.cle]} />
+        <CarteV3 key={c.cle} cle={c.cle} href={c.href} titre={c.titre} texte={c.texte} lien={c.lien} icone={ICONES_V3[c.cle]} motif={FAMILLES[famille][c.cle]} />
       ))}
     </CartesV3>
   )

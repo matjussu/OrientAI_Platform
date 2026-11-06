@@ -88,6 +88,10 @@ export const plan = (z: 0 | 1 | 2, contenu: ReactNode) => (
   </g>
 )
 export const vague = (x: number, y: number, l: number) => <path className="r3-vague" d={`M${x} ${y}q${l / 4} -3 ${l / 2} 0t${l / 2} 0`} fill="none" stroke={PALETTE_V3.vague} strokeWidth="2" strokeLinecap="round" />
+/** Une bande d'eau aux bouts ronds, de x1 à x2, haute de h : la mer d'une vignette, qui n'atteint pas le bord. */
+export const eau = (x1: number, x2: number, y: number, h: number) => (
+  <path d={`M${x1 + h / 2} ${y}H${x2 - h / 2}a${h / 2} ${h / 2} 0 0 1 0 ${h}H${x1 + h / 2}a${h / 2} ${h / 2} 0 0 1 0 ${-h}Z`} fill={PALETTE_V3.eau} />
+)
 export const reflet = (x: number, y: number, l: number) => <path d={`M${x - l / 2} ${y}h${l}`} stroke={PALETTE_V3.soleil} strokeWidth="2.5" strokeLinecap="round" />
 
 export type Famille = "arbres" | "montagne" | "mer" | "lac" | "collines"
@@ -140,34 +144,46 @@ export const FAMILLES: Record<Famille, Record<"possibilites" | "echeances" | "rd
       </>
     ),
   },
-  // La mer : un horizon d'eau, une île, le soleil qui se couche, une voile.
+  // La mer, retenue par Matteo (14524) : trois vignettes posées dans la carte, jamais coupées par son bord ni par son
+  // coin arrondi (l'eau est une bande aux bouts ronds, x de 56 à 144). Chaque objet fait corps avec son eau : il est dans
+  // le même plan qu'elle et y trempe (coque, pied de l'île), si bien qu'aucun jour ne s'ouvre au survol. Le voilier va à
+  // Mes possibilités et l'île à Rendez-vous (inversion demandée par Matteo, 14524).
   mer: {
     possibilites: (
       <>
-        {plan(0, <path d="M30 84C64 72 112 66 160 66V84Z" fill={PALETTE_V3.eau} />)}
-        {plan(1, <><path d="M94 70C102 59 128 57 142 70Z" fill={PALETTE_V3.loin} />{sapin(110, 63, 22, PALETTE_V3.milieu)}{sapin(124, 62, 30, PALETTE_V3.vert)}</>)}
-        {plan(2, <>{vague(66, 79, 14)}{vague(132, 78, 14)}</>)}
+        {plan(
+          1,
+          <>
+            {eau(56, 144, 58, 18)}
+            <g className="r3-bateau">
+              <path d="M102 60V22L122 58Z" fill={PALETTE_V3.vert} />
+              <path d="M99 58V30L85 58Z" fill={PALETTE_V3.loin} />
+              <path d="M82 61H120L113 69H89Z" fill={PALETTE_V3.pres} />
+            </g>
+          </>,
+        )}
+        {plan(2, <>{vague(64, 71, 12)}{vague(124, 72, 10)}</>)}
       </>
     ),
     echeances: (
       <>
-        {plan(0, <g className="r3-soleil"><circle cx="118" cy="64" r="20" fill={PALETTE_V3.soleil} /></g>)}
-        {plan(1, <path d="M24 84C60 72 104 66 160 66V84Z" fill={PALETTE_V3.eau} />)}
-        {plan(2, <>{reflet(118, 71, 26)}{reflet(118, 76, 16)}{reflet(118, 81, 8)}{vague(72, 79, 14)}</>)}
+        {plan(0, <g className="r3-soleil"><circle cx="100" cy="58" r="17" fill={PALETTE_V3.soleil} /></g>)}
+        {plan(1, <>{eau(56, 144, 57, 19)}{reflet(100, 63, 24)}{reflet(100, 68, 14)}{reflet(100, 73, 6)}</>)}
+        {plan(2, <>{vague(64, 70, 10)}{vague(126, 69, 10)}</>)}
       </>
     ),
     rdv: (
       <>
-        {plan(0, <path d="M30 84C64 72 112 66 160 66V84Z" fill={PALETTE_V3.eau} />)}
         {plan(
           1,
-          <g className="r3-bateau">
-            <path d="M113 64V30L134 62Z" fill={PALETTE_V3.vert} />
-            <path d="M110 62V40L97 62Z" fill={PALETTE_V3.loin} />
-            <path d="M94 66H134L128 73H100Z" fill={PALETTE_V3.pres} />
-          </g>,
+          <>
+            {eau(56, 144, 58, 18)}
+            <path d="M76 65C84 52 116 50 128 65Z" fill={PALETTE_V3.loin} />
+            {sapin(94, 58, 22, PALETTE_V3.milieu)}
+            {sapin(110, 57, 32, PALETTE_V3.vert)}
+          </>,
         )}
-        {plan(2, <>{vague(70, 79, 14)}{vague(140, 77, 12)}</>)}
+        {plan(2, <><g className="r3-ondule">{vague(62, 71, 12)}</g>{vague(132, 71, 9)}</>)}
       </>
     ),
   },

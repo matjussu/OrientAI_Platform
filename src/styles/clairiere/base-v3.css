@@ -147,16 +147,25 @@
     box-shadow: inset 0 0 0 1px #D2E2D6, calc(var(--tx) * -6px) calc(6px + var(--ty) * -4px) 0 #CFE0D3;
   }
 
-  /* Survol 2 : la carte se lève un peu, et les plans du motif se décalent en profondeur selon la souris (le plus proche
-     le plus) ; le texte glisse d'un rien à l'opposé. */
-  .cq-ordi[data-version="3"] .r3[data-survol="2"] .raccourci:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 1px #D2E2D6, 0 5px 0 #CFE0D3; }
-  .cq-ordi[data-version="3"] .r3[data-survol="2"] .raccourci:hover .r3-motif { transform: scale(1.06); }
-  .cq-ordi[data-version="3"] .r3[data-survol="2"] .r3-motif { transform-origin: 100% 100%; transition: transform 500ms cubic-bezier(.22,1,.36,1); }
-  .cq-ordi[data-version="3"] .r3[data-survol="2"] .raccourci:hover .r3-plan[data-z="0"] { transform: translate(calc(var(--tx) * -3px), -2px); }
-  .cq-ordi[data-version="3"] .r3[data-survol="2"] .raccourci:hover .r3-plan[data-z="1"] { transform: translate(calc(var(--tx) * -8px), -5px); }
-  .cq-ordi[data-version="3"] .r3[data-survol="2"] .raccourci:hover .r3-plan[data-z="2"] { transform: translate(calc(var(--tx) * -14px), -10px); }
-  .cq-ordi[data-version="3"] .r3[data-survol="2"] .raccourci :is(.raccourci-ico, .raccourci-titre, .raccourci-texte, .raccourci-lien) { transition: transform 300ms cubic-bezier(.22,1,.36,1); }
-  .cq-ordi[data-version="3"] .r3[data-survol="2"] .raccourci:hover :is(.raccourci-ico, .raccourci-titre, .raccourci-texte, .raccourci-lien) { transform: translateX(calc(var(--tx) * 2px)); }
+  /* Survol 2, retenu par Matteo (14524) et corrigé : la première version décollait l'île de son eau et poussait le dessin
+     hors de la carte (sa capture). Désormais le dessin reste un dessin : chaque objet est dans le plan de son eau
+     (motifs.tsx), les plans ne glissent qu'à l'horizontale, de 1 à 3 px selon la souris (le lointain le moins), le tout
+     grossit de 4 % depuis le milieu de son pied, et une seule petite vie par carte : le voilier tangue, le soleil se
+     lève, une vague ondule. La carte se lève de 4 px sur son socle plat. */
+  .cq-ordi[data-version="3"] .r3[data-survol="2"] .raccourci:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 1.5px #D2E2D6, 0 4px 0 #CFE0D3; }
+  .cq-ordi[data-version="3"] .r3[data-survol="2"] .r3-motif { transform-origin: 50% 100%; transition: transform 500ms cubic-bezier(.22,1,.36,1); }
+  .cq-ordi[data-version="3"] .r3[data-survol="2"] .raccourci:hover .r3-motif { transform: scale(1.04); }
+  .cq-ordi[data-version="3"] .r3[data-survol="2"] .raccourci:hover .r3-plan[data-z="0"] { transform: translateX(calc(var(--tx) * -1px)); }
+  .cq-ordi[data-version="3"] .r3[data-survol="2"] .raccourci:hover .r3-plan[data-z="1"] { transform: translateX(calc(var(--tx) * -2px)); }
+  .cq-ordi[data-version="3"] .r3[data-survol="2"] .raccourci:hover .r3-plan[data-z="2"] { transform: translateX(calc(var(--tx) * -3px)); }
+  /* Une seule vie : les mouvements intérieurs du survol par défaut (arbres penchés, vagues et voile qui glissent) se taisent. */
+  .cq-ordi[data-version="3"] .r3[data-survol="2"] .raccourci:hover :is(.r3-arbre, .r3-vague, .r3-bateau) { transform: none; }
+  .cq-ordi[data-version="3"] .r3[data-survol="2"] .raccourci:hover .r3-soleil { transform: translateY(-3px); }
+  .cq-ordi[data-version="3"] .r3[data-survol="2"] .r3-bateau { transform-box: fill-box; transform-origin: 50% 85%; }
+  .cq-ordi[data-version="3"] .r3[data-survol="2"] .raccourci:hover .r3-bateau { animation: r3-tangue 1.6s ease-in-out infinite alternate; }
+  .cq-ordi[data-version="3"] .r3[data-survol="2"] .raccourci:hover .r3-ondule { animation: r3-ondule 1.2s ease-in-out infinite alternate; }
+  @keyframes r3-tangue { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+  @keyframes r3-ondule { from { transform: translateX(0); } to { transform: translateX(4px); } }
 
   /* Survol 3 : la carte s'avance vers soi avec sa pastille, sur un socle plat à sa couleur ; les deux autres reculent
      d'un rien. */
@@ -176,4 +185,5 @@
   .cq-ordi[data-version="3"] .r3[data-survol] .raccourci { transition: none; will-change: auto; }
   .cq-ordi[data-version="3"] .r3[data-survol] .raccourci:hover { box-shadow: inset 0 0 0 1.5px var(--r-encre); }
   .r3-motif :is(.r3-vague, .r3-bateau, .r3-plan) { transition: none; }
+  .cq-ordi[data-version="3"] .r3 :is(.r3-bateau, .r3-ondule) { animation: none !important; }
 }
