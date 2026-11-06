@@ -8,8 +8,8 @@
    Langue de la V3 (accueil-versions.css, base-v3.css) : surfaces de lecture blanches sans contour, coins de 22 pour un
    bloc et de 12 pour un bouton, vert pour les accents et les boutons forts, aucune ombre floue. Le repère de la carte
    passe du point cerclé d'un halo à un petit soleil plein (motif de l'accueil ; le .v3-repere de la base en reprend la
-   forme pour un écran neuf). Graphiques : le vert porte la valeur, sauf l'anneau d'admission, jaune soleil par choix de
-   Matteo (14540) ; le pourcentage écrit au centre porte la donnée. Interdits : dégradé, halo, verre, texture. */
+   forme pour un écran neuf). Graphiques : le vert porte la valeur, sauf l'anneau d'admission et sa barre de l'année
+   courante, jaune soleil par choix de Matteo (14540, 14548) ; le pourcentage écrit porte la donnée. Interdits : dégradé, halo, verre, texture. */
 
 /* ---------- Colonne ---------- */
 .cq-ordi[data-version="3"][data-ecran] .fiche { background: var(--v3-blanc); border: 0; border-radius: var(--v3-r-bloc); box-shadow: none; color: var(--v3-encre); }
@@ -34,7 +34,8 @@
 /* ---------- Sections ---------- */
 .cq-ordi[data-version="3"][data-ecran] .fiche .f-section h4 { color: var(--v3-encre-2); }
 /* Admission : bloc vert pâle, anneau jaune soleil sur blanc (il était jaune dans main, Matteo le veut jaune soleil :
-   vocal 14540, ordre 2026-11-06-1826), dernière année en vert. Le remplissage de l'anneau (conic-gradient à arrêts
+   vocal 14540, ordre 2026-11-06-1826), et la barre de l'année courante jaune soleil comme l'anneau, les années
+   précédentes pâles, comme dans main (Matteo 14548). Le remplissage de l'anneau (conic-gradient à arrêts
    nets, fiche-ouverture.css) est un graphique en secteur, pas un dégradé de décor. */
 .cq-ordi[data-version="3"][data-ecran] .fiche .f-acces { background: var(--v3-vert-doux); border-radius: var(--v3-r-champ); }
 .cq-ordi[data-version="3"][data-ecran] .fiche .anneau { background: conic-gradient(var(--v3-soleil) 0 var(--taux), var(--v3-blanc) var(--taux) 100%); }
@@ -44,7 +45,7 @@
 .cq-ordi[data-version="3"][data-ecran] .fiche .tendance-lib { color: var(--v3-encre-2); }
 .cq-ordi[data-version="3"][data-ecran] .fiche .tendance-lib[style] { color: var(--v3-encre) !important; }
 .cq-ordi[data-version="3"][data-ecran] .fiche .tendance i { background: var(--v3-pale); border-radius: 6px 6px 2px 2px; }
-.cq-ordi[data-version="3"][data-ecran] .fiche .tendance i.der { background: var(--v3-vert); }
+.cq-ordi[data-version="3"][data-ecran] .fiche .tendance i.der { background: var(--v3-soleil); }
 
 /* Qui est admis : la barre des mentions en quatre verts de la palette, du pâle à l'encre (teintes en ligne dans main,
    dans l'ordre de COULEURS_MENTIONS : le rang suffit). */
