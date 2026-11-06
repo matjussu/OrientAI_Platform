@@ -10,7 +10,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const q = await searchParams
   const compte = q.compte === "oui" || q.compte === "non" ? q.compte : undefined
   const version = q.style === "recent" ? 1 : q.style === "recent2" ? 2 : q.style === "recent3" ? 3 : undefined
-  const n = Number(q.fond)
-  const fond = version === 3 && Number.isInteger(n) && n >= 1 && n <= 15 ? n : undefined
+  // fond=11v : le 11 en vert (ordre 2026-11-06-1418), 16e entrée de fonds-v3.gen.ts.
+  const n = q.fond === "11v" ? 16 : Number(q.fond)
+  const fond = version === 3 && Number.isInteger(n) && n >= 1 && n <= 16 ? n : undefined
   return <HomeChat version={version} fond={fond} compte={compte} />
 }

@@ -146,3 +146,13 @@
 .cq-ordi[data-version="3"] .heros:has(.v3f[data-ciel="clair"]) .puce { box-shadow: none; }
 .cq-ordi[data-version="3"] .heros:has(.v3f[data-ciel="clair"]) .puce:hover { background: var(--r-encre); color: var(--r-blanc); }
 .cq-ordi[data-version="3"] .heros:has(.v3f[data-ciel="clair"]) form.champ { box-shadow: inset 0 0 0 1.5px rgba(20,53,42,.35) !important; }
+
+/* Oiseaux du fond 11 et du 11 vert (ordre 2026-11-06-1418) : le vol dérive lentement vers la droite et revient, chaque
+   oiseau bat des ailes à son rythme. Départ x 1290-1380, y 290-340 du cadre ; dérive de 140 au plus vers la droite et
+   de 18 en hauteur : le vol reste à droite du titre, hors du champ, et avant les grands arbres de droite, aux deux
+   tailles mesurées (1536 et 1920, verif du 06/11 sur 24 s). */
+.v3f-vol { animation: v3f-vol 24s ease-in-out infinite alternate; }
+@keyframes v3f-vol { 0% { transform: translate(0, 0); } 35% { transform: translate(55px, -18px); } 70% { transform: translate(105px, 4px); } 100% { transform: translate(140px, -10px); } }
+.v3f-oiseau { transform-box: fill-box; transform-origin: 50% 80%; animation: v3f-aile 1.1s ease-in-out infinite alternate; animation-delay: calc(var(--o) * -.37s); }
+@keyframes v3f-aile { from { transform: scaleY(1); } to { transform: scaleY(.4); } }
+@media (prefers-reduced-motion: reduce) { .v3f-vol, .v3f-oiseau { animation: none; } }

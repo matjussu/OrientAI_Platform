@@ -323,22 +323,45 @@ def soleil_c(c, cx, cy, r, teinte=SOLEIL):
     c.d.add(f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{f(r)}" fill="{teinte}"/>')
 
 
+def oiseaux_vol(c, liste, couleur):
+    """Oiseaux qui volent (ordre 2026-11-06-1418) : le groupe dérive lentement, chaque oiseau bat des ailes. Placés à
+    droite du titre, sous le bord haut du bloc en 1536 ; la dérive (accueil-versions.css, v3f-vol) les garde hors de la zone calme."""
+    s = "".join(f'<g class="v3f-oiseau" style="--o: {i}"><path d="M{f(x - t)} {f(y - t * .35)} Q{f(x - t * .45)} {f(y - t * .55)} {f(x)} {f(y)} Q{f(x + t * .45)} {f(y - t * .55)} {f(x + t)} {f(y - t * .35)}"/></g>' for i, (x, y, t) in enumerate(liste))
+    c.d.add(f'<g class="v3f-vol" fill="none" stroke="{couleur}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">{s}</g>')
+
+
+def chemins(rng, vert):
+    """Plusieurs chemins, en clair (fond 11) ou en vert (fond 11v) : même composition, mêmes tirages, seules les teintes
+    changent. En vert : palette des fonds 1 à 10 (LOIN, MILIEU, PRES et leurs arbres)."""
+    fond, sol, loin, milieu, pres = Couche("ciel"), Couche("soleil"), Couche("loin"), Couche("milieu"), Couche("pres")
+    if not vert:
+        ciel(fond, CREME)
+    nuage_c(fond, 90, 190, 200, NUAGE if vert else NUAGE_C); nuage_c(fond, 1320, 140, 240, NUAGE if vert else NUAGE_C)
+    oiseaux_vol(fond, [(1300, 330, 12), (1338, 310, 9), (1370, 336, 10), (1322, 296, 7)], "#CFEBD9" if vert else "#3A7A56")
+    soleil_c(sol, 1450, 560, 82)
+    if vert:
+        loin.forme(courbe([(-20, 560), (420, 590), (900, 610), (1300, 580), (1620, 560)]), LOIN)
+        loin.arbres(le_long([(-20, 560), (420, 590), (900, 610), (1300, 580), (1620, 560)], pas(-10, 1610, 30), 3, 24, 60, rng), A_LOIN, 111)
+        milieu.forme(courbe([(-20, 640), (500, 680), (1100, 690), (1620, 640)]), MILIEU)
+        milieu.arbres(le_long([(-20, 640), (500, 680), (1100, 690), (1620, 640)], pas(-10, 330, 7) + pas(1280, 1610, 6), 3, 110, 260, rng), A_MILIEU, 112)
+    else:
+        plan_c(loin, [(-20, 560), (420, 590), (900, 610), (1300, 580), (1620, 560)], 1, rng, pas(-10, 1610, 30), 24, 60, 111)
+        plan_c(milieu, [(-20, 640), (500, 680), (1100, 690), (1620, 640)], 2, rng, pas(-10, 330, 7) + pas(1280, 1610, 6), 110, 260, 112)
+    voie = CHEMIN if vert else CHEMIN_C
+    pres.forme(courbe([(-20, 730), (800, 760), (1620, 730)]), PRES if vert else CLAIRS[3])
+    pres.forme("M740 802 C760 776 790 760 800 748 C700 738 520 722 300 700 L-20 676 L-20 690 C260 712 560 736 690 748 C740 754 720 780 700 802Z", voie)
+    pres.forme("M780 802 C790 770 800 756 806 748 C812 730 820 700 840 640 L854 640 C842 700 832 732 826 752 C820 768 822 786 830 802Z", voie)
+    pres.forme("M856 802 C850 776 830 760 812 750 C900 734 1100 704 1380 650 L1430 642 L1436 654 C1150 712 940 744 900 756 C880 764 890 784 900 802Z", voie)
+    rocher(pres, 1180, 772, 64, 30); rocher(pres, 1224, 778, 36, 18)
+    herbe = "#2F8A5A" if vert else "#558E62"
+    herbes(pres, rng, 24, (360, 1260, 776, 800), herbe); herbes(pres, rng, 14, (-10, 330, 742, 798), herbe, 20)
+    pres.arbres([(1490, 760, 330, "sapin"), (1570, 770, 420, "elance"), (60, 756, 370, "feuillu")], A_PRES if vert else o.TONS[4], 113, vent=True)
+    return [(fond, 0), (sol, 5), (loin, 8), (milieu, 14), (pres, 24)]
+
+
 @scene("Plusieurs chemins : au premier plan, l'allée se divise en trois vers trois horizons, comme les voies possibles après le lycée.", ciel_clair=True)
 def s11(rng):
-    fond, sol, loin, milieu, pres = Couche("ciel"), Couche("soleil"), Couche("loin"), Couche("milieu"), Couche("pres")
-    ciel(fond, CREME); nuage_c(fond, 90, 190, 200); nuage_c(fond, 1320, 140, 240)
-    oiseaux(fond, [(1240, 250, 10), (1270, 236, 7), (1296, 256, 8)], "#3A7A56")
-    soleil_c(sol, 1450, 560, 82)
-    plan_c(loin, [(-20, 560), (420, 590), (900, 610), (1300, 580), (1620, 560)], 1, rng, pas(-10, 1610, 30), 24, 60, 111)
-    plan_c(milieu, [(-20, 640), (500, 680), (1100, 690), (1620, 640)], 2, rng, pas(-10, 330, 7) + pas(1280, 1610, 6), 110, 260, 112)
-    pres.forme(courbe([(-20, 730), (800, 760), (1620, 730)]), CLAIRS[3])
-    pres.forme("M740 802 C760 776 790 760 800 748 C700 738 520 722 300 700 L-20 676 L-20 690 C260 712 560 736 690 748 C740 754 720 780 700 802Z", CHEMIN_C)
-    pres.forme("M780 802 C790 770 800 756 806 748 C812 730 820 700 840 640 L854 640 C842 700 832 732 826 752 C820 768 822 786 830 802Z", CHEMIN_C)
-    pres.forme("M856 802 C850 776 830 760 812 750 C900 734 1100 704 1380 650 L1430 642 L1436 654 C1150 712 940 744 900 756 C880 764 890 784 900 802Z", CHEMIN_C)
-    rocher(pres, 1180, 772, 64, 30); rocher(pres, 1224, 778, 36, 18)
-    herbes(pres, rng, 24, (360, 1260, 776, 800), "#558E62"); herbes(pres, rng, 14, (-10, 330, 742, 798), "#558E62", 20)
-    pres.arbres([(1490, 760, 330, "sapin"), (1570, 770, 420, "elance"), (60, 756, 370, "feuillu")], o.TONS[4], 113, vent=True)
-    return [(fond, 0), (sol, 5), (loin, 8), (milieu, 14), (pres, 24)]
+    return chemins(rng, vert=False)
 
 
 @scene("Le pont : en fin de journée, un pont de bois franchit la rivière et le chemin repart vers l'autre rive, le passage d'une étape à la suivante.", ciel_clair=True)
@@ -428,6 +451,12 @@ def s15(rng):
     herbes(pres, rng, 26, (-10, 1610, 774, 800), "#558E62", 16)
     pres.arbres([(60, 744, 340, "feuillu"), (1520, 742, 360, "sapin"), (1590, 748, 300, "feuillu")], o.TONS[4], 153, vent=True)
     return [(fond, 0), (sol, 5), (loin, 8), (milieu, 14), (pres, 24)]
+
+
+# Fond 11v (ordre 2026-11-06-1418) : le 11 en vert, servi à l'adresse fond=11v (16e entrée de la liste).
+@scene("Plusieurs chemins, en vert : la même allée qui se divise en trois, dans la palette des fonds 1 à 10.")
+def s11v(rng):
+    return chemins(rng, vert=True)
 
 
 fonds = []
