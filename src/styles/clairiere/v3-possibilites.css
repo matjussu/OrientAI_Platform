@@ -17,24 +17,18 @@
 /* ---------- Frise des années : le trait vert et les demi-soleils de la frise de l'accueil ---------- */
 .cq-ordi[data-version="3"][data-ecran="possibilites"] .frise-fond i { border-left-color: var(--v3-ligne); }
 .cq-ordi[data-version="3"][data-ecran="possibilites"] .frise-an { position: relative; color: var(--v3-encre-2); border-bottom: 2px solid var(--v3-vert); }
-.cq-ordi[data-version="3"][data-ecran="possibilites"] .frise-an::before { content: ""; position: absolute; left: -7px; bottom: 0; width: 14px; height: 7px; border-radius: 7px 7px 0 0; background: var(--v3-vert); }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .frise-an .v3-demi-soleil { --v3-demi: 14px; position: absolute; left: -7px; bottom: 0; }
 .cq-ordi[data-version="3"][data-ecran="possibilites"] .frise-dom { color: var(--v3-vert); }
 
-/* ---------- Barres : teintes de famille tirées de la palette V3, aplats sans contour ----------
-   Licence : vert pâle (--v3-pale) ; BUT, BTS : soleil éclairci ; école : encre éclaircie ; santé : lac (--v3-lac) ;
-   autre : blanc et contour fin. Mêmes teintes dans la légende (data-famille, posé en V3 seulement). */
-.cq-ordi[data-version="3"][data-ecran="possibilites"] {
-  --v3p-licence: var(--v3-pale);
-  --v3p-but: color-mix(in srgb, var(--v3-soleil) 38%, var(--v3-blanc));
-  --v3p-ecole: color-mix(in srgb, var(--v3-encre) 13%, var(--v3-blanc));
-  --v3p-sante: var(--v3-lac);
-}
+/* ---------- Barres : teintes de famille de la base (--v3-famille-*), aplats sans contour ----------
+   Licence : vert pâle ; BUT, BTS : soleil éclairci ; école : encre éclaircie ; santé : lac ; autre : blanc et contour
+   fin. Mêmes teintes dans la légende (data-famille, posé en V3 seulement). */
 .cq-ordi[data-version="3"][data-ecran="possibilites"] .barre { color: var(--v3-encre); transition: background-color var(--v3-court) ease, box-shadow var(--v3-court) ease; }
 .cq-ordi[data-version="3"][data-ecran="possibilites"] .barre span { color: var(--v3-encre-2); }
-.cq-ordi[data-version="3"][data-ecran="possibilites"] .barre.licence { background: var(--v3p-licence); }
-.cq-ordi[data-version="3"][data-ecran="possibilites"] .barre.but { background: var(--v3p-but); }
-.cq-ordi[data-version="3"][data-ecran="possibilites"] .barre.ecole { background: var(--v3p-ecole); }
-.cq-ordi[data-version="3"][data-ecran="possibilites"] .barre.sante { background: var(--v3p-sante); }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .barre.licence { background: var(--v3-famille-licence); }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .barre.but { background: var(--v3-famille-but); }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .barre.ecole { background: var(--v3-famille-ecole); }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .barre.sante { background: var(--v3-famille-sante); }
 .cq-ordi[data-version="3"][data-ecran="possibilites"] .barre.autre { background: var(--v3-blanc); box-shadow: inset 0 0 0 1.5px var(--v3-ligne); }
 /* Ligne sous une barre d'un an (PASS), couleur en ligne dans main. */
 .cq-ordi[data-version="3"][data-ecran="possibilites"] .frise-p > [role="listitem"] > span:not(.suite-p) { color: var(--v3-encre-2) !important; }
@@ -44,15 +38,15 @@
 
 /* Légende : mêmes teintes ; la case des suites en pointillé vert. */
 .cq-ordi[data-version="3"][data-ecran="possibilites"] .legende-p { color: var(--v3-encre-2); }
-.cq-ordi[data-version="3"][data-ecran="possibilites"] .legende-p i[data-famille="licence"] { background: var(--v3p-licence) !important; }
-.cq-ordi[data-version="3"][data-ecran="possibilites"] .legende-p i[data-famille="but"] { background: var(--v3p-but) !important; }
-.cq-ordi[data-version="3"][data-ecran="possibilites"] .legende-p i[data-famille="ecole"] { background: var(--v3p-ecole) !important; }
-.cq-ordi[data-version="3"][data-ecran="possibilites"] .legende-p i[data-famille="sante"] { background: var(--v3p-sante) !important; }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .legende-p i[data-famille="licence"] { background: var(--v3-famille-licence) !important; }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .legende-p i[data-famille="but"] { background: var(--v3-famille-but) !important; }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .legende-p i[data-famille="ecole"] { background: var(--v3-famille-ecole) !important; }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .legende-p i[data-famille="sante"] { background: var(--v3-famille-sante) !important; }
 .cq-ordi[data-version="3"][data-ecran="possibilites"] .legende-p i[data-famille="autre"] { background: var(--v3-blanc) !important; box-shadow: inset 0 0 0 1.5px var(--v3-ligne) !important; }
 .cq-ordi[data-version="3"][data-ecran="possibilites"] .legende-p > span:last-child i { border-color: rgba(18,122,73,.4) !important; }
 
 /* ---------- Une formation (Pos-3) : l'invitation, teinte de la carte Mes possibilités de l'accueil ---------- */
-.cq-ordi[data-version="3"][data-ecran="possibilites"] .astuce { background: #EEF6F0; border: 0; border-radius: var(--v3-r-champ); }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .astuce { background: var(--v3-vert-doux); border: 0; border-radius: var(--v3-r-champ); }
 .cq-ordi[data-version="3"][data-ecran="possibilites"] .astuce p { color: var(--v3-encre); }
 
 /* Bouton « Demander à Claire » / « Poser une question à Claire » : le bouton vert de la V3 (coins de 12). */
@@ -70,8 +64,8 @@
 .cq-ordi[data-version="3"][data-ecran="possibilites"] .mini-carte span { color: var(--v3-encre-2); }
 .cq-ordi[data-version="3"][data-ecran="possibilites"] .carrousel .mini-carte .garder { color: var(--v3-encre); animation-name: v3p-signet-pastille; border-radius: 10px; }
 .cq-ordi[data-version="3"][data-ecran="possibilites"] .carrousel .mini-carte .garder svg { animation-name: v3p-signet-plein; }
-@keyframes v3p-signet-plein { 0%, 9% { fill: transparent; transform: scale(1); } 11% { fill: #F6C445; transform: scale(1.3); } 14%, 100% { fill: #F6C445; transform: scale(1); } }
-@keyframes v3p-signet-pastille { 0%, 9% { background: transparent; } 11%, 100% { background: #FCF5DF; } }
+@keyframes v3p-signet-plein { 0%, 9% { fill: transparent; transform: scale(1); } 11% { fill: var(--v3-soleil); transform: scale(1.3); } 14%, 100% { fill: var(--v3-soleil); transform: scale(1); } }
+@keyframes v3p-signet-pastille { 0%, 9% { background: transparent; } 11%, 100% { background: var(--v3-soleil-doux); } }
 
 /* ---------- Confirmation du retrait : l'encre de la barre latérale, sans ombre floue ---------- */
 .cq-ordi[data-version="3"][data-ecran="possibilites"] .toast { background: var(--v3-encre); color: var(--v3-blanc); border-radius: var(--v3-r-nouvelle); box-shadow: 0 4px 0 rgba(20,53,42,.18); }
@@ -81,10 +75,10 @@
 /* ---------- Survols (souris seulement) ---------- */
 @media (hover: hover) {
   /* Barre : la teinte fonce d'un cran (aplat), comme une suggestion de l'accueil sur fond clair. */
-  .cq-ordi[data-version="3"][data-ecran="possibilites"] .barre.licence:hover { background: color-mix(in srgb, var(--v3p-licence) 82%, var(--v3-vert)); }
+  .cq-ordi[data-version="3"][data-ecran="possibilites"] .barre.licence:hover { background: color-mix(in srgb, var(--v3-famille-licence) 82%, var(--v3-vert)); }
   .cq-ordi[data-version="3"][data-ecran="possibilites"] .barre.but:hover { background: color-mix(in srgb, var(--v3-soleil) 60%, var(--v3-blanc)); }
   .cq-ordi[data-version="3"][data-ecran="possibilites"] .barre.ecole:hover { background: color-mix(in srgb, var(--v3-encre) 22%, var(--v3-blanc)); }
-  .cq-ordi[data-version="3"][data-ecran="possibilites"] .barre.sante:hover { background: color-mix(in srgb, var(--v3p-sante) 80%, var(--v3-vert)); }
+  .cq-ordi[data-version="3"][data-ecran="possibilites"] .barre.sante:hover { background: color-mix(in srgb, var(--v3-famille-sante) 80%, var(--v3-vert)); }
   .cq-ordi[data-version="3"][data-ecran="possibilites"] .barre.autre:hover { box-shadow: inset 0 0 0 1.5px var(--v3-vert); }
   /* Croix : une pastille blanche, la croix tourne d'un quart (ressort de la V3). */
   .cq-ordi[data-version="3"][data-ecran="possibilites"] .barre-x:hover { background: var(--v3-blanc); color: var(--v3-encre); }
@@ -111,9 +105,9 @@
 @keyframes v3p-parait { from { opacity: 0; } }
 @keyframes v3p-trace { from { clip-path: inset(0 100% 0 0 round 14px); } to { clip-path: inset(0 0 0 0 round 14px); } }
 
-/* Mouvement réduit : rien ne se déplace (règle 7 du brief) ; le carrousel est déjà figé par main. */
+/* Mouvement réduit : rien ne se déplace (règle 7 du brief) ; transitions par la règle commune de la base ; le carrousel
+   est déjà figé par main. */
 @media (prefers-reduced-motion: reduce) {
-  .cq-ordi[data-version="3"][data-ecran="possibilites"] :is(.barre, .barre-x, .barre-x svg, .btn-claire, .btn-claire svg) { transition: none; }
-  .cq-ordi[data-version="3"][data-ecran="possibilites"] .carrousel .mini-carte:first-child .garder svg { fill: #F6C445; }
-  .cq-ordi[data-version="3"][data-ecran="possibilites"] .carrousel .mini-carte:first-child .garder { background: #FCF5DF; }
+  .cq-ordi[data-version="3"][data-ecran="possibilites"] .carrousel .mini-carte:first-child .garder svg { fill: var(--v3-soleil); }
+  .cq-ordi[data-version="3"][data-ecran="possibilites"] .carrousel .mini-carte:first-child .garder { background: var(--v3-soleil-doux); }
 }

@@ -29,6 +29,18 @@ const COULEURS: [string, string, string][] = [
   ["--v3-eau", "#C4E4E2", "eau des motifs (seule teinte ajoutée)"],
 ]
 
+const TEINTES_DOUCES: [string, string][] = [
+  ["--v3-vert-doux", "surface douce"],
+  ["--v3-soleil-doux", "surface douce soleil"],
+  ["--v3-soleil-trait", "contour sur le soleil doux"],
+  ["--v3-soleil-fort", "contour appuyé soleil"],
+  ["--v3-soleil-socle", "socle soleil, Bourse et logement"],
+  ["--v3-gris", "Rentrée"],
+  ["--v3-famille-but", "famille BUT, BTS"],
+  ["--v3-famille-ecole", "famille école"],
+  ["--v3-famille-sante", "famille santé"],
+]
+
 const s = {
   page: { outline: "none", flex: "1", minWidth: "0", overflowY: "auto", display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gridAutoRows: "max-content", alignContent: "start", gap: "12px", paddingBottom: "40px" } as CSSProperties,
   rangee: { display: "flex", flexWrap: "wrap", gap: "12px", alignItems: "center" } as CSSProperties,
@@ -194,6 +206,30 @@ function Planche({ famille, survol, repos }: { famille: Famille; survol: Survol 
           ))}
         </ol>
       </section>
+
+      <Section titre="Pièces remontées de la vague 1" note="Teintes douces, par démarche et par famille ; demi-soleil (.v3-demi-soleil, soleil, sur sa ligne avec data-sol, ou vert) ; petit soleil repère (.v3-repere) ; état vide (.v3-vide dans un .v3-bloc) ; socle sous un champ flottant (.v3-socle-champ). Les boutons Envoyer, Micro, Arrêter et Réessayer de main sont branchés sur ceux de la base dans tout écran porté, et le mouvement réduit y est commun.">
+        <div style={s.rangee}>
+          {TEINTES_DOUCES.map(([v, lib]) => (
+            <span key={v} style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontSize: "13px", color: "var(--v3-encre-2)" }}>
+              <i style={{ width: "28px", height: "28px", borderRadius: "8px", background: `var(${v})`, boxShadow: "inset 0 0 0 1px var(--v3-ligne)" }} />
+              <code>{v}</code> {lib}
+            </span>
+          ))}
+        </div>
+        <div style={{ ...s.rangee, marginTop: "18px", gap: "22px" }}>
+          <i className="v3-demi-soleil" />
+          <i className="v3-demi-soleil" data-sol="" />
+          <i className="v3-demi-soleil" data-teinte="vert" style={{ "--v3-demi": "14px" } as CSSProperties} />
+          <i className="v3-repere" />
+          <span className="v3-texte">Demi-soleil, sur sa ligne, vert de 14 ; repère.</span>
+        </div>
+        <section className="v3-bloc v3-vide" aria-label="État vide" style={{ marginTop: "18px", boxShadow: "inset 0 0 0 1.5px var(--v3-ligne)" }}>
+          <PastilleV3 ton="soleil">{ICONES_V3.echeances}</PastilleV3>
+          <h3 className="v3-titre-bloc">Titre de l&apos;état vide</h3>
+          <p className="v3-texte">Une phrase qui dit ce qui manque, sans rien inventer.</p>
+          <Motif>{MOTIFS_ARBRES.echeances}</Motif>
+        </section>
+      </Section>
 
       <Section titre="Mouvement" note="Trois courbes : sortie douce (--v3-sortie), ressort (--v3-ressort), rebond (--v3-rebond). Durées : 180 ms (couleurs), 360 ms (icônes), 700 à 900 ms (arrivées, plans). Sous un mouvement réduit, rien ne bouge.">
         <div style={s.rangee}>

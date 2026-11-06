@@ -15,12 +15,13 @@
 .cq-ordi[data-version="3"][data-ecran="conversation"] .mention-ia { border-bottom-color: var(--v3-ligne) !important; }
 /* Halo du bas (image floue, Decor.tsx) : interdit. Seul enfant de la lecture sans classe et caché aux lecteurs. */
 .cq-ordi[data-version="3"][data-ecran="conversation"] .lecture > div[aria-hidden="true"]:not([class]) { display: none; }
-/* Fondu en dégradé sous le champ : interdit. Un aplat blanc, le socle du champ, à sa hauteur (champ de 66 px posé à
-   22 px du bas, plus 12 px). Le fil garde sa marge basse de main : rien ne reste caché quand il est défilé en bas. */
-.cq-ordi[data-version="3"][data-ecran="conversation"] .fondu-bas { background: var(--v3-blanc); height: 100px; }
+/* Fondu en dégradé sous le champ : interdit. Le socle sous un champ flottant de la base (aplat blanc) ; ici sa hauteur,
+   celle du champ (66 px posé à 22 px du bas, plus 12 px). Le fil garde sa marge basse de main : rien ne reste caché
+   quand il est défilé en bas. */
+.cq-ordi[data-version="3"][data-ecran="conversation"] .fondu-bas { height: 100px; }
 
 /* ---------- Fil ---------- */
-.cq-ordi[data-version="3"][data-ecran="conversation"] .bulle-moi { background: #EEF6F0; color: var(--v3-encre); border-radius: 20px 20px 6px 20px; }
+.cq-ordi[data-version="3"][data-ecran="conversation"] .bulle-moi { background: var(--v3-vert-doux); color: var(--v3-encre); border-radius: 20px 20px 6px 20px; }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .claire-tete { color: var(--v3-encre); }
 .cq-ordi[data-version="3"][data-ecran="conversation"] :is(.essentiel, .texte, .liste, .aide-autour) { color: var(--v3-encre); }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .essentiel { letter-spacing: -.015em; }
@@ -65,7 +66,7 @@
 /* Actions d'une réponse (copier, écouter, signaler). */
 .cq-ordi[data-version="3"][data-ecran="conversation"] .actions-rep .ico { color: var(--v3-encre-2); border-radius: var(--v3-r-bouton); transition: background-color var(--v3-court) ease, color var(--v3-court) ease; }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .actions-rep .ico svg { transition: transform 360ms var(--v3-ressort); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .actions-rep .ico:hover { background: #EEF6F0; color: var(--v3-vert); }
+.cq-ordi[data-version="3"][data-ecran="conversation"] .actions-rep .ico:hover { background: var(--v3-vert-doux); color: var(--v3-vert); }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .actions-rep .ico.signale, .cq-ordi[data-version="3"][data-ecran="conversation"] .actions-rep .ico.signale:hover { color: var(--v3-encre); }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .actions-rep .ico[aria-pressed="true"]:not(.signale) { color: var(--v3-vert); }
 
@@ -78,49 +79,38 @@
 .cq-ordi[data-version="3"][data-ecran="conversation"] .carte-f.ouverte { border: 0; box-shadow: inset 0 0 0 2px var(--v3-encre); }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .carte-f .lieu { color: var(--v3-encre-2); }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .etiq { background: var(--v3-pale); color: var(--v3-vert-3); border-radius: 7px; }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .fait { background: #EEF6F0; border-radius: var(--v3-r-bouton); }
+.cq-ordi[data-version="3"][data-ecran="conversation"] .fait { background: var(--v3-vert-doux); border-radius: var(--v3-r-bouton); }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .fait strong { color: var(--v3-encre); letter-spacing: -.02em; }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .fait span { color: var(--v3-encre-2); }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .fait.vide strong { color: var(--v3-encre-2); }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .garder { color: var(--v3-encre-2); border-radius: var(--v3-r-bouton); transition: background-color var(--v3-court) ease, color var(--v3-court) ease; }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .garder svg { transition: transform 360ms var(--v3-ressort); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .garder:hover { background: #EEF6F0; color: var(--v3-vert); }
+.cq-ordi[data-version="3"][data-ecran="conversation"] .garder:hover { background: var(--v3-vert-doux); color: var(--v3-vert); }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .garder[aria-pressed="true"] { color: var(--v3-encre); background: transparent; }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .garder[aria-pressed="true"] svg { fill: var(--v3-soleil); }
 
 /* ---------- Cas sensibles : encart d'aide et crise ---------- */
 /* Teinte soleil de la base (repos 3, Échéances), sans bordure ; numéros sur aplat blanc, bouton d'appel vert. */
-.cq-ordi[data-version="3"][data-ecran="conversation"] .aide { background: #FCF5DF; border: 0; border-radius: var(--v3-r-champ); }
+.cq-ordi[data-version="3"][data-ecran="conversation"] .aide { background: var(--v3-soleil-doux); border: 0; border-radius: var(--v3-r-champ); }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .aide-titre { color: var(--v3-encre); }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .aide-sous { color: var(--v3-encre-2); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .appel { background: var(--v3-blanc); border: 0; box-shadow: inset 0 0 0 1px #EEDCA0; border-radius: var(--v3-r-bouton); color: var(--v3-encre); transition: box-shadow var(--v3-court) ease; }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .appel:hover { box-shadow: inset 0 0 0 1.5px #D9A82A; color: var(--v3-encre); }
+.cq-ordi[data-version="3"][data-ecran="conversation"] .appel { background: var(--v3-blanc); border: 0; box-shadow: inset 0 0 0 1px var(--v3-soleil-trait); border-radius: var(--v3-r-bouton); color: var(--v3-encre); transition: box-shadow var(--v3-court) ease; }
+.cq-ordi[data-version="3"][data-ecran="conversation"] .appel:hover { box-shadow: inset 0 0 0 1.5px var(--v3-soleil-fort); color: var(--v3-encre); }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .appel-txt span { color: var(--v3-encre-2); }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .appel-txt strong { color: var(--v3-encre); }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .appel-btn { background: var(--v3-vert); color: var(--v3-blanc); border-radius: var(--v3-r-bouton); transition: background-color var(--v3-court) ease; }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .appel-btn svg { transition: transform 420ms var(--v3-ressort); }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .appel:hover .appel-btn { background: var(--v3-vert-2); }
 
-/* ---------- Pannes : bouton contour de la base ---------- */
+/* ---------- Pannes : Réessayer est le bouton contour de la base (base-v3.css, boutons de main branchés) ---------- */
 .cq-ordi[data-version="3"][data-ecran="conversation"] .panne-txt { color: var(--v3-encre-2); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .btn-reessayer { border: 1.5px solid rgba(18,122,73,.45); border-radius: var(--v3-r-bouton); background: transparent; color: var(--v3-vert); font-weight: 700; transition: border-color var(--v3-court) ease; }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .btn-reessayer svg { transition: transform 520ms var(--v3-ressort); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .btn-reessayer:hover { border-color: var(--v3-vert); color: var(--v3-vert); }
 
-/* ---------- Champ : aplat blanc, contour d'encre léger (base : .v3-champ sur fond clair), boutons de l'accueil ---------- */
+/* ---------- Champ : aplat blanc, contour d'encre léger (base : .v3-champ sur fond clair) ----------
+   Ses boutons (Envoyer, Micro, Arrêter) sont branchés sur ceux de la base (base-v3.css, section 4). */
 .cq-ordi[data-version="3"][data-ecran="conversation"] form.champ { background: var(--v3-blanc); border: 0 !important; border-radius: var(--v3-r-champ); box-shadow: inset 0 0 0 1.5px rgba(20,53,42,.35) !important; transition: box-shadow var(--v3-court) ease; }
 .cq-ordi[data-version="3"][data-ecran="conversation"] form.champ:focus-within { box-shadow: inset 0 0 0 2px var(--v3-vert) !important; }
 .cq-ordi[data-version="3"][data-ecran="conversation"] form.champ textarea { color: var(--v3-encre); }
 .cq-ordi[data-version="3"][data-ecran="conversation"] form.champ textarea::placeholder { color: var(--v3-encre-2); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] form.champ .micro { border-radius: var(--v3-r-bouton); background: transparent; border: 1.5px solid rgba(18,122,73,.45); color: var(--v3-vert); transition: border-color var(--v3-court) ease; }
-.cq-ordi[data-version="3"][data-ecran="conversation"] form.champ .micro:hover { border-color: var(--v3-vert); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] form.champ .envoyer { border-radius: var(--v3-r-bouton); background: var(--v3-vert); color: var(--v3-blanc); box-shadow: none; transform: none; transition: background-color var(--v3-court) ease; }
-.cq-ordi[data-version="3"][data-ecran="conversation"] form.champ .envoyer svg { transform: none; transition: transform 300ms var(--v3-sortie); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] form.champ .envoyer:is(:hover, :focus-visible) { background: var(--v3-vert-2); box-shadow: none; transform: none; }
-.cq-ordi[data-version="3"][data-ecran="conversation"] form.champ .envoyer:is(:hover, :focus-visible) svg { transform: translate(2px, -2px) rotate(45deg); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] form.champ .arreter { border-radius: var(--v3-r-bouton); border: 1.5px solid rgba(18,122,73,.45); background: transparent; color: var(--v3-vert); transition: border-color var(--v3-court) ease; }
-.cq-ordi[data-version="3"][data-ecran="conversation"] form.champ .arreter:hover { border-color: var(--v3-vert); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] form.champ .micro[aria-pressed="true"] { color: var(--v3-vert); border-color: var(--v3-vert); }
 
 /* ---------- Signaler : fenêtre et avis ---------- */
 .cq-ordi[data-version="3"][data-ecran="conversation"] .voile { background: rgba(20,53,42,.42); }
@@ -128,7 +118,7 @@
 .cq-ordi[data-version="3"][data-ecran="conversation"] .signal-sous { color: var(--v3-encre-2); }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .choix-l { border: 0; box-shadow: inset 0 0 0 1.5px var(--v3-ligne); background: var(--v3-blanc); border-radius: var(--v3-r-bouton); transition: box-shadow var(--v3-court) ease; }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .choix-l:hover { box-shadow: inset 0 0 0 1.5px rgba(18,122,73,.45); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .choix-l.pris { border: 0; background: #EEF6F0; box-shadow: inset 0 0 0 2px var(--v3-vert); }
+.cq-ordi[data-version="3"][data-ecran="conversation"] .choix-l.pris { border: 0; background: var(--v3-vert-doux); box-shadow: inset 0 0 0 2px var(--v3-vert); }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .choix-l input { accent-color: var(--v3-vert); }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .signal-lib { color: var(--v3-encre); }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .signal-champ { border: 0; box-shadow: inset 0 0 0 1.5px rgba(20,53,42,.35); border-radius: var(--v3-r-bouton); background: var(--v3-blanc); color: var(--v3-encre); }
@@ -144,7 +134,7 @@
 .cq-ordi[data-version="3"][data-ecran="conversation"] .toast svg { color: var(--v3-pale); }
 
 /* Anneau de focus commun de la base. */
-.cq-ordi[data-version="3"][data-ecran="conversation"] :is(.btn-reessayer, .pastille, .verifie, .actions-rep .ico, .garder, .appel, .carte-f > a, .btn-sig, .verif-ligne, form.champ button):focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
+.cq-ordi[data-version="3"][data-ecran="conversation"] :is(.pastille, .verifie, .actions-rep .ico, .garder, .appel, .carte-f > a, .btn-sig, .verif-ligne):focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
 
 /* ---------- Mouvement (celui de l'accueil : sortie douce, ressort léger) ----------
    Survols : la flèche d'Envoyer part en diagonale (plus haut), le signet et la flèche de Réessayer tournent ou montent
@@ -165,10 +155,8 @@
   .cq-ordi[data-version="3"][data-ecran="conversation"] .actions-rep .ico:hover svg { transform: scale(1.12); }
   .cq-ordi[data-version="3"][data-ecran="conversation"] .garder:hover svg { transform: translateY(-3px); }
   .cq-ordi[data-version="3"][data-ecran="conversation"] .appel:hover .appel-btn svg { transform: rotate(-14deg); }
-  .cq-ordi[data-version="3"][data-ecran="conversation"] .btn-reessayer:hover svg { transform: rotate(-200deg); }
 }
+/* Les transitions et la flèche d'Envoyer suivent le mouvement réduit commun de la base. */
 @media (prefers-reduced-motion: reduce) {
   .cq-ordi[data-version="3"][data-ecran="conversation"] .etape.cours .reflet { animation: none; }
-  .cq-ordi[data-version="3"][data-ecran="conversation"] :is(.verifie svg, .verif-ligne svg, .pastille b, .actions-rep .ico svg, .garder svg, .appel-btn svg, .btn-reessayer svg, form.champ .envoyer svg) { transition: none; }
-  .cq-ordi[data-version="3"][data-ecran="conversation"] form.champ .envoyer:is(:hover, :focus-visible) svg { transform: none; }
 }

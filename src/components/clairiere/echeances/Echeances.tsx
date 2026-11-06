@@ -234,6 +234,8 @@ function Frise({ page }: { page: Page }) {
   const auj = positionAujourdhui(page.jour)
   const sections = new Set(page.mois.map((m) => m.titre))
   const faite = (ids: string[]) => ids.length > 0 && ids.every((id) => page.estFaite(id))
+  // V3 : sur la première piste, le trait d'aujourd'hui porte un demi-soleil (classe de la base) ; rien en main.
+  const v3 = useCoquille().version === 3
   return (
     <div className="frise-e" role="group" aria-label={FRISE.libelle}>
       <div className="fe-ligne">
@@ -259,7 +261,7 @@ function Frise({ page }: { page: Page }) {
       </div>
       {FRISE.pistes
         .filter((p) => page.filtres[p.demarche])
-        .map((p) => (
+        .map((p, n) => (
           <div key={p.lib} className="fe-ligne">
             <span className="fe-lib">{p.lib}</span>
             <div className="fe-piste">
@@ -285,7 +287,11 @@ function Frise({ page }: { page: Page }) {
                   </span>
                 )
               })}
-              {auj !== null && <span className="fe-auj" aria-hidden="true" style={{ left: `${auj}%` }} />}
+              {auj !== null && (
+                <span className="fe-auj" aria-hidden="true" style={{ left: `${auj}%` }}>
+                  {v3 && n === 0 && <i className="v3-demi-soleil" />}
+                </span>
+              )}
             </div>
           </div>
         ))}
@@ -313,16 +319,17 @@ function LigneOrdi({ page, etape }: { page: Page; etape: Etape }) {
 /**
  * Classe sans aucune date dans Clairière (Mon Master, maquette V3 seulement) : à la place des filtres, de la tête, de la
  * frise et de la liste, un bloc qui dit ce qui manque. Aucune date ni aucun lien ajouté : rappels-dates.ts et
- * l'inventaire du 05/11 (ligne 123) ne connaissent aucune date Mon Master 2027. Libellés proposés, à valider par Matteo.
+ * l'inventaire du 05/11 (ligne 123) ne connaissent aucune date Mon Master 2027. Phrase dictée par Matteo (vocal 14540,
+ * ordre 2026-11-06-1826), à la lettre. Bloc : l'état vide commun de la base (.v3-vide).
  */
 function SansDates() {
   return (
-    <section className="v3-bloc v3e-vide" aria-labelledby="ech-vide-titre">
+    <section className="v3-bloc v3-vide" aria-labelledby="ech-vide-titre">
       <PastilleV3 ton="soleil">{ICONES_V3.echeances}</PastilleV3>
       <h2 id="ech-vide-titre" className="v3-titre-bloc">
         Mon Master
       </h2>
-      <p className="v3-texte">Les dates de Mon Master 2027 ne sont pas encore dans Clairière. Elles s&apos;afficheront ici une fois relevées sur le calendrier officiel.</p>
+      <p className="v3-texte">Les dates officielles de Mon Master 2027 n&apos;ont pas encore été publiées.</p>
       <Motif>{MOTIFS_ARBRES.echeances}</Motif>
     </section>
   )
@@ -331,6 +338,7 @@ function SansDates() {
 function PageOrdi({ page, campagne }: { page: Page; campagne: Campagne | null }) {
   const ref = useRef<HTMLDivElement>(null)
   const fondus = useFondus(ref)
+  const v3 = useCoquille().version === 3
   const t = page.tete
   if (campagne === "monmaster")
     return (
@@ -356,7 +364,10 @@ function PageOrdi({ page, campagne }: { page: Page; campagne: Campagne | null })
           {t && (
             <section className="prochaine" aria-labelledby="pe-titre">
               <div className="pe-quand">
-                <span className="pe-lib">{TEXTES.prochaine}</span>
+                <span className="pe-lib">
+                  {v3 && <i className="v3-demi-soleil" data-sol="" aria-hidden="true" />}
+                  {TEXTES.prochaine}
+                </span>
                 {t.ouvre && <span className="pe-ouvre">Ouvre le</span>}
                 <span className="pe-date">{dateCourte(t.date)}</span>
               </div>

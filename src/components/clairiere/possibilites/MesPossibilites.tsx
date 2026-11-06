@@ -229,6 +229,8 @@ function placerRangees(cs: Couloir[]): number[][] {
 
 function Frise({ page }: { page: Page }) {
   const rangs = placerRangees(page.couloirs)
+  // V3 : chaque année porte un demi-disque vert sur la ligne des années (classe de la base) ; rien en main.
+  const v3 = useCoquille().version === 3
   return (
     <div className="frise-p" role="list" aria-label="Formations sauvegardées, rangées par année d'études">
       {" "}
@@ -243,6 +245,7 @@ function Frise({ page }: { page: Page }) {
       <span aria-hidden="true" style={{ gridRow: "1" }} />{" "}
       {["1RE ANNÉE", "2E ANNÉE", "3E ANNÉE", "4E ANNÉE", "5E ANNÉE", "ENSUITE"].map((a, k) => (
         <span key={a} className="frise-an" aria-hidden="true" style={{ gridColumn: String(k + 2) }}>
+          {v3 && <i className="v3-demi-soleil" data-teinte="vert" />}
           {a}
         </span>
       ))}

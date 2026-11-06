@@ -26,6 +26,23 @@
   --v3-ligne: #DCE8DF;       /* contour fin, séparateurs */
   --v3-socle: #CFE0D3;       /* socle plat d'une carte qui se lève */
   --v3-eau: #C4E4E2; --v3-lac: #A9D6D2; --v3-vague: #86C3BE; /* eau des motifs (familles mer et lac) */
+  /* Teintes douces, remontées de la vague 1 (ordre 2026-11-06-1826) : écrites en dur dans les quatre feuilles des
+     écrans, valeurs inchangées. */
+  --v3-vert-doux: #EEF6F0;   /* surface douce : carte Mes possibilités (repos 3), admission de la fiche, bulle, survol d'icône */
+  --v3-soleil-doux: #FCF5DF; /* surface douce soleil : carte Échéances (repos 3), encart d'aide, signet gardé */
+  --v3-soleil-trait: #EEDCA0;/* contour fin sur le soleil doux */
+  --v3-soleil-fort: #D9A82A; /* contour appuyé et socle d'une pastille soleil */
+  --v3-soleil-socle: #F6DB8A;/* socle plat d'une carte soleil */
+  --v3-gris: #E3ECE5;        /* gris vert : démarche Rentrée */
+  --v3-gris-doux: #EDF1EE;   /* carte Rendez-vous (repos 3) */
+  /* Teintes par démarche (Échéances : frise, étiquettes, filtres) et par famille de formation (Mes possibilités). */
+  --v3-demarche-ps: var(--v3-pale);        /* Parcoursup */
+  --v3-demarche-bl: var(--v3-soleil-socle);/* Bourse et logement */
+  --v3-demarche-re: var(--v3-gris);        /* Rentrée */
+  --v3-famille-licence: var(--v3-pale);
+  --v3-famille-but: color-mix(in srgb, var(--v3-soleil) 38%, var(--v3-blanc));
+  --v3-famille-ecole: color-mix(in srgb, var(--v3-encre) 13%, var(--v3-blanc));
+  --v3-famille-sante: var(--v3-lac);
   /* Rayons. */
   --v3-r-bloc: 22px;         /* cartes, frise, bloc du haut */
   --v3-r-champ: 18px;        /* champ de saisie */
@@ -122,11 +139,11 @@
    retenu : quand Matteo aura choisi, ses règles passeront sur .r3 sans attribut.
    Repos : la carte blanche (#FFFEFA) se perd sur le fond crème (#FBF9F3). Trois façons de la détacher, sans dégradé,
    flou, halo ni verre : 1 un contour fin, 2 un socle plat (ombre pleine sans flou, 3 px), 3 une teinte par carte. */
-.cq-ordi[data-version="3"] .r3[data-repos="1"] .raccourci { box-shadow: inset 0 0 0 1.5px #DCE8DF; }
-.cq-ordi[data-version="3"] .r3[data-repos="2"] .raccourci { box-shadow: inset 0 0 0 1px #E3ECE5, 0 3px 0 #DCE8DF; }
-.cq-ordi[data-version="3"] .r3[data-repos="3"] [data-r3="possibilites"] { background: #EEF6F0; }
-.cq-ordi[data-version="3"] .r3[data-repos="3"] [data-r3="echeances"] { background: #FCF5DF; }
-.cq-ordi[data-version="3"] .r3[data-repos="3"] [data-r3="rdv"] { background: #EDF1EE; }
+.cq-ordi[data-version="3"] .r3[data-repos="1"] .raccourci { box-shadow: inset 0 0 0 1.5px var(--v3-ligne); }
+.cq-ordi[data-version="3"] .r3[data-repos="2"] .raccourci { box-shadow: inset 0 0 0 1px #E3ECE5, 0 3px 0 var(--v3-ligne); }
+.cq-ordi[data-version="3"] .r3[data-repos="3"] [data-r3="possibilites"] { background: var(--v3-vert-doux); }
+.cq-ordi[data-version="3"] .r3[data-repos="3"] [data-r3="echeances"] { background: var(--v3-soleil-doux); }
+.cq-ordi[data-version="3"] .r3[data-repos="3"] [data-r3="rdv"] { background: var(--v3-gris-doux); }
 
 /* Motifs des familles : la vague glisse, la voile avance, au survol par défaut comme dans les essais. */
 .r3-motif :is(.r3-vague, .r3-bateau) { transition: transform 700ms cubic-bezier(.34,1.4,.64,1); }
@@ -144,7 +161,7 @@
   .cq-ordi[data-version="3"] .r3[data-survol="1"] .raccourci:hover {
     transition: transform 120ms linear, box-shadow 120ms linear;
     transform: rotateX(calc(var(--ty) * -7deg)) rotateY(calc(var(--tx) * 8deg)) translateZ(14px);
-    box-shadow: inset 0 0 0 1px #D2E2D6, calc(var(--tx) * -6px) calc(6px + var(--ty) * -4px) 0 #CFE0D3;
+    box-shadow: inset 0 0 0 1px #D2E2D6, calc(var(--tx) * -6px) calc(6px + var(--ty) * -4px) 0 var(--v3-socle);
   }
 
   /* Survol 2, retenu par Matteo (14524) et corrigé : la première version décollait l'île de son eau et poussait le dessin
@@ -152,7 +169,7 @@
      (motifs.tsx), les plans ne glissent qu'à l'horizontale, de 1 à 3 px selon la souris (le lointain le moins), le tout
      grossit de 4 % depuis le milieu de son pied, et une seule petite vie par carte : le voilier tangue, le soleil se
      lève, une vague ondule. La carte se lève de 4 px sur son socle plat. */
-  .cq-ordi[data-version="3"] .r3[data-survol="2"] .raccourci:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 1.5px #D2E2D6, 0 4px 0 #CFE0D3; }
+  .cq-ordi[data-version="3"] .r3[data-survol="2"] .raccourci:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 1.5px #D2E2D6, 0 4px 0 var(--v3-socle); }
   .cq-ordi[data-version="3"] .r3[data-survol="2"] .r3-motif { transform-origin: 50% 100%; transition: transform 500ms cubic-bezier(.22,1,.36,1); }
   .cq-ordi[data-version="3"] .r3[data-survol="2"] .raccourci:hover .r3-motif { transform: scale(1.04); }
   .cq-ordi[data-version="3"] .r3[data-survol="2"] .raccourci:hover .r3-plan[data-z="0"] { transform: translateX(calc(var(--tx) * -1px)); }
@@ -170,20 +187,82 @@
   /* Survol 3 : la carte s'avance vers soi avec sa pastille, sur un socle plat à sa couleur ; les deux autres reculent
      d'un rien. */
   .cq-ordi[data-version="3"] .r3[data-survol="3"] .raccourci:hover { transform: translateZ(28px) translateY(-6px); }
-  .cq-ordi[data-version="3"] .r3[data-survol="3"] [data-r3="possibilites"]:hover { box-shadow: inset 0 0 0 1px #D2E2D6, 0 7px 0 #CFEBD9; }
-  .cq-ordi[data-version="3"] .r3[data-survol="3"] [data-r3="echeances"]:hover { box-shadow: inset 0 0 0 1px #EEDCA0, 0 7px 0 #F6DB8A; }
+  .cq-ordi[data-version="3"] .r3[data-survol="3"] [data-r3="possibilites"]:hover { box-shadow: inset 0 0 0 1px #D2E2D6, 0 7px 0 var(--v3-pale); }
+  .cq-ordi[data-version="3"] .r3[data-survol="3"] [data-r3="echeances"]:hover { box-shadow: inset 0 0 0 1px var(--v3-soleil-trait), 0 7px 0 var(--v3-soleil-socle); }
   .cq-ordi[data-version="3"] .r3[data-survol="3"] [data-r3="rdv"]:hover { box-shadow: inset 0 0 0 1px #D2DCD6, 0 7px 0 #B9C8BF; }
   .cq-ordi[data-version="3"] .r3[data-survol="3"]:has(.raccourci:hover) .raccourci:not(:hover) { transform: translateZ(-14px); opacity: .78; }
   .cq-ordi[data-version="3"] .r3[data-survol="3"] .raccourci-ico { transition: transform 420ms cubic-bezier(.34,1.5,.64,1), box-shadow 420ms cubic-bezier(.34,1.5,.64,1); }
   .cq-ordi[data-version="3"] .r3[data-survol="3"] .raccourci:hover .raccourci-ico { transform: translateY(-4px) rotate(-6deg); }
   .cq-ordi[data-version="3"] .r3[data-survol="3"] [data-r3="possibilites"]:hover .raccourci-ico { box-shadow: 0 4px 0 #A9D6B9; }
-  .cq-ordi[data-version="3"] .r3[data-survol="3"] [data-r3="echeances"]:hover .raccourci-ico { box-shadow: 0 4px 0 #D9A82A; }
+  .cq-ordi[data-version="3"] .r3[data-survol="3"] [data-r3="echeances"]:hover .raccourci-ico { box-shadow: 0 4px 0 var(--v3-soleil-fort); }
   .cq-ordi[data-version="3"] .r3[data-survol="3"] [data-r3="rdv"]:hover .raccourci-ico { box-shadow: 0 4px 0 #0A1F18; }
 }
 /* Mouvement réduit : aucun déplacement ; la carte survolée prend seulement un contour encre, qui ne bouge pas. */
 @media (prefers-reduced-motion: reduce) {
   .cq-ordi[data-version="3"] .r3[data-survol] .raccourci { transition: none; will-change: auto; }
-  .cq-ordi[data-version="3"] .r3[data-survol] .raccourci:hover { box-shadow: inset 0 0 0 1.5px var(--r-encre); }
+  .cq-ordi[data-version="3"] .r3[data-survol] .raccourci:hover { box-shadow: inset 0 0 0 1.5px var(--v3-encre); }
   .r3-motif :is(.r3-vague, .r3-bateau, .r3-plan) { transition: none; }
   .cq-ordi[data-version="3"] .r3 :is(.r3-bateau, .r3-ondule) { animation: none !important; }
+}
+
+/* ---------- 4. Pièces remontées de la vague 1 (ordre 2026-11-06-1826) ----------
+   Relevées dans les feuilles de la conversation, de la fiche, de Mes possibilités et d'Échéances (LIVRAISON.md de la
+   vague 1, « À remonter dans la base ») ; valeurs inchangées, les écrans validés restent identiques. */
+
+/* Demi-soleil : la date proche de la frise de l'accueil, un demi-disque posé sur sa ligne. Taille par --v3-demi
+   (18 px par défaut), soleil, ou vert (data-teinte="vert") ; data-sol trace dessous la ligne pâle d'un horizon.
+   Un élément vide (<i className="v3-demi-soleil" />), placé par la feuille de l'écran. */
+.cq-ordi[data-version="3"] .v3-demi-soleil { display: inline-block; flex: none; width: var(--v3-demi, 18px); height: calc(var(--v3-demi, 18px) / 2); border-radius: calc(var(--v3-demi, 18px) / 2) calc(var(--v3-demi, 18px) / 2) 0 0; background: var(--v3-soleil); }
+.cq-ordi[data-version="3"] .v3-demi-soleil[data-teinte="vert"] { background: var(--v3-vert); }
+.cq-ordi[data-version="3"] .v3-demi-soleil[data-sol] { box-shadow: 0 1.5px 0 var(--v3-pale); }
+
+/* Petit soleil repère : un lieu sur une carte (vignette et vue agrandie de la fiche). Disque soleil cerclé d'encre,
+   sans halo. Taille par --v3-repere (16 px par défaut). */
+.cq-ordi[data-version="3"] .v3-repere { display: inline-block; flex: none; box-sizing: border-box; width: var(--v3-repere, 16px); height: var(--v3-repere, 16px); border-radius: 50%; background: var(--v3-soleil); border: 3px solid var(--v3-encre); box-shadow: none; }
+
+/* État vide commun : un bloc blanc (.v3-bloc) qui dit ce qui manque, pastille, titre et texte à gauche, le motif d'une
+   carte de l'accueil (<Motif>) à droite ; au survol, le soleil du motif se lève. Premier usage : Échéances d'un
+   étudiant, aucune date Mon Master. */
+.cq-ordi[data-version="3"] .v3-vide { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-height: 168px; padding: 24px 200px 26px 26px; }
+.cq-ordi[data-version="3"] .v3-vide .v3-titre-bloc { margin-top: 4px; }
+.cq-ordi[data-version="3"] .v3-vide .v3-texte { max-width: 560px; }
+.cq-ordi[data-version="3"] .v3-vide .r3-motif { width: 200px; height: 105px; }
+.cq-ordi[data-version="3"] .v3-vide .r3-soleil { transition: transform 600ms var(--v3-rebond); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .cq-ordi[data-version="3"] .v3-vide:hover .r3-soleil { transform: translateY(-7px); }
+}
+
+/* Socle sous un champ flottant : un aplat de la couleur de la surface, à la place du fondu en dégradé de main (interdit).
+   Le texte qui défile se coupe net au bord du socle. Classe pour un écran neuf ; .fondu-bas de main dans un écran
+   porté (la conversation ; sa hauteur, liée au champ, reste dans sa feuille). */
+.cq-ordi[data-version="3"] .v3-socle-champ { position: absolute; left: 0; right: 0; bottom: 0; height: var(--v3-socle-champ, 100px); pointer-events: none; }
+.cq-ordi[data-version="3"] .v3-socle-champ, .cq-ordi[data-version="3"][data-ecran] .fondu-bas { background: var(--v3-blanc); }
+
+/* Boutons de main branchés sur ceux de la base, dans tout écran porté : Envoyer est le bouton vert ; Micro, Arrêter et
+   Réessayer sont le bouton contour. Géométrie de main gardée (taille, place), seuls coins, couleurs et survols changent.
+   Les styles en ligne de main (ombre et léger soulèvement d'Envoyer) se reprennent ici. */
+.cq-ordi[data-version="3"][data-ecran] form.champ .envoyer { border-radius: var(--v3-r-bouton); background: var(--v3-vert); color: var(--v3-blanc); box-shadow: none; transform: none; transition: background-color var(--v3-court) ease; }
+.cq-ordi[data-version="3"][data-ecran] form.champ .envoyer svg { transform: none; transition: transform 300ms var(--v3-sortie); }
+.cq-ordi[data-version="3"][data-ecran] form.champ .envoyer:is(:hover, :focus-visible) { background: var(--v3-vert-2); box-shadow: none; transform: none; }
+.cq-ordi[data-version="3"][data-ecran] form.champ .envoyer:is(:hover, :focus-visible) svg { transform: translate(2px, -2px) rotate(45deg); }
+.cq-ordi[data-version="3"][data-ecran] form.champ :is(.micro, .arreter) { border-radius: var(--v3-r-bouton); background: transparent; border: 1.5px solid rgba(18,122,73,.45); color: var(--v3-vert); transition: border-color var(--v3-court) ease; }
+.cq-ordi[data-version="3"][data-ecran] form.champ :is(.micro, .arreter):hover { border-color: var(--v3-vert); }
+.cq-ordi[data-version="3"][data-ecran] form.champ .micro[aria-pressed="true"] { color: var(--v3-vert); border-color: var(--v3-vert); }
+.cq-ordi[data-version="3"][data-ecran] .btn-reessayer { border: 1.5px solid rgba(18,122,73,.45); border-radius: var(--v3-r-bouton); background: transparent; color: var(--v3-vert); font-weight: 700; transition: border-color var(--v3-court) ease; }
+.cq-ordi[data-version="3"][data-ecran] .btn-reessayer svg { transition: transform 520ms var(--v3-ressort); }
+.cq-ordi[data-version="3"][data-ecran] .btn-reessayer:hover { border-color: var(--v3-vert); color: var(--v3-vert); }
+@media (prefers-reduced-motion: no-preference) {
+  .cq-ordi[data-version="3"][data-ecran] .btn-reessayer:hover svg { transform: rotate(-200deg); }
+}
+.cq-ordi[data-version="3"][data-ecran] :is(.btn-reessayer, form.champ button):focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
+
+/* Mouvement réduit commun aux écrans portés : dans la zone de contenu, toute transition est instantanée (une couleur
+   change d'un coup, rien ne glisse) et la flèche d'Envoyer ne part plus. Chaque feuille d'écran garde seulement ce qui
+   lui est propre : ses animations d'arrivée et les survols qui déplacent. La barre latérale n'est pas visée : sa fin de
+   repli s'écoute sur transitionend (Coquille.tsx), avec un minuteur de secours. */
+@media (prefers-reduced-motion: reduce) {
+  .cq-ordi[data-version="3"][data-ecran] > :not(.cq-barre), .cq-ordi[data-version="3"][data-ecran] > :not(.cq-barre) *,
+  .cq-ordi[data-version="3"][data-ecran] > :not(.cq-barre) *::before, .cq-ordi[data-version="3"][data-ecran] > :not(.cq-barre) *::after { transition-duration: 0s !important; transition-delay: 0s !important; }
+  .cq-ordi[data-version="3"][data-ecran] form.champ .envoyer:is(:hover, :focus-visible) svg { transform: none; }
+  .cq-ordi[data-version="3"] .v3-vide .r3-soleil { transition: none; }
 }

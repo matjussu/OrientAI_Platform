@@ -1,8 +1,8 @@
 /* Échéances au style de l'accueil retenu (V3 « vallon vif », fond 11 vert), ordre 2026-11-06-1603, partie D.
    La structure de main ne change pas (Echeances.tsx, écrans 7.1 à 7.3 de l'atelier) : seuls les couleurs, les coins, les
    motifs et le mouvement. Tout est sous [data-version="3"][data-ecran="echeances"] : sans ?style=recent3, rien d'ici ne
-   s'applique. Valeurs : variables --v3-* de base-v3.css ; teintes par démarche prises dans celles que la base emploie déjà
-   (pâle #CFEBD9, soleil #F6C445 et son socle #F6DB8A, gris vert #E3ECE5). Interdits de Matteo : dégradé, halo, verre,
+   s'applique. Valeurs : variables --v3-* de base-v3.css, dont les teintes par démarche (--v3-demarche-ps, -bl, -re).
+   Interdits de Matteo : dégradé, halo, verre,
    photo, gravure, texture ; ombres en socles pleins, sans flou. Le vert porte la prochaine étape et les accents, le fond
    reste crème, les lignes et la frise blanches. */
 
@@ -24,9 +24,9 @@
 .cq-ordi[data-version="3"][data-ecran="echeances"] .filtre i { border-radius: 3px; box-shadow: inset 0 0 0 1.5px rgba(20,53,42,.3); transition: transform var(--v3-moyen) var(--v3-ressort); }
 .cq-ordi[data-version="3"][data-ecran="echeances"] .filtre[aria-pressed="true"] i { box-shadow: none; }
 /* Pastille de la démarche, à sa teinte de la frise (la couleur de main est posée en ligne : !important). */
-.cq-ordi[data-version="3"][data-ecran="echeances"] .filtre[aria-pressed="true"]:nth-child(1) i { background: var(--v3-pale) !important; }
+.cq-ordi[data-version="3"][data-ecran="echeances"] .filtre[aria-pressed="true"]:nth-child(1) i { background: var(--v3-demarche-ps) !important; }
 .cq-ordi[data-version="3"][data-ecran="echeances"] .filtre[aria-pressed="true"]:nth-child(2) i { background: var(--v3-soleil) !important; }
-.cq-ordi[data-version="3"][data-ecran="echeances"] .filtre[aria-pressed="true"]:nth-child(3) i { background: #E3ECE5 !important; }
+.cq-ordi[data-version="3"][data-ecran="echeances"] .filtre[aria-pressed="true"]:nth-child(3) i { background: var(--v3-demarche-re) !important; }
 .cq-ordi[data-version="3"][data-ecran="echeances"] .filtre:hover i { transform: scale(1.25); }
 .cq-ordi[data-version="3"][data-ecran="echeances"] .filtre:focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
 
@@ -39,7 +39,7 @@
 }
 .cq-ordi[data-version="3"][data-ecran="echeances"] .pe-lib { display: inline-flex; align-items: center; gap: 8px; color: var(--v3-pale); }
 /* Le demi-soleil de la frise de l'accueil (.jalon.proche) : la date la plus proche. */
-.cq-ordi[data-version="3"][data-ecran="echeances"] .pe-lib::before { content: ""; flex: none; width: 18px; height: 9px; border-radius: 9px 9px 0 0; background: var(--v3-soleil); box-shadow: 0 1.5px 0 var(--v3-pale); }
+/* (.v3-demi-soleil de la base, sur sa ligne pâle : data-sol, placé par Echeances.tsx en V3 seulement.) */
 .cq-ordi[data-version="3"][data-ecran="echeances"] .pe-date { letter-spacing: -.035em; color: var(--v3-blanc); }
 .cq-ordi[data-version="3"][data-ecran="echeances"] .pe-ouvre { color: var(--v3-pale); }
 .cq-ordi[data-version="3"][data-ecran="echeances"] .pe-quoi h2 { letter-spacing: -.02em; color: var(--v3-blanc); }
@@ -67,18 +67,19 @@
 /* Traits des mois : arrêts nets, des traits pleins d'un pixel (le motif de main, reteinté au vert de la V3). */
 .cq-ordi[data-version="3"][data-ecran="echeances"] .fe-piste { background: repeating-linear-gradient(to right, #E6EFE8 0 1px, transparent 1px 10%); }
 .cq-ordi[data-version="3"][data-ecran="echeances"] .fe-barre { border-radius: 8px; transition: transform 360ms var(--v3-ressort), background-color var(--v3-court) ease; }
-.cq-ordi[data-version="3"][data-ecran="echeances"] .fe-barre.ps { background: var(--v3-pale); color: var(--v3-vert-3); }
-.cq-ordi[data-version="3"][data-ecran="echeances"] .fe-barre.bl { background: #F6DB8A; color: var(--v3-encre); }
-.cq-ordi[data-version="3"][data-ecran="echeances"] .fe-barre.re { background: #E3ECE5; color: var(--v3-encre); }
+.cq-ordi[data-version="3"][data-ecran="echeances"] .fe-barre.ps { background: var(--v3-demarche-ps); color: var(--v3-vert-3); }
+.cq-ordi[data-version="3"][data-ecran="echeances"] .fe-barre.bl { background: var(--v3-demarche-bl); color: var(--v3-encre); }
+.cq-ordi[data-version="3"][data-ecran="echeances"] .fe-barre.re { background: var(--v3-demarche-re); color: var(--v3-encre); }
 .cq-ordi[data-version="3"][data-ecran="echeances"] .fe-barre.passe { opacity: .5; }
 .cq-ordi[data-version="3"][data-ecran="echeances"] a.fe-barre:hover { transform: translateY(-2px); }
 .cq-ordi[data-version="3"][data-ecran="echeances"] a.fe-barre.ps:hover { background: #B9E0C7; }
 .cq-ordi[data-version="3"][data-ecran="echeances"] a.fe-barre.bl:hover { background: var(--v3-soleil); }
 .cq-ordi[data-version="3"][data-ecran="echeances"] a.fe-barre.re:hover { background: var(--v3-ligne); }
 .cq-ordi[data-version="3"][data-ecran="echeances"] :is(.fe-m, .fe-barre):focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
-/* Aujourd'hui : un trait soleil, et sur la première piste un demi-soleil levé sur l'horizon des mois. */
+/* Aujourd'hui : un trait soleil, et sur la première piste un demi-soleil (.v3-demi-soleil de la base, placé par
+   Echeances.tsx) levé sur l'horizon des mois. */
 .cq-ordi[data-version="3"][data-ecran="echeances"] .fe-auj { background: var(--v3-soleil); }
-.cq-ordi[data-version="3"][data-ecran="echeances"] .fe-ligne:nth-child(2) .fe-auj::before { content: ""; position: absolute; left: 50%; top: -9px; width: 14px; height: 7px; margin-left: -7px; border-radius: 7px 7px 0 0; background: var(--v3-soleil); }
+.cq-ordi[data-version="3"][data-ecran="echeances"] .fe-auj .v3-demi-soleil { --v3-demi: 14px; position: absolute; left: 50%; top: -9px; margin-left: -7px; }
 
 /* ---------- Liste mois par mois : lignes blanches à contour fin, dates au style de la frise ---------- */
 .cq-ordi[data-version="3"][data-ecran="echeances"] .mois-e > h2 { color: var(--v3-vert-3); }
@@ -94,9 +95,9 @@
 .cq-ordi[data-version="3"][data-ecran="echeances"] .ech-titre:hover svg { transform: translate(2px, -2px); }
 .cq-ordi[data-version="3"][data-ecran="echeances"] .ech-quoi > span { color: var(--v3-encre-2); }
 .cq-ordi[data-version="3"][data-ecran="echeances"] .tag-e { border-radius: 8px; }
-.cq-ordi[data-version="3"][data-ecran="echeances"] .tag-e.ps { background: var(--v3-pale); color: var(--v3-vert-3); }
-.cq-ordi[data-version="3"][data-ecran="echeances"] .tag-e.bl { background: #F6DB8A; color: var(--v3-encre); }
-.cq-ordi[data-version="3"][data-ecran="echeances"] .tag-e.re { background: #E3ECE5; color: var(--v3-encre); }
+.cq-ordi[data-version="3"][data-ecran="echeances"] .tag-e.ps { background: var(--v3-demarche-ps); color: var(--v3-vert-3); }
+.cq-ordi[data-version="3"][data-ecran="echeances"] .tag-e.bl { background: var(--v3-demarche-bl); color: var(--v3-encre); }
+.cq-ordi[data-version="3"][data-ecran="echeances"] .tag-e.re { background: var(--v3-demarche-re); color: var(--v3-encre); }
 /* Coche : bouton de 12, contour vert ; au survol elle se remplit de pâle ; faite, pleine verte, la coche rebondit. */
 .cq-ordi[data-version="3"][data-ecran="echeances"] .coche { border-radius: var(--v3-r-bouton); border: 0; box-shadow: inset 0 0 0 1.5px rgba(18,122,73,.45); color: var(--v3-vert); transition: background-color var(--v3-court) ease, box-shadow var(--v3-court) ease, color var(--v3-court) ease; }
 .cq-ordi[data-version="3"][data-ecran="echeances"] .coche svg { transition: transform 420ms var(--v3-ressort); }
@@ -121,22 +122,13 @@
 .cq-ordi[data-version="3"][data-ecran="echeances"] :is(.prochaine, .frise-e, .ech-defile > div:last-child) { animation: v3b-monte 700ms var(--v3-sortie) backwards; }
 .cq-ordi[data-version="3"][data-ecran="echeances"] .frise-e { animation-delay: 90ms; }
 .cq-ordi[data-version="3"][data-ecran="echeances"] .ech-defile > div:last-child { animation-delay: 180ms; }
-.cq-ordi[data-version="3"][data-ecran="echeances"] .v3e-vide { animation: v3b-monte 700ms var(--v3-sortie) backwards; }
+.cq-ordi[data-version="3"][data-ecran="echeances"] .v3-vide { animation: v3b-monte 700ms var(--v3-sortie) backwards; }
+/* Classe sans dates (Mon Master) : l'état vide commun de la base (.v3-vide). */
 
-/* ---------- Classe sans dates (Mon Master) : un bloc blanc qui dit ce qui manque ---------- */
-.cq-ordi[data-version="3"][data-ecran="echeances"] .v3e-vide { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-height: 168px; padding: 24px 200px 26px 26px; }
-.cq-ordi[data-version="3"][data-ecran="echeances"] .v3e-vide .v3-titre-bloc { margin-top: 4px; }
-.cq-ordi[data-version="3"][data-ecran="echeances"] .v3e-vide .v3-texte { max-width: 560px; }
-.cq-ordi[data-version="3"][data-ecran="echeances"] .v3e-vide .r3-motif { width: 200px; height: 105px; }
-.cq-ordi[data-version="3"][data-ecran="echeances"] .v3e-vide .r3-soleil { transition: transform 600ms var(--v3-rebond); }
-@media (hover: hover) {
-  .cq-ordi[data-version="3"][data-ecran="echeances"] .v3e-vide:hover .r3-soleil { transform: translateY(-7px); }
-}
-
-/* Mouvement réduit : rien ne se déplace ; les couleurs changent encore au survol. Les sélecteurs des boutons reprennent
-   .plein et .creux : sans eux, la règle du survol l'emportait et la flèche bougeait encore (mesure du 06/11, 2e passe). */
+/* Mouvement réduit : rien ne se déplace ; les couleurs changent encore au survol, d'un coup (transitions : règle commune
+   de la base). Les sélecteurs des boutons reprennent .plein et .creux : sans eux, la règle du survol l'emportait et la
+   flèche bougeait encore (mesure du 06/11, 2e passe). */
 @media (prefers-reduced-motion: reduce) {
-  .cq-ordi[data-version="3"][data-ecran="echeances"] :is(.prochaine, .frise-e, .ech-defile > div:last-child, .v3e-vide, .coche.faite svg) { animation: none; }
-  .cq-ordi[data-version="3"][data-ecran="echeances"] :is(.filtre i, .btn-pe svg, .fe-barre, .ech-titre, .ech-titre svg, .coche svg, .btn-refaire, .v3e-vide .r3-soleil) { transition: none; }
-  .cq-ordi[data-version="3"][data-ecran="echeances"] :is(.filtre:hover i, .btn-pe.plein:hover svg, .btn-pe.creux:hover svg, a.fe-barre:hover, .ech-titre:hover svg, .coche:hover svg, .v3e-vide:hover .r3-soleil) { transform: none; }
+  .cq-ordi[data-version="3"][data-ecran="echeances"] :is(.prochaine, .frise-e, .ech-defile > div:last-child, .v3-vide, .coche.faite svg) { animation: none; }
+  .cq-ordi[data-version="3"][data-ecran="echeances"] :is(.filtre:hover i, .btn-pe.plein:hover svg, .btn-pe.creux:hover svg, a.fe-barre:hover, .ech-titre:hover svg, .coche:hover svg) { transform: none; }
 }
