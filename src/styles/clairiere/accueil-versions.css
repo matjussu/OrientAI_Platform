@@ -112,8 +112,11 @@
 .cq-ordi[data-version="3"] .frise h2 { color: var(--r-encre); font-size: 18px; }
 .cq-ordi[data-version="3"] .frise-tete a { color: var(--r-vert); font-weight: 700; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; transition: text-underline-offset 220ms ease; }
 .cq-ordi[data-version="3"] .frise-tete a:hover { text-underline-offset: 7px; }
-.cq-ordi[data-version="3"] .jalons::before { background: var(--r-vert); top: 13px; height: 2px; }
-.cq-ordi[data-version="3"] .jalon .pt { width: 26px; height: 13px; margin-bottom: 14px; overflow: hidden; color: var(--r-vert); }
+/* Frise (ordre 2026-11-06-1440) : la ligne va du pied du premier point au pied du dernier (4 colonnes égales, point de
+   26 px en tête de colonne) ; le point n'est coupé qu'en bas, sur la ligne, si bien qu'il se lève au survol sans perdre
+   son haut (avant, overflow: hidden le coupait à plat). */
+.cq-ordi[data-version="3"] .jalons::before { background: var(--r-vert); top: 13px; height: 2px; left: 0; right: calc(25% - 26px); }
+.cq-ordi[data-version="3"] .jalon .pt { width: 26px; height: 13px; margin-bottom: 14px; overflow: visible; clip-path: inset(-12px -6px 0 -6px); color: var(--r-vert); }
 .cq-ordi[data-version="3"] .jalon .pt svg { width: 26px; height: 26px; display: block; transform: translateY(0); transition: transform 520ms cubic-bezier(.34,1.4,.64,1); }
 .cq-ordi[data-version="3"] .jalon:hover .pt svg { transform: translateY(-4px); }
 .cq-ordi[data-version="3"] .jalon.proche .pt { color: var(--r-soleil); }

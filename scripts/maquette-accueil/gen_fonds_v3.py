@@ -348,13 +348,28 @@ def chemins(rng, vert):
         plan_c(loin, [(-20, 560), (420, 590), (900, 610), (1300, 580), (1620, 560)], 1, rng, pas(-10, 1610, 30), 24, 60, 111)
         plan_c(milieu, [(-20, 640), (500, 680), (1100, 690), (1620, 640)], 2, rng, pas(-10, 330, 7) + pas(1280, 1610, 6), 110, 260, 112)
     voie = CHEMIN if vert else CHEMIN_C
-    pres.forme(courbe([(-20, 730), (800, 760), (1620, 730)]), PRES if vert else CLAIRS[3])
-    pres.forme("M740 802 C760 776 790 760 800 748 C700 738 520 722 300 700 L-20 676 L-20 690 C260 712 560 736 690 748 C740 754 720 780 700 802Z", voie)
-    pres.forme("M780 802 C790 770 800 756 806 748 C812 730 820 700 840 640 L854 640 C842 700 832 732 826 752 C820 768 822 786 830 802Z", voie)
-    pres.forme("M856 802 C850 776 830 760 812 750 C900 734 1100 704 1380 650 L1430 642 L1436 654 C1150 712 940 744 900 756 C880 764 890 784 900 802Z", voie)
-    rocher(pres, 1180, 772, 64, 30); rocher(pres, 1224, 778, 36, 18)
     herbe = "#2F8A5A" if vert else "#558E62"
-    herbes(pres, rng, 24, (360, 1260, 776, 800), herbe); herbes(pres, rng, 14, (-10, 330, 742, 798), herbe, 20)
+    pres.forme(courbe([(-20, 730), (800, 760), (1620, 730)]), PRES if vert else CLAIRS[3])
+    if vert:
+        # Retouches du 11v (ordre 2026-11-06-1440, capture annotée de Matteo). Les herbes passent sous les chemins : mêmes
+        # tirages, mêmes places, mais plus aucune touffe posée sur l'allée.
+        herbes(pres, rng, 24, (360, 1260, 776, 800), herbe); herbes(pres, rng, 14, (-10, 330, 742, 798), herbe, 20)
+    pres.forme("M740 802 C760 776 790 760 800 748 C700 738 520 722 300 700 L-20 676 L-20 690 C260 712 560 736 690 748 C740 754 720 780 700 802Z", voie)
+    if vert:
+        # Le chemin du milieu monte jusqu'à l'horizon (crête du plan lointain, y 606 vers x 846) en s'amincissant : il passe
+        # sous le champ au lieu de s'arrêter à son bord, quelle que soit la hauteur du bloc.
+        pres.forme("M780 802 C790 770 800 756 806 748 C816 716 830 662 845 608 L849 608 C840 662 834 716 826 752 C820 768 822 786 830 802Z", voie)
+        # Celui de droite s'amincit en s'éloignant (perspective), passe devant le pied des arbres du plan du milieu et
+        # finit derrière le grand sapin de droite (x 1490), au lieu de s'arrêter net devant lui.
+        pres.forme("M856 802 C850 776 830 760 812 750 C900 734 1060 708 1230 686 C1330 674 1420 668 1492 664 L1494 669 C1420 673 1330 682 1240 696 C1080 722 940 744 900 756 C880 764 890 784 900 802Z", voie)
+        # La jonction : plus de pointes vertes entre l'allée et le chemin du milieu.
+        pres.forme("M722 803 L800 748.5 L806 747 L828 752 L874 803Z", voie)
+    else:
+        pres.forme("M780 802 C790 770 800 756 806 748 C812 730 820 700 840 640 L854 640 C842 700 832 732 826 752 C820 768 822 786 830 802Z", voie)
+        pres.forme("M856 802 C850 776 830 760 812 750 C900 734 1100 704 1380 650 L1430 642 L1436 654 C1150 712 940 744 900 756 C880 764 890 784 900 802Z", voie)
+    rocher(pres, 1180, 772, 64, 30); rocher(pres, 1224, 778, 36, 18)
+    if not vert:
+        herbes(pres, rng, 24, (360, 1260, 776, 800), herbe); herbes(pres, rng, 14, (-10, 330, 742, 798), herbe, 20)
     pres.arbres([(1490, 760, 330, "sapin"), (1570, 770, 420, "elance"), (60, 756, 370, "feuillu")], A_PRES if vert else o.TONS[4], 113, vent=True)
     return [(fond, 0), (sol, 5), (loin, 8), (milieu, 14), (pres, 24)]
 
