@@ -19,6 +19,9 @@ import { corpsSignalement, envoyerSignalement, type Motif } from "@/lib/clairier
 import { arriveeEnCours, DUREE_SCENE } from "@/lib/clairiere/scene"
 import { donneesDone, estNeutre, TITRE_NEUTRE, titreAJour } from "@/lib/clairiere/titre-conversation"
 import type { StoredMessage } from "@/lib/storage/conversations"
+// Style V3 de la conversation (maquette, ordre 2026-11-06-1603) : tout y est sous [data-ecran="conversation"], posé
+// seulement avec ?style=recent3 ; sans lui, rien de cette feuille ne s'applique.
+import "@/styles/clairiere/v3-conversation.css"
 
 /** Durée de la confirmation « Merci, c'est transmis. » (4.6). Choisie, l'atelier n'en donne pas. */
 const CONFIRMATION_MS = 5000
@@ -45,7 +48,7 @@ function questionDe(messages: StoredMessage[], reponseId: string): string | null
  * Page d'une conversation (route nouvelle, conversations locales ; CARTE.md, écrans 2.1 à 2.3, 3.x, 4.x et 6.x). Le
  * titre neutre « Conversation » vient du modèle de la réponse (crise, ou repli des contrats) ; sinon le titre enregistré.
  */
-export function PageConversation() {
+export function PageConversation({ version }: { version?: 3 } = {}) {
   const { id } = useParams<{ id: string }>()
   const router = useRouter()
   const { conversations, hydrated, activeId, setActiveId, renameConversation, marquerSignale } = useConversations()
@@ -261,6 +264,8 @@ export function PageConversation() {
 
   return (
     <Coquille
+      version={version}
+      ecran={version ? "conversation" : undefined}
       ordi={<VueConversationOrdi titre={titre} fil={fil("ordi")} champ={champ("ordi")} symbole={symbole} confirmation={confirmation("ordi")} calque={calque("ordi")} ancreBas={ancreBas} suivi={suivi} />}
       tel={<VueConversationTel titre={titre} fil={fil("tel")} champ={champ("tel")} symbole={symbole} confirmation={confirmation("tel")} calque={calque("tel")} confirmationVisible={confirme} suivi={suivi} />}
       styleTel={{ background: "#F4F1E8", padding: "8px", display: "flex", flexDirection: "column", gap: "8px" }}
