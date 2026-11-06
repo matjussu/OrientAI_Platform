@@ -143,7 +143,8 @@ describe("le navigateur, fermé", () => {
     const parcours = (await import("@/app/(parcours)/layout")).default
     expect(() => parcours({ children: null })).toThrow("NEXT_NOT_FOUND")
     const rdv = await import("@/app/rendez-vous/page")
-    expect(String((rdv.default() as { type: { name: string } }).type.name)).toBe("RendezVous")
+    // La page lit ?style=recent3 (maquette V3, ordre 2026-11-06-1826) : elle est asynchrone ; sans paramètre, la page de main.
+    expect(String(((await rdv.default({ searchParams: Promise.resolve({}) })) as { type: { name: string } }).type.name)).toBe("RendezVous")
     expect(rdv.metadata.description).toBe("Vingt minutes en visio avec l'équipe de Clairière.")
   })
 })

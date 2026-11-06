@@ -1,0 +1,144 @@
+/* Rendez-vous au style de l'accueil retenu (V3 « vallon vif », fond 11 vert), ordre 2026-11-06-1826, vague 2, chantier c.
+   La structure de main ne change pas (RendezVous.tsx : écrans 8.4 et 8.5 de l'atelier, grille du mois de 8.1 bis) : seuls
+   les couleurs, les coins, les motifs et le mouvement. Tout est sous [data-version="3"][data-ecran="rendez-vous"] : sans
+   ?style=recent3, rien d'ici ne s'applique. Valeurs : variables --v3-* de base-v3.css. Interdits de Matteo : dégradé, halo,
+   verre, photo, gravure, texture ; ombres en socles pleins, sans flou. Le vert porte les deux blocs forts (le
+   récapitulatif, la confirmation) et les accents (jour et heure choisis, liens) ; le fond reste crème, les surfaces de
+   lecture (personnes, jours, résumé) blanches.
+   Texte sur le vert : blanc, jamais le pâle (#CFEBD9 sur #127A49 : 4,23, sous le 4,5 du texte courant ; calcul du 06/11
+   dans le rapport) ; le pâle ne sert qu'aux icônes (3:1 suffit). */
+
+/* ---------- Cadre : la page pose ses blocs sur le crème de la coquille, comme l'accueil et Échéances ---------- */
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .poss { background: var(--v3-creme); border: 0; border-radius: var(--v3-r-bloc); }
+/* Les fondus de main sont des dégradés (style en ligne, data-fondu) : retirés en V3, la page se coupe net au bord. */
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] [data-fondu] { display: none; }
+/* Titre : celui de la base (.v3-titre-page). Introduction : texte second. */
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .poss-tete h1 { font-size: 34px; letter-spacing: -.035em; line-height: 1.06; color: var(--v3-encre); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .poss-tete p { margin-top: 8px; color: var(--v3-encre-2); }
+
+/* Intitulés des blocs (Avec qui, Quand, Ce que Claire transmet, Transmis à) : petites capitales vert profond, comme les
+   mois de la liste d'Échéances. */
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.bloc-r > h2, .bloc-tete-r h2) { color: var(--v3-vert-3); }
+
+/* ---------- Avec qui : deux cartes blanches à contour fin ; la personne choisie, cerclée de vert ---------- */
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .option-r { border: 0; border-radius: var(--v3-r-champ); background: var(--v3-blanc); box-shadow: inset 0 0 0 1.5px var(--v3-ligne); color: var(--v3-encre); transition: box-shadow var(--v3-court) ease; }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .option-r:hover { box-shadow: inset 0 0 0 1.5px #B9D6C2; }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .option-r[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--v3-vert); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .option-r small { color: var(--v3-encre-2); }
+/* Initiale : la pastille de la base (coins de 12) ; Ella au vert, Matteo au soleil (l'ocre de main). La couleur de main
+   est posée en ligne (creneaux.ts, PERSONNES) : !important. Au survol, la pastille grossit d'un rien. */
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .option-r .av-r { border-radius: var(--v3-r-bouton); transition: transform 360ms var(--v3-ressort); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .option-r:nth-child(1) .av-r { background: var(--v3-vert) !important; color: var(--v3-blanc); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .option-r:nth-child(2) .av-r { background: var(--v3-soleil) !important; color: var(--v3-encre); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .option-r:hover .av-r { transform: scale(1.1); }
+
+/* ---------- Quand : jours, heures et grille du mois, boutons blancs à coins de 12 ; le choix en vert plein ---------- */
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.jour, .heure, .jm) { border: 0; border-radius: var(--v3-r-bouton); background: var(--v3-blanc); box-shadow: inset 0 0 0 1.5px var(--v3-ligne); color: var(--v3-encre); transition: transform 300ms var(--v3-sortie), box-shadow var(--v3-court) ease, background-color var(--v3-court) ease, color var(--v3-court) ease; }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .jour small { color: var(--v3-encre-2); }
+/* Survol : le bouton se lève de 2 px sur un socle plat, son contour passe au vert clair. */
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.jour, .heure, .jm):not(:disabled):not([aria-pressed="true"]):hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1.5px #B9D6C2, 0 2px 0 var(--v3-socle); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.jour, .heure, .jm)[aria-pressed="true"] { background: var(--v3-vert); box-shadow: none; color: var(--v3-blanc); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .jour[aria-pressed="true"] small { color: var(--v3-blanc); }
+/* Complet : le pointillé de main, reteinté ; indisponible (hors grille) : le chiffre seul. */
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.jour:disabled, .jm.complet) { background: transparent; box-shadow: none; border: 1.5px dashed #C9DCCE; color: #8E9B92; }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .jour:disabled small { color: #8E9B92; }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .jm:disabled:not(.complet) { background: transparent; box-shadow: none; color: #A3AEA6; }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .jsem { color: var(--v3-encre-2); }
+/* Navigation du mois : le bouton contour rond de la base ; la flèche avance d'un cran vers son mois. */
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .mois-nav-r b { font-size: 18px; letter-spacing: -.02em; color: var(--v3-encre); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .mois-nav-r .ico { border: 1.5px solid rgba(18,122,73,.45); border-radius: var(--v3-r-bouton); background: transparent; color: var(--v3-vert); transition: border-color var(--v3-court) ease; }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .mois-nav-r .ico:not(:disabled):hover { border-color: var(--v3-vert); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .mois-nav-r .ico svg { transition: transform 300ms var(--v3-sortie); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .mois-nav-r .ico:not(:disabled):first-child:hover svg { transform: translateX(-2px); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .mois-nav-r .ico:not(:disabled):last-child:hover svg { transform: translateX(2px); }
+
+/* « Voir le mois » et les liens d'action (Ne rien transmettre, Retirer le résumé) : le lien de la base, vert, souligné,
+   le soulignement descend au survol. La forme de « Voir le mois » est posée en ligne (police, taille) : seules la
+   couleur et le soulignement changent. */
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.lien-r, .btn-lien) { color: var(--v3-vert); font-weight: 700 !important; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; transition: text-underline-offset 220ms ease; }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.lien-r, .btn-lien):hover { color: var(--v3-vert); text-underline-offset: 7px; }
+
+/* ---------- Ce que Claire transmet : choix de conversation, résumé en surface de lecture blanche ---------- */
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .conv-choix { border: 0; border-radius: var(--v3-r-bouton); background: var(--v3-blanc); box-shadow: inset 0 0 0 1.5px var(--v3-ligne); color: var(--v3-encre); transition: box-shadow var(--v3-court) ease; }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .conv-choix small { color: var(--v3-encre-2); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .conv-choix svg { color: var(--v3-vert); transition: transform 300ms var(--v3-sortie); }
+/* Le sélecteur natif transparent est posé sur le bouton : le survol se lit sur leur enveloppe commune. */
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] span:has(> .conv-choix):hover > .conv-choix { box-shadow: inset 0 0 0 1.5px var(--v3-vert); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] span:has(> .conv-choix):hover > .conv-choix svg { transform: translateY(2px); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] span:has(> .conv-choix):has(select:focus-visible) > .conv-choix { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .resume-r { border: 0; border-radius: var(--v3-r-champ); background: var(--v3-blanc); box-shadow: inset 0 0 0 1.5px var(--v3-ligne); color: var(--v3-encre); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] textarea.resume-r { box-shadow: inset 0 0 0 1.5px var(--v3-vert); outline: none; }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] textarea.resume-r:focus-visible { box-shadow: inset 0 0 0 2px var(--v3-vert); }
+/* « Modifier » : le bouton contour de la base ; au survol, le crayon se penche pour écrire. */
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .btn-r { border: 1.5px solid rgba(18,122,73,.45); border-radius: var(--v3-r-bouton); background: transparent; color: var(--v3-vert); font-weight: 700; transition: border-color var(--v3-court) ease; }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .btn-r:not(:disabled):hover { border-color: var(--v3-vert); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .btn-r:disabled { opacity: .5; cursor: default; }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .btn-r svg { transition: transform 360ms var(--v3-ressort); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .btn-r:not(:disabled):hover svg { transform: rotate(-14deg); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .note-r { color: var(--v3-encre-2); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .note-r svg { color: var(--v3-vert); }
+
+/* ---------- Votre échange : le bloc fort, vert comme le haut de l'accueil ---------- */
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.recap-r, .prochaine) { background: var(--v3-vert); color: var(--v3-blanc); border-radius: var(--v3-r-bloc); }
+/* Le halo de main (dégradé radial en ::after) devient l'horizon du vallon : deux plans pleins, bas, dans la marge du
+   bas du bloc (le dessin d'Échéances, mêmes plans #0E6A3E et #0B5733). */
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.recap-r, .prochaine)::after {
+  content: ""; left: 0; right: 0; top: auto; bottom: 0; width: auto; height: 18px; border-radius: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 18' preserveAspectRatio='none'%3E%3Cpath d='M0 10C160 2 330 4 520 9S880 15 1040 7 1200 6 1200 6V18H0Z' fill='%230E6A3E'/%3E%3Cpath d='M0 15C220 9 420 11 640 14S1000 17 1200 12V18H0Z' fill='%230B5733'/%3E%3C/svg%3E") 0 100% / 100% 100% no-repeat;
+}
+/* Le rendez-vous est la date proche : son intitulé est précédé du demi-soleil de la frise de l'accueil (.v3-demi-soleil
+   de la base, refait en pseudo-élément pour garder le DOM de main). */
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.recap-lib, .pe-lib) { display: inline-flex; align-items: center; gap: 8px; color: var(--v3-blanc); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.recap-lib, .pe-lib)::before { content: ""; flex: none; width: 18px; height: 9px; border-radius: 9px 9px 0 0; background: var(--v3-soleil); box-shadow: 0 1.5px 0 var(--v3-pale); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .recap-date b { letter-spacing: -.035em; color: var(--v3-blanc); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .recap-date span { color: var(--v3-blanc); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .recap-liste { border-top: 1.5px solid rgba(255,254,250,.22); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .recap-liste li { color: var(--v3-blanc); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .recap-liste svg { color: var(--v3-pale); }
+/* Champ e-mail sur le vert : l'aplat blanc du champ de l'accueil, sans ombre. */
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .champ-r label { color: var(--v3-blanc); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .champ-r input { border: 0; border-radius: var(--v3-r-bouton); background: var(--v3-blanc); color: var(--v3-encre); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .champ-r input::placeholder { color: var(--v3-encre-2); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .champ-r input:focus-visible { outline: 3px solid var(--v3-soleil); outline-offset: 2px; }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .champ-r input[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--v3-soleil); }
+/* Message d'erreur : couleur de main en ligne (#F2C9A8, 3,51 sur le vert) ; en blanc gras sur le vert (5,33). */
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .champ-r [role="alert"] { color: var(--v3-blanc) !important; font-weight: 700; }
+/* Réserver : le bouton plein blanc du haut de l'accueil (« Ouvrir Parcoursup » d'Échéances), pâle au survol. */
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .btn-reserver.creme { border-radius: var(--v3-r-bouton); background: var(--v3-blanc); color: var(--v3-vert); transition: background-color var(--v3-court) ease, color var(--v3-court) ease; }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .btn-reserver.creme:not(:disabled):hover { background: var(--v3-pale); color: var(--v3-vert-3); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .btn-reserver.creme:disabled { opacity: .6; cursor: default; }
+/* « Annuler le rendez-vous », dans le bloc vert (couleur de main en ligne) : lien blanc. */
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .recap-r .btn-lien { color: var(--v3-blanc) !important; }
+
+/* ---------- C'est réservé (8.5) : le bloc fort, ses boutons comme ceux d'Échéances ---------- */
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .pe-date { letter-spacing: -.035em; color: var(--v3-blanc); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .pe-quoi h2 { letter-spacing: -.02em; color: var(--v3-blanc); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .pe-quoi p { color: var(--v3-blanc); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .btn-pe { border-radius: var(--v3-r-bouton); transition: background-color var(--v3-court) ease, color var(--v3-court) ease, box-shadow var(--v3-court) ease; }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .btn-pe.plein { background: var(--v3-blanc); color: var(--v3-vert); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .btn-pe.plein:hover { background: var(--v3-pale); color: var(--v3-vert-3); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .btn-pe.creux { border: 0; box-shadow: inset 0 0 0 1.5px rgba(255,254,250,.6); color: var(--v3-blanc); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .btn-pe.creux:hover { background: var(--v3-blanc); color: var(--v3-vert); box-shadow: none; }
+/* Au survol d'« Ajouter à mon agenda », l'agenda grossit en ressort (la seule vie du bouton). */
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .btn-pe svg { transition: transform 360ms var(--v3-ressort); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .btn-pe.plein:hover svg { transform: scale(1.15); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.btn-pe, .btn-reserver, .recap-r .btn-lien):focus-visible { outline: 3px solid var(--v3-blanc); outline-offset: 2px; }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.option-r, .jour, .heure, .jm, .mois-nav-r .ico, .lien-r, .btn-r, .btn-lien):focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
+
+/* ---------- Arrivée : les blocs montent de leur place, comme les plans de l'accueil (keyframes de la base) ---------- */
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.rdv-blocs > *, .recap-r, .prochaine, .prochaine ~ .bloc-r) { animation: v3b-monte 700ms var(--v3-sortie) backwards; }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .rdv-blocs > :nth-child(2) { animation-delay: 90ms; }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .rdv-blocs > :nth-child(3) { animation-delay: 180ms; }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .recap-r { animation-delay: 120ms; }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .prochaine ~ .bloc-r { animation-delay: 90ms; }
+
+/* Mouvement réduit : rien ne monte, rien ne se déplace au survol ; les couleurs changent encore, d'un coup (transitions :
+   règle commune de la base). Sélecteurs repris au même poids que ceux du survol, sinon le survol l'emporte (piège
+   relevé par Échéances). */
+@media (prefers-reduced-motion: reduce) {
+  .cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.rdv-blocs > *, .recap-r, .prochaine, .prochaine ~ .bloc-r) { animation: none; }
+  .cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.jour, .heure, .jm):not(:disabled):not([aria-pressed="true"]):hover { transform: none; }
+  .cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.option-r:hover .av-r, .btn-r:not(:disabled):hover svg, .btn-pe.plein:hover svg) { transform: none; }
+  .cq-ordi[data-version="3"][data-ecran="rendez-vous"] .mois-nav-r .ico:not(:disabled):is(:first-child, :last-child):hover svg { transform: none; }
+  .cq-ordi[data-version="3"][data-ecran="rendez-vous"] span:has(> .conv-choix):hover > .conv-choix svg { transform: none; }
+}
