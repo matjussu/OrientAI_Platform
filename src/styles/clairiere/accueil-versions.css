@@ -120,6 +120,9 @@
 .cq-ordi[data-version="3"] .jalon .pt svg { width: 26px; height: 26px; display: block; transform: translateY(0); transition: transform 520ms cubic-bezier(.34,1.4,.64,1); }
 .cq-ordi[data-version="3"] .jalon:hover .pt svg { transform: translateY(-4px); }
 .cq-ordi[data-version="3"] .jalon.proche .pt { color: var(--r-soleil); }
+/* Carte du visiteur sans compte (ordre 2026-11-06-1509) : pas de frise, donc pas de ligne d'un point à l'autre ; chaque
+   avantage garde le point de la frise, posé sur son bout d'horizon (sa largeur, comme le pied du premier point). */
+.cq-ordi[data-version="3"] .ar-apports .jalon::before { content: ""; position: absolute; left: 0; top: 13px; width: 26px; height: 2px; background: var(--r-vert); }
 .cq-ordi[data-version="3"] .jalon .date { font-size: 24px; letter-spacing: -.035em; color: var(--r-encre); }
 .cq-ordi[data-version="3"] .jalon.proche .date { color: var(--r-vert); }
 .cq-ordi[data-version="3"] .jalon .quoi { color: var(--r-encre); }

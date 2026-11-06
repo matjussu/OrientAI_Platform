@@ -1,5 +1,7 @@
 import type { Viewport } from "next"
 
+import { reglages } from "@/lib/comptes/reglages"
+
 import { HomeChat } from "./home-chat"
 
 // Haut de l'accueil du téléphone (dégradé de .heros, AccueilTel : #2A4C37 à 0 %) : barre du navigateur assortie.
@@ -13,5 +15,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   // fond=11v : le 11 en vert (ordre 2026-11-06-1418), 16e entrée de fonds-v3.gen.ts.
   const n = q.fond === "11v" ? 16 : Number(q.fond)
   const fond = version === 3 && Number.isInteger(n) && n >= 1 && n <= 16 ? n : undefined
-  return <HomeChat version={version} fond={fond} compte={compte} />
+  // Chiffres de la carte du visiteur : ceux que le compteur applique (ordre 2026-11-06-1509), lus à chaque requête.
+  const { questionsSansCompte, quotaSemaine } = reglages()
+  return <HomeChat version={version} fond={fond} compte={compte} chiffres={{ questionsSansCompte, quotaSemaine }} />
 }

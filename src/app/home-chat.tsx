@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation"
 
 import { AccueilOrdi, AccueilTel } from "@/components/clairiere/Accueil"
-import { droitsMaquette } from "@/components/clairiere/accueil-recent/AccueilRecent"
+import { type ChiffresCompte, ChiffresCompteContext, droitsMaquette } from "@/components/clairiere/accueil-recent/AccueilRecent"
 import { Coquille } from "@/components/clairiere/Coquille"
 import { mettreEnAttente } from "@/components/clairiere/conversation/use-tour"
 import { useConversations } from "@/contexts/conversations-context"
@@ -15,9 +15,9 @@ import { DroitsForces } from "@/contexts/droits-context"
  * conversation de fb1ca08 s'ouvrait sur l'accueil même.
  *
  * Maquette (ordre 2026-11-05-1950 et son avenant) : `version` habille le même accueil au style récent (1, 2 ou 3) ; `compte` force l'état du compte,
- * sans session ni base. Le téléphone reste celui de main.
+ * sans session ni base. Le téléphone reste celui de main. `chiffres` : ceux du compteur, lus par la page dans reglages().
  */
-export function HomeChat({ version, fond, compte }: { version?: 1 | 2 | 3; fond?: number; compte?: "oui" | "non" }) {
+export function HomeChat({ version, fond, compte, chiffres }: { version?: 1 | 2 | 3; fond?: number; compte?: "oui" | "non"; chiffres: ChiffresCompte }) {
   const router = useRouter()
   const { startNewConversation, appendUserMessage } = useConversations()
 
@@ -29,5 +29,9 @@ export function HomeChat({ version, fond, compte }: { version?: 1 | 2 | 3; fond?
   }
 
   const page = <Coquille version={version} fond={fond} ordi={<AccueilOrdi onSubmit={poser} />} tel={<AccueilTel onSubmit={poser} />} />
-  return compte ? <DroitsForces moi={droitsMaquette(compte === "oui")}>{page}</DroitsForces> : page
+  return (
+    <ChiffresCompteContext.Provider value={chiffres}>
+      {compte ? <DroitsForces moi={droitsMaquette(compte === "oui")}>{page}</DroitsForces> : page}
+    </ChiffresCompteContext.Provider>
+  )
 }

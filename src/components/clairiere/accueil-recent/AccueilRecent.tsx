@@ -2,6 +2,8 @@
 
 import "@/styles/clairiere/accueil-recent.css"
 
+import { createContext, type ReactNode, useContext } from "react"
+
 import { useDroits } from "@/contexts/droits-context"
 import type { Moi } from "@/lib/parcours/api"
 
@@ -57,16 +59,31 @@ export function FeuilleJalon() {
   )
 }
 
-const APPORTS = [
-  { titre: "Votre première question", texte: "tout de suite, sans compte" },
-  { titre: "5 questions par semaine", texte: "avec un compte gratuit" },
-  { titre: "Vos formations gardées", texte: "dans Mes possibilités" },
-  { titre: "Vos dates", texte: "selon votre classe, ici même" },
-]
+/**
+ * Les chiffres de la carte du visiteur, lus par la page (composant serveur) dans reglages() de src/lib/comptes : ce sont
+ * ceux que le compteur applique (compteur.ts), jamais une valeur tapée ici (ordre 2026-11-06-1509).
+ */
+export type ChiffresCompte = { questionsSansCompte: number; quotaSemaine: number }
+export const ChiffresCompteContext = createContext<ChiffresCompte | null>(null)
 
-/** La carte « Vos dates » d'un visiteur : même place, même titre, sans frise. Ce qu'apporte un compte, sur la grille des jalons. */
-export function CarteSansCompte() {
+/** Ce qu'apporte un compte. Sans question offerte au visiteur (réglage à 0), la première case n'a pas lieu d'être. */
+function apports({ questionsSansCompte: n, quotaSemaine: q }: ChiffresCompte) {
+  return [
+    ...(n > 0 ? [{ titre: n === 1 ? "Votre première question" : `Vos ${n} premières questions`, texte: "tout de suite, sans compte" }] : []),
+    { titre: `${q} question${q > 1 ? "s" : ""} par semaine`, texte: "avec un compte gratuit" },
+    { titre: "Vos formations gardées", texte: "dans Mes possibilités" },
+    { titre: "Vos dates", texte: "selon votre classe, ici même" },
+  ]
+}
+
+/**
+ * La carte « Vos dates » d'un visiteur : même place, même titre, sans frise. Ce qu'apporte un compte, sur la grille des
+ * jalons ; `point` est le repère de la version (la feuille par défaut, le soleil de la frise en V3).
+ */
+export function CarteSansCompte({ point = <FeuilleJalon /> }: { point?: ReactNode }) {
   const { ouvrirInvitation } = useDroits()
+  const chiffres = useContext(ChiffresCompteContext)
+  if (!chiffres) throw new Error("CarteSansCompte : chiffres du compteur absents (ChiffresCompteContext, posé par HomeChat)")
   return (
     <section className="frise ar-sans-compte" aria-labelledby="fr-sans-compte" style={{ height: "196px", flex: "none" }}>
       <div className="frise-tete">
@@ -77,11 +94,9 @@ export function CarteSansCompte() {
       </div>
       <p className="ar-sans-compte-texte">Elles s&apos;affichent ici une fois votre classe connue. Ce qu&apos;apporte un compte :</p>
       <ul className="jalons ar-apports" style={{ listStyle: "none", margin: "16px 0 0", padding: "0" }}>
-        {APPORTS.map((a, i) => (
+        {apports(chiffres).map((a, i) => (
           <li key={a.titre} className={i === 0 ? "jalon proche" : "jalon"}>
-            <span className="pt">
-              <FeuilleJalon />
-            </span>
+            <span className="pt">{point}</span>
             <span className="quoi">{a.titre}</span>
             <span className="dans">{a.texte}</span>
           </li>

@@ -232,7 +232,7 @@ export function AccueilOrdi({ onSubmit }: Props) {
       {dates === null ? (
         <div aria-hidden="true" style={{ height: "196px", flex: "none" }} />
       ) : sansFrise ? (
-        <CarteSansCompte />
+        <CarteSansCompte {...(version === 3 && { point: <SoleilJalon /> })} />
       ) : dates.length === 0 ? (
         <Raccourcis />
       ) : (
