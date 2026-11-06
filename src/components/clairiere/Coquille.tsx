@@ -8,6 +8,10 @@ import { useRouter } from "next/navigation"
 import { DUREES } from "@/lib/clairiere/mouvement"
 import { auPartageDuContenu } from "@/lib/clairiere/scene"
 import "@/styles/clairiere/reglages.css"
+// Style V3 (accueil retenu) et base commune (ordre 2026-11-06-1603, C) : tout y est sous [data-version="3"], une page
+// sans `version` n'en est pas touchée.
+import "@/styles/clairiere/accueil-versions.css"
+import "@/styles/clairiere/base-v3.css"
 
 import { BarreLaterale } from "./BarreLaterale"
 import { MenuTelephone } from "./MenuTelephone"
@@ -77,6 +81,12 @@ interface Props {
   version?: 1 | 2 | 3
   /** Fond du bloc du haut de la V3 (ordre 2026-11-05-2015) : 1 à 10, puis 11 à 15 ouverts (avenant, Matteo 14477). */
   fond?: number
+  /**
+   * Écran porté au style de la V3 par la base commune (ordre 2026-11-06-1603, C) : son nom (« echeances »...). Avec
+   * `version={3}`, les variables de main prennent les valeurs de la V3 dans la zone de contenu (base-v3.css). L'accueil
+   * ne le passe pas.
+   */
+  ecran?: string
 }
 
 function Fournisseur({ children, version, fond }: { children: ReactNode; version?: 1 | 2 | 3; fond?: number }) {
@@ -166,11 +176,11 @@ export function Coquille(props: Props) {
   )
 }
 
-function CoquilleAtelier({ ordi, tel, version, styleTel = { background: "#F4F1E8", padding: "8px", display: "flex" } }: Props) {
+function CoquilleAtelier({ ordi, tel, version, ecran, styleTel = { background: "#F4F1E8", padding: "8px", display: "flex" } }: Props) {
   const { menuOuvert, repliee, pageEnRecul } = useCoquille()
   return (
     <>
-      <div className="cq-ordi" data-recent={version === 1 || undefined} data-version={version} style={{ width: "100%", height: "100dvh", background: "#F4F1E8", padding: "12px", display: "flex", gap: "12px", fontFamily: POLICE, color: "#1F3D2B" }}>
+      <div className="cq-ordi" data-recent={version === 1 || undefined} data-version={version} data-ecran={(version && ecran) || undefined} style={{ width: "100%", height: "100dvh", background: "#F4F1E8", padding: "12px", display: "flex", gap: "12px", fontFamily: POLICE, color: "#1F3D2B" }}>
         <ColonneBarre repliee={repliee} />
         <SymboleReplie repliee={repliee} />
         {/* Zone de contenu nommée : transitions entre pages (src/lib/clairiere/scene.ts). Aucun élément ajouté ; seule une
