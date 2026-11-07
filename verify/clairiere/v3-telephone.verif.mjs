@@ -37,10 +37,14 @@ const mesurer = (page, racine) =>
   page.evaluate(([racine, sabotage]) => {
     const r = document.querySelector(racine)
     if (sabotage === "version") r?.removeAttribute("data-version")
+    // Le levier pose un bouton de 600 px dans la page : .cq-tel coupe ce qui dépasse (overflow hidden), donc la page ne
+    // déborde pas ; c'est le contrôle des éléments cliquables qui doit le voir (un bloc non cliquable passait vert : levier
+    // aveugle relevé par le chantier B1 le 07/11).
     if (sabotage === "deborde") {
-      const b = document.createElement("div")
-      b.style.cssText = "width:600px;height:4px"
-      ;(r ?? document.body).appendChild(b)
+      const b = document.createElement("button")
+      b.textContent = "sabotage"
+      b.style.cssText = "display:block;width:600px;height:40px"
+      ;(r?.querySelector("main, [data-page-tel], .scene") ?? r ?? document.body).prepend(b)
     }
     const W = innerWidth
     const out = []
