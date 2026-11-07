@@ -79,6 +79,10 @@
   row-gap: 10px !important;
   margin-top: 2px !important;
 }
+/* La flèche Retour au bord gauche de la colonne (recette de Matteo du 05/11, contrôlée par sans-defilement.verif.mjs) : la
+   grille passe de 760 à 920 px, centrée dans la scène de 1280, son bord recule de 80 px ; parcours.css posait 260 px pour
+   760 (mesure du 07/11 à 1536 x 695 : grille à 308 px, retour resté à 388). */
+[data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="classe"] { --retour-g: 180px; }
 [data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="classe"] .ca-tout::before,
 [data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="classe"] .ca-tout::after {
   grid-row: 1; align-self: end; padding: 0 0 0 4px;
