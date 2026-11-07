@@ -208,30 +208,3 @@
   html:not([data-cadre-atelier]) .cq-tel[data-version="3"] .bord-fondu.bas { background: #0B5733; }
   html:not([data-cadre-atelier]) .cq-tel[data-version="3"] > [data-page-tel]:has(> #main-tel.heros) { background: #0B5733 !important; }
 }
-
-/* ---------- Téléphone, variante B du visiteur sans compte (décision Matteo 14622) ----------
-   Les trois cartes de l'ordinateur (CartesV3, motifs de la mer), compactes et empilées sous le salut : pastille à gauche
-   sur la hauteur de la carte, titre, texte et lien à sa droite, motif en bas à droite, que le texte n'atteint pas. Surface
-   blanche sur le vert, sans contour (le contour fin du repos 1 détache une carte du crème, pas du vert). Au toucher
-   (useAppuiTel) : léger appui, et la petite vie de l'ordinateur jouée une fois : le voilier tangue, le soleil se lève, la
-   vague ondule. */
-.cq-tel[data-version="3"] #main-tel .r3 { position: relative; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.cq-tel[data-version="3"] #main-tel .r3 .raccourci { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 12px; row-gap: 2px; align-content: start; padding: 12px 84px 12px 12px; border: 0; border-radius: var(--v3-r-champ); background: var(--v3-blanc); box-shadow: none; color: var(--v3-encre); }
-.cq-tel[data-version="3"] #main-tel .r3 .raccourci-ico { grid-row: 1 / span 3; width: 40px; height: 40px; margin: 0; border-radius: var(--v3-r-bouton); }
-.cq-tel[data-version="3"] #main-tel .r3 .raccourci-ico svg { width: 19px; height: 19px; }
-.cq-tel[data-version="3"] #main-tel .r3 [data-r3="possibilites"] .raccourci-ico { background: var(--v3-pale); color: var(--v3-vert-3); }
-.cq-tel[data-version="3"] #main-tel .r3 [data-r3="echeances"] .raccourci-ico { background: var(--v3-soleil); color: var(--v3-encre); }
-.cq-tel[data-version="3"] #main-tel .r3 [data-r3="rdv"] .raccourci-ico { background: var(--v3-encre); color: var(--v3-blanc); }
-.cq-tel[data-version="3"] #main-tel .r3 .raccourci-titre { position: relative; font-size: 16px; color: var(--v3-encre); letter-spacing: -.02em; }
-.cq-tel[data-version="3"] #main-tel .r3 .raccourci-texte { position: relative; font-size: 13.5px; line-height: 1.35; color: var(--v3-encre-2); }
-.cq-tel[data-version="3"] #main-tel .r3 .raccourci-lien { position: relative; margin-top: 2px; font-size: 13.5px; font-weight: 700; color: var(--v3-vert); }
-.cq-tel[data-version="3"] #main-tel .r3 .r3-motif { width: 80px; height: 42px; }
-@media (prefers-reduced-motion: no-preference) {
-  .cq-tel[data-version="3"] #main-tel .r3 .r3-bateau { transform-box: fill-box; transform-origin: 50% 85%; }
-  .cq-tel[data-version="3"] #main-tel .r3 .raccourci[data-vie] .r3-bateau { animation: v3t-tangue 1400ms ease-in-out; }
-  .cq-tel[data-version="3"] #main-tel .r3 .raccourci[data-vie] .r3-soleil { animation: v3t-soleil 1200ms var(--v3-rebond); }
-  .cq-tel[data-version="3"] #main-tel .r3 .raccourci[data-vie] .r3-ondule { animation: v3t-ondule 1200ms ease-in-out; }
-  @keyframes v3t-tangue { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
-  @keyframes v3t-soleil { 45% { transform: translateY(-7px); } }
-  @keyframes v3t-ondule { 25% { transform: translateX(4px); } 50% { transform: translateX(0); } 75% { transform: translateX(4px); } }
-}

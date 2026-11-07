@@ -170,21 +170,6 @@ const CARTES = [
   { cle: "rdv", href: "/rendez-vous", titre: "Rendez-vous", texte: "Échangez 20 minutes en visio avec l'équipe de Clairière.", lien: "Prendre rendez-vous" },
 ] as const
 
-/**
- * Variante B du visiteur sans compte au téléphone (décision Matteo 14622, à choisir au matin contre la version A, sans
- * carte) : les trois cartes de l'ordinateur, mêmes textes, mêmes motifs de la mer, compactes et empilées à la place de
- * la carte de date (accueil-v3.css, « Variante B »).
- */
-export function CartesTelV3() {
-  return (
-    <CartesV3 label="Pour commencer" famille="mer">
-      {CARTES.map((c) => (
-        <CarteV3 key={c.cle} cle={c.cle} href={c.href} titre={c.titre} texte={c.texte} lien={c.lien} icone={ICONES_V3[c.cle]} motif={FAMILLES.mer[c.cle]} />
-      ))}
-    </CartesV3>
-  )
-}
-
 /** Les trois cartes, famille de motifs retenue par Matteo (14524) : la mer. */
 export function RaccourcisV3() {
   return (
