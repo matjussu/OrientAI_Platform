@@ -1,0 +1,27 @@
+/* Invitation au téléphone au style de la V3 (ordre 2026-11-07-2016, chantier B2). InvitationGlobale.tsx pose
+   data-parcours="tel" et data-version="3" sur son conteneur sous 768 px. L'ordinateur a ses règles dans v3-compte.css
+   (section 5, [data-parcours="ordi"]) : aucune règle d'ici ne le vise. Feuille à part pour ne pas mêler l'invitation aux
+   offres (v3-compte.css, chantier B3) ni charger toute la feuille de l'inscription sur chaque page.
+   Comme à l'ordinateur : voile d'encre, carte blanche, bouton vert de la base, liens verts. La bande dessinée du haut
+   (bande-tel.svg, une image) est celle du mur : gardée telle quelle, comme bande-ordi.svg à l'ordinateur. La feuille du
+   bas prend les coins de 30 des feuilles du téléphone de la vague A (conversation, fiche). Pas de survol : un appui.
+   :not([data-v3-inscription]) écarte la scène du parcours (même paire d'attributs, Parcours.tsx) : l'invitation dessinée
+   dans la scène (le mur) n'est pas de ce chantier. */
+[data-parcours="tel"][data-version="3"]:not([data-v3-inscription]) {
+  --v3-vert: #127A49; --v3-vert-2: #0E6A3E; --v3-encre: #14352A; --v3-encre-2: #4A5C50; --v3-blanc: #FFFEFA;
+  --v3-r-bouton: 12px;
+}
+[data-parcours="tel"][data-version="3"]:not([data-v3-inscription]) .vi-fond[data-ouvert="oui"] { background: rgba(20,53,42,.42); }
+[data-parcours="tel"][data-version="3"]:not([data-v3-inscription]) .vi-carte[data-tel="oui"] { background: var(--v3-blanc); border-radius: 30px 30px 0 0; }
+[data-parcours="tel"][data-version="3"]:not([data-v3-inscription]) .vi-carte h2 { color: var(--v3-encre) !important; letter-spacing: -.04em !important; }
+[data-parcours="tel"][data-version="3"]:not([data-v3-inscription]) .vi-carte p { color: var(--v3-encre-2) !important; }
+[data-parcours="tel"][data-version="3"]:not([data-v3-inscription]) .vi-creer { border-radius: var(--v3-r-bouton); background: var(--v3-vert); color: var(--v3-blanc); transition: background-color 180ms ease, transform 160ms ease-out; -webkit-tap-highlight-color: transparent; }
+[data-parcours="tel"][data-version="3"]:not([data-v3-inscription]) .vi-creer:active { background: var(--v3-vert-2); }
+[data-parcours="tel"][data-version="3"]:not([data-v3-inscription]) .vi-l { color: var(--v3-vert); font-weight: 700; text-decoration-thickness: 1.5px; text-underline-offset: 4px; transition: text-underline-offset 220ms ease; -webkit-tap-highlight-color: transparent; }
+[data-parcours="tel"][data-version="3"]:not([data-v3-inscription]) .vi-l:active { text-underline-offset: 7px; }
+[data-parcours="tel"][data-version="3"]:not([data-v3-inscription]) .vi-plus { color: var(--v3-encre-2); -webkit-tap-highlight-color: transparent; }
+[data-parcours="tel"][data-version="3"]:not([data-v3-inscription]) :is(.vi-creer, .vi-l, .vi-plus):focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  [data-parcours="tel"][data-version="3"]:not([data-v3-inscription]) :is(.vi-creer, .vi-l) { transition: none; }
+  [data-parcours="tel"][data-version="3"]:not([data-v3-inscription]) .vi-creer:active { transform: none; }
+}

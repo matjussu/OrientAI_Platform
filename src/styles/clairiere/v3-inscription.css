@@ -203,3 +203,132 @@
   [data-v3-inscription] .scene[data-ecran="filiere"] .ca-ill, [data-v3-inscription] .scene[data-ecran="filiere"] .ca-ill svg > * { animation: none !important; }
   [data-v3-inscription] .scene[data-ecran="filiere"] button.ca:hover .ca-ill { transform: none !important; }
 }
+
+/* ======================================================================================================================
+   Téléphone (ordre 2026-11-07-2016, chantier B2)
+   Parcours.tsx pose data-version="3" et data-v3-inscription sur la scène du téléphone sous 768 px seulement (de 768 à
+   1279 px, la scène reste celle de main). Les règles qui suivent s'écrivent [data-v3-inscription][data-parcours="tel"] :
+   l'ordinateur ([data-parcours="ordi"]) n'en reçoit aucune. Elles reprennent, au téléphone, ce que la V3 a fait à
+   l'ordinateur (sections 1 à 3 et boutons ci-dessus), sans survol : un appui (:active) ou le choix (data-on="oui") joue
+   la même petite vie. Les règles sans côté de cette feuille (motifs, pièces des filières, mouvement réduit) valent déjà
+   aux deux côtés : relues sur le premier build du téléphone, elles vont telles quelles.
+   ====================================================================================================================== */
+
+/* ---------- Soleil : un disque plein, un cran par écran ----------
+   Main (foret-tel.svg) : un coeur de 46 entouré de deux anneaux pâles (79 et 112), et un cran par data-etape
+   (64, 46, 28, 12, 30, puis 16 à la fin) ; à l'adresse e-mail, seul le halo dépasse des arbres (capture de main, 390 x 844).
+   Comme à l'ordinateur : les anneaux retirés (ils faisaient halo), le coeur couleur soleil et agrandi d'autant (46 vers 52,
+   le rapport de l'ordinateur, 78 vers 88), qui pointe au-dessus des arbres dès l'adresse e-mail et monte de 10 unités
+   par écran (unités du dessin, 390 x 844). Effacé derrière les grilles de cartes (classes, filières, offres). */
+[data-v3-inscription][data-parcours="tel"] .astre circle:nth-child(-n+2) { display: none; }
+[data-v3-inscription][data-parcours="tel"] .astre circle:nth-child(3) { fill: var(--v3-soleil); r: 52px; }
+[data-v3-inscription][data-parcours="tel"] .scene .astre { transform: translateY(-36px); transition: transform 1100ms cubic-bezier(.22,1,.36,1), opacity 500ms ease; }
+[data-v3-inscription][data-parcours="tel"] .scene:is([data-ecran="courriel"], [data-ecran="refus"]) .astre { transform: translateY(24px); }
+[data-v3-inscription][data-parcours="tel"] .scene[data-ecran="code"] .astre { transform: translateY(14px); }
+[data-v3-inscription][data-parcours="tel"] .scene[data-ecran="naissance"] .astre { transform: translateY(4px); }
+[data-v3-inscription][data-parcours="tel"] .scene[data-ecran="classe"] .astre { transform: translateY(-6px); }
+[data-v3-inscription][data-parcours="tel"] .scene[data-ecran="filiere"] .astre { transform: translateY(-16px); }
+[data-v3-inscription][data-parcours="tel"] .scene[data-ecran="prenom"] .astre { transform: translateY(-26px); }
+[data-v3-inscription][data-parcours="tel"] .scene:is([data-ecran="bienvenue"], [data-ecran="mineur"], [data-ecran="envoye"]) .astre { transform: translateY(-36px); }
+[data-v3-inscription][data-parcours="tel"] .scene[data-ecran="paiement"] .astre { transform: translateY(-46px); }
+[data-v3-inscription][data-parcours="tel"] .scene[data-fin="oui"] .astre { transform: translateY(-66px); }
+[data-v3-inscription][data-parcours="tel"] .scene:is([data-ecran="classe"], [data-ecran="filiere"], [data-ecran="bienvenue"]) .astre { opacity: 0; }
+
+/* ---------- Cartes de classe et de filière : droites, sans bordure, socle plat ----------
+   Main au téléphone : cartes penchées (--rot), découpées par un clip-path arrondi (parcours.css, l. 297) qui couperait le
+   socle, et une bordure de 4 px d'encre au choix. Ici : droites, coins de 22, la carte se lève de 4 px sur son socle au
+   doigt posé et au choix, la coche en pastille qui rebondit. */
+[data-v3-inscription][data-parcours="tel"] .scene:is([data-ecran="classe"], [data-ecran="filiere"]) button.ca {
+  --rot: 0deg !important;
+  clip-path: none;
+  border-radius: var(--v3-r-bloc);
+  box-shadow: 0 0 0 var(--socle, transparent);
+  -webkit-tap-highlight-color: transparent;
+}
+[data-v3-inscription][data-parcours="tel"] .scene:is([data-ecran="classe"], [data-ecran="filiere"]) button.ca:is(:active, [data-on="oui"]) {
+  transform: translateY(-4px) !important;
+  box-shadow: 0 4px 0 var(--socle);
+  z-index: 1;
+}
+/* Pas de survol au téléphone : celui de main (lever de 10 px, ombre floue) ne joue pas sur une carte ni touchée ni choisie. */
+[data-v3-inscription][data-parcours="tel"] .scene:is([data-ecran="classe"], [data-ecran="filiere"]) button.ca:hover:not(:active, [data-on="oui"]) { transform: none; }
+/* La coche passe en bas à gauche : en haut à droite (main, et l'ordinateur), elle couvrait la fin du nom sur les cartes
+   étroites du téléphone (« Terminale », « Licence 3 », « Sciences et techno », captures apres/ du premier build) ; le bas
+   gauche est libre sur chaque carte (le dessin est en bas à droite). */
+[data-v3-inscription][data-parcours="tel"] .scene:is([data-ecran="classe"], [data-ecran="filiere"]) .ca-coche { width: 28px; height: 28px; right: auto; top: auto; left: 10px; bottom: 10px; background: var(--v3-encre); color: var(--v3-blanc); }
+[data-v3-inscription][data-parcours="tel"] .scene:is([data-ecran="classe"], [data-ecran="filiere"]) button.ca[data-on="oui"] .ca-coche { animation: v3i-coche 420ms var(--v3-ressort) both; }
+[data-v3-inscription][data-parcours="tel"] .scene:is([data-ecran="classe"], [data-ecran="filiere"]) button.ca:focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 3px; }
+
+/* ---------- Classes : le tri d'I14-C et les paysages ----------
+   Le tri de l'ordinateur, « Au lycée » puis « Après le bac » (maquette I14-C), dans la grille de trois colonnes du
+   téléphone : un intitulé, la rangée du lycée, un intitulé, les trois rangées d'après le bac. Intitulés posés par la feuille
+   (::before et ::after de la grille : la scène est générée). Ordre du DOM et des tabulations inchangé. Cartes de 96 au
+   lieu de 104 : la grille garde à peu près sa hauteur malgré les deux intitulés. */
+[data-v3-inscription][data-parcours="tel"] .scene[data-ecran="classe"] .ca-tout {
+  grid-auto-rows: auto;
+  column-gap: 8px !important;
+  row-gap: 8px !important;
+  margin-top: 0 !important;
+}
+[data-v3-inscription][data-parcours="tel"] .scene[data-ecran="classe"] .ca-tout::before,
+[data-v3-inscription][data-parcours="tel"] .scene[data-ecran="classe"] .ca-tout::after {
+  grid-column: 1 / -1; align-self: end; padding: 0 0 0 2px;
+  font-size: 14px; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; color: var(--v3-encre);
+  animation: entre 460ms var(--v3-sortie) both;
+}
+[data-v3-inscription][data-parcours="tel"] .scene[data-ecran="classe"] .ca-tout::before { content: "Au lycée"; grid-row: 1; }
+[data-v3-inscription][data-parcours="tel"] .scene[data-ecran="classe"] .ca-tout::after { content: "Après le bac"; grid-row: 3; margin-top: 6px; }
+[data-v3-inscription][data-parcours="tel"] .scene[data-ecran="classe"] .ca-tout > :nth-child(-n+3) { grid-row: 2; }
+[data-v3-inscription][data-parcours="tel"] .scene[data-ecran="classe"] .ca-tout > :nth-child(n+4):nth-child(-n+6) { grid-row: 4; }
+[data-v3-inscription][data-parcours="tel"] .scene[data-ecran="classe"] .ca-tout > :nth-child(n+7):nth-child(-n+9) { grid-row: 5; }
+[data-v3-inscription][data-parcours="tel"] .scene[data-ecran="classe"] .ca-tout > :nth-child(n+10) { grid-row: 6; }
+[data-v3-inscription][data-parcours="tel"] .scene[data-ecran="classe"] .ca-tout > :nth-child(3n+1) { grid-column: 1; }
+[data-v3-inscription][data-parcours="tel"] .scene[data-ecran="classe"] .ca-tout > :nth-child(3n+2) { grid-column: 2; }
+[data-v3-inscription][data-parcours="tel"] .scene[data-ecran="classe"] .ca-tout > :nth-child(3n) { grid-column: 3; }
+
+/* Cartes blanches à contour fin, comme à l'ordinateur ; choisie : vert doux, socle, coche verte. */
+[data-v3-inscription][data-parcours="tel"] .scene[data-ecran="classe"] button.ca {
+  --socle: var(--v3-socle);
+  height: 96px !important;
+  background: var(--v3-blanc) !important;
+  color: var(--v3-encre) !important;
+  box-shadow: inset 0 0 0 1.5px var(--v3-ligne), 0 0 0 var(--v3-socle);
+}
+[data-v3-inscription][data-parcours="tel"] .scene[data-ecran="classe"] button.ca:is(:active, [data-on="oui"]) { box-shadow: inset 0 0 0 1.5px #D2E2D6, 0 4px 0 var(--v3-socle); }
+[data-v3-inscription][data-parcours="tel"] .scene[data-ecran="classe"] button.ca[data-on="oui"] { background: var(--v3-vert-doux) !important; }
+[data-v3-inscription][data-parcours="tel"] .scene[data-ecran="classe"] .ca-bois { display: none; }
+[data-v3-inscription][data-parcours="tel"] .scene[data-ecran="classe"] .ca-nom { left: 12px; top: 12px; }
+[data-v3-inscription][data-parcours="tel"] .scene[data-ecran="classe"] .ca-coche { background: var(--v3-vert); }
+/* Le motif (IllustrationsClassesV3, monté aussi au téléphone) : le cadre de l'accueil (160 x 84) à la largeur de la carte,
+   calé en bas à droite ; le nom passe au-dessus. */
+[data-v3-inscription][data-parcours="tel"] .scene[data-ecran="classe"] .v3i-motif { width: 118px; height: 62px; }
+/* La vie du motif, au doigt posé et au choix (à l'ordinateur : au survol) : le dessin grossit de 4 % depuis son pied, une
+   seule vie (le soleil se lève, le voilier tangue, sinon le vent couche les arbres). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-v3-inscription][data-parcours="tel"] button.ca:is(:active, [data-on="oui"]) .v3i-motif { transform: scale(1.04); }
+  [data-v3-inscription][data-parcours="tel"] button.ca:is(:active, [data-on="oui"]) .v3i-motif .r3-soleil { transform: translateY(-4px); }
+  [data-v3-inscription][data-parcours="tel"] button.ca:is(:active, [data-on="oui"]) .v3i-motif .r3-bateau { animation: v3i-tangue 1.6s ease-in-out infinite alternate; }
+  [data-v3-inscription][data-parcours="tel"] button.ca:is(:active, [data-on="oui"]) .v3i-motif:not(:has(.r3-soleil, .r3-bateau)) .r3-arbre { transform: skewX(-7deg); }
+}
+
+/* ---------- Filières : couleurs de main, socle de leur teinte ----------
+   Mêmes socles qu'à l'ordinateur (décisions 2, 3 et 10 de Matteo, 14570). Les pièces qui vivent au choix sont les règles
+   sans côté de la section 2, valables ici telles quelles (data-on="oui"). */
+[data-v3-inscription][data-parcours="tel"] .scene[data-ecran="filiere"] button.ca[style*="rgb(246, 196, 69)"] { --socle: var(--v3-soleil-fort); }
+[data-v3-inscription][data-parcours="tel"] .scene[data-ecran="filiere"] button.ca[style*="rgb(18, 122, 73)"] { --socle: var(--v3-vert-3); }
+[data-v3-inscription][data-parcours="tel"] .scene[data-ecran="filiere"] button.ca[style*="rgb(223, 58, 23)"] { --socle: #8F1E07; }
+[data-v3-inscription][data-parcours="tel"] .scene[data-ecran="filiere"] button.ca[style*="rgb(90, 55, 214)"] { --socle: #321A80; }
+[data-v3-inscription][data-parcours="tel"] .scene[data-ecran="filiere"] button.ca[style*="rgb(18, 122, 73)"] .ca-coche { background: var(--v3-blanc); color: var(--v3-vert); }
+
+/* ---------- Boutons de l'inscription ----------
+   Le bouton vert de la V3, coins de 12, sur les mêmes écrans qu'à l'ordinateur. Au doigt posé : le vert un ton plus sombre
+   (le survol de l'ordinateur), et la pression de main (scale .98) reste. */
+[data-v3-inscription][data-parcours="tel"] .scene:is([data-ecran="courriel"], [data-ecran="code"], [data-ecran="prenom"], [data-ecran="refus"]) .action { border-radius: var(--v3-r-bouton); background: var(--v3-vert); color: var(--v3-blanc); transition: background-color 180ms ease, transform 160ms ease-out; -webkit-tap-highlight-color: transparent; }
+[data-v3-inscription][data-parcours="tel"] .scene:is([data-ecran="courriel"], [data-ecran="code"], [data-ecran="prenom"], [data-ecran="refus"]) .action:active { background: var(--v3-vert-2); }
+
+/* ---------- Mouvement réduit : rien ne se lève, le choix se lit par la coche, le socle et la couleur ---------- */
+@media (prefers-reduced-motion: reduce) {
+  [data-v3-inscription][data-parcours="tel"] .scene:is([data-ecran="classe"], [data-ecran="filiere"]) button.ca:is(:active, [data-on="oui"]) { transform: none !important; }
+  [data-v3-inscription][data-parcours="tel"] .scene[data-ecran="classe"] .ca-tout::after { animation: none; }
+  [data-v3-inscription][data-parcours="tel"] .scene .action:active { transform: none; }
+}
