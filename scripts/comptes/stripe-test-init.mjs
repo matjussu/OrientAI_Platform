@@ -10,9 +10,10 @@ if (!/^(sk|rk)_test_/.test(cle)) {
   process.exit(2)
 }
 const s = new Stripe(cle)
+// Clés alignées sur CLES_PRIX (src/lib/comptes/stripe.ts), montants sur les prix provisoires du réel (07/11).
 const OFFRES = [
-  { cle: "clairiere_mois", nom: "Clairière Premium", montant: 990, recurrence: { interval: "month" } },
-  { cle: "clairiere_pack_parcoursup", nom: "Pack Parcoursup", montant: 4900 },
+  { cle: "clairiere_mois2", nom: "Clairière Premium", montant: 490, recurrence: { interval: "month" } },
+  { cle: "clairiere_pack_parcoursup2", nom: "Pack Parcoursup", montant: 2000 },
   { cle: "clairiere_pack_monmaster", nom: "Pack Mon Master", montant: 4900 },
 ]
 for (const o of OFFRES) {

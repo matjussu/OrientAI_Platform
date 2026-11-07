@@ -30,10 +30,15 @@ export function stripe(env: Env = process.env): Stripe {
 
 export type Offre = "mois" | "pack_parcoursup" | "pack_monmaster"
 
-/** Clés de recherche des prix : le montant se règle dans Stripe, sans toucher au code (étude v2, 8.3 ; prix de Matteo à venir). */
+/**
+ * Clés de recherche des prix : le montant se règle dans Stripe, sans toucher au code (étude v2, 8.3). Suffixe 2 depuis le 07/11 :
+ * Matteo a posé les prix provisoires (4,90 € par mois, pack 20 €) et Stripe a refusé de leur transférer les anciennes clés, restées
+ * sur les prix archivés (9,90 € et 49 €, ses messages 14579 et 14581). Changer de prix sans changer de clé reste possible : transférer
+ * la clé au nouveau prix dans Stripe, ce qui a échoué ce jour-là. Mon Master inchangé : aucun prix n'existe pour lui.
+ */
 export const CLES_PRIX: Record<Offre, string> = {
-  mois: "clairiere_mois",
-  pack_parcoursup: "clairiere_pack_parcoursup",
+  mois: "clairiere_mois2",
+  pack_parcoursup: "clairiere_pack_parcoursup2",
   pack_monmaster: "clairiere_pack_monmaster",
 }
 
