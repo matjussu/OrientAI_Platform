@@ -13,7 +13,7 @@ import { prenomAffiche } from "@/lib/clairiere/prenom"
 import { CLE_RENDEZ_VOUS, lireRendezVous, type RendezVous } from "@/lib/clairiere/rendez-vous"
 import { noterEnvoi } from "@/lib/clairiere/scene"
 
-import { CartesTelV3, FondV3, RaccourcisV3, SoleilJalon, useAppuiTel } from "./accueil-v3/AccueilV3"
+import { FondV3, RaccourcisV3, SoleilJalon, useAppuiTel } from "./accueil-v3/AccueilV3"
 import { useCoquille } from "./Coquille"
 import { Grain, Halo } from "./Decor"
 import { IcoChevron, IcoEnvoyer, IcoMenu, IcoMicro, IcoReplier, IcoVerifie } from "./icones"
@@ -256,9 +256,8 @@ export function AccueilTel({ onSubmit }: Props) {
   // V3 au téléphone (ordre 2026-11-07-2016) : la coquille la pose toujours ; la branche « sinon » garde le rendu de main.
   const v3 = version === 3
   const { moi } = useDroits()
-  // Visiteur sans compte, variante B (décision Matteo 14622) : les trois cartes de l'ordinateur à la place de la carte de
-  // date (la version A, sans carte, est le commit précédent). Même règle que la frise de l'ordinateur (AccueilOrdi,
-  // sansFrise) : droits inconnus comptent comme visiteur.
+  // Visiteur sans compte, version A (décision Matteo 14622, maquette Home-1c-calendrier-vide-tel) : aucune carte. Même
+  // règle que la frise de l'ordinateur (AccueilOrdi, sansFrise) : droits inconnus comptent comme visiteur.
   const sansCarte = v3 && !moi?.connecte
   const champ = useChamp(onSubmit)
   const dictee = useDictee(champ.setValeur)
@@ -303,7 +302,6 @@ export function AccueilTel({ onSubmit }: Props) {
 
       <div style={{ position: "relative", flex: "1", display: "flex", flexDirection: "column", gap: "22px", padding: "30px 18px 0" }}>
         <Salut taille="40px" centre={false} />
-        {sansCarte && hydrate && <CartesTelV3 />}
         {prochaine && !sansCarte && (
           <Link className="acc-date" href={estRdv ? "/rendez-vous" : "/echeances"} style={{ display: "flex", alignItems: "center", gap: "14px", padding: "12px 14px", borderRadius: "16px", background: "#FBF9F3", color: "#1F3D2B", textDecoration: "none", boxShadow: "0 10px 24px -14px rgba(0,0,0,.6)", paddingRight: "17px", paddingLeft: "17px", marginRight: "0px", marginLeft: "0px", marginTop: "11px", marginBottom: "11px" }}>
             <span className="acc-date-pt" style={{ width: "12px", height: "12px", flex: "none", borderRadius: "99px", background: "#E8B04B", boxShadow: "0 0 0 4px rgba(232,176,75,.25)" }} />
