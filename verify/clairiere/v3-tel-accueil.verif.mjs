@@ -59,7 +59,9 @@ for (const [w, h] of TAILLES) {
   await page.goto(BASE + "/", { waitUntil: "networkidle" }).catch(() => {})
   await page.waitForSelector("html[data-coquille=\"prete\"]", { state: "attached", timeout: 15000 }).catch(() => {})
   await page.waitForTimeout(1200)
-  if (SABOTAGE === "puces") await page.addStyleTag({ content: `${RANGEE} { overflow: hidden !important; }` })
+  // Style en ligne avec !important : il l'emporte sur toute feuille (une règle ajoutée par addStyleTag perdait contre celle
+  // de accueil-v3.css, plus spécifique : levier resté vert le 07/11, passe A2).
+  if (SABOTAGE === "puces") await page.evaluate((sel) => document.querySelector(sel)?.style.setProperty("overflow", "hidden", "important"), RANGEE)
   const avant = await etat(page)
   const boite = await page.locator(RANGEE).boundingBox()
   const cdp = await ctx.newCDPSession(page)
