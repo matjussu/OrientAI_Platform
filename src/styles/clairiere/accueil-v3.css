@@ -134,3 +134,69 @@
 @media (prefers-reduced-motion: reduce) {
   .r3-motif .r3-arbre, .r3-motif .r3-soleil, .cq-ordi[data-version="3"] .r3 :is(.raccourci-ico svg, .r3-fleche) { transition: none; }
 }
+
+/* ---------- Téléphone (ordre 2026-11-07-2016) : accueil du téléphone au style V3 ----------
+   AccueilTel (Accueil.tsx) garde la structure de main (en-tête, salut, carte de date d'un élève connecté, suggestions,
+   champ) ; il ne passe pas `ecran` à la coquille, le remappage de base-v3.css ne s'y applique pas : tout est ici, sous
+   .cq-tel[data-version="3"], comme l'ordinateur sous .cq-ordi. Valeurs : celles de l'ordinateur ci-dessus et de la base
+   (--v3-*). !important : les valeurs de main sont en style en ligne (atelier).
+   Scène (décision Matteo 14614) : FondV3, la même que l'ordinateur, recadrée par son propre cadre (1600 x 800, xMidYMax
+   slice) : en portrait, la hauteur commande, le centre du dessin reste (fourche des chemins), les bords sortent. */
+.cq-tel[data-version="3"] #main-tel.heros { background: var(--v3-vert) !important; box-shadow: none !important; color: var(--v3-blanc); }
+/* Pas de parallaxe au téléphone (règle 5) : FondV3 écoute le pointeur, le doigt qui glisse les suggestions le ferait bouger. */
+.cq-tel[data-version="3"] .v3f-couche { translate: none; }
+.cq-tel[data-version="3"] #main-tel > div > button.ico { color: var(--v3-blanc) !important; }
+.cq-tel[data-version="3"] #main-tel .salut { color: var(--v3-blanc); }
+.cq-tel[data-version="3"] #main-tel .salut span { color: var(--v3-pale) !important; }
+.cq-tel[data-version="3"] #main-tel form.champ { box-shadow: none !important; border-radius: var(--v3-r-champ); background: var(--v3-blanc); }
+.cq-tel[data-version="3"] #main-tel .champ textarea::placeholder { color: var(--v3-encre-2); }
+.cq-tel[data-version="3"] #main-tel .badge-sources svg { color: var(--v3-vert); }
+.cq-tel[data-version="3"] #main-tel .envoyer { border-radius: var(--v3-r-bouton) !important; background: var(--v3-vert); color: var(--v3-blanc); box-shadow: none; transform: none; }
+.cq-tel[data-version="3"] #main-tel .micro { border-radius: var(--v3-r-bouton); background: transparent; border: 1.5px solid rgba(18,122,73,.45); color: var(--v3-vert); }
+.cq-tel[data-version="3"] #main-tel .puce { border-radius: var(--v3-r-bouton); background: var(--v3-vert); box-shadow: inset 0 0 0 1.5px rgba(255,254,250,.6); color: var(--v3-blanc); font-weight: 600; transition: background-color var(--v3-court) ease, color var(--v3-court) ease; }
+/* Au toucher, ce que l'ordinateur fait au survol : la suggestion passe au blanc. */
+.cq-tel[data-version="3"] #main-tel .puce:active { background: var(--v3-blanc); color: var(--v3-vert); }
+.cq-tel[data-version="3"] #main-tel :is(.envoyer, .micro, .acc-date, a.raccourci):focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
+.cq-tel[data-version="3"] #main-tel .puce:focus-visible { outline: 3px solid var(--v3-blanc); outline-offset: 2px; }
+.cq-tel[data-version="3"] #main-tel .mu-carte { background: var(--v3-encre) !important; }
+/* Soleil qui monte au focus du champ, comme à l'ordinateur. En portrait, le soleil du dessin (x 1368 à 1532 du cadre) est
+   hors du recadrage centré (x 615 à 985 à 390 px de large) : la règle est posée, l'effet ne se voit pas (rapport, à trancher). */
+.cq-tel[data-version="3"] .heros:has(textarea:focus) .v3f-soleil svg { transform: translateY(-4%); }
+
+/* Suggestions : elles défilent au doigt (défaut signalé par Matteo ; mesure sur main, verify/clairiere/v3-tel-accueil.verif.mjs :
+   overflow: hidden en style en ligne, la rangée déborde et le doigt ne la fait pas avancer). Défilement natif, sans barre
+   visible ; la rangée va d'un bord de l'écran à l'autre (marge de -10 px à gauche, celle de droite est déjà dans main), la
+   première suggestion reste à sa place au repos, la dernière finit à 10 px du bord (un élément après elle, comme la rangée
+   de filtres d'Échéances, coquille.css). La page ne défile pas de côté : .cq-tel est en overflow: hidden. */
+.cq-tel[data-version="3"] #main-tel .puces { overflow-x: auto !important; overflow-y: hidden !important; margin-left: -10px; padding-left: 10px; scroll-padding-inline: 10px; scrollbar-width: none; overscroll-behavior-x: contain; }
+.cq-tel[data-version="3"] #main-tel .puces::-webkit-scrollbar { display: none; }
+.cq-tel[data-version="3"] #main-tel .puces::after { content: ""; flex: none; width: 0; }
+
+/* Carte de la prochaine date ou du rendez-vous (élève connecté, comme main) au style de la frise V3 : surface blanche, demi-
+   soleil posé sur sa ligne pâle (base-v3.css, .v3-demi-soleil, valeurs reprises sur le point de main), libellé vert, texte
+   à l'encre. Au toucher : léger appui, le demi-soleil se lève (la petite vie du jalon proche de l'ordinateur). */
+.cq-tel[data-version="3"] .acc-date { background: var(--v3-blanc) !important; color: var(--v3-encre) !important; box-shadow: none !important; border-radius: var(--v3-r-bloc) !important; }
+.cq-tel[data-version="3"] .acc-date > svg { color: var(--v3-vert); }
+.cq-tel[data-version="3"] .acc-date-lib { color: var(--v3-vert) !important; }
+.cq-tel[data-version="3"] .acc-date-pt { width: 18px !important; height: 9px !important; border-radius: 9px 9px 0 0 !important; background: var(--v3-soleil) !important; box-shadow: 0 1.5px 0 var(--v3-pale) !important; }
+
+/* Toucher (useAppuiTel, AccueilV3.tsx) : data-appui tant que le doigt est posé, data-vie le temps de la petite vie. */
+@media (prefers-reduced-motion: no-preference) {
+  .cq-tel[data-version="3"] :is(.acc-date, .raccourci) { transition: transform 160ms var(--v3-sortie); }
+  .cq-tel[data-version="3"] :is(.acc-date, .raccourci)[data-appui] { transform: scale(.98); }
+  .cq-tel[data-version="3"] .acc-date[data-vie] .acc-date-pt { animation: v3t-leve 1100ms var(--v3-rebond); }
+  @keyframes v3t-leve { 40% { transform: translateY(-4px); } }
+}
+
+/* Bords de l'accueil sous les barres de Safari (coquille.css, « Bords de l'accueil ») : en V3, un aplat de la couleur de la
+   scène à la place du fondu (dégradé interdit). Canevas, aplats et dessous de la page (visible quand le clavier la
+   monte) prennent le vert du ciel de la scène, #127A49 : la page commence et finit dans la couleur de la barre, comme le
+   fondu de main le faisait ; en bas, le pied du champ se pose sur cet aplat. Safari reste à tester par Matteo sur son iPhone (WebKit hors des vérifications). */
+@media (max-width: 767.98px) {
+  html:has(.cq-tel[data-version="3"] .heros), html:has(.cq-tel[data-version="3"] .heros) body { background-color: #127A49; }
+  html:not([data-cadre-atelier]) .cq-tel[data-version="3"] .bord-fondu { background: #127A49; }
+  /* En bas, l'aplat monte jusqu'au pied du champ (28 px, padding de main) : à 24 px comme le fondu, il laissait un filet
+     de 4 px du sol sombre de la scène entre le champ et lui (capture du 07/11 à 390 x 844). */
+  html:not([data-cadre-atelier]) .cq-tel[data-version="3"] .bord-fondu.bas { height: 28px; }
+  html:not([data-cadre-atelier]) .cq-tel[data-version="3"] > [data-page-tel]:has(> #main-tel.heros) { background: #127A49 !important; }
+}
