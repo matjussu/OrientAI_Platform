@@ -9,7 +9,7 @@
    ombres sont des socles pleins, sans flou. */
 
 /* ---------- 1. Variables ---------- */
-.cq-ordi[data-version="3"] {
+:is(.cq-ordi, .cq-tel)[data-version="3"] {
   /* Couleurs. Le vert ne doit pas étouffer : il porte les blocs forts et les accents, le fond reste crème. */
   --v3-vert: #127A49;        /* blocs forts, boutons, liens */
   --v3-vert-2: #0E6A3E;      /* plan du milieu, survol d'un bouton vert */
@@ -57,8 +57,8 @@
 
 /* ---------- 2. Écran porté : les variables de main prennent les valeurs de la V3 ----------
    Seulement dans la zone de contenu (pas la barre latérale, déjà en V3). Un composant de main écrit avec ces variables
-   passe en V3 sans changer de structure ; le reste se reprend au cas par cas, sous .cq-ordi[data-version="3"]. */
-.cq-ordi[data-version="3"][data-ecran] > :not(.cq-barre) {
+   passe en V3 sans changer de structure ; le reste se reprend au cas par cas, sous :is(.cq-ordi, .cq-tel)[data-version="3"]. */
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran] > :not(.cq-barre) {
   --foret: var(--v3-encre); --foret-2: var(--v3-vert-2); --foret-3: var(--v3-vert-3);
   --papier: var(--v3-blanc); --creme: var(--v3-creme); --trait: var(--v3-ligne);
   --sauge: var(--v3-vert); --sauge-clair: var(--v3-pale);
@@ -68,116 +68,116 @@
 
 /* ---------- 3. Composants ---------- */
 /* Titres et texte (police de la coquille : Atkinson Hyperlegible Next). */
-.cq-ordi[data-version="3"] .v3-titre-page { margin: 0; font-size: 34px; font-weight: 700; letter-spacing: -.035em; line-height: 1.06; color: var(--v3-encre); }
-.cq-ordi[data-version="3"] .v3-titre-bloc { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -.02em; color: var(--v3-encre); }
-.cq-ordi[data-version="3"] .v3-texte { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--v3-encre-2); }
-.cq-ordi[data-version="3"] .v3-chiffre { font-size: 24px; font-weight: 700; letter-spacing: -.035em; color: var(--v3-encre); }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-titre-page { margin: 0; font-size: 34px; font-weight: 700; letter-spacing: -.035em; line-height: 1.06; color: var(--v3-encre); }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-titre-bloc { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -.02em; color: var(--v3-encre); }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-texte { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--v3-encre-2); }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-chiffre { font-size: 24px; font-weight: 700; letter-spacing: -.035em; color: var(--v3-encre); }
 
 /* Surfaces : bloc de lecture (blanc, comme la frise et les cartes), bloc fort (vert, comme le haut de l'accueil). */
-.cq-ordi[data-version="3"] .v3-bloc { background: var(--v3-blanc); border-radius: var(--v3-r-bloc); padding: 20px 26px 22px; color: var(--v3-encre); }
-.cq-ordi[data-version="3"] .v3-bloc-fort { background: var(--v3-vert); border-radius: var(--v3-r-bloc); color: var(--v3-blanc); position: relative; overflow: hidden; }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-bloc { background: var(--v3-blanc); border-radius: var(--v3-r-bloc); padding: 20px 26px 22px; color: var(--v3-encre); }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-bloc-fort { background: var(--v3-vert); border-radius: var(--v3-r-bloc); color: var(--v3-blanc); position: relative; overflow: hidden; }
 /* Lecture longue (la conversation) : fond clair, jamais le vert. */
-.cq-ordi[data-version="3"] .v3-lecture { background: var(--v3-blanc); color: var(--v3-encre); }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-lecture { background: var(--v3-blanc); color: var(--v3-encre); }
 
 /* Boutons : plein vert, plein encre, contour. Coins de 12, 44 px de haut au moins. */
-.cq-ordi[data-version="3"] :is(.v3-bouton, .v3-bouton-contour) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: var(--v3-r-bouton); font: inherit; font-size: 15.5px; font-weight: 700; text-decoration: none; cursor: pointer; transition: background-color var(--v3-court) ease, color var(--v3-court) ease; }
-.cq-ordi[data-version="3"] .v3-bouton { border: 0; background: var(--v3-vert); color: var(--v3-blanc); }
-.cq-ordi[data-version="3"] .v3-bouton:hover { background: var(--v3-vert-2); color: var(--v3-blanc); }
-.cq-ordi[data-version="3"] .v3-bouton[data-ton="encre"] { background: var(--v3-encre); }
-.cq-ordi[data-version="3"] .v3-bouton[data-ton="encre"]:hover { background: var(--v3-encre-survol); }
-.cq-ordi[data-version="3"] .v3-bouton svg { width: 17px; height: 17px; transition: transform 300ms var(--v3-sortie); }
-.cq-ordi[data-version="3"] .v3-bouton:hover svg { transform: translate(2px, -2px) rotate(45deg); }
-.cq-ordi[data-version="3"] .v3-bouton-contour { background: transparent; border: 1.5px solid rgba(18,122,73,.45); color: var(--v3-vert); }
-.cq-ordi[data-version="3"] .v3-bouton-contour:hover { border-color: var(--v3-vert); }
-.cq-ordi[data-version="3"] .v3-bouton-contour[data-rond] { width: 44px; padding: 0; }
-.cq-ordi[data-version="3"] .v3-bouton-contour svg { width: 18px; height: 18px; }
+:is(.cq-ordi, .cq-tel)[data-version="3"] :is(.v3-bouton, .v3-bouton-contour) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: var(--v3-r-bouton); font: inherit; font-size: 15.5px; font-weight: 700; text-decoration: none; cursor: pointer; transition: background-color var(--v3-court) ease, color var(--v3-court) ease; }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-bouton { border: 0; background: var(--v3-vert); color: var(--v3-blanc); }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-bouton:hover { background: var(--v3-vert-2); color: var(--v3-blanc); }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-bouton[data-ton="encre"] { background: var(--v3-encre); }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-bouton[data-ton="encre"]:hover { background: var(--v3-encre-survol); }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-bouton svg { width: 17px; height: 17px; transition: transform 300ms var(--v3-sortie); }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-bouton:hover svg { transform: translate(2px, -2px) rotate(45deg); }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-bouton-contour { background: transparent; border: 1.5px solid rgba(18,122,73,.45); color: var(--v3-vert); }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-bouton-contour:hover { border-color: var(--v3-vert); }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-bouton-contour[data-rond] { width: 44px; padding: 0; }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-bouton-contour svg { width: 18px; height: 18px; }
 
 /* Champ de saisie : aplat blanc, sans ombre ; sur fond clair, un contour d'encre léger. */
-.cq-ordi[data-version="3"] .v3-champ { background: var(--v3-blanc); border-radius: var(--v3-r-champ); padding: 16px 16px 12px 20px; display: flex; flex-direction: column; gap: 14px; color: var(--v3-encre); }
-.cq-ordi[data-version="3"] .v3-champ[data-fond="clair"] { box-shadow: inset 0 0 0 1.5px rgba(20,53,42,.35); }
-.cq-ordi[data-version="3"] .v3-champ textarea { border: 0; background: transparent; resize: none; font: inherit; font-size: 17px; line-height: 1.45; color: var(--v3-encre); outline: none; padding: 0; height: 52px; }
-.cq-ordi[data-version="3"] .v3-champ textarea::placeholder { color: var(--v3-encre-2); }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-champ { background: var(--v3-blanc); border-radius: var(--v3-r-champ); padding: 16px 16px 12px 20px; display: flex; flex-direction: column; gap: 14px; color: var(--v3-encre); }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-champ[data-fond="clair"] { box-shadow: inset 0 0 0 1.5px rgba(20,53,42,.35); }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-champ textarea { border: 0; background: transparent; resize: none; font: inherit; font-size: 17px; line-height: 1.45; color: var(--v3-encre); outline: none; padding: 0; height: 52px; }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-champ textarea::placeholder { color: var(--v3-encre-2); }
 
 /* Suggestions : sur le vert, vert cerclé de blanc, blanches au survol ; sur fond clair, vertes, encre au survol. */
-.cq-ordi[data-version="3"] .v3-puce { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: var(--v3-r-bouton); border: 0; background: var(--v3-vert); box-shadow: inset 0 0 0 1.5px rgba(255,254,250,.6); color: var(--v3-blanc); font: inherit; font-size: 14.5px; font-weight: 600; white-space: nowrap; text-decoration: none; cursor: pointer; transition: background-color var(--v3-court) ease, color var(--v3-court) ease; }
-.cq-ordi[data-version="3"] .v3-puce:hover { background: var(--v3-blanc); color: var(--v3-vert); }
-.cq-ordi[data-version="3"] .v3-puce[data-fond="clair"] { box-shadow: none; }
-.cq-ordi[data-version="3"] .v3-puce[data-fond="clair"]:hover { background: var(--v3-encre); color: var(--v3-blanc); }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-puce { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: var(--v3-r-bouton); border: 0; background: var(--v3-vert); box-shadow: inset 0 0 0 1.5px rgba(255,254,250,.6); color: var(--v3-blanc); font: inherit; font-size: 14.5px; font-weight: 600; white-space: nowrap; text-decoration: none; cursor: pointer; transition: background-color var(--v3-court) ease, color var(--v3-court) ease; }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-puce:hover { background: var(--v3-blanc); color: var(--v3-vert); }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-puce[data-fond="clair"] { box-shadow: none; }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-puce[data-fond="clair"]:hover { background: var(--v3-encre); color: var(--v3-blanc); }
 
 /* Lien : vert, souligné, le soulignement descend au survol. */
-.cq-ordi[data-version="3"] .v3-lien { color: var(--v3-vert); font-weight: 700; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; transition: text-underline-offset 220ms ease; }
-.cq-ordi[data-version="3"] .v3-lien:hover { color: var(--v3-vert); text-underline-offset: 7px; }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-lien { color: var(--v3-vert); font-weight: 700; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; transition: text-underline-offset 220ms ease; }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-lien:hover { color: var(--v3-vert); text-underline-offset: 7px; }
 /* Lien d'action (bas de carte) : flèche qui avance. */
-.cq-ordi[data-version="3"] .v3-action { display: inline-flex; gap: 6px; align-items: center; color: var(--v3-vert); font-size: 14.5px; font-weight: 700; text-decoration: none; }
-.cq-ordi[data-version="3"] .v3-action .r3-fleche { display: inline-block; transition: transform 260ms var(--v3-sortie); }
-.cq-ordi[data-version="3"] .v3-action:hover .r3-fleche { transform: translateX(5px); }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-action { display: inline-flex; gap: 6px; align-items: center; color: var(--v3-vert); font-size: 14.5px; font-weight: 700; text-decoration: none; }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-action .r3-fleche { display: inline-block; transition: transform 260ms var(--v3-sortie); }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-action:hover .r3-fleche { transform: translateX(5px); }
 
 /* Pastille : 44 x 44, coins de 12 ; l'icône grossit d'un rien au survol de son parent. */
-.cq-ordi[data-version="3"] .v3-pastille { width: 44px; height: 44px; flex-shrink: 0; border-radius: var(--v3-r-bouton); display: inline-flex; align-items: center; justify-content: center; }
-.cq-ordi[data-version="3"] .v3-pastille svg { width: 21px; height: 21px; transition: transform 360ms var(--v3-ressort); }
-.cq-ordi[data-version="3"] :is(a, button, li):hover > .v3-pastille svg { transform: scale(1.12); }
-.cq-ordi[data-version="3"] .v3-pastille[data-ton="pale"], .cq-ordi[data-version="3"] .r3 [data-ton="pale"] .raccourci-ico { background: var(--v3-pale); color: var(--v3-vert-3); }
-.cq-ordi[data-version="3"] .v3-pastille[data-ton="soleil"], .cq-ordi[data-version="3"] .r3 [data-ton="soleil"] .raccourci-ico { background: var(--v3-soleil); color: var(--v3-encre); }
-.cq-ordi[data-version="3"] .v3-pastille[data-ton="encre"], .cq-ordi[data-version="3"] .r3 [data-ton="encre"] .raccourci-ico { background: var(--v3-encre); color: var(--v3-blanc); }
-.cq-ordi[data-version="3"] .v3-pastille[data-ton="vert"], .cq-ordi[data-version="3"] .r3 [data-ton="vert"] .raccourci-ico { background: var(--v3-vert); color: var(--v3-blanc); }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-pastille { width: 44px; height: 44px; flex-shrink: 0; border-radius: var(--v3-r-bouton); display: inline-flex; align-items: center; justify-content: center; }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-pastille svg { width: 21px; height: 21px; transition: transform 360ms var(--v3-ressort); }
+:is(.cq-ordi, .cq-tel)[data-version="3"] :is(a, button, li):hover > .v3-pastille svg { transform: scale(1.12); }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-pastille[data-ton="pale"], :is(.cq-ordi, .cq-tel)[data-version="3"] .r3 [data-ton="pale"] .raccourci-ico { background: var(--v3-pale); color: var(--v3-vert-3); }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-pastille[data-ton="soleil"], :is(.cq-ordi, .cq-tel)[data-version="3"] .r3 [data-ton="soleil"] .raccourci-ico { background: var(--v3-soleil); color: var(--v3-encre); }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-pastille[data-ton="encre"], :is(.cq-ordi, .cq-tel)[data-version="3"] .r3 [data-ton="encre"] .raccourci-ico { background: var(--v3-encre); color: var(--v3-blanc); }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-pastille[data-ton="vert"], :is(.cq-ordi, .cq-tel)[data-version="3"] .r3 [data-ton="vert"] .raccourci-ico { background: var(--v3-vert); color: var(--v3-blanc); }
 
 /* Anneau de focus commun. */
-.cq-ordi[data-version="3"] :is(.v3-bouton, .v3-bouton-contour, .v3-puce, .v3-lien, .v3-action, .r3 .raccourci):focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
-.cq-ordi[data-version="3"] .v3-bloc-fort .v3-puce:focus-visible { outline-color: var(--v3-blanc); }
+:is(.cq-ordi, .cq-tel)[data-version="3"] :is(.v3-bouton, .v3-bouton-contour, .v3-puce, .v3-lien, .v3-action, .r3 .raccourci):focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-bloc-fort .v3-puce:focus-visible { outline-color: var(--v3-blanc); }
 
 /* Arrivée : un bloc monte de sa place (celle des plans du haut de l'accueil). */
-.cq-ordi[data-version="3"] .v3-arrivee { animation: v3b-monte 700ms var(--v3-sortie) backwards; animation-delay: calc(var(--k, 0) * 90ms + 60ms); }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-arrivee { animation: v3b-monte 700ms var(--v3-sortie) backwards; animation-delay: calc(var(--k, 0) * 90ms + 60ms); }
 @keyframes v3b-monte { from { transform: translateY(18px); opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .cq-ordi[data-version="3"] :is(.v3-bouton, .v3-bouton-contour, .v3-puce, .v3-lien, .v3-action .r3-fleche, .v3-pastille svg, .v3-bouton svg) { transition: none; }
-  .cq-ordi[data-version="3"] .v3-arrivee { animation: none; }
+  :is(.cq-ordi, .cq-tel)[data-version="3"] :is(.v3-bouton, .v3-bouton-contour, .v3-puce, .v3-lien, .v3-action .r3-fleche, .v3-pastille svg, .v3-bouton svg) { transition: none; }
+  :is(.cq-ordi, .cq-tel)[data-version="3"] .v3-arrivee { animation: none; }
 }
 
 /* ---------- Cartes : repos et survol (ordre 2026-11-06-1603, B) ----------
    Attributs du conteneur (CartesV3, data-repos et data-survol), aux valeurs retenues par Matteo (14524) ; les essais 2
    et 3 du repos, 1 et 3 du survol, ne sont pas en prod (ordre 2026-11-07-1603).
    Repos 1 : la carte blanche (#FFFEFA) se perd sur le fond crème (#FBF9F3) ; un contour fin la détache. */
-.cq-ordi[data-version="3"] .r3[data-repos="1"] .raccourci { box-shadow: inset 0 0 0 1.5px var(--v3-ligne); }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .r3[data-repos="1"] .raccourci { box-shadow: inset 0 0 0 1.5px var(--v3-ligne); }
 
 /* Motifs des familles : la vague glisse, la voile avance, au survol par défaut comme dans les essais. */
 .r3-motif :is(.r3-vague, .r3-bateau) { transition: transform 700ms cubic-bezier(.34,1.4,.64,1); }
 .r3-motif .r3-plan { transition: transform 500ms cubic-bezier(.22,1,.36,1); }
 @media (hover: hover) {
-  .cq-ordi[data-version="3"] .r3 .raccourci:hover .r3-vague { transform: translateX(4px); }
-  .cq-ordi[data-version="3"] .r3 .raccourci:hover .r3-bateau { transform: translateX(6px); }
+  :is(.cq-ordi, .cq-tel)[data-version="3"] .r3 .raccourci:hover .r3-vague { transform: translateX(4px); }
+  :is(.cq-ordi, .cq-tel)[data-version="3"] .r3 .raccourci:hover .r3-bateau { transform: translateX(6px); }
 }
 
-.cq-ordi[data-version="3"] .r3[data-survol] { perspective: 900px; }
-.cq-ordi[data-version="3"] .r3[data-survol] .raccourci { --tx: 0; --ty: 0; transition: transform 500ms cubic-bezier(.22,1,.36,1), box-shadow 500ms cubic-bezier(.22,1,.36,1), opacity 300ms ease; will-change: transform; }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .r3[data-survol] { perspective: 900px; }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .r3[data-survol] .raccourci { --tx: 0; --ty: 0; transition: transform 500ms cubic-bezier(.22,1,.36,1), box-shadow 500ms cubic-bezier(.22,1,.36,1), opacity 300ms ease; will-change: transform; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   /* Survol 2, retenu par Matteo (14524) et corrigé : la première version décollait l'île de son eau et poussait le dessin
      hors de la carte (sa capture). Désormais le dessin reste un dessin : chaque objet est dans le plan de son eau
      (motifs.tsx), les plans ne glissent qu'à l'horizontale, de 1 à 3 px selon la souris (le lointain le moins), le tout
      grossit de 4 % depuis le milieu de son pied, et une seule petite vie par carte : le voilier tangue, le soleil se
      lève, une vague ondule. La carte se lève de 4 px sur son socle plat. */
-  .cq-ordi[data-version="3"] .r3[data-survol="2"] .raccourci:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 1.5px #D2E2D6, 0 4px 0 var(--v3-socle); }
-  .cq-ordi[data-version="3"] .r3[data-survol="2"] .r3-motif { transform-origin: 50% 100%; transition: transform 500ms cubic-bezier(.22,1,.36,1); }
-  .cq-ordi[data-version="3"] .r3[data-survol="2"] .raccourci:hover .r3-motif { transform: scale(1.04); }
-  .cq-ordi[data-version="3"] .r3[data-survol="2"] .raccourci:hover .r3-plan[data-z="0"] { transform: translateX(calc(var(--tx) * -1px)); }
-  .cq-ordi[data-version="3"] .r3[data-survol="2"] .raccourci:hover .r3-plan[data-z="1"] { transform: translateX(calc(var(--tx) * -2px)); }
-  .cq-ordi[data-version="3"] .r3[data-survol="2"] .raccourci:hover .r3-plan[data-z="2"] { transform: translateX(calc(var(--tx) * -3px)); }
+  :is(.cq-ordi, .cq-tel)[data-version="3"] .r3[data-survol="2"] .raccourci:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 1.5px #D2E2D6, 0 4px 0 var(--v3-socle); }
+  :is(.cq-ordi, .cq-tel)[data-version="3"] .r3[data-survol="2"] .r3-motif { transform-origin: 50% 100%; transition: transform 500ms cubic-bezier(.22,1,.36,1); }
+  :is(.cq-ordi, .cq-tel)[data-version="3"] .r3[data-survol="2"] .raccourci:hover .r3-motif { transform: scale(1.04); }
+  :is(.cq-ordi, .cq-tel)[data-version="3"] .r3[data-survol="2"] .raccourci:hover .r3-plan[data-z="0"] { transform: translateX(calc(var(--tx) * -1px)); }
+  :is(.cq-ordi, .cq-tel)[data-version="3"] .r3[data-survol="2"] .raccourci:hover .r3-plan[data-z="1"] { transform: translateX(calc(var(--tx) * -2px)); }
+  :is(.cq-ordi, .cq-tel)[data-version="3"] .r3[data-survol="2"] .raccourci:hover .r3-plan[data-z="2"] { transform: translateX(calc(var(--tx) * -3px)); }
   /* Une seule vie : les mouvements intérieurs du survol par défaut (arbres penchés, vagues et voile qui glissent) se taisent. */
-  .cq-ordi[data-version="3"] .r3[data-survol="2"] .raccourci:hover :is(.r3-arbre, .r3-vague, .r3-bateau) { transform: none; }
-  .cq-ordi[data-version="3"] .r3[data-survol="2"] .raccourci:hover .r3-soleil { transform: translateY(-3px); }
-  .cq-ordi[data-version="3"] .r3[data-survol="2"] .r3-bateau { transform-box: fill-box; transform-origin: 50% 85%; }
-  .cq-ordi[data-version="3"] .r3[data-survol="2"] .raccourci:hover .r3-bateau { animation: r3-tangue 1.6s ease-in-out infinite alternate; }
-  .cq-ordi[data-version="3"] .r3[data-survol="2"] .raccourci:hover .r3-ondule { animation: r3-ondule 1.2s ease-in-out infinite alternate; }
+  :is(.cq-ordi, .cq-tel)[data-version="3"] .r3[data-survol="2"] .raccourci:hover :is(.r3-arbre, .r3-vague, .r3-bateau) { transform: none; }
+  :is(.cq-ordi, .cq-tel)[data-version="3"] .r3[data-survol="2"] .raccourci:hover .r3-soleil { transform: translateY(-3px); }
+  :is(.cq-ordi, .cq-tel)[data-version="3"] .r3[data-survol="2"] .r3-bateau { transform-box: fill-box; transform-origin: 50% 85%; }
+  :is(.cq-ordi, .cq-tel)[data-version="3"] .r3[data-survol="2"] .raccourci:hover .r3-bateau { animation: r3-tangue 1.6s ease-in-out infinite alternate; }
+  :is(.cq-ordi, .cq-tel)[data-version="3"] .r3[data-survol="2"] .raccourci:hover .r3-ondule { animation: r3-ondule 1.2s ease-in-out infinite alternate; }
   @keyframes r3-tangue { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
   @keyframes r3-ondule { from { transform: translateX(0); } to { transform: translateX(4px); } }
 
 }
 /* Mouvement réduit : aucun déplacement ; la carte survolée prend seulement un contour encre, qui ne bouge pas. */
 @media (prefers-reduced-motion: reduce) {
-  .cq-ordi[data-version="3"] .r3[data-survol] .raccourci { transition: none; will-change: auto; }
-  .cq-ordi[data-version="3"] .r3[data-survol] .raccourci:hover { box-shadow: inset 0 0 0 1.5px var(--v3-encre); }
+  :is(.cq-ordi, .cq-tel)[data-version="3"] .r3[data-survol] .raccourci { transition: none; will-change: auto; }
+  :is(.cq-ordi, .cq-tel)[data-version="3"] .r3[data-survol] .raccourci:hover { box-shadow: inset 0 0 0 1.5px var(--v3-encre); }
   .r3-motif :is(.r3-vague, .r3-bateau, .r3-plan) { transition: none; }
-  .cq-ordi[data-version="3"] .r3 :is(.r3-bateau, .r3-ondule) { animation: none !important; }
+  :is(.cq-ordi, .cq-tel)[data-version="3"] .r3 :is(.r3-bateau, .r3-ondule) { animation: none !important; }
 }
 
 /* ---------- 4. Pièces remontées de la vague 1 (ordre 2026-11-06-1826) ----------
@@ -187,57 +187,57 @@
 /* Demi-soleil : la date proche de la frise de l'accueil, un demi-disque posé sur sa ligne. Taille par --v3-demi
    (18 px par défaut), soleil, ou vert (data-teinte="vert") ; data-sol trace dessous la ligne pâle d'un horizon.
    Un élément vide (<i className="v3-demi-soleil" />), placé par la feuille de l'écran. */
-.cq-ordi[data-version="3"] .v3-demi-soleil { display: inline-block; flex: none; width: var(--v3-demi, 18px); height: calc(var(--v3-demi, 18px) / 2); border-radius: calc(var(--v3-demi, 18px) / 2) calc(var(--v3-demi, 18px) / 2) 0 0; background: var(--v3-soleil); }
-.cq-ordi[data-version="3"] .v3-demi-soleil[data-teinte="vert"] { background: var(--v3-vert); }
-.cq-ordi[data-version="3"] .v3-demi-soleil[data-sol] { box-shadow: 0 1.5px 0 var(--v3-pale); }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-demi-soleil { display: inline-block; flex: none; width: var(--v3-demi, 18px); height: calc(var(--v3-demi, 18px) / 2); border-radius: calc(var(--v3-demi, 18px) / 2) calc(var(--v3-demi, 18px) / 2) 0 0; background: var(--v3-soleil); }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-demi-soleil[data-teinte="vert"] { background: var(--v3-vert); }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-demi-soleil[data-sol] { box-shadow: 0 1.5px 0 var(--v3-pale); }
 
 /* Petit soleil repère : un lieu sur une carte (vignette et vue agrandie de la fiche). Disque soleil cerclé d'encre,
    sans halo. Taille par --v3-repere (16 px par défaut). */
-.cq-ordi[data-version="3"] .v3-repere { display: inline-block; flex: none; box-sizing: border-box; width: var(--v3-repere, 16px); height: var(--v3-repere, 16px); border-radius: 50%; background: var(--v3-soleil); border: 3px solid var(--v3-encre); box-shadow: none; }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-repere { display: inline-block; flex: none; box-sizing: border-box; width: var(--v3-repere, 16px); height: var(--v3-repere, 16px); border-radius: 50%; background: var(--v3-soleil); border: 3px solid var(--v3-encre); box-shadow: none; }
 
 /* État vide commun : un bloc blanc (.v3-bloc) qui dit ce qui manque, pastille, titre et texte à gauche, le motif d'une
    carte de l'accueil (<Motif>) à droite ; au survol, le soleil du motif se lève. Premier usage : Échéances d'un
    étudiant, aucune date Mon Master. */
-.cq-ordi[data-version="3"] .v3-vide { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-height: 168px; padding: 24px 200px 26px 26px; }
-.cq-ordi[data-version="3"] .v3-vide .v3-titre-bloc { margin-top: 4px; }
-.cq-ordi[data-version="3"] .v3-vide .v3-texte { max-width: 560px; }
-.cq-ordi[data-version="3"] .v3-vide .r3-motif { width: 200px; height: 105px; }
-.cq-ordi[data-version="3"] .v3-vide .r3-soleil { transition: transform 600ms var(--v3-rebond); }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-vide { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-height: 168px; padding: 24px 200px 26px 26px; }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-vide .v3-titre-bloc { margin-top: 4px; }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-vide .v3-texte { max-width: 560px; }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-vide .r3-motif { width: 200px; height: 105px; }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-vide .r3-soleil { transition: transform 600ms var(--v3-rebond); }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .cq-ordi[data-version="3"] .v3-vide:hover .r3-soleil { transform: translateY(-7px); }
+  :is(.cq-ordi, .cq-tel)[data-version="3"] .v3-vide:hover .r3-soleil { transform: translateY(-7px); }
 }
 
 /* Socle sous un champ flottant : un aplat de la couleur de la surface, à la place du fondu en dégradé de main (interdit).
    Le texte qui défile se coupe net au bord du socle. Classe pour un écran neuf ; .fondu-bas de main dans un écran
    porté (la conversation ; sa hauteur, liée au champ, reste dans sa feuille). */
-.cq-ordi[data-version="3"] .v3-socle-champ { position: absolute; left: 0; right: 0; bottom: 0; height: var(--v3-socle-champ, 100px); pointer-events: none; }
-.cq-ordi[data-version="3"] .v3-socle-champ, .cq-ordi[data-version="3"][data-ecran] .fondu-bas { background: var(--v3-blanc); }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-socle-champ { position: absolute; left: 0; right: 0; bottom: 0; height: var(--v3-socle-champ, 100px); pointer-events: none; }
+:is(.cq-ordi, .cq-tel)[data-version="3"] .v3-socle-champ, :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran] .fondu-bas { background: var(--v3-blanc); }
 
 /* Boutons de main branchés sur ceux de la base, dans tout écran porté : Envoyer est le bouton vert ; Micro, Arrêter et
    Réessayer sont le bouton contour. Géométrie de main gardée (taille, place), seuls coins, couleurs et survols changent.
    Les styles en ligne de main (ombre et léger soulèvement d'Envoyer) se reprennent ici. */
-.cq-ordi[data-version="3"][data-ecran] form.champ .envoyer { border-radius: var(--v3-r-bouton); background: var(--v3-vert); color: var(--v3-blanc); box-shadow: none; transform: none; transition: background-color var(--v3-court) ease; }
-.cq-ordi[data-version="3"][data-ecran] form.champ .envoyer svg { transform: none; transition: transform 300ms var(--v3-sortie); }
-.cq-ordi[data-version="3"][data-ecran] form.champ .envoyer:is(:hover, :focus-visible) { background: var(--v3-vert-2); box-shadow: none; transform: none; }
-.cq-ordi[data-version="3"][data-ecran] form.champ .envoyer:is(:hover, :focus-visible) svg { transform: translate(2px, -2px) rotate(45deg); }
-.cq-ordi[data-version="3"][data-ecran] form.champ :is(.micro, .arreter) { border-radius: var(--v3-r-bouton); background: transparent; border: 1.5px solid rgba(18,122,73,.45); color: var(--v3-vert); transition: border-color var(--v3-court) ease; }
-.cq-ordi[data-version="3"][data-ecran] form.champ :is(.micro, .arreter):hover { border-color: var(--v3-vert); }
-.cq-ordi[data-version="3"][data-ecran] form.champ .micro[aria-pressed="true"] { color: var(--v3-vert); border-color: var(--v3-vert); }
-.cq-ordi[data-version="3"][data-ecran] .btn-reessayer { border: 1.5px solid rgba(18,122,73,.45); border-radius: var(--v3-r-bouton); background: transparent; color: var(--v3-vert); font-weight: 700; transition: border-color var(--v3-court) ease; }
-.cq-ordi[data-version="3"][data-ecran] .btn-reessayer svg { transition: transform 520ms var(--v3-ressort); }
-.cq-ordi[data-version="3"][data-ecran] .btn-reessayer:hover { border-color: var(--v3-vert); color: var(--v3-vert); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran] form.champ .envoyer { border-radius: var(--v3-r-bouton); background: var(--v3-vert); color: var(--v3-blanc); box-shadow: none; transform: none; transition: background-color var(--v3-court) ease; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran] form.champ .envoyer svg { transform: none; transition: transform 300ms var(--v3-sortie); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran] form.champ .envoyer:is(:hover, :focus-visible) { background: var(--v3-vert-2); box-shadow: none; transform: none; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran] form.champ .envoyer:is(:hover, :focus-visible) svg { transform: translate(2px, -2px) rotate(45deg); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran] form.champ :is(.micro, .arreter) { border-radius: var(--v3-r-bouton); background: transparent; border: 1.5px solid rgba(18,122,73,.45); color: var(--v3-vert); transition: border-color var(--v3-court) ease; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran] form.champ :is(.micro, .arreter):hover { border-color: var(--v3-vert); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran] form.champ .micro[aria-pressed="true"] { color: var(--v3-vert); border-color: var(--v3-vert); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran] .btn-reessayer { border: 1.5px solid rgba(18,122,73,.45); border-radius: var(--v3-r-bouton); background: transparent; color: var(--v3-vert); font-weight: 700; transition: border-color var(--v3-court) ease; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran] .btn-reessayer svg { transition: transform 520ms var(--v3-ressort); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran] .btn-reessayer:hover { border-color: var(--v3-vert); color: var(--v3-vert); }
 @media (prefers-reduced-motion: no-preference) {
-  .cq-ordi[data-version="3"][data-ecran] .btn-reessayer:hover svg { transform: rotate(-200deg); }
+  :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran] .btn-reessayer:hover svg { transform: rotate(-200deg); }
 }
-.cq-ordi[data-version="3"][data-ecran] :is(.btn-reessayer, form.champ button):focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran] :is(.btn-reessayer, form.champ button):focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
 
 /* Mouvement réduit commun aux écrans portés : dans la zone de contenu, toute transition est instantanée (une couleur
    change d'un coup, rien ne glisse) et la flèche d'Envoyer ne part plus. Chaque feuille d'écran garde seulement ce qui
    lui est propre : ses animations d'arrivée et les survols qui déplacent. La barre latérale n'est pas visée : sa fin de
    repli s'écoute sur transitionend (Coquille.tsx), avec un minuteur de secours. */
 @media (prefers-reduced-motion: reduce) {
-  .cq-ordi[data-version="3"][data-ecran] > :not(.cq-barre), .cq-ordi[data-version="3"][data-ecran] > :not(.cq-barre) *,
-  .cq-ordi[data-version="3"][data-ecran] > :not(.cq-barre) *::before, .cq-ordi[data-version="3"][data-ecran] > :not(.cq-barre) *::after { transition-duration: 0s !important; transition-delay: 0s !important; }
-  .cq-ordi[data-version="3"][data-ecran] form.champ .envoyer:is(:hover, :focus-visible) svg { transform: none; }
-  .cq-ordi[data-version="3"] .v3-vide .r3-soleil { transition: none; }
+  :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran] > :not(.cq-barre), :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran] > :not(.cq-barre) *,
+  :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran] > :not(.cq-barre) *::before, :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran] > :not(.cq-barre) *::after { transition-duration: 0s !important; transition-delay: 0s !important; }
+  :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran] form.champ .envoyer:is(:hover, :focus-visible) svg { transform: none; }
+  :is(.cq-ordi, .cq-tel)[data-version="3"] .v3-vide .r3-soleil { transition: none; }
 }
