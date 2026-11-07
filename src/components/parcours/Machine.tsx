@@ -779,6 +779,19 @@ export class Machine extends Component {
   }
   render() {
     const Scene = this.props.Scene;
-    return <Scene v={this.renderVals()} foret={this.props.foret} />;
+    const v = this.renderVals();
+    /* Téléphone en V3 (ordre 2026-11-07-2016, chantier B3) : SceneTel.gen.tsx est généré et ne lit pas master_manque (la note
+       « Pas encore en vente » de la carte Mon Master, écrite à la main dans SceneOrdi.gen.tsx à l'ordinateur). La note passe
+       par une variable CSS sur une enveloppe sans boîte (display: contents), lue par v3-compte.css ; l'enveloppe est
+       toujours là au téléphone en V3, pour que la scène ne se remonte pas quand la classe change. L'ordinateur et la scène
+       de 768 à 1279 px (version absente) rendent le même DOM qu'avant. Le côté se lit sur la forêt passée par Parcours.tsx
+       (<Foret cote>) : la scène y est chargée par next/dynamic, son identité ne se compare pas. */
+    if (this.props.version === 3 && this.props.foret?.props?.cote === "tel")
+      return (
+        <div data-v3-offres="tel" data-master-manque={v.master_manque ? "oui" : undefined} style={{ display: "contents", "--v3-master-manque": v.master_manque ? JSON.stringify(v.master_manque) : undefined }}>
+          <Scene v={v} foret={this.props.foret} />
+        </div>
+      );
+    return <Scene v={v} foret={this.props.foret} />;
   }
 }
