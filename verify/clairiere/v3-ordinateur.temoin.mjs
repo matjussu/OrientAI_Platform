@@ -9,7 +9,9 @@
  *   python3 verify/clairiere/v3-ordinateur-images.py <sortie>
  * Comptes ouverts aux deux builds (CLAIRIERE_COMPTES=on), comme la prod. Levier de falsification : SABOTAGE=dom (un attribut
  * en plus dans B) ou SABOTAGE=image (un contour de 1 px dans B) ; le témoin doit rougir (mesuré le 07/11 : DOM différent et
- * 34 pixels). Bruit mesuré le 07/11 : 34 pixels sur Échéances au téléphone, aussi de main contre main.
+ * 34 pixels). Bruit mesuré le 07/11 : 34 pixels sur Échéances au téléphone, aussi de main contre main. Limite : l'attente est fixe
+ * (1,8 s) ; sous charge (moyenne de 10 sur 4 cœurs, 07/11), une scène du parcours de main n'était pas encore rendue : faux rouge
+ * de 329 160 pixels sur « filiere », 0 au rejeu. Un écart massif se rejoue avant de se lire.
  */
 import { chromium } from "/home/matteo_linux/projets/.claude/verify-kit/node_modules/@playwright/test/index.mjs"
 import { mkdirSync, writeFileSync } from "node:fs"
