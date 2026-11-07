@@ -101,6 +101,53 @@ export function FondV3() {
   )
 }
 
+/** Durée de la petite vie jouée au toucher d'une carte (accueil-v3.css, section Téléphone : la plus longue, 1,4 s). */
+const DUREE_VIE = 1500
+const CIBLES_APPUI = ".raccourci, .acc-date"
+
+/**
+ * Toucher au téléphone (ordre 2026-11-07-2016, décision Matteo 14619) : pas de survol, donc au toucher d'une carte un
+ * léger appui tant que le doigt est posé (data-appui) et sa petite vie jouée une fois (data-vie : le voilier tangue, le
+ * soleil se lève, la vague ondule ; le demi-soleil de la carte de date se lève). Un attribut plutôt que :active, que
+ * Safari sur iPhone ne pose pas sans écouteur de toucher (supposé, non vérifié ici : WebKit hors des vérifications).
+ * Souris exclue (l'ordinateur garde son survol). Rien sous un mouvement réduit.
+ */
+export function useAppuiTel(zone: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = zone.current
+    if (!el) return
+    let tenue: HTMLElement | null = null
+    const minuteurs = new Map<HTMLElement, number>()
+    const lache = () => {
+      tenue?.removeAttribute("data-appui")
+      tenue = null
+    }
+    const pose = (e: PointerEvent) => {
+      if (e.pointerType === "mouse" || !window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return
+      const carte = (e.target as Element).closest<HTMLElement>(CIBLES_APPUI)
+      if (!carte || !el.contains(carte)) return
+      lache()
+      tenue = carte
+      carte.setAttribute("data-appui", "")
+      // Rejouée à chaque toucher : l'attribut retiré puis reposé après une mise en page relance l'animation.
+      clearTimeout(minuteurs.get(carte))
+      carte.removeAttribute("data-vie")
+      void carte.offsetWidth
+      carte.setAttribute("data-vie", "")
+      minuteurs.set(carte, window.setTimeout(() => carte.removeAttribute("data-vie"), DUREE_VIE))
+    }
+    el.addEventListener("pointerdown", pose)
+    window.addEventListener("pointerup", lache)
+    window.addEventListener("pointercancel", lache)
+    return () => {
+      el.removeEventListener("pointerdown", pose)
+      window.removeEventListener("pointerup", lache)
+      window.removeEventListener("pointercancel", lache)
+      for (const m of minuteurs.values()) clearTimeout(m)
+    }
+  }, [zone])
+}
+
 /** Point d'un jalon : un soleil posé sur l'horizon de la frise, levé pour la date proche. */
 export function SoleilJalon() {
   return (
