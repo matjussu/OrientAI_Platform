@@ -4,6 +4,26 @@ Créé le 15/10/2026 (phase A de l'ordre 2026-10-15-1634) : le dépôt n'en avai
 (`git ls-tree -r --name-only origin/main | grep -i backlog` vide). Chaque item cite la mesure qui l'ouvre. Un item se
 ferme avec la mesure qui le ferme.
 
+## Ouverts par la V3 à l'ordinateur (ordre 2026-11-07-1603)
+
+La V3 (accueil fond 11 vert, base commune, vagues 1 et 2, décisions de Matteo 14570) est le style de l'ordinateur sans
+paramètre ; le téléphone reste celui de main (décision 14575). Témoins : `verify/clairiere/v3-ordinateur.temoin.mjs`.
+
+| Item | Lot | Mesure qui l'ouvre |
+|---|---|---|
+| Téléphone à porter en V3 | V3 téléphone | décision de Matteo 14575 : prod à l'ordinateur seulement. Témoin du 07/11 : 22 écrans au téléphone, DOM visible et image de main identiques, hors les trois correctifs voulus aux deux tailles (salut, adresse de « Bientôt », flèche Retour des offres) et l'iframe de mesure de Stripe (nom aléatoire) |
+| Prix provisoires | avant la vente | aucun prix dans le code : lus chez Stripe par lookup_key ; 4,90 € par mois et 20 € le pack posés par Jarvis chez Stripe (ordre 1603), provisoires. Pack Mon Master sans prix ni date de fin : à l'ordinateur, la carte dit « Pas encore en vente » et ne mène pas au paiement (décision 9) ; au téléphone, la carte reste masquée comme dans main |
+| Dates de Mon Master 2027 absentes | données | Échéances d'un étudiant à l'ordinateur : le bloc « pas encore publiées » (vague 1). Aller-retour réel du 07/11 (Licence 2) : la frise de l'accueil lui montre les dates Parcoursup, comportement de main, incohérent avec Échéances |
+| Échéances de Seconde et Première : page Parcoursup, donc dates de Terminale | à trancher (Matteo) | LIVRAISON de la vague 1, point 2 ; les rappels par e-mail ont fait l'autre choix (Terminale seule) |
+| Entre 768 et 1279 px : site en V3, parcours au style du téléphone de main | à trancher | le site bascule à 768 px (coquille.css), la scène du parcours à 1280 px (dispositionScene, Parcours.tsx) |
+| Pages non portées : /accessibilite (coquille ancienne : barre latérale de main à l'ordinateur), /essai-scene | V3 | relevé sur les captures du 07/11 ; /questions renvoie à l'accueil à l'ordinateur |
+| Mouvement de la V3 hors de la charte du prototype | à décider (Matteo) | 169 durées et courbes écrites en dur dans les 9 feuilles V3 (base-v3, accueil-v3, v3-*) au 07/11 ; mouvement.test.ts les écarte par leur nom, avec raison ; à résorber par des jetons propres à la V3 |
+| Non joué avant la prod | recette | paiement (aucun geste chez Stripe), lien et paiement du parent, mineur, conversation avec un vrai moteur, envoi réel d'e-mails, Safari, vrais téléphones et vrais écrans d'ordinateur. Joué le 07/11 : aller-retour réel sur build, base de dev jetable et e-mails affichés, à 1536 x 695 (13 sur 13) et 390 x 844 (12 sur 12) |
+| Questions ouvertes de la vague 1 | à trancher (Matteo) | dégradés hérités recolorés (fondus de Mes possibilités, anneau de la fiche, traits des mois d'Échéances) ; teintes des familles de formation (BUT jaune) ; aplat blanc sous le champ de la conversation |
+| Contraste : texte vert pâle sur vert, 4,23 | V3 | Échéances l'emploie (LIVRAISON de la vague 2, section 7) ; Rendez-vous a mis du blanc |
+| Remontées dans la base commune | V3 | variables --v3-* recopiées dans v3-inscription.css et v3-compte.css (le parcours est hors coquille) ; recopies d'Échéances dans Rendez-vous ; demi-soleil en pseudo-élément ; dessin de l'invitation partagé avec le mur |
+| scripts/clairiere-v3/gen_fond_v3.py : garde les 15 scènes d'essai et dépend de offres_a.py hors du dépôt | outillage | il n'écrit plus que le fond retenu (16e scène), sortie versionnée identique à la maquette (comparaison du 07/11) |
+
 ## Ouverts
 
 | Item | Lot | Mesure qui l'ouvre |

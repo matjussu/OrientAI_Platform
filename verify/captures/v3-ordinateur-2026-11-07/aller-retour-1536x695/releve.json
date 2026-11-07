@@ -1,0 +1,71 @@
+{
+  "taille": "1536x695",
+  "releve": [
+    {
+      "ok": true,
+      "nom": "accueil visiteur : les trois cartes de la V3 à l'ordinateur",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "nom": "invitation : texte de la porte « visite »",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "nom": "code : « Envoyé à » l'adresse saisie",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "nom": "offres Licence 2 : la carte Mon Master dit « Pas encore en vente »",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "nom": "sortie du parcours vers",
+      "detail": "/"
+    },
+    {
+      "ok": true,
+      "nom": "accueil connecté : le prénom du compte",
+      "detail": "Bonjour Camille."
+    },
+    {
+      "ok": true,
+      "nom": "Retour des offres : la page d'origine",
+      "detail": "/echeances"
+    },
+    {
+      "ok": true,
+      "nom": "Échéances au style V3 à l'ordinateur",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "nom": "Mon compte : l'adresse du compte",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "nom": "déconnecté : /api/v1/moi dit connecte=false",
+      "detail": "/compte"
+    },
+    {
+      "ok": true,
+      "nom": "connexion : retour sur Mon compte, même compte",
+      "detail": "/compte"
+    },
+    {
+      "ok": true,
+      "nom": "seconde déconnexion",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "nom": "0 erreur console (relevé complet, sans filtre)",
+      "detail": ""
+    }
+  ],
+  "erreurs": []
+}
