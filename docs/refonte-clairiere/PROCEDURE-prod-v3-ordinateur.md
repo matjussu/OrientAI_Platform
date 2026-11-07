@@ -8,8 +8,10 @@ offres (décision 11), l'adresse du compte sur « Bientôt » au lieu de lea@exe
 le salut. Détail et témoins : la PR, et `docs/refonte-clairiere/BACKLOG.md`, section « Ouverts par la V3 à l'ordinateur ».
 
 **Code seul.** Aucune variable Vercel ni Railway, aucune migration de base, aucun geste chez Stripe dans cette PR. Les prix
-sont lus chez Stripe par lookup_key (`clairiere_mois`, `clairiere_pack_parcoursup`, `clairiere_pack_monmaster`,
-`src/lib/comptes/stripe.ts`) ; Jarvis les pose lui-même (4,90 € par mois, 20 € le pack), indépendamment de la fusion.
+sont lus chez Stripe par lookup_key (`CLES_PRIX`, `src/lib/comptes/stripe.ts` : `clairiere_mois2`,
+`clairiere_pack_parcoursup2`, `clairiere_pack_monmaster` depuis #149, beed21e, fusionnée dans cette branche) ; les prix
+provisoires (4,90 € par mois, 20 € le pack) sont posés dans Stripe hors de cette PR (BACKLOG, « Prix provisoires et clés
+v2 »).
 
 ## 1. Avant la fusion
 
