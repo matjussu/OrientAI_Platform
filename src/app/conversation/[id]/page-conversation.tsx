@@ -19,8 +19,8 @@ import { corpsSignalement, envoyerSignalement, type Motif } from "@/lib/clairier
 import { arriveeEnCours, DUREE_SCENE } from "@/lib/clairiere/scene"
 import { donneesDone, estNeutre, TITRE_NEUTRE, titreAJour } from "@/lib/clairiere/titre-conversation"
 import type { StoredMessage } from "@/lib/storage/conversations"
-// Style V3 de la conversation (ordre 2026-11-06-1603) : tout y est sous .cq-ordi[data-version="3"][data-ecran="conversation"],
-// posé par la coquille à l'ordinateur ; le téléphone n'en est pas touché.
+// Style V3 de la conversation (ordinateur : ordre 2026-11-06-1603 ; téléphone : ordre 2026-11-07-2016), sous
+// :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"], que la coquille pose sur ses deux arbres.
 import "@/styles/clairiere/v3-conversation.css"
 
 /** Durée de la confirmation « Merci, c'est transmis. » (4.6). Choisie, l'atelier n'en donne pas. */
