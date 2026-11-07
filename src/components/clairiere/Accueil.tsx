@@ -274,10 +274,8 @@ export function AccueilTel({ onSubmit }: Props) {
   return (
     // <main> à la place du <div class="heros"> de l'atelier : tout l'écran est dans un repère (axe region), même rendu.
     <main ref={page} id="main-tel" tabIndex={-1} className="heros" style={{ outline: "none", flex: "1", display: "flex", flexDirection: "column", background: "linear-gradient(165deg, #2A4C37 0%, #1F3D2B 40%, #182F21 100%)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.09), 0 18px 40px -18px rgba(31,61,43,.45)" }}>
-      {/* V3 : la scène de l'ordinateur, recadrée en portrait (décision Matteo 14614), à la place des halos et du grain. */}
-      {v3 ? (
-        <FondV3 />
-      ) : (
+      {/* V3 : pas de halo ni de grain ; la scène est posée dans la zone du milieu (plus bas). */}
+      {!v3 && (
         <>
           <Halo nom="accueil-tel-vert" />
           <Halo nom="accueil-tel-or" />
@@ -301,6 +299,11 @@ export function AccueilTel({ onSubmit }: Props) {
       </div>
 
       <div style={{ position: "relative", flex: "1", display: "flex", flexDirection: "column", gap: "22px", padding: "30px 18px 0" }}>
+        {/* V3 : la scène de l'ordinateur, recadrée en portrait (décision Matteo 14614, reprise du 07/11) : son cadre occupe
+            la zone du milieu, du bas de l'en-tête au haut des suggestions, si bien que la fourche des trois chemins se lit
+            au-dessus des suggestions ; sous le cadre, l'aplat du plan proche (accueil-v3.css, .acc-bas). Positionnée
+            absolument, elle n'entre pas dans la mise en page de la zone. */}
+        {v3 && <FondV3 />}
         <Salut taille="40px" centre={false} />
         {prochaine && !sansCarte && (
           <Link className="acc-date" href={estRdv ? "/rendez-vous" : "/echeances"} style={{ display: "flex", alignItems: "center", gap: "14px", padding: "12px 14px", borderRadius: "16px", background: "#FBF9F3", color: "#1F3D2B", textDecoration: "none", boxShadow: "0 10px 24px -14px rgba(0,0,0,.6)", paddingRight: "17px", paddingLeft: "17px", marginRight: "0px", marginLeft: "0px", marginTop: "11px", marginBottom: "11px" }}>
@@ -314,7 +317,7 @@ export function AccueilTel({ onSubmit }: Props) {
         )}
       </div>
 
-      <div style={{ position: "relative", flex: "none", padding: "0 10px 28px", display: "flex", flexDirection: "column", gap: "12px" }}>
+      <div className="acc-bas" style={{ position: "relative", flex: "none", padding: "0 10px 28px", display: "flex", flexDirection: "column", gap: "12px" }}>
         <div className="puces" style={{ overflow: "hidden", marginRight: "-10px" }}>
           {donnees.suggestions.map((s, i) => (
             <Link key={s} className="puce" href={lienSuggestion(s)} style={i < 2 ? { borderStyle: "none" } : undefined} onClick={(e) => {

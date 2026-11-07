@@ -141,11 +141,18 @@
    .cq-tel[data-version="3"], comme l'ordinateur sous .cq-ordi. Valeurs : celles de l'ordinateur ci-dessus et de la base
    (--v3-*). !important : les valeurs de main sont en style en ligne (atelier).
    Scène (décision Matteo 14614) : FondV3, la même que l'ordinateur, recadrée par son propre cadre (1600 x 800, xMidYMax
-   slice) : en portrait, la hauteur commande, le centre du dessin reste (fourche des chemins), les bords sortent. */
+   slice). Reprise du 07/11 (Claudette) : posée dans la zone du milieu d'AccueilTel, son cadre va du bas de l'en-tête au
+   haut des suggestions ; en portrait la hauteur commande (échelle 0,685 à 375 x 812, 0,725 à 390 x 844, 0,835 à
+   430 x 932, calculée), le centre reste et la
+   fourche des trois chemins se lit au-dessus des suggestions. Sous le cadre, derrière les suggestions et le champ, un
+   aplat du plan proche du dessin (#0B5733, relevé sur le bas du dessin, de part et d'autre du chemin). Le salut et la
+   carte de date passent au-dessus de la scène, positionnée (position: relative). */
 .cq-tel[data-version="3"] #main-tel.heros { background: var(--v3-vert) !important; box-shadow: none !important; color: var(--v3-blanc); }
 /* Pas de parallaxe au téléphone (règle 5) : FondV3 écoute le pointeur, le doigt qui glisse les suggestions le ferait bouger. */
 .cq-tel[data-version="3"] .v3f-couche { translate: none; }
 .cq-tel[data-version="3"] #main-tel > div > button.ico { color: var(--v3-blanc) !important; }
+.cq-tel[data-version="3"] #main-tel :is(.salut, .acc-date) { position: relative; }
+.cq-tel[data-version="3"] #main-tel .acc-bas { background: #0B5733; }
 .cq-tel[data-version="3"] #main-tel .salut { color: var(--v3-blanc); }
 .cq-tel[data-version="3"] #main-tel .salut span { color: var(--v3-pale) !important; }
 .cq-tel[data-version="3"] #main-tel form.champ { box-shadow: none !important; border-radius: var(--v3-r-champ); background: var(--v3-blanc); }
@@ -160,7 +167,8 @@
 .cq-tel[data-version="3"] #main-tel .puce:focus-visible { outline: 3px solid var(--v3-blanc); outline-offset: 2px; }
 .cq-tel[data-version="3"] #main-tel .mu-carte { background: var(--v3-encre) !important; }
 /* Soleil qui monte au focus du champ, comme à l'ordinateur. En portrait, le soleil du dessin (x 1368 à 1532 du cadre) est
-   hors du recadrage centré (x 615 à 985 à 390 px de large) : la règle est posée, l'effet ne se voit pas (rapport, à trancher). */
+   hors du recadrage centré (environ x 530 à 1070 du cadre) : la règle est posée, l'effet ne se voit pas (rapport,
+   à trancher). */
 .cq-tel[data-version="3"] .heros:has(textarea:focus) .v3f-soleil svg { transform: translateY(-4%); }
 
 /* Suggestions : elles défilent au doigt (défaut signalé par Matteo ; mesure sur main, verify/clairiere/v3-tel-accueil.verif.mjs :
@@ -189,14 +197,14 @@
 }
 
 /* Bords de l'accueil sous les barres de Safari (coquille.css, « Bords de l'accueil ») : en V3, un aplat de la couleur de la
-   scène à la place du fondu (dégradé interdit). Canevas, aplats et dessous de la page (visible quand le clavier la
-   monte) prennent le vert du ciel de la scène, #127A49 : la page commence et finit dans la couleur de la barre, comme le
-   fondu de main le faisait ; en bas, le pied du champ se pose sur cet aplat. Safari reste à tester par Matteo sur son iPhone (WebKit hors des vérifications). */
+   page à la place du fondu (dégradé interdit). En haut, le vert du ciel de la scène (#127A49), qui est aussi celui du
+   canevas : la page commence dans la couleur de la barre de Safari. En bas, la page finit sur l'aplat du plan proche
+   (#0B5733, .acc-bas) ; le bord du bas et le dessous de la page (visible quand le clavier la monte) prennent cette
+   couleur. Le canevas n'a qu'une couleur : la barre du bas de Safari peut donc différer du bas de la page (rapport, à
+   trancher). Safari reste à tester par Matteo sur son iPhone (WebKit hors des vérifications). */
 @media (max-width: 767.98px) {
   html:has(.cq-tel[data-version="3"] .heros), html:has(.cq-tel[data-version="3"] .heros) body { background-color: #127A49; }
   html:not([data-cadre-atelier]) .cq-tel[data-version="3"] .bord-fondu { background: #127A49; }
-  /* En bas, l'aplat monte jusqu'au pied du champ (28 px, padding de main) : à 24 px comme le fondu, il laissait un filet
-     de 4 px du sol sombre de la scène entre le champ et lui (capture du 07/11 à 390 x 844). */
-  html:not([data-cadre-atelier]) .cq-tel[data-version="3"] .bord-fondu.bas { height: 28px; }
-  html:not([data-cadre-atelier]) .cq-tel[data-version="3"] > [data-page-tel]:has(> #main-tel.heros) { background: #127A49 !important; }
+  html:not([data-cadre-atelier]) .cq-tel[data-version="3"] .bord-fondu.bas { background: #0B5733; }
+  html:not([data-cadre-atelier]) .cq-tel[data-version="3"] > [data-page-tel]:has(> #main-tel.heros) { background: #0B5733 !important; }
 }
