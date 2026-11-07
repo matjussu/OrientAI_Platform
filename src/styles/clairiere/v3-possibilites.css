@@ -4,7 +4,10 @@
 
    Langue de la V3 reprise de l'accueil (accueil-v3.css, base-v3.css) : fond de page crème, surfaces de lecture
    blanches sans contour, coins de 22 pour un bloc et de 12 pour un bouton, vert pour les accents, aucune ombre floue
-   (un socle plat au plus), la frise au trait vert et aux demi-soleils. Interdits : dégradé, halo, verre, texture. */
+   (un socle plat au plus), la frise au trait vert et aux demi-soleils. Interdits : dégradé, halo, verre, texture.
+   Téléphone (ordre 2026-11-07-2016) : les blocs communs aux deux vues (invitation, bouton vert, page vide, croix,
+   confirmation du retrait) visent :is(.cq-ordi, .cq-tel), même spécificité qu'avant ; la liste du téléphone est dans
+   la section Téléphone, en fin de feuille. */
 
 /* ---------- Bloc de la page : une surface de lecture blanche, comme la frise de l'accueil ---------- */
 .cq-ordi[data-version="3"][data-ecran="possibilites"] .poss { background: var(--v3-blanc); border: 0; border-radius: var(--v3-r-bloc); }
@@ -33,8 +36,8 @@
 /* Ligne sous une barre d'un an (PASS), couleur en ligne dans main. */
 .cq-ordi[data-version="3"][data-ecran="possibilites"] .frise-p > [role="listitem"] > span:not(.suite-p) { color: var(--v3-encre-2) !important; }
 .cq-ordi[data-version="3"][data-ecran="possibilites"] .suite-p { border-color: rgba(18,122,73,.4); color: var(--v3-encre-2); }
-.cq-ordi[data-version="3"][data-ecran="possibilites"] .barre-x { color: var(--v3-encre-2); transition: background-color var(--v3-court) ease, color var(--v3-court) ease; }
-.cq-ordi[data-version="3"][data-ecran="possibilites"] .barre-x svg { transition: transform 360ms var(--v3-ressort); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="possibilites"] .barre-x { color: var(--v3-encre-2); transition: background-color var(--v3-court) ease, color var(--v3-court) ease; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="possibilites"] .barre-x svg { transition: transform 360ms var(--v3-ressort); }
 
 /* Légende : mêmes teintes ; la case des suites en pointillé vert. */
 .cq-ordi[data-version="3"][data-ecran="possibilites"] .legende-p { color: var(--v3-encre-2); }
@@ -46,31 +49,31 @@
 .cq-ordi[data-version="3"][data-ecran="possibilites"] .legende-p > span:last-child i { border-color: rgba(18,122,73,.4) !important; }
 
 /* ---------- Une formation (Pos-3) : l'invitation, teinte de la carte Mes possibilités de l'accueil ---------- */
-.cq-ordi[data-version="3"][data-ecran="possibilites"] .astuce { background: var(--v3-vert-doux); border: 0; border-radius: var(--v3-r-champ); }
-.cq-ordi[data-version="3"][data-ecran="possibilites"] .astuce p { color: var(--v3-encre); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="possibilites"] .astuce { background: var(--v3-vert-doux); border: 0; border-radius: var(--v3-r-champ); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="possibilites"] .astuce p { color: var(--v3-encre); }
 
 /* Bouton « Demander à Claire » / « Poser une question à Claire » : le bouton vert de la V3 (coins de 12). */
-.cq-ordi[data-version="3"][data-ecran="possibilites"] .btn-claire { border-radius: var(--v3-r-bouton); background: var(--v3-vert); color: var(--v3-blanc); transition: background-color var(--v3-court) ease; }
-.cq-ordi[data-version="3"][data-ecran="possibilites"] .btn-claire svg { transition: transform 360ms var(--v3-ressort); }
-.cq-ordi[data-version="3"][data-ecran="possibilites"] :is(.btn-claire, .barre, .barre-x):focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="possibilites"] .btn-claire { border-radius: var(--v3-r-bouton); background: var(--v3-vert); color: var(--v3-blanc); transition: background-color var(--v3-court) ease; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="possibilites"] .btn-claire svg { transition: transform 360ms var(--v3-ressort); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="possibilites"] :is(.btn-claire, .barre, .barre-x):focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
 
 /* ---------- Rien de sauvegardé (Pos-2) ---------- */
-.cq-ordi[data-version="3"][data-ecran="possibilites"] .vide-p h2 { font-size: 26px; letter-spacing: -.03em; color: var(--v3-encre); }
-.cq-ordi[data-version="3"][data-ecran="possibilites"] .vide-p p { color: var(--v3-encre-2); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="possibilites"] .vide-p h2 { font-size: 26px; letter-spacing: -.03em; color: var(--v3-encre); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="possibilites"] .vide-p p { color: var(--v3-encre-2); }
 /* Mini-carte du carrousel : blanche sur un socle plat (repos 2 de la base), sans ombre floue ; le signet se remplit de
    soleil, sans anneau lumineux. */
-.cq-ordi[data-version="3"][data-ecran="possibilites"] .mini-carte { background: var(--v3-blanc); border: 0; box-shadow: inset 0 0 0 1.5px var(--v3-ligne), 0 3px 0 var(--v3-socle); }
-.cq-ordi[data-version="3"][data-ecran="possibilites"] .mini-carte b { color: var(--v3-encre); }
-.cq-ordi[data-version="3"][data-ecran="possibilites"] .mini-carte span { color: var(--v3-encre-2); }
-.cq-ordi[data-version="3"][data-ecran="possibilites"] .carrousel .mini-carte .garder { color: var(--v3-encre); animation-name: v3p-signet-pastille; border-radius: 10px; }
-.cq-ordi[data-version="3"][data-ecran="possibilites"] .carrousel .mini-carte .garder svg { animation-name: v3p-signet-plein; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="possibilites"] .mini-carte { background: var(--v3-blanc); border: 0; box-shadow: inset 0 0 0 1.5px var(--v3-ligne), 0 3px 0 var(--v3-socle); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="possibilites"] .mini-carte b { color: var(--v3-encre); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="possibilites"] .mini-carte span { color: var(--v3-encre-2); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="possibilites"] .carrousel .mini-carte .garder { color: var(--v3-encre); animation-name: v3p-signet-pastille; border-radius: 10px; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="possibilites"] .carrousel .mini-carte .garder svg { animation-name: v3p-signet-plein; }
 @keyframes v3p-signet-plein { 0%, 9% { fill: transparent; transform: scale(1); } 11% { fill: var(--v3-soleil); transform: scale(1.3); } 14%, 100% { fill: var(--v3-soleil); transform: scale(1); } }
 @keyframes v3p-signet-pastille { 0%, 9% { background: transparent; } 11%, 100% { background: var(--v3-soleil-doux); } }
 
 /* ---------- Confirmation du retrait : l'encre de la barre latérale, sans ombre floue ---------- */
-.cq-ordi[data-version="3"][data-ecran="possibilites"] .toast { background: var(--v3-encre); color: var(--v3-blanc); border-radius: var(--v3-r-nouvelle); box-shadow: 0 4px 0 rgba(20,53,42,.18); }
-.cq-ordi[data-version="3"][data-ecran="possibilites"] .toast svg { color: var(--v3-pale); }
-.cq-ordi[data-version="3"][data-ecran="possibilites"] .toast .annuler-t { color: var(--v3-soleil); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="possibilites"] .toast { background: var(--v3-encre); color: var(--v3-blanc); border-radius: var(--v3-r-nouvelle); box-shadow: 0 4px 0 rgba(20,53,42,.18); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="possibilites"] .toast svg { color: var(--v3-pale); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="possibilites"] .toast .annuler-t { color: var(--v3-soleil); }
 
 /* ---------- Survols (souris seulement) ---------- */
 @media (hover: hover) {
@@ -108,6 +111,71 @@
 /* Mouvement réduit : rien ne se déplace (règle 7 du brief) ; transitions par la règle commune de la base ; le carrousel
    est déjà figé par main. */
 @media (prefers-reduced-motion: reduce) {
-  .cq-ordi[data-version="3"][data-ecran="possibilites"] .carrousel .mini-carte:first-child .garder svg { fill: var(--v3-soleil); }
-  .cq-ordi[data-version="3"][data-ecran="possibilites"] .carrousel .mini-carte:first-child .garder { background: var(--v3-soleil-doux); }
+  :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="possibilites"] .carrousel .mini-carte:first-child .garder svg { fill: var(--v3-soleil); }
+  :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="possibilites"] .carrousel .mini-carte:first-child .garder { background: var(--v3-soleil-doux); }
+}
+
+
+/* ---------- Téléphone (ordre 2026-11-07-2016) ----------
+   Atelier : Pos-1-parcours-tel, Pos-2-vide-tel, Pos-3-une-tel. Même structure que main (PageTel) : en-tête, règle des
+   années, couloirs, une carte par formation avec sa piste d'années, légende, invitation. Langue de la V3 de
+   l'ordinateur : fond de page crème, cartes blanches au contour fin (repos 1 des cartes de la base), règle des années
+   au trait vert et aux demi-soleils (la frise de l'ordinateur), domaine en vert, cases pleines aux teintes de famille
+   de la base (les barres de l'ordinateur), suites en pointillé vert. Pas de survol : la petite vie du survol se joue à
+   l'appui (:active). !important : couleurs écrites en ligne dans MesPossibilites.tsx. */
+.cq-tel[data-version="3"][data-ecran="possibilites"] #main-tel > div:first-child { border-bottom-color: var(--v3-ligne) !important; }
+.cq-tel[data-version="3"][data-ecran="possibilites"] #main-tel > div:first-child .ico { color: var(--v3-encre) !important; border-radius: var(--v3-r-bouton); transition: background-color var(--v3-court) ease; }
+.cq-tel[data-version="3"][data-ecran="possibilites"] #main-tel > div:first-child .ico:active { background: var(--v3-vert-doux); }
+.cq-tel[data-version="3"][data-ecran="possibilites"] #main-tel h1 { color: var(--v3-encre); letter-spacing: -.01em; }
+
+/* Règle des années : le trait vert de 2 px de la frise, un demi-soleil vert au début de chaque année (pseudo-élément,
+   sans changer le DOM), posé sur le trait comme à l'ordinateur. */
+.cq-tel[data-version="3"][data-ecran="possibilites"] .regle { position: relative; color: var(--v3-encre-2); border-bottom: 2px solid var(--v3-vert); }
+.cq-tel[data-version="3"][data-ecran="possibilites"] .regle > span { position: relative; }
+.cq-tel[data-version="3"][data-ecran="possibilites"] .regle > span::after { content: ""; position: absolute; left: -6px; bottom: -8px; width: 12px; height: 6px; border-radius: 6px 6px 0 0; background: var(--v3-vert); }
+/* Domaine du couloir (« INFORMATIQUE ») : en vert, comme à l'ordinateur. */
+.cq-tel[data-version="3"][data-ecran="possibilites"] .poss-defile > p:not([class]) { color: var(--v3-vert) !important; }
+
+/* Carte d'une formation : blanche, contour fin vert gris. */
+.cq-tel[data-version="3"][data-ecran="possibilites"] .ligne-p { background: var(--v3-blanc); border-color: var(--v3-ligne); transition: background-color var(--v3-court) ease; }
+.cq-tel[data-version="3"][data-ecran="possibilites"] .ligne-p b { color: var(--v3-encre); letter-spacing: -.01em; }
+.cq-tel[data-version="3"][data-ecran="possibilites"] .ligne-p .lieu-p, .cq-tel[data-version="3"][data-ecran="possibilites"] .suite-tel { color: var(--v3-encre-2); }
+.cq-tel[data-version="3"][data-ecran="possibilites"] .piste .plein.licence { background: var(--v3-famille-licence); }
+.cq-tel[data-version="3"][data-ecran="possibilites"] .piste .plein.but { background: var(--v3-famille-but); }
+.cq-tel[data-version="3"][data-ecran="possibilites"] .piste .plein.ecole { background: var(--v3-famille-ecole); }
+.cq-tel[data-version="3"][data-ecran="possibilites"] .piste .plein.sante { background: var(--v3-famille-sante); }
+.cq-tel[data-version="3"][data-ecran="possibilites"] .piste .plein.autre { background: var(--v3-blanc); box-shadow: inset 0 0 0 1.5px var(--v3-ligne); }
+.cq-tel[data-version="3"][data-ecran="possibilites"] .piste .pointille { border-color: rgba(18,122,73,.4); }
+/* Case des suites dans la légende (bordure en ligne). */
+.cq-tel[data-version="3"][data-ecran="possibilites"] .poss-defile > p.suite-tel > span { border-color: rgba(18,122,73,.4) !important; }
+.cq-tel[data-version="3"][data-ecran="possibilites"] .ligne-p > button:first-child:focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 4px; border-radius: 8px; }
+
+/* Appui : la carte prend le vert doux (le survol de la barre à l'ordinateur fonce sa teinte d'un cran) ; la croix
+   devient une pastille et tourne d'un quart ; le bouton vert fonce, sa bulle se penche. */
+.cq-tel[data-version="3"][data-ecran="possibilites"] .ligne-p:has(> button:first-child:active) { background: var(--v3-vert-doux); }
+.cq-tel[data-version="3"][data-ecran="possibilites"] .ligne-p .barre-x:active { background: var(--v3-vert-doux); color: var(--v3-encre); }
+.cq-tel[data-version="3"][data-ecran="possibilites"] .btn-claire:active { background: var(--v3-vert-2); color: var(--v3-blanc); }
+@media (prefers-reduced-motion: no-preference) {
+  .cq-tel[data-version="3"][data-ecran="possibilites"] .ligne-p .barre-x:active svg { transform: rotate(90deg); }
+  .cq-tel[data-version="3"][data-ecran="possibilites"] .btn-claire:active svg { transform: translateY(-2px) rotate(-8deg); }
+  /* Arrivée : les blocs montent en cascade (.v3-arrivee de la base), puis la piste de chaque carte se dessine sur ses
+     années, de gauche à droite (clip-path, sans déformation), comme les barres de l'ordinateur. */
+  .cq-tel[data-version="3"][data-ecran="possibilites"] .poss-defile > * { animation: v3b-monte 700ms var(--v3-sortie) backwards; animation-delay: 60ms; }
+  .cq-tel[data-version="3"][data-ecran="possibilites"] .poss-defile > :nth-child(2) { animation-delay: 120ms; }
+  .cq-tel[data-version="3"][data-ecran="possibilites"] .poss-defile > :nth-child(3) { animation-delay: 180ms; }
+  .cq-tel[data-version="3"][data-ecran="possibilites"] .poss-defile > :nth-child(n + 4) { animation-delay: 240ms; }
+  .cq-tel[data-version="3"][data-ecran="possibilites"] .ligne-p .piste { animation: v3p-piste 640ms var(--v3-sortie) backwards; animation-delay: 320ms; }
+  .cq-tel[data-version="3"][data-ecran="possibilites"] .ligne-p:nth-child(2) .piste { animation-delay: 400ms; }
+  .cq-tel[data-version="3"][data-ecran="possibilites"] .ligne-p:nth-child(3) .piste { animation-delay: 480ms; }
+  .cq-tel[data-version="3"][data-ecran="possibilites"] .ligne-p:nth-child(n + 4) .piste { animation-delay: 560ms; }
+  .cq-tel[data-version="3"][data-ecran="possibilites"] .ligne-p .barre-x { animation: v3p-parait 300ms ease backwards; animation-delay: 700ms; }
+}
+@keyframes v3p-piste { from { clip-path: inset(0 100% 0 0 round 4px); } to { clip-path: inset(0 0 0 0 round 4px); } }
+/* Mouvement réduit, page vide : le nom d'animation du signet posé plus haut pour les deux vues rallume, sous la règle de
+   main (animation: none), une animation de 0,001 ms qui attend son délai (3, 6 et 9 s) sur les cartes cachées du
+   carrousel : rien ne se voit, mais getAnimations() en compte 6 (mesure du 07/11, capture.mjs, état poss-vide, aux cinq
+   tailles, ordinateur compris). Éteinte ici au téléphone ; l'ordinateur, en prod, n'est pas touché. */
+@media (prefers-reduced-motion: reduce) {
+  .cq-tel[data-version="3"][data-ecran="possibilites"] .carrousel .mini-carte .garder,
+  .cq-tel[data-version="3"][data-ecran="possibilites"] .carrousel .mini-carte .garder svg { animation-name: none; }
 }
