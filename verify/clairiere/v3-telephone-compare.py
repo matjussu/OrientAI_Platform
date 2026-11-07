@@ -7,6 +7,7 @@ Sort à 1 si un écran diffère (DOM ou plus de `seuil` pixels), ou si aucun éc
 """
 import json
 import pathlib
+import re
 import sys
 
 from PIL import Image, ImageChops
@@ -23,9 +24,11 @@ for n in noms:
         px = -1
     else:
         d = ImageChops.difference(ia, ib).convert("L").point(lambda v: 255 if v else 0)
-        px = sum(1 for v in d.getdata() if v)
+        px = sum(1 for v in d.get_flattened_data() if v)
         boite = d.getbbox()
-    dom = (A / f"{n}.dom.txt").read_text() == (B / f"{n}.dom.txt").read_text()
+    # Le port du serveur (adresse de l'iframe de Stripe) change d'une capture à l'autre : il ne compte pas.
+    lire = lambda d: re.sub(r"localhost(%3A|:)\d+", "localhost", (d / f"{n}.dom.txt").read_text())
+    dom = lire(A) == lire(B)
     ok = dom and 0 <= px <= SEUIL
     rouges += not ok
     out.append({"ecran": n, "dom_identique": dom, "pixels": px, "boite": boite if px > 0 else None})

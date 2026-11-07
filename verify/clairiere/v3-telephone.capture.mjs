@@ -105,7 +105,8 @@ async function capturer(nav, [nom, chemin, moi, stockage, geste]) {
       const cs = getComputedStyle(n)
       if (cs.display === "none") return
       // Iframe de mesure de Stripe : nom aléatoire à chaque chargement (bruit relevé le 07/11).
-      const attrs = [...n.attributes].filter((a) => !(tag === "iframe" && a.name === "name")).map((a) => `${a.name}=${JSON.stringify(a.value)}`).sort().join(" ")
+      // Le port du serveur (dans l'adresse de l'iframe de Stripe) change d'une capture à l'autre : il est retiré.
+      const attrs = [...n.attributes].filter((a) => !(tag === "iframe" && a.name === "name")).map((a) => `${a.name}=${JSON.stringify(a.value.replace(/localhost(%3A|:)\d+/g, "localhost"))}`).sort().join(" ")
       out.push(" ".repeat(prof) + `<${tag} ${attrs}>`)
       for (const c of n.childNodes) visite(c, prof + 1)
     }
