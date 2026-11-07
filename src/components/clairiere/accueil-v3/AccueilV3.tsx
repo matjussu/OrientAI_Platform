@@ -8,6 +8,7 @@ import { CarteV3, CartesV3 } from "../base/cartes"
 import { FAMILLES, ICONES_V3 } from "../base/motifs"
 
 import { FOND_V3 } from "./fond-v3.gen"
+import { FOND_V3_PORTRAIT } from "./fond-v3-portrait.gen"
 
 /**
  * Pièces de l'accueil de l'ordinateur au style V3 (accueil retenu par Matteo, en prod par l'ordre 2026-11-07-1603). La
@@ -32,18 +33,21 @@ const DERIVE_VOL = 18
  * est remplacé dans le DOM après ce premier jugement (mesuré le 07/11 : les nœuds jugés finissent isConnected=false,
  * la scène reste), et un attribut posé sur lui se perdait.
  */
-function useCielEntier(scene: React.RefObject<HTMLDivElement | null>) {
+function useCielEntier(scene: React.RefObject<HTMLDivElement | null>, portrait = false) {
   useEffect(() => {
     const el = scene.current
     if (!el) return
+    // Cadre portrait du téléphone (fond-v3-portrait.gen.ts, 600 x 900) : ses couches ne débordent pas (pas de parallaxe).
+    const cadre = portrait ? { l: FOND_V3_PORTRAIT.cadre[0], h: FOND_V3_PORTRAIT.cadre[1] } : CADRE
+    const debord = portrait ? 0 : DEBORD
     const juger = () => {
       const h = el.offsetHeight
-      const s = Math.max((el.offsetWidth + DEBORD) / CADRE.l, h / CADRE.h)
+      const s = Math.max((el.offsetWidth + debord) / cadre.l, h / cadre.h)
       const coupes: string[] = []
       for (const f of el.querySelectorAll<SVGGraphicsElement>(".v3f-nuage, .v3f-vol")) {
         const b = f.getBBox()
-        const haut = h - (CADRE.h - b.y) * s - (f.classList.contains("v3f-vol") ? DERIVE_VOL : 0)
-        const bas = h - (CADRE.h - b.y - b.height) * s
+        const haut = h - (cadre.h - b.y) * s - (f.classList.contains("v3f-vol") ? DERIVE_VOL : 0)
+        const bas = h - (cadre.h - b.y - b.height) * s
         // Classe propre : v3f-nuage-1, v3f-nuage-2 (gen_fond_v3.py), v3f-vol.
         if (haut < 0 && bas > 0) coupes.push(f.classList[f.classList.length - 1])
       }
@@ -56,17 +60,19 @@ function useCielEntier(scene: React.RefObject<HTMLDivElement | null>) {
     const o = new ResizeObserver(juger)
     o.observe(el)
     return () => o.disconnect()
-  }, [scene])
+  }, [scene, portrait])
 }
 
 /**
  * Fond du bloc du haut : le 11 en vert (ordre 2026-11-06-1418), dessiné par scripts/clairiere-v3/gen_fond_v3.py. Les
  * plans partagent un cadre calé en bas ; ils se décalent un peu sous la souris (le plus lointain le moins), jamais sous
- * un mouvement réduit.
+ * un mouvement réduit. `portrait` : le même 11 vert recomposé pour le téléphone (décision Matteo 14631), même générateur,
+ * cadre 600 x 900 ; l'ordinateur ne le passe pas et rend le même DOM qu'avant.
  */
-export function FondV3() {
+export function FondV3({ portrait = false }: { portrait?: boolean } = {}) {
   const scene = useRef<HTMLDivElement>(null)
-  useCielEntier(scene)
+  useCielEntier(scene, portrait)
+  const fond = portrait ? FOND_V3_PORTRAIT : FOND_V3
   useEffect(() => {
     const el = scene.current
     const bloc = el?.closest<HTMLElement>(".heros")
@@ -88,8 +94,8 @@ export function FondV3() {
     }
   }, [])
   return (
-    <div ref={scene} className="v3-scene v3f" data-fond="11v" aria-hidden="true">
-      {FOND_V3.couches.map((c, i) => (
+    <div ref={scene} className={portrait ? "v3-scene v3f v3f-portrait" : "v3-scene v3f"} data-fond="11v" aria-hidden="true">
+      {fond.couches.map((c, i) => (
         <div
           key={i}
           className={c.role === "soleil" ? "v3f-couche v3f-soleil" : c.role === "ciel" ? "v3f-couche v3f-ciel" : "v3f-couche"}

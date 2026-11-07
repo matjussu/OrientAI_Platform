@@ -140,16 +140,22 @@
    champ) ; il ne passe pas `ecran` à la coquille, le remappage de base-v3.css ne s'y applique pas : tout est ici, sous
    .cq-tel[data-version="3"], comme l'ordinateur sous .cq-ordi. Valeurs : celles de l'ordinateur ci-dessus et de la base
    (--v3-*). !important : les valeurs de main sont en style en ligne (atelier).
-   Scène (décision Matteo 14614) : FondV3, la même que l'ordinateur, recadrée par son propre cadre (1600 x 800, xMidYMax
-   slice). Reprise du 07/11 (Claudette) : posée dans la zone du milieu d'AccueilTel, son cadre va du bas de l'en-tête au
-   haut des suggestions ; en portrait la hauteur commande (échelle 0,685 à 375 x 812, 0,725 à 390 x 844, 0,835 à
-   430 x 932, calculée), le centre reste et la
-   fourche des trois chemins se lit au-dessus des suggestions. Sous le cadre, derrière les suggestions et le champ, un
+   Scène (décisions Matteo 14614 et 14631) : FondV3 en cadre portrait (fond-v3-portrait.gen.ts, 600 x 900, xMidYMax
+   slice), le 11 vert recomposé par le même générateur avec les mêmes éléments, pour que le soleil et le vol d'oiseaux
+   soient dans le cadre (le recadrage du 1600 x 800 les laissait dehors). Posée dans la zone du milieu d'AccueilTel, son
+   cadre va du bas de l'en-tête au haut des suggestions (proportions 0,64 à 0,68 pour 0,67 au cadre) ; la fourche des
+   trois chemins se lit au-dessus des suggestions. Sous le cadre, derrière les suggestions et le champ, un
    aplat du plan proche du dessin (#0B5733, relevé sur le bas du dessin, de part et d'autre du chemin). Le salut et la
    carte de date passent au-dessus de la scène, positionnée (position: relative). */
 .cq-tel[data-version="3"] #main-tel.heros { background: var(--v3-vert) !important; box-shadow: none !important; color: var(--v3-blanc); }
 /* Pas de parallaxe au téléphone (règle 5) : FondV3 écoute le pointeur, le doigt qui glisse les suggestions le ferait bouger. */
 .cq-tel[data-version="3"] .v3f-couche { translate: none; }
+/* Le cadre portrait ne déborde pas (le débord de 28 px servait la parallaxe) ; le vol d'oiseaux dérive vers la gauche, sa
+   dérive vers la droite de l'ordinateur (140) le sortirait du cadre, il part de x 418 à 512 sur 600. */
+.v3f-portrait .v3f-couche { left: 0; right: 0; }
+.v3f-portrait .v3f-vol { animation-name: v3t-vol; }
+@keyframes v3t-vol { 0% { transform: translate(0, 0); } 35% { transform: translate(-30px, -14px); } 70% { transform: translate(-58px, 4px); } 100% { transform: translate(-80px, -8px); } }
+@media (prefers-reduced-motion: reduce) { .v3f-portrait .v3f-vol { animation: none; } }
 .cq-tel[data-version="3"] #main-tel > div > button.ico { color: var(--v3-blanc) !important; }
 .cq-tel[data-version="3"] #main-tel :is(.salut, .acc-date) { position: relative; }
 .cq-tel[data-version="3"] #main-tel .acc-bas { background: #0B5733; }
@@ -166,9 +172,7 @@
 .cq-tel[data-version="3"] #main-tel :is(.envoyer, .micro, .acc-date, a.raccourci):focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
 .cq-tel[data-version="3"] #main-tel .puce:focus-visible { outline: 3px solid var(--v3-blanc); outline-offset: 2px; }
 .cq-tel[data-version="3"] #main-tel .mu-carte { background: var(--v3-encre) !important; }
-/* Soleil qui monte au focus du champ, comme à l'ordinateur. En portrait, le soleil du dessin (x 1368 à 1532 du cadre) est
-   hors du recadrage centré (environ x 530 à 1070 du cadre) : la règle est posée, l'effet ne se voit pas (rapport,
-   à trancher). */
+/* Soleil qui monte au focus du champ, comme à l'ordinateur (dans le cadre portrait, à droite, posé sur l'horizon). */
 .cq-tel[data-version="3"] .heros:has(textarea:focus) .v3f-soleil svg { transform: translateY(-4%); }
 
 /* Suggestions : elles défilent au doigt (défaut signalé par Matteo ; mesure sur main, verify/clairiere/v3-tel-accueil.verif.mjs :

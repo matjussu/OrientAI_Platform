@@ -299,11 +299,12 @@ export function AccueilTel({ onSubmit }: Props) {
       </div>
 
       <div style={{ position: "relative", flex: "1", display: "flex", flexDirection: "column", gap: "22px", padding: "30px 18px 0" }}>
-        {/* V3 : la scène de l'ordinateur, recadrée en portrait (décision Matteo 14614, reprise du 07/11) : son cadre occupe
-            la zone du milieu, du bas de l'en-tête au haut des suggestions, si bien que la fourche des trois chemins se lit
-            au-dessus des suggestions ; sous le cadre, l'aplat du plan proche (accueil-v3.css, .acc-bas). Positionnée
-            absolument, elle n'entre pas dans la mise en page de la zone. */}
-        {v3 && <FondV3 />}
+        {/* V3 : la scène de l'ordinateur recomposée pour le portrait (décisions Matteo 14614 et 14631 : mêmes éléments,
+            soleil et oiseaux dans le cadre ; fond-v3-portrait.gen.ts). Son cadre occupe la zone du milieu, du bas de
+            l'en-tête au haut des suggestions : la fourche des trois chemins se lit au-dessus des suggestions ; sous le
+            cadre, l'aplat du plan proche (accueil-v3.css, .acc-bas). Positionnée absolument, elle n'entre pas dans la mise
+            en page de la zone. */}
+        {v3 && <FondV3 portrait />}
         <Salut taille="40px" centre={false} />
         {prochaine && !sansCarte && (
           <Link className="acc-date" href={estRdv ? "/rendez-vous" : "/echeances"} style={{ display: "flex", alignItems: "center", gap: "14px", padding: "12px 14px", borderRadius: "16px", background: "#FBF9F3", color: "#1F3D2B", textDecoration: "none", boxShadow: "0 10px 24px -14px rgba(0,0,0,.6)", paddingRight: "17px", paddingLeft: "17px", marginRight: "0px", marginLeft: "0px", marginTop: "11px", marginBottom: "11px" }}>
