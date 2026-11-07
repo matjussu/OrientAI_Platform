@@ -316,16 +316,17 @@ function LigneOrdi({ page, etape }: { page: Page; etape: Etape }) {
 }
 
 /**
- * Classe sans aucune date dans Clairière (Mon Master, à l'ordinateur seulement) : à la place des filtres, de la tête, de la
+ * Classe sans aucune date dans Clairière (Mon Master ; au téléphone aussi depuis l'ordre 2026-11-07-2016) : à la place des filtres, de la tête, de la
  * frise et de la liste, un bloc qui dit ce qui manque. Aucune date ni aucun lien ajouté : rappels-dates.ts et
  * l'inventaire du 05/11 (ligne 123) ne connaissent aucune date Mon Master 2027. Phrase dictée par Matteo (vocal 14540,
  * ordre 2026-11-06-1826), à la lettre. Bloc : l'état vide commun de la base (.v3-vide).
  */
-function SansDates() {
+function SansDates({ id = "ech-vide-titre" }: { id?: string }) {
+  // Les deux vues sont montées ensemble par la coquille : un identifiant par vue.
   return (
-    <section className="v3-bloc v3-vide" aria-labelledby="ech-vide-titre">
+    <section className="v3-bloc v3-vide" aria-labelledby={id}>
       <PastilleV3 ton="soleil">{ICONES_V3.echeances}</PastilleV3>
-      <h2 id="ech-vide-titre" className="v3-titre-bloc">
+      <h2 id={id} className="v3-titre-bloc">
         Mon Master
       </h2>
       <p className="v3-texte">Les dates officielles de Mon Master 2027 n&apos;ont pas encore été publiées.</p>
@@ -440,11 +441,13 @@ function LigneTel({ page, etape }: { page: Page; etape: Etape }) {
   )
 }
 
-function PageTel({ page }: { page: Page }) {
+function PageTel({ page, campagne }: { page: Page; campagne: Campagne | null }) {
   const { ouvrirMenu } = useCoquille()
   const ref = useRef<HTMLDivElement>(null)
   const fondus = useFondus(ref)
   const t = page.tete
+  // Classe sans dates (Mon Master) : en-tête, puis le bloc qui dit ce qui manque, comme à l'ordinateur.
+  const sansDates = campagne === "monmaster"
   return (
     <>
     <main id="main-tel" tabIndex={-1} className="lecture" aria-labelledby="ech-titre-tel" style={{ outline: "none", borderRadius: "30px" }}>
@@ -459,11 +462,15 @@ function PageTel({ page }: { page: Page }) {
       </div>
       <div style={{ flex: "1", minHeight: "0", overflow: "hidden", position: "relative" }}>
         <div ref={ref} className="ech-page ech-defile" style={{ position: "absolute", inset: "0", overflowY: "auto", scrollbarWidth: "none", padding: "16px 16px 20px", display: "flex", flexDirection: "column", gap: "16px" }}>
-          <Filtres page={page} tel />
-          {t && (
+          {sansDates && page.pret && <SansDates id="ech-vide-titre-tel" />}
+          {!sansDates && <Filtres page={page} tel />}
+          {!sansDates && t && (
             <section className="prochaine" aria-labelledby="pe-titre-tel" style={{ gridTemplateColumns: "1fr", gap: "12px", padding: "20px 18px 18px", borderRadius: "22px" }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                <span className="pe-lib">{TEXTES.prochaine}</span>
+                <span className="pe-lib">
+                  <i className="v3-demi-soleil" data-sol="" aria-hidden="true" />
+                  {TEXTES.prochaine}
+                </span>
               </div>
               <div className="pe-quoi" style={{ gap: "4px" }}>
                 {t.ouvre && <span className="pe-ouvre">Ouvre le</span>}
@@ -478,7 +485,7 @@ function PageTel({ page }: { page: Page }) {
               <Actions page={page} tete={t} style={{ marginTop: "4px" }} />
             </section>
           )}
-          {page.mois.map((m) => (
+          {!sansDates && page.mois.map((m) => (
             <section key={m.titre} id={ancre("t-mois", m.titre)} className="mois-e">
               <h2>{m.titre}</h2>
               <ul className="liste-e">
@@ -488,7 +495,7 @@ function PageTel({ page }: { page: Page }) {
               </ul>
             </section>
           ))}
-          {page.faites.length > 0 && (
+          {!sansDates && page.faites.length > 0 && (
             <section className="mois-e" aria-label="Déjà fait">
               <h2>{TEXTES.titreFaites}</h2>
               <ul className="liste-e">
@@ -507,7 +514,7 @@ function PageTel({ page }: { page: Page }) {
               </ul>
             </section>
           )}
-          <p className="note-e">{TEXTES.note}</p>
+          {!sansDates && <p className="note-e">{TEXTES.note}</p>}
         </div>
         {fondus.haut && <div aria-hidden="true" data-fondu="haut" style={FONDU_HAUT} />}
         {/* L'atelier allonge le fondu du bas sous la confirmation (110 px, 150 px en 7.2). */}
@@ -524,14 +531,14 @@ function PageTel({ page }: { page: Page }) {
 }
 
 /**
- * Selon la classe, à l'ordinateur (V3) : celle du compte (useDroits) ; classe inconnue, la page de Parcoursup. Le
- * téléphone, pas encore porté, garde la page de main pour tous (BACKLOG).
+ * Selon la classe, aux deux vues (V3 ; le téléphone depuis l'ordre 2026-11-07-2016) : celle du compte (useDroits) ;
+ * classe inconnue, la page de Parcoursup.
  */
 function Contenu({ vue }: { vue: "ordi" | "tel" }): ReactNode {
   const page = usePage()
   const { moi } = useDroits()
-  const campagne = vue === "ordi" ? campagneDe(moi?.classe) : null
-  return vue === "ordi" ? <PageOrdi page={page} campagne={campagne} /> : <PageTel page={page} />
+  const campagne = campagneDe(moi?.classe)
+  return vue === "ordi" ? <PageOrdi page={page} campagne={campagne} /> : <PageTel page={page} campagne={campagne} />
 }
 
 export function Echeances() {

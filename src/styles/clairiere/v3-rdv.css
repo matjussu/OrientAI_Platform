@@ -1,7 +1,9 @@
 /* Rendez-vous au style de l'accueil retenu (V3 « vallon vif », fond 11 vert), ordre 2026-11-06-1826, vague 2, chantier c.
    La structure de main ne change pas (RendezVous.tsx : écrans 8.4 et 8.5 de l'atelier, grille du mois de 8.1 bis) : seuls
    les couleurs, les coins, les motifs et le mouvement. Tout est sous [data-version="3"][data-ecran="rendez-vous"], posé par
-   la coquille à l'ordinateur ; le téléphone n'en est pas touché. Valeurs : variables --v3-* de base-v3.css. Interdits de Matteo : dégradé, halo,
+   la coquille aux deux arbres. Téléphone (ordre 2026-11-07-2016) : les règles qui valent telles quelles aux deux vues
+   visent :is(.cq-ordi, .cq-tel), même spécificité qu'avant ; le reste est dans la section Téléphone, en fin de feuille.
+   Valeurs : variables --v3-* de base-v3.css. Interdits de Matteo : dégradé, halo,
    verre, photo, gravure, texture ; ombres en socles pleins, sans flou. Le vert porte les deux blocs forts (le
    récapitulatif, la confirmation) et les liens ; le jour et l'heure choisis sont à l'encre ; le fond reste crème, les surfaces de
    lecture (personnes, jours, résumé) blanches.
@@ -11,86 +13,86 @@
 /* ---------- Cadre : la page pose ses blocs sur le crème de la coquille, comme l'accueil et Échéances ---------- */
 .cq-ordi[data-version="3"][data-ecran="rendez-vous"] .poss { background: var(--v3-creme); border: 0; border-radius: var(--v3-r-bloc); }
 /* Les fondus de main sont des dégradés (style en ligne, data-fondu) : retirés en V3, la page se coupe net au bord. */
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] [data-fondu] { display: none; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] [data-fondu] { display: none; }
 /* Titre : celui de la base (.v3-titre-page). Introduction : texte second. */
 .cq-ordi[data-version="3"][data-ecran="rendez-vous"] .poss-tete h1 { font-size: 34px; letter-spacing: -.035em; line-height: 1.06; color: var(--v3-encre); }
 .cq-ordi[data-version="3"][data-ecran="rendez-vous"] .poss-tete p { margin-top: 8px; color: var(--v3-encre-2); }
 
 /* Intitulés des blocs (Avec qui, Quand, Ce que Claire transmet, Transmis à) : petites capitales vert profond, comme les
    mois de la liste d'Échéances. */
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.bloc-r > h2, .bloc-tete-r h2) { color: var(--v3-vert-3); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] :is(.bloc-r > h2, .bloc-tete-r h2) { color: var(--v3-vert-3); }
 
 /* ---------- Avec qui : deux cartes blanches à contour fin ; la personne choisie, cerclée de vert ---------- */
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .option-r { border: 0; border-radius: var(--v3-r-champ); background: var(--v3-blanc); box-shadow: inset 0 0 0 1.5px var(--v3-ligne); color: var(--v3-encre); transition: box-shadow var(--v3-court) ease; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] .option-r { border: 0; border-radius: var(--v3-r-champ); background: var(--v3-blanc); box-shadow: inset 0 0 0 1.5px var(--v3-ligne); color: var(--v3-encre); transition: box-shadow var(--v3-court) ease; }
 .cq-ordi[data-version="3"][data-ecran="rendez-vous"] .option-r:hover { box-shadow: inset 0 0 0 1.5px #B9D6C2; }
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .option-r[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--v3-vert); }
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .option-r small { color: var(--v3-encre-2); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] .option-r[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--v3-vert); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] .option-r small { color: var(--v3-encre-2); }
 /* Initiale : la pastille de la base (coins de 12) ; Ella au vert, Matteo au soleil (l'ocre de main). La couleur de main
    est posée en ligne (creneaux.ts, PERSONNES) : !important. Au survol, la pastille grossit d'un rien. */
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .option-r .av-r { border-radius: var(--v3-r-bouton); transition: transform 360ms var(--v3-ressort); }
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .option-r:nth-child(1) .av-r { background: var(--v3-vert) !important; color: var(--v3-blanc); }
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .option-r:nth-child(2) .av-r { background: var(--v3-soleil) !important; color: var(--v3-encre); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] .option-r .av-r { border-radius: var(--v3-r-bouton); transition: transform 360ms var(--v3-ressort); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] .option-r:nth-child(1) .av-r { background: var(--v3-vert) !important; color: var(--v3-blanc); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] .option-r:nth-child(2) .av-r { background: var(--v3-soleil) !important; color: var(--v3-encre); }
 .cq-ordi[data-version="3"][data-ecran="rendez-vous"] .option-r:hover .av-r { transform: scale(1.1); }
 
 /* ---------- Quand : jours, heures et grille du mois, boutons blancs à coins de 12 ; le choix à l'encre ----------
    Décision 13 de Matteo (14570) : le jour et l'heure choisis à l'encre, comme les filtres d'Échéances. */
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.jour, .heure, .jm) { border: 0; border-radius: var(--v3-r-bouton); background: var(--v3-blanc); box-shadow: inset 0 0 0 1.5px var(--v3-ligne); color: var(--v3-encre); transition: transform 300ms var(--v3-sortie), box-shadow var(--v3-court) ease, background-color var(--v3-court) ease, color var(--v3-court) ease; }
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .jour small { color: var(--v3-encre-2); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] :is(.jour, .heure, .jm) { border: 0; border-radius: var(--v3-r-bouton); background: var(--v3-blanc); box-shadow: inset 0 0 0 1.5px var(--v3-ligne); color: var(--v3-encre); transition: transform 300ms var(--v3-sortie), box-shadow var(--v3-court) ease, background-color var(--v3-court) ease, color var(--v3-court) ease; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] .jour small { color: var(--v3-encre-2); }
 /* Survol : le bouton se lève de 2 px sur un socle plat, son contour passe au vert clair. */
 .cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.jour, .heure, .jm):not(:disabled):not([aria-pressed="true"]):hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1.5px #B9D6C2, 0 2px 0 var(--v3-socle); }
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.jour, .heure, .jm)[aria-pressed="true"] { background: var(--v3-encre); box-shadow: none; color: var(--v3-blanc); }
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .jour[aria-pressed="true"] small { color: var(--v3-blanc); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] :is(.jour, .heure, .jm)[aria-pressed="true"] { background: var(--v3-encre); box-shadow: none; color: var(--v3-blanc); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] .jour[aria-pressed="true"] small { color: var(--v3-blanc); }
 /* Complet : le pointillé de main, reteinté ; indisponible (hors grille) : le chiffre seul. */
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.jour:disabled, .jm.complet) { background: transparent; box-shadow: none; border: 1.5px dashed #C9DCCE; color: #8E9B92; }
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .jour:disabled small { color: #8E9B92; }
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .jm:disabled:not(.complet) { background: transparent; box-shadow: none; color: #A3AEA6; }
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .jsem { color: var(--v3-encre-2); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] :is(.jour:disabled, .jm.complet) { background: transparent; box-shadow: none; border: 1.5px dashed #C9DCCE; color: #8E9B92; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] .jour:disabled small { color: #8E9B92; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] .jm:disabled:not(.complet) { background: transparent; box-shadow: none; color: #A3AEA6; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] .jsem { color: var(--v3-encre-2); }
 /* Navigation du mois : le bouton contour rond de la base ; la flèche avance d'un cran vers son mois. */
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .mois-nav-r b { font-size: 18px; letter-spacing: -.02em; color: var(--v3-encre); }
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .mois-nav-r .ico { border: 1.5px solid rgba(18,122,73,.45); border-radius: var(--v3-r-bouton); background: transparent; color: var(--v3-vert); transition: border-color var(--v3-court) ease; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] .mois-nav-r b { font-size: 18px; letter-spacing: -.02em; color: var(--v3-encre); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] .mois-nav-r .ico { border: 1.5px solid rgba(18,122,73,.45); border-radius: var(--v3-r-bouton); background: transparent; color: var(--v3-vert); transition: border-color var(--v3-court) ease; }
 .cq-ordi[data-version="3"][data-ecran="rendez-vous"] .mois-nav-r .ico:not(:disabled):hover { border-color: var(--v3-vert); }
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .mois-nav-r .ico svg { transition: transform 300ms var(--v3-sortie); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] .mois-nav-r .ico svg { transition: transform 300ms var(--v3-sortie); }
 .cq-ordi[data-version="3"][data-ecran="rendez-vous"] .mois-nav-r .ico:not(:disabled):first-child:hover svg { transform: translateX(-2px); }
 .cq-ordi[data-version="3"][data-ecran="rendez-vous"] .mois-nav-r .ico:not(:disabled):last-child:hover svg { transform: translateX(2px); }
 
 /* « Voir le mois » et les liens d'action (Ne rien transmettre, Retirer le résumé) : le lien de la base, vert, souligné,
    le soulignement descend au survol. La forme de « Voir le mois » est posée en ligne (police, taille) : seules la
    couleur et le soulignement changent. */
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.lien-r, .btn-lien) { color: var(--v3-vert); font-weight: 700 !important; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; transition: text-underline-offset 220ms ease; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] :is(.lien-r, .btn-lien) { color: var(--v3-vert); font-weight: 700 !important; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; transition: text-underline-offset 220ms ease; }
 .cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.lien-r, .btn-lien):hover { color: var(--v3-vert); text-underline-offset: 7px; }
 
 /* ---------- Ce que Claire transmet : choix de conversation, résumé en surface de lecture blanche ---------- */
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .conv-choix { border: 0; border-radius: var(--v3-r-bouton); background: var(--v3-blanc); box-shadow: inset 0 0 0 1.5px var(--v3-ligne); color: var(--v3-encre); transition: box-shadow var(--v3-court) ease; }
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .conv-choix small { color: var(--v3-encre-2); }
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .conv-choix svg { color: var(--v3-vert); transition: transform 300ms var(--v3-sortie); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] .conv-choix { border: 0; border-radius: var(--v3-r-bouton); background: var(--v3-blanc); box-shadow: inset 0 0 0 1.5px var(--v3-ligne); color: var(--v3-encre); transition: box-shadow var(--v3-court) ease; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] .conv-choix small { color: var(--v3-encre-2); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] .conv-choix svg { color: var(--v3-vert); transition: transform 300ms var(--v3-sortie); }
 /* Le sélecteur natif transparent est posé sur le bouton : le survol se lit sur leur enveloppe commune. */
 .cq-ordi[data-version="3"][data-ecran="rendez-vous"] span:has(> .conv-choix):hover > .conv-choix { box-shadow: inset 0 0 0 1.5px var(--v3-vert); }
 .cq-ordi[data-version="3"][data-ecran="rendez-vous"] span:has(> .conv-choix):hover > .conv-choix svg { transform: translateY(2px); }
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] span:has(> .conv-choix):has(select:focus-visible) > .conv-choix { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .resume-r { border: 0; border-radius: var(--v3-r-champ); background: var(--v3-blanc); box-shadow: inset 0 0 0 1.5px var(--v3-ligne); color: var(--v3-encre); }
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] textarea.resume-r { box-shadow: inset 0 0 0 1.5px var(--v3-vert); outline: none; }
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] textarea.resume-r:focus-visible { box-shadow: inset 0 0 0 2px var(--v3-vert); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] span:has(> .conv-choix):has(select:focus-visible) > .conv-choix { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] .resume-r { border: 0; border-radius: var(--v3-r-champ); background: var(--v3-blanc); box-shadow: inset 0 0 0 1.5px var(--v3-ligne); color: var(--v3-encre); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] textarea.resume-r { box-shadow: inset 0 0 0 1.5px var(--v3-vert); outline: none; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] textarea.resume-r:focus-visible { box-shadow: inset 0 0 0 2px var(--v3-vert); }
 /* « Modifier » : le bouton contour de la base ; au survol, le crayon se penche pour écrire. */
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .btn-r { border: 1.5px solid rgba(18,122,73,.45); border-radius: var(--v3-r-bouton); background: transparent; color: var(--v3-vert); font-weight: 700; transition: border-color var(--v3-court) ease; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] .btn-r { border: 1.5px solid rgba(18,122,73,.45); border-radius: var(--v3-r-bouton); background: transparent; color: var(--v3-vert); font-weight: 700; transition: border-color var(--v3-court) ease; }
 .cq-ordi[data-version="3"][data-ecran="rendez-vous"] .btn-r:not(:disabled):hover { border-color: var(--v3-vert); }
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .btn-r:disabled { opacity: .5; cursor: default; }
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .btn-r svg { transition: transform 360ms var(--v3-ressort); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] .btn-r:disabled { opacity: .5; cursor: default; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] .btn-r svg { transition: transform 360ms var(--v3-ressort); }
 .cq-ordi[data-version="3"][data-ecran="rendez-vous"] .btn-r:not(:disabled):hover svg { transform: rotate(-14deg); }
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .note-r { color: var(--v3-encre-2); }
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .note-r svg { color: var(--v3-vert); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] .note-r { color: var(--v3-encre-2); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] .note-r svg { color: var(--v3-vert); }
 
 /* ---------- Votre échange : le bloc fort, vert comme le haut de l'accueil ---------- */
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.recap-r, .prochaine) { background: var(--v3-vert); color: var(--v3-blanc); border-radius: var(--v3-r-bloc); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] :is(.recap-r, .prochaine) { background: var(--v3-vert); color: var(--v3-blanc); border-radius: var(--v3-r-bloc); }
 /* Le halo de main (dégradé radial en ::after) devient l'horizon du vallon : deux plans pleins, bas, dans la marge du
    bas du bloc (le dessin d'Échéances, mêmes plans #0E6A3E et #0B5733). */
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.recap-r, .prochaine)::after {
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] :is(.recap-r, .prochaine)::after {
   content: ""; left: 0; right: 0; top: auto; bottom: 0; width: auto; height: 18px; border-radius: 0;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 18' preserveAspectRatio='none'%3E%3Cpath d='M0 10C160 2 330 4 520 9S880 15 1040 7 1200 6 1200 6V18H0Z' fill='%230E6A3E'/%3E%3Cpath d='M0 15C220 9 420 11 640 14S1000 17 1200 12V18H0Z' fill='%230B5733'/%3E%3C/svg%3E") 0 100% / 100% 100% no-repeat;
 }
 /* Le rendez-vous est la date proche : son intitulé est précédé du demi-soleil de la frise de l'accueil (.v3-demi-soleil
    de la base, refait en pseudo-élément pour garder le DOM de main). */
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.recap-lib, .pe-lib) { display: inline-flex; align-items: center; gap: 8px; color: var(--v3-blanc); }
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.recap-lib, .pe-lib)::before { content: ""; flex: none; width: 18px; height: 9px; border-radius: 9px 9px 0 0; background: var(--v3-soleil); box-shadow: 0 1.5px 0 var(--v3-pale); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] :is(.recap-lib, .pe-lib) { display: inline-flex; align-items: center; gap: 8px; color: var(--v3-blanc); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] :is(.recap-lib, .pe-lib)::before { content: ""; flex: none; width: 18px; height: 9px; border-radius: 9px 9px 0 0; background: var(--v3-soleil); box-shadow: 0 1.5px 0 var(--v3-pale); }
 .cq-ordi[data-version="3"][data-ecran="rendez-vous"] .recap-date b { letter-spacing: -.035em; color: var(--v3-blanc); }
 .cq-ordi[data-version="3"][data-ecran="rendez-vous"] .recap-date span { color: var(--v3-blanc); }
 .cq-ordi[data-version="3"][data-ecran="rendez-vous"] .recap-liste { border-top: 1.5px solid rgba(255,254,250,.22); }
@@ -112,19 +114,19 @@
 .cq-ordi[data-version="3"][data-ecran="rendez-vous"] .recap-r .btn-lien { color: var(--v3-blanc) !important; }
 
 /* ---------- C'est réservé (8.5) : le bloc fort, ses boutons comme ceux d'Échéances ---------- */
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .pe-date { letter-spacing: -.035em; color: var(--v3-blanc); }
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .pe-quoi h2 { letter-spacing: -.02em; color: var(--v3-blanc); }
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .pe-quoi p { color: var(--v3-blanc); }
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .btn-pe { border-radius: var(--v3-r-bouton); transition: background-color var(--v3-court) ease, color var(--v3-court) ease, box-shadow var(--v3-court) ease; }
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .btn-pe.plein { background: var(--v3-blanc); color: var(--v3-vert); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] .pe-date { letter-spacing: -.035em; color: var(--v3-blanc); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] .pe-quoi h2 { letter-spacing: -.02em; color: var(--v3-blanc); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] .pe-quoi p { color: var(--v3-blanc); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] .btn-pe { border-radius: var(--v3-r-bouton); transition: background-color var(--v3-court) ease, color var(--v3-court) ease, box-shadow var(--v3-court) ease; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] .btn-pe.plein { background: var(--v3-blanc); color: var(--v3-vert); }
 .cq-ordi[data-version="3"][data-ecran="rendez-vous"] .btn-pe.plein:hover { background: var(--v3-pale); color: var(--v3-vert-3); }
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .btn-pe.creux { border: 0; box-shadow: inset 0 0 0 1.5px rgba(255,254,250,.6); color: var(--v3-blanc); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] .btn-pe.creux { border: 0; box-shadow: inset 0 0 0 1.5px rgba(255,254,250,.6); color: var(--v3-blanc); }
 .cq-ordi[data-version="3"][data-ecran="rendez-vous"] .btn-pe.creux:hover { background: var(--v3-blanc); color: var(--v3-vert); box-shadow: none; }
 /* Au survol d'« Ajouter à mon agenda », l'agenda grossit en ressort (la seule vie du bouton). */
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] .btn-pe svg { transition: transform 360ms var(--v3-ressort); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] .btn-pe svg { transition: transform 360ms var(--v3-ressort); }
 .cq-ordi[data-version="3"][data-ecran="rendez-vous"] .btn-pe.plein:hover svg { transform: scale(1.15); }
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.btn-pe, .btn-reserver, .recap-r .btn-lien):focus-visible { outline: 3px solid var(--v3-blanc); outline-offset: 2px; }
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.option-r, .jour, .heure, .jm, .mois-nav-r .ico, .lien-r, .btn-r, .btn-lien):focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] :is(.btn-pe, .btn-reserver, .recap-r .btn-lien):focus-visible { outline: 3px solid var(--v3-blanc); outline-offset: 2px; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="rendez-vous"] :is(.option-r, .jour, .heure, .jm, .mois-nav-r .ico, .lien-r, .btn-r, .btn-lien):focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
 
 /* ---------- Arrivée : les blocs montent de leur place, comme les plans de l'accueil (keyframes de la base) ---------- */
 .cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.rdv-blocs > *, .recap-r, .prochaine, .prochaine ~ .bloc-r) { animation: v3b-monte 700ms var(--v3-sortie) backwards; }
@@ -187,4 +189,93 @@
   .cq-ordi[data-version="3"][data-ecran="rendez-vous"] main[data-rdv="ordi"] :is(.of-esc, .of-esc[data-souffle], .of-ar, .of-raf, .of-sol) { animation: none !important; }
   .cq-ordi[data-version="3"][data-ecran="rendez-vous"] main[data-rdv="ordi"] :is(.of-esc:hover, .of-esc:hover .of-raf, .of-esc:hover .of-sol, .m-b:active) { transform: none; }
   .cq-ordi[data-version="3"][data-ecran="rendez-vous"] main[data-rdv="ordi"] [role="status"] { animation: none !important; }
+}
+
+/* ==========================================================================================================================
+   Téléphone (ordre 2026-11-07-2016)
+   Deux pages, comme à l'ordinateur : « Les rendez-vous arrivent bientôt » (comptes ouverts, en prod : RdvTel.gen.tsx,
+   maquette I15-23-tel) et la page de réservation (comptes fermés : RendezVous.tsx, PageTel, maquettes Rdv-4-equipe-tel,
+   Rdv-5-equipe-confirme-tel, grille Rdv-1b-mois-tel). Même structure que main ; langue de la V3 de l'ordinateur. Pas de
+   survol : la petite vie du survol de l'ordinateur se joue à l'appui (:active), une seule par élément ; rien ne se
+   déplace sous un mouvement réduit. !important : couleurs et bordures écrites en ligne (fichier généré, PageTel).
+   ========================================================================================================================== */
+
+/* Fond de la page : le crème de la V3 (#FBF9F3), à la place du #F4F1E8 écrit en ligne par styleTel (choix de la
+   conversation, chantier A2). La surface de « Bientôt » (section.lecture du fichier généré, hors de #main-tel) se pose
+   bord à bord comme celle des autres pages du téléphone (coquille.css, retour de Matteo du 16/10) : sans bordure ni
+   coins, au crème, comme son cadre à l'ordinateur V3. */
+.cq-tel[data-version="3"][data-ecran="rendez-vous"] > [data-page-tel] { background: var(--v3-creme) !important; }
+.cq-tel[data-version="3"][data-ecran="rendez-vous"] [data-rdv="tel"] .lecture { background: var(--v3-creme); border: 0; border-radius: 0 !important; }
+
+/* En-tête des deux pages : ligne de la V3 dessous, titre et menu à l'encre (choix de la conversation, chantier A2). */
+.cq-tel[data-version="3"][data-ecran="rendez-vous"] :is(#main-tel, [data-rdv="tel"] .lecture) > div:first-child { border-bottom-color: var(--v3-ligne) !important; }
+.cq-tel[data-version="3"][data-ecran="rendez-vous"] :is(#main-tel, [data-rdv="tel"] .lecture) > div:first-child .ico { color: var(--v3-encre) !important; border-radius: var(--v3-r-bouton); transition: background-color var(--v3-court) ease; }
+.cq-tel[data-version="3"][data-ecran="rendez-vous"] :is(#main-tel, [data-rdv="tel"] .lecture) > div:first-child .ico:active { background: var(--v3-vert-doux); }
+.cq-tel[data-version="3"][data-ecran="rendez-vous"] :is(#main-tel, [data-rdv="tel"] .lecture) h1 { color: var(--v3-encre); letter-spacing: -.01em; }
+
+/* ---------- « Bientôt » : le bloc fort comme à l'ordinateur ----------
+   Coins de 22 (en ligne) ; la découpe de main (clip-path de 18, parcours.css) suit les coins du bloc ; aucune ombre floue.
+   L'arrivée de main (la carte qui tombe de 90 px en tournant) devient la montée de la base ; le « souffle » au toucher
+   (data-souffle) garde sa poussée : c'est déjà la petite vie du bloc au téléphone. */
+.cq-tel[data-version="3"][data-ecran="rendez-vous"] [data-rdv="tel"] .of-esc { clip-path: inset(0 round var(--v3-r-bloc)); box-shadow: none; animation: v3b-monte 700ms var(--v3-sortie) backwards; }
+.cq-tel[data-version="3"][data-ecran="rendez-vous"] [data-rdv="tel"] .of-esc[data-souffle="a"] { animation: of-pousse-a 760ms var(--v3-sortie); }
+.cq-tel[data-version="3"][data-ecran="rendez-vous"] [data-rdv="tel"] .of-esc[data-souffle="b"] { animation: of-pousse-b 760ms var(--v3-sortie); }
+/* L'horizon du vallon en bas du bloc, comme à l'ordinateur : les arbres y prennent pied. */
+.cq-tel[data-version="3"][data-ecran="rendez-vous"] [data-rdv="tel"] .of-esc::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 18px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 18' preserveAspectRatio='none'%3E%3Cpath d='M0 10C160 2 330 4 520 9S880 15 1040 7 1200 6 1200 6V18H0Z' fill='%230E6A3E'/%3E%3Cpath d='M0 15C220 9 420 11 640 14S1000 17 1200 12V18H0Z' fill='%230B5733'/%3E%3C/svg%3E") 0 100% / 100% 100% no-repeat;
+}
+/* « Me prévenir » : le bouton plein blanc des blocs verts (coins de 12), pâle à l'appui ; fond et couleur sont en ligne.
+   « C'est noté » : surface blanche aux coins du bouton Nouvelle question. */
+.cq-tel[data-version="3"][data-ecran="rendez-vous"] [data-rdv="tel"] .m-b { border-radius: var(--v3-r-bouton); transition: background-color var(--v3-court) ease, color var(--v3-court) ease, transform 160ms ease-out; }
+.cq-tel[data-version="3"][data-ecran="rendez-vous"] [data-rdv="tel"] .m-b:active { background: var(--v3-pale) !important; color: var(--v3-vert-3) !important; }
+.cq-tel[data-version="3"][data-ecran="rendez-vous"] [data-rdv="tel"] .m-b:focus-visible { outline: 3px solid var(--v3-blanc); outline-offset: 2px; }
+.cq-tel[data-version="3"][data-ecran="rendez-vous"] [data-rdv="tel"] [role="status"] { border-radius: var(--v3-r-nouvelle) !important; }
+@media (prefers-reduced-motion: reduce) {
+  .cq-tel[data-version="3"][data-ecran="rendez-vous"] [data-rdv="tel"] :is(.of-esc, .of-esc[data-souffle], .of-ar, .of-raf, .of-sol) { animation: none !important; }
+  .cq-tel[data-version="3"][data-ecran="rendez-vous"] [data-rdv="tel"] .m-b:active { transform: none; }
+  .cq-tel[data-version="3"][data-ecran="rendez-vous"] [data-rdv="tel"] [role="status"] { animation: none !important; }
+}
+
+/* ---------- Page de réservation (comptes fermés) ---------- */
+/* Introduction (couleur en ligne) : texte second. */
+.cq-tel[data-version="3"][data-ecran="rendez-vous"] .rdv-defile > p:first-child { color: var(--v3-encre-2) !important; }
+/* E-mail sur le crème (.champ-r.clair) : l'aplat blanc d'un champ de la base, contour d'encre léger, vert au focus. Le
+   message d'erreur garde l'ocre foncé de main (en ligne, 6,2 sur le crème), comme les pannes de la conversation. */
+.cq-tel[data-version="3"][data-ecran="rendez-vous"] .champ-r.clair label { color: var(--v3-encre-2); }
+.cq-tel[data-version="3"][data-ecran="rendez-vous"] .champ-r.clair input { border: 0; border-radius: var(--v3-r-bouton); background: var(--v3-blanc); box-shadow: inset 0 0 0 1.5px rgba(20,53,42,.35); color: var(--v3-encre); }
+.cq-tel[data-version="3"][data-ecran="rendez-vous"] .champ-r.clair input::placeholder { color: var(--v3-encre-2); }
+.cq-tel[data-version="3"][data-ecran="rendez-vous"] .champ-r.clair input:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--v3-vert); }
+.cq-tel[data-version="3"][data-ecran="rendez-vous"] .champ-r.clair input[aria-invalid="true"] { box-shadow: inset 0 0 0 2px #9A3B1E; }
+/* Barre du bas : aplat crème, ligne de la V3 ; « Réserver » : le bouton vert de la base (coins de 12). */
+.cq-tel[data-version="3"][data-ecran="rendez-vous"] .barre-r { background: var(--v3-creme); border-top-color: var(--v3-ligne); }
+.cq-tel[data-version="3"][data-ecran="rendez-vous"] .barre-r p { color: var(--v3-encre-2); }
+.cq-tel[data-version="3"][data-ecran="rendez-vous"] .barre-r p b { color: var(--v3-encre); letter-spacing: -.01em; }
+.cq-tel[data-version="3"][data-ecran="rendez-vous"] .barre-r .btn-reserver { border-radius: var(--v3-r-bouton); background: var(--v3-vert); color: var(--v3-blanc); transition: background-color var(--v3-court) ease; }
+.cq-tel[data-version="3"][data-ecran="rendez-vous"] .barre-r .btn-reserver:disabled { opacity: .6; cursor: default; }
+.cq-tel[data-version="3"][data-ecran="rendez-vous"] .barre-r .btn-reserver:focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
+
+/* Appuis : les couleurs du survol de l'ordinateur, le temps du toucher. */
+.cq-tel[data-version="3"][data-ecran="rendez-vous"] .option-r:not([aria-pressed="true"]):active { box-shadow: inset 0 0 0 1.5px #B9D6C2; }
+.cq-tel[data-version="3"][data-ecran="rendez-vous"] :is(.jour, .heure, .jm):not(:disabled):not([aria-pressed="true"]):active { box-shadow: inset 0 0 0 1.5px #B9D6C2, 0 2px 0 var(--v3-socle); }
+.cq-tel[data-version="3"][data-ecran="rendez-vous"] .mois-nav-r .ico:not(:disabled):active { border-color: var(--v3-vert); }
+.cq-tel[data-version="3"][data-ecran="rendez-vous"] :is(.lien-r, .btn-lien):active { text-underline-offset: 7px; }
+.cq-tel[data-version="3"][data-ecran="rendez-vous"] span:has(> .conv-choix):active > .conv-choix { box-shadow: inset 0 0 0 1.5px var(--v3-vert); }
+.cq-tel[data-version="3"][data-ecran="rendez-vous"] .btn-r:not(:disabled):active { border-color: var(--v3-vert); }
+.cq-tel[data-version="3"][data-ecran="rendez-vous"] .btn-pe.plein:active { background: var(--v3-pale); color: var(--v3-vert-3); }
+.cq-tel[data-version="3"][data-ecran="rendez-vous"] .btn-pe.creux:active { background: var(--v3-blanc); color: var(--v3-vert); box-shadow: none; }
+.cq-tel[data-version="3"][data-ecran="rendez-vous"] .barre-r .btn-reserver:not(:disabled):active { background: var(--v3-vert-2); }
+@media (prefers-reduced-motion: no-preference) {
+  .cq-tel[data-version="3"][data-ecran="rendez-vous"] .option-r:active .av-r { transform: scale(1.1); }
+  .cq-tel[data-version="3"][data-ecran="rendez-vous"] :is(.jour, .heure, .jm):not(:disabled):not([aria-pressed="true"]):active { transform: translateY(-2px); }
+  .cq-tel[data-version="3"][data-ecran="rendez-vous"] .mois-nav-r .ico:not(:disabled):first-child:active svg { transform: translateX(-2px); }
+  .cq-tel[data-version="3"][data-ecran="rendez-vous"] .mois-nav-r .ico:not(:disabled):last-child:active svg { transform: translateX(2px); }
+  .cq-tel[data-version="3"][data-ecran="rendez-vous"] span:has(> .conv-choix):active > .conv-choix svg { transform: translateY(2px); }
+  .cq-tel[data-version="3"][data-ecran="rendez-vous"] .btn-r:not(:disabled):active svg { transform: rotate(-14deg); }
+  .cq-tel[data-version="3"][data-ecran="rendez-vous"] .btn-pe.plein:active svg { transform: scale(1.15); }
+  /* Arrivée : les blocs montent de leur place en cascade, comme les plans de l'accueil (keyframes de la base). */
+  .cq-tel[data-version="3"][data-ecran="rendez-vous"] .rdv-defile > * { animation: v3b-monte 700ms var(--v3-sortie) backwards; animation-delay: 60ms; }
+  .cq-tel[data-version="3"][data-ecran="rendez-vous"] .rdv-defile > :nth-child(2) { animation-delay: 120ms; }
+  .cq-tel[data-version="3"][data-ecran="rendez-vous"] .rdv-defile > :nth-child(3) { animation-delay: 180ms; }
+  .cq-tel[data-version="3"][data-ecran="rendez-vous"] .rdv-defile > :nth-child(n + 4) { animation-delay: 240ms; }
 }
