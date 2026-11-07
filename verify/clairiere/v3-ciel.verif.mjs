@@ -5,9 +5,10 @@
  * Les nuages sont repérés par leur couleur de dessin (#2A9160, NUAGE de gen_fond_v3.py), pas par la classe qu'ajoute le
  * correctif : sinon le témoin ne voyait rien sur la version fautive (mesuré le 07/11).
  *   node verify/clairiere/v3-ciel.verif.mjs <base> [dossier de captures]
- *   TAILLES=1568x744,1920x911 (sinon un balayage de 252 tailles) ; AVANT=1 : JavaScript coupé (rendu serveur, avant
+ *   TAILLES=1568x744,1920x911 (sinon un balayage de 258 tailles : 6 largeurs, hauteurs de 600 à 1440 par pas de 20) ; AVANT=1 : JavaScript coupé (rendu serveur, avant
  *   l'hydratation) ; CHEMIN=/?style=recent3&fond=11v pour la maquette.
- * Mesuré le 07/11 : rouge sur la maquette validée (1920x911 nuage, 1920x760 vol, 1568x744 nuage), vert sur la branche.
+ * Mesuré le 07/11 : rouge sur la maquette validée (1920x911 nuage, 1920x760 vol, 1568x744 nuage) ; vert sur la branche, 0
+ * élément coupé sur les 258 tailles du balayage, avant et après hydratation.
  */
 import { chromium } from "/home/matteo_linux/projets/.claude/verify-kit/node_modules/@playwright/test/index.mjs"
 const [BASE, OUT] = process.argv.slice(2)
