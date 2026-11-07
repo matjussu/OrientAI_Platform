@@ -63,7 +63,8 @@ type Props = { depart?: Record<string, unknown>; reel?: unknown; machineRef?: Re
  * La scène prend le style V3 : data-version="3" et data-v3-inscription. À l'ordinateur (1280 px et plus, ordre
  * 2026-11-07-1603), avec les paysages des cartes de classe ; au téléphone, sous 768 px (seuil de la coquille), depuis l'ordre
  * 2026-11-07-2016. De 768 à 1279 px, la scène est celle du téléphone mais la fenêtre est celle de l'ordinateur, qui ne change
- * pas avec cet ordre : elle garde le DOM de main (écart déjà relevé le 07/11, à trancher par Matteo).
+ * pas avec cet ordre : elle garde le DOM de main (écart déjà relevé le 07/11, à trancher par Matteo). Les paysages des cartes de
+ * classe vont avec la V3, aux deux côtés.
  */
 export function Parcours({ depart, reel, machineRef, paiement }: Props) {
   const [fenetre, setFenetre] = useState<Fenetre | null>(null)
@@ -91,7 +92,9 @@ export function Parcours({ depart, reel, machineRef, paiement }: Props) {
         Scene={d.cote === "ordi" ? SceneOrdi : SceneTel}
         foret={<Foret cote={d.cote} />}
       />
-      {d.cote === "ordi" ? <IllustrationsClassesV3 /> : null}
+      {/* Les paysages des cartes de classe suivent la V3 : à l'ordinateur, et au téléphone sous 768 px (ordre 2026-11-07-2016,
+          chantier B2). De 768 à 1279 px, version est nul : la scène garde les cartes de main. */}
+      {version ? <IllustrationsClassesV3 /> : null}
     </div>
   )
 }
