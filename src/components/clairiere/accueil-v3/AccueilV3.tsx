@@ -1,0 +1,135 @@
+"use client"
+
+import "@/styles/clairiere/accueil-v3.css"
+
+import { useEffect, useRef } from "react"
+
+import { CarteV3, CartesV3 } from "../base/cartes"
+import { FAMILLES, ICONES_V3 } from "../base/motifs"
+
+import { FOND_V3 } from "./fond-v3.gen"
+
+/**
+ * Pièces de l'accueil de l'ordinateur au style V3 (accueil retenu par Matteo, en prod par l'ordre 2026-11-07-1603). La
+ * structure reste celle de main (Accueil.tsx) ; seuls changent la palette, le fond du bloc du haut, les points de la
+ * frise et les cartes d'un visiteur sans compte.
+ */
+
+/** Cadre du dessin (gen_fond_v3.py : viewBox 0 0 1600 800, xMidYMax slice) et débord des couches (accueil-v3.css, .v3f-couche). */
+const CADRE = { l: 1600, h: 800 }
+const DEBORD = 56
+/** Le vol d'oiseaux dérive jusqu'à 18 px vers le haut (accueil-v3.css, @keyframes v3f-vol). */
+const DERIVE_VOL = 18
+
+/**
+ * Ciel du fond (nuages, vol d'oiseaux) : le cadre est calé en bas, donc la part de ciel visible dépend des proportions du
+ * bloc. Un élément à cheval sur le bord du haut était coupé net (défaut vu par Jarvis le 07/11 sur la préversion, fenêtre
+ * de 1920 x 911 px CSS : nuage de gauche coupé, 35 px visibles ; mesuré aussi pour les oiseaux à 1920 x 760). Il est
+ * masqué dans ce cas seulement : entier, il reste ; hors du bloc, il ne se voyait pas. Calcul sur la boîte de mise en
+ * page (offsetWidth et offsetHeight), pas sur le rendu, que l'arrivée et la parallaxe déplacent.
+ *
+ * Le verdict se pose sur la scène (data-coupes : la classe propre de chaque élément coupé), pas sur l'élément : le dessin
+ * est remplacé dans le DOM après ce premier jugement (mesuré le 07/11 : les nœuds jugés finissent isConnected=false,
+ * la scène reste), et un attribut posé sur lui se perdait.
+ */
+function useCielEntier(scene: React.RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const el = scene.current
+    if (!el) return
+    const juger = () => {
+      const h = el.offsetHeight
+      const s = Math.max((el.offsetWidth + DEBORD) / CADRE.l, h / CADRE.h)
+      const coupes: string[] = []
+      for (const f of el.querySelectorAll<SVGGraphicsElement>(".v3f-nuage, .v3f-vol")) {
+        const b = f.getBBox()
+        const haut = h - (CADRE.h - b.y) * s - (f.classList.contains("v3f-vol") ? DERIVE_VOL : 0)
+        const bas = h - (CADRE.h - b.y - b.height) * s
+        // Classe propre : v3f-nuage-1, v3f-nuage-2 (gen_fond_v3.py), v3f-vol.
+        if (haut < 0 && bas > 0) coupes.push(f.classList[f.classList.length - 1])
+      }
+      el.setAttribute("data-coupes", coupes.join(" "))
+      // Avant ce premier jugement (rendu serveur, avant l'hydratation), le ciel reste masqué : sans cela, le nuage coupé se
+      // voyait le temps de l'hydratation (témoin du 07/11, mesure à 400 ms).
+      el.setAttribute("data-ciel", "")
+    }
+    juger()
+    const o = new ResizeObserver(juger)
+    o.observe(el)
+    return () => o.disconnect()
+  }, [scene])
+}
+
+/**
+ * Fond du bloc du haut : le 11 en vert (ordre 2026-11-06-1418), dessiné par scripts/clairiere-v3/gen_fond_v3.py. Les
+ * plans partagent un cadre calé en bas ; ils se décalent un peu sous la souris (le plus lointain le moins), jamais sous
+ * un mouvement réduit.
+ */
+export function FondV3() {
+  const scene = useRef<HTMLDivElement>(null)
+  useCielEntier(scene)
+  useEffect(() => {
+    const el = scene.current
+    const bloc = el?.closest<HTMLElement>(".heros")
+    if (!el || !bloc || !window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return
+    let image = 0
+    const bouge = (e: PointerEvent) => {
+      const r = bloc.getBoundingClientRect()
+      const x = ((e.clientX - r.left) / r.width - 0.5) * 2
+      cancelAnimationFrame(image)
+      image = requestAnimationFrame(() => el.style.setProperty("--px", x.toFixed(3)))
+    }
+    const repos = () => el.style.setProperty("--px", "0")
+    bloc.addEventListener("pointermove", bouge)
+    bloc.addEventListener("pointerleave", repos)
+    return () => {
+      cancelAnimationFrame(image)
+      bloc.removeEventListener("pointermove", bouge)
+      bloc.removeEventListener("pointerleave", repos)
+    }
+  }, [])
+  return (
+    <div ref={scene} className="v3-scene v3f" data-fond="11v" aria-hidden="true">
+      {FOND_V3.couches.map((c, i) => (
+        <div
+          key={i}
+          className={c.role === "soleil" ? "v3f-couche v3f-soleil" : c.role === "ciel" ? "v3f-couche v3f-ciel" : "v3f-couche"}
+          style={{ "--d": `${c.profondeur}px`, "--k": i } as React.CSSProperties}
+          dangerouslySetInnerHTML={{ __html: c.svg }}
+        />
+      ))}
+    </div>
+  )
+}
+
+/** Point d'un jalon : un soleil posé sur l'horizon de la frise, levé pour la date proche. */
+export function SoleilJalon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" fill="currentColor" />
+    </svg>
+  )
+}
+
+/*
+ * Accueil sans compte (ordre 2026-11-06-1535, Matteo 14507) : sous le bloc du haut, les trois cartes de l'écran 1.3 de
+ * l'atelier (Raccourcis.tsx, Home-1c-calendrier-vide-ordi), même structure et mêmes textes, portées au style de la V3.
+ * Cartes, pastilles et motifs viennent de la base commune (../base). Raccourcis.tsx reste celui d'un compte sans date.
+ */
+const CARTES = [
+  { cle: "possibilites", href: "/mes-possibilites", titre: "Mes possibilités", texte: "Sauvegardez les formations qui vous intéressent pour les retrouver ici.", lien: "Ajouter mes formations" },
+  // Phrase retenue par Matteo (ordre 2026-11-06-1603) : pour un visiteur, « aucune date à venir » n'était pas établi, on ne connaît pas sa classe.
+  { cle: "echeances", href: "/echeances", titre: "Échéances", texte: "Les dates clés de votre année s'afficheront ici une fois votre classe connue.", lien: "Voir mes échéances" },
+  // Texte de main (décision Matteo 12697, 15/10, confirmé à l'ordre 2026-11-06-1603) : le rendez-vous de la prod est avec l'équipe.
+  { cle: "rdv", href: "/rendez-vous", titre: "Rendez-vous", texte: "Échangez 20 minutes en visio avec l'équipe de Clairière.", lien: "Prendre rendez-vous" },
+] as const
+
+/** Les trois cartes, famille de motifs retenue par Matteo (14524) : la mer. */
+export function RaccourcisV3() {
+  return (
+    <CartesV3 label="Pour commencer" style={{ height: "196px", flex: "none" }} famille="mer">
+      {CARTES.map((c) => (
+        <CarteV3 key={c.cle} cle={c.cle} href={c.href} titre={c.titre} texte={c.texte} lien={c.lien} icone={ICONES_V3[c.cle]} motif={FAMILLES.mer[c.cle]} />
+      ))}
+    </CartesV3>
+  )
+}

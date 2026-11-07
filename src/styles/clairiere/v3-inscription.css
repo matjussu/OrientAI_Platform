@@ -1,0 +1,205 @@
+/* Inscription au style de la V3 (ordre 2026-11-06-1826, vague 2, chantier a). Trois demandes de Matteo (liste du 05/11,
+   points 5, 6 et 7) : les classes rangées et mieux illustrées, les cartes de filière animées de l'intérieur au survol (plus
+   de bordure), le soleil du fond qui se lève dès l'adresse e-mail. Toutes les règles vivent sous [data-v3-inscription],
+   que Parcours.tsx pose sur le conteneur de la scène quand elle est celle de l'ordinateur ([data-parcours="ordi"], ordre
+   2026-11-07-1603) ; le téléphone reste celui de main. Les règles sur la scène elle-même s'écrivent
+   [data-v3-inscription][data-parcours="ordi"] (même élément), les autres [data-v3-inscription] <descendant>. Le parcours ne passe pas par la coquille : les variables --v3-* de la base (posées sur
+   .cq-ordi[data-version="3"]) n'y sont pas ; leurs valeurs sont reprises ici, à l'identique (voir le rapport, « À remonter
+   dans la base »). Interdits : dégradé, halo, verre, ombre floue. Les socles sont des ombres pleines, sans flou. */
+
+[data-v3-inscription] {
+  --v3-vert: #127A49; --v3-vert-2: #0E6A3E; --v3-vert-3: #0B5733; --v3-loin: #2E8C5B; --v3-pale: #CFEBD9;
+  --v3-soleil: #F6C445; --v3-soleil-fort: #D9A82A; --v3-encre: #14352A; --v3-blanc: #FFFEFA; --v3-ligne: #DCE8DF;
+  --v3-socle: #CFE0D3; --v3-vert-doux: #EEF6F0;
+  --v3-r-bloc: 22px; --v3-r-bouton: 12px;
+  --v3-sortie: cubic-bezier(.22,1,.36,1); --v3-ressort: cubic-bezier(.34,1.5,.64,1); --v3-rebond: cubic-bezier(.34,1.4,.64,1);
+}
+
+/* ---------- 3. Le soleil du fond (demande 7) ----------
+   Main : un seul cran pour l'e-mail, le code et la date (data-etape="1", translateY(112) : sous les arbres, invisible),
+   puis 78, 46, 20 et 8 ; le soleil n'apparaissait qu'à « Dernière chose » (captures avant/, 06/11). Ici, un cran par
+   écran, lu sur data-ecran (le nom de l'étape, déjà posé par la scène) : il pointe au-dessus des arbres dès l'adresse
+   e-mail et monte à chaque étape jusqu'à la fin du parcours. Le soleil devient celui de l'accueil V3 : un disque plein
+   couleur soleil, sans les deux anneaux pâles autour (ils faisaient halo). La transition de main (1100 ms) est gardée :
+   le soleil monte pendant que l'écran change. Valeurs en unités du dessin de la forêt (1280 x 860). */
+[data-v3-inscription][data-parcours="ordi"] .astre circle:nth-child(-n+2) { display: none; }
+[data-v3-inscription][data-parcours="ordi"] .astre circle:nth-child(3) { fill: var(--v3-soleil); r: 88px; }
+[data-v3-inscription][data-parcours="ordi"] .scene .astre { transform: translateY(-26px); }
+[data-v3-inscription][data-parcours="ordi"] .scene:is([data-ecran="courriel"], [data-ecran="refus"]) .astre { transform: translateY(46px); }
+[data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="code"] .astre { transform: translateY(34px); }
+[data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="naissance"] .astre { transform: translateY(22px); }
+[data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="classe"] .astre { transform: translateY(10px); }
+[data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="filiere"] .astre { transform: translateY(-2px); }
+[data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="prenom"] .astre { transform: translateY(-14px); }
+[data-v3-inscription][data-parcours="ordi"] .scene:is([data-ecran="bienvenue"], [data-ecran="mineur"], [data-ecran="envoye"]) .astre { transform: translateY(-26px); }
+[data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="paiement"] .astre { transform: translateY(-38px); }
+[data-v3-inscription][data-parcours="ordi"] .scene[data-fin="oui"] .astre { transform: translateY(-60px); }
+/* Derrière une grille de cartes (classes, filières, offres), le soleil levé passait dans les espaces entre les cartes et
+   sous leur bas : une bande et un liseré jaunes, lus comme un défaut (relecture de Claudette, 06/11, captures apres/).
+   Sur ces trois écrans il s'efface (opacité, aucun aplat ajouté) tout en continuant de monter à son cran : à l'écran
+   ouvert suivant, il réapparaît plus haut. La montée reste visible sur l'e-mail, le code, la date et le prénom, et le
+   long des passages. Opacité en 500 ms, la montée garde les 1100 ms de main. */
+[data-v3-inscription][data-parcours="ordi"] .scene .astre { transition: transform 1100ms cubic-bezier(.22,1,.36,1), opacity 500ms ease; }
+[data-v3-inscription][data-parcours="ordi"] .scene:is([data-ecran="classe"], [data-ecran="filiere"], [data-ecran="bienvenue"]) .astre { opacity: 0; }
+
+/* ---------- Commun aux cartes de classe et de filière ----------
+   Coins de 22 (cartes de l'accueil), cartes droites (la rotation de main, --rot, passe à 0), et le survol 2 retenu par
+   Matteo (14524) : la carte se lève de 4 px sur un socle plat, sans ombre floue ni bordure ; une seule petite vie à
+   l'intérieur. La carte suivait la souris en perspective (v.penche, transform en style en ligne) : neutralisé ici. */
+[data-v3-inscription][data-parcours="ordi"] .scene:is([data-ecran="classe"], [data-ecran="filiere"]) button.ca {
+  --rot: 0deg !important;
+  border-radius: var(--v3-r-bloc);
+  box-shadow: 0 0 0 var(--socle, transparent);
+}
+[data-v3-inscription][data-parcours="ordi"] .scene:is([data-ecran="classe"], [data-ecran="filiere"]) button.ca:hover,
+[data-v3-inscription][data-parcours="ordi"] .scene:is([data-ecran="classe"], [data-ecran="filiere"]) button.ca[data-on="oui"] {
+  transform: translateY(-4px) !important;
+  box-shadow: 0 4px 0 var(--socle);
+  z-index: 1;
+}
+/* La coche reste, en pastille ronde qui rebondit en arrivant : c'est elle qui dit « choisi », avec la carte levée sur son
+   socle (sans la bordure de 4 px de main). */
+[data-v3-inscription][data-parcours="ordi"] .scene:is([data-ecran="classe"], [data-ecran="filiere"]) .ca-coche { width: 30px; height: 30px; right: 12px; top: 12px; background: var(--v3-encre); color: var(--v3-blanc); }
+[data-v3-inscription][data-parcours="ordi"] .scene:is([data-ecran="classe"], [data-ecran="filiere"]) button.ca[data-on="oui"] .ca-coche { animation: v3i-coche 420ms var(--v3-ressort) both; }
+@keyframes v3i-coche { from { transform: scale(.4); opacity: 0; } }
+[data-v3-inscription][data-parcours="ordi"] .scene:is([data-ecran="classe"], [data-ecran="filiere"]) button.ca:focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 3px; }
+
+/* ---------- 1. Classes (demande 5) : un vrai tri, des paysages ----------
+   Le tri reprend celui que Matteo a dessiné en I14-C (« Au lycée », « Après le bac ») : à gauche une colonne pour le
+   lycée, à droite les neuf classes d'après le bac, une rangée par étape (BTS, BUT, Prépa ; les trois licences ; les deux
+   masters et « Autre »). Les intitulés sont posés par la feuille (::before et ::after de la grille) : la scène est un
+   fichier généré, on n'y écrit pas. Ordre du DOM et des tabulations inchangé (Seconde, Première, Terminale, puis BTS...).
+   Cartes blanches à contour fin, comme celles de l'accueil (repos 1), chacune avec un motif de la base
+   (IllustrationsClassesV3.tsx) ; les petits arbres de main sont retirés. */
+[data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="classe"] .ca-tout {
+  width: 920px !important;
+  grid-template-columns: minmax(0, 1fr) 6px repeat(3, minmax(0, 1fr)) !important;
+  grid-auto-rows: auto;
+  column-gap: 12px !important;
+  row-gap: 10px !important;
+  margin-top: 2px !important;
+}
+/* La flèche Retour au bord gauche de la colonne (recette de Matteo du 05/11, contrôlée par sans-defilement.verif.mjs) : la
+   grille passe de 760 à 920 px, centrée dans la scène de 1280, son bord recule de 80 px ; parcours.css posait 260 px pour
+   760 (mesure du 07/11 à 1536 x 695 : grille à 308 px, retour resté à 388). */
+[data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="classe"] { --retour-g: 180px; }
+[data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="classe"] .ca-tout::before,
+[data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="classe"] .ca-tout::after {
+  grid-row: 1; align-self: end; padding: 0 0 0 4px;
+  font-size: 15px; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; color: var(--v3-encre);
+  animation: entre 460ms var(--v3-sortie) both;
+}
+[data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="classe"] .ca-tout::before { content: "Au lycée"; grid-column: 1; }
+[data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="classe"] .ca-tout::after { content: "Après le bac"; grid-column: 3 / 6; }
+[data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="classe"] .ca-tout > :nth-child(-n+3) { grid-column: 1; }
+[data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="classe"] .ca-tout > :nth-child(1) { grid-row: 2; }
+[data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="classe"] .ca-tout > :nth-child(2) { grid-row: 3; }
+[data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="classe"] .ca-tout > :nth-child(3) { grid-row: 4; }
+[data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="classe"] .ca-tout > :nth-child(n+4):nth-child(-n+6) { grid-row: 2; }
+[data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="classe"] .ca-tout > :nth-child(n+7):nth-child(-n+9) { grid-row: 3; }
+[data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="classe"] .ca-tout > :nth-child(n+10) { grid-row: 4; }
+[data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="classe"] .ca-tout > :is(:nth-child(4), :nth-child(7), :nth-child(10)) { grid-column: 3; }
+[data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="classe"] .ca-tout > :is(:nth-child(5), :nth-child(8), :nth-child(11)) { grid-column: 4; }
+[data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="classe"] .ca-tout > :is(:nth-child(6), :nth-child(9), :nth-child(12)) { grid-column: 5; }
+
+[data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="classe"] button.ca {
+  --socle: var(--v3-socle);
+  height: calc(118px + 22px * var(--t, 1)) !important;
+  background: var(--v3-blanc) !important;
+  color: var(--v3-encre) !important;
+  box-shadow: inset 0 0 0 1.5px var(--v3-ligne), 0 0 0 var(--v3-socle);
+}
+[data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="classe"] button.ca:hover { box-shadow: inset 0 0 0 1.5px #D2E2D6, 0 4px 0 var(--v3-socle); }
+/* Choisie : la surface douce de l'accueil (vert doux) en plus de la coche et du socle. */
+[data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="classe"] button.ca[data-on="oui"] { background: var(--v3-vert-doux) !important; box-shadow: inset 0 0 0 1.5px #D2E2D6, 0 4px 0 var(--v3-socle); }
+[data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="classe"] .ca-bois { display: none; }
+[data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="classe"] .ca-nom { left: 18px; top: 16px; font-size: 21px !important; }
+[data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="classe"] .ca-coche { background: var(--v3-vert); }
+
+/* Le motif : cadre de l'accueil (160 x 84), agrandi de 22 % (la carte est plus haute que le texte d'une carte de
+   l'accueil), calé en bas à droite. Sa moitié gauche reste basse : le nom de la classe passe au-dessus. */
+[data-v3-inscription] .v3i-motif { position: absolute; right: 0; bottom: 0; width: 196px; height: 103px; pointer-events: none; overflow: visible; transform-origin: 50% 100%; transition: transform 500ms var(--v3-sortie); }
+[data-v3-inscription] .v3i-motif :is(.r3-plan, .r3-soleil, .r3-bateau, .r3-arbre) { transition: transform 500ms var(--v3-sortie); }
+[data-v3-inscription] .v3i-motif .r3-arbre { transform-box: fill-box; transform-origin: 50% 100%; transition: transform 700ms var(--v3-rebond); }
+[data-v3-inscription] .v3i-motif .r3-bateau { transform-box: fill-box; transform-origin: 50% 85%; }
+/* Survol 2 de l'accueil, tel quel : le dessin grossit de 4 % depuis son pied, les plans glissent de 1 à 3 px ; une seule
+   vie : le soleil se lève (Terminale, Prépa, Licence 3), le voilier tangue (Autre), sinon un coup de vent couche les
+   arbres, celui du parcours (les rafales entre deux écrans). */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-v3-inscription] button.ca:hover .v3i-motif { transform: scale(1.04); }
+  [data-v3-inscription] button.ca:hover .v3i-motif .r3-plan[data-z="0"] { transform: translateX(-1px); }
+  [data-v3-inscription] button.ca:hover .v3i-motif .r3-plan[data-z="1"] { transform: translateX(-2px); }
+  [data-v3-inscription] button.ca:hover .v3i-motif .r3-plan[data-z="2"] { transform: translateX(-3px); }
+  [data-v3-inscription] button.ca:hover .v3i-motif .r3-soleil { transform: translateY(-4px); }
+  [data-v3-inscription] button.ca:hover .v3i-motif .r3-bateau { animation: v3i-tangue 1.6s ease-in-out infinite alternate; }
+  [data-v3-inscription] button.ca:hover .v3i-motif:not(:has(.r3-soleil, .r3-bateau)) .r3-arbre { transform: skewX(-7deg); }
+}
+@keyframes v3i-tangue { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+
+/* ---------- 2. Filières (demande 6) : l'intérieur s'anime, plus de bordure ----------
+   Couleurs (décisions 2, 3 et 10 de Matteo, 14570) : les quatre couleurs vives de main restent, rouge et violet compris,
+   et les dessins gardent leurs teintes. Chaque carte a un socle plat de sa couleur, un ton plus sombre (rouge et violet :
+   les teintes sombres de leurs propres dessins, #8F1E07 et #321A80). */
+[data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="filiere"] button.ca[style*="rgb(246, 196, 69)"] { --socle: var(--v3-soleil-fort); }
+[data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="filiere"] button.ca[style*="rgb(18, 122, 73)"] { --socle: var(--v3-vert-3); }
+[data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="filiere"] button.ca[style*="rgb(223, 58, 23)"] { --socle: #8F1E07; }
+[data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="filiere"] button.ca[style*="rgb(90, 55, 214)"] { --socle: #321A80; }
+[data-v3-inscription][data-parcours="ordi"] .scene[data-ecran="filiere"] button.ca[style*="rgb(18, 122, 73)"] .ca-coche { background: var(--v3-blanc); color: var(--v3-vert); }
+
+/* L'illustration ne bouge plus d'un bloc (main : -5 px, -3 degrés, 104 %) : ce sont ses pièces qui vivent. */
+[data-v3-inscription] .scene[data-ecran="filiere"] button.ca:hover .ca-ill { transform: none; }
+[data-v3-inscription] .scene[data-ecran="filiere"] .ca-ill svg > * { transform-box: view-box; transition: transform 700ms var(--v3-ressort); }
+
+/* Une vie par carte, au survol, et gardée tant que la carte est choisie (data-on="oui"). Les cartes du lycée (une rangée
+   de deux ou trois) : le livre ouvre sa page, les engrenages tournent, le marteau frappe. Celles d'après le bac (huit) :
+   les orbites tournent, le coeur bat, la balance penche, la courbe monte, la réponse arrive, la seconde personne se
+   lève, les couleurs sautent, l'aiguille cherche le nord. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Lycée : la rangée qui n'a pas de quatrième carte. */
+  [data-v3-inscription] .scene[data-ecran="filiere"] .ca-tout:not(:has(> :nth-child(4))) > :nth-child(1):is(:hover, [data-on="oui"]) .ca-ill svg > :is(:nth-child(2), :nth-child(4)) { transform-origin: 50px 57px; transform: skewY(-9deg); }
+  [data-v3-inscription] .scene[data-ecran="filiere"] .ca-tout:not(:has(> :nth-child(4))) > :nth-child(2) .ca-ill svg > :is(:nth-child(1), :nth-child(2)) { transform-origin: 40px 56px; transition-duration: 1100ms; }
+  [data-v3-inscription] .scene[data-ecran="filiere"] .ca-tout:not(:has(> :nth-child(4))) > :nth-child(2) .ca-ill svg > :is(:nth-child(3), :nth-child(4)) { transform-origin: 74px 30px; transition-duration: 1100ms; }
+  [data-v3-inscription] .scene[data-ecran="filiere"] .ca-tout:not(:has(> :nth-child(4))) > :nth-child(2):is(:hover, [data-on="oui"]) .ca-ill svg > :is(:nth-child(1), :nth-child(2)) { transform: rotate(45deg); }
+  [data-v3-inscription] .scene[data-ecran="filiere"] .ca-tout:not(:has(> :nth-child(4))) > :nth-child(2):is(:hover, [data-on="oui"]) .ca-ill svg > :is(:nth-child(3), :nth-child(4)) { transform: rotate(-70deg); }
+  [data-v3-inscription] .scene[data-ecran="filiere"] .ca-tout:not(:has(> :nth-child(4))) > :nth-child(3) .ca-ill svg > :nth-child(1) { transform-origin: 50px 50px; transform: rotate(42deg); }
+  [data-v3-inscription] .scene[data-ecran="filiere"] .ca-tout:not(:has(> :nth-child(4))) > :nth-child(3):is(:hover, [data-on="oui"]) .ca-ill svg > :nth-child(1) { animation: v3i-frappe 900ms var(--v3-sortie) both; }
+  /* Après le bac : la grille de huit. */
+  [data-v3-inscription] .scene[data-ecran="filiere"] .ca-tout:has(> :nth-child(4)) > :nth-child(1) .ca-ill svg > :nth-child(n+2) { transform-origin: 50px 52px; transition-duration: 1200ms; transition-timing-function: var(--v3-sortie); }
+  [data-v3-inscription] .scene[data-ecran="filiere"] .ca-tout:has(> :nth-child(4)) > :nth-child(1) .ca-ill svg > :nth-child(2) { transform: rotate(0deg); }
+  [data-v3-inscription] .scene[data-ecran="filiere"] .ca-tout:has(> :nth-child(4)) > :nth-child(1) .ca-ill svg > :nth-child(3) { transform: rotate(60deg); }
+  [data-v3-inscription] .scene[data-ecran="filiere"] .ca-tout:has(> :nth-child(4)) > :nth-child(1) .ca-ill svg > :nth-child(4) { transform: rotate(120deg); }
+  [data-v3-inscription] .scene[data-ecran="filiere"] .ca-tout:has(> :nth-child(4)) > :nth-child(1):is(:hover, [data-on="oui"]) .ca-ill svg > :nth-child(2) { transform: rotate(60deg); }
+  [data-v3-inscription] .scene[data-ecran="filiere"] .ca-tout:has(> :nth-child(4)) > :nth-child(1):is(:hover, [data-on="oui"]) .ca-ill svg > :nth-child(3) { transform: rotate(120deg); }
+  [data-v3-inscription] .scene[data-ecran="filiere"] .ca-tout:has(> :nth-child(4)) > :nth-child(1):is(:hover, [data-on="oui"]) .ca-ill svg > :nth-child(4) { transform: rotate(180deg); }
+  [data-v3-inscription] .scene[data-ecran="filiere"] .ca-tout:has(> :nth-child(4)) > :nth-child(2):is(:hover, [data-on="oui"]) .ca-ill svg > * { transform-origin: 50px 56px; animation: v3i-bat 1100ms ease-in-out both; }
+  [data-v3-inscription] .scene[data-ecran="filiere"] .ca-tout:has(> :nth-child(4)) > :nth-child(3):is(:hover, [data-on="oui"]) .ca-ill svg > :is(:nth-child(3), :nth-child(5), :nth-child(6), :nth-child(7)) { transform-origin: 50px 23px; transform: rotate(-7deg); }
+  [data-v3-inscription] .scene[data-ecran="filiere"] .ca-tout:has(> :nth-child(4)) > :nth-child(4):is(:hover, [data-on="oui"]) .ca-ill svg > :is(:nth-child(4), :nth-child(5)) { transform: translate(3px, -5px); }
+  [data-v3-inscription] .scene[data-ecran="filiere"] .ca-tout:has(> :nth-child(4)) > :nth-child(4) .ca-ill svg > :is(:nth-child(1), :nth-child(2), :nth-child(3)) { transform-box: fill-box; transform-origin: 50% 100%; }
+  [data-v3-inscription] .scene[data-ecran="filiere"] .ca-tout:has(> :nth-child(4)) > :nth-child(5):is(:hover, [data-on="oui"]) .ca-ill svg > :nth-child(3) { transform: translate(-4px, -5px); }
+  [data-v3-inscription] .scene[data-ecran="filiere"] .ca-tout:has(> :nth-child(4)) > :nth-child(6):is(:hover, [data-on="oui"]) .ca-ill svg > :is(:nth-child(3), :nth-child(4)) { transform: translateY(-6px); }
+  [data-v3-inscription] .scene[data-ecran="filiere"] .ca-tout:has(> :nth-child(4)) > :nth-child(7):is(:hover, [data-on="oui"]) .ca-ill svg > :nth-child(n+2) { animation: v3i-saute 700ms var(--v3-sortie) both; }
+  [data-v3-inscription] .scene[data-ecran="filiere"] .ca-tout:has(> :nth-child(4)) > :nth-child(7):is(:hover, [data-on="oui"]) .ca-ill svg > :nth-child(3) { animation-delay: 90ms; }
+  [data-v3-inscription] .scene[data-ecran="filiere"] .ca-tout:has(> :nth-child(4)) > :nth-child(7):is(:hover, [data-on="oui"]) .ca-ill svg > :nth-child(4) { animation-delay: 180ms; }
+  [data-v3-inscription] .scene[data-ecran="filiere"] .ca-tout:has(> :nth-child(4)) > :nth-child(7):is(:hover, [data-on="oui"]) .ca-ill svg > :nth-child(5) { animation-delay: 270ms; }
+  [data-v3-inscription] .scene[data-ecran="filiere"] .ca-tout:has(> :nth-child(4)) > :nth-child(8) .ca-ill svg > :nth-child(3) { transform-origin: 50px 50px; transition-duration: 1300ms; transition-timing-function: var(--v3-rebond); }
+  [data-v3-inscription] .scene[data-ecran="filiere"] .ca-tout:has(> :nth-child(4)) > :nth-child(8):is(:hover, [data-on="oui"]) .ca-ill svg > :nth-child(3) { transform: rotate(205deg); }
+}
+@keyframes v3i-frappe { 0% { transform: rotate(42deg); } 35% { transform: rotate(24deg); } 62% { transform: rotate(47deg); } 100% { transform: rotate(42deg); } }
+@keyframes v3i-bat { 0%, 100% { transform: scale(1); } 18% { transform: scale(1.09); } 34% { transform: scale(1); } 52% { transform: scale(1.06); } 70% { transform: scale(1); } }
+@keyframes v3i-saute { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-6px); } }
+
+/* ---------- Boutons de l'inscription ----------
+   « Recevoir mon code », « Continuer » : le bouton vert de la V3 (coins de 12), comme Envoyer à l'accueil. Seulement sur
+   les écrans de l'inscription : les offres et le paiement sont l'autre chantier. */
+[data-v3-inscription][data-parcours="ordi"] .scene:is([data-ecran="courriel"], [data-ecran="code"], [data-ecran="prenom"], [data-ecran="refus"]) .action { border-radius: var(--v3-r-bouton); background: var(--v3-vert); color: var(--v3-blanc); transition: background-color 180ms ease; }
+[data-v3-inscription][data-parcours="ordi"] .scene:is([data-ecran="courriel"], [data-ecran="code"], [data-ecran="prenom"], [data-ecran="refus"]) .action:hover { background: var(--v3-vert-2); }
+
+/* ---------- Mouvement réduit ----------
+   Main coupe déjà toute animation de la scène et rend ses transitions instantanées (parcours.css). Ici : aucune carte ne
+   se lève, aucune pièce ne bouge ; le choix se lit par la coche et le socle, la carte reste à sa place. */
+@media (prefers-reduced-motion: reduce) {
+  [data-v3-inscription][data-parcours="ordi"] .scene:is([data-ecran="classe"], [data-ecran="filiere"]) button.ca:is(:hover, [data-on="oui"]) { transform: none !important; }
+  [data-v3-inscription] .v3i-motif, [data-v3-inscription] .v3i-motif * { transform: none !important; animation: none !important; }
+  [data-v3-inscription] .scene[data-ecran="filiere"] .ca-ill, [data-v3-inscription] .scene[data-ecran="filiere"] .ca-ill svg > * { animation: none !important; }
+  [data-v3-inscription] .scene[data-ecran="filiere"] button.ca:hover .ca-ill { transform: none !important; }
+}

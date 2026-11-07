@@ -11,6 +11,8 @@ import {
 } from "@/lib/clairiere/possibilites"
 import { lieuLisible } from "@/lib/panneau/noms"
 import type { Item } from "@/lib/storage/possibilites"
+// Style de l'accueil retenu (ordre 2026-11-06-1603, D) : tout y est sous [data-version="3"][data-ecran="possibilites"].
+import "@/styles/clairiere/v3-possibilites.css"
 
 import { Coquille, useCoquille } from "../Coquille"
 import { TitrePage } from "../TitrePage"
@@ -227,6 +229,7 @@ function placerRangees(cs: Couloir[]): number[][] {
 
 function Frise({ page }: { page: Page }) {
   const rangs = placerRangees(page.couloirs)
+  // V3 : chaque année porte un demi-disque vert sur la ligne des années (classe de la base).
   return (
     <div className="frise-p" role="list" aria-label="Formations sauvegardées, rangées par année d'études">
       {" "}
@@ -241,6 +244,7 @@ function Frise({ page }: { page: Page }) {
       <span aria-hidden="true" style={{ gridRow: "1" }} />{" "}
       {["1RE ANNÉE", "2E ANNÉE", "3E ANNÉE", "4E ANNÉE", "5E ANNÉE", "ENSUITE"].map((a, k) => (
         <span key={a} className="frise-an" aria-hidden="true" style={{ gridColumn: String(k + 2) }}>
+          <i className="v3-demi-soleil" data-teinte="vert" />
           {a}
         </span>
       ))}
@@ -298,11 +302,12 @@ function Barre({ f, ligne, page }: { f: Formation; ligne: number; page: Page }) 
 }
 
 function Legende({ page }: { page: Page }) {
+  // V3 : la famille de la pastille, que la feuille V3 teinte (la teinte de main reste en ligne).
   return (
     <div className="legende-p">
       {legende(page.items.map((i) => i.instantane.type)).map((l) => (
         <span key={l.famille}>
-          <i style={TEINTE_LEGENDE[l.famille]} />
+          <i style={TEINTE_LEGENDE[l.famille]} data-famille={l.famille} />
           {l.libelle}
         </span>
       ))}
@@ -443,6 +448,7 @@ function Contenu({ vue }: { vue: "ordi" | "tel" }): ReactNode {
 export function MesPossibilites() {
   return (
     <Coquille
+      ecran="possibilites"
       ordi={<Contenu vue="ordi" />}
       tel={<Contenu vue="tel" />}
       styleTel={{ position: "relative", overflow: "hidden", background: "#F4F1E8", padding: "8px", display: "flex", flexDirection: "column", gap: "8px" }}

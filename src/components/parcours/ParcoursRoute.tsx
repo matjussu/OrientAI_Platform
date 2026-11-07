@@ -5,10 +5,11 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 
 import { useConversations } from "@/contexts/conversations-context"
 import { useDroits } from "@/contexts/droits-context"
+import { sortieDouce } from "@/lib/clairiere/sortie-v3"
 import * as api from "@/lib/parcours/api"
 import { cheminDeLEtape, etapeDuChemin, modeDuChemin, retourSur } from "@/lib/parcours/routes"
 
-import { Parcours } from "./Parcours"
+import { coteParcours, Parcours } from "./Parcours"
 import { StripeCadre, useCadreStripe, type ResultatPaiement } from "./StripeCadre"
 
 /** Le parcours continue sans chargement de page : sans cette relecture, le compte précédent restait dans la barre, et rien ne se synchronisait jusqu'au chargement suivant. */
@@ -171,7 +172,9 @@ function Dedans() {
         if (retour !== "/") p.set("retour", retour)
         router.push(p.size ? `${c}?${p}` : c)
       },
-      sortir: (c: string) => router.push(c),
+      // À l'ordinateur (V3), la scène s'efface doucement avant de rendre la page du site (sortie-v3.ts) ; le téléphone sort
+      // comme dans main.
+      sortir: (c: string) => (coteParcours() === "ordi" ? sortieDouce(() => router.push(c), true) : router.push(c)),
     }),
     [moi, offres, retour, depuis, router, droits.rafraichir, jeton, idSession, relireCompte],
   )

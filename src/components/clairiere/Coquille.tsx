@@ -8,6 +8,10 @@ import { useRouter } from "next/navigation"
 import { DUREES } from "@/lib/clairiere/mouvement"
 import { auPartageDuContenu } from "@/lib/clairiere/scene"
 import "@/styles/clairiere/reglages.css"
+// Style V3 de l'ordinateur (ordre 2026-11-07-1603) et base commune : tout y est sous .cq-ordi[data-version="3"], que la
+// coquille pose toujours à l'ordinateur ; le téléphone n'en est pas touché.
+import "@/styles/clairiere/accueil-v3.css"
+import "@/styles/clairiere/base-v3.css"
 
 import { BarreLaterale } from "./BarreLaterale"
 import { MenuTelephone } from "./MenuTelephone"
@@ -48,6 +52,11 @@ interface ContexteCoquille {
   pageEnRecul: boolean
   /** La fiche formation du téléphone signale son ouverture et sa fermeture (HoteFiche). */
   poserFicheTel: (ouverte: boolean) => void
+  /**
+   * 3 dans l'arbre de l'ordinateur, où le style V3 est celui de la prod (ordre 2026-11-07-1603) ; absent dans celui du
+   * téléphone, qui reste celui de main tant qu'il n'est pas porté. Un composant rendu dans les deux arbres le lit ici.
+   */
+  version?: 3
 }
 
 const Contexte = createContext<ContexteCoquille | null>(null)
@@ -67,6 +76,12 @@ interface Props {
   tel: ReactNode
   /** Conteneur de la page du téléphone (l'atelier le varie : 1.1 en ligne, 5.1 en colonne). */
   styleTel?: CSSProperties
+  /**
+   * Écran porté au style de la V3 par la base commune (ordre 2026-11-06-1603, C) : son nom (« echeances »...). Les
+   * variables de main y prennent les valeurs de la V3 dans la zone de contenu de l'ordinateur (base-v3.css). L'accueil
+   * ne le passe pas.
+   */
+  ecran?: string
 }
 
 function Fournisseur({ children }: { children: ReactNode }) {
@@ -155,17 +170,22 @@ export function Coquille(props: Props) {
   )
 }
 
-function CoquilleAtelier({ ordi, tel, styleTel = { background: "#F4F1E8", padding: "8px", display: "flex" } }: Props) {
-  const { menuOuvert, repliee, pageEnRecul } = useCoquille()
+function CoquilleAtelier({ ordi, tel, ecran, styleTel = { background: "#F4F1E8", padding: "8px", display: "flex" } }: Props) {
+  const coquille = useCoquille()
+  const { menuOuvert, repliee, pageEnRecul } = coquille
+  // L'arbre de l'ordinateur lit version 3 ; celui du téléphone, le contexte de main (ordre 2026-11-07-1603).
+  const ordiV3 = useMemo(() => ({ ...coquille, version: 3 as const }), [coquille])
   return (
     <>
-      <div className="cq-ordi" style={{ width: "100%", height: "100dvh", background: "#F4F1E8", padding: "12px", display: "flex", gap: "12px", fontFamily: POLICE, color: "#1F3D2B" }}>
+      <Contexte.Provider value={ordiV3}>
+      <div className="cq-ordi" data-version="3" data-ecran={ecran} style={{ width: "100%", height: "100dvh", background: "#F4F1E8", padding: "12px", display: "flex", gap: "12px", fontFamily: POLICE, color: "#1F3D2B" }}>
         <ColonneBarre repliee={repliee} />
         <SymboleReplie repliee={repliee} />
         {/* Zone de contenu nommée : transitions entre pages (src/lib/clairiere/scene.ts). Aucun élément ajouté ; seule une
             navigation (paire de part et d'autre) l'anime, jamais une mise à jour dans la page (default « none »). */}
         <ViewTransition name="contenu-ordi" share="vt-contenu" default="none" onShare={auPartageDuContenu}>{ordi}</ViewTransition>
       </div>
+      </Contexte.Provider>
 
       <div className="cq-tel" style={{ width: "100%", height: "100dvh", position: "relative", overflow: "hidden", fontFamily: POLICE, color: "#1F3D2B" }}>
         <div data-page-tel="" aria-hidden={pageEnRecul || undefined} inert={pageEnRecul} style={{ width: "100%", height: "100%", ...styleTel }}>
@@ -197,12 +217,14 @@ function ColonneBarre({ repliee, classe }: { repliee: boolean; classe?: string }
  * Les mini-barres des pages lui gardent sa place (.logo-place). Deux teintes : sombre sur le héros de l'accueil.
  */
 function SymboleReplie({ repliee }: { repliee: boolean }) {
+  // V3 à l'ordinateur : le symbole de la V3 (public/clairiere/v3) ; la coquille ancienne (pages de documents) garde celui de main.
+  const dossier = useCoquille().version === 3 ? "/clairiere/v3/symbole" : "/clairiere/symbole"
   return (
     <Link className="logo-coin" href="/" aria-label="Clairière, accueil" data-visible={repliee || undefined}>
       {/* eslint-disable-next-line @next/next/no-img-element -- logo officiel servi tel quel, tailles de l'atelier */}
-      <img className="logo-coin-sombre" src="/clairiere/symbole-sombre.svg" alt="" width={27} height={27} />
+      <img className="logo-coin-sombre" src={`${dossier}-sombre.svg`} alt="" width={27} height={27} />
       {/* eslint-disable-next-line @next/next/no-img-element -- logo officiel servi tel quel, tailles de l'atelier */}
-      <img className="logo-coin-clair" src="/clairiere/symbole-clair.svg" alt="" width={27} height={27} />
+      <img className="logo-coin-clair" src={`${dossier}-clair.svg`} alt="" width={27} height={27} />
     </Link>
   )
 }

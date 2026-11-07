@@ -1,0 +1,136 @@
+/* Accueil de l'ordinateur au style V3 « vallon vif » (accueil retenu par Matteo, ordres 2026-11-05-1950 à 2026-11-06-1603 ;
+   en prod par l'ordre 2026-11-07-1603). Tout est sous .cq-ordi[data-version="3"], que la coquille pose toujours à
+   l'ordinateur : le téléphone n'en est pas touché. Valeurs : offres_a.py (VERT, SOLEIL, FORET, BLANC, TONS_F) et fonds
+   relevés sur les captures du 05/11 (#FBF9F3). Aucun dégradé, halo, grain ni carte qui se soulève : au survol, seuls
+   les éléments intérieurs bougent. */
+.cq-ordi[data-version="3"] {
+  --r-vert: #127A49; --r-vert-2: #0E6A3E; --r-vert-3: #0B5733; --r-soleil: #F6C445; --r-encre: #14352A;
+  --r-blanc: #FFFEFA; --r-encre-2: #4A5C50;
+  color: var(--r-encre) !important;
+}
+.cq-ordi[data-version="3"] .side { box-shadow: none !important; }
+.cq-ordi[data-version="3"] .side .grain { display: none; }
+.cq-ordi[data-version="3"] :is(.side .nav a i, .side .carte-compte, .btn-nouvelle) { box-shadow: none !important; }
+.cq-ordi[data-version="3"] .btn-nouvelle { border-radius: 14px; font-weight: 700; }
+.cq-ordi[data-version="3"] .heros { box-shadow: none !important; }
+.cq-ordi[data-version="3"] .heros form.champ { box-shadow: none !important; border-radius: 18px; background: var(--r-blanc); }
+.cq-ordi[data-version="3"] .heros .champ textarea::placeholder { color: var(--r-encre-2); }
+.cq-ordi[data-version="3"] .heros :is(.envoyer, .micro) { border-radius: 12px; }
+.cq-ordi[data-version="3"] .frise { background: var(--r-blanc); border: 0; }
+.cq-ordi[data-version="3"] .jalon .pt { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.cq-ordi[data-version="3"] :is(.puce, .envoyer, .micro, .frise-tete a):focus-visible { outline: 3px solid var(--r-encre); outline-offset: 2px; }
+.cq-ordi[data-version="3"] .heros :is(.puce):focus-visible { outline-color: var(--r-blanc); }
+
+.cq-ordi[data-version="3"] { background: #FBF9F3 !important; }
+.cq-ordi[data-version="3"] .side { background: var(--r-encre) !important; }
+.cq-ordi[data-version="3"] .side .nav a i { background: var(--r-vert) !important; }
+.cq-ordi[data-version="3"] .side .nav a { transition: padding-left 260ms cubic-bezier(.22,1,.36,1), background-color 160ms ease; }
+.cq-ordi[data-version="3"] .side .nav a:hover { background: #1F4A3A; padding-left: 14px; }
+.cq-ordi[data-version="3"] .side .ico:hover { background: #1F4A3A; }
+.cq-ordi[data-version="3"] .side .side-sep { background: #1F4A3A !important; }
+.cq-ordi[data-version="3"] .side .carte-compte { background: #1F4A3A !important; }
+.cq-ordi[data-version="3"] .side .avatar { background: var(--r-vert) !important; color: var(--r-blanc); }
+.cq-ordi[data-version="3"] .btn-nouvelle { background: var(--r-vert); color: var(--r-blanc); }
+
+.cq-ordi[data-version="3"] .heros { background: var(--r-vert) !important; padding-bottom: 64px !important; }
+.cq-ordi[data-version="3"] .heros .mini-barre { background: var(--r-vert-3) !important; box-shadow: none !important; }
+.cq-ordi[data-version="3"] .heros .salut { color: var(--r-blanc); }
+.cq-ordi[data-version="3"] .heros .salut span { color: #CFEBD9 !important; }
+.cq-ordi[data-version="3"] .heros .badge-sources svg { color: var(--r-vert); }
+.cq-ordi[data-version="3"] .heros .envoyer { background: var(--r-vert); color: var(--r-blanc); }
+.cq-ordi[data-version="3"] .heros .envoyer svg { transition: transform 300ms cubic-bezier(.22,1,.36,1); }
+.cq-ordi[data-version="3"] .heros .envoyer:hover svg { transform: translate(2px, -2px) rotate(45deg); }
+.cq-ordi[data-version="3"] .heros .micro { background: transparent; border: 1.5px solid rgba(18,122,73,.45); color: var(--r-vert); }
+.cq-ordi[data-version="3"] .heros .puce { border-radius: 12px; background: var(--r-vert); box-shadow: inset 0 0 0 1.5px rgba(255,254,250,.6); color: var(--r-blanc); font-weight: 600; transition: background-color 180ms ease, color 180ms ease; }
+.cq-ordi[data-version="3"] .heros .puce:hover { background: var(--r-blanc); color: var(--r-vert); }
+/* Mur de l'accueil (19.5) : il a la couleur de ce bloc, il passe à l'encre ici seulement (avenant, accord de Jarvis). */
+.cq-ordi[data-version="3"] .heros .mu-carte { background: var(--r-encre) !important; }
+
+.v3-scene { --px: 0; position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: inherit; }
+@keyframes v3-monte { from { transform: translateY(60%); } }
+@keyframes v3-vent { 0% { transform: skewX(calc(var(--a) * -1)); } 50% { transform: skewX(var(--a)); } 100% { transform: skewX(calc(var(--a) * -1)); } }
+
+.cq-ordi[data-version="3"] .frise h2 { color: var(--r-encre); font-size: 18px; }
+.cq-ordi[data-version="3"] .frise-tete a { color: var(--r-vert); font-weight: 700; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; transition: text-underline-offset 220ms ease; }
+.cq-ordi[data-version="3"] .frise-tete a:hover { text-underline-offset: 7px; }
+/* Frise (ordre 2026-11-06-1440) : la ligne va du pied du premier point au pied du dernier (4 colonnes égales, point de
+   26 px en tête de colonne) ; le point n'est coupé qu'en bas, sur la ligne, si bien qu'il se lève au survol sans perdre
+   son haut (avant, overflow: hidden le coupait à plat). */
+.cq-ordi[data-version="3"] .jalons::before { background: var(--r-vert); top: 13px; height: 2px; left: 0; right: calc(25% - 26px); }
+.cq-ordi[data-version="3"] .jalon .pt { width: 26px; height: 13px; margin-bottom: 14px; overflow: visible; clip-path: inset(-12px -6px 0 -6px); color: var(--r-vert); }
+.cq-ordi[data-version="3"] .jalon .pt svg { width: 26px; height: 26px; display: block; transform: translateY(0); transition: transform 520ms cubic-bezier(.34,1.4,.64,1); }
+.cq-ordi[data-version="3"] .jalon:hover .pt svg { transform: translateY(-4px); }
+.cq-ordi[data-version="3"] .jalon.proche .pt { color: var(--r-soleil); }
+.cq-ordi[data-version="3"] .jalon .date { font-size: 24px; letter-spacing: -.035em; color: var(--r-encre); }
+.cq-ordi[data-version="3"] .jalon.proche .date { color: var(--r-vert); }
+.cq-ordi[data-version="3"] .jalon .quoi { color: var(--r-encre); }
+.cq-ordi[data-version="3"] .jalon.proche .dans { color: var(--r-vert); font-weight: 700; }
+
+/* ---------- Fond du bloc du haut : le 11 en vert (ordre 2026-11-06-1418), fond-v3.gen.ts ---------- */
+.v3f-couche { position: absolute; left: -28px; right: -28px; top: 0; bottom: 0; translate: calc(var(--px) * var(--d) * -1) 0; transition: translate 900ms cubic-bezier(.22,1,.36,1); animation: v3-monte 900ms cubic-bezier(.22,1,.36,1) backwards; animation-delay: calc(var(--k) * 120ms + 80ms); }
+.v3f-couche svg { display: block; width: 100%; height: 100%; }
+.v3f-soleil { animation: v3f-soleil 1300ms cubic-bezier(.22,1,.36,1) 480ms backwards; }
+@keyframes v3f-soleil { from { transform: translateY(14%); } }
+.v3f-soleil svg { transition: transform 1000ms cubic-bezier(.22,1,.36,1); }
+.cq-ordi[data-version="3"] .heros:has(textarea:focus) .v3f-soleil svg { transform: translateY(-4%); }
+.v3f .of-ar { transform-box: fill-box; transform-origin: 50% 100%; animation: v3-vent ease-in-out infinite; }
+/* Un nuage ou le vol que le haut du bloc couperait n'est pas montré (AccueilV3.tsx, useCielEntier ; défaut du 07/11). Avant
+   le premier jugement (rendu serveur), le ciel reste masqué. */
+.v3f:not([data-ciel]) :is(.v3f-nuage, .v3f-vol),
+.v3f[data-coupes~="v3f-nuage-1"] .v3f-nuage-1,
+.v3f[data-coupes~="v3f-nuage-2"] .v3f-nuage-2,
+.v3f[data-coupes~="v3f-vol"] .v3f-vol { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .v3f-couche, .v3f-soleil, .v3f .of-ar { animation: none; transition: none; }
+  .v3f-soleil svg { transition: none; }
+}
+/* Le ciel ne monte pas à l'arrivée. */
+.v3f-ciel { animation: none; }
+
+/* Oiseaux du fond 11 et du 11 vert (ordre 2026-11-06-1418) : le vol dérive lentement vers la droite et revient, chaque
+   oiseau bat des ailes à son rythme. Départ x 1290-1380, y 290-340 du cadre ; dérive de 140 au plus vers la droite et
+   de 18 en hauteur : le vol reste à droite du titre, hors du champ, et avant les grands arbres de droite, aux deux
+   tailles mesurées (1536 et 1920, verif du 06/11 sur 24 s). */
+.v3f-vol { animation: v3f-vol 24s ease-in-out infinite alternate; }
+@keyframes v3f-vol { 0% { transform: translate(0, 0); } 35% { transform: translate(55px, -18px); } 70% { transform: translate(105px, 4px); } 100% { transform: translate(140px, -10px); } }
+.v3f-oiseau { transform-box: fill-box; transform-origin: 50% 80%; animation: v3f-aile 1.1s ease-in-out infinite alternate; animation-delay: calc(var(--o) * -.37s); }
+@keyframes v3f-aile { from { transform: scaleY(1); } to { transform: scaleY(.4); } }
+@media (prefers-reduced-motion: reduce) { .v3f-vol, .v3f-oiseau { animation: none; } }
+
+/* ---------- Accueil V3 sans compte : les trois cartes de la maquette (ordre 2026-11-06-1535) ----------
+   Écran 1.3 de l'atelier (Raccourcis.tsx) au style de la V3 : aplat blanc comme la frise, sans bordure ni dégradé ;
+   pastilles vert pâle, soleil et encre (les trois teintes de la maquette, en V3) ; un motif de la scène en bas à droite,
+   que le texte n'atteint pas. Au survol, la carte ne bouge pas : l'icône, la flèche et le motif seulement. */
+.cq-ordi[data-version="3"] .r3 .raccourci { background: var(--r-blanc); border: 0; border-radius: 22px; color: var(--r-encre); }
+.cq-ordi[data-version="3"] .r3 .raccourci:hover { color: var(--r-encre); }
+.cq-ordi[data-version="3"] .r3 .raccourci-ico { border-radius: 12px; }
+.cq-ordi[data-version="3"] .r3 .raccourci-ico svg { transition: transform 360ms cubic-bezier(.34,1.5,.64,1); }
+.cq-ordi[data-version="3"] .r3 [data-r3="possibilites"] .raccourci-ico { background: #CFEBD9; color: var(--r-vert-3); }
+.cq-ordi[data-version="3"] .r3 [data-r3="echeances"] .raccourci-ico { background: var(--r-soleil); color: var(--r-encre); }
+.cq-ordi[data-version="3"] .r3 [data-r3="rdv"] .raccourci-ico { background: var(--r-encre); color: var(--r-blanc); }
+.cq-ordi[data-version="3"] .r3 .raccourci-titre { position: relative; color: var(--r-encre); letter-spacing: -.02em; }
+.cq-ordi[data-version="3"] .r3 .raccourci-texte { position: relative; max-width: calc(100% - 64px); color: var(--r-encre-2); }
+.cq-ordi[data-version="3"] .r3 .raccourci-lien { position: relative; color: var(--r-vert); }
+.cq-ordi[data-version="3"] .r3 .r3-fleche { display: inline-block; transition: transform 260ms cubic-bezier(.22,1,.36,1); }
+.cq-ordi[data-version="3"] .r3 .raccourci { container-type: inline-size; }
+.r3-motif { position: absolute; right: 0; bottom: 0; width: 160px; height: 84px; pointer-events: none; overflow: visible; }
+.cq-ordi[data-version="3"] .r3 .raccourci-ico { flex-shrink: 0; }
+/* Carte étroite (fenêtre de 1280 : 279 px de contenu, le texte passe sur trois lignes, il faut 212 px pour 196) : le motif
+   rapetisse au lieu de passer sous le texte, la pastille et l'interligne se resserrent au lieu que la pastille s'écrase. */
+@container (max-width: 320px) {
+  .r3-motif { width: 112px; height: 59px; }
+  .cq-ordi[data-version="3"] .r3 .raccourci-ico { width: 36px; height: 36px; margin-bottom: 2px; }
+  .cq-ordi[data-version="3"] .r3 .raccourci-texte { line-height: 1.38; }
+}
+.r3-motif .r3-arbre { transform-box: fill-box; transform-origin: 50% 100%; transition: transform 700ms cubic-bezier(.34,1.4,.64,1); }
+.r3-motif .r3-soleil { transition: transform 600ms cubic-bezier(.34,1.4,.64,1); }
+@media (hover: hover) {
+  .cq-ordi[data-version="3"] .r3 .raccourci:hover .raccourci-ico svg { transform: scale(1.12); }
+  .cq-ordi[data-version="3"] .r3 .raccourci:hover .r3-fleche { transform: translateX(5px); }
+  .cq-ordi[data-version="3"] .r3 .raccourci:hover .r3-arbre { transform: skewX(-6deg); }
+  .cq-ordi[data-version="3"] .r3 .raccourci:hover .r3-arbre:nth-of-type(2n) { transform: skewX(-4deg); }
+  .cq-ordi[data-version="3"] .r3 .raccourci:hover .r3-soleil { transform: translateY(-7px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .r3-motif .r3-arbre, .r3-motif .r3-soleil, .cq-ordi[data-version="3"] .r3 :is(.raccourci-ico svg, .r3-fleche) { transition: none; }
+}

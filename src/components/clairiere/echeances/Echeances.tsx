@@ -2,8 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react"
 
+import "@/styles/clairiere/v3-echeances.css"
+
 import { useCompletions } from "@/contexts/completions-context"
+import { useDroits } from "@/contexts/droits-context"
 import { jourIso } from "@/lib/clairiere/dates"
+import { campagneDe, type Campagne } from "@/lib/clairiere/echeances-classe"
 import {
   ETAPES,
   FILTRES,
@@ -24,6 +28,8 @@ import {
   type Tete,
 } from "@/lib/clairiere/echeances"
 
+import { PastilleV3 } from "../base/cartes"
+import { ICONES_V3, MOTIFS_ARBRES, Motif } from "../base/motifs"
 import { Coquille, useCoquille } from "../Coquille"
 import { TitrePage } from "../TitrePage"
 import { IcoMenu } from "../icones"
@@ -228,6 +234,7 @@ function Frise({ page }: { page: Page }) {
   const auj = positionAujourdhui(page.jour)
   const sections = new Set(page.mois.map((m) => m.titre))
   const faite = (ids: string[]) => ids.length > 0 && ids.every((id) => page.estFaite(id))
+  // V3 : sur la première piste, le trait d'aujourd'hui porte un demi-soleil (classe de la base).
   return (
     <div className="frise-e" role="group" aria-label={FRISE.libelle}>
       <div className="fe-ligne">
@@ -253,7 +260,7 @@ function Frise({ page }: { page: Page }) {
       </div>
       {FRISE.pistes
         .filter((p) => page.filtres[p.demarche])
-        .map((p) => (
+        .map((p, n) => (
           <div key={p.lib} className="fe-ligne">
             <span className="fe-lib">{p.lib}</span>
             <div className="fe-piste">
@@ -279,7 +286,11 @@ function Frise({ page }: { page: Page }) {
                   </span>
                 )
               })}
-              {auj !== null && <span className="fe-auj" aria-hidden="true" style={{ left: `${auj}%` }} />}
+              {auj !== null && (
+                <span className="fe-auj" aria-hidden="true" style={{ left: `${auj}%` }}>
+                  {n === 0 && <i className="v3-demi-soleil" />}
+                </span>
+              )}
             </div>
           </div>
         ))}
@@ -304,10 +315,42 @@ function LigneOrdi({ page, etape }: { page: Page; etape: Etape }) {
   )
 }
 
-function PageOrdi({ page }: { page: Page }) {
+/**
+ * Classe sans aucune date dans Clairière (Mon Master, à l'ordinateur seulement) : à la place des filtres, de la tête, de la
+ * frise et de la liste, un bloc qui dit ce qui manque. Aucune date ni aucun lien ajouté : rappels-dates.ts et
+ * l'inventaire du 05/11 (ligne 123) ne connaissent aucune date Mon Master 2027. Phrase dictée par Matteo (vocal 14540,
+ * ordre 2026-11-06-1826), à la lettre. Bloc : l'état vide commun de la base (.v3-vide).
+ */
+function SansDates() {
+  return (
+    <section className="v3-bloc v3-vide" aria-labelledby="ech-vide-titre">
+      <PastilleV3 ton="soleil">{ICONES_V3.echeances}</PastilleV3>
+      <h2 id="ech-vide-titre" className="v3-titre-bloc">
+        Mon Master
+      </h2>
+      <p className="v3-texte">Les dates officielles de Mon Master 2027 n&apos;ont pas encore été publiées.</p>
+      <Motif>{MOTIFS_ARBRES.echeances}</Motif>
+    </section>
+  )
+}
+
+function PageOrdi({ page, campagne }: { page: Page; campagne: Campagne | null }) {
   const ref = useRef<HTMLDivElement>(null)
   const fondus = useFondus(ref)
   const t = page.tete
+  if (campagne === "monmaster")
+    return (
+      <main id="main" tabIndex={-1} data-vt-logo="" style={{ position: "relative", outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: "column" }}>
+        <section className="poss" aria-labelledby="ech-titre" style={{ gap: "22px" }}>
+          <div ref={ref} className="ech-page ech-defile" style={{ position: "absolute", inset: "0", overflowY: "auto", scrollbarWidth: "none", padding: "30px 30px 24px", display: "flex", flexDirection: "column", gap: "22px" }}>
+            <div className="ech-tete">
+              <TitrePage id="ech-titre">Échéances</TitrePage>
+            </div>
+            {page.pret && <SansDates />}
+          </div>
+        </section>
+      </main>
+    )
   return (
     <main id="main" tabIndex={-1} data-vt-logo="" style={{ position: "relative", outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: "column" }}>
       <section className="poss" aria-labelledby="ech-titre" style={{ gap: "22px" }}>
@@ -319,7 +362,10 @@ function PageOrdi({ page }: { page: Page }) {
           {t && (
             <section className="prochaine" aria-labelledby="pe-titre">
               <div className="pe-quand">
-                <span className="pe-lib">{TEXTES.prochaine}</span>
+                <span className="pe-lib">
+                  <i className="v3-demi-soleil" data-sol="" aria-hidden="true" />
+                  {TEXTES.prochaine}
+                </span>
                 {t.ouvre && <span className="pe-ouvre">Ouvre le</span>}
                 <span className="pe-date">{dateCourte(t.date)}</span>
               </div>
@@ -477,14 +523,21 @@ function PageTel({ page }: { page: Page }) {
   )
 }
 
+/**
+ * Selon la classe, à l'ordinateur (V3) : celle du compte (useDroits) ; classe inconnue, la page de Parcoursup. Le
+ * téléphone, pas encore porté, garde la page de main pour tous (BACKLOG).
+ */
 function Contenu({ vue }: { vue: "ordi" | "tel" }): ReactNode {
   const page = usePage()
-  return vue === "ordi" ? <PageOrdi page={page} /> : <PageTel page={page} />
+  const { moi } = useDroits()
+  const campagne = vue === "ordi" ? campagneDe(moi?.classe) : null
+  return vue === "ordi" ? <PageOrdi page={page} campagne={campagne} /> : <PageTel page={page} />
 }
 
 export function Echeances() {
   return (
     <Coquille
+      ecran="echeances"
       ordi={<Contenu vue="ordi" />}
       tel={<Contenu vue="tel" />}
       styleTel={{ position: "relative", overflow: "hidden", background: "#F4F1E8", padding: "8px", display: "flex", flexDirection: "column", gap: "8px" }}

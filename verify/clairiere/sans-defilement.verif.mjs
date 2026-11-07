@@ -1,6 +1,6 @@
 /**
- * Plus aucun défilement sur un écran d'ordinateur courant (Matteo 14319, 14320, 05/11) : tous les écrans dessinés du parcours et de
- * Mon compte, plus les vraies pages du site, à trois tailles. La taille de Matteo vient de ses captures, 1536 x 695 (écran 1536 x 864 à 125 %).
+ * Plus aucun défilement sur un écran d'ordinateur courant (Matteo 14319, 14320, 05/11) : tous les écrans dessinés du parcours, plus
+ * les vraies pages du site, à trois tailles (Mon compte en est sorti le 07/11, décision 6 : voir plus bas). La taille de Matteo vient de ses captures, 1536 x 695 (écran 1536 x 864 à 125 %).
  *   BASE=http://localhost:4421 [TAILLES=1536x695] [ECRANS=I9-1,I10] node verify/clairiere/sans-defilement.verif.mjs
  * Levier de falsification : SABOTAGE=hauteur remet la scène à 790 px, la hauteur fixe d'avant ; SABOTAGE=barre remet la barre de progression à 84 px ;
  * SABOTAGE=focus retire le focus d'arrivée. Chacun doit rougir. Une preuve sur zéro écran échoue.
@@ -17,7 +17,6 @@ const motifs = process.env.ECRANS?.split(",")
 const garde = (e) => !motifs || motifs.some((m) => e.startsWith(m))
 const lire = (f) => JSON.parse(readFileSync(new URL(`../../src/components/parcours/gen/${f}`, import.meta.url), "utf8"))
 const ecrans = Object.keys(lire("etats-ecrans.gen.json")).filter((e) => e.endsWith("-ordi") && garde(e))
-const comptes = Object.keys(lire("etats-compte.gen.json")).filter((e) => e.endsWith("-ordi") && garde(e))
 // Échéances n'y est pas : une liste de 1 451 px (mesuré le 05/11), qui défile par nature et que ce lot ne touche pas.
 const PAGES = motifs ? [] : ["/reglages", "/rendez-vous", "/mes-possibilites"]
 const SABOTAGES = {
@@ -50,7 +49,9 @@ for (const [w, h] of TAILLES) {
     dire(d.length === 0, `${w}x${h} ${nom}`, d.slice(0, 4).join(" | "))
   }
   for (const e of ecrans) await passer(e, `/essai-scene?ecran=${e}&nu=1`, ".scene")
-  for (const e of comptes) await passer(e, `/essai-scene/compte?ecran=${e}`, "[data-compte]")
+  // Mon compte n'y est plus : en V3 à l'ordinateur, il passe en deux colonnes et peut défiler (décision 6 de Matteo, 14570,
+  // ordre 2026-11-07-1603 : « le zéro défilement ne valait que pour l'onboarding »). Mesuré le 07/11 : 714 à 843 px de contenu
+  // pour 671 à 1536 x 695 avec Premium ou un pack. Les écrans du parcours et les pages du site restent gardés.
   for (const u of PAGES) await passer(u, u, "main")
   // Le curseur est prêt dès l'arrivée, sans clic : e-mail, code, date, prénom (recette du 05/11, 2.png).
   for (const [e, attendu] of [["I13-3-ordi", "courriel"], ["I13-5-ordi", "otp-champ"], ["I9-1-ordi", "otp-champ"], ["I9-4-ordi", "prenom"]]) {

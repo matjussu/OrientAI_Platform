@@ -1,0 +1,288 @@
+[
+  {
+    "ecran": "accueil-visiteur",
+    "dom_identique": false,
+    "lignes_dom": [
+      781,
+      781
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3212/?style=recent3&fond=11v",
+    "adresse_B": "http://localhost:3231/",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "accueil-connecte-profil",
+    "dom_identique": false,
+    "lignes_dom": [
+      749,
+      749
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3212/?style=recent3&fond=11v",
+    "adresse_B": "http://localhost:3231/",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "accueil-connecte-sans-profil",
+    "dom_identique": false,
+    "lignes_dom": [
+      749,
+      749
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3212/?style=recent3&fond=11v",
+    "adresse_B": "http://localhost:3231/",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "conversation",
+    "dom_identique": false,
+    "lignes_dom": [
+      180,
+      180
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3212/conversation/c1?style=recent3",
+    "adresse_B": "http://localhost:3231/conversation/c1",
+    "pixels_differents": 6
+  },
+  {
+    "ecran": "echeances-visiteur",
+    "dom_identique": false,
+    "lignes_dom": [
+      383,
+      383
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3212/echeances?style=recent3",
+    "adresse_B": "http://localhost:3231/echeances",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "echeances-terminale",
+    "dom_identique": false,
+    "lignes_dom": [
+      381,
+      381
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3212/echeances?style=recent3",
+    "adresse_B": "http://localhost:3231/echeances",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "echeances-licence2",
+    "dom_identique": false,
+    "lignes_dom": [
+      85,
+      85
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3212/echeances?style=recent3",
+    "adresse_B": "http://localhost:3231/echeances",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "possibilites-vide",
+    "dom_identique": false,
+    "lignes_dom": [
+      118,
+      118
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3212/mes-possibilites?style=recent3",
+    "adresse_B": "http://localhost:3231/mes-possibilites",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "reglages-visiteur",
+    "dom_identique": false,
+    "lignes_dom": [
+      143,
+      143
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3212/reglages?style=recent3",
+    "adresse_B": "http://localhost:3231/reglages",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "reglages-connecte",
+    "dom_identique": false,
+    "lignes_dom": [
+      133,
+      133
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3212/reglages?style=recent3",
+    "adresse_B": "http://localhost:3231/reglages",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "rendez-vous",
+    "dom_identique": false,
+    "lignes_dom": [
+      220,
+      220
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3212/rendez-vous?style=recent3",
+    "adresse_B": "http://localhost:3231/rendez-vous",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "rendez-vous-prevenu",
+    "dom_identique": false,
+    "lignes_dom": [
+      220,
+      220
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3212/rendez-vous?style=recent3",
+    "adresse_B": "http://localhost:3231/rendez-vous",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "compte",
+    "dom_identique": false,
+    "lignes_dom": [
+      289,
+      289
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3212/compte?style=recent3",
+    "adresse_B": "http://localhost:3231/compte",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "inscription",
+    "dom_identique": false,
+    "lignes_dom": [
+      1608,
+      1607
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3212/inscription?style=recent3",
+    "adresse_B": "http://localhost:3231/inscription",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "connexion",
+    "dom_identique": false,
+    "lignes_dom": [
+      1608,
+      1607
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3212/connexion?style=recent3",
+    "adresse_B": "http://localhost:3231/connexion",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "classe",
+    "dom_identique": false,
+    "lignes_dom": [
+      1757,
+      1756
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3212/bienvenue/classe?style=recent3",
+    "adresse_B": "http://localhost:3231/bienvenue/classe",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "filiere",
+    "dom_identique": false,
+    "lignes_dom": [
+      1670,
+      1669
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3212/bienvenue/filiere?style=recent3",
+    "adresse_B": "http://localhost:3231/bienvenue/filiere",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "prenom",
+    "dom_identique": false,
+    "lignes_dom": [
+      1607,
+      1606
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3212/bienvenue/prenom?style=recent3",
+    "adresse_B": "http://localhost:3231/bienvenue/prenom",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "offres-terminale",
+    "dom_identique": false,
+    "lignes_dom": [
+      2040,
+      2039
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3212/offres?depuis=visite&style=recent3",
+    "adresse_B": "http://localhost:3231/offres?depuis=visite",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "offres-licence2",
+    "dom_identique": false,
+    "lignes_dom": [
+      2040,
+      2039
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3212/offres?depuis=visite&style=recent3",
+    "adresse_B": "http://localhost:3231/offres?depuis=visite",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "invitation-barre",
+    "dom_identique": false,
+    "lignes_dom": [
+      799,
+      799
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3212/?style=recent3&fond=11v",
+    "adresse_B": "http://localhost:3231/",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "accessibilite",
+    "dom_identique": true,
+    "lignes_dom": [
+      335,
+      335
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3212/accessibilite?style=recent3",
+    "adresse_B": "http://localhost:3231/accessibilite",
+    "pixels_differents": 0
+  }
+]

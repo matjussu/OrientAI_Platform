@@ -2,6 +2,8 @@
 
 import { useCallback } from "react"
 
+import "@/styles/clairiere/v3-compte.css"
+
 import { Coquille, useCoquille } from "@/components/clairiere/Coquille"
 
 import CompteOrdi from "./gen/CompteOrdi.gen"
@@ -18,10 +20,15 @@ function Tel({ v }: { v: Vals }) {
   return <CompteTel v={{ ...v, ouvrir_menu: ouvrirMenu }} />
 }
 
-/** Mon compte vit dans la coquille du site (étude v2, section 6.1), sans scène : une machine, deux mises en page. */
+/**
+ * Mon compte vit dans la coquille du site (étude v2, section 6.1), sans scène : une machine, deux mises en page. À
+ * l'ordinateur, la coquille porte l'écran au style V3 (v3-compte.css, deux colonnes au lieu de trois, ordre 2026-11-06-1826,
+ * b) ; le téléphone reste celui de main.
+ */
 function Vue({ v }: { v: Vals }) {
   return (
     <Coquille
+      ecran="compte"
       ordi={
         <main data-compte="ordi" style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
           <CompteOrdi v={v} />

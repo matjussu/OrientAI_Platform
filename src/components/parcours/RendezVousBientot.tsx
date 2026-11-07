@@ -2,6 +2,7 @@
 
 import "@/styles/clairiere/parcours.css"
 import "@/styles/clairiere/rdv.css"
+import "@/styles/clairiere/v3-rdv.css"
 
 import { useState } from "react"
 
@@ -29,6 +30,9 @@ export function RendezVousBientot() {
   const v: Vals = {
     pas_prevenu: !ok,
     prevenu: ok,
+    // Décision 16 (Matteo, vague 2) : l'adresse DU COMPTE. L'atelier écrivait lea@exemple.fr en dur, lu par tout élève
+    // connecté depuis la prod du 03/11. Sans adresse connue, la phrase s'arrête avant.
+    phrase_prevenu: moi?.email ? `C'est noté. Nous vous écrirons à ${moi.email}.` : "C'est noté. Nous vous écrirons.",
     prevenir: (e: React.MouseEvent) => {
       e.stopPropagation()
       if (!moi?.connecte) {
@@ -39,6 +43,9 @@ export function RendezVousBientot() {
     },
     penche: (e: React.MouseEvent<HTMLElement>) => {
       const c = (e.target as HTMLElement).closest<HTMLElement>(".of-esc")
+      // À l'ordinateur (V3), le survol de la base (v3-rdv.css) remplace l'inclinaison qui suit la souris ; le téléphone
+      // garde celle de main.
+      if (c?.closest(".cq-ordi")) return
       if (!c || !window.matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) return
       const r = c.getBoundingClientRect()
       const x = (e.clientX - r.left) / r.width - 0.5
@@ -56,6 +63,7 @@ export function RendezVousBientot() {
   }
   return (
     <Coquille
+      ecran="rendez-vous"
       ordi={
         <main data-rdv="ordi" data-parcours="ordi" style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
           <h1 className="vh">Rendez-vous</h1>

@@ -1,0 +1,113 @@
+/* Mes possibilités au style de l'accueil retenu (V3 « vallon vif », ordre 2026-11-06-1603, D). Atelier : Pos-1-parcours,
+   Pos-2-vide, Pos-3-une (ordinateur). La structure est celle de main (MesPossibilites.tsx) ; seuls changent les couleurs,
+   les coins, les motifs, le mouvement et les survols. Tout est sous l'écran porté, rien ne touche main.
+
+   Langue de la V3 reprise de l'accueil (accueil-v3.css, base-v3.css) : fond de page crème, surfaces de lecture
+   blanches sans contour, coins de 22 pour un bloc et de 12 pour un bouton, vert pour les accents, aucune ombre floue
+   (un socle plat au plus), la frise au trait vert et aux demi-soleils. Interdits : dégradé, halo, verre, texture. */
+
+/* ---------- Bloc de la page : une surface de lecture blanche, comme la frise de l'accueil ---------- */
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .poss { background: var(--v3-blanc); border: 0; border-radius: var(--v3-r-bloc); }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .poss-tete h1 { font-size: 34px; letter-spacing: -.035em; line-height: 1.06; color: var(--v3-encre); }
+/* Fondus de défilement de main (en ligne, à la couleur de l'ancien bloc crème) : à la couleur du bloc blanc, sinon une
+   bande crème se voit sur le blanc. Ce n'est pas un décor : ils disent qu'il reste à lire. */
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .poss > [data-fondu="haut"] { background: linear-gradient(#FFFEFA 20%, rgba(255,254,250,0)) !important; }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .poss > [data-fondu="bas"] { background: linear-gradient(rgba(255,254,250,0), #FFFEFA 85%) !important; }
+
+/* ---------- Frise des années : le trait vert et les demi-soleils de la frise de l'accueil ---------- */
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .frise-fond i { border-left-color: var(--v3-ligne); }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .frise-an { position: relative; color: var(--v3-encre-2); border-bottom: 2px solid var(--v3-vert); }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .frise-an .v3-demi-soleil { --v3-demi: 14px; position: absolute; left: -7px; bottom: 0; }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .frise-dom { color: var(--v3-vert); }
+
+/* ---------- Barres : teintes de famille de la base (--v3-famille-*), aplats sans contour ----------
+   Licence : vert pâle ; BUT, BTS : soleil éclairci ; école : encre éclaircie ; santé : lac ; autre : blanc et contour
+   fin. Mêmes teintes dans la légende (data-famille, posé en V3 seulement). */
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .barre { color: var(--v3-encre); transition: background-color var(--v3-court) ease, box-shadow var(--v3-court) ease; }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .barre span { color: var(--v3-encre-2); }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .barre.licence { background: var(--v3-famille-licence); }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .barre.but { background: var(--v3-famille-but); }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .barre.ecole { background: var(--v3-famille-ecole); }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .barre.sante { background: var(--v3-famille-sante); }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .barre.autre { background: var(--v3-blanc); box-shadow: inset 0 0 0 1.5px var(--v3-ligne); }
+/* Ligne sous une barre d'un an (PASS), couleur en ligne dans main. */
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .frise-p > [role="listitem"] > span:not(.suite-p) { color: var(--v3-encre-2) !important; }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .suite-p { border-color: rgba(18,122,73,.4); color: var(--v3-encre-2); }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .barre-x { color: var(--v3-encre-2); transition: background-color var(--v3-court) ease, color var(--v3-court) ease; }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .barre-x svg { transition: transform 360ms var(--v3-ressort); }
+
+/* Légende : mêmes teintes ; la case des suites en pointillé vert. */
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .legende-p { color: var(--v3-encre-2); }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .legende-p i[data-famille="licence"] { background: var(--v3-famille-licence) !important; }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .legende-p i[data-famille="but"] { background: var(--v3-famille-but) !important; }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .legende-p i[data-famille="ecole"] { background: var(--v3-famille-ecole) !important; }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .legende-p i[data-famille="sante"] { background: var(--v3-famille-sante) !important; }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .legende-p i[data-famille="autre"] { background: var(--v3-blanc) !important; box-shadow: inset 0 0 0 1.5px var(--v3-ligne) !important; }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .legende-p > span:last-child i { border-color: rgba(18,122,73,.4) !important; }
+
+/* ---------- Une formation (Pos-3) : l'invitation, teinte de la carte Mes possibilités de l'accueil ---------- */
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .astuce { background: var(--v3-vert-doux); border: 0; border-radius: var(--v3-r-champ); }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .astuce p { color: var(--v3-encre); }
+
+/* Bouton « Demander à Claire » / « Poser une question à Claire » : le bouton vert de la V3 (coins de 12). */
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .btn-claire { border-radius: var(--v3-r-bouton); background: var(--v3-vert); color: var(--v3-blanc); transition: background-color var(--v3-court) ease; }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .btn-claire svg { transition: transform 360ms var(--v3-ressort); }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] :is(.btn-claire, .barre, .barre-x):focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
+
+/* ---------- Rien de sauvegardé (Pos-2) ---------- */
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .vide-p h2 { font-size: 26px; letter-spacing: -.03em; color: var(--v3-encre); }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .vide-p p { color: var(--v3-encre-2); }
+/* Mini-carte du carrousel : blanche sur un socle plat (repos 2 de la base), sans ombre floue ; le signet se remplit de
+   soleil, sans anneau lumineux. */
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .mini-carte { background: var(--v3-blanc); border: 0; box-shadow: inset 0 0 0 1.5px var(--v3-ligne), 0 3px 0 var(--v3-socle); }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .mini-carte b { color: var(--v3-encre); }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .mini-carte span { color: var(--v3-encre-2); }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .carrousel .mini-carte .garder { color: var(--v3-encre); animation-name: v3p-signet-pastille; border-radius: 10px; }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .carrousel .mini-carte .garder svg { animation-name: v3p-signet-plein; }
+@keyframes v3p-signet-plein { 0%, 9% { fill: transparent; transform: scale(1); } 11% { fill: var(--v3-soleil); transform: scale(1.3); } 14%, 100% { fill: var(--v3-soleil); transform: scale(1); } }
+@keyframes v3p-signet-pastille { 0%, 9% { background: transparent; } 11%, 100% { background: var(--v3-soleil-doux); } }
+
+/* ---------- Confirmation du retrait : l'encre de la barre latérale, sans ombre floue ---------- */
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .toast { background: var(--v3-encre); color: var(--v3-blanc); border-radius: var(--v3-r-nouvelle); box-shadow: 0 4px 0 rgba(20,53,42,.18); }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .toast svg { color: var(--v3-pale); }
+.cq-ordi[data-version="3"][data-ecran="possibilites"] .toast .annuler-t { color: var(--v3-soleil); }
+
+/* ---------- Survols (souris seulement) ---------- */
+@media (hover: hover) {
+  /* Barre : la teinte fonce d'un cran (aplat), comme une suggestion de l'accueil sur fond clair. */
+  .cq-ordi[data-version="3"][data-ecran="possibilites"] .barre.licence:hover { background: color-mix(in srgb, var(--v3-famille-licence) 82%, var(--v3-vert)); }
+  .cq-ordi[data-version="3"][data-ecran="possibilites"] .barre.but:hover { background: color-mix(in srgb, var(--v3-soleil) 60%, var(--v3-blanc)); }
+  .cq-ordi[data-version="3"][data-ecran="possibilites"] .barre.ecole:hover { background: color-mix(in srgb, var(--v3-encre) 22%, var(--v3-blanc)); }
+  .cq-ordi[data-version="3"][data-ecran="possibilites"] .barre.sante:hover { background: color-mix(in srgb, var(--v3-famille-sante) 80%, var(--v3-vert)); }
+  .cq-ordi[data-version="3"][data-ecran="possibilites"] .barre.autre:hover { box-shadow: inset 0 0 0 1.5px var(--v3-vert); }
+  /* Croix : une pastille blanche, la croix tourne d'un quart (ressort de la V3). */
+  .cq-ordi[data-version="3"][data-ecran="possibilites"] .barre-x:hover { background: var(--v3-blanc); color: var(--v3-encre); }
+  .cq-ordi[data-version="3"][data-ecran="possibilites"] .btn-claire:hover { background: var(--v3-vert-2); color: var(--v3-blanc); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .cq-ordi[data-version="3"][data-ecran="possibilites"] .barre-x:hover svg { transform: rotate(90deg); }
+  .cq-ordi[data-version="3"][data-ecran="possibilites"] .btn-claire:hover svg { transform: translateY(-2px) rotate(-8deg); }
+}
+
+/* ---------- Arrivée : la frise monte, puis chaque barre se dessine sur ses années, de gauche à droite ----------
+   Comme les plans du haut de l'accueil (.v3-arrivee de la base) ; clip-path découvre la barre sans la déformer. */
+@media (prefers-reduced-motion: no-preference) {
+  .cq-ordi[data-version="3"][data-ecran="possibilites"] .poss-defile > :not(.poss-tete) { animation: v3b-monte 700ms var(--v3-sortie) backwards; animation-delay: 60ms; }
+  .cq-ordi[data-version="3"][data-ecran="possibilites"] .poss-defile > :not(.poss-tete) ~ :not(.poss-tete) { animation-delay: 150ms; }
+  .cq-ordi[data-version="3"][data-ecran="possibilites"] .poss-defile > .astuce { animation-delay: 240ms; }
+  .cq-ordi[data-version="3"][data-ecran="possibilites"] .frise-p :is(.barre, .suite-p) { animation: v3p-trace 640ms var(--v3-sortie) backwards; animation-delay: 220ms; }
+  .cq-ordi[data-version="3"][data-ecran="possibilites"] .frise-p > :nth-child(2 of [role="listitem"]) :is(.barre, .suite-p) { animation-delay: 300ms; }
+  .cq-ordi[data-version="3"][data-ecran="possibilites"] .frise-p > :nth-child(3 of [role="listitem"]) :is(.barre, .suite-p) { animation-delay: 380ms; }
+  .cq-ordi[data-version="3"][data-ecran="possibilites"] .frise-p > :nth-child(n + 4 of [role="listitem"]) :is(.barre, .suite-p) { animation-delay: 460ms; }
+  .cq-ordi[data-version="3"][data-ecran="possibilites"] .frise-p .suite-p { animation-duration: 900ms; }
+  .cq-ordi[data-version="3"][data-ecran="possibilites"] .frise-p .barre-x { animation: v3p-parait 300ms ease backwards; animation-delay: 700ms; }
+}
+@keyframes v3p-parait { from { opacity: 0; } }
+@keyframes v3p-trace { from { clip-path: inset(0 100% 0 0 round 14px); } to { clip-path: inset(0 0 0 0 round 14px); } }
+
+/* Mouvement réduit : rien ne se déplace (règle 7 du brief) ; transitions par la règle commune de la base ; le carrousel
+   est déjà figé par main. */
+@media (prefers-reduced-motion: reduce) {
+  .cq-ordi[data-version="3"][data-ecran="possibilites"] .carrousel .mini-carte:first-child .garder svg { fill: var(--v3-soleil); }
+  .cq-ordi[data-version="3"][data-ecran="possibilites"] .carrousel .mini-carte:first-child .garder { background: var(--v3-soleil-doux); }
+}

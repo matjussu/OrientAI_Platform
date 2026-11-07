@@ -1,0 +1,288 @@
+[
+  {
+    "ecran": "accueil-visiteur",
+    "dom_identique": true,
+    "lignes_dom": [
+      58,
+      58
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3221/",
+    "adresse_B": "http://localhost:3231/",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "accueil-connecte-profil",
+    "dom_identique": true,
+    "lignes_dom": [
+      58,
+      58
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3221/",
+    "adresse_B": "http://localhost:3231/",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "accueil-connecte-sans-profil",
+    "dom_identique": false,
+    "lignes_dom": [
+      58,
+      58
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3221/",
+    "adresse_B": "http://localhost:3231/",
+    "pixels_differents": 6887
+  },
+  {
+    "ecran": "conversation",
+    "dom_identique": true,
+    "lignes_dom": [
+      102,
+      102
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3221/conversation/c1",
+    "adresse_B": "http://localhost:3231/conversation/c1",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "echeances-visiteur",
+    "dom_identique": true,
+    "lignes_dom": [
+      246,
+      246
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3221/echeances",
+    "adresse_B": "http://localhost:3231/echeances",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "echeances-terminale",
+    "dom_identique": true,
+    "lignes_dom": [
+      246,
+      246
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3221/echeances",
+    "adresse_B": "http://localhost:3231/echeances",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "echeances-licence2",
+    "dom_identique": true,
+    "lignes_dom": [
+      246,
+      246
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3221/echeances",
+    "adresse_B": "http://localhost:3231/echeances",
+    "pixels_differents": 34
+  },
+  {
+    "ecran": "possibilites-vide",
+    "dom_identique": true,
+    "lignes_dom": [
+      63,
+      63
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3221/mes-possibilites",
+    "adresse_B": "http://localhost:3231/mes-possibilites",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "reglages-visiteur",
+    "dom_identique": true,
+    "lignes_dom": [
+      90,
+      90
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3221/reglages",
+    "adresse_B": "http://localhost:3231/reglages",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "reglages-connecte",
+    "dom_identique": true,
+    "lignes_dom": [
+      90,
+      90
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3221/reglages",
+    "adresse_B": "http://localhost:3231/reglages",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "rendez-vous",
+    "dom_identique": true,
+    "lignes_dom": [
+      97,
+      97
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3221/rendez-vous",
+    "adresse_B": "http://localhost:3231/rendez-vous",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "rendez-vous-prevenu",
+    "dom_identique": false,
+    "lignes_dom": [
+      97,
+      97
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3221/rendez-vous",
+    "adresse_B": "http://localhost:3231/rendez-vous",
+    "pixels_differents": 1792
+  },
+  {
+    "ecran": "compte",
+    "dom_identique": true,
+    "lignes_dom": [
+      129,
+      129
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3221/compte",
+    "adresse_B": "http://localhost:3231/compte",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "inscription",
+    "dom_identique": false,
+    "lignes_dom": [
+      1107,
+      1107
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3221/inscription",
+    "adresse_B": "http://localhost:3231/inscription",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "connexion",
+    "dom_identique": false,
+    "lignes_dom": [
+      1107,
+      1107
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3221/connexion",
+    "adresse_B": "http://localhost:3231/connexion",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "classe",
+    "dom_identique": false,
+    "lignes_dom": [
+      1705,
+      1705
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3221/bienvenue/classe",
+    "adresse_B": "http://localhost:3231/bienvenue/classe",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "filiere",
+    "dom_identique": false,
+    "lignes_dom": [
+      1169,
+      1169
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3221/bienvenue/filiere",
+    "adresse_B": "http://localhost:3231/bienvenue/filiere",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "prenom",
+    "dom_identique": false,
+    "lignes_dom": [
+      1106,
+      1106
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3221/bienvenue/prenom",
+    "adresse_B": "http://localhost:3231/bienvenue/prenom",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "offres-terminale",
+    "dom_identique": false,
+    "lignes_dom": [
+      1169,
+      1169
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3221/offres?depuis=visite",
+    "adresse_B": "http://localhost:3231/offres?depuis=visite",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "offres-licence2",
+    "dom_identique": false,
+    "lignes_dom": [
+      1169,
+      1169
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3221/offres?depuis=visite",
+    "adresse_B": "http://localhost:3231/offres?depuis=visite",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "invitation-barre",
+    "dom_identique": true,
+    "lignes_dom": [
+      76,
+      76
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3221/",
+    "adresse_B": "http://localhost:3231/",
+    "pixels_differents": 0
+  },
+  {
+    "ecran": "accessibilite",
+    "dom_identique": true,
+    "lignes_dom": [
+      278,
+      278
+    ],
+    "erreurs_A": [],
+    "erreurs_B": [],
+    "adresse_A": "http://localhost:3221/accessibilite",
+    "adresse_B": "http://localhost:3231/accessibilite",
+    "pixels_differents": 0
+  }
+]

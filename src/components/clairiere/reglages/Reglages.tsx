@@ -8,8 +8,11 @@ import { useDroits } from "@/contexts/droits-context"
 import { usePossibilites } from "@/contexts/possibilites-context"
 import { useProfile } from "@/contexts/profile-context"
 import { useA11yPrefs, type TailleTexte } from "@/hooks/use-a11y-prefs"
-import { phraseEffacement, phraseEffacementCompte, viderCetAppareil } from "@/lib/clairiere/effacement"
+import { effacerTout, phraseEffacement, phraseEffacementCompte, viderCetAppareil } from "@/lib/clairiere/effacement"
 import { modifierProfil } from "@/lib/parcours/api"
+import { entrerParcours } from "@/lib/parcours/routes"
+
+import "@/styles/clairiere/v3-compte.css"
 
 import { Coquille, useCoquille } from "../Coquille"
 import { TitrePage } from "../TitrePage"
@@ -264,6 +267,80 @@ function Donnees({ page, tel }: { page: Page; tel: boolean }) {
   )
 }
 
+/**
+ * Écrans Reg-1 (connecté) et 19.24 (sans compte, décision D19), repris tels qu'avant #148 (4535bb1^1) pour la V3 : Matteo
+ * a confirmé le 05/11 que #148 avait changé la page par erreur (ordre 2026-11-06-1826, b, demande 2). Le compte vit dans
+ * Mon compte ; sans compte, l'appareil se vide ici. Logique gardée de #148 et de la suite : l'entrée dans le parcours par
+ * un vrai chargement (entrerParcours, politique de Stripe).
+ */
+function VotreCompte({ connecte }: { connecte: boolean }) {
+  const [vide, setVide] = useState(false)
+  // L'adresse n'existe pas au rendu serveur : elle se lit au montage.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (new URLSearchParams(window.location.search).has("vide")) setVide(true)
+  }, [])
+  return (
+    <section className="regl-bloc" aria-labelledby="g-compte">
+      <h2 id="g-compte">VOTRE COMPTE</h2>
+      <div className="regl-carte">
+        {connecte ? (
+          <Link className="regl-ligne lien" href="/compte">
+            <span>
+              <b>Mon compte</b>
+              <small>Vos informations, votre abonnement, vos données.</small>
+            </span>
+            <IcoSuite />
+          </Link>
+        ) : (
+          <a
+            className="regl-ligne lien"
+            href="/connexion?retour=%2Freglages"
+            onClick={(e) => {
+              e.preventDefault()
+              entrerParcours(e.currentTarget.getAttribute("href") ?? "/connexion")
+            }}
+          >
+            <span>
+              <b>Se connecter</b>
+              <small>Ou créer un compte gratuit.</small>
+            </span>
+            <IcoSuite />
+          </a>
+        )}
+        {!connecte && !vide && (
+          <div className="regl-ligne">
+            <span>
+              <b>Effacer cet appareil</b>
+              <small>Votre question et vos formations gardées ici.</small>
+            </span>
+            <button
+              type="button"
+              className="co-l"
+              onClick={() => {
+                // Même effacement que viderCetAppareil, avec l'adresse d'avant #148 qui porte le message.
+                effacerTout()
+                window.location.assign("/reglages?vide=1")
+              }}
+              style={{ padding: "0", border: "0", background: "none", color: "#A92409", font: "inherit", fontSize: "15px", fontWeight: "600", textDecoration: "underline", cursor: "pointer" }}
+            >
+              Effacer
+            </button>
+          </div>
+        )}
+        {!connecte && vide && (
+          <div className="regl-ligne">
+            <span>
+              <b>Cet appareil est vide</b>
+              <small>Il ne garde plus rien.</small>
+            </span>
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
 function APropos({ tel }: { tel: boolean }) {
   const id = tel ? "g-propos-tel" : "g-propos"
   const reportee = (titre: string) => (
@@ -389,6 +466,10 @@ function Toast({ page, style }: { page: Page; style: React.CSSProperties }) {
 // ---------- Ordinateur ----------
 
 function PageOrdi({ page }: { page: Page }) {
+  // V3 : l'aspect d'avant #148 (décision 12 de Matteo). Droits connus (comptes ouverts) : Lecture | Votre compte et
+  // À propos ; droits inconnus ou en panne : la page d'avant les comptes.
+  const { moi } = useDroits()
+  const avant148 = moi !== null
   const ref = useRef<HTMLDivElement>(null)
   const fondus = useFondus(ref)
   return (
@@ -403,11 +484,11 @@ function PageOrdi({ page }: { page: Page }) {
             </div>
             <div className="regl-grille">
               <div className="regl-col">
-                <Vous page={page} tel={false} />
+                {!avant148 && <Vous page={page} tel={false} />}
                 <Lecture page={page} tel={false} />
               </div>
               <div className="regl-col">
-                <Donnees page={page} tel={false} />
+                {avant148 ? <VotreCompte connecte={moi.connecte} /> : <Donnees page={page} tel={false} />}
                 <APropos tel={false} />
               </div>
             </div>
@@ -462,9 +543,11 @@ function Contenu({ vue }: { vue: "ordi" | "tel" }): ReactNode {
   return vue === "ordi" ? <PageOrdi page={page} /> : <PageTel page={page} />
 }
 
+/** La V3 à l'ordinateur ; le téléphone reste celui de main tant qu'il n'est pas porté (BACKLOG). */
 export function Reglages() {
   return (
     <Coquille
+      ecran="reglages"
       ordi={<Contenu vue="ordi" />}
       tel={<Contenu vue="tel" />}
       styleTel={{ position: "relative", overflow: "hidden", background: "#F4F1E8", padding: "8px", display: "flex", flexDirection: "column", gap: "8px" }}
