@@ -132,23 +132,14 @@
 @keyframes v3i-tangue { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
 
 /* ---------- 2. Filières (demande 6) : l'intérieur s'anime, plus de bordure ----------
-   Couleurs de l'accueil V3 : le soleil et le vert de main restent ; le rouge et le violet, absents de la V3, passent à
-   l'encre et au vert pâle, et leurs dessins aux teintes de la V3 (les couleurs des dessins sont des attributs : la feuille
-   les reprend). Chaque carte a un socle plat de sa couleur, un ton plus sombre. */
+   Couleurs (décisions 2, 3 et 10 de Matteo, 14570) : les quatre couleurs vives de main restent, rouge et violet compris,
+   et les dessins gardent leurs teintes. Chaque carte a un socle plat de sa couleur, un ton plus sombre (rouge et violet :
+   les teintes sombres de leurs propres dessins, #8F1E07 et #321A80). */
 [data-v3-inscription] [data-parcours="ordi"] .scene[data-ecran="filiere"] button.ca[style*="rgb(246, 196, 69)"] { --socle: var(--v3-soleil-fort); }
 [data-v3-inscription] [data-parcours="ordi"] .scene[data-ecran="filiere"] button.ca[style*="rgb(18, 122, 73)"] { --socle: var(--v3-vert-3); }
-[data-v3-inscription] [data-parcours="ordi"] .scene[data-ecran="filiere"] button.ca[style*="rgb(223, 58, 23)"] { --socle: #0A1F18; background: var(--v3-encre) !important; }
-[data-v3-inscription] [data-parcours="ordi"] .scene[data-ecran="filiere"] button.ca[style*="rgb(90, 55, 214)"] { --socle: #A9D6B9; background: var(--v3-pale) !important; color: var(--v3-encre) !important; }
-[data-v3-inscription] [data-parcours="ordi"] .scene[data-ecran="filiere"] button.ca[style*="rgb(223, 58, 23)"] .ca-coche { background: var(--v3-soleil); color: var(--v3-encre); }
+[data-v3-inscription] [data-parcours="ordi"] .scene[data-ecran="filiere"] button.ca[style*="rgb(223, 58, 23)"] { --socle: #8F1E07; }
+[data-v3-inscription] [data-parcours="ordi"] .scene[data-ecran="filiere"] button.ca[style*="rgb(90, 55, 214)"] { --socle: #321A80; }
 [data-v3-inscription] [data-parcours="ordi"] .scene[data-ecran="filiere"] button.ca[style*="rgb(18, 122, 73)"] .ca-coche { background: var(--v3-blanc); color: var(--v3-vert); }
-[data-v3-inscription] .scene[data-ecran="filiere"] button.ca[style*="rgb(223, 58, 23)"] .ca-ill [fill="#8F1E07"] { fill: var(--v3-loin); }
-[data-v3-inscription] .scene[data-ecran="filiere"] button.ca[style*="rgb(223, 58, 23)"] .ca-ill [stroke="#8F1E07"] { stroke: var(--v3-loin); }
-[data-v3-inscription] .scene[data-ecran="filiere"] button.ca[style*="rgb(223, 58, 23)"] .ca-ill [fill="#F0795C"] { fill: var(--v3-pale); }
-[data-v3-inscription] .scene[data-ecran="filiere"] button.ca[style*="rgb(223, 58, 23)"] .ca-ill [stroke="#F0795C"] { stroke: var(--v3-pale); }
-[data-v3-inscription] .scene[data-ecran="filiere"] button.ca[style*="rgb(223, 58, 23)"] .ca-ill [fill="#DF3A17"] { fill: var(--v3-encre); }
-[data-v3-inscription] .scene[data-ecran="filiere"] button.ca[style*="rgb(90, 55, 214)"] .ca-ill [fill="#321A80"] { fill: var(--v3-vert); }
-[data-v3-inscription] .scene[data-ecran="filiere"] button.ca[style*="rgb(90, 55, 214)"] .ca-ill [fill="#8E74EE"] { fill: var(--v3-loin); }
-[data-v3-inscription] .scene[data-ecran="filiere"] button.ca[style*="rgb(90, 55, 214)"] .ca-ill [stroke="#F6C445"] { stroke: var(--v3-encre); }
 
 /* L'illustration ne bouge plus d'un bloc (main : -5 px, -3 degrés, 104 %) : ce sont ses pièces qui vivent. */
 [data-v3-inscription] .scene[data-ecran="filiere"] button.ca:hover .ca-ill { transform: none; }

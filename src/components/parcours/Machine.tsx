@@ -587,7 +587,9 @@ export class Machine extends Component {
     for (let i = 0; i < 6; i++) v['c' + i] = s.code[i] || '';
     v.code_pos = String(Math.min(s.code.length, 5));
     v.code_refuse = s.code_phase === 'no'; v.code_attente = s.code_phase === 'type' || s.code_phase === 'check';
-    v.courriel_aff = s.courriel.trim() || 'lea@exemple.fr';
+    /* Décision 16 (ordre 2026-11-07-1603) : dans le réel, jamais l'adresse de l'atelier. Le champ est vide si l'étape du code est rechargée :
+       l'adresse du compte si le serveur la donne, sinon des mots. L'atelier (sans `reel`) garde son exemple, que lisent ses états de référence. */
+    v.courriel_aff = s.courriel.trim() || (this.props.reel ? (this.props.reel.moi?.email || 'votre adresse e-mail') : 'lea@exemple.fr');
     v.changer_adresse = () => this.avancer('courriel');
     v.pick_retour = () => { this.redresser(); if (this.props.reel) { this.props.reel.sortir(this.props.reel.retour); return; } this.setState({ sans_compte: false, invit: false }); this.avancer('retour'); };
     v.q_hors = s.q_hors;

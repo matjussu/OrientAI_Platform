@@ -141,11 +141,17 @@ function useRendezVous(): RendezVous | null {
   return useMemo(() => (brut ? lireRendezVous() : null), [brut])
 }
 
+/**
+ * Le prénom du salut : celui du profil de l'appareil, sinon, pour un compte connecté, celui du compte, que la barre
+ * latérale affiche déjà (ordre 2026-11-07-1603, point 1 : un compte connecté sans profil local lisait « Bonjour. »).
+ */
 function Salut({ taille, centre }: { taille: string; centre: boolean }) {
   const { profile } = useProfile()
+  const { moi } = useDroits()
+  const prenom = profile?.firstName || (moi?.connecte ? moi.prenom : null)
   return (
     <h1 className="salut" style={centre ? { fontSize: taille, textAlign: "center", position: "relative" } : { fontSize: taille }}>
-      {profile ? `Bonjour ${prenomAffiche(profile.firstName)}.` : "Bonjour."}
+      {prenom ? `Bonjour ${prenomAffiche(prenom)}.` : "Bonjour."}
       <span style={{ color: "#CFDCC6" }}>Quelle est votre question ?</span>
     </h1>
   )

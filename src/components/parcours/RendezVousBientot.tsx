@@ -31,6 +31,9 @@ export function RendezVousBientot({ version }: { version?: 3 } = {}) {
   const v: Vals = {
     pas_prevenu: !ok,
     prevenu: ok,
+    // Décision 16 (Matteo, vague 2) : l'adresse DU COMPTE. L'atelier écrivait lea@exemple.fr en dur, lu par tout élève
+    // connecté depuis la prod du 03/11. Sans adresse connue, la phrase s'arrête avant.
+    phrase_prevenu: moi?.email ? `C'est noté. Nous vous écrirons à ${moi.email}.` : "C'est noté. Nous vous écrirons.",
     prevenir: (e: React.MouseEvent) => {
       e.stopPropagation()
       if (!moi?.connecte) {

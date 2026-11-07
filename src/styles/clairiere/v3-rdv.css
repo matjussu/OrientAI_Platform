@@ -3,7 +3,7 @@
    les couleurs, les coins, les motifs et le mouvement. Tout est sous [data-version="3"][data-ecran="rendez-vous"] : sans
    ?style=recent3, rien d'ici ne s'applique. Valeurs : variables --v3-* de base-v3.css. Interdits de Matteo : dégradé, halo,
    verre, photo, gravure, texture ; ombres en socles pleins, sans flou. Le vert porte les deux blocs forts (le
-   récapitulatif, la confirmation) et les accents (jour et heure choisis, liens) ; le fond reste crème, les surfaces de
+   récapitulatif, la confirmation) et les liens ; le jour et l'heure choisis sont à l'encre ; le fond reste crème, les surfaces de
    lecture (personnes, jours, résumé) blanches.
    Texte sur le vert : blanc, jamais le pâle (#CFEBD9 sur #127A49 : 4,23, sous le 4,5 du texte courant ; calcul du 06/11
    dans le rapport) ; le pâle ne sert qu'aux icônes (3:1 suffit). */
@@ -32,12 +32,13 @@
 .cq-ordi[data-version="3"][data-ecran="rendez-vous"] .option-r:nth-child(2) .av-r { background: var(--v3-soleil) !important; color: var(--v3-encre); }
 .cq-ordi[data-version="3"][data-ecran="rendez-vous"] .option-r:hover .av-r { transform: scale(1.1); }
 
-/* ---------- Quand : jours, heures et grille du mois, boutons blancs à coins de 12 ; le choix en vert plein ---------- */
+/* ---------- Quand : jours, heures et grille du mois, boutons blancs à coins de 12 ; le choix à l'encre ----------
+   Décision 13 de Matteo (14570) : le jour et l'heure choisis à l'encre, comme les filtres d'Échéances. */
 .cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.jour, .heure, .jm) { border: 0; border-radius: var(--v3-r-bouton); background: var(--v3-blanc); box-shadow: inset 0 0 0 1.5px var(--v3-ligne); color: var(--v3-encre); transition: transform 300ms var(--v3-sortie), box-shadow var(--v3-court) ease, background-color var(--v3-court) ease, color var(--v3-court) ease; }
 .cq-ordi[data-version="3"][data-ecran="rendez-vous"] .jour small { color: var(--v3-encre-2); }
 /* Survol : le bouton se lève de 2 px sur un socle plat, son contour passe au vert clair. */
 .cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.jour, .heure, .jm):not(:disabled):not([aria-pressed="true"]):hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1.5px #B9D6C2, 0 2px 0 var(--v3-socle); }
-.cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.jour, .heure, .jm)[aria-pressed="true"] { background: var(--v3-vert); box-shadow: none; color: var(--v3-blanc); }
+.cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.jour, .heure, .jm)[aria-pressed="true"] { background: var(--v3-encre); box-shadow: none; color: var(--v3-blanc); }
 .cq-ordi[data-version="3"][data-ecran="rendez-vous"] .jour[aria-pressed="true"] small { color: var(--v3-blanc); }
 /* Complet : le pointillé de main, reteinté ; indisponible (hors grille) : le chiffre seul. */
 .cq-ordi[data-version="3"][data-ecran="rendez-vous"] :is(.jour:disabled, .jm.complet) { background: transparent; box-shadow: none; border: 1.5px dashed #C9DCCE; color: #8E9B92; }
