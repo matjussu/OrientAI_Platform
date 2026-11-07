@@ -7,7 +7,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { base } from "../base"
 import { droitOuvert, fermerDroitsExpires } from "../droits"
 import { etatDuLien, hacherJeton, lireLien } from "../paiement"
-import { stripe } from "../stripe"
+import { CLES_PRIX, stripe } from "../stripe"
 import { creerBaseDeTest, monterEnv } from "./base-test"
 import { appeler, inscrire } from "./parcours"
 import REELS from "./stripe-evenements-reels.json"
@@ -44,7 +44,7 @@ function doublerSession() {
   return vi.spyOn(stripe().checkout.sessions, "create").mockImplementation((async (p: { metadata: Record<string, string> }) => ({ id: "cs_test_cree", client_secret: "cs_secret", metadata: p.metadata })) as never)
 }
 function doublerPrix() {
-  return vi.spyOn(stripe().prices, "list").mockResolvedValue({ data: [{ id: "price_1", lookup_key: "clairiere_mois", unit_amount: 990, currency: "eur" }] } as never)
+  return vi.spyOn(stripe().prices, "list").mockResolvedValue({ data: [{ id: "price_1", lookup_key: CLES_PRIX.mois, unit_amount: 490, currency: "eur" }] } as never)
 }
 function webhook(evenement: object, secret = SECRET_WEBHOOK) {
   const corps = JSON.stringify(evenement)
@@ -107,6 +107,36 @@ describe("session de paiement", () => {
     const r = await appeler("POST", "/v1/paiement/session", { offre: "pack" }, cookie)
     expect(r.corps.code).toBe("PACK_INDISPONIBLE")
     expect(creer).not.toHaveBeenCalled()
+  })
+})
+
+describe("clés de prix", () => {
+  // Le compte réel tel que Matteo l'a laissé le 07/11 (14579) : Stripe a refusé de transférer les clés, les anciens prix
+  // sont archivés et gardent les leurs, les prix provisoires portent des clés neuves. Le double filtre comme Stripe : par clé, et par `active`.
+  const CATALOGUE = [
+    { id: "price_ancien_mois", lookup_key: "clairiere_mois", unit_amount: 990, currency: "eur", active: false },
+    { id: "price_ancien_pack", lookup_key: "clairiere_pack_parcoursup", unit_amount: 4900, currency: "eur", active: false },
+    { id: "price_mois2", lookup_key: "clairiere_mois2", unit_amount: 490, currency: "eur", active: true },
+    { id: "price_pack2", lookup_key: "clairiere_pack_parcoursup2", unit_amount: 2000, currency: "eur", active: true },
+  ]
+  const doublerCatalogue = () =>
+    vi.spyOn(stripe().prices, "list").mockImplementation((async (p: { lookup_keys: string[]; active?: boolean }) => ({
+      data: CATALOGUE.filter((x) => p.lookup_keys.includes(x.lookup_key) && (p.active === undefined || x.active === p.active)),
+    })) as never)
+
+  it("les offres affichent les prix provisoires, pas un repli", async () => {
+    doublerCatalogue()
+    const r = await appeler("GET", "/v1/offres")
+    expect(r.statut).toBe(200)
+    expect(r.corps.prix).toEqual({ mois: "4,90 €", pack_parcoursup: "20 €", pack_monmaster: null })
+  })
+  it("la session de l'abonnement porte le prix actif", async () => {
+    const { cookie } = await eleve(MAJEUR)
+    doublerCatalogue()
+    const creer = doublerSession()
+    expect((await appeler("POST", "/v1/paiement/session", { offre: "mois" }, cookie)).statut).toBe(200)
+    const p = creer.mock.calls[0][0] as unknown as { line_items: { price: string }[] }
+    expect(p.line_items).toEqual([{ price: "price_mois2", quantity: 1 }])
   })
 })
 
