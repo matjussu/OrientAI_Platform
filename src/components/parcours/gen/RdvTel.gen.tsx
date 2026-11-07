@@ -35,7 +35,8 @@ export default function RdvTel({ v }: { v: any }) {
             {v.prevenu ? (
               <>
                 <p role="status" style={{ margin: "10px 0 0", padding: "14px 18px", borderRadius: "14px", background: "#FFFEFA", color: "#14352A", fontSize: "16px", fontWeight: "600", animation: "entre 420ms cubic-bezier(.22,1,.36,1) both" }}>
-                  {"C'est noté. Nous vous écrirons à lea@exemple.fr."}
+                  {/* Édité à la main (ordre 2026-11-07-1603, décision 16) : l'adresse du compte, posée par RendezVousBientot, plus jamais celle de l'atelier. */}
+                  {v.phrase_prevenu}
                 </p>
               </>
             ) : null}

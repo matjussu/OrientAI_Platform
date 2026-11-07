@@ -56,7 +56,12 @@ export function valeursBrutes(source: string, css: boolean): string[] {
 // parcours.css, compte.css et rdv.css : même nature que clairiere.css, générés depuis les écrans verrouillés de l'atelier par
 // parcours-vers-jsx.mjs (exigence de Matteo : reconstruction à l'identique, 05/11). Leurs durées sont celles de l'atelier, pas de la
 // charte du site : les réécrire en jetons casserait l'identique, sans jeton équivalent pour 106 d'entre elles (compte du 05/11).
-export const ecarte = (f: string) => /(^|\/)(clairiere|mouvement|parcours|compte|rdv)\.css$/.test(f)
+// Feuilles de la V3 de l'ordinateur (base-v3.css, accueil-v3.css, v3-<écran>.css ; ordre 2026-11-07-1603) : leur mouvement
+// est celui des maquettes validées par Matteo les 05 et 06/11 (courbes --v3-sortie, --v3-ressort, durées propres), hors de la
+// charte du prototype que ce contrôle garde ; 169 valeurs au 07/11. Les réécrire en jetons du prototype changerait des
+// temps validés, sans jeton équivalent pour la plupart. Écart à résorber par des jetons propres à la V3 (BACKLOG, « Mouvement
+// de la V3 »), décision à Matteo.
+export const ecarte = (f: string) => /(^|\/)(clairiere|mouvement|parcours|compte|rdv|base-v3|accueil-v3|v3-[a-z]+)\.css$/.test(f)
 
 // [fichier, fragment de la ligne permise, raison]
 const EXCEPTIONS: [string, string, string][] = [
@@ -88,7 +93,7 @@ describe("source unique du mouvement", () => {
     expect(css.match(/--d-relais:\s*([^;]+);/)?.[1].trim()).toBe(`calc(${sabote ? RELAIS + 1 : RELAIS}ms * var(--lent))`)
   })
 
-  it("n'écarte que la copie de l'atelier et la source, par leur nom exact", () => {
+  it("n'écarte que la copie de l'atelier, la source et les feuilles de la V3, par leur nom exact", () => {
     expect(ecarte("src/styles/clairiere/mouvement.css")).toBe(true)
     expect(ecarte("src/styles/clairiere/clairiere.css")).toBe(true)
     expect(ecarte("src/styles/clairiere/fiche-mouvement.css")).toBe(false)
@@ -96,6 +101,11 @@ describe("source unique du mouvement", () => {
     expect(ecarte("src/styles/clairiere/parcours.css")).toBe(true)
     expect(ecarte("src/styles/clairiere/compte.css")).toBe(true)
     expect(ecarte("src/styles/clairiere/mon-parcours.css")).toBe(false)
+    expect(ecarte("src/styles/clairiere/base-v3.css")).toBe(true)
+    expect(ecarte("src/styles/clairiere/v3-compte.css")).toBe(true)
+    expect(ecarte("src/styles/clairiere/v3.css")).toBe(false)
+    expect(ecarte("src/styles/clairiere/fiche-v3-compte.css")).toBe(false)
+    expect(ecarte("src/styles/clairiere/v3-compte-bis.css")).toBe(false)
   })
 
   it("le détecteur voit une valeur brute (témoin positif)", () => {

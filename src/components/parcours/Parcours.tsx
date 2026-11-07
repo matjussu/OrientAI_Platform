@@ -3,8 +3,15 @@
 import dynamic from "next/dynamic"
 import { useEffect, useState } from "react"
 
+import "@/styles/clairiere/v3-compte.css"
+
+// Inscription au style V3 à l'ordinateur (ordre 2026-11-06-1826, vague 2) : ses règles vivent sous [data-v3-inscription],
+// posé ici à l'ordinateur seulement.
+import "@/styles/clairiere/v3-inscription.css"
+
 import { Foret } from "./Foret"
 import { Machine as MachineBrute } from "./Machine"
+import { IllustrationsClassesV3 } from "./v3/IllustrationsClassesV3"
 
 // La machine vient de l'atelier, sans types, jusqu'à son branchement au réel (LB).
 const Machine = MachineBrute as unknown as React.ComponentType<Record<string, unknown> & { ref?: React.Ref<unknown> }>
@@ -47,8 +54,16 @@ export function dispositionScene({ w, h }: Fenetre) {
   return { cote, bas, scene: { width: `${Math.min(w, 390)}px`, height: "844px" }, vars: {} }
 }
 
+/** Côté de la scène à la taille actuelle de la fenêtre (même seuil que dispositionScene), pour les gestes hors de la scène. */
+export const coteParcours = () => dispositionScene({ w: window.innerWidth, h: window.innerHeight }).cote
+
 type Props = { depart?: Record<string, unknown>; reel?: unknown; machineRef?: React.Ref<unknown>; paiement?: unknown }
 
+/**
+ * À l'ordinateur, la scène prend le style V3 (ordre 2026-11-07-1603) : data-version="3", data-v3-inscription et les
+ * paysages des cartes de classe. Au téléphone (et sous 1280 px, où la scène est celle du
+ * téléphone), rien de tout cela : le DOM de main.
+ */
 export function Parcours({ depart, reel, machineRef, paiement }: Props) {
   const [fenetre, setFenetre] = useState<Fenetre | null>(null)
   useEffect(() => {
@@ -59,19 +74,23 @@ export function Parcours({ depart, reel, machineRef, paiement }: Props) {
   }, [])
   if (!fenetre) return null
   const d = dispositionScene(fenetre)
+  const version = d.cote === "ordi" ? 3 : undefined
+  // Un seul conteneur aux deux tailles : passer le seuil de 1280 px ne remonte pas la machine (son état reste).
   return (
-    <div data-parcours={d.cote} style={{ display: "contents", ...d.vars } as React.CSSProperties}>
+    <div data-parcours={d.cote} data-version={version} data-v3-inscription={version ? "" : undefined} style={{ display: "contents", ...d.vars } as React.CSSProperties}>
       <Machine
         key={reel ? "reel" : JSON.stringify(depart ?? {})}
         ref={machineRef}
         depart={depart}
         reel={reel}
         paiement={paiement}
+        version={version}
         bas={d.bas}
         scene={d.scene}
         Scene={d.cote === "ordi" ? SceneOrdi : SceneTel}
         foret={<Foret cote={d.cote} />}
       />
+      {version ? <IllustrationsClassesV3 /> : null}
     </div>
   )
 }

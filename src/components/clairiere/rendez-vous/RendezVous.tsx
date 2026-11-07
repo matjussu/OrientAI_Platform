@@ -2,6 +2,8 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react"
 
+import "@/styles/clairiere/v3-rdv.css"
+
 import { useConversations } from "@/contexts/conversations-context"
 import { useSummarize } from "@/hooks/use-summarize"
 import { serviceCreneaux, PERSONNES, DUREE_MINUTES, type IdPersonne, type Jour } from "@/lib/clairiere/creneaux"
@@ -798,6 +800,7 @@ export function RendezVous() {
   return (
     <ContextePage.Provider value={page}>
       <Coquille
+        ecran="rendez-vous"
         ordi={<PageOrdi />}
         tel={<PageTel />}
         styleTel={{ position: "relative", overflow: "hidden", background: "#F4F1E8", padding: "8px", display: "flex", flexDirection: "column", gap: "8px" }}

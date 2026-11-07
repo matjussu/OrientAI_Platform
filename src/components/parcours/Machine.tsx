@@ -378,6 +378,11 @@ export class Machine extends Component {
     this.avancer('envoye');
   }
   retourEtape() {
+    /* Correction du mélange au retour des offres (ordre 2026-11-06-1826, b, demande 4 ; en prod aux deux tailles, décision 11 de Matteo). Cause
+       mesurée le 06/11 (bug2.mjs, build de 669dfcb) : arrivé sur les offres depuis le mur, la flèche de retour remettait l'étape d'avant de
+       l'atelier (« epuise »), qui n'a pas d'adresse ; l'adresse restait /offres et la scène dessinait la conversation de démonstration de
+       l'atelier sur la forêt. Dans le réel, revenir, c'est sortir vers la page d'où l'on vient. */
+    if (this.props.reel && this.state.etape === 'bienvenue' && this.state.ctx) { this.redresser(); this.props.reel.sortir(this.props.reel.retour); return; }
     const prec = { code: 'courriel', courriel: 'visite', classe: 'naissance', filiere: 'classe', prenom: 'filiere', mineur: 'bienvenue', paiement: (this.props.reel ? this.mineur : this.age() < 18) ? 'mineur' : 'bienvenue', bienvenue: this.state.ctx ? this.state.avant : '' }[this.state.etape];
     if (prec === 'naissance') this.setState({ date: '', phase: 'type' });
     if (prec === 'bienvenue') { this.redresser(); this.setState({ vue: 'choix' }); }
@@ -582,7 +587,9 @@ export class Machine extends Component {
     for (let i = 0; i < 6; i++) v['c' + i] = s.code[i] || '';
     v.code_pos = String(Math.min(s.code.length, 5));
     v.code_refuse = s.code_phase === 'no'; v.code_attente = s.code_phase === 'type' || s.code_phase === 'check';
-    v.courriel_aff = s.courriel.trim() || 'lea@exemple.fr';
+    /* Décision 16 (ordre 2026-11-07-1603) : dans le réel, jamais l'adresse de l'atelier. Le champ est vide si l'étape du code est rechargée :
+       l'adresse du compte si le serveur la donne, sinon des mots. L'atelier (sans `reel`) garde son exemple, que lisent ses états de référence. */
+    v.courriel_aff = s.courriel.trim() || (this.props.reel ? (this.props.reel.moi?.email || 'votre adresse e-mail') : 'lea@exemple.fr');
     v.changer_adresse = () => this.avancer('courriel');
     v.pick_retour = () => { this.redresser(); if (this.props.reel) { this.props.reel.sortir(this.props.reel.retour); return; } this.setState({ sans_compte: false, invit: false }); this.avancer('retour'); };
     v.q_hors = s.q_hors;
@@ -677,6 +684,18 @@ export class Machine extends Component {
     v.avec_master = !lyc && (!this.props.reel || !!this.props.reel.offres?.fin?.pack_monmaster);
     v.pick_mois = () => this.choisirOffre('mois');
     v.pick_pack = () => this.choisirOffre('pack');
+    /* Ordinateur (V3, Matteo, ordre 2026-11-06-1826, b, demande 3 ; décision 9) : Mon Master à toute classe hors lycée, sans exception. Sans prix
+       ni date de fin lus au serveur, la carte s'affiche quand même, dit ce qui manque, et ne mène pas au paiement : le serveur refuserait la vente
+       (PACK_INDISPONIBLE, routes-paiement.ts). Aucun prix, produit ou identifiant n'est écrit ici. */
+    if (this.props.version === 3 && !lyc) {
+      const of_ = this.props.reel?.offres;
+      const enVente = !!of_?.fin?.pack_monmaster && !!of_?.prix?.pack_monmaster;
+      v.avec_master = true;
+      if (!enVente) {
+        v.master_manque = "Pas encore en vente : le prix et la date de fin de ce pack ne sont pas encore fixés.";
+        v.pick_pack = () => {};
+      }
+    }
     const mois = s.offre !== 'pack', date_pack = lyc ? '9 septembre 2027' : '[date]';
     v.est_pack = !mois;
     v.couleur_offre = mois ? 'mois' : (lyc ? 'sup' : 'mas');

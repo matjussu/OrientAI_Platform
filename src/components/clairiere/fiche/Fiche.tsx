@@ -11,6 +11,9 @@ import {
 } from "@/lib/clairiere/fiche"
 
 import { useRebond } from "../use-rebond"
+// Style de l'accueil retenu (ordre 2026-11-06-1603, D) : sous [data-version="3"][data-ecran], c'est-à-dire seulement dans
+// une page hôte portée en V3 ; ailleurs, la fiche de main.
+import "@/styles/clairiere/v3-fiche.css"
 import { CarteAgrandie } from "./CarteAgrandie"
 
 /**

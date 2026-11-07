@@ -19,6 +19,9 @@ import { corpsSignalement, envoyerSignalement, type Motif } from "@/lib/clairier
 import { arriveeEnCours, DUREE_SCENE } from "@/lib/clairiere/scene"
 import { donneesDone, estNeutre, TITRE_NEUTRE, titreAJour } from "@/lib/clairiere/titre-conversation"
 import type { StoredMessage } from "@/lib/storage/conversations"
+// Style V3 de la conversation (ordre 2026-11-06-1603) : tout y est sous .cq-ordi[data-version="3"][data-ecran="conversation"],
+// posé par la coquille à l'ordinateur ; le téléphone n'en est pas touché.
+import "@/styles/clairiere/v3-conversation.css"
 
 /** Durée de la confirmation « Merci, c'est transmis. » (4.6). Choisie, l'atelier n'en donne pas. */
 const CONFIRMATION_MS = 5000
@@ -261,6 +264,7 @@ export function PageConversation() {
 
   return (
     <Coquille
+      ecran="conversation"
       ordi={<VueConversationOrdi titre={titre} fil={fil("ordi")} champ={champ("ordi")} symbole={symbole} confirmation={confirmation("ordi")} calque={calque("ordi")} ancreBas={ancreBas} suivi={suivi} />}
       tel={<VueConversationTel titre={titre} fil={fil("tel")} champ={champ("tel")} symbole={symbole} confirmation={confirmation("tel")} calque={calque("tel")} confirmationVisible={confirme} suivi={suivi} />}
       styleTel={{ background: "#F4F1E8", padding: "8px", display: "flex", flexDirection: "column", gap: "8px" }}

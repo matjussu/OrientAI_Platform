@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 /**
- * Réglages a repris l'aspect de `main` (Matteo 14370) : les mêmes blocs à tout état de compte, et la logique change derrière, sans texte faux.
- * Le composant est réel, ses contextes sont doublés aux seules valeurs lues.
+ * Réglages : au téléphone, l'aspect de `main` (Matteo 14370), les mêmes blocs à tout état de compte ; à l'ordinateur (V3), l'aspect
+ * d'avant #148 dès que les droits sont connus (décision 12 de Matteo, 14570, ordre 2026-11-07-1603). La logique change derrière,
+ * sans texte faux. Le composant est réel, ses contextes sont doublés aux seules valeurs lues.
  */
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 const etat = vi.hoisted(() => ({ moi: null as { connecte: boolean; prenom?: string } | null, clearAll: vi.fn(), vider: vi.fn(), modifier: vi.fn(), setProfile: vi.fn() }))
@@ -17,7 +18,7 @@ vi.mock("@/contexts/conversations-context", () => ({ useConversations: () => ({ 
 vi.mock("@/contexts/profile-context", () => ({ useProfile: () => ({ profile: null, setProfile: etat.setProfile, clearProfile: () => {} }) }))
 vi.mock("@/contexts/possibilites-context", () => ({ usePossibilites: () => ({ pret: false }) }))
 vi.mock("@/hooks/use-a11y-prefs", () => ({ useA11yPrefs: () => ({ prefs: { dyslexie: false, taille: "normal" }, basculerDyslexie: () => {}, choisirTaille: () => {} }) }))
-vi.mock("../Coquille", () => ({ Coquille: ({ ordi, tel }: { ordi: unknown; tel: unknown }) => <>{ordi as never}{tel as never}</>, useCoquille: () => ({ ouvrirMenu: () => {} }) }))
+vi.mock("../Coquille", () => ({ Coquille: ({ ordi, tel }: { ordi: unknown; tel: unknown }) => <><div data-testid="ordi">{ordi as never}</div><div data-testid="tel">{tel as never}</div></>, useCoquille: () => ({ ouvrirMenu: () => {} }) }))
 
 import { Reglages } from "./Reglages"
 
@@ -36,17 +37,38 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-describe("la page de main, à tout état de compte", () => {
+describe("au téléphone, la page de main, à tout état de compte", () => {
   for (const [nom, moi] of [["connecté", { connecte: true, prenom: "Léa" }], ["sans compte", { connecte: false }], ["droits inconnus", null]] as const) {
     it(`${nom} : les quatre blocs, aucun bloc propre au compte`, () => {
       etat.moi = moi
       render(<Reglages />)
-      for (const titre of ["VOUS", "LECTURE", "VOS DONNÉES", "À PROPOS"]) expect(screen.getAllByText(titre).length).toBeGreaterThan(0)
-      expect(screen.queryAllByText("VOTRE COMPTE")).toEqual([])
-      expect(screen.getAllByText(/Effacer l'historique/).length).toBeGreaterThan(0)
-      expect(screen.getAllByText("Tout effacer sur cet appareil").length).toBeGreaterThan(0)
+      const tel = within(screen.getByTestId("tel"))
+      for (const titre of ["VOUS", "LECTURE", "VOS DONNÉES", "À PROPOS"]) expect(tel.getAllByText(titre).length).toBeGreaterThan(0)
+      expect(tel.queryAllByText("VOTRE COMPTE")).toEqual([])
+      expect(tel.getAllByText(/Effacer l'historique/).length).toBeGreaterThan(0)
+      expect(tel.getAllByText("Tout effacer sur cet appareil").length).toBeGreaterThan(0)
     })
   }
+})
+
+describe("à l'ordinateur, l'aspect d'avant #148 (décision 12)", () => {
+  for (const [nom, moi, lien] of [["connecté", { connecte: true, prenom: "Léa" }, "Mon compte"], ["sans compte", { connecte: false }, "Se connecter"]] as const) {
+    it(`${nom} : Lecture, Votre compte et À propos ; ni Vous ni Vos données`, () => {
+      etat.moi = moi
+      render(<Reglages />)
+      const ordi = within(screen.getByTestId("ordi"))
+      for (const titre of ["LECTURE", "VOTRE COMPTE", "À PROPOS"]) expect(ordi.getAllByText(titre).length).toBeGreaterThan(0)
+      for (const titre of ["VOUS", "VOS DONNÉES"]) expect(ordi.queryAllByText(titre)).toEqual([])
+      expect(ordi.getByText(lien)).toBeTruthy()
+    })
+  }
+  it("droits inconnus : la page d'avant les comptes, les quatre blocs", () => {
+    etat.moi = null
+    render(<Reglages />)
+    const ordi = within(screen.getByTestId("ordi"))
+    for (const titre of ["VOUS", "LECTURE", "VOS DONNÉES", "À PROPOS"]) expect(ordi.getAllByText(titre).length).toBeGreaterThan(0)
+    expect(ordi.queryAllByText("VOTRE COMPTE")).toEqual([])
+  })
 })
 
 describe("pas de texte faux", () => {

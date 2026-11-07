@@ -13,6 +13,7 @@ import { prenomAffiche } from "@/lib/clairiere/prenom"
 import { CLE_RENDEZ_VOUS, lireRendezVous, type RendezVous } from "@/lib/clairiere/rendez-vous"
 import { noterEnvoi } from "@/lib/clairiere/scene"
 
+import { FondV3, RaccourcisV3, SoleilJalon } from "./accueil-v3/AccueilV3"
 import { useCoquille } from "./Coquille"
 import { Grain, Halo } from "./Decor"
 import { IcoChevron, IcoEnvoyer, IcoMenu, IcoMicro, IcoReplier, IcoVerifie } from "./icones"
@@ -139,11 +140,17 @@ function useRendezVous(): RendezVous | null {
   return useMemo(() => (brut ? lireRendezVous() : null), [brut])
 }
 
+/**
+ * Le prénom du salut : celui du profil de l'appareil, sinon, pour un compte connecté, celui du compte, que la barre
+ * latérale affiche déjà (ordre 2026-11-07-1603, point 1 : un compte connecté sans profil local lisait « Bonjour. »).
+ */
 function Salut({ taille, centre }: { taille: string; centre: boolean }) {
   const { profile } = useProfile()
+  const { moi } = useDroits()
+  const prenom = profile?.firstName || (moi?.connecte ? moi.prenom : null)
   return (
     <h1 className="salut" style={centre ? { fontSize: taille, textAlign: "center", position: "relative" } : { fontSize: taille }}>
-      {profile ? `Bonjour ${prenomAffiche(profile.firstName)}.` : "Bonjour."}
+      {prenom ? `Bonjour ${prenomAffiche(prenom)}.` : "Bonjour."}
       <span style={{ color: "#CFDCC6" }}>Quelle est votre question ?</span>
     </h1>
   )
@@ -151,6 +158,9 @@ function Salut({ taille, centre }: { taille: string; centre: boolean }) {
 
 export function AccueilOrdi({ onSubmit }: Props) {
   const { repliee, basculerRepli, aujourdhui } = useCoquille()
+  const { moi } = useDroits()
+  // V3 (ordre 2026-11-06-1535) : un visiteur sans compte voit les trois cartes de la maquette à la place de la frise.
+  const sansFrise = !moi?.connecte
   const champ = useChamp(onSubmit)
   const dictee = useDictee(champ.setValeur)
   const id = useId()
@@ -162,9 +172,7 @@ export function AccueilOrdi({ onSubmit }: Props) {
   return (
     <main id="main" tabIndex={-1} data-vt-logo="" style={{ outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: "column", gap: "12px" }}>
       <section className="heros" data-vt-centre="" style={{ flex: "1", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "22px", padding: "40px", background: "linear-gradient(165deg, #2A4C37 0%, #1F3D2B 40%, #182F21 100%)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.09), 0 1px 2px rgba(31,61,43,.18), 0 18px 40px -18px rgba(31,61,43,.45)" }}>
-        <Halo nom="accueil-ordi-vert" />
-        <Halo nom="accueil-ordi-or" />
-        <Grain style={{ opacity: ".16" }} />
+        <FondV3 />
         {/* Mini-barre barre repliée, toujours rendue et passée en fondu (coquille.css, « Symbole commun ») : elle garde la
             place du symbole commun, posé par la coquille en (32 ; 36,5), 27 px, au pixel du lockup de la barre ouverte ;
             l'atelier la posait en 16 et 17 avec un symbole de 26 px, 6 et 3 px plus loin. */}
@@ -214,6 +222,8 @@ export function AccueilOrdi({ onSubmit }: Props) {
 
       {dates === null ? (
         <div aria-hidden="true" style={{ height: "196px", flex: "none" }} />
+      ) : sansFrise ? (
+        <RaccourcisV3 />
       ) : dates.length === 0 ? (
         <Raccourcis />
       ) : (
@@ -222,13 +232,13 @@ export function AccueilOrdi({ onSubmit }: Props) {
           <h2 id={`fr-${id}`}>Vos dates</h2>
           <Link href="/echeances">
             {"Calendrier complet "}
-            <span aria-hidden="true">→</span>
+            <span aria-hidden="true" className="fleche">→</span>
           </Link>
         </div>
         <ol className="jalons" style={{ listStyle: "none", margin: "22px 0 0", padding: "0" }}>
           {dates.map((d, i) => (
             <li key={d.date + d.quoi} className={i === 0 ? "jalon proche" : "jalon"}>
-              <span className="pt" />
+              <span className="pt"><SoleilJalon /></span>
               <span className="date">{d.libelle}</span>
               <span className="quoi">{d.quoi}</span>
               {d.demarche === "rendez-vous" && rdv?.heure && <span className="dans">{heureAffichee(rdv.heure)}</span>}
