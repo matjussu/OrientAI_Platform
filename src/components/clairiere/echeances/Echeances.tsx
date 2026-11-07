@@ -164,12 +164,16 @@ const fonduBas = (hauteur: string) => ({ position: "absolute", left: "0", right:
 
 function Filtres({ page, tel }: { page: Page; tel: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
-  useGlisser(ref)
-  // touchAction pan-y au téléphone : le geste horizontal est à la rangée (useGlisser), le vertical à la page ; sans lui,
-  // le navigateur peut prendre le glissé horizontal pour la page entière (coquille.css, « ne défile qu'en hauteur »).
+  // Téléphone (ordre 2026-11-07-2016, B1) : la rangée défile nativement au doigt, sans barre, comme sur la maquette
+  // Ech-1-annee-tel (« Rentrée » coupé au bord, à faire glisser). Mesure du 07/11 sur main (travail/filtres-doigt.mjs,
+  // traces/filtres-doigt-main.txt) : en overflow: hidden, le dernier filtre sort de l'écran (x 330 à 430 à 375 px)
+  // dans un conteneur qui ne défile pas de côté. Le glissé du hook ne sert plus qu'à la souris : au doigt, il se battrait
+  // avec le défilement natif (même choix que la rangée « Vos questions » du menu, use-glisser.ts). Le défilement ne
+  // passe pas à la page : overscroll contenu, et les conteneurs de page sont en overflow-x hidden (coquille.css).
   // Bord à bord au téléphone hors du cadre de l'atelier : coquille.css (« Rangée de filtres bord à bord »).
+  useGlisser(ref, { seulementSouris: tel })
   return (
-    <div ref={ref} className="filtres" role="group" aria-label="Démarches affichées" style={tel ? { flexWrap: "nowrap", marginRight: "-16px", paddingRight: "16px", overflow: "hidden", touchAction: "pan-y" } : undefined}>
+    <div ref={ref} className="filtres" role="group" aria-label="Démarches affichées" style={tel ? { flexWrap: "nowrap", marginRight: "-16px", paddingRight: "16px", overflowX: "auto", overflowY: "hidden", scrollbarWidth: "none", overscrollBehaviorX: "contain", touchAction: "pan-x pan-y" } : undefined}>
       {FILTRES.map((f) => (
         <button key={f.cle} className="filtre" type="button" aria-pressed={page.filtres[f.cle]} style={tel ? { minHeight: "44px" } : undefined} onClick={() => page.basculer(f.cle)}>
           <i style={{ background: page.filtres[f.cle] ? f.couleur : "transparent" }} />

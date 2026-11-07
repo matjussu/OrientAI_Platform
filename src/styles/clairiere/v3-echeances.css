@@ -163,6 +163,10 @@
 .cq-tel[data-version="3"][data-ecran="echeances"] .ech-date { color: var(--v3-encre-2); }
 .cq-tel[data-version="3"][data-ecran="echeances"] :is(.filtres, .prochaine) + .mois-e .ech-ligne:first-child .ech-date { color: var(--v3-vert); }
 
+/* Rangée des filtres : elle défile au doigt (Echeances.tsx, Filtres) ; aucune barre, Safari compris (scrollbar-width
+   n'y est pas reconnu partout : supposé, non vérifié sur l'appareil). */
+.cq-tel[data-version="3"][data-ecran="echeances"] .filtres::-webkit-scrollbar { display: none; }
+
 /* Classe sans dates (Mon Master) : l'état vide de la base, motif en bas à droite (la colonne de 200 px de l'ordinateur
    laisserait 130 px au texte sur 358). */
 .cq-tel[data-version="3"][data-ecran="echeances"] .v3-vide { padding: 22px 22px 100px; min-height: 0; }
