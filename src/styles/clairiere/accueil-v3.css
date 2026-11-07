@@ -74,6 +74,12 @@
 .v3f-soleil svg { transition: transform 1000ms cubic-bezier(.22,1,.36,1); }
 .cq-ordi[data-version="3"] .heros:has(textarea:focus) .v3f-soleil svg { transform: translateY(-4%); }
 .v3f .of-ar { transform-box: fill-box; transform-origin: 50% 100%; animation: v3-vent ease-in-out infinite; }
+/* Un nuage ou le vol que le haut du bloc couperait n'est pas montré (AccueilV3.tsx, useCielEntier ; défaut du 07/11). Avant
+   le premier jugement (rendu serveur), le ciel reste masqué. */
+.v3f:not([data-ciel]) :is(.v3f-nuage, .v3f-vol),
+.v3f[data-coupes~="v3f-nuage-1"] .v3f-nuage-1,
+.v3f[data-coupes~="v3f-nuage-2"] .v3f-nuage-2,
+.v3f[data-coupes~="v3f-vol"] .v3f-vol { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .v3f-couche, .v3f-soleil, .v3f .of-ar { animation: none; transition: none; }
   .v3f-soleil svg { transition: none; }

@@ -310,9 +310,10 @@ def ciel(c, teinte):
     c.forme(f"M-40 -40 L1640 -40 L1640 840 L-40 840Z", teinte)
 
 
-def nuage_c(c, x, y, l, teinte=NUAGE_C):
+def nuage_c(c, x, y, l, teinte=NUAGE_C, nom=""):
+    # Classes v3f-nuage et v3f-nuage-<nom> (ordre 2026-11-07-1603) : AccueilV3.tsx masque un nuage que le haut du bloc couperait.
     h = l * .26
-    c.d.add(f'<path d="M{f(x)} {f(y)} h{f(l)} a{f(h * .9)} {f(h * .9)} 0 0 0 {f(-h * 1.1)} {f(-h * .9)} a{f(h * 1.3)} {f(h * 1.3)} 0 0 0 {f(-l * .42)} {f(-h * .5)} a{f(h)} {f(h)} 0 0 0 {f(-(l - h * 1.1 - l * .42))} {f(h * 1.4)}Z" fill="{teinte}"/>')
+    c.d.add(f'<path d="M{f(x)} {f(y)} h{f(l)} a{f(h * .9)} {f(h * .9)} 0 0 0 {f(-h * 1.1)} {f(-h * .9)} a{f(h * 1.3)} {f(h * 1.3)} 0 0 0 {f(-l * .42)} {f(-h * .5)} a{f(h)} {f(h)} 0 0 0 {f(-(l - h * 1.1 - l * .42))} {f(h * 1.4)}Z" fill="{teinte}" class="v3f-nuage{f" v3f-nuage-{nom}" if nom else ""}"/>')
 
 
 def plan_c(c, points, k, rng, xs, hmin, hmax, graine, vent=False):
@@ -337,7 +338,7 @@ def chemins(rng, vert):
     fond, sol, loin, milieu, pres = Couche("ciel"), Couche("soleil"), Couche("loin"), Couche("milieu"), Couche("pres")
     if not vert:
         ciel(fond, CREME)
-    nuage_c(fond, 90, 190, 200, NUAGE if vert else NUAGE_C); nuage_c(fond, 1320, 140, 240, NUAGE if vert else NUAGE_C)
+    nuage_c(fond, 90, 190, 200, NUAGE if vert else NUAGE_C, "1"); nuage_c(fond, 1320, 140, 240, NUAGE if vert else NUAGE_C, "2")
     oiseaux_vol(fond, [(1300, 330, 12), (1338, 310, 9), (1370, 336, 10), (1322, 296, 7)], "#CFEBD9" if vert else "#3A7A56")
     soleil_c(sol, 1450, 560, 82)
     if vert:

@@ -15,6 +15,50 @@ import { FOND_V3 } from "./fond-v3.gen"
  * frise et les cartes d'un visiteur sans compte.
  */
 
+/** Cadre du dessin (gen_fond_v3.py : viewBox 0 0 1600 800, xMidYMax slice) et débord des couches (accueil-v3.css, .v3f-couche). */
+const CADRE = { l: 1600, h: 800 }
+const DEBORD = 56
+/** Le vol d'oiseaux dérive jusqu'à 18 px vers le haut (accueil-v3.css, @keyframes v3f-vol). */
+const DERIVE_VOL = 18
+
+/**
+ * Ciel du fond (nuages, vol d'oiseaux) : le cadre est calé en bas, donc la part de ciel visible dépend des proportions du
+ * bloc. Un élément à cheval sur le bord du haut était coupé net (défaut vu par Jarvis le 07/11 sur la préversion, fenêtre
+ * de 1920 x 911 px CSS : nuage de gauche coupé, 35 px visibles ; mesuré aussi pour les oiseaux à 1920 x 760). Il est
+ * masqué dans ce cas seulement : entier, il reste ; hors du bloc, il ne se voyait pas. Calcul sur la boîte de mise en
+ * page (offsetWidth et offsetHeight), pas sur le rendu, que l'arrivée et la parallaxe déplacent.
+ *
+ * Le verdict se pose sur la scène (data-coupes : la classe propre de chaque élément coupé), pas sur l'élément : le dessin
+ * est remplacé dans le DOM après ce premier jugement (mesuré le 07/11 : les nœuds jugés finissent isConnected=false,
+ * la scène reste), et un attribut posé sur lui se perdait.
+ */
+function useCielEntier(scene: React.RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const el = scene.current
+    if (!el) return
+    const juger = () => {
+      const h = el.offsetHeight
+      const s = Math.max((el.offsetWidth + DEBORD) / CADRE.l, h / CADRE.h)
+      const coupes: string[] = []
+      for (const f of el.querySelectorAll<SVGGraphicsElement>(".v3f-nuage, .v3f-vol")) {
+        const b = f.getBBox()
+        const haut = h - (CADRE.h - b.y) * s - (f.classList.contains("v3f-vol") ? DERIVE_VOL : 0)
+        const bas = h - (CADRE.h - b.y - b.height) * s
+        // Classe propre : v3f-nuage-1, v3f-nuage-2 (gen_fond_v3.py), v3f-vol.
+        if (haut < 0 && bas > 0) coupes.push(f.classList[f.classList.length - 1])
+      }
+      el.setAttribute("data-coupes", coupes.join(" "))
+      // Avant ce premier jugement (rendu serveur, avant l'hydratation), le ciel reste masqué : sans cela, le nuage coupé se
+      // voyait le temps de l'hydratation (témoin du 07/11, mesure à 400 ms).
+      el.setAttribute("data-ciel", "")
+    }
+    juger()
+    const o = new ResizeObserver(juger)
+    o.observe(el)
+    return () => o.disconnect()
+  }, [scene])
+}
+
 /**
  * Fond du bloc du haut : le 11 en vert (ordre 2026-11-06-1418), dessiné par scripts/clairiere-v3/gen_fond_v3.py. Les
  * plans partagent un cadre calé en bas ; ils se décalent un peu sous la souris (le plus lointain le moins), jamais sous
@@ -22,6 +66,7 @@ import { FOND_V3 } from "./fond-v3.gen"
  */
 export function FondV3() {
   const scene = useRef<HTMLDivElement>(null)
+  useCielEntier(scene)
   useEffect(() => {
     const el = scene.current
     const bloc = el?.closest<HTMLElement>(".heros")
