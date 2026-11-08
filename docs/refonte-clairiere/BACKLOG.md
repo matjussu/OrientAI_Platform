@@ -16,6 +16,7 @@ Version B « Vallon » choisie par Matteo (14723), branche `feat/emails-v3`. For
 | Liens réécrits par le domaine de suivi de Brevo ? | Brevo | non mesuré : le mail du 05/11 n'avait aucun lien. Si oui, les jetons des liens parent et de résiliation transitent par Brevo |
 | Police : Atkinson absente dans Gmail | forme | Gmail ne charge pas de police web : police système sur l'iPhone (supposé : San Francisco) |
 | Mode sombre de Gmail iOS : non pilotable | forme | Gmail inverse lui-même les couleurs et ignore `prefers-color-scheme` ; rendu approché seulement (planche `phase2/planche-sombre-gmail.png`). L'en-tête, image opaque, garde son fond |
+| Test instable `l2.test.ts`, chiffrement, « le texte d'un compte recopié sur un autre ne se déchiffre pas, ni une valeur modifiée » | tests | a échoué dans 3 passages sur 8 de `src/lib/comptes` le 08/11, dont 1 sur 2 sur main 36e1464 avant ce lot. Hypothèse non vérifiée : la « modification » remplace le 1er caractère du chiffré par `A`, ce qui ne change rien quand il vaut déjà `A`. Pas de correctif dans ce lot (Jarvis) |
 | Passe de relecture des textes (phase 3) | textes | aucun texte changé dans ce lot, par consigne ; la référence `fixtures/courriels-textes.json` sera mise à jour à cette passe |
 
 ## Ouverts par la console d'administration (ordre 2026-11-08-1238)
