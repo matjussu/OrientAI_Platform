@@ -1,0 +1,58 @@
+/**
+ * Tous les e-mails de Clairière, chacun avec des arguments d'exemple (aucune vraie adresse, aucun vrai jeton).
+ * Lu par `courriels-v3.test.ts` (textes figés, forme du HTML) et par la planche des rendus (ordre 2026-11-08-1420).
+ * Une fonction d'e-mail ajoutée à `gabarits.ts` ou `gabarits-parent.ts` doit entrer ici : le test le vérifie par le nombre d'exports.
+ */
+import type { Courriel } from "../courriel"
+import * as G from "../gabarits"
+import * as P from "../gabarits-parent"
+import { RAPPELS } from "../rappels-dates"
+
+const A = "eleve@exemple.fr"
+const LIEN = "https://clairiere.eu/parent/jeton-exemple"
+const DESINSCRIPTION = "https://clairiere.eu/desinscription/jeton-exemple"
+
+export const CATALOGUE: { nom: string; courriel: Courriel }[] = [
+  { nom: "code", courriel: G.courrielCode(A, "482913") },
+  { nom: "code-nouvelle-adresse", courriel: G.courrielCodeNouvelleAdresse(A, "482913") },
+  { nom: "ancienne-adresse", courriel: G.courrielAncienneAdresse(A) },
+  { nom: "suppression", courriel: G.courrielSuppression(A) },
+  { nom: "parent-suppression", courriel: G.courrielParentSuppression(A) },
+  { nom: "droit-ouvert", courriel: G.courrielDroitOuvert(A, "Premium") },
+  { nom: "resiliation-date", courriel: G.courrielResiliation(A, "05/12/2026") },
+  { nom: "resiliation-sans-date", courriel: G.courrielResiliation(A, null) },
+  { nom: "fin-acces", courriel: G.courrielFinAcces(A) },
+  { nom: "refus-renouvellement", courriel: G.courrielRefusRenouvellement(A) },
+  { nom: "refus-renouvellement-parent-paie", courriel: G.courrielRefusRenouvellement(A, true) },
+  { nom: "parent-refus", courriel: G.courrielParentRefus(A) },
+  { nom: "parent-resiliation", courriel: G.courrielParentResiliation(A, "05/12/2026") },
+  { nom: "parent-fin", courriel: G.courrielParentFin(A) },
+  { nom: "lien-parent-ancien", courriel: G.courrielLienParent(A, LIEN) },
+  { nom: "parent-confirmation-ancien", courriel: G.courrielParentConfirmation(A, LIEN) },
+  { nom: "avant-effacement", courriel: G.courrielAvantEffacement(A, "05/12/2027") },
+  ...RAPPELS.map((r) => ({ nom: `rappel-${r.id}`, courriel: G.courrielRappel(A, r, DESINSCRIPTION) })),
+  { nom: "alerte-matteo", courriel: G.courrielAlerteMatteo(A, "exemple d'alerte", "Texte d'une alerte d'exemple.") },
+  { nom: "parent-lien-prenom-mois", courriel: P.courrielLienParent(A, "Léa", "mois", LIEN) },
+  { nom: "parent-lien-prenom-pack-parcoursup", courriel: P.courrielLienParent(A, "Léa", "pack_parcoursup", LIEN) },
+  { nom: "parent-lien-prenom-pack-monmaster", courriel: P.courrielLienParent(A, "Léa", "pack_monmaster", LIEN) },
+  { nom: "parent-lien-sans-prenom", courriel: P.courrielLienParent(A, null, "mois", LIEN) },
+  { nom: "parent-a-confirme", courriel: P.courrielParentAConfirme(A, `${LIEN}?action=resilier`) },
+]
+
+/** Nombre de fonctions d'e-mail exportées, pour que le catalogue ne prenne pas de retard. */
+export const EXPORTS = { gabarits: Object.values(G).filter((v) => typeof v === "function").length, parent: Object.values(P).filter((v) => typeof v === "function").length }
+
+/** Le texte que lit un destinataire dans le HTML : sans <head> ni <style>, sans balises, espaces réduits. Les attributs (alt, href) n'en font pas partie. */
+export function texteVisible(html: string): string {
+  return html
+    .replace(/<head[\s\S]*?<\/head>/i, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ")
+    .trim()
+}

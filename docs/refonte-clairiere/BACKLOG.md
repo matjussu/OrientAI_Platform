@@ -4,6 +4,20 @@ Créé le 15/10/2026 (phase A de l'ordre 2026-10-15-1634) : le dépôt n'en avai
 (`git ls-tree -r --name-only origin/main | grep -i backlog` vide). Chaque item cite la mesure qui l'ouvre. Un item se
 ferme avec la mesure qui le ferme.
 
+## Ouverts par les e-mails V3 (ordre 2026-11-08-1420)
+
+Version B « Vallon » choisie par Matteo (14723), branche `feat/emails-v3`. Forme : `src/lib/comptes/gabarit-v3.ts` ; textes inchangés, vérifiés contre main 36e1464 par `courriels-v3.test.ts` (31 e-mails, falsifié le 08/11 sur copie jetable : un bouton changé rougit les 8 rappels, le texte brut changé rougit les 26 e-mails de `gabarits.ts`). Planches et mesures Brevo : `_orientai-ref/emails-2026-11-08/` (hors dépôt).
+
+| Item | Lot | Mesure qui l'ouvre |
+|---|---|---|
+| L'en-tête du mail risque de ne pas s'afficher dans Gmail | images | clairiere.eu rend 429 (contrôle anti-robots de Vercel, géré en « challenge ») sur `/icon.png` sans navigateur, user-agent de proxy Gmail compris (mesures Claudette et Jarvis du 08/11). Le vrai proxy de Gmail n'est pas encore mesuré : image témoin dans le test d'envoi. Parade envisagée : ajouter `/clairiere/courriel/` à la règle de contournement existante. D'ici là, l'alt « Clairière » s'affiche sur le vert |
+| Bouton « Se désabonner » de Gmail sur tous les mails, y compris les codes | Brevo | en-tête `List-Unsubscribe` ajouté par Brevo (en-têtes du mail du 05/11, lus par Jarvis). Ni l'API ni le tableau de bord ne le retirent, seul le support le remplace par `List-Help`, sur plan Enterprise (FAQ Brevo du 19/10/2026). Effet d'un appui (blocage des codes ?) : test en cours |
+| Pixel de suivi des ouvertures injecté par Brevo | Brevo | même mail du 05/11. Anonymisation possible dans le tableau de bord (Settings > Automations > Transactional emails > Tracking), à faire par Matteo ; retrait complet du pixel (`removeTrackingPixel`) réservé au plan Enterprise (référence de l'API) |
+| Liens réécrits par le domaine de suivi de Brevo ? | Brevo | non mesuré : le mail du 05/11 n'avait aucun lien. Si oui, les jetons des liens parent et de résiliation transitent par Brevo |
+| Police : Atkinson absente dans Gmail | forme | Gmail ne charge pas de police web : police système sur l'iPhone (supposé : San Francisco) |
+| Mode sombre de Gmail iOS : non pilotable | forme | Gmail inverse lui-même les couleurs et ignore `prefers-color-scheme` ; rendu approché seulement (planche `phase2/planche-sombre-gmail.png`). L'en-tête, image opaque, garde son fond |
+| Passe de relecture des textes (phase 3) | textes | aucun texte changé dans ce lot, par consigne ; la référence `fixtures/courriels-textes.json` sera mise à jour à cette passe |
+
 ## Ouverts par la console d'administration (ordre 2026-11-08-1238)
 
 Console de Matteo (décisions 14668), branche `feat/console-admin`. Garanties et leviers : `src/lib/comptes/__tests__/console.test.ts`. Cadrage : `_orientai-ref/console-admin-2026-11-08/` (hors dépôt).
