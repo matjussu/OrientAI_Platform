@@ -55,9 +55,11 @@ def hauteur(points, x):
 
 
 class Couche:
-    def __init__(self, nom):
-        self.d = o.Dessin(W, H, fond=None)
+    def __init__(self, nom, w=W, h=H):
+        # w, h : cadre portrait du téléphone (chemins_portrait) ; l'ordinateur garde 1600 x 800.
+        self.d = o.Dessin(w, h, fond=None)
         self.nom = nom
+        self.w = w
 
     def forme(self, chemin, couleur):
         self.d.add(f'<path d="{chemin}" fill="{couleur}"/>')
@@ -70,7 +72,7 @@ class Couche:
         rng = random.Random(graine)
         for i, (x, sol, h, espece) in enumerate(sorted(liste, key=lambda a: -a[2])):
             avant = len(self.d.corps)
-            o.arbre(self.d, espece, x, sol, h, ton, 1 if x < W / 2 else -1, rng)
+            o.arbre(self.d, espece, x, sol, h, ton, 1 if x < self.w / 2 else -1, rng)
             if vent:
                 groupe = "".join(self.d.corps[avant:])
                 del self.d.corps[avant:]
@@ -476,6 +478,68 @@ def s11v(rng):
     return chemins(rng, vert=True)
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# Cadre portrait du téléphone (ordre 2026-11-07-2016, décision Matteo 14631 : soleil et oiseaux dans le cadre de l'accueil
+# au téléphone, « on modifie l'illustration pour la mettre à la bonne dimension »). Mêmes éléments que le 11v (allée qui
+# se divise en trois, plans lointain, du milieu et proche avec leurs arbres, rochers, herbes, soleil, vol d'oiseaux, et un
+# des deux nuages), mêmes primitives, mêmes couleurs, mêmes couches (vent au premier plan, lever du soleil, ciel jugé par
+# useCielEntier), recomposés dans un cadre 600 x 900 calé en bas (xMidYMax slice). Au téléphone, le cadre va du bas de
+# l'en-tête au haut des suggestions (390 x 580 à 390 x 844, 375 x 548, 430 x 668 : proportions 0,64 à 0,68, celle du cadre
+# 0,67). Composition (consignes de Jarvis) : en haut, le titre à gauche (x 28 à 460, y 50 à 250 du cadre à 390 de large),
+# rien à sa droite ; sous le titre, une bande calme (la carte de date d'un élève connecté y passe, y 300 à 390) ; plus
+# bas, à droite, le vol d'oiseaux puis le soleil posé sur l'horizon, un nuage à gauche ; la fourche des trois chemins au
+# pied du cadre, juste au-dessus des suggestions. Le sol et les chemins du 11v sont repris par une affinité (centre du
+# dessin, x 200 à 1400, ramené sur la largeur ; hauteur du sol étirée de 1,2), les arbres et le ciel posés à leur échelle.
+PW, PH = 600, 900
+
+
+def vers_portrait(x, y):
+    """Affinité du sol du 11v vers le cadre portrait : x 800 au milieu (300), pas de 0,5 ; bas du cadre au bas, pas de 1,2."""
+    return 300 + (x - 800) * .5, PH - (H - y) * 1.2
+
+
+def chemin_portrait(d):
+    """Chemin SVG absolu (M, C, L, Z) du 11v, ses points passés par vers_portrait."""
+    import re
+    nombres = [float(n) for n in re.findall(r"-?\d+(?:\.\d+)?", d)]
+    lettres = re.findall(r"[MCLZ]", d)
+    paires = iter([vers_portrait(nombres[i], nombres[i + 1]) for i in range(0, len(nombres), 2)])
+    out = ""
+    for c in lettres:
+        if c == "Z":
+            out += "Z"
+            continue
+        n = {"M": 1, "L": 1, "C": 3}[c]
+        out += c + " ".join(f"{f(x)} {f(y)}" for x, y in (next(paires) for _ in range(n))) + " "
+    return out.strip()
+
+
+def chemins_portrait(rng):
+    fond, sol, loin, milieu, pres = (Couche(n, PW, PH) for n in ("ciel", "soleil", "loin", "milieu", "pres"))
+    # Un seul nuage, à gauche sous la bande de la carte : le second du 11v, essayé en haut à droite (x 470 à 590, y 50 à
+    # 98), touchait la fin de « Bonjour Camille. » à 375 de large (essai statique du 08/11, travail/essais).
+    nuage_c(fond, 22, 470, 104, NUAGE, "1")
+    # Le vol du 11v (mêmes oiseaux, mêmes écarts entre eux), posé à droite sous la bande de la carte de date.
+    oiseaux_vol(fond, [(x - 1300 + 420, y - 330 + 500, t) for x, y, t in [(1300, 330, 12), (1338, 310, 9), (1370, 336, 10), (1322, 296, 7)]], "#CFEBD9")
+    soleil_c(sol, 470, 610, 58)
+    pl = [vers_portrait(x, y) for x, y in [(-20, 560), (420, 590), (900, 610), (1300, 580), (1620, 560)]]
+    loin.forme(courbe(pl, PH + 2), LOIN)
+    loin.arbres(le_long(pl, pas(-10, 610, 14), 3, 24, 60, rng), A_LOIN, 111)
+    pm = [vers_portrait(x, y) for x, y in [(-20, 640), (500, 680), (1100, 690), (1620, 640)]]
+    milieu.forme(courbe(pm, PH + 2), MILIEU)
+    milieu.arbres(le_long(pm, pas(-10, 120, 3) + pas(500, 610, 3), 3, 90, 200, rng), A_MILIEU, 112)
+    pres.forme(courbe([vers_portrait(x, y) for x, y in [(-20, 730), (800, 760), (1620, 730)]], PH + 2), PRES)
+    herbes(pres, rng, 10, (135, 470, 871, 900), "#2F8A5A"); herbes(pres, rng, 6, (-10, 110, 832, 898), "#2F8A5A", 20)
+    for d in ("M740 802 C760 776 790 760 800 748 C700 738 520 722 300 700 L-20 676 L-20 690 C260 712 560 736 690 748 C740 754 720 780 700 802Z",
+              "M780 802 C790 770 800 756 806 748 C816 716 830 662 845 608 L849 608 C840 662 834 716 826 752 C820 768 822 786 830 802Z",
+              "M856 802 C850 776 830 760 812 750 C900 734 1060 708 1230 686 C1330 674 1420 668 1492 664 L1494 669 C1420 673 1330 682 1240 696 C1080 722 940 744 900 756 C880 764 890 784 900 802Z",
+              "M722 803 L800 748.5 L806 747 L828 752 L874 803Z"):
+        pres.forme(chemin_portrait(d), CHEMIN)
+    rocher(pres, *vers_portrait(1180, 772), 46, 24); rocher(pres, *vers_portrait(1224, 778), 26, 14)
+    pres.arbres([(560, 852, 250, "sapin"), (600, 864, 310, "elance"), (14, 846, 270, "feuillu")], A_PRES, 113, vent=True)
+    return [(fond, 0), (sol, 5), (loin, 8), (milieu, 14), (pres, 24)]
+
+
 # Prod (ordre 2026-11-07-1603) : seul le fond retenu par Matteo, le 11 en vert (16e scène, graine 1016), part dans le
 # site. Les quinze autres scènes restent ici, essais de l'ordre 2026-11-05-2015 dont il partage les outils de dessin ; elles
 # ne sont plus écrites nulle part. Graine et préfixe d'identifiants inchangés : le dessin est celui de la maquette validée.
@@ -487,3 +551,11 @@ sortie = ICI / "src/components/clairiere/accueil-v3/fond-v3.gen.ts"
 sortie.write_text("// Généré par scripts/clairiere-v3/gen_fond_v3.py. Ne pas modifier à la main.\nexport const FOND_V3: { phrase: string; ciel: string; couches: { role: string; profondeur: number; svg: string }[] } = "
                   + json.dumps(fond, ensure_ascii=False) + "\n", encoding="utf-8")
 print("fond", RETENU, ",", sortie.stat().st_size // 1024, "Ko")
+
+# Cadre portrait (téléphone), dans un fichier à part : la sortie de l'ordinateur ci-dessus ne change pas d'un octet.
+portrait = {"phrase": phrase + " Cadre portrait du téléphone.", "ciel": "vert", "cadre": [PW, PH],
+            "couches": [{"role": c.nom, "profondeur": p, "svg": c.svg(f"p{RETENU}k{j}")} for j, (c, p) in enumerate(chemins_portrait(random.Random(2000 + RETENU)))]}
+sortie_p = ICI / "src/components/clairiere/accueil-v3/fond-v3-portrait.gen.ts"
+sortie_p.write_text("// Généré par scripts/clairiere-v3/gen_fond_v3.py. Ne pas modifier à la main.\nexport const FOND_V3_PORTRAIT: { phrase: string; ciel: string; cadre: number[]; couches: { role: string; profondeur: number; svg: string }[] } = "
+                    + json.dumps(portrait, ensure_ascii=False) + "\n", encoding="utf-8")
+print("portrait", sortie_p.stat().st_size // 1024, "Ko")

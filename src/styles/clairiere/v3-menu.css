@@ -1,0 +1,45 @@
+/* ---------- Téléphone (ordre 2026-11-07-2016) : menu du téléphone au style V3 ----------
+   La feuille du bas (MenuTelephone.tsx, atelier 1.4 Home-1d-menu-tel-feuille-verte et 1.5 Home-2-menu-tel-retour) garde sa
+   structure de main ; elle prend le style de la barre latérale V3 de l'ordinateur (accueil-v3.css) : aplat d'encre,
+   bouton « Nouvelle question » vert, tuiles et cartes de l'encre de survol de la barre (#1F4A3A), pastilles vertes aux
+   coins de 12 (celles de la nav de la barre), sous-titres vert pâle. Ni dégradé, ni grain, ni ombre floue (règle 3).
+   Tout est sous .cq-tel[data-version="3"] : l'ordinateur n'affiche jamais cette feuille, et la coquille ancienne (.cq-u,
+   pages de documents) garde celle de main. !important : les valeurs de main sont en style en ligne. */
+.cq-tel[data-version="3"] .mt-feuille { background: var(--v3-encre) !important; box-shadow: none !important; border-radius: var(--v3-r-bloc) !important; color: var(--v3-blanc) !important; }
+.cq-tel[data-version="3"] .mt-feuille > .grain { display: none; }
+.cq-tel[data-version="3"] .mt-poignee { background: var(--v3-encre-survol) !important; }
+.cq-tel[data-version="3"] .mt-compte { color: var(--v3-blanc) !important; }
+.cq-tel[data-version="3"] .mt-avatar { background: var(--v3-vert) !important; color: var(--v3-blanc) !important; border-radius: var(--v3-r-bouton) !important; }
+.cq-tel[data-version="3"] .mt-sous { color: var(--v3-pale) !important; }
+.cq-tel[data-version="3"] .mt-reglages { background: var(--v3-encre-survol) !important; border: 0 !important; border-radius: var(--v3-r-bouton) !important; color: var(--v3-blanc) !important; }
+.cq-tel[data-version="3"] .mt-nouvelle { background: var(--v3-vert) !important; color: var(--v3-blanc) !important; box-shadow: none !important; border-radius: var(--v3-r-nouvelle) !important; }
+.cq-tel[data-version="3"] .mt-tuile { background: var(--v3-encre-survol) !important; box-shadow: none !important; border-radius: var(--v3-r-nouvelle) !important; color: var(--v3-blanc) !important; }
+.cq-tel[data-version="3"] .mt-pastille { background: var(--v3-vert) !important; color: var(--v3-blanc) !important; border-radius: var(--v3-r-bouton) !important; }
+.cq-tel[data-version="3"] .mt-lib { color: var(--v3-pale) !important; }
+.cq-tel[data-version="3"] .mt-vide { border-color: var(--v3-encre-survol) !important; color: var(--v3-pale) !important; }
+.cq-tel[data-version="3"] .mt-tout { color: var(--v3-blanc) !important; text-decoration: underline !important; text-decoration-thickness: 1.5px !important; text-underline-offset: 4px; }
+.cq-tel[data-version="3"] .mt-question { background: var(--v3-encre-survol) !important; box-shadow: none !important; border-radius: var(--v3-r-nouvelle) !important; color: var(--v3-blanc) !important; }
+.cq-tel[data-version="3"] .mt-q-jour { color: var(--v3-pale) !important; }
+.cq-tel[data-version="3"] .mt-q-suite { color: var(--v3-pale) !important; }
+.cq-tel[data-version="3"] :is(.mt-tuile, .mt-nouvelle, .mt-question, .mt-reglages, .mt-compte, .mt-tout):focus-visible { outline: 3px solid var(--v3-blanc); outline-offset: 2px; }
+
+/* Au toucher, ce que la barre fait au survol (règle 5 : pas de survol au téléphone) : l'aplat passe au vert foncé, la
+   pastille ou la flèche bouge d'un rien, une seule chose par élément. Mouvement réduit : la couleur seule. */
+.cq-tel[data-version="3"] :is(.mt-tuile, .mt-question, .mt-reglages) { transition: background-color var(--v3-court) ease; }
+.cq-tel[data-version="3"] :is(.mt-tuile, .mt-question, .mt-reglages):active { background: var(--v3-vert-2) !important; }
+.cq-tel[data-version="3"] .mt-nouvelle { transition: background-color var(--v3-court) ease; }
+.cq-tel[data-version="3"] .mt-nouvelle:active { background: var(--v3-vert-2) !important; }
+@media (prefers-reduced-motion: no-preference) {
+  .cq-tel[data-version="3"] .mt-pastille svg { transition: transform 360ms var(--v3-ressort); }
+  .cq-tel[data-version="3"] .mt-tuile:active .mt-pastille svg { transform: scale(1.12); }
+  .cq-tel[data-version="3"] .mt-q-suite svg { transition: transform 260ms var(--v3-sortie); }
+  .cq-tel[data-version="3"] .mt-question:active .mt-q-suite svg { transform: translateX(4px); }
+}
+
+/* Le canevas sous la feuille ouverte (coquille.css, « Fond du document vert ») : même voile .42 de rgb(15,31,22), composé
+   sur le vert de la scène V3 (#127A49) au lieu du vert de main. Calcul : .58 x (18,122,73) + .42 x (15,31,22) =
+   (16.7, 83.8, 51.6), soit #115434. */
+@media (max-width: 767.98px) {
+  html:has(.cq-tel[data-version="3"] .heros):has(.cq-tel > [data-page-tel][inert]),
+  html:has(.cq-tel[data-version="3"] .heros):has(.cq-tel > [data-page-tel][inert]) body { background-color: #115434; }
+}

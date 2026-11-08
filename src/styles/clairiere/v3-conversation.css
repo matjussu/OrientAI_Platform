@@ -1,5 +1,9 @@
 /* Conversation au style de l'accueil retenu (V3, « vallon vif ») : ordre 2026-11-06-1603, vague 1, écran
-   `conversation`. Tout ici est sous .cq-ordi[data-version="3"][data-ecran="conversation"], que la coquille pose à l'ordinateur ; le téléphone reste celui de main.
+   `conversation`, à l'ordinateur ; ordre 2026-11-07-2016 (chantier A2), au téléphone.
+   Une règle sous :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] vaut telle quelle aux deux arbres
+   (même spécificité qu'à l'ordinateur seul : l'ordinateur ne change pas, témoin du rapport). Restent à l'ordinateur seul
+   (.cq-ordi) : les survols, son en-tête, la hauteur de son socle et sa fenêtre Signaler. Ce qui est propre au téléphone
+   est dans la section « Téléphone (ordre 2026-11-07-2016) », à la fin : au téléphone, pas de survol, un léger appui.
    La structure est celle de main (atelier 2.1 à 2.3, 3.x, 4.x) ; seuls les couleurs, les coins, les survols et le
    mouvement changent, avec les jetons de base-v3.css.
    Consigne de l'écran : la conversation garde un fond clair pour la lecture longue. La surface de lecture est blanche
@@ -9,132 +13,132 @@
    styles en ligne de main (champ, mention, fenêtre) se reprennent avec !important. */
 
 /* ---------- Surface de lecture ---------- */
-.cq-ordi[data-version="3"][data-ecran="conversation"] .lecture { background: var(--v3-blanc); border: 0; border-radius: var(--v3-r-bloc); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .lecture { background: var(--v3-blanc); border: 0; border-radius: var(--v3-r-bloc); }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .lecture-tete { border-bottom-color: var(--v3-ligne); }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .lecture-tete h2 { color: var(--v3-encre); letter-spacing: -.015em; }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .mention-ia { border-bottom-color: var(--v3-ligne) !important; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .mention-ia { border-bottom-color: var(--v3-ligne) !important; }
 /* Halo du bas (image floue, Decor.tsx) : interdit. Seul enfant de la lecture sans classe et caché aux lecteurs. */
-.cq-ordi[data-version="3"][data-ecran="conversation"] .lecture > div[aria-hidden="true"]:not([class]) { display: none; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .lecture > div[aria-hidden="true"]:not([class]) { display: none; }
 /* Fondu en dégradé sous le champ : interdit. Le socle sous un champ flottant de la base (aplat blanc) ; ici sa hauteur,
    celle du champ (66 px posé à 22 px du bas, plus 12 px). Le fil garde sa marge basse de main : rien ne reste caché
    quand il est défilé en bas. */
 .cq-ordi[data-version="3"][data-ecran="conversation"] .fondu-bas { height: 100px; }
 
 /* ---------- Fil ---------- */
-.cq-ordi[data-version="3"][data-ecran="conversation"] .bulle-moi { background: var(--v3-vert-doux); color: var(--v3-encre); border-radius: 20px 20px 6px 20px; }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .claire-tete { color: var(--v3-encre); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] :is(.essentiel, .texte, .liste, .aide-autour) { color: var(--v3-encre); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .essentiel { letter-spacing: -.015em; }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .inter { color: var(--v3-encre-2); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] :is(.doux, .mention, .note-chiffres, .attente-claire) { color: var(--v3-encre-2); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] :is(.essentiel, .texte, .liste) a { color: var(--v3-vert); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; transition: text-underline-offset 220ms ease; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .bulle-moi { background: var(--v3-vert-doux); color: var(--v3-encre); border-radius: 20px 20px 6px 20px; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .claire-tete { color: var(--v3-encre); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] :is(.essentiel, .texte, .liste, .aide-autour) { color: var(--v3-encre); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .essentiel { letter-spacing: -.015em; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .inter { color: var(--v3-encre-2); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] :is(.doux, .mention, .note-chiffres, .attente-claire) { color: var(--v3-encre-2); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] :is(.essentiel, .texte, .liste) a { color: var(--v3-vert); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; transition: text-underline-offset 220ms ease; }
 .cq-ordi[data-version="3"][data-ecran="conversation"] :is(.essentiel, .texte, .liste) a:hover { color: var(--v3-vert); text-underline-offset: 7px; }
-.cq-ordi[data-version="3"][data-ecran="conversation"] sup.src { background: var(--v3-pale); color: var(--v3-vert-3); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] sup.src { background: var(--v3-pale); color: var(--v3-vert-3); }
 
 /* Étapes : coche vert pâle, étape en cours au soleil. Le reflet de main est un dégradé qui balaie le texte : remplacé
    par une respiration de l'opacité (mouvement, plus bas). */
-.cq-ordi[data-version="3"][data-ecran="conversation"] .etape { color: var(--v3-encre); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .etape.faite { color: var(--v3-encre-2); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .etape.faite .marque { background: var(--v3-pale); color: var(--v3-vert-3); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .etape.cours .marque { background: rgba(246,196,69,.32); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .etape.cours .marque::after { background: var(--v3-soleil); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .etape small { color: var(--v3-encre-2); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .reflet { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--v3-encre); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .symbole .ext { fill: var(--v3-vert); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .symbole .int { fill: var(--v3-encre); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .symbole .soleil { fill: var(--v3-soleil); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .etape { color: var(--v3-encre); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .etape.faite { color: var(--v3-encre-2); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .etape.faite .marque { background: var(--v3-pale); color: var(--v3-vert-3); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .etape.cours .marque { background: rgba(246,196,69,.32); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .etape.cours .marque::after { background: var(--v3-soleil); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .etape small { color: var(--v3-encre-2); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .reflet { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--v3-encre); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .symbole .ext { fill: var(--v3-vert); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .symbole .int { fill: var(--v3-encre); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .symbole .soleil { fill: var(--v3-soleil); }
 
 /* Vérifié : le badge passe au vert au survol, le chevron descend d'un rien. Le panneau est une surface de lecture : le
    crème du fond de page, cerné d'une ligne, jamais le vert. */
-.cq-ordi[data-version="3"][data-ecran="conversation"] .verifie { color: var(--v3-encre-2); transition: color var(--v3-court) ease; }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .verifie svg { transition: transform 300ms var(--v3-sortie); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .verifie { color: var(--v3-encre-2); transition: color var(--v3-court) ease; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .verifie svg { transition: transform 300ms var(--v3-sortie); }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .verifie:hover { color: var(--v3-vert); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .verif-panneau { background: var(--v3-creme); border: 0; box-shadow: inset 0 0 0 1.5px var(--v3-ligne); border-radius: var(--v3-r-champ); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .verif-resume { color: var(--v3-encre); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .verif-resume svg { color: var(--v3-vert); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .verif-titre { color: var(--v3-encre-2); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .verif-ligne { background: var(--v3-blanc); border: 0; box-shadow: inset 0 0 0 1px var(--v3-ligne); border-radius: var(--v3-r-bouton); color: var(--v3-encre); transition: box-shadow var(--v3-court) ease; }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .verif-ligne svg { color: var(--v3-vert); transition: transform 260ms var(--v3-sortie); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .verif-panneau { background: var(--v3-creme); border: 0; box-shadow: inset 0 0 0 1.5px var(--v3-ligne); border-radius: var(--v3-r-champ); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .verif-resume { color: var(--v3-encre); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .verif-resume svg { color: var(--v3-vert); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .verif-titre { color: var(--v3-encre-2); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .verif-ligne { background: var(--v3-blanc); border: 0; box-shadow: inset 0 0 0 1px var(--v3-ligne); border-radius: var(--v3-r-bouton); color: var(--v3-encre); transition: box-shadow var(--v3-court) ease; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .verif-ligne svg { color: var(--v3-vert); transition: transform 260ms var(--v3-sortie); }
 .cq-ordi[data-version="3"][data-ecran="conversation"] a.verif-ligne:hover { box-shadow: inset 0 0 0 1.5px rgba(18,122,73,.45); color: var(--v3-encre); }
 
 /* Sources : pastilles à coins de 12 comme les suggestions de l'accueil, numéro dans une pastille verte. */
-.cq-ordi[data-version="3"][data-ecran="conversation"] .sources-ligne > span { color: var(--v3-encre-2); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .pastille { border: 0; border-radius: var(--v3-r-bouton); background: var(--v3-blanc); box-shadow: inset 0 0 0 1.5px var(--v3-ligne); color: var(--v3-encre); transition: box-shadow var(--v3-court) ease, color var(--v3-court) ease; }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .pastille b { border-radius: 6px; background: var(--v3-vert); color: var(--v3-blanc); transition: transform 360ms var(--v3-ressort); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .sources-ligne > span { color: var(--v3-encre-2); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .pastille { border: 0; border-radius: var(--v3-r-bouton); background: var(--v3-blanc); box-shadow: inset 0 0 0 1.5px var(--v3-ligne); color: var(--v3-encre); transition: box-shadow var(--v3-court) ease, color var(--v3-court) ease; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .pastille b { border-radius: 6px; background: var(--v3-vert); color: var(--v3-blanc); transition: transform 360ms var(--v3-ressort); }
 .cq-ordi[data-version="3"][data-ecran="conversation"] a.pastille[href]:hover { box-shadow: inset 0 0 0 1.5px rgba(18,122,73,.45); color: var(--v3-vert); }
 
 /* Actions d'une réponse (copier, écouter, signaler). */
-.cq-ordi[data-version="3"][data-ecran="conversation"] .actions-rep .ico { color: var(--v3-encre-2); border-radius: var(--v3-r-bouton); transition: background-color var(--v3-court) ease, color var(--v3-court) ease; }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .actions-rep .ico svg { transition: transform 360ms var(--v3-ressort); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .actions-rep .ico { color: var(--v3-encre-2); border-radius: var(--v3-r-bouton); transition: background-color var(--v3-court) ease, color var(--v3-court) ease; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .actions-rep .ico svg { transition: transform 360ms var(--v3-ressort); }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .actions-rep .ico:hover { background: var(--v3-vert-doux); color: var(--v3-vert); }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .actions-rep .ico.signale, .cq-ordi[data-version="3"][data-ecran="conversation"] .actions-rep .ico.signale:hover { color: var(--v3-encre); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .actions-rep .ico[aria-pressed="true"]:not(.signale) { color: var(--v3-vert); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .actions-rep .ico[aria-pressed="true"]:not(.signale) { color: var(--v3-vert); }
 
 /* ---------- Cartes de formation ---------- */
-.cq-ordi[data-version="3"][data-ecran="conversation"] .form-tete b { color: var(--v3-encre); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .carte-f { background: var(--v3-blanc); border: 0; box-shadow: inset 0 0 0 1.5px var(--v3-ligne); color: var(--v3-encre); transition: box-shadow var(--v3-court) ease; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .form-tete b { color: var(--v3-encre); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .carte-f { background: var(--v3-blanc); border: 0; box-shadow: inset 0 0 0 1.5px var(--v3-ligne); color: var(--v3-encre); transition: box-shadow var(--v3-court) ease; }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .carte-f:hover { box-shadow: inset 0 0 0 1.5px rgba(18,122,73,.45); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .carte-f h4 { transition: color var(--v3-court) ease; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .carte-f h4 { transition: color var(--v3-court) ease; }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .carte-f > a:hover h4 { color: var(--v3-vert); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .carte-f.ouverte { border: 0; box-shadow: inset 0 0 0 2px var(--v3-encre); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .carte-f .lieu { color: var(--v3-encre-2); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .etiq { background: var(--v3-pale); color: var(--v3-vert-3); border-radius: 7px; }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .fait { background: var(--v3-vert-doux); border-radius: var(--v3-r-bouton); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .fait strong { color: var(--v3-encre); letter-spacing: -.02em; }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .fait span { color: var(--v3-encre-2); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .fait.vide strong { color: var(--v3-encre-2); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .garder { color: var(--v3-encre-2); border-radius: var(--v3-r-bouton); transition: background-color var(--v3-court) ease, color var(--v3-court) ease; }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .garder svg { transition: transform 360ms var(--v3-ressort); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .carte-f.ouverte { border: 0; box-shadow: inset 0 0 0 2px var(--v3-encre); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .carte-f .lieu { color: var(--v3-encre-2); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .etiq { background: var(--v3-pale); color: var(--v3-vert-3); border-radius: 7px; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .fait { background: var(--v3-vert-doux); border-radius: var(--v3-r-bouton); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .fait strong { color: var(--v3-encre); letter-spacing: -.02em; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .fait span { color: var(--v3-encre-2); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .fait.vide strong { color: var(--v3-encre-2); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .garder { color: var(--v3-encre-2); border-radius: var(--v3-r-bouton); transition: background-color var(--v3-court) ease, color var(--v3-court) ease; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .garder svg { transition: transform 360ms var(--v3-ressort); }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .garder:hover { background: var(--v3-vert-doux); color: var(--v3-vert); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .garder[aria-pressed="true"] { color: var(--v3-encre); background: transparent; }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .garder[aria-pressed="true"] svg { fill: var(--v3-soleil); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .garder[aria-pressed="true"] { color: var(--v3-encre); background: transparent; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .garder[aria-pressed="true"] svg { fill: var(--v3-soleil); }
 
 /* ---------- Cas sensibles : encart d'aide et crise ---------- */
 /* Teinte soleil de la base (repos 3, Échéances), sans bordure ; numéros sur aplat blanc, bouton d'appel vert. */
-.cq-ordi[data-version="3"][data-ecran="conversation"] .aide { background: var(--v3-soleil-doux); border: 0; border-radius: var(--v3-r-champ); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .aide-titre { color: var(--v3-encre); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .aide-sous { color: var(--v3-encre-2); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .appel { background: var(--v3-blanc); border: 0; box-shadow: inset 0 0 0 1px var(--v3-soleil-trait); border-radius: var(--v3-r-bouton); color: var(--v3-encre); transition: box-shadow var(--v3-court) ease; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .aide { background: var(--v3-soleil-doux); border: 0; border-radius: var(--v3-r-champ); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .aide-titre { color: var(--v3-encre); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .aide-sous { color: var(--v3-encre-2); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .appel { background: var(--v3-blanc); border: 0; box-shadow: inset 0 0 0 1px var(--v3-soleil-trait); border-radius: var(--v3-r-bouton); color: var(--v3-encre); transition: box-shadow var(--v3-court) ease; }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .appel:hover { box-shadow: inset 0 0 0 1.5px var(--v3-soleil-fort); color: var(--v3-encre); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .appel-txt span { color: var(--v3-encre-2); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .appel-txt strong { color: var(--v3-encre); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .appel-btn { background: var(--v3-vert); color: var(--v3-blanc); border-radius: var(--v3-r-bouton); transition: background-color var(--v3-court) ease; }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .appel-btn svg { transition: transform 420ms var(--v3-ressort); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .appel-txt span { color: var(--v3-encre-2); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .appel-txt strong { color: var(--v3-encre); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .appel-btn { background: var(--v3-vert); color: var(--v3-blanc); border-radius: var(--v3-r-bouton); transition: background-color var(--v3-court) ease; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .appel-btn svg { transition: transform 420ms var(--v3-ressort); }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .appel:hover .appel-btn { background: var(--v3-vert-2); }
 
 /* ---------- Pannes : Réessayer est le bouton contour de la base (base-v3.css, boutons de main branchés) ---------- */
-.cq-ordi[data-version="3"][data-ecran="conversation"] .panne-txt { color: var(--v3-encre-2); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .panne-txt { color: var(--v3-encre-2); }
 
 /* ---------- Champ : aplat blanc, contour d'encre léger (base : .v3-champ sur fond clair) ----------
    Ses boutons (Envoyer, Micro, Arrêter) sont branchés sur ceux de la base (base-v3.css, section 4). */
-.cq-ordi[data-version="3"][data-ecran="conversation"] form.champ { background: var(--v3-blanc); border: 0 !important; border-radius: var(--v3-r-champ); box-shadow: inset 0 0 0 1.5px rgba(20,53,42,.35) !important; transition: box-shadow var(--v3-court) ease; }
-.cq-ordi[data-version="3"][data-ecran="conversation"] form.champ:focus-within { box-shadow: inset 0 0 0 2px var(--v3-vert) !important; }
-.cq-ordi[data-version="3"][data-ecran="conversation"] form.champ textarea { color: var(--v3-encre); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] form.champ textarea::placeholder { color: var(--v3-encre-2); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] form.champ { background: var(--v3-blanc); border: 0 !important; border-radius: var(--v3-r-champ); box-shadow: inset 0 0 0 1.5px rgba(20,53,42,.35) !important; transition: box-shadow var(--v3-court) ease; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] form.champ:focus-within { box-shadow: inset 0 0 0 2px var(--v3-vert) !important; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] form.champ textarea { color: var(--v3-encre); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] form.champ textarea::placeholder { color: var(--v3-encre-2); }
 
 /* ---------- Signaler : fenêtre et avis ---------- */
-.cq-ordi[data-version="3"][data-ecran="conversation"] .voile { background: rgba(20,53,42,.42); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .voile { background: rgba(20,53,42,.42); }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .signal { background: var(--v3-blanc); color: var(--v3-encre); box-shadow: none !important; border-radius: var(--v3-r-bloc) !important; }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .signal-sous { color: var(--v3-encre-2); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .choix-l { border: 0; box-shadow: inset 0 0 0 1.5px var(--v3-ligne); background: var(--v3-blanc); border-radius: var(--v3-r-bouton); transition: box-shadow var(--v3-court) ease; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .signal-sous { color: var(--v3-encre-2); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .choix-l { border: 0; box-shadow: inset 0 0 0 1.5px var(--v3-ligne); background: var(--v3-blanc); border-radius: var(--v3-r-bouton); transition: box-shadow var(--v3-court) ease; }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .choix-l:hover { box-shadow: inset 0 0 0 1.5px rgba(18,122,73,.45); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .choix-l.pris { border: 0; background: var(--v3-vert-doux); box-shadow: inset 0 0 0 2px var(--v3-vert); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .choix-l input { accent-color: var(--v3-vert); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .signal-lib { color: var(--v3-encre); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .signal-champ { border: 0; box-shadow: inset 0 0 0 1.5px rgba(20,53,42,.35); border-radius: var(--v3-r-bouton); background: var(--v3-blanc); color: var(--v3-encre); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .signal-champ:focus { outline: none; box-shadow: inset 0 0 0 2px var(--v3-vert); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .signal-mention { color: var(--v3-encre-2); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .signal-mention svg { color: var(--v3-vert); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .btn-sig { border-radius: var(--v3-r-bouton); transition: background-color var(--v3-court) ease, border-color var(--v3-court) ease; }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .btn-sig.annuler { border: 1.5px solid rgba(18,122,73,.45); color: var(--v3-vert); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .choix-l.pris { border: 0; background: var(--v3-vert-doux); box-shadow: inset 0 0 0 2px var(--v3-vert); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .choix-l input { accent-color: var(--v3-vert); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .signal-lib { color: var(--v3-encre); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .signal-champ { border: 0; box-shadow: inset 0 0 0 1.5px rgba(20,53,42,.35); border-radius: var(--v3-r-bouton); background: var(--v3-blanc); color: var(--v3-encre); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .signal-champ:focus { outline: none; box-shadow: inset 0 0 0 2px var(--v3-vert); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .signal-mention { color: var(--v3-encre-2); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .signal-mention svg { color: var(--v3-vert); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .btn-sig { border-radius: var(--v3-r-bouton); transition: background-color var(--v3-court) ease, border-color var(--v3-court) ease; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .btn-sig.annuler { border: 1.5px solid rgba(18,122,73,.45); color: var(--v3-vert); }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .btn-sig.annuler:hover { border-color: var(--v3-vert); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .btn-sig.envoyer-sig { background: var(--v3-vert); color: var(--v3-blanc); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .btn-sig.envoyer-sig { background: var(--v3-vert); color: var(--v3-blanc); }
 .cq-ordi[data-version="3"][data-ecran="conversation"] .btn-sig.envoyer-sig:hover { background: var(--v3-vert-2); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .toast { background: var(--v3-encre); color: var(--v3-blanc); box-shadow: none; border-radius: var(--v3-r-nouvelle); }
-.cq-ordi[data-version="3"][data-ecran="conversation"] .toast svg { color: var(--v3-pale); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .toast { background: var(--v3-encre); color: var(--v3-blanc); box-shadow: none; border-radius: var(--v3-r-nouvelle); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .toast svg { color: var(--v3-pale); }
 
 /* Anneau de focus commun de la base. */
-.cq-ordi[data-version="3"][data-ecran="conversation"] :is(.pastille, .verifie, .actions-rep .ico, .garder, .appel, .carte-f > a, .btn-sig, .verif-ligne):focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] :is(.pastille, .verifie, .actions-rep .ico, .garder, .appel, .carte-f > a, .btn-sig, .verif-ligne):focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
 
 /* ---------- Mouvement (celui de l'accueil : sortie douce, ressort léger) ----------
    Survols : la flèche d'Envoyer part en diagonale (plus haut), le signet et la flèche de Réessayer tournent ou montent
@@ -145,10 +149,10 @@
 @keyframes v3c-etape { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes v3c-respire { from { opacity: 1; } to { opacity: .5; } }
 @media (prefers-reduced-motion: no-preference) {
-  .cq-ordi[data-version="3"][data-ecran="conversation"] .etapes .etape { animation: v3c-etape var(--v3-moyen) var(--v3-sortie) backwards; }
-  .cq-ordi[data-version="3"][data-ecran="conversation"] .etapes .etape.faite .marque { animation: v3c-etape var(--v3-moyen) var(--v3-ressort); }
-  .cq-ordi[data-version="3"][data-ecran="conversation"] .etape.cours .reflet { animation: v3c-respire 1.1s ease-in-out infinite alternate, fondu var(--d-court) var(--c-sortie) backwards; }
-  .cq-ordi[data-version="3"][data-ecran="conversation"] :is(.claire.montre > *, .claire.montre .carte-f, .aide.montre) { animation-name: v3c-monte; animation-duration: 700ms; animation-timing-function: var(--v3-sortie); }
+  :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .etapes .etape { animation: v3c-etape var(--v3-moyen) var(--v3-sortie) backwards; }
+  :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .etapes .etape.faite .marque { animation: v3c-etape var(--v3-moyen) var(--v3-ressort); }
+  :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .etape.cours .reflet { animation: v3c-respire 1.1s ease-in-out infinite alternate, fondu var(--d-court) var(--c-sortie) backwards; }
+  :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] :is(.claire.montre > *, .claire.montre .carte-f, .aide.montre) { animation-name: v3c-monte; animation-duration: 700ms; animation-timing-function: var(--v3-sortie); }
   .cq-ordi[data-version="3"][data-ecran="conversation"] .pastille:hover b { transform: scale(1.12); }
   .cq-ordi[data-version="3"][data-ecran="conversation"] .verifie:hover svg { transform: translateY(2px); }
   .cq-ordi[data-version="3"][data-ecran="conversation"] a.verif-ligne:hover svg { transform: translateX(3px); }
@@ -158,5 +162,61 @@
 }
 /* Les transitions et la flèche d'Envoyer suivent le mouvement réduit commun de la base. */
 @media (prefers-reduced-motion: reduce) {
-  .cq-ordi[data-version="3"][data-ecran="conversation"] .etape.cours .reflet { animation: none; }
+  :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"] .etape.cours .reflet { animation: none; }
+}
+
+/* ---------- Téléphone (ordre 2026-11-07-2016) ----------
+   La conversation du téléphone de main (Conv-1 à Conv-3, Cas-1 à Cas-5, Pan-1 à Pan-6, Ver-1 et Ver-2 -tel), au style de
+   la conversation V3 de l'ordinateur : les règles communes plus haut, et ici ce que le téléphone écrit autrement (styles
+   en ligne de VueConversationTel, feuille du bas de Signaler). Pas de survol au téléphone : ce que l'ordinateur fait au
+   survol devient un léger appui (:active), une seule petite vie par élément, coupée sous un mouvement réduit. */
+
+/* Fond de la page : le crème de la V3 (#FBF9F3), celui de l'ordinateur (accueil-v3.css) ; styleTel de main l'écrit en
+   ligne (#F4F1E8). La surface de lecture (#main-tel.lecture, règle commune) est blanche, sans bordure ; ses coins de
+   30 px restent ceux de main et de la maquette (style en ligne), au bord arrondi de l'appareil. */
+.cq-tel[data-version="3"][data-ecran="conversation"] > [data-page-tel] { background: var(--v3-creme) !important; }
+
+/* En-tête : menu, titre, « Voir les offres ». Ligne de la V3 sous lui, encre pour le titre et le menu. La pastille
+   « Voir les offres » reste celle de l'ordinateur V3 (Mur.tsx, inchangée). */
+.cq-tel[data-version="3"][data-ecran="conversation"] #main-tel > h1 + div { border-bottom-color: var(--v3-ligne) !important; }
+.cq-tel[data-version="3"][data-ecran="conversation"] #main-tel > h1 + div > h2 { color: var(--v3-encre); letter-spacing: -.015em; }
+.cq-tel[data-version="3"][data-ecran="conversation"] #main-tel > h1 + div > .ico { color: var(--v3-encre) !important; border-radius: var(--v3-r-bouton); transition: background-color var(--v3-court) ease; }
+.cq-tel[data-version="3"][data-ecran="conversation"] #main-tel > h1 + div > .ico:active { background: var(--v3-vert-doux); }
+
+/* Socle sous le champ (aplat blanc de la base, à la place du fondu de 130 px de main) : la hauteur du champ (60 px posé
+   à 28 px du bas) plus 12 px, comme à l'ordinateur. Le fil garde sa marge basse de main (116 px) : rien ne reste caché
+   quand il est défilé en bas. */
+.cq-tel[data-version="3"][data-ecran="conversation"] .fondu-bas { height: 100px !important; }
+
+/* Signaler : la feuille du bas garde ses coins de 30 px (main et maquette Pan-5-tel, au bord de l'appareil) ; aplat
+   blanc sans ombre, poignée au vert du socle, croix à l'encre. */
+.cq-tel[data-version="3"][data-ecran="conversation"] .signal { background: var(--v3-blanc); color: var(--v3-encre); box-shadow: none !important; }
+.cq-tel[data-version="3"][data-ecran="conversation"] .signal > div[aria-hidden="true"]:first-child { background: var(--v3-socle) !important; }
+.cq-tel[data-version="3"][data-ecran="conversation"] .signal-tete .ico { color: var(--v3-encre) !important; }
+.cq-tel[data-version="3"][data-ecran="conversation"] .actions-rep .ico.signale { color: var(--v3-encre); }
+
+/* Appuis : les couleurs du survol de l'ordinateur, le temps du toucher. */
+.cq-tel[data-version="3"][data-ecran="conversation"] :is(.essentiel, .texte, .liste) a:active { text-underline-offset: 7px; }
+.cq-tel[data-version="3"][data-ecran="conversation"] .verifie:active { color: var(--v3-vert); }
+.cq-tel[data-version="3"][data-ecran="conversation"] a.verif-ligne:active { box-shadow: inset 0 0 0 1.5px rgba(18,122,73,.45); }
+.cq-tel[data-version="3"][data-ecran="conversation"] a.pastille[href]:active { box-shadow: inset 0 0 0 1.5px rgba(18,122,73,.45); color: var(--v3-vert); }
+.cq-tel[data-version="3"][data-ecran="conversation"] .actions-rep .ico:not(.signale):active { background: var(--v3-vert-doux); color: var(--v3-vert); }
+.cq-tel[data-version="3"][data-ecran="conversation"] .carte-f:has(> a:active) { box-shadow: inset 0 0 0 1.5px rgba(18,122,73,.45); }
+.cq-tel[data-version="3"][data-ecran="conversation"] .carte-f > a:active h4 { color: var(--v3-vert); }
+.cq-tel[data-version="3"][data-ecran="conversation"] .garder:active { background: var(--v3-vert-doux); color: var(--v3-vert); }
+.cq-tel[data-version="3"][data-ecran="conversation"] .appel:active { box-shadow: inset 0 0 0 1.5px var(--v3-soleil-fort); }
+.cq-tel[data-version="3"][data-ecran="conversation"] .appel:active .appel-btn { background: var(--v3-vert-2); }
+.cq-tel[data-version="3"][data-ecran="conversation"] .btn-reessayer:active { border-color: var(--v3-vert); }
+.cq-tel[data-version="3"][data-ecran="conversation"] .choix-l:not(.pris):active { box-shadow: inset 0 0 0 1.5px rgba(18,122,73,.45); }
+.cq-tel[data-version="3"][data-ecran="conversation"] .btn-sig.annuler:active { border-color: var(--v3-vert); }
+.cq-tel[data-version="3"][data-ecran="conversation"] .btn-sig.envoyer-sig:active { background: var(--v3-vert-2); }
+/* La petite vie de chaque élément, celle de son survol à l'ordinateur ; rien ne se déplace sous un mouvement réduit. */
+@media (prefers-reduced-motion: no-preference) {
+  .cq-tel[data-version="3"][data-ecran="conversation"] a.pastille[href]:active b { transform: scale(1.12); }
+  .cq-tel[data-version="3"][data-ecran="conversation"] .verifie:active svg { transform: translateY(2px); }
+  .cq-tel[data-version="3"][data-ecran="conversation"] a.verif-ligne:active svg { transform: translateX(3px); }
+  .cq-tel[data-version="3"][data-ecran="conversation"] .actions-rep .ico:active svg { transform: scale(1.12); }
+  .cq-tel[data-version="3"][data-ecran="conversation"] .garder:active svg { transform: translateY(-3px); }
+  .cq-tel[data-version="3"][data-ecran="conversation"] .appel:active .appel-btn svg { transform: rotate(-14deg); }
+  .cq-tel[data-version="3"][data-ecran="conversation"] .btn-reessayer:active svg { transform: rotate(-200deg); }
 }

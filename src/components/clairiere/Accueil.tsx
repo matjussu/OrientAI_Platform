@@ -13,7 +13,7 @@ import { prenomAffiche } from "@/lib/clairiere/prenom"
 import { CLE_RENDEZ_VOUS, lireRendezVous, type RendezVous } from "@/lib/clairiere/rendez-vous"
 import { noterEnvoi } from "@/lib/clairiere/scene"
 
-import { FondV3, RaccourcisV3, SoleilJalon } from "./accueil-v3/AccueilV3"
+import { FondV3, RaccourcisV3, SoleilJalon, useAppuiTel } from "./accueil-v3/AccueilV3"
 import { useCoquille } from "./Coquille"
 import { Grain, Halo } from "./Decor"
 import { IcoChevron, IcoEnvoyer, IcoMenu, IcoMicro, IcoReplier, IcoVerifie } from "./icones"
@@ -252,7 +252,13 @@ export function AccueilOrdi({ onSubmit }: Props) {
 }
 
 export function AccueilTel({ onSubmit }: Props) {
-  const { ouvrirMenu, aujourdhui } = useCoquille()
+  const { ouvrirMenu, aujourdhui, version } = useCoquille()
+  // V3 au téléphone (ordre 2026-11-07-2016) : la coquille la pose toujours ; la branche « sinon » garde le rendu de main.
+  const v3 = version === 3
+  const { moi } = useDroits()
+  // Visiteur sans compte, version A (décision Matteo 14622, maquette Home-1c-calendrier-vide-tel) : aucune carte. Même
+  // règle que la frise de l'ordinateur (AccueilOrdi, sansFrise) : droits inconnus comptent comme visiteur.
+  const sansCarte = v3 && !moi?.connecte
   const champ = useChamp(onSubmit)
   const dictee = useDictee(champ.setValeur)
   const id = useId()
@@ -263,13 +269,19 @@ export function AccueilTel({ onSubmit }: Props) {
   const page = useRef<HTMLElement>(null)
   const formulaire = useRef<HTMLFormElement>(null)
   useClavierCouvrant(formulaire, page)
+  useAppuiTel(page)
 
   return (
     // <main> à la place du <div class="heros"> de l'atelier : tout l'écran est dans un repère (axe region), même rendu.
     <main ref={page} id="main-tel" tabIndex={-1} className="heros" style={{ outline: "none", flex: "1", display: "flex", flexDirection: "column", background: "linear-gradient(165deg, #2A4C37 0%, #1F3D2B 40%, #182F21 100%)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.09), 0 18px 40px -18px rgba(31,61,43,.45)" }}>
-      <Halo nom="accueil-tel-vert" />
-      <Halo nom="accueil-tel-or" />
-      <Grain style={{ opacity: ".16" }} />
+      {/* V3 : pas de halo ni de grain ; la scène est posée dans la zone du milieu (plus bas). */}
+      {!v3 && (
+        <>
+          <Halo nom="accueil-tel-vert" />
+          <Halo nom="accueil-tel-or" />
+          <Grain style={{ opacity: ".16" }} />
+        </>
+      )}
       {/* Jonction avec les barres de Safari : la page se fond à ses deux bords dans leur couleur (coquille.css, « Bords de
           l'accueil »). */}
       <div aria-hidden="true" className="bord-fondu haut" />
@@ -281,18 +293,24 @@ export function AccueilTel({ onSubmit }: Props) {
         </button>
         <Link href="/" aria-label="Clairière, accueil" style={{ display: "flex" }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- logo officiel servi tel quel, tailles de l'atelier */}
-          <img src="/clairiere/lockup-sombre.svg" alt="" style={{ height: "25px", width: "109px" }} />
+          <img src={v3 ? "/clairiere/v3/lockup-sombre.svg" : "/clairiere/lockup-sombre.svg"} alt="" style={{ height: "25px", width: "109px" }} />
         </Link>
         <span aria-hidden="true" style={{ width: "44px", height: "44px" }} />
       </div>
 
       <div style={{ position: "relative", flex: "1", display: "flex", flexDirection: "column", gap: "22px", padding: "30px 18px 0" }}>
+        {/* V3 : la scène de l'ordinateur recomposée pour le portrait (décisions Matteo 14614 et 14631 : mêmes éléments,
+            soleil et oiseaux dans le cadre ; fond-v3-portrait.gen.ts). Son cadre occupe la zone du milieu, du bas de
+            l'en-tête au haut des suggestions : la fourche des trois chemins se lit au-dessus des suggestions ; sous le
+            cadre, l'aplat du plan proche (accueil-v3.css, .acc-bas). Positionnée absolument, elle n'entre pas dans la mise
+            en page de la zone. */}
+        {v3 && <FondV3 portrait />}
         <Salut taille="40px" centre={false} />
-        {prochaine && (
-          <Link href={estRdv ? "/rendez-vous" : "/echeances"} style={{ display: "flex", alignItems: "center", gap: "14px", padding: "12px 14px", borderRadius: "16px", background: "#FBF9F3", color: "#1F3D2B", textDecoration: "none", boxShadow: "0 10px 24px -14px rgba(0,0,0,.6)", paddingRight: "17px", paddingLeft: "17px", marginRight: "0px", marginLeft: "0px", marginTop: "11px", marginBottom: "11px" }}>
-            <span style={{ width: "12px", height: "12px", flex: "none", borderRadius: "99px", background: "#E8B04B", boxShadow: "0 0 0 4px rgba(232,176,75,.25)" }} />
+        {prochaine && !sansCarte && (
+          <Link className="acc-date" href={estRdv ? "/rendez-vous" : "/echeances"} style={{ display: "flex", alignItems: "center", gap: "14px", padding: "12px 14px", borderRadius: "16px", background: "#FBF9F3", color: "#1F3D2B", textDecoration: "none", boxShadow: "0 10px 24px -14px rgba(0,0,0,.6)", paddingRight: "17px", paddingLeft: "17px", marginRight: "0px", marginLeft: "0px", marginTop: "11px", marginBottom: "11px" }}>
+            <span className="acc-date-pt" style={{ width: "12px", height: "12px", flex: "none", borderRadius: "99px", background: "#E8B04B", boxShadow: "0 0 0 4px rgba(232,176,75,.25)" }} />
             <span style={{ flex: "1", display: "flex", flexDirection: "column", gap: "1px" }}>
-              <span style={{ fontSize: "12px", fontWeight: "700", letterSpacing: "0.05em", color: "rgb(122, 84, 16)" }}>{estRdv ? "VOTRE RENDEZ-VOUS" : "PROCHAINE DATE PARCOURSUP"}</span>
+              <span className="acc-date-lib" style={{ fontSize: "12px", fontWeight: "700", letterSpacing: "0.05em", color: "rgb(122, 84, 16)" }}>{estRdv ? "VOTRE RENDEZ-VOUS" : "PROCHAINE DATE PARCOURSUP"}</span>
               <span style={{ fontSize: "16px", fontWeight: "700" }}>{estRdv ? phraseRendezVous(rdv) : phraseDate(prochaine)}</span>
             </span>
             <IcoChevron taille={18} />
@@ -300,7 +318,7 @@ export function AccueilTel({ onSubmit }: Props) {
         )}
       </div>
 
-      <div style={{ position: "relative", flex: "none", padding: "0 10px 28px", display: "flex", flexDirection: "column", gap: "12px" }}>
+      <div className="acc-bas" style={{ position: "relative", flex: "none", padding: "0 10px 28px", display: "flex", flexDirection: "column", gap: "12px" }}>
         <div className="puces" style={{ overflow: "hidden", marginRight: "-10px" }}>
           {donnees.suggestions.map((s, i) => (
             <Link key={s} className="puce" href={lienSuggestion(s)} style={i < 2 ? { borderStyle: "none" } : undefined} onClick={(e) => {

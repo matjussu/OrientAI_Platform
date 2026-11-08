@@ -8,8 +8,8 @@ import { useRouter } from "next/navigation"
 import { DUREES } from "@/lib/clairiere/mouvement"
 import { auPartageDuContenu } from "@/lib/clairiere/scene"
 import "@/styles/clairiere/reglages.css"
-// Style V3 de l'ordinateur (ordre 2026-11-07-1603) et base commune : tout y est sous .cq-ordi[data-version="3"], que la
-// coquille pose toujours à l'ordinateur ; le téléphone n'en est pas touché.
+// Style V3 et base commune : tout y est sous :is(.cq-ordi, .cq-tel)[data-version="3"], que la coquille pose toujours sur ses
+// deux arbres (ordinateur : ordre 2026-11-07-1603 ; téléphone : ordre 2026-11-07-2016).
 import "@/styles/clairiere/accueil-v3.css"
 import "@/styles/clairiere/base-v3.css"
 
@@ -53,8 +53,8 @@ interface ContexteCoquille {
   /** La fiche formation du téléphone signale son ouverture et sa fermeture (HoteFiche). */
   poserFicheTel: (ouverte: boolean) => void
   /**
-   * 3 dans l'arbre de l'ordinateur, où le style V3 est celui de la prod (ordre 2026-11-07-1603) ; absent dans celui du
-   * téléphone, qui reste celui de main tant qu'il n'est pas porté. Un composant rendu dans les deux arbres le lit ici.
+   * 3 dans les deux arbres de la coquille : l'ordinateur (ordre 2026-11-07-1603) et le téléphone (ordre 2026-11-07-2016).
+   * Absent hors de ces arbres (coquille ancienne des pages de documents). Un composant rendu dans les deux arbres le lit ici.
    */
   version?: 3
 }
@@ -173,11 +173,11 @@ export function Coquille(props: Props) {
 function CoquilleAtelier({ ordi, tel, ecran, styleTel = { background: "#F4F1E8", padding: "8px", display: "flex" } }: Props) {
   const coquille = useCoquille()
   const { menuOuvert, repliee, pageEnRecul } = coquille
-  // L'arbre de l'ordinateur lit version 3 ; celui du téléphone, le contexte de main (ordre 2026-11-07-1603).
-  const ordiV3 = useMemo(() => ({ ...coquille, version: 3 as const }), [coquille])
+  // Les deux arbres lisent version 3 (ordinateur : ordre 2026-11-07-1603 ; téléphone : ordre 2026-11-07-2016).
+  const v3 = useMemo(() => ({ ...coquille, version: 3 as const }), [coquille])
   return (
     <>
-      <Contexte.Provider value={ordiV3}>
+      <Contexte.Provider value={v3}>
       <div className="cq-ordi" data-version="3" data-ecran={ecran} style={{ width: "100%", height: "100dvh", background: "#F4F1E8", padding: "12px", display: "flex", gap: "12px", fontFamily: POLICE, color: "#1F3D2B" }}>
         <ColonneBarre repliee={repliee} />
         <SymboleReplie repliee={repliee} />
@@ -185,14 +185,14 @@ function CoquilleAtelier({ ordi, tel, ecran, styleTel = { background: "#F4F1E8",
             navigation (paire de part et d'autre) l'anime, jamais une mise à jour dans la page (default « none »). */}
         <ViewTransition name="contenu-ordi" share="vt-contenu" default="none" onShare={auPartageDuContenu}>{ordi}</ViewTransition>
       </div>
-      </Contexte.Provider>
 
-      <div className="cq-tel" style={{ width: "100%", height: "100dvh", position: "relative", overflow: "hidden", fontFamily: POLICE, color: "#1F3D2B" }}>
+      <div className="cq-tel" data-version="3" data-ecran={ecran} style={{ width: "100%", height: "100dvh", position: "relative", overflow: "hidden", fontFamily: POLICE, color: "#1F3D2B" }}>
         <div data-page-tel="" aria-hidden={pageEnRecul || undefined} inert={pageEnRecul} style={{ width: "100%", height: "100%", ...styleTel }}>
           <ViewTransition name="contenu-tel" share="vt-contenu" default="none" onShare={auPartageDuContenu}>{tel}</ViewTransition>
         </div>
         {menuOuvert && <MenuTelephone />}
       </div>
+      </Contexte.Provider>
     </>
   )
 }

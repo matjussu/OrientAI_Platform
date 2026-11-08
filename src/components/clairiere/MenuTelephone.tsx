@@ -1,5 +1,7 @@
 "use client"
 
+import "@/styles/clairiere/v3-menu.css"
+
 import Link from "next/link"
 import { useEffect, useRef, type CSSProperties } from "react"
 
@@ -71,12 +73,12 @@ export function MenuTelephone() {
   // Sous-titre absent (sous = null) : l'atelier n'a pas d'écran pour ce cas (retour sans formation sauvegardée),
   // la tuile garde alors son titre seul comme à la première visite plutôt qu'un texte inventé.
   const tuile = (href: string, couleur: string, icone: React.ReactNode, titre: string, sous: string | null, relatif: boolean) => (
-    <Link href={href} onClick={fermerMenu} style={relatif && retour ? { ...TUILE, position: "relative" } : TUILE}>
-      <span style={{ ...PASTILLE, background: couleur }}>{icone}</span>
+    <Link className="mt-tuile" href={href} onClick={fermerMenu} style={relatif && retour ? { ...TUILE, position: "relative" } : TUILE}>
+      <span className="mt-pastille" style={{ ...PASTILLE, background: couleur }}>{icone}</span>
       {retour && sous ? (
         <span style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
           {titre}
-          <small style={SOUS_TITRE}>{sous}</small>
+          <small className="mt-sous" style={SOUS_TITRE}>{sous}</small>
         </span>
       ) : (
         titre
@@ -86,60 +88,62 @@ export function MenuTelephone() {
 
   return (
     <>
-      <button ref={voile} type="button" aria-label="Fermer le menu" onClick={fermerMenu} style={{ position: "absolute", inset: "0", border: "0", padding: "0", background: "rgba(15,31,22,.42)", cursor: "pointer" }} />
+      <button ref={voile} className="mt-voile" type="button" aria-label="Fermer le menu" onClick={fermerMenu} style={{ position: "absolute", inset: "0", border: "0", padding: "0", background: "rgba(15,31,22,.42)", cursor: "pointer" }} />
       {/* touchAction pan-x : le glissé vertical est à la feuille (useGlisserFeuille), le navigateur ne le prend pas pour un
           défilement ; l'horizontal reste permis pour que la rangée « Vos questions » défile nativement (pan-x dans pan-x,
           quelle que soit la façon dont le navigateur croise les touch-action des ancêtres). */}
-      <nav ref={nav} aria-label="Menu" style={{ touchAction: "pan-x", position: "absolute", left: "8px", right: "8px", bottom: "8px", borderRadius: "30px", overflow: "hidden", padding: "10px 16px 16px", display: "flex", flexDirection: "column", gap: "14px", background: "linear-gradient(165deg, #2F5440 0%, #224331 45%, #1A3424 100%)", color: "#F4F1E8", boxShadow: "inset 0 1px 0 rgba(255,255,255,.14), 0 -16px 50px rgba(5,14,9,.45)" }}>
+      <nav ref={nav} className="mt-feuille" aria-label="Menu" style={{ touchAction: "pan-x", position: "absolute", left: "8px", right: "8px", bottom: "8px", borderRadius: "30px", overflow: "hidden", padding: "10px 16px 16px", display: "flex", flexDirection: "column", gap: "14px", background: "linear-gradient(165deg, #2F5440 0%, #224331 45%, #1A3424 100%)", color: "#F4F1E8", boxShadow: "inset 0 1px 0 rgba(255,255,255,.14), 0 -16px 50px rgba(5,14,9,.45)" }}>
         <Grain style={{ opacity: ".14" }} />
-        <div aria-hidden="true" style={{ alignSelf: "center", width: "38px", height: "5px", borderRadius: "9px", background: "rgba(244,241,232,.28)", position: "relative" }} />
+        <div aria-hidden="true" className="mt-poignee" style={{ alignSelf: "center", width: "38px", height: "5px", borderRadius: "9px", background: "rgba(244,241,232,.28)", position: "relative" }} />
 
         <div style={{ position: "relative", display: "flex", alignItems: "center", gap: "12px" }}>
           {/* Même logique que la carte de la barre latérale : Mon compte s'ouvre ici au téléphone. Droits inconnus ou panne : la ligne d'avant. */}
           {moi?.connecte ? (
-            <Link href="/compte" onClick={fermerMenu} style={{ flex: "1", minWidth: "0", display: "flex", alignItems: "center", gap: "12px", color: "#F4F1E8", textDecoration: "none", minHeight: "48px" }}>
-              <span style={{ width: "42px", height: "42px", flex: "none", borderRadius: "13px", background: "#5E8A5A", color: "#F4F1E8", display: "inline-flex", alignItems: "center", justifyContent: "center", fontWeight: "700", fontSize: "17px" }}>
+            <Link className="mt-compte" href="/compte" onClick={fermerMenu} style={{ flex: "1", minWidth: "0", display: "flex", alignItems: "center", gap: "12px", color: "#F4F1E8", textDecoration: "none", minHeight: "48px" }}>
+              <span className="mt-avatar" style={{ width: "42px", height: "42px", flex: "none", borderRadius: "13px", background: "#5E8A5A", color: "#F4F1E8", display: "inline-flex", alignItems: "center", justifyContent: "center", fontWeight: "700", fontSize: "17px" }}>
                 {(moi.prenom ?? "V").charAt(0).toUpperCase()}
               </span>
               <span style={{ display: "flex", flexDirection: "column", gap: "1px" }}>
                 <b style={{ fontSize: "16px" }}>{moi.prenom ? prenomAffiche(moi.prenom) : "Vous"}</b>
-                <small style={{ fontSize: "13px", color: "#CFDCC6" }}>Mon compte</small>
+                <small className="mt-sous" style={{ fontSize: "13px", color: "#CFDCC6" }}>Mon compte</small>
               </span>
             </Link>
           ) : moi ? (
-            <button type="button" onClick={() => { fermerMenu(); ouvrirInvitation() }} style={{ flex: "1", minWidth: "0", display: "flex", alignItems: "center", gap: "12px", color: "#F4F1E8", background: "none", border: "0", padding: "0", font: "inherit", textAlign: "left", cursor: "pointer", minHeight: "48px" }}>
-              <span style={{ width: "42px", height: "42px", flex: "none", borderRadius: "13px", background: "#5E8A5A", color: "#F4F1E8", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+            <button className="mt-compte" type="button" onClick={() => { fermerMenu(); ouvrirInvitation() }} style={{ flex: "1", minWidth: "0", display: "flex", alignItems: "center", gap: "12px", color: "#F4F1E8", background: "none", border: "0", padding: "0", font: "inherit", textAlign: "left", cursor: "pointer", minHeight: "48px" }}>
+              <span className="mt-avatar" style={{ width: "42px", height: "42px", flex: "none", borderRadius: "13px", background: "#5E8A5A", color: "#F4F1E8", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
                 <IcoPersonne taille={20} />
               </span>
               <span style={{ display: "flex", flexDirection: "column", gap: "1px" }}>
                 <b style={{ fontSize: "16px" }}>Se connecter</b>
-                <small style={{ fontSize: "13px", color: "#CFDCC6" }}>Ou créer un compte</small>
+                <small className="mt-sous" style={{ fontSize: "13px", color: "#CFDCC6" }}>Ou créer un compte</small>
               </span>
             </button>
           ) : (
           <Link
+            className="mt-compte"
             href="/reglages"
             onClick={fermerMenu}
             style={{ flex: "1", minWidth: "0", display: "flex", alignItems: "center", gap: "12px", color: "#F4F1E8", textDecoration: "none", minHeight: "48px" }}
           >
             {profile ? (
-              <span style={{ width: "42px", height: "42px", flex: "none", borderRadius: "13px", background: "#5E8A5A", color: "#F4F1E8", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: "17px", fontWeight: "700" }}>
+              <span className="mt-avatar" style={{ width: "42px", height: "42px", flex: "none", borderRadius: "13px", background: "#5E8A5A", color: "#F4F1E8", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: "17px", fontWeight: "700" }}>
                 {profile.firstName.charAt(0).toUpperCase()}
               </span>
             ) : (
-              <span style={{ width: "42px", height: "42px", flex: "none", borderRadius: "13px", background: "#5E8A5A", color: "#F4F1E8", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+              <span className="mt-avatar" style={{ width: "42px", height: "42px", flex: "none", borderRadius: "13px", background: "#5E8A5A", color: "#F4F1E8", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
                 <IcoPersonne taille={20} />
               </span>
             )}
             <span style={{ display: "flex", flexDirection: "column", gap: "1px" }}>
               <b style={{ fontSize: "16px" }}>{profile ? prenomAffiche(profile.firstName) : "Ajouter votre prénom"}</b>
-              {profile && <small style={{ fontSize: "13px", color: "#CFDCC6" }}>Votre profil</small>}
+              {profile && <small className="mt-sous" style={{ fontSize: "13px", color: "#CFDCC6" }}>Votre profil</small>}
             </span>
           </Link>
           )}
           <Link
             href="/reglages"
             aria-label="Réglages"
+            className="mt-reglages"
             onClick={fermerMenu}
             style={{ width: "44px", height: "44px", flex: "none", borderRadius: "99px", background: "rgba(244,241,232,.08)", border: "1px solid rgba(244,241,232,.14)", color: "#F4F1E8", display: "inline-flex", alignItems: "center", justifyContent: "center" }}
           >
@@ -148,6 +152,7 @@ export function MenuTelephone() {
         </div>
 
         <Link
+          className="mt-nouvelle"
           href="/"
           onClick={() => {
             startNewConversation()
@@ -167,8 +172,8 @@ export function MenuTelephone() {
 
         {conversations.length === 0 ? (
           <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: "8px" }}>
-            <p style={{ margin: "0", padding: "0 4px", fontSize: "12.5px", fontWeight: "700", letterSpacing: ".04em", color: "#CFDCC6" }}>VOS QUESTIONS</p>
-            <p style={{ margin: "0", display: "flex", alignItems: "center", gap: "10px", padding: "12px 14px", borderRadius: "14px", border: "1.5px dashed rgba(244,241,232,.18)", fontSize: "14px", color: "#CFDCC6" }}>
+            <p className="mt-lib" style={{ margin: "0", padding: "0 4px", fontSize: "12.5px", fontWeight: "700", letterSpacing: ".04em", color: "#CFDCC6" }}>VOS QUESTIONS</p>
+            <p className="mt-vide" style={{ margin: "0", display: "flex", alignItems: "center", gap: "10px", padding: "12px 14px", borderRadius: "14px", border: "1.5px dashed rgba(244,241,232,.18)", fontSize: "14px", color: "#CFDCC6" }}>
               <IcoHorloge taille={18} style={{ flex: "none" }} />
               Elles s&apos;afficheront ici.
             </p>
@@ -176,9 +181,9 @@ export function MenuTelephone() {
         ) : (
           <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: "10px" }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 4px" }}>
-              <p style={{ margin: "0", fontSize: "12.5px", fontWeight: "700", letterSpacing: ".04em", color: "#CFDCC6" }}>VOS QUESTIONS</p>
+              <p className="mt-lib" style={{ margin: "0", fontSize: "12.5px", fontWeight: "700", letterSpacing: ".04em", color: "#CFDCC6" }}>VOS QUESTIONS</p>
               {/* Page « Vos questions » (écran 1.7). */}
-              <Link href="/questions" onClick={fermerMenu} style={{ fontSize: "13.5px", fontWeight: "700", color: "#F4F1E8", textDecoration: "none", minHeight: "32px", display: "inline-flex", alignItems: "center" }}>
+              <Link className="mt-tout" href="/questions" onClick={fermerMenu} style={{ fontSize: "13.5px", fontWeight: "700", color: "#F4F1E8", textDecoration: "none", minHeight: "32px", display: "inline-flex", alignItems: "center" }}>
                 Tout voir
               </Link>
             </div>
@@ -203,11 +208,12 @@ export function MenuTelephone() {
                     setActiveId(c.id)
                     fermerMenu()
                   }}
+                  className="mt-question"
                   style={CARTE_QUESTION}
                 >
-                  <span style={{ fontSize: "12px", fontWeight: "700", letterSpacing: ".03em", color: "#9DB497" }}>{libelleJour(c.updatedAt, aujourdhui)}</span>
+                  <span className="mt-q-jour" style={{ fontSize: "12px", fontWeight: "700", letterSpacing: ".03em", color: "#9DB497" }}>{libelleJour(c.updatedAt, aujourdhui)}</span>
                   <span style={{ fontSize: "15.5px", fontWeight: "700", lineHeight: "1.3" }}>{c.title}</span>
-                  <span style={{ marginTop: "auto", display: "inline-flex", alignItems: "center", gap: "5px", fontSize: "13px", color: "#CFDCC6" }}>
+                  <span className="mt-q-suite" style={{ marginTop: "auto", display: "inline-flex", alignItems: "center", gap: "5px", fontSize: "13px", color: "#CFDCC6" }}>
                     Reprendre
                     <IcoFlecheDroite taille={14} />
                   </span>

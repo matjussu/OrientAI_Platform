@@ -60,9 +60,11 @@ export const coteParcours = () => dispositionScene({ w: window.innerWidth, h: wi
 type Props = { depart?: Record<string, unknown>; reel?: unknown; machineRef?: React.Ref<unknown>; paiement?: unknown }
 
 /**
- * À l'ordinateur, la scène prend le style V3 (ordre 2026-11-07-1603) : data-version="3", data-v3-inscription et les
- * paysages des cartes de classe. Au téléphone (et sous 1280 px, où la scène est celle du
- * téléphone), rien de tout cela : le DOM de main.
+ * La scène prend le style V3 : data-version="3" et data-v3-inscription. À l'ordinateur (1280 px et plus, ordre
+ * 2026-11-07-1603), avec les paysages des cartes de classe ; au téléphone, sous 768 px (seuil de la coquille), depuis l'ordre
+ * 2026-11-07-2016. De 768 à 1279 px, la scène est celle du téléphone mais la fenêtre est celle de l'ordinateur, qui ne change
+ * pas avec cet ordre : elle garde le DOM de main (écart déjà relevé le 07/11, à trancher par Matteo). Les paysages des cartes de
+ * classe vont avec la V3, aux deux côtés.
  */
 export function Parcours({ depart, reel, machineRef, paiement }: Props) {
   const [fenetre, setFenetre] = useState<Fenetre | null>(null)
@@ -74,7 +76,7 @@ export function Parcours({ depart, reel, machineRef, paiement }: Props) {
   }, [])
   if (!fenetre) return null
   const d = dispositionScene(fenetre)
-  const version = d.cote === "ordi" ? 3 : undefined
+  const version = d.cote === "ordi" || fenetre.w < 768 ? 3 : undefined
   // Un seul conteneur aux deux tailles : passer le seuil de 1280 px ne remonte pas la machine (son état reste).
   return (
     <div data-parcours={d.cote} data-version={version} data-v3-inscription={version ? "" : undefined} style={{ display: "contents", ...d.vars } as React.CSSProperties}>
@@ -90,6 +92,8 @@ export function Parcours({ depart, reel, machineRef, paiement }: Props) {
         Scene={d.cote === "ordi" ? SceneOrdi : SceneTel}
         foret={<Foret cote={d.cote} />}
       />
+      {/* Les paysages des cartes de classe suivent la V3 : à l'ordinateur, et au téléphone sous 768 px (ordre 2026-11-07-2016,
+          chantier B2). De 768 à 1279 px, version est nul : la scène garde les cartes de main. */}
       {version ? <IllustrationsClassesV3 /> : null}
     </div>
   )
