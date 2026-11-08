@@ -51,10 +51,11 @@ afterEach(async () => {
   delete process.env.CLAIRIERE_SABOTAGE_COMPTES
   // La fenêtre de 3 codes par 10 minutes ne doit pas lier les tests entre eux.
   await base().query("DELETE FROM console_codes")
+  await base().query("DELETE FROM envois_codes WHERE cle LIKE 'console-%'")
 })
 
 const C = (chemin: string) => `/v1/console${chemin}`
-const avecSecret = (session?: string) => ({ authorization: `Bearer ${SECRET}`, ...(session ? { "x-console-session": session } : {}) })
+const avecSecret = (session?: string, ip?: string) => ({ authorization: `Bearer ${SECRET}`, ...(session ? { "x-console-session": session } : {}), ...(ip ? { "x-console-ip": ip } : {}) })
 
 async function dernierCodeConsole(): Promise<string> {
   const r = await appeler("GET", `/dev/courriels?a=${encodeURIComponent(ADRESSE_MATTEO)}`)
@@ -222,7 +223,7 @@ describe("G2 : la porte", () => {
     expect((await appeler("GET", C("/tableau"), undefined, null, avecSecret(r.corps.session))).statut).toBe(401)
   })
 
-  it("cinq essais faux brûlent le code, même le bon ne passe plus", async () => {
+  it("cinq essais faux depuis une adresse : même le bon code n'y passe plus", async () => {
     await appeler("POST", C("/connexion/demander"), {}, null, avecSecret())
     const code = await dernierCodeConsole()
     const faux = code === "000000" ? "111111" : "000000"
@@ -233,6 +234,38 @@ describe("G2 : la porte", () => {
   it("trois codes par fenêtre de dix minutes, pas un de plus", async () => {
     for (let i = 0; i < 5; i++) await appeler("POST", C("/connexion/demander"), {}, null, avecSecret())
     expect((await base().query("SELECT count(*)::int AS n FROM console_codes")).rows[0].n).toBe(3)
+  })
+
+  const nbCourriels = async () => (await appeler("GET", `/dev/courriels?a=${encodeURIComponent(ADRESSE_MATTEO)}`)).corps.courriels.length as number
+
+  it("un code ne sert que depuis l'adresse qui l'a demandé", async () => {
+    await appeler("POST", C("/connexion/demander"), {}, null, avecSecret(undefined, "198.51.100.10"))
+    const code = await dernierCodeConsole()
+    expect((await appeler("POST", C("/connexion/verifier"), { code }, null, avecSecret(undefined, "198.51.100.66"))).statut).toBe(401)
+    expect((await appeler("POST", C("/connexion/verifier"), { code }, null, avecSecret(undefined, "198.51.100.10"))).statut).toBe(200)
+  })
+
+  it("un autre visiteur, même acharné, n'empêche pas Matteo d'entrer", async () => {
+    // L'inconnu remplit ce qu'il peut : ses codes, puis des essais faux.
+    for (let i = 0; i < 5; i++) await appeler("POST", C("/connexion/demander"), {}, null, avecSecret(undefined, "203.0.113.9"))
+    for (let i = 0; i < 6; i++) await appeler("POST", C("/connexion/verifier"), { code: String(100000 + i) }, null, avecSecret(undefined, "203.0.113.9"))
+    const avant = await nbCourriels()
+    await appeler("POST", C("/connexion/demander"), {}, null, avecSecret(undefined, "198.51.100.10"))
+    expect(await nbCourriels()).toBe(avant + 1)
+    const r = await appeler("POST", C("/connexion/verifier"), { code: await dernierCodeConsole() }, null, avecSecret(undefined, "198.51.100.10"))
+    expect(r.statut).toBe(200)
+  })
+
+  it("plafond commun : 10 codes par fenêtre, toutes adresses confondues", async () => {
+    for (let i = 1; i <= 12; i++) await appeler("POST", C("/connexion/demander"), {}, null, avecSecret(undefined, `192.0.2.${i}`))
+    expect((await base().query("SELECT count(*)::int AS n FROM console_codes")).rows[0].n).toBe(10)
+  })
+
+  it("l'adresse du visiteur n'est gardée nulle part en clair", async () => {
+    await appeler("POST", C("/connexion/demander"), {}, null, avecSecret(undefined, "198.51.100.77"))
+    const { rows } = await base().query("SELECT cle FROM envois_codes WHERE cle LIKE 'console-%'")
+    expect(rows.length).toBeGreaterThan(0)
+    expect(JSON.stringify(rows)).not.toContain("198.51.100.77")
   })
 
   it("session expirée : refusée", async () => {
