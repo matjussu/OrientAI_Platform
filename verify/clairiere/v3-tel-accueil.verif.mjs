@@ -17,7 +17,7 @@
  * Levier de falsification : SABOTAGE=puces remet la rangée en overflow: hidden (la propriété protégée) ; le contrôle
  * doit rougir. Code de sortie 1 au moindre échec.
  */
-import { chromium } from "/home/matteo_linux/projets/.claude/verify-kit/node_modules/@playwright/test/index.mjs"
+import { chromium } from "@playwright/test"
 import { writeFileSync } from "node:fs"
 
 const [BASE, SORTIE] = process.argv.slice(2)

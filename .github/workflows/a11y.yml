@@ -113,6 +113,8 @@ jobs:
           for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:4421/inscription && break; sleep 1; done
           BASE=http://localhost:4421 node verify/clairiere/parcours-reel.verif.mjs
           BASE=http://localhost:4421 node verify/clairiere/sans-defilement.verif.mjs
+          BASE=http://localhost:4421 node verify/clairiere/v3-telephone.verif.mjs
+          node verify/clairiere/v3-tel-accueil.verif.mjs http://localhost:4421
 
       - name: Upload Playwright report
         if: always()
