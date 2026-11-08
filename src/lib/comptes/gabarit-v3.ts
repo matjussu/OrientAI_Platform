@@ -10,10 +10,10 @@
  */
 
 /**
- * La signature, en un seul endroit : le pied des e-mails de `gabarits.ts`. Matteo n'en est « pas fan » (14765) : retrait ou
- * remplacement en attente de sa décision (DECISIONS-TEXTES.md). La changer ici la change partout ; le test des textes le verra.
+ * La signature, en un seul endroit : le pied des e-mails de `gabarits.ts`. Décision de Matteo (14767, option C) : « L'équipe Clairière »
+ * remplace « Clairière, l'orientation après le bac. ». Les lettres au parent et l'alerte interne restent sans pied (DECISIONS-TEXTES.md).
  */
-export const SIGNATURE = "Clairière, l'orientation après le bac."
+export const SIGNATURE = "L'équipe Clairière"
 
 export const echapper = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
 
@@ -26,6 +26,9 @@ export const echapper = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&
  * proxy) n'est pas mesuré : s'il est bloqué, l'alt « Clairière » prend le relais sur le vert.
  */
 export const IMAGES_COURRIEL = "https://clairiere.eu/clairiere/courriel"
+
+/** Le site, en un seul endroit : « Découvrir Clairière » (lettres au parent) et « Demander à Claire » (rappels). L'accueil est l'endroit où l'on pose une question (« Nouvelle question » y mène, BarreLaterale.tsx). */
+export const URL_SITE = "https://clairiere.eu"
 
 const C = { vert: "#127A49", encre: "#14352A", encre2: "#4A5C50", blanc: "#FFFEFA", creme: "#FBF9F3", socle: "#CFE0D3", soleil: "#F6C445" }
 const POLICE = "'Atkinson Hyperlegible Next',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"

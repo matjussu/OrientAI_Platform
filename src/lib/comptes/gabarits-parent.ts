@@ -3,12 +3,12 @@
  * La phrase « Elle ne sert qu'à cette demande » de l'atelier est fausse au mois (reçu, résiliation) : on écrit « et à son suivi », comme l'écran verrouillé.
  */
 import type { Courriel } from "./courriel"
-import { echapper, habiller } from "./gabarit-v3"
+import { echapper, habiller, URL_SITE } from "./gabarit-v3"
 import { souscrireA } from "./offres"
 import type { Offre } from "./stripe"
 
 /** Le site, pour le parent qui ne connaît pas Clairière (Matteo 14763) : une ligne sous le bouton. */
-const SITE = { texte: "clairiere.eu", url: "https://clairiere.eu" }
+const SITE = { texte: "clairiere.eu", url: URL_SITE }
 
 const enveloppe = (a: string, genre: string, sujet: string, lignes: string[], lien: { texte: string; url: string }, decouvrir = false): Courriel => ({
   a: a.toLowerCase(),
