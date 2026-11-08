@@ -18,7 +18,7 @@ import { etatTacheQuotidienne } from "./taches"
 
 export const outil = new Hono()
 
-const sujetDuCompte = (id: string) => sujetDe(`compte:${id}`, process.env.CLAIRIERE_SUJET_SECRET ?? "")
+export const sujetDuCompte = (id: string) => sujetDe(`compte:${id}`, process.env.CLAIRIERE_SUJET_SECRET ?? "")
 
 function autorise(entete: string | undefined): boolean {
   const secret = process.env.CLAIRIERE_OUTIL_SECRET
@@ -124,7 +124,7 @@ outil.get("/jour", async (c) => {
 })
 
 /** Vu depuis la fonction qui sert le site : le seul endroit où le trajet réel vers la base se mesure, et où le chiffrement de cette connexion-là se lit. */
-async function etatBase() {
+export async function etatBase() {
   const debut = performance.now()
   await base().query("SELECT 1")
   const aller_retour_ms = Math.round(performance.now() - debut)

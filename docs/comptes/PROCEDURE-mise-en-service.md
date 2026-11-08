@@ -80,6 +80,9 @@ Preuve : `node verify/comptes-tls-railway.verif.mjs`, 15 contrôles sur la vraie
 | `CLAIRIERE_SUJET_SECRET`, `CLAIRIERE_BILLET_SECRET` | Déjà posés à l'étape 1 | |
 | `CLAIRIERE_AVIS_SECRET` | Secret, le même que sur Railway | Tous les avis refusés |
 | `CLAIRIERE_OUTIL_SECRET` | Secret, gardé sur ce poste | L'outil refuse tout |
+| `CLAIRIERE_CONSOLE_SECRET` | Secret, **le même que dans le projet de la console**, distinct de `CLAIRIERE_OUTIL_SECRET`. Section 10 | La console refuse tout |
+| `CLAIRIERE_CONSOLE_EMAIL` | La seule adresse qui reçoit le code de connexion à la console. Section 10 | Aucun code ne part : console fermée |
+| `CLAIRIERE_CLE_CODES` | 32 octets en base64, **distincte de la clé maîtresse**. Même rangement que la clé maîtresse. Section 10 | Aucun code premium ne se crée, ni par la console ni par `outil.mjs` |
 | `CRON_SECRET` | Secret, **16 caractères au moins**. Le seul nom que Vercel envoie de lui-même (doc `cron-jobs/manage-cron-jobs`, lue le 05/11) | Tâche refusée, donc alerte à 48 h |
 | `CLAIRIERE_ALERTE_EMAIL` | Adresse de Matteo, **hors du domaine envoyeur si possible** | Alertes au journal seul |
 | `BREVO_CLE_API`, `CLAIRIERE_COURRIEL_DE` | Console Brevo, adresse du domaine authentifié | Aucun e-mail, donc aucune connexion |
@@ -213,6 +216,20 @@ Une fréquence quotidienne suffit : le droit expiré et le tour sans avis sont d
 
 **Non établis :** livraison réelle des webhooks, Apple Pay et Google Pay, police dans le cadre en HTTPS (`MESURES-STRIPE.md`). **Premier vrai paiement, le témoin de tout :** Matteo paie, le droit s'ouvre, l'onglet « Événements envoyés » montre des 200, il se rembourse, `charge.refunded` ferme le droit.
 
+## 10. La console d'administration (ordre 2026-11-08-1238)
+
+Après l'ouverture, indépendante d'elle. Détail, captures et gestes de la console elle-même : `_orientai-ref/console-admin-2026-11-08/` (hors dépôt) et le `README.md` du dépôt de la console.
+
+| Geste | Commande ou lieu | Témoin |
+|---|---|---|
+| 1. Migration `0007_console.sql` | `pnpm db:migrer` contre la base de prod, comme section 2 | `_migrations` porte `0007_console.sql` ; `activite_jours` existe, vide |
+| 2. Clé des codes | Comme la clé maîtresse : fichier de secours `~/.config/clairiere/cle-codes-A-RANGER.txt` (600), `vercel env add CLAIRIERE_CLE_CODES production --sensitive` depuis ce fichier, rangement, suppression | `vercel env ls production` la liste |
+| 3. Secret et adresse | `openssl rand -base64 32` pour `CLAIRIERE_CONSOLE_SECRET` (posé ici ET dans le projet de la console), `CLAIRIERE_CONSOLE_EMAIL` en clair | Les deux listés |
+| 4. Déploiement du site | Fusion de la branche de la console | `POST /api/v1/console/connexion/demander` sans secret : 401 |
+| 5. Moteur | Fusion de la route `/v2/recherche` (OrientIA), qui déploie | `/health` inchangé, `src_v2_sha` identique |
+
+**Ce que la console ne lit jamais :** les conversations, le prénom, la date de naissance, l'adresse IP des sessions. Garantie par `src/lib/comptes/__tests__/console.test.ts` (G1), qui balaie toutes ses routes et rougit sous les leviers `console_fuite_prenom` et `console_fuite_conversation`.
+
 ## Retour arrière
 
 | Symptôme | Geste |
@@ -222,4 +239,5 @@ Une fréquence quotidienne suffit : le droit expiré et le tour sans avis sont d
 | Budget ou élèves bloqués | `PROCEDURE-prod-L1.md`, même tableau |
 | Tâche qui efface à tort | Disable Cron Jobs immédiatement, le réglage survit aux déploiements. Puis restauration, section 8 |
 | Moteur en cause | Retour du site d'abord, puis du moteur (`PROCEDURE-prod-L1.md`) |
-| Secret exposé | `CLAIRIERE_BILLET_SECRET_PRECEDENT` pour le billet (contrat, 2). `CRON_SECRET`, `CLAIRIERE_OUTIL_SECRET` : remplacer et redéployer. **`CLAIRIERE_CLE_MAITRESSE` : aucune rotation construite** |
+| Console en cause | Retirer `CLAIRIERE_CONSOLE_SECRET` du site et redéployer : toutes les routes de la console refusent. Les élèves ne voient rien de la console |
+| Secret exposé | `CLAIRIERE_BILLET_SECRET_PRECEDENT` pour le billet (contrat, 2). `CRON_SECRET`, `CLAIRIERE_OUTIL_SECRET`, `CLAIRIERE_CONSOLE_SECRET` : remplacer et redéployer (le dernier des deux côtés). `CLAIRIERE_CLE_CODES` : les codes déjà créés ne se revoient plus avec une clé neuve, ils restent utilisables. **`CLAIRIERE_CLE_MAITRESSE` : aucune rotation construite** |

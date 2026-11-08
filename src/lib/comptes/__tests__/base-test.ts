@@ -23,6 +23,8 @@ export function monterEnv(url: string) {
   process.env.BETTER_AUTH_SECRET = "secret-de-test-better-auth-au-moins-32-octets"
   process.env.BETTER_AUTH_URL = "http://front.test"
   process.env.CLAIRIERE_CLE_MAITRESSE = CLE_MAITRESSE_TEST
+  // Clé des codes premium (décision 14668) : distincte de la clé maîtresse, aussi en test, pour qu'un code ne se déchiffre jamais avec la clé des conversations.
+  process.env.CLAIRIERE_CLE_CODES = Buffer.alloc(32, 9).toString("base64")
   process.env.CLAIRIERE_COURRIEL = "affiche"
   process.env.CLAIRIERE_DEV_COURRIELS = "1"
   process.env.CLAIRIERE_BILLET_SECRET = "secret-de-test-billet"

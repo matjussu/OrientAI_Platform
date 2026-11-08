@@ -29,6 +29,10 @@ export type Sabotage =
   | "rappel_sans_case" // un rappel part sans la case des notifications
   | "rappel_toute_classe" // un rappel Parcoursup part à toutes les classes
   | "desinscription_sans_signature" // n'importe qui désinscrit n'importe quel compte
+  | "console_fuite_prenom" // la fiche de compte de la console rend le prénom chiffré
+  | "console_fuite_conversation" // la fiche de compte de la console rend les conversations chiffrées
+  | "console_sans_session" // le secret de la console suffit, sans session de Matteo
+  | "console_journal_hors_transaction" // le journal de la console s'écrit hors de la transaction du geste
 
 /** Posé par erreur en production, un levier n'y fait rien : l'âge ou l'effacement ne tiennent pas à l'absence d'une variable. Sous vitest, le test du refus en production a besoin de `courriel_prod_affiche`. */
 export const sabotage = (s: Sabotage) => process.env.CLAIRIERE_SABOTAGE_COMPTES === s && (process.env.VERCEL_ENV !== "production" || Boolean(process.env.VITEST))

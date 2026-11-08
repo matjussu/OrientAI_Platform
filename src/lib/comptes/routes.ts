@@ -17,6 +17,7 @@ import { envoyerCourriel, enProduction, lireCourriels } from "./courriel"
 import { courrielAncienneAdresse, courrielParentSuppression, courrielSuppression } from "./gabarits"
 import { lireMoi } from "./moi"
 import { outil } from "./outil"
+import { consoleAdmin } from "./console/routes"
 import { effacerCompte, modifierProfil, PatchProfilSchema } from "./profil"
 import { desinscriptionValide, desinscrire } from "./rappels"
 import { resilierPourSuppression } from "./resiliation"
@@ -28,6 +29,8 @@ import { lireEffacements, passerTacheQuotidienne, reinjecterEffacements, signale
 export const comptes = new Hono()
 
 comptes.route("/v1/outil", outil)
+// Console d'administration (ordre 2026-11-08-1238) : son secret et une session de Matteo, `console/porte.ts`.
+comptes.route("/v1/console", consoleAdmin)
 
 const moi = (entetes: Headers) => lireMoi(entetes, ({ compteId, premium }) => lireCompteur(entetes, compteId, premium), (id) => hacherMarque(id))
 const hacherMarque = (id: string) => sujetDe(`compte:${id}`, process.env.CLAIRIERE_SUJET_SECRET ?? "")
