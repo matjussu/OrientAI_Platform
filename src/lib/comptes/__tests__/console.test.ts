@@ -270,6 +270,18 @@ describe("G3 : le journal", () => {
     expect(texte).not.toContain(normaliser(cree.corps.code))
   })
 
+  it("ouvrir un accès sur un compte qui en a déjà un : refusé, sans ligne, l'accès existant intact", async () => {
+    const eleve = await inscrire()
+    const s = await ouvrirSession()
+    expect((await appeler("POST", C(`/comptes/${eleve.id}/attribuer`), { offre: "mois" }, null, avecSecret(s))).statut).toBe(200)
+    await base().query("DELETE FROM journal_console")
+    const r = await appeler("POST", C(`/comptes/${eleve.id}/attribuer`), { offre: "pack" }, null, avecSecret(s))
+    expect(r.statut).toBe(409)
+    expect(r.corps.code).toBe("DEJA_OUVERT")
+    expect(await lignes()).toEqual([])
+    expect((await appeler("GET", "/v1/moi", undefined, eleve.cookie)).corps.offre).toBe("mois")
+  })
+
   it("un geste raté ne laisse pas de ligne", async () => {
     const s = await ouvrirSession()
     await base().query("DELETE FROM journal_console")

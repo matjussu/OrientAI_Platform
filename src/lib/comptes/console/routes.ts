@@ -27,6 +27,8 @@ const INCONNU = { error: "Introuvable.", code: "VALIDATION_ERROR" } as const
 
 /** Un geste qui ne trouve pas sa cible : la transaction se défait, journal compris. */
 class Introuvable extends Error {}
+/** Un geste qui ne changerait rien (un accès déjà ouvert) : refusé, sans ligne de journal. Sans lui, « ouvrir » rendait le droit existant comme s'il venait d'être ouvert (vu sur les captures du 08/11). */
+class DejaOuvert extends Error {}
 
 consoleAdmin.use("*", exigerSecret)
 
@@ -93,6 +95,7 @@ const repondre = async <T>(f: () => Promise<T>, ok: (r: T) => Response): Promise
     return ok(await f())
   } catch (e) {
     if (e instanceof Introuvable) return Response.json(INCONNU, { status: 404 })
+    if (e instanceof DejaOuvert) return Response.json({ error: "Ce compte a déjà un accès ouvert : fermez-le d'abord.", code: "DEJA_OUVERT" }, { status: 409 })
     throw e
   }
 }
@@ -112,6 +115,7 @@ consoleAdmin.post("/comptes/:id/attribuer", async (c) => {
   return repondre(
     () => geste({ action: "attribuer", compteId: id, details: { offre: lu.data.offre, jusquau: lu.data.jusquau ?? null } }, async (t) => {
       const email = await emailDuCompte(t, id)
+      if (await droitOuvert(id, t)) throw new DejaOuvert()
       const droit = await ouvrirDroit({ compteId: id, source: "attribution", offre: lu.data.offre, payeur: "eleve", cleIdempotence: `console:${id}:${Date.now()}`, ...(lu.data.jusquau ? { finLe: new Date(lu.data.jusquau) } : {}) }, t)
       return { droit, email }
     }).then(async (r) => {
