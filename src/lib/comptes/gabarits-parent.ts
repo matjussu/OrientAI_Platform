@@ -3,18 +3,29 @@
  * La phrase « Elle ne sert qu'à cette demande » de l'atelier est fausse au mois (reçu, résiliation) : on écrit « et à son suivi », comme l'écran verrouillé.
  */
 import type { Courriel } from "./courriel"
-import { echapper, habiller } from "./gabarit-v3"
+import { echapper, habiller, URL_SITE } from "./gabarit-v3"
+import { souscrireA } from "./offres"
 import type { Offre } from "./stripe"
 
-const NOMS: Record<Offre, string> = { mois: "Premium", pack_parcoursup: "le Pack Parcoursup", pack_monmaster: "le Pack Mon Master" }
+/** Le site, pour le parent qui ne connaît pas Clairière (Matteo 14763) : une ligne sous le bouton. */
+const SITE = { texte: "clairiere.eu", url: URL_SITE }
 
-const enveloppe = (a: string, genre: string, sujet: string, lignes: string[], lien: { texte: string; url: string }): Courriel => ({
+const enveloppe = (a: string, genre: string, sujet: string, lignes: string[], lien: { texte: string; url: string }, decouvrir = false): Courriel => ({
   a: a.toLowerCase(),
   genre,
   sujet,
-  texte: [...lignes, "", `${lien.texte} : ${lien.url}`].join("\n"),
+  texte: [...lignes, "", `${lien.texte} : ${lien.url}`, ...(decouvrir ? [`Découvrir Clairière : ${SITE.url}`] : [])].join("\n"),
   // Forme V3 (gabarit-v3.ts), sans titre ni pied : la lettre au parent n'en avait pas.
-  html: habiller({ blocs: [...lignes.map((l) => ({ p: echapper(l) })), { bouton: lien.texte, url: lien.url }] }, sujet),
+  html: habiller(
+    {
+      blocs: [
+        ...lignes.map((l) => ({ p: echapper(l) })),
+        { bouton: lien.texte, url: lien.url },
+        ...(decouvrir ? [{ p: `Découvrir Clairière : <a href="${echapper(SITE.url)}" style="color:#127A49">${echapper(SITE.texte)}</a>` }] : []),
+      ],
+    },
+    sujet,
+  ),
 })
 
 export function courrielLienParent(a: string, prenom: string | null, offre: Offre, url: string): Courriel {
@@ -23,16 +34,31 @@ export function courrielLienParent(a: string, prenom: string | null, offre: Offr
   return enveloppe(
     a,
     "lien_parent",
-    `${nom} a choisi une offre sur Clairière`,
+    `${nom} voudrait souscrire à Clairière`, // objet validé par Matteo (14776)
     [
       "Bonjour,",
-      `${nom} utilise Clairière, un service d'aide à l'orientation, et a choisi ${NOMS[offre]}.`,
+      `${nom} utilise Clairière, une application d'aide à l'orientation, et voudrait souscrire ${souscrireA(offre)}.`,
       `À partir de 18 ans on paie seul. Avant, ce paiement passe par un parent. Rien n'est débité sans votre décision. Si vous ne faites rien, ${min} garde l'accès gratuit.`,
       `Vous recevez cet e-mail parce que ${min} a saisi votre adresse. Elle ne sert qu'à cette demande et à son suivi.`,
     ],
     { texte: "Voir l'offre et décider", url },
+    true,
   )
 }
 
-export const courrielParentAConfirme = (a: string, urlResilier: string): Courriel =>
-  enveloppe(a, "parent_confirmation", "Votre paiement sur Clairière", ["Bonjour,", "Merci : l'offre est active. Votre reçu arrive à part.", "Vous pouvez résilier à tout moment, sans compte, par ce lien."], { texte: "Résilier", url: urlResilier })
+export function courrielParentAConfirme(a: string, prenom: string | null, urlResilier: string): Courriel {
+  const min = prenom?.trim() || "votre enfant"
+  return enveloppe(
+    a,
+    "parent_confirmation",
+    "Votre paiement sur Clairière",
+    [
+      "Bonjour,",
+      "Merci pour votre achat et votre soutien !",
+      `L'offre de ${min} est active. Votre reçu arrive à part.`,
+      `Les conversations de ${min} restent privées : vous n'y avez pas accès.`,
+      "Vous pouvez résilier à tout moment, sans créer de compte, avec le bouton ci-dessous.",
+    ],
+    { texte: "Résilier", url: urlResilier },
+  )
+}

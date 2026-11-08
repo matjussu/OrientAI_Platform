@@ -88,7 +88,8 @@ paiement.post("/v1/paiement/confirmer", async (c) => {
     // cochée, donc le serveur ne peut pas l'exiger avant le paiement (étude v2, 5.2). L'accord se trace à la confirmation.
     if (corps.jeton) await base().query("INSERT INTO consentements (compte_id, sujet, version_texte, valeur) VALUES ($1, 'accord_parent', $2, true)", [session.metadata.compte_id, VERSION_ACCORD])
     const { rows } = await base().query<{ email: string; email_parent: string }>("SELECT c.email, l.email_parent FROM liens_parent l JOIN comptes c ON c.id = l.compte_id WHERE l.id = $1", [session.metadata.lien_id])
-    if (rows[0] && corps.jeton) await envoyerCourriel(courrielParentAConfirme(rows[0].email_parent, `${origine(c.req.url)}/parent/${corps.jeton}?action=resilier`)).catch((e) => console.error(JSON.stringify({ route: "/v1/paiement/confirmer", erreur: (e as Error).message })))
+    const prenom = rows[0] && corps.jeton ? (await lireProfilPourPaiement(session.metadata.compte_id as string)).prenom : null
+    if (rows[0] && corps.jeton) await envoyerCourriel(courrielParentAConfirme(rows[0].email_parent, prenom, `${origine(c.req.url)}/parent/${corps.jeton}?action=resilier`)).catch((e) => console.error(JSON.stringify({ route: "/v1/paiement/confirmer", erreur: (e as Error).message })))
   }
   return c.json({ actif })
 })

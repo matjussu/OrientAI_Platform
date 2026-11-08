@@ -14,6 +14,7 @@ import { pauseActive, solderToutesPannes } from "./compteur"
 import { droitOuvert, fermerDroit, ouvrirDroit } from "./droits"
 import { envoyerCourriel } from "./courriel"
 import { courrielDroitOuvert } from "./gabarits"
+import { offreDuCompte } from "./offres"
 import { etatTacheQuotidienne } from "./taches"
 
 export const outil = new Hono()
@@ -67,7 +68,7 @@ outil.post("/attribuer", async (c) => {
     compteId: compte.id, source: "attribution", offre: lu.data.offre, payeur: "eleve", cleIdempotence: `attribution:${compte.id}:${Date.now()}`,
     ...(lu.data.jusquau ? { finLe: new Date(lu.data.jusquau) } : {}),
   })
-  await envoyerCourriel(courrielDroitOuvert(compte.email, droit.offre === "pack" ? "pack" : "au mois")).catch(() => {})
+  await envoyerCourriel(courrielDroitOuvert(compte.email, await offreDuCompte(compte.id, droit.offre))).catch(() => {})
   return c.json({ droit })
 })
 

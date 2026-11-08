@@ -2,193 +2,223 @@
   "code": {
     "genre": "code",
     "sujet": "482913 est votre code Clairière",
-    "texte": "Votre code : 482913\nIl reste valable 5 minutes. Si vous n'avez rien demandé, ignorez ce message.\n\nClairière, l'orientation après le bac.",
-    "visible": "482913 est votre code Clairière Votre code : 482913 Il reste valable 5 minutes. Si vous n'avez rien demandé, ignorez ce message. Clairière, l'orientation après le bac."
+    "texte": "Votre code : 482913\nIl reste valable 5 minutes. Si vous n'avez rien demandé, ignorez ce message.\n\nL'équipe Clairière",
+    "visible": "Votre code pour Clairière 482913 Il reste valable 5 minutes. Si vous n'avez rien demandé, ignorez ce message. L'équipe Clairière"
   },
   "code-nouvelle-adresse": {
     "genre": "changement_adresse_code",
     "sujet": "482913 confirme votre nouvelle adresse",
-    "texte": "Votre code : 482913\nIl confirme le changement d'adresse de votre compte Clairière. Il reste valable 5 minutes.\n\nClairière, l'orientation après le bac.",
-    "visible": "482913 confirme votre nouvelle adresse Votre code : 482913 Il confirme le changement d'adresse de votre compte Clairière. Il reste valable 5 minutes. Clairière, l'orientation après le bac."
+    "texte": "Votre code : 482913\nIl confirme le changement d'adresse de votre compte Clairière. Il reste valable 5 minutes.\n\nL'équipe Clairière",
+    "visible": "Confirmez votre nouvelle adresse 482913 Il confirme le changement d'adresse de votre compte Clairière. Il reste valable 5 minutes. L'équipe Clairière"
   },
   "ancienne-adresse": {
     "genre": "changement_adresse_avis",
     "sujet": "L'adresse de votre compte a changé",
-    "texte": "L'adresse e-mail de votre compte Clairière vient de changer.\nSi ce n'est pas vous, répondez à ce message.\n\nClairière, l'orientation après le bac.",
-    "visible": "L'adresse de votre compte a changé L'adresse e-mail de votre compte Clairière vient de changer. Si ce n'est pas vous, répondez à ce message. Clairière, l'orientation après le bac."
+    "texte": "L'adresse e-mail de votre compte Clairière vient de changer.\nSi ce n'est pas vous, répondez à ce message.\n\nL'équipe Clairière",
+    "visible": "L'adresse de votre compte a changé L'adresse e-mail de votre compte Clairière vient de changer. Si ce n'est pas vous, répondez à ce message. L'équipe Clairière"
   },
   "suppression": {
     "genre": "suppression",
     "sujet": "Votre compte est supprimé",
-    "texte": "Votre compte Clairière est supprimé. Vos données sont effacées de nos serveurs, et de nos sauvegardes sous 7 jours.\n\nClairière, l'orientation après le bac.",
-    "visible": "Votre compte est supprimé Votre compte Clairière est supprimé. Vos données sont effacées de nos serveurs, et de nos sauvegardes sous 7 jours. Clairière, l'orientation après le bac."
+    "texte": "Votre compte Clairière est supprimé. Vos données sont effacées de nos serveurs, et de nos sauvegardes sous 7 jours.\n\nL'équipe Clairière",
+    "visible": "Votre compte est supprimé Votre compte Clairière est supprimé. Vos données sont effacées de nos serveurs, et de nos sauvegardes sous 7 jours. L'équipe Clairière"
   },
   "parent-suppression": {
     "genre": "suppression_parent",
     "sujet": "Un compte Clairière a été supprimé",
-    "texte": "Le compte Clairière pour lequel vous aviez réglé un accès vient d'être supprimé, et l'abonnement est résilié.\n\nClairière, l'orientation après le bac.",
-    "visible": "Un compte Clairière a été supprimé Le compte Clairière pour lequel vous aviez réglé un accès vient d'être supprimé, et l'abonnement est résilié. Clairière, l'orientation après le bac."
+    "texte": "Le compte Clairière pour lequel vous aviez souscrit un accès vient d'être supprimé, et l'abonnement est résilié.\n\nL'équipe Clairière",
+    "visible": "Un compte Clairière a été supprimé Le compte Clairière pour lequel vous aviez souscrit un accès vient d'être supprimé, et l'abonnement est résilié. L'équipe Clairière"
   },
-  "droit-ouvert-au-mois": {
+  "droit-ouvert-premium": {
     "genre": "droit_ouvert",
-    "sujet": "Votre accès est ouvert",
-    "texte": "Votre accès au mois est ouvert : vous pouvez poser vos questions à Claire.\n\nClairière, l'orientation après le bac.",
-    "visible": "Votre accès est ouvert Votre accès au mois est ouvert : vous pouvez poser vos questions à Claire. Clairière, l'orientation après le bac."
+    "sujet": "Votre accès est disponible",
+    "texte": "Votre accès Premium est disponible : vous pouvez poser vos questions à Claire.\n\nL'équipe Clairière",
+    "visible": "Votre accès est disponible Votre accès Premium est disponible : vous pouvez poser vos questions à Claire. L'équipe Clairière"
   },
-  "droit-ouvert-pack": {
+  "droit-ouvert-pack-parcoursup": {
     "genre": "droit_ouvert",
-    "sujet": "Votre accès est ouvert",
-    "texte": "Votre accès pack est ouvert : vous pouvez poser vos questions à Claire.\n\nClairière, l'orientation après le bac.",
-    "visible": "Votre accès est ouvert Votre accès pack est ouvert : vous pouvez poser vos questions à Claire. Clairière, l'orientation après le bac."
+    "sujet": "Votre accès est disponible",
+    "texte": "Votre Pack Parcoursup est disponible : vous pouvez poser vos questions à Claire.\n\nL'équipe Clairière",
+    "visible": "Votre accès est disponible Votre Pack Parcoursup est disponible : vous pouvez poser vos questions à Claire. L'équipe Clairière"
+  },
+  "droit-ouvert-pack-monmaster": {
+    "genre": "droit_ouvert",
+    "sujet": "Votre accès est disponible",
+    "texte": "Votre Pack Mon Master est disponible : vous pouvez poser vos questions à Claire.\n\nL'équipe Clairière",
+    "visible": "Votre accès est disponible Votre Pack Mon Master est disponible : vous pouvez poser vos questions à Claire. L'équipe Clairière"
+  },
+  "merci-achat-premium": {
+    "genre": "merci_achat",
+    "sujet": "Merci pour votre achat",
+    "texte": "Merci pour votre achat et votre soutien !\nVotre accès Premium est disponible : vous pouvez poser vos questions à Claire.\nVotre reçu arrive à part.\n\nL'équipe Clairière",
+    "visible": "Merci pour votre achat Merci pour votre achat et votre soutien ! Votre accès Premium est disponible : vous pouvez poser vos questions à Claire. Votre reçu arrive à part. L'équipe Clairière"
+  },
+  "merci-achat-pack-parcoursup": {
+    "genre": "merci_achat",
+    "sujet": "Merci pour votre achat",
+    "texte": "Merci pour votre achat et votre soutien !\nVotre Pack Parcoursup est disponible : vous pouvez poser vos questions à Claire.\nVotre reçu arrive à part.\n\nL'équipe Clairière",
+    "visible": "Merci pour votre achat Merci pour votre achat et votre soutien ! Votre Pack Parcoursup est disponible : vous pouvez poser vos questions à Claire. Votre reçu arrive à part. L'équipe Clairière"
+  },
+  "merci-achat-pack-monmaster": {
+    "genre": "merci_achat",
+    "sujet": "Merci pour votre achat",
+    "texte": "Merci pour votre achat et votre soutien !\nVotre Pack Mon Master est disponible : vous pouvez poser vos questions à Claire.\nVotre reçu arrive à part.\n\nL'équipe Clairière",
+    "visible": "Merci pour votre achat Merci pour votre achat et votre soutien ! Votre Pack Mon Master est disponible : vous pouvez poser vos questions à Claire. Votre reçu arrive à part. L'équipe Clairière"
   },
   "resiliation-date": {
     "genre": "resiliation",
     "sujet": "Votre résiliation est confirmée",
-    "texte": "Votre abonnement prendra fin le 05/12/2026. Vos conversations restent disponibles.\n\nClairière, l'orientation après le bac.",
-    "visible": "Votre résiliation est confirmée Votre abonnement prendra fin le 05/12/2026. Vos conversations restent disponibles. Clairière, l'orientation après le bac."
+    "texte": "Votre abonnement prendra fin le 05/12/2026. Vous gardez Premium jusqu'à cette date, et vos conversations restent disponibles.\n\nL'équipe Clairière",
+    "visible": "Votre résiliation est confirmée Votre abonnement prendra fin le 05/12/2026. Vous gardez Premium jusqu'à cette date, et vos conversations restent disponibles. L'équipe Clairière"
   },
   "resiliation-sans-date": {
     "genre": "resiliation",
     "sujet": "Votre résiliation est confirmée",
-    "texte": "Votre abonnement est résilié. Vos conversations restent disponibles.\n\nClairière, l'orientation après le bac.",
-    "visible": "Votre résiliation est confirmée Votre abonnement est résilié. Vos conversations restent disponibles. Clairière, l'orientation après le bac."
+    "texte": "Votre abonnement est résilié. Vos conversations restent disponibles.\n\nL'équipe Clairière",
+    "visible": "Votre résiliation est confirmée Votre abonnement est résilié. Vos conversations restent disponibles. L'équipe Clairière"
   },
   "fin-acces": {
     "genre": "fin_acces",
     "sujet": "Votre accès est arrivé à son terme",
-    "texte": "Votre accès premium est arrivé à son terme. Vous gardez tout le site et 5 questions par semaine.\n\nClairière, l'orientation après le bac.",
-    "visible": "Votre accès est arrivé à son terme Votre accès premium est arrivé à son terme. Vous gardez tout le site et 5 questions par semaine. Clairière, l'orientation après le bac."
+    "texte": "Votre accès Premium est arrivé à son terme. Vous gardez tout le site et 5 questions par semaine.\n\nL'équipe Clairière",
+    "visible": "Votre accès est arrivé à son terme Votre accès Premium est arrivé à son terme. Vous gardez tout le site et 5 questions par semaine. L'équipe Clairière"
+  },
+  "fin-acces-pack-parcoursup": {
+    "genre": "fin_acces",
+    "sujet": "Votre accès est arrivé à son terme",
+    "texte": "Votre Pack Parcoursup est arrivé à son terme. Vous gardez tout le site et 5 questions par semaine.\n\nL'équipe Clairière",
+    "visible": "Votre accès est arrivé à son terme Votre Pack Parcoursup est arrivé à son terme. Vous gardez tout le site et 5 questions par semaine. L'équipe Clairière"
+  },
+  "fin-acces-pack-monmaster": {
+    "genre": "fin_acces",
+    "sujet": "Votre accès est arrivé à son terme",
+    "texte": "Votre Pack Mon Master est arrivé à son terme. Vous gardez tout le site et 5 questions par semaine.\n\nL'équipe Clairière",
+    "visible": "Votre accès est arrivé à son terme Votre Pack Mon Master est arrivé à son terme. Vous gardez tout le site et 5 questions par semaine. L'équipe Clairière"
   },
   "refus-renouvellement": {
     "genre": "renouvellement_refuse",
     "sujet": "Votre paiement n'est pas passé",
-    "texte": "Le renouvellement de votre abonnement a échoué. Vous gardez l'accès pendant les relances. Vous pouvez changer de carte dans Mon compte.\n\nClairière, l'orientation après le bac.",
-    "visible": "Votre paiement n'est pas passé Le renouvellement de votre abonnement a échoué. Vous gardez l'accès pendant les relances. Vous pouvez changer de carte dans Mon compte. Clairière, l'orientation après le bac."
+    "texte": "Le renouvellement de votre abonnement a échoué. Vous gardez l'accès pendant les relances. Vous pouvez changer de carte dans Mon compte.\n\nL'équipe Clairière",
+    "visible": "Votre paiement n'est pas passé Le renouvellement de votre abonnement a échoué. Vous gardez l'accès pendant les relances. Vous pouvez changer de carte dans Mon compte. L'équipe Clairière"
   },
   "refus-renouvellement-parent-paie": {
     "genre": "renouvellement_refuse",
     "sujet": "Le renouvellement n'est pas passé",
-    "texte": "Le renouvellement de votre abonnement a échoué. Vous gardez l'accès pendant les relances. La personne qui paie en est prévenue.\n\nClairière, l'orientation après le bac.",
-    "visible": "Le renouvellement n'est pas passé Le renouvellement de votre abonnement a échoué. Vous gardez l'accès pendant les relances. La personne qui paie en est prévenue. Clairière, l'orientation après le bac."
+    "texte": "Le renouvellement de votre abonnement a échoué. Vous gardez l'accès pendant les relances. La personne qui paie en est prévenue.\n\nL'équipe Clairière",
+    "visible": "Le renouvellement n'est pas passé Le renouvellement de votre abonnement a échoué. Vous gardez l'accès pendant les relances. La personne qui paie en est prévenue. L'équipe Clairière"
   },
   "parent-refus": {
     "genre": "parent_renouvellement_refuse",
     "sujet": "Votre paiement sur Clairière n'est pas passé",
-    "texte": "Le renouvellement de l'abonnement a échoué sur votre carte. L'accès reste ouvert pendant les relances.\nPour changer de carte ou résilier, utilisez le lien de votre e-mail de confirmation.\n\nClairière, l'orientation après le bac.",
-    "visible": "Votre paiement sur Clairière n'est pas passé Le renouvellement de l'abonnement a échoué sur votre carte. L'accès reste ouvert pendant les relances. Pour changer de carte ou résilier, utilisez le lien de votre e-mail de confirmation. Clairière, l'orientation après le bac."
+    "texte": "Le renouvellement de l'abonnement a échoué sur votre carte. L'accès reste ouvert pendant les relances.\nPour changer de carte ou résilier, utilisez le lien de votre e-mail de confirmation.\n\nL'équipe Clairière",
+    "visible": "Votre paiement sur Clairière n'est pas passé Le renouvellement de l'abonnement a échoué sur votre carte. L'accès reste ouvert pendant les relances. Pour changer de carte ou résilier, utilisez le lien de votre e-mail de confirmation. L'équipe Clairière"
   },
   "parent-resiliation": {
     "genre": "parent_resiliation",
     "sujet": "Résiliation de l'abonnement Clairière",
-    "texte": "L'abonnement que vous payez prendra fin le 05/12/2026. Aucun nouveau débit n'aura lieu.\n\nClairière, l'orientation après le bac.",
-    "visible": "Résiliation de l'abonnement Clairière L'abonnement que vous payez prendra fin le 05/12/2026. Aucun nouveau débit n'aura lieu. Clairière, l'orientation après le bac."
+    "texte": "L'abonnement que vous payez prendra fin le 05/12/2026. Aucun nouveau débit n'aura lieu.\n\nL'équipe Clairière",
+    "visible": "Résiliation de l'abonnement Clairière L'abonnement que vous payez prendra fin le 05/12/2026. Aucun nouveau débit n'aura lieu. L'équipe Clairière"
   },
   "parent-fin": {
     "genre": "parent_fin_acces",
     "sujet": "L'abonnement Clairière a pris fin",
-    "texte": "L'abonnement que vous payiez a pris fin. Aucun nouveau débit n'aura lieu.\n\nClairière, l'orientation après le bac.",
-    "visible": "L'abonnement Clairière a pris fin L'abonnement que vous payiez a pris fin. Aucun nouveau débit n'aura lieu. Clairière, l'orientation après le bac."
-  },
-  "lien-parent-ancien": {
-    "genre": "lien_parent",
-    "sujet": "Une demande d'accès à Clairière",
-    "texte": "Un élève vous demande de régler son accès à Clairière, un service d'orientation après le bac.\nPour voir l'offre : https://clairiere.eu/parent/jeton-exemple\nSans réponse, rien ne se passe : ce lien expire et rien n'est débité.\n\nClairière, l'orientation après le bac.",
-    "visible": "Une demande d'accès à Clairière Un élève vous demande de régler son accès à Clairière, un service d'orientation après le bac. Voir l'offre Sans réponse, rien ne se passe : ce lien expire et rien n'est débité. Clairière, l'orientation après le bac."
-  },
-  "parent-confirmation-ancien": {
-    "genre": "parent_confirmation",
-    "sujet": "Votre règlement est confirmé",
-    "texte": "Votre règlement est confirmé. Vous ne voyez jamais les conversations.\nPour résilier : https://clairiere.eu/parent/jeton-exemple\n\nClairière, l'orientation après le bac.",
-    "visible": "Votre règlement est confirmé Votre règlement est confirmé. Vous ne voyez jamais les conversations. Résilier Clairière, l'orientation après le bac."
+    "texte": "L'abonnement que vous payiez a pris fin. Aucun nouveau débit n'aura lieu.\n\nL'équipe Clairière",
+    "visible": "L'abonnement Clairière a pris fin L'abonnement que vous payiez a pris fin. Aucun nouveau débit n'aura lieu. L'équipe Clairière"
   },
   "avant-effacement": {
     "genre": "avant_effacement",
     "sujet": "Votre compte sera bientôt effacé",
-    "texte": "Sans connexion d'ici le 05/12/2027, votre compte Clairière et vos données seront effacés, comme prévu après 12 mois sans connexion.\nPour le garder, il suffit de vous connecter.\n\nClairière, l'orientation après le bac.",
-    "visible": "Votre compte sera bientôt effacé Sans connexion d'ici le 05/12/2027, votre compte Clairière et vos données seront effacés, comme prévu après 12 mois sans connexion. Pour le garder, il suffit de vous connecter. Clairière, l'orientation après le bac."
+    "texte": "Sans connexion d'ici le 05/12/2027, votre compte Clairière et vos données seront effacés, comme prévu après 12 mois sans connexion.\nPour le garder, il suffit de vous connecter avant cette date.\n\nL'équipe Clairière",
+    "visible": "Votre compte sera bientôt effacé Sans connexion d'ici le 05/12/2027, votre compte Clairière et vos données seront effacés, comme prévu après 12 mois sans connexion. Pour le garder, il suffit de vous connecter avant cette date. L'équipe Clairière"
   },
   "rappel-parcoursup-voeux-ouverture-2027": {
     "genre": "rappel_date",
     "sujet": "Parcoursup : les vœux sont ouverts",
-    "texte": "Du lundi 18 janvier au jeudi 11 mars 2027, vous pouvez vous inscrire sur Parcoursup et formuler vos vœux.\nParcoursup : https://www.parcoursup.gouv.fr/\nVous recevez ce message parce que vous avez accepté les notifications par e-mail.\nNe plus les recevoir : https://clairiere.eu/desinscription/jeton-exemple\n\nClairière, l'orientation après le bac.",
-    "visible": "Parcoursup : les vœux sont ouverts Du lundi 18 janvier au jeudi 11 mars 2027, vous pouvez vous inscrire sur Parcoursup et formuler vos vœux. Ouvrir Parcoursup Vous recevez ce message parce que vous avez accepté les notifications par e-mail. Ne plus les recevoir Clairière, l'orientation après le bac."
+    "texte": "Du lundi 18 janvier au jeudi 11 mars 2027, vous pouvez vous inscrire sur Parcoursup et formuler vos vœux.\nParcoursup : https://www.parcoursup.gouv.fr/\nUne question sur vos vœux ? Claire peut vous aider.\nDemander à Claire : https://clairiere.eu\nVous recevez ce message parce que vous avez accepté les notifications par e-mail.\nNe plus les recevoir : https://clairiere.eu/desinscription/jeton-exemple\n\nL'équipe Clairière",
+    "visible": "Parcoursup : les vœux sont ouverts Du lundi 18 janvier au jeudi 11 mars 2027, vous pouvez vous inscrire sur Parcoursup et formuler vos vœux. Ouvrir Parcoursup Une question sur vos vœux ? Claire peut vous aider. Demander à Claire Vous recevez ce message parce que vous avez accepté les notifications par e-mail. Ne plus les recevoir L'équipe Clairière"
   },
   "rappel-parcoursup-voeux-fin-2027": {
     "genre": "rappel_date",
     "sujet": "Parcoursup : dernier jour pour vos vœux le 11 mars",
-    "texte": "Dernier jour pour formuler vos vœux sur Parcoursup : jeudi 11 mars 2027.\nParcoursup : https://www.parcoursup.gouv.fr/\nVous recevez ce message parce que vous avez accepté les notifications par e-mail.\nNe plus les recevoir : https://clairiere.eu/desinscription/jeton-exemple\n\nClairière, l'orientation après le bac.",
-    "visible": "Parcoursup : dernier jour pour vos vœux le 11 mars Dernier jour pour formuler vos vœux sur Parcoursup : jeudi 11 mars 2027. Ouvrir Parcoursup Vous recevez ce message parce que vous avez accepté les notifications par e-mail. Ne plus les recevoir Clairière, l'orientation après le bac."
+    "texte": "Dernier jour pour formuler vos vœux sur Parcoursup : jeudi 11 mars 2027.\nParcoursup : https://www.parcoursup.gouv.fr/\nUne question sur vos vœux ? Claire peut vous aider.\nDemander à Claire : https://clairiere.eu\nVous recevez ce message parce que vous avez accepté les notifications par e-mail.\nNe plus les recevoir : https://clairiere.eu/desinscription/jeton-exemple\n\nL'équipe Clairière",
+    "visible": "Parcoursup : dernier jour pour vos vœux le 11 mars Dernier jour pour formuler vos vœux sur Parcoursup : jeudi 11 mars 2027. Ouvrir Parcoursup Une question sur vos vœux ? Claire peut vous aider. Demander à Claire Vous recevez ce message parce que vous avez accepté les notifications par e-mail. Ne plus les recevoir L'équipe Clairière"
   },
   "rappel-parcoursup-confirmation-fin-2027": {
     "genre": "rappel_date",
     "sujet": "Parcoursup : dernier jour pour confirmer vos vœux le 1er avril",
-    "texte": "Dernier jour pour compléter votre dossier et confirmer vos vœux sur Parcoursup : jeudi 1er avril 2027.\nParcoursup : https://www.parcoursup.gouv.fr/\nVous recevez ce message parce que vous avez accepté les notifications par e-mail.\nNe plus les recevoir : https://clairiere.eu/desinscription/jeton-exemple\n\nClairière, l'orientation après le bac.",
-    "visible": "Parcoursup : dernier jour pour confirmer vos vœux le 1er avril Dernier jour pour compléter votre dossier et confirmer vos vœux sur Parcoursup : jeudi 1er avril 2027. Ouvrir Parcoursup Vous recevez ce message parce que vous avez accepté les notifications par e-mail. Ne plus les recevoir Clairière, l'orientation après le bac."
+    "texte": "Dernier jour pour compléter votre dossier et confirmer vos vœux sur Parcoursup : jeudi 1er avril 2027.\nParcoursup : https://www.parcoursup.gouv.fr/\nUne question sur vos vœux ? Claire peut vous aider.\nDemander à Claire : https://clairiere.eu\nVous recevez ce message parce que vous avez accepté les notifications par e-mail.\nNe plus les recevoir : https://clairiere.eu/desinscription/jeton-exemple\n\nL'équipe Clairière",
+    "visible": "Parcoursup : dernier jour pour confirmer vos vœux le 1er avril Dernier jour pour compléter votre dossier et confirmer vos vœux sur Parcoursup : jeudi 1er avril 2027. Ouvrir Parcoursup Une question sur vos vœux ? Claire peut vous aider. Demander à Claire Vous recevez ce message parce que vous avez accepté les notifications par e-mail. Ne plus les recevoir L'équipe Clairière"
   },
   "rappel-parcoursup-admission-debut-2027": {
     "genre": "rappel_date",
     "sujet": "Parcoursup : les réponses arrivent à partir du 1er juin",
-    "texte": "Mardi 1er juin 2027 : début de la phase d'admission principale. Les propositions arrivent dans votre dossier au fur et à mesure, et vous devez répondre dans les délais à chaque proposition reçue.\nParcoursup : https://www.parcoursup.gouv.fr/\nVous recevez ce message parce que vous avez accepté les notifications par e-mail.\nNe plus les recevoir : https://clairiere.eu/desinscription/jeton-exemple\n\nClairière, l'orientation après le bac.",
-    "visible": "Parcoursup : les réponses arrivent à partir du 1er juin Mardi 1er juin 2027 : début de la phase d'admission principale. Les propositions arrivent dans votre dossier au fur et à mesure, et vous devez répondre dans les délais à chaque proposition reçue. Ouvrir Parcoursup Vous recevez ce message parce que vous avez accepté les notifications par e-mail. Ne plus les recevoir Clairière, l'orientation après le bac."
+    "texte": "Mardi 1er juin 2027 : début de la phase d'admission principale. Les propositions arrivent dans votre dossier au fur et à mesure, et vous devez répondre dans les délais à chaque proposition reçue.\nParcoursup : https://www.parcoursup.gouv.fr/\nUne question sur vos vœux ? Claire peut vous aider.\nDemander à Claire : https://clairiere.eu\nVous recevez ce message parce que vous avez accepté les notifications par e-mail.\nNe plus les recevoir : https://clairiere.eu/desinscription/jeton-exemple\n\nL'équipe Clairière",
+    "visible": "Parcoursup : les réponses arrivent à partir du 1er juin Mardi 1er juin 2027 : début de la phase d'admission principale. Les propositions arrivent dans votre dossier au fur et à mesure, et vous devez répondre dans les délais à chaque proposition reçue. Ouvrir Parcoursup Une question sur vos vœux ? Claire peut vous aider. Demander à Claire Vous recevez ce message parce que vous avez accepté les notifications par e-mail. Ne plus les recevoir L'équipe Clairière"
   },
   "rappel-parcoursup-classement-2027": {
     "genre": "rappel_date",
     "sujet": "Parcoursup : classez vos vœux en attente avant le 7 juin",
-    "texte": "Entre le vendredi 4 juin et le lundi 7 juin 2027 inclus : classez vos vœux en attente.\nParcoursup : https://www.parcoursup.gouv.fr/\nVous recevez ce message parce que vous avez accepté les notifications par e-mail.\nNe plus les recevoir : https://clairiere.eu/desinscription/jeton-exemple\n\nClairière, l'orientation après le bac.",
-    "visible": "Parcoursup : classez vos vœux en attente avant le 7 juin Entre le vendredi 4 juin et le lundi 7 juin 2027 inclus : classez vos vœux en attente. Ouvrir Parcoursup Vous recevez ce message parce que vous avez accepté les notifications par e-mail. Ne plus les recevoir Clairière, l'orientation après le bac."
+    "texte": "Entre le vendredi 4 juin et le lundi 7 juin 2027 inclus : classez vos vœux en attente.\nParcoursup : https://www.parcoursup.gouv.fr/\nUne question sur vos vœux ? Claire peut vous aider.\nDemander à Claire : https://clairiere.eu\nVous recevez ce message parce que vous avez accepté les notifications par e-mail.\nNe plus les recevoir : https://clairiere.eu/desinscription/jeton-exemple\n\nL'équipe Clairière",
+    "visible": "Parcoursup : classez vos vœux en attente avant le 7 juin Entre le vendredi 4 juin et le lundi 7 juin 2027 inclus : classez vos vœux en attente. Ouvrir Parcoursup Une question sur vos vœux ? Claire peut vous aider. Demander à Claire Vous recevez ce message parce que vous avez accepté les notifications par e-mail. Ne plus les recevoir L'équipe Clairière"
   },
   "rappel-parcoursup-complementaire-debut-2027": {
     "genre": "rappel_date",
     "sujet": "Parcoursup : la phase complémentaire ouvre le 10 juin",
-    "texte": "Jeudi 10 juin 2027 : début de la phase complémentaire. Vous pouvez formuler jusqu'à 10 nouveaux vœux pour des formations ayant encore des places à proposer.\nParcoursup : https://www.parcoursup.gouv.fr/\nVous recevez ce message parce que vous avez accepté les notifications par e-mail.\nNe plus les recevoir : https://clairiere.eu/desinscription/jeton-exemple\n\nClairière, l'orientation après le bac.",
-    "visible": "Parcoursup : la phase complémentaire ouvre le 10 juin Jeudi 10 juin 2027 : début de la phase complémentaire. Vous pouvez formuler jusqu'à 10 nouveaux vœux pour des formations ayant encore des places à proposer. Ouvrir Parcoursup Vous recevez ce message parce que vous avez accepté les notifications par e-mail. Ne plus les recevoir Clairière, l'orientation après le bac."
+    "texte": "Jeudi 10 juin 2027 : début de la phase complémentaire. Vous pouvez formuler jusqu'à 10 nouveaux vœux pour des formations ayant encore des places à proposer.\nParcoursup : https://www.parcoursup.gouv.fr/\nUne question sur vos vœux ? Claire peut vous aider.\nDemander à Claire : https://clairiere.eu\nVous recevez ce message parce que vous avez accepté les notifications par e-mail.\nNe plus les recevoir : https://clairiere.eu/desinscription/jeton-exemple\n\nL'équipe Clairière",
+    "visible": "Parcoursup : la phase complémentaire ouvre le 10 juin Jeudi 10 juin 2027 : début de la phase complémentaire. Vous pouvez formuler jusqu'à 10 nouveaux vœux pour des formations ayant encore des places à proposer. Ouvrir Parcoursup Une question sur vos vœux ? Claire peut vous aider. Demander à Claire Vous recevez ce message parce que vous avez accepté les notifications par e-mail. Ne plus les recevoir L'équipe Clairière"
   },
   "rappel-parcoursup-principale-fin-2027": {
     "genre": "rappel_date",
     "sujet": "Parcoursup : la phase principale se termine le 10 juillet",
-    "texte": "Samedi 10 juillet 2027 : fin de la phase principale de Parcoursup.\nParcoursup : https://www.parcoursup.gouv.fr/\nVous recevez ce message parce que vous avez accepté les notifications par e-mail.\nNe plus les recevoir : https://clairiere.eu/desinscription/jeton-exemple\n\nClairière, l'orientation après le bac.",
-    "visible": "Parcoursup : la phase principale se termine le 10 juillet Samedi 10 juillet 2027 : fin de la phase principale de Parcoursup. Ouvrir Parcoursup Vous recevez ce message parce que vous avez accepté les notifications par e-mail. Ne plus les recevoir Clairière, l'orientation après le bac."
+    "texte": "Samedi 10 juillet 2027 : fin de la phase principale de Parcoursup.\nParcoursup : https://www.parcoursup.gouv.fr/\nUne question sur vos vœux ? Claire peut vous aider.\nDemander à Claire : https://clairiere.eu\nVous recevez ce message parce que vous avez accepté les notifications par e-mail.\nNe plus les recevoir : https://clairiere.eu/desinscription/jeton-exemple\n\nL'équipe Clairière",
+    "visible": "Parcoursup : la phase principale se termine le 10 juillet Samedi 10 juillet 2027 : fin de la phase principale de Parcoursup. Ouvrir Parcoursup Une question sur vos vœux ? Claire peut vous aider. Demander à Claire Vous recevez ce message parce que vous avez accepté les notifications par e-mail. Ne plus les recevoir L'équipe Clairière"
   },
   "rappel-parcoursup-complementaire-fin-2027": {
     "genre": "rappel_date",
     "sujet": "Parcoursup : la phase complémentaire se termine le 9 septembre",
-    "texte": "Jeudi 9 septembre 2027 : fin de la phase complémentaire de Parcoursup.\nParcoursup : https://www.parcoursup.gouv.fr/\nVous recevez ce message parce que vous avez accepté les notifications par e-mail.\nNe plus les recevoir : https://clairiere.eu/desinscription/jeton-exemple\n\nClairière, l'orientation après le bac.",
-    "visible": "Parcoursup : la phase complémentaire se termine le 9 septembre Jeudi 9 septembre 2027 : fin de la phase complémentaire de Parcoursup. Ouvrir Parcoursup Vous recevez ce message parce que vous avez accepté les notifications par e-mail. Ne plus les recevoir Clairière, l'orientation après le bac."
+    "texte": "Jeudi 9 septembre 2027 : fin de la phase complémentaire de Parcoursup.\nParcoursup : https://www.parcoursup.gouv.fr/\nUne question sur vos vœux ? Claire peut vous aider.\nDemander à Claire : https://clairiere.eu\nVous recevez ce message parce que vous avez accepté les notifications par e-mail.\nNe plus les recevoir : https://clairiere.eu/desinscription/jeton-exemple\n\nL'équipe Clairière",
+    "visible": "Parcoursup : la phase complémentaire se termine le 9 septembre Jeudi 9 septembre 2027 : fin de la phase complémentaire de Parcoursup. Ouvrir Parcoursup Une question sur vos vœux ? Claire peut vous aider. Demander à Claire Vous recevez ce message parce que vous avez accepté les notifications par e-mail. Ne plus les recevoir L'équipe Clairière"
   },
   "alerte-matteo": {
     "genre": "alerte",
     "sujet": "Clairière : exemple d'alerte",
-    "texte": "Texte d'une alerte d'exemple.\n\nClairière, l'orientation après le bac.",
-    "visible": "Clairière : exemple d'alerte Texte d'une alerte d'exemple. Clairière, l'orientation après le bac."
+    "texte": "Texte d'une alerte d'exemple.",
+    "visible": "Clairière : exemple d'alerte Texte d'une alerte d'exemple."
   },
   "parent-lien-prenom-mois": {
     "genre": "lien_parent",
-    "sujet": "Léa a choisi une offre sur Clairière",
-    "texte": "Bonjour,\nLéa utilise Clairière, un service d'aide à l'orientation, et a choisi Premium.\nÀ partir de 18 ans on paie seul. Avant, ce paiement passe par un parent. Rien n'est débité sans votre décision. Si vous ne faites rien, Léa garde l'accès gratuit.\nVous recevez cet e-mail parce que Léa a saisi votre adresse. Elle ne sert qu'à cette demande et à son suivi.\n\nVoir l'offre et décider : https://clairiere.eu/parent/jeton-exemple",
-    "visible": "Bonjour, Léa utilise Clairière, un service d'aide à l'orientation, et a choisi Premium. À partir de 18 ans on paie seul. Avant, ce paiement passe par un parent. Rien n'est débité sans votre décision. Si vous ne faites rien, Léa garde l'accès gratuit. Vous recevez cet e-mail parce que Léa a saisi votre adresse. Elle ne sert qu'à cette demande et à son suivi. Voir l'offre et décider"
+    "sujet": "Léa voudrait souscrire à Clairière",
+    "texte": "Bonjour,\nLéa utilise Clairière, une application d'aide à l'orientation, et voudrait souscrire à un abonnement Premium.\nÀ partir de 18 ans on paie seul. Avant, ce paiement passe par un parent. Rien n'est débité sans votre décision. Si vous ne faites rien, Léa garde l'accès gratuit.\nVous recevez cet e-mail parce que Léa a saisi votre adresse. Elle ne sert qu'à cette demande et à son suivi.\n\nVoir l'offre et décider : https://clairiere.eu/parent/jeton-exemple\nDécouvrir Clairière : https://clairiere.eu",
+    "visible": "Bonjour, Léa utilise Clairière, une application d'aide à l'orientation, et voudrait souscrire à un abonnement Premium. À partir de 18 ans on paie seul. Avant, ce paiement passe par un parent. Rien n'est débité sans votre décision. Si vous ne faites rien, Léa garde l'accès gratuit. Vous recevez cet e-mail parce que Léa a saisi votre adresse. Elle ne sert qu'à cette demande et à son suivi. Voir l'offre et décider Découvrir Clairière : clairiere.eu"
   },
   "parent-lien-prenom-pack-parcoursup": {
     "genre": "lien_parent",
-    "sujet": "Léa a choisi une offre sur Clairière",
-    "texte": "Bonjour,\nLéa utilise Clairière, un service d'aide à l'orientation, et a choisi le Pack Parcoursup.\nÀ partir de 18 ans on paie seul. Avant, ce paiement passe par un parent. Rien n'est débité sans votre décision. Si vous ne faites rien, Léa garde l'accès gratuit.\nVous recevez cet e-mail parce que Léa a saisi votre adresse. Elle ne sert qu'à cette demande et à son suivi.\n\nVoir l'offre et décider : https://clairiere.eu/parent/jeton-exemple",
-    "visible": "Bonjour, Léa utilise Clairière, un service d'aide à l'orientation, et a choisi le Pack Parcoursup. À partir de 18 ans on paie seul. Avant, ce paiement passe par un parent. Rien n'est débité sans votre décision. Si vous ne faites rien, Léa garde l'accès gratuit. Vous recevez cet e-mail parce que Léa a saisi votre adresse. Elle ne sert qu'à cette demande et à son suivi. Voir l'offre et décider"
+    "sujet": "Léa voudrait souscrire à Clairière",
+    "texte": "Bonjour,\nLéa utilise Clairière, une application d'aide à l'orientation, et voudrait souscrire au Pack Parcoursup.\nÀ partir de 18 ans on paie seul. Avant, ce paiement passe par un parent. Rien n'est débité sans votre décision. Si vous ne faites rien, Léa garde l'accès gratuit.\nVous recevez cet e-mail parce que Léa a saisi votre adresse. Elle ne sert qu'à cette demande et à son suivi.\n\nVoir l'offre et décider : https://clairiere.eu/parent/jeton-exemple\nDécouvrir Clairière : https://clairiere.eu",
+    "visible": "Bonjour, Léa utilise Clairière, une application d'aide à l'orientation, et voudrait souscrire au Pack Parcoursup. À partir de 18 ans on paie seul. Avant, ce paiement passe par un parent. Rien n'est débité sans votre décision. Si vous ne faites rien, Léa garde l'accès gratuit. Vous recevez cet e-mail parce que Léa a saisi votre adresse. Elle ne sert qu'à cette demande et à son suivi. Voir l'offre et décider Découvrir Clairière : clairiere.eu"
   },
   "parent-lien-prenom-pack-monmaster": {
     "genre": "lien_parent",
-    "sujet": "Léa a choisi une offre sur Clairière",
-    "texte": "Bonjour,\nLéa utilise Clairière, un service d'aide à l'orientation, et a choisi le Pack Mon Master.\nÀ partir de 18 ans on paie seul. Avant, ce paiement passe par un parent. Rien n'est débité sans votre décision. Si vous ne faites rien, Léa garde l'accès gratuit.\nVous recevez cet e-mail parce que Léa a saisi votre adresse. Elle ne sert qu'à cette demande et à son suivi.\n\nVoir l'offre et décider : https://clairiere.eu/parent/jeton-exemple",
-    "visible": "Bonjour, Léa utilise Clairière, un service d'aide à l'orientation, et a choisi le Pack Mon Master. À partir de 18 ans on paie seul. Avant, ce paiement passe par un parent. Rien n'est débité sans votre décision. Si vous ne faites rien, Léa garde l'accès gratuit. Vous recevez cet e-mail parce que Léa a saisi votre adresse. Elle ne sert qu'à cette demande et à son suivi. Voir l'offre et décider"
+    "sujet": "Léa voudrait souscrire à Clairière",
+    "texte": "Bonjour,\nLéa utilise Clairière, une application d'aide à l'orientation, et voudrait souscrire au Pack Mon Master.\nÀ partir de 18 ans on paie seul. Avant, ce paiement passe par un parent. Rien n'est débité sans votre décision. Si vous ne faites rien, Léa garde l'accès gratuit.\nVous recevez cet e-mail parce que Léa a saisi votre adresse. Elle ne sert qu'à cette demande et à son suivi.\n\nVoir l'offre et décider : https://clairiere.eu/parent/jeton-exemple\nDécouvrir Clairière : https://clairiere.eu",
+    "visible": "Bonjour, Léa utilise Clairière, une application d'aide à l'orientation, et voudrait souscrire au Pack Mon Master. À partir de 18 ans on paie seul. Avant, ce paiement passe par un parent. Rien n'est débité sans votre décision. Si vous ne faites rien, Léa garde l'accès gratuit. Vous recevez cet e-mail parce que Léa a saisi votre adresse. Elle ne sert qu'à cette demande et à son suivi. Voir l'offre et décider Découvrir Clairière : clairiere.eu"
   },
   "parent-lien-sans-prenom": {
     "genre": "lien_parent",
-    "sujet": "Votre enfant a choisi une offre sur Clairière",
-    "texte": "Bonjour,\nVotre enfant utilise Clairière, un service d'aide à l'orientation, et a choisi Premium.\nÀ partir de 18 ans on paie seul. Avant, ce paiement passe par un parent. Rien n'est débité sans votre décision. Si vous ne faites rien, votre enfant garde l'accès gratuit.\nVous recevez cet e-mail parce que votre enfant a saisi votre adresse. Elle ne sert qu'à cette demande et à son suivi.\n\nVoir l'offre et décider : https://clairiere.eu/parent/jeton-exemple",
-    "visible": "Bonjour, Votre enfant utilise Clairière, un service d'aide à l'orientation, et a choisi Premium. À partir de 18 ans on paie seul. Avant, ce paiement passe par un parent. Rien n'est débité sans votre décision. Si vous ne faites rien, votre enfant garde l'accès gratuit. Vous recevez cet e-mail parce que votre enfant a saisi votre adresse. Elle ne sert qu'à cette demande et à son suivi. Voir l'offre et décider"
+    "sujet": "Votre enfant voudrait souscrire à Clairière",
+    "texte": "Bonjour,\nVotre enfant utilise Clairière, une application d'aide à l'orientation, et voudrait souscrire à un abonnement Premium.\nÀ partir de 18 ans on paie seul. Avant, ce paiement passe par un parent. Rien n'est débité sans votre décision. Si vous ne faites rien, votre enfant garde l'accès gratuit.\nVous recevez cet e-mail parce que votre enfant a saisi votre adresse. Elle ne sert qu'à cette demande et à son suivi.\n\nVoir l'offre et décider : https://clairiere.eu/parent/jeton-exemple\nDécouvrir Clairière : https://clairiere.eu",
+    "visible": "Bonjour, Votre enfant utilise Clairière, une application d'aide à l'orientation, et voudrait souscrire à un abonnement Premium. À partir de 18 ans on paie seul. Avant, ce paiement passe par un parent. Rien n'est débité sans votre décision. Si vous ne faites rien, votre enfant garde l'accès gratuit. Vous recevez cet e-mail parce que votre enfant a saisi votre adresse. Elle ne sert qu'à cette demande et à son suivi. Voir l'offre et décider Découvrir Clairière : clairiere.eu"
   },
   "parent-a-confirme": {
     "genre": "parent_confirmation",
     "sujet": "Votre paiement sur Clairière",
-    "texte": "Bonjour,\nMerci : l'offre est active. Votre reçu arrive à part.\nVous pouvez résilier à tout moment, sans compte, par ce lien.\n\nRésilier : https://clairiere.eu/parent/jeton-exemple?action=resilier",
-    "visible": "Bonjour, Merci : l'offre est active. Votre reçu arrive à part. Vous pouvez résilier à tout moment, sans compte, par ce lien. Résilier"
+    "texte": "Bonjour,\nMerci pour votre achat et votre soutien !\nL'offre de Léa est active. Votre reçu arrive à part.\nLes conversations de Léa restent privées : vous n'y avez pas accès.\nVous pouvez résilier à tout moment, sans créer de compte, avec le bouton ci-dessous.\n\nRésilier : https://clairiere.eu/parent/jeton-exemple?action=resilier",
+    "visible": "Bonjour, Merci pour votre achat et votre soutien ! L'offre de Léa est active. Votre reçu arrive à part. Les conversations de Léa restent privées : vous n'y avez pas accès. Vous pouvez résilier à tout moment, sans créer de compte, avec le bouton ci-dessous. Résilier"
+  },
+  "parent-a-confirme-sans-prenom": {
+    "genre": "parent_confirmation",
+    "sujet": "Votre paiement sur Clairière",
+    "texte": "Bonjour,\nMerci pour votre achat et votre soutien !\nL'offre de votre enfant est active. Votre reçu arrive à part.\nLes conversations de votre enfant restent privées : vous n'y avez pas accès.\nVous pouvez résilier à tout moment, sans créer de compte, avec le bouton ci-dessous.\n\nRésilier : https://clairiere.eu/parent/jeton-exemple?action=resilier",
+    "visible": "Bonjour, Merci pour votre achat et votre soutien ! L'offre de votre enfant est active. Votre reçu arrive à part. Les conversations de votre enfant restent privées : vous n'y avez pas accès. Vous pouvez résilier à tout moment, sans créer de compte, avec le bouton ci-dessous. Résilier"
   }
 }

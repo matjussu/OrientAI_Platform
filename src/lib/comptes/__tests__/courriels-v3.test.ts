@@ -1,8 +1,8 @@
 /**
  * E-mails à la direction artistique V3 (ordre 2026-11-08-1420, version B « Vallon » choisie par Matteo, 14723).
- * Garantie centrale : le passage au gabarit V3 ne change AUCUN texte. Référence : `fixtures/courriels-textes.json`, tirée de main
- * 36e1464 avant toute modification (sujet, texte brut, texte visible du HTML). La passe de relecture des textes avec Matteo
- * (phase 3) mettra cette référence à jour, en connaissance de cause.
+ * Garantie centrale : aucun texte ne change sans qu'on le voie. Référence : `fixtures/courriels-textes.json` (sujet, texte brut, texte
+ * visible du HTML), tirée de main 36e1464, puis mise à jour par la passe des textes du 08/11 (DECISIONS-TEXTES.md, branche
+ * feat/emails-textes) : son diff montre chaque changement, un par un.
  *
  * Deux leviers hors des tests ordinaires :
  * - `CLAIRIERE_FIGER_TEXTES=1` réécrit la référence (à ne lancer que sur un état dont les textes font foi) ;
@@ -19,9 +19,9 @@ const textes = () => Object.fromEntries(CATALOGUE.map(({ nom, courriel: c }) => 
 
 describe("catalogue des e-mails", () => {
   it("couvre toutes les fonctions d'e-mail exportées", () => {
-    // Compté par ce test sur main 36e1464 le 08/11 : 17 dans gabarits.ts (l'ordre disait 18), 2 dans gabarits-parent.ts. Une nouvelle
-    // fonction fait rougir ce test tant qu'elle n'est pas au catalogue.
-    expect(EXPORTS).toEqual({ gabarits: 17, parent: 2 })
+    // 17 dans gabarits.ts sur main 36e1464 ; passe des textes du 08/11 : 2 supprimées (jamais appelées), 1 ajoutée (remerciement d'achat).
+    // 2 dans gabarits-parent.ts. Une nouvelle fonction fait rougir ce test tant qu'elle n'est pas au catalogue.
+    expect(EXPORTS).toEqual({ gabarits: 16, parent: 2 })
   })
 
   it.skipIf(!process.env.CLAIRIERE_FIGER_TEXTES)("fige la référence des textes", () => {

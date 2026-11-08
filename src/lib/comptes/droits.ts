@@ -8,6 +8,7 @@ import type { PoolClient } from "pg"
 import { base } from "./base"
 import { envoyerCourriel } from "./courriel"
 import { courrielFinAcces } from "./gabarits"
+import { offreDeLaClasse } from "./offres"
 
 export type Offre = "mois" | "pack"
 export type Payeur = "eleve" | "parent"
@@ -48,6 +49,14 @@ export async function droitOuvert(compteId: string, lecteur: Lecteur = base()): 
 
 /** `lecteur` : une transaction, pour la console qui écrit son journal dans la même (décision 14668, point 3). */
 export async function ouvrirDroit(d: OuvrirDroit, lecteur: Lecteur = base()): Promise<Droit> {
+  return (await ouvrirDroitNouveau(d, lecteur)).droit
+}
+
+/**
+ * Comme `ouvrirDroit`, et dit si CET appel a écrit la ligne. L'insertion est conditionnelle (`ON CONFLICT DO NOTHING`) : de deux appels
+ * simultanés pour la même clé, un seul reçoit `nouveau`. Sert au remerciement d'achat, qui ne part qu'une fois (paiement.ts).
+ */
+export async function ouvrirDroitNouveau(d: OuvrirDroit, lecteur: Lecteur = base()): Promise<{ droit: Droit; nouveau: boolean }> {
   // Un droit expiré n'est plus ouvert : il se ferme ici, sinon l'index d'unicité refuserait le suivant.
   await lecteur.query(`UPDATE droits SET ferme_le = now(), motif_fermeture = 'fin' WHERE compte_id = $1 AND ferme_le IS NULL AND fin_le IS NOT NULL AND fin_le <= now()`, [d.compteId])
   const valeurs = [d.compteId, d.source, d.offre, d.payeur, d.finLe ?? null, d.stripeAbonnement ?? null, d.stripeClient ?? null]
@@ -58,12 +67,12 @@ export async function ouvrirDroit(d: OuvrirDroit, lecteur: Lecteur = base()): Pr
      RETURNING *`,
     [...valeurs, d.cleIdempotence],
   )
-  if (rows[0]) return rows[0]
+  if (rows[0]) return { droit: rows[0], nouveau: true }
   // Déjà traité, ou un droit déjà ouvert : on rend celui qui existe. Un double achat ne crée jamais deux droits.
   const existant = await droitOuvert(d.compteId, lecteur)
-  if (existant) return existant
+  if (existant) return { droit: existant, nouveau: false }
   const { rows: meme } = await lecteur.query<Droit>("SELECT * FROM droits WHERE cle_idempotence = $1", [d.cleIdempotence])
-  if (meme[0]) return meme[0]
+  if (meme[0]) return { droit: meme[0], nouveau: false }
   throw new Error("droit non écrit")
 }
 
@@ -86,11 +95,11 @@ export async function evenementDejaTraite(idStripe: string): Promise<boolean> {
 
 /** Fin d'accès atteinte : retour au gratuit, e-mail une seule fois (étude v2, section 4). Tâche planifiée. */
 export async function fermerDroitsExpires(): Promise<number> {
-  const { rows } = await base().query<{ email: string }>(
+  const { rows } = await base().query<{ email: string; offre: Offre; classe: string | null }>(
     `UPDATE droits d SET ferme_le = now(), motif_fermeture = 'fin' FROM comptes c
      WHERE c.id = d.compte_id AND d.ferme_le IS NULL AND d.fin_le IS NOT NULL AND d.fin_le <= now()
-     RETURNING c.email`,
+     RETURNING c.email, d.offre, (SELECT p.classe FROM profils p WHERE p.compte_id = c.id) AS classe`,
   )
-  for (const r of rows) await envoyerCourriel(courrielFinAcces(r.email)).catch((e) => console.error(JSON.stringify({ tache: "fin_acces", erreur: (e as Error).message.slice(0, 160) })))
+  for (const r of rows) await envoyerCourriel(courrielFinAcces(r.email, offreDeLaClasse(r.offre, r.classe))).catch((e) => console.error(JSON.stringify({ tache: "fin_acces", erreur: (e as Error).message.slice(0, 160) })))
   return rows.length
 }

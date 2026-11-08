@@ -14,6 +14,7 @@ import { creerCode, desactiverCode, hacherCode, revoirCode } from "../codes"
 import { droitOuvert, fermerDroit, ouvrirDroit } from "../droits"
 import { envoyerCourriel } from "../courriel"
 import { courrielDroitOuvert } from "../gabarits"
+import { offreDuCompte } from "../offres"
 import { sabotage } from "../sabotage"
 import { etatTacheQuotidienne } from "../taches"
 import { etatBase, sujetDuCompte } from "../outil"
@@ -123,7 +124,7 @@ consoleAdmin.post("/comptes/:id/attribuer", async (c) => {
       return { droit, email }
     }).then(async (r) => {
       // L'e-mail part après la transaction : un échec d'envoi ne défait pas le droit.
-      await envoyerCourriel(courrielDroitOuvert(r.email, r.droit.offre === "pack" ? "pack" : "au mois")).catch(() => {})
+      await envoyerCourriel(courrielDroitOuvert(r.email, await offreDuCompte(id, r.droit.offre))).catch(() => {})
       return r.droit
     }),
     (droit) => Response.json({ droit }),
