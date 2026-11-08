@@ -34,7 +34,7 @@ export function courrielLienParent(a: string, prenom: string | null, offre: Offr
   return enveloppe(
     a,
     "lien_parent",
-    `${nom} a choisi une offre sur Clairière`,
+    `${nom} voudrait souscrire à Clairière`, // objet validé par Matteo (14776)
     [
       "Bonjour,",
       `${nom} utilise Clairière, une application d'aide à l'orientation, et voudrait souscrire ${souscrireA(offre)}.`,

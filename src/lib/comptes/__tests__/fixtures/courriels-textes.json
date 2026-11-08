@@ -187,25 +187,25 @@
   },
   "parent-lien-prenom-mois": {
     "genre": "lien_parent",
-    "sujet": "Léa a choisi une offre sur Clairière",
+    "sujet": "Léa voudrait souscrire à Clairière",
     "texte": "Bonjour,\nLéa utilise Clairière, une application d'aide à l'orientation, et voudrait souscrire à un abonnement Premium.\nÀ partir de 18 ans on paie seul. Avant, ce paiement passe par un parent. Rien n'est débité sans votre décision. Si vous ne faites rien, Léa garde l'accès gratuit.\nVous recevez cet e-mail parce que Léa a saisi votre adresse. Elle ne sert qu'à cette demande et à son suivi.\n\nVoir l'offre et décider : https://clairiere.eu/parent/jeton-exemple\nDécouvrir Clairière : https://clairiere.eu",
     "visible": "Bonjour, Léa utilise Clairière, une application d'aide à l'orientation, et voudrait souscrire à un abonnement Premium. À partir de 18 ans on paie seul. Avant, ce paiement passe par un parent. Rien n'est débité sans votre décision. Si vous ne faites rien, Léa garde l'accès gratuit. Vous recevez cet e-mail parce que Léa a saisi votre adresse. Elle ne sert qu'à cette demande et à son suivi. Voir l'offre et décider Découvrir Clairière : clairiere.eu"
   },
   "parent-lien-prenom-pack-parcoursup": {
     "genre": "lien_parent",
-    "sujet": "Léa a choisi une offre sur Clairière",
+    "sujet": "Léa voudrait souscrire à Clairière",
     "texte": "Bonjour,\nLéa utilise Clairière, une application d'aide à l'orientation, et voudrait souscrire au Pack Parcoursup.\nÀ partir de 18 ans on paie seul. Avant, ce paiement passe par un parent. Rien n'est débité sans votre décision. Si vous ne faites rien, Léa garde l'accès gratuit.\nVous recevez cet e-mail parce que Léa a saisi votre adresse. Elle ne sert qu'à cette demande et à son suivi.\n\nVoir l'offre et décider : https://clairiere.eu/parent/jeton-exemple\nDécouvrir Clairière : https://clairiere.eu",
     "visible": "Bonjour, Léa utilise Clairière, une application d'aide à l'orientation, et voudrait souscrire au Pack Parcoursup. À partir de 18 ans on paie seul. Avant, ce paiement passe par un parent. Rien n'est débité sans votre décision. Si vous ne faites rien, Léa garde l'accès gratuit. Vous recevez cet e-mail parce que Léa a saisi votre adresse. Elle ne sert qu'à cette demande et à son suivi. Voir l'offre et décider Découvrir Clairière : clairiere.eu"
   },
   "parent-lien-prenom-pack-monmaster": {
     "genre": "lien_parent",
-    "sujet": "Léa a choisi une offre sur Clairière",
+    "sujet": "Léa voudrait souscrire à Clairière",
     "texte": "Bonjour,\nLéa utilise Clairière, une application d'aide à l'orientation, et voudrait souscrire au Pack Mon Master.\nÀ partir de 18 ans on paie seul. Avant, ce paiement passe par un parent. Rien n'est débité sans votre décision. Si vous ne faites rien, Léa garde l'accès gratuit.\nVous recevez cet e-mail parce que Léa a saisi votre adresse. Elle ne sert qu'à cette demande et à son suivi.\n\nVoir l'offre et décider : https://clairiere.eu/parent/jeton-exemple\nDécouvrir Clairière : https://clairiere.eu",
     "visible": "Bonjour, Léa utilise Clairière, une application d'aide à l'orientation, et voudrait souscrire au Pack Mon Master. À partir de 18 ans on paie seul. Avant, ce paiement passe par un parent. Rien n'est débité sans votre décision. Si vous ne faites rien, Léa garde l'accès gratuit. Vous recevez cet e-mail parce que Léa a saisi votre adresse. Elle ne sert qu'à cette demande et à son suivi. Voir l'offre et décider Découvrir Clairière : clairiere.eu"
   },
   "parent-lien-sans-prenom": {
     "genre": "lien_parent",
-    "sujet": "Votre enfant a choisi une offre sur Clairière",
+    "sujet": "Votre enfant voudrait souscrire à Clairière",
     "texte": "Bonjour,\nVotre enfant utilise Clairière, une application d'aide à l'orientation, et voudrait souscrire à un abonnement Premium.\nÀ partir de 18 ans on paie seul. Avant, ce paiement passe par un parent. Rien n'est débité sans votre décision. Si vous ne faites rien, votre enfant garde l'accès gratuit.\nVous recevez cet e-mail parce que votre enfant a saisi votre adresse. Elle ne sert qu'à cette demande et à son suivi.\n\nVoir l'offre et décider : https://clairiere.eu/parent/jeton-exemple\nDécouvrir Clairière : https://clairiere.eu",
     "visible": "Bonjour, Votre enfant utilise Clairière, une application d'aide à l'orientation, et voudrait souscrire à un abonnement Premium. À partir de 18 ans on paie seul. Avant, ce paiement passe par un parent. Rien n'est débité sans votre décision. Si vous ne faites rien, votre enfant garde l'accès gratuit. Vous recevez cet e-mail parce que votre enfant a saisi votre adresse. Elle ne sert qu'à cette demande et à son suivi. Voir l'offre et décider Découvrir Clairière : clairiere.eu"
   },
