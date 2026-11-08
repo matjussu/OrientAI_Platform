@@ -13,11 +13,11 @@ export const echapper = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&
 
 /**
  * Adresse publique des images des e-mails, en un seul endroit, et un seul préfixe pour toutes : `/clairiere/courriel/`.
- * ATTENTION, mesures du 08/11 : clairiere.eu rend 429 (contrôle anti-robots de Vercel) à `/` et `/icon.png` sans navigateur, même
- * avec un user-agent de proxy d'images Gmail ; le pare-feu du projet (lu par Jarvis, v1/security/firewall/config/active) a la
- * protection anti-robots gérée en « challenge » depuis le 11/05, et une règle de contournement pour les appels de service. Si le
- * vrai proxy de Gmail est bloqué (témoin : test d'envoi de l'ordre 2026-11-08-1420), l'en-tête ne s'affiche pas et l'alt prend
- * le relais ; la parade envisagée est d'ajouter ce préfixe à la règle de contournement.
+ * Contrôle anti-robots de Vercel, mesures du 08/11 : clairiere.eu rend 429 à `/icon.png` pour curl, même avec un user-agent de
+ * proxy d'images Gmail (protection gérée en « challenge » depuis le 11/05, pare-feu lu par Jarvis). Mais le VRAI proxy de Gmail
+ * passe : `https://clairiere.eu/icon.png`, mise dans un mail de test (ordre 2026-11-08-1420, test 1/3), s'affiche dans Gmail iOS
+ * (capture vue par Jarvis, 08/11 vers 15h47 UTC). Aucune règle de pare-feu à ajouter. Un autre client (Outlook, Apple Mail sans
+ * proxy) n'est pas mesuré : s'il est bloqué, l'alt « Clairière » prend le relais sur le vert.
  */
 export const IMAGES_COURRIEL = "https://clairiere.eu/clairiere/courriel"
 
