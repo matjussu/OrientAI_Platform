@@ -3,27 +3,28 @@
  * restent hors de ce lot. Chaque texte reste à relire par Matteo avec l'avis juridique, qui porte sur la lettre au parent (étude v2, 3.3).
  */
 import type { Courriel } from "./courriel"
-import { echapper, habiller, lienMention, type Bloc } from "./gabarit-v3"
+import { echapper, habiller, habillerSobre, lienMention, SIGNATURE, type Bloc } from "./gabarit-v3"
+import { NOM_OFFRE, votreOffre } from "./offres"
 import { LIEN_PARCOURSUP, type RappelDate } from "./rappels-dates"
-
-const pied = "Clairière, l'orientation après le bac."
+import type { Offre } from "./stripe"
 
 // La forme (version B « Vallon ») vit dans gabarit-v3.ts ; ici, les textes seuls. Sans blocs, chaque ligne devient un paragraphe.
-const message = (a: string, genre: string, sujet: string, lignes: string[], blocs?: Bloc[]): Courriel => ({
+// Le titre de la carte est l'objet, sauf quand la passe des textes du 08/11 en a décidé un autre (`titre`).
+const message = (a: string, genre: string, sujet: string, lignes: string[], blocs?: Bloc[], titre = sujet): Courriel => ({
   a: a.toLowerCase(),
   genre,
   sujet,
-  texte: [...lignes, "", pied].join("\n"),
-  html: habiller({ titre: sujet, blocs: blocs ?? lignes.map((l) => ({ p: echapper(l) })), pied }, sujet),
+  texte: [...lignes, "", SIGNATURE].join("\n"),
+  html: habiller({ titre, blocs: blocs ?? lignes.map((l) => ({ p: echapper(l) })), pied: SIGNATURE }, sujet),
 })
 
 export const courrielCode = (a: string, code: string) =>
   message(a, "code", `${code} est votre code Clairière`, [`Votre code : ${code}`, "Il reste valable 5 minutes. Si vous n'avez rien demandé, ignorez ce message."],
-    [{ libelle: "Votre code :", code }, { p: echapper("Il reste valable 5 minutes. Si vous n'avez rien demandé, ignorez ce message.") }])
+    [{ code }, { p: echapper("Il reste valable 5 minutes. Si vous n'avez rien demandé, ignorez ce message.") }], "Votre code pour Clairière")
 
 export const courrielCodeNouvelleAdresse = (a: string, code: string) =>
   message(a, "changement_adresse_code", `${code} confirme votre nouvelle adresse`, [`Votre code : ${code}`, "Il confirme le changement d'adresse de votre compte Clairière. Il reste valable 5 minutes."],
-    [{ libelle: "Votre code :", code }, { p: echapper("Il confirme le changement d'adresse de votre compte Clairière. Il reste valable 5 minutes.") }])
+    [{ code }, { p: echapper("Il confirme le changement d'adresse de votre compte Clairière. Il reste valable 5 minutes.") }], "Confirmez votre nouvelle adresse")
 
 export const courrielAncienneAdresse = (a: string) =>
   message(a, "changement_adresse_avis", "L'adresse de votre compte a changé", ["L'adresse e-mail de votre compte Clairière vient de changer.", "Si ce n'est pas vous, répondez à ce message."])
@@ -32,16 +33,22 @@ export const courrielSuppression = (a: string) =>
   message(a, "suppression", "Votre compte est supprimé", ["Votre compte Clairière est supprimé. Vos données sont effacées de nos serveurs, et de nos sauvegardes sous 7 jours."])
 
 export const courrielParentSuppression = (a: string) =>
-  message(a, "suppression_parent", "Un compte Clairière a été supprimé", ["Le compte Clairière pour lequel vous aviez réglé un accès vient d'être supprimé, et l'abonnement est résilié."])
+  message(a, "suppression_parent", "Un compte Clairière a été supprimé", ["Le compte Clairière pour lequel vous aviez souscrit un accès vient d'être supprimé, et l'abonnement est résilié."])
 
-export const courrielDroitOuvert = (a: string, offre: string) =>
-  message(a, "droit_ouvert", "Votre accès est ouvert", [`Votre accès ${offre} est ouvert : vous pouvez poser vos questions à Claire.`])
+// Accès ouvert par Matteo (console ou outil), jamais un achat : pas de remerciement ici (Matteo 14757). « ouvert » devient « disponible » (14759).
+export const courrielDroitOuvert = (a: string, offre: Offre) =>
+  message(a, "droit_ouvert", "Votre accès est disponible", [`${votreOffre(offre)} est disponible : vous pouvez poser vos questions à Claire.`])
+
+/** Remerciement de l'élève qui paie lui-même (Matteo 14759). Déclencheur et garde d'unicité : `ouvrirDepuisSession`, paiement.ts. */
+export const courrielMerciAchat = (a: string, offre: Offre) =>
+  message(a, "merci_achat", "Merci pour votre achat", ["Merci pour votre achat et votre soutien !", `${votreOffre(offre)} est disponible : vous pouvez poser vos questions à Claire.`, "Votre reçu arrive à part."])
 
 export const courrielResiliation = (a: string, finLe: string | null) =>
-  message(a, "resiliation", "Votre résiliation est confirmée", [finLe ? `Votre abonnement prendra fin le ${finLe}. Vos conversations restent disponibles.` : "Votre abonnement est résilié. Vos conversations restent disponibles."])
+  message(a, "resiliation", "Votre résiliation est confirmée", [finLe ? `Votre abonnement prendra fin le ${finLe}. Vous gardez ${NOM_OFFRE.mois} jusqu'à cette date, et vos conversations restent disponibles.` : "Votre abonnement est résilié. Vos conversations restent disponibles."])
 
-export const courrielFinAcces = (a: string) =>
-  message(a, "fin_acces", "Votre accès est arrivé à son terme", ["Votre accès premium est arrivé à son terme. Vous gardez tout le site et 5 questions par semaine."])
+// « 5 questions par semaine » : `quotaSemaine` (reglages.ts:11, défaut 5, CLAIRIERE_QUOTA_SEMAINE absente en prod le 08/11), appliqué aux comptes gratuits par compteur.ts:232.
+export const courrielFinAcces = (a: string, offre: Offre) =>
+  message(a, "fin_acces", "Votre accès est arrivé à son terme", [`${votreOffre(offre)} est arrivé à son terme. Vous gardez tout le site et 5 questions par semaine.`])
 
 export const courrielRefusRenouvellement = (a: string, parentPaie = false) =>
   message(a, "renouvellement_refuse", parentPaie ? "Le renouvellement n'est pas passé" : "Votre paiement n'est pas passé", [
@@ -60,16 +67,8 @@ export const courrielParentResiliation = (a: string, finLe: string) =>
 export const courrielParentFin = (a: string) =>
   message(a, "parent_fin_acces", "L'abonnement Clairière a pris fin", ["L'abonnement que vous payiez a pris fin. Aucun nouveau débit n'aura lieu."])
 
-export const courrielLienParent = (a: string, lien: string) =>
-  message(a, "lien_parent", "Une demande d'accès à Clairière", ["Un élève vous demande de régler son accès à Clairière, un service d'orientation après le bac.", `Pour voir l'offre : ${lien}`, "Sans réponse, rien ne se passe : ce lien expire et rien n'est débité."],
-    [{ p: echapper("Un élève vous demande de régler son accès à Clairière, un service d'orientation après le bac.") }, { bouton: "Voir l'offre", url: lien }, { p: echapper("Sans réponse, rien ne se passe : ce lien expire et rien n'est débité.") }])
-
-export const courrielParentConfirmation = (a: string, lienResiliation: string) =>
-  message(a, "parent_confirmation", "Votre règlement est confirmé", ["Votre règlement est confirmé. Vous ne voyez jamais les conversations.", `Pour résilier : ${lienResiliation}`],
-    [{ p: echapper("Votre règlement est confirmé. Vous ne voyez jamais les conversations.") }, { bouton: "Résilier", url: lienResiliation }])
-
 export const courrielAvantEffacement = (a: string, le: string) =>
-  message(a, "avant_effacement", "Votre compte sera bientôt effacé", [`Sans connexion d'ici le ${le}, votre compte Clairière et vos données seront effacés, comme prévu après 12 mois sans connexion.`, "Pour le garder, il suffit de vous connecter."])
+  message(a, "avant_effacement", "Votre compte sera bientôt effacé", [`Sans connexion d'ici le ${le}, votre compte Clairière et vos données seront effacés, comme prévu après 12 mois sans connexion.`, "Pour le garder, il suffit de vous connecter avant cette date."])
 
 /** Reçoit l'adresse, un rappel de la liste et le lien, rien d'autre : aucun contenu de conversation ne peut y arriver. Le texte de la désinscription reste à relire avec l'avis juridique. */
 export const courrielRappel = (a: string, r: RappelDate, lienDesinscription: string) =>
@@ -85,4 +84,11 @@ export const courrielRappel = (a: string, r: RappelDate, lienDesinscription: str
     ],
   )
 
-export const courrielAlerteMatteo =(a: string, sujet: string, texte: string) => message(a, "alerte", `Clairière : ${sujet}`, [texte])
+// Hors V3 (Matteo 14765) : ni en-tête illustré ni signature, le problème en titre.
+export const courrielAlerteMatteo = (a: string, sujet: string, texte: string): Courriel => ({
+  a: a.toLowerCase(),
+  genre: "alerte",
+  sujet: `Clairière : ${sujet}`,
+  texte,
+  html: habillerSobre(`Clairière : ${sujet}`, [echapper(texte)]),
+})

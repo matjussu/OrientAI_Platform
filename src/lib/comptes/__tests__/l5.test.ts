@@ -342,6 +342,48 @@ describe("e-mails de paiement", () => {
     return { ...e, sub }
   }
 
+  // Remerciement d'achat (passe des textes du 08/11, Matteo 14759) : l'élève qui paie lui-même, une fois par paiement.
+  const confirmer = (id: string, cookie: string, s: object) => {
+    vi.spyOn(stripe().checkout.sessions, "retrieve").mockResolvedValue(s as never)
+    return appeler("POST", "/v1/paiement/confirmer", { session: (s as { id: string }).id }, cookie)
+  }
+
+  it("l'élève qui paie lui-même : un seul remerciement, quels que soient l'ordre, les rejeux et la concurrence", async () => {
+    const e = await eleve(MAJEUR)
+    const s = session({ id: `cs_merci_${e.id}`, subscription: `sub_merci_${e.id}`, customer: `cus_merci_${e.id}`, metadata: { compte_id: e.id, offre_stripe: "mois", payeur: "eleve" } })
+    // Deux retours de page en même temps, puis le webhook, son rejeu à l'identique, et une seconde livraison sous un autre identifiant.
+    await Promise.all([confirmer(e.id, e.cookie, s), confirmer(e.id, e.cookie, s)])
+    await webhook({ id: `evt_merci_${e.id}`, object: "event", type: "checkout.session.completed", data: { object: s } })
+    await webhook({ id: `evt_merci_${e.id}`, object: "event", type: "checkout.session.completed", data: { object: s } })
+    await webhook({ id: `evt_merci_b_${e.id}`, object: "event", type: "checkout.session.async_payment_succeeded", data: { object: s } })
+    const m = await genres(e.email, "merci_achat")
+    expect(m).toHaveLength(1)
+    expect(m[0].texte).toContain("Votre accès Premium est disponible")
+  })
+
+  it("un pack payé par l'élève : le remerciement nomme le pack", async () => {
+    const e = await eleve(MAJEUR)
+    await webhook({ id: `evt_pack_${e.id}`, object: "event", type: "checkout.session.completed", data: { object: session({ id: `cs_pack_${e.id}`, subscription: null, customer: `cus_pack_${e.id}`, metadata: { compte_id: e.id, offre_stripe: "pack_parcoursup", payeur: "eleve" } }) } })
+    expect((await genres(e.email, "merci_achat"))[0].texte).toContain("Votre Pack Parcoursup est disponible")
+  })
+
+  it("le parent paie : l'élève ne reçoit aucun remerciement", async () => {
+    const e = await eleve(MINEUR)
+    await webhook({ id: `evt_merci_p_${e.id}`, object: "event", type: "checkout.session.completed", data: { object: session({ id: `cs_merci_p_${e.id}`, subscription: `sub_merci_p_${e.id}`, metadata: { compte_id: e.id, offre_stripe: "mois", payeur: "parent" } }) } })
+    expect(await droitOuvert(e.id)).not.toBeNull()
+    expect(await genres(e.email, "merci_achat")).toEqual([])
+  })
+
+  it("levier : `merci_sans_garde` renvoie le remerciement à chaque confirmation du même paiement", async () => {
+    const e = await eleve(MAJEUR)
+    const s = session({ id: `cs_merci_l_${e.id}`, subscription: `sub_merci_l_${e.id}`, metadata: { compte_id: e.id, offre_stripe: "mois", payeur: "eleve" } })
+    process.env.CLAIRIERE_SABOTAGE_COMPTES = "merci_sans_garde"
+    await confirmer(e.id, e.cookie, s)
+    await confirmer(e.id, e.cookie, s)
+    delete process.env.CLAIRIERE_SABOTAGE_COMPTES
+    expect((await genres(e.email, "merci_achat")).length).toBeGreaterThan(1)
+  })
+
   it("renouvellement refusé : un e-mail, qui parle de changer de carte, et le droit reste", async () => {
     const a = await abonne()
     expect((await webhook(reel("refus", a.sub))).status).toBe(200)

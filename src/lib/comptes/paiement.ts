@@ -5,21 +5,18 @@ import type Stripe from "stripe"
 import { alerterMatteo } from "./alertes"
 import { base } from "./base"
 import { envoyerCourriel, type Courriel } from "./courriel"
-import { courrielFinAcces, courrielParentFin, courrielParentRefus, courrielParentResiliation, courrielRefusRenouvellement, courrielResiliation } from "./gabarits"
+import { courrielFinAcces, courrielMerciAchat, courrielParentFin, courrielParentRefus, courrielParentResiliation, courrielRefusRenouvellement, courrielResiliation } from "./gabarits"
 import { sabotage } from "./sabotage"
-import { droitOuvert, fermerDroit, ouvrirDroit, programmerFin, type Droit, type Offre as OffreDroit } from "./droits"
+import { droitOuvert, fermerDroit, ouvrirDroitNouveau, programmerFin, type Droit, type Offre as OffreDroit } from "./droits"
+import { offreDeLaClasse } from "./offres"
 import { CLES_PRIX, stripe, type Offre } from "./stripe"
 
 /**
  * Stripe et les droits (étude v2, section 5.4). Le droit s'écrit par deux chemins, le retour de la page et le webhook, parfois en même
  * temps : tout passe donc par `ouvrirDroit`, idempotent par la clé `session:<id>`. Le compteur ne lit jamais Stripe, seulement `droits`.
  */
-export const LYCEE = ["Seconde", "Première", "Terminale"]
-
-export const offreDeLaClasse = (choix: OffreDroit, classe: string | null): Offre => {
-  if (choix === "mois") return "mois"
-  return LYCEE.includes(classe ?? "") ? "pack_parcoursup" : "pack_monmaster"
-}
+// Déplacés dans offres.ts (les e-mails en ont besoin hors du paiement) ; gardés ici pour les appelants.
+export { LYCEE, offreDeLaClasse } from "./offres"
 
 export async function finDeCampagne(offre: Offre): Promise<Date | null> {
   if (offre === "mois") return null
@@ -33,17 +30,25 @@ export async function ouvrirDepuisSession(session: Stripe.Checkout.Session): Pro
   if (!m.compte_id || !m.offre_stripe) return false
   if (!sabotage("droit_sans_paiement") && (session.status !== "complete" || !["paid", "no_payment_required"].includes(session.payment_status))) return false
   const offre = m.offre_stripe as Offre
-  await ouvrirDroit({
+  const payeur = m.payeur === "parent" ? "parent" : "eleve"
+  const { nouveau } = await ouvrirDroitNouveau({
     compteId: m.compte_id,
     source: "paiement",
     offre: offre === "mois" ? "mois" : "pack",
-    payeur: m.payeur === "parent" ? "parent" : "eleve",
+    payeur,
     finLe: (await finDeCampagne(offre)) ?? undefined,
     stripeAbonnement: typeof session.subscription === "string" ? session.subscription : session.subscription?.id,
     stripeClient: typeof session.customer === "string" ? session.customer : session.customer?.id,
     cleIdempotence: `session:${session.id}`,
   })
   if (m.lien_id) await base().query("UPDATE liens_parent SET etat = 'paye' WHERE id = $1", [m.lien_id])
+  // Remerciement de l'élève qui paie lui-même (Matteo 14759) : jamais pour un parent, un code ou une attribution (seul ce chemin vient d'un
+  // paiement). Une fois par paiement : porté par la création du droit, que seul un appel obtient (INSERT ... ON CONFLICT DO NOTHING sur
+  // `session:<id>`), que le webhook, son rejeu ou le retour de page arrive le premier. Levier : `merci_sans_garde`.
+  if (payeur === "eleve" && (nouveau || sabotage("merci_sans_garde"))) {
+    const { rows } = await base().query<{ email: string }>("SELECT email FROM comptes WHERE id = $1", [m.compte_id])
+    if (rows[0]) await prevenir([courrielMerciAchat(rows[0].email, offre)])
+  }
   return true
 }
 
@@ -56,16 +61,18 @@ async function compteDeLAbonnement(id: string): Promise<string | null> {
 }
 
 /** L'élève, et le parent s'il paie (étude v2, 5.4 : « avertir le parent par e-mail »). Un compte parti n'a plus de ligne : personne à prévenir. */
-async function destinataires(compteId: string): Promise<{ eleve: string; parent: string | null } | null> {
-  const { rows } = await base().query<{ email: string; payeur: string | null; email_parent: string | null }>(
+async function destinataires(compteId: string): Promise<{ eleve: string; parent: string | null; offre: Offre } | null> {
+  const { rows } = await base().query<{ email: string; payeur: string | null; offre: OffreDroit | null; classe: string | null; email_parent: string | null }>(
     `SELECT c.email,
             (SELECT d.payeur FROM droits d WHERE d.compte_id = c.id ORDER BY d.id DESC LIMIT 1) AS payeur,
+            (SELECT d.offre FROM droits d WHERE d.compte_id = c.id ORDER BY d.id DESC LIMIT 1) AS offre,
+            (SELECT p.classe FROM profils p WHERE p.compte_id = c.id) AS classe,
             (SELECT l.email_parent FROM liens_parent l WHERE l.compte_id = c.id AND l.etat = 'paye' ORDER BY l.cree_le DESC LIMIT 1) AS email_parent
      FROM comptes c WHERE c.id = $1`,
     [compteId],
   )
   if (!rows[0]) return null
-  return { eleve: rows[0].email, parent: rows[0].payeur === "parent" ? rows[0].email_parent : null }
+  return { eleve: rows[0].email, parent: rows[0].payeur === "parent" ? rows[0].email_parent : null, offre: offreDeLaClasse(rows[0].offre ?? "mois", rows[0].classe) }
 }
 
 const dateParis = (d: Date) => d.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })
@@ -97,7 +104,7 @@ async function courrielsDeLaResiliation(compteId: string, fin: Date): Promise<Co
 async function courrielsDeLaFin(compteId: string): Promise<Courriel[]> {
   const d = await destinataires(compteId)
   if (!d) return []
-  return [courrielFinAcces(d.eleve), ...(d.parent ? [courrielParentFin(d.parent)] : [])]
+  return [courrielFinAcces(d.eleve, d.offre), ...(d.parent ? [courrielParentFin(d.parent)] : [])]
 }
 
 /**

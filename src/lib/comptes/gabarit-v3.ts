@@ -9,6 +9,12 @@
  * couleurs lui-même. L'en-tête est une image opaque pour que le logo garde son fond dans les deux cas.
  */
 
+/**
+ * La signature, en un seul endroit : le pied des e-mails de `gabarits.ts`. Matteo n'en est « pas fan » (14765) : retrait ou
+ * remplacement en attente de sa décision (DECISIONS-TEXTES.md). La changer ici la change partout ; le test des textes le verra.
+ */
+export const SIGNATURE = "Clairière, l'orientation après le bac."
+
 export const echapper = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
 
 /**
@@ -27,7 +33,7 @@ const POLICE = "'Atkinson Hyperlegible Next',-apple-system,BlinkMacSystemFont,'S
 /** Les blocs d'un e-mail, dans l'ordre où ils se lisent. Le HTML d'un paragraphe ou d'une mention est déjà échappé par l'appelant. */
 export type Bloc =
   | { p: string }
-  | { code: string; libelle: string }
+  | { code: string; libelle?: string }
   | { bouton: string; url: string }
   | { mention: string }
 
@@ -52,7 +58,7 @@ function bloc(b: Bloc): string {
     // Le code est un seul nœud de texte : un appui long sur iPhone le sélectionne entier, un collage rend les chiffres sans espace.
     // Le retrait à gauche compense l'espacement des lettres, ajouté aussi après le dernier chiffre.
     return (
-      `<p class="s-t2" style="margin:0 0 8px;font-size:15px;line-height:20px;color:${C.encre2}">${echapper(b.libelle)}</p>` +
+      (b.libelle ? `<p class="s-t2" style="margin:0 0 8px;font-size:15px;line-height:20px;color:${C.encre2}">${echapper(b.libelle)}</p>` : "") +
       `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px"><tr>` +
       `<td class="s-code" align="center" bgcolor="${C.encre}" style="background:${C.encre};border:1px solid ${C.encre};border-radius:18px;padding:18px 8px 16px;box-shadow:0 4px 0 ${C.soleil}">` +
       `<span style="font-family:${POLICE};font-size:42px;line-height:46px;font-weight:700;letter-spacing:10px;padding-left:10px;font-variant-numeric:tabular-nums;color:${C.blanc};-webkit-user-select:all;user-select:all;white-space:nowrap">${echapper(b.code)}</span>` +
@@ -94,5 +100,19 @@ export function habiller(h: Habit, sujet: string): string {
     `</td></tr>` +
     pied +
     `</table></td></tr></table></body></html>`
+  )
+}
+
+/**
+ * Forme sobre, hors V3, pour l'alerte interne à Matteo (Matteo 14765) : ni en-tête illustré ni signature, le problème en titre. Toujours
+ * un HTML d'e-mail lisible sans image ; le texte arrive déjà échappé.
+ */
+export function habillerSobre(titre: string, paragraphes: string[]): string {
+  return (
+    `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${echapper(titre)}</title></head>` +
+    `<body style="margin:0;padding:20px 16px;background:${C.blanc};color:${C.encre};font-family:${POLICE};font-size:16px;line-height:24px">` +
+    `<p style="margin:0 0 14px;font-size:20px;line-height:26px;font-weight:700">${echapper(titre)}</p>` +
+    paragraphes.map((p) => `<p style="margin:0 0 12px">${p}</p>`).join("") +
+    `</body></html>`
   )
 }

@@ -6,6 +6,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 
 import { oublierAuth } from "../auth"
 import * as G from "../gabarits"
+import * as P from "../gabarits-parent"
 import { ouvrirDroit } from "../droits"
 import { fermerDroitsExpires } from "../droits"
 import { creerBaseDeTest, monterEnv } from "./base-test"
@@ -62,6 +63,9 @@ describe("gestes de Matteo", () => {
     expect(r.statut).toBe(200)
     expect((await appeler("GET", "/v1/moi", undefined, c.cookie)).corps).toMatchObject({ offre: "pack", reste: null })
     expect((await courriels(c.email))[0].genre).toBe("droit_ouvert")
+    expect((await courriels(c.email))[0].texte).toContain("Votre Pack Parcoursup est disponible")
+    // Un accès donné n'est pas un achat : aucun remerciement (Matteo 14757).
+    expect((await courriels(c.email)).filter((m) => m.genre === "merci_achat")).toEqual([])
     await appeler("POST", "/v1/outil/retirer", { email: c.email }, null, OUTIL)
     expect((await appeler("GET", "/v1/moi", undefined, c.cookie)).corps.offre).toBe("gratuit")
   })
@@ -138,6 +142,8 @@ describe("fin d'accès", () => {
     await ouvrirDroit({ compteId: futur.id, source: "code", offre: "pack", payeur: "eleve", finLe: new Date(Date.now() + 86_400_000), cleIdempotence: `x-${futur.id}` })
     await fermerDroitsExpires()
     expect((await courriels(passe.email))[0].genre).toBe("fin_acces")
+    // Nom réel de l'offre (passe des textes du 08/11) : un pack d'élève de Terminale est le Pack Parcoursup.
+    expect((await courriels(passe.email))[0].texte).toContain("Votre Pack Parcoursup est arrivé à son terme.")
     expect((await courriels(futur.email))).toHaveLength(1)
     expect(await fermerDroitsExpires()).toBe(0)
     expect((await courriels(passe.email)).filter((m) => m.genre === "fin_acces")).toHaveLength(1)
@@ -148,12 +154,13 @@ describe("fin d'accès", () => {
 describe("gabarits", () => {
   const liste = [
     G.courrielCode("a@b.c", "123456"), G.courrielCodeNouvelleAdresse("a@b.c", "123456"), G.courrielAncienneAdresse("a@b.c"), G.courrielSuppression("a@b.c"), G.courrielParentSuppression("a@b.c"),
-    G.courrielDroitOuvert("a@b.c", "pack"), G.courrielResiliation("a@b.c", "05/12/2026"), G.courrielFinAcces("a@b.c"), G.courrielRefusRenouvellement("a@b.c"), G.courrielRefusRenouvellement("a@b.c", true), G.courrielParentRefus("a@b.c"), G.courrielParentResiliation("a@b.c", "05/12/2026"), G.courrielParentFin("a@b.c"),
-    G.courrielLienParent("a@b.c", "https://clairiere.eu/parent/j"), G.courrielParentConfirmation("a@b.c", "https://clairiere.eu/parent/j"), G.courrielAvantEffacement("a@b.c", "05/12/2027"),
+    G.courrielDroitOuvert("a@b.c", "pack_parcoursup"), G.courrielMerciAchat("a@b.c", "mois"), G.courrielResiliation("a@b.c", "05/12/2026"), G.courrielFinAcces("a@b.c", "mois"), G.courrielRefusRenouvellement("a@b.c"), G.courrielRefusRenouvellement("a@b.c", true), G.courrielParentRefus("a@b.c"), G.courrielParentResiliation("a@b.c", "05/12/2026"), G.courrielParentFin("a@b.c"),
+    G.courrielAvantEffacement("a@b.c", "05/12/2027"),
   ]
 
-  it("les 16 : sujet, texte et HTML, sans emoji ni tiret long", () => {
-    expect(liste).toHaveLength(16)
+  // Passe des textes du 08/11 : courrielLienParent et courrielParentConfirmation de gabarits.ts (jamais appelés) supprimés, remerciement ajouté.
+  it("les 15 : sujet, texte et HTML, sans emoji ni tiret long", () => {
+    expect(liste).toHaveLength(15)
     for (const m of liste) {
       expect(m.sujet.length).toBeGreaterThan(5)
       expect(m.texte).toContain("Clairière")
@@ -164,11 +171,13 @@ describe("gabarits", () => {
 
   it("le sujet du code permet de le lire sans ouvrir l'e-mail", () => expect(G.courrielCode("a@b.c", "123456").sujet).toContain("123456"))
 
-  it("la lettre au parent ne dit rien de la conversation ni du prénom", () => {
-    const m = G.courrielLienParent("a@b.c", "https://clairiere.eu/parent/j")
-    expect(m.texte).not.toMatch(/conversation|question|prénom/i)
+  // Ces deux tests visaient courrielLienParent de gabarits.ts, jamais appelé et supprimé le 08/11 ; ils portent désormais sur la lettre
+  // qui part (gabarits-parent.ts). Celle-ci nomme l'élève par son prénom depuis l'atelier (écran 13.5) : seule la conversation reste exclue.
+  it("la lettre au parent ne dit rien de la conversation", () => {
+    const m = P.courrielLienParent("a@b.c", "Léa", "mois", "https://clairiere.eu/parent/j")
+    expect(m.texte).not.toMatch(/conversation|question/i)
     expect(m.html).toContain('href="https://clairiere.eu/parent/j"')
   })
 
-  it("un lien hostile ne sort pas de son attribut", () => expect(G.courrielLienParent("a@b.c", 'x"><script>').html).not.toContain("<script>"))
+  it("un lien hostile ne sort pas de son attribut", () => expect(P.courrielLienParent("a@b.c", null, "mois", 'x"><script>').html).not.toContain("<script>"))
 })
