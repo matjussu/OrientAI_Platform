@@ -18,6 +18,7 @@ Console de Matteo (décisions 14668), branche `feat/console-admin`. Garanties et
 | Adresse IP des sessions en clair, non citée par la politique | RGPD | `sessions.adresse`, écrite par Better Auth (`auth.ts`, `ipAddress`) ; brouillon de la politique du 05/11 relu le 08/11 sans la trouver. La console ne l'affiche pas (balayage G1) |
 | Registre des traitements absent | RGPD | aucune trace dans `_orientai-ref`, `docs` et `orientai-hq/content` (recherche du 08/11) ; la console ajoute un accès, journalisé dans `journal_console` |
 | Quota des fiches du moteur compté par adresse | moteur | la console relaie `/v2/fiches` comme le site ; le moteur voit l'adresse de Vercel pour tous (B368, supposé, non mesuré). La recherche a son propre quota (`recherche:`) |
+| « Fiche ouverte » inscrite à chaque rendu de la fiche, y compris celui qui suit un geste | journal | parcours de la console du 08/11 : 4 lignes « fiche ouverte » pour une visite avec deux gestes (capture 12-journal). Exact (les données ont été relues), mais bavard ; à regrouper par session et par minute si Matteo le trouve gênant |
 | Rotation de `CLAIRIERE_CLE_CODES` : non construite | codes | une clé neuve rend les codes déjà créés non revisibles, sans les rendre inutilisables (le hachage reste) |
 
 ## Ouverts par la V3 à l'ordinateur (ordre 2026-11-07-1603)
