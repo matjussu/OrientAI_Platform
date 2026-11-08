@@ -13,8 +13,18 @@ import type { PoolClient } from "pg"
 import { base, transaction } from "../base"
 import { envoyerCourriel } from "../courriel"
 
-/** Durées supposées, à revoir à l'usage : code 10 minutes, 5 essais, 3 codes par 10 minutes, session 12 heures. */
-export const CONSOLE = { codeMinutes: 10, essais: 5, codesParFenetre: 3, fenetreMinutes: 10, sessionHeures: 12 } as const
+/**
+ * Durées et plafonds supposés, à revoir à l'usage. Par adresse IP du visiteur (transmise par la console, `x-console-ip`) : 3 codes et 5 essais par 10 minutes.
+ * Pour tous : 10 codes par 10 minutes, pour borner les e-mails qui partent vers Matteo. Code 10 minutes, session 12 heures.
+ *
+ * Pourquoi par adresse (témoins E8 du 08/11) : l'adresse de production de la console n'est pas derrière la protection de Vercel. Avec une seule fenêtre
+ * pour tous (3 codes) et des essais comptés par code, un inconnu pouvait remplir la fenêtre ou brûler le code en cours et empêcher Matteo d'entrer, en
+ * boucle. Désormais le code est lié à l'adresse qui l'a demandé (son empreinte en dépend) : un code demandé ailleurs ne sert pas, et les essais d'un
+ * autre ne touchent pas le code de Matteo.
+ */
+export const CONSOLE = { codeMinutes: 10, codesParIp: 3, essaisParIp: 5, codesParFenetre: 10, fenetreMinutes: 10, sessionHeures: 12 } as const
+
+type Client = Pick<PoolClient, "query">
 
 const secret = () => process.env.CLAIRIERE_CONSOLE_SECRET ?? ""
 const empreinte = (texte: string) => createHmac("sha256", secret()).update(texte).digest("hex")
@@ -37,17 +47,33 @@ export async function journaliser(
   await l.query("INSERT INTO journal_console (action, compte_id, code_hache, details) VALUES ($1, $2, $3, $4)", [e.action, e.compteId ?? null, e.codeHache ?? null, e.details ? JSON.stringify(e.details) : null])
 }
 
-/** Rend vrai si un code est parti. Faux : adresse non posée, ou trop de codes dans la fenêtre. La réponse de la route ne le distingue pas. */
-export async function demanderCode(): Promise<boolean> {
+/** L'adresse ne se garde jamais en clair : son empreinte par le secret de la console. Absente (local), toutes les demandes partagent un même compteur. */
+const empreinteIp = (ip: string | null | undefined) => empreinte(`ip:${ip?.trim().slice(0, 64) || "inconnue"}`)
+const empreinteCode = (ip: string | null | undefined, code: string) => empreinte(`${empreinteIp(ip)}:${code}`)
+
+/** Une place dans la fenêtre fixe de 10 minutes, prise par une écriture conditionnelle (même mécanique que `prendreEnvoiCode`, `auth.ts`). */
+async function prendrePlace(c: Client, cle: string, maximum: number): Promise<boolean> {
+  const { rows } = await c.query(
+    `INSERT INTO envois_codes (cle, fenetre) VALUES ($1, to_timestamp(floor(extract(epoch from now()) / $2) * $2))
+     ON CONFLICT (cle, fenetre) DO UPDATE SET envois = envois_codes.envois + 1 WHERE envois_codes.envois < $3
+     RETURNING envois`,
+    [cle, CONSOLE.fenetreMinutes * 60, maximum],
+  )
+  return rows.length === 1
+}
+
+/** Rend vrai si un code est parti. Faux : adresse non posée, ou plafond atteint. La réponse de la route ne le distingue pas. */
+export async function demanderCode(ip?: string | null): Promise<boolean> {
   const email = process.env.CLAIRIERE_CONSOLE_EMAIL?.trim().toLowerCase()
   if (!email || !secret()) return false
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0")
   const pris = await transaction(async (c) => {
-    // Un verrou pour la fenêtre : deux demandes ensemble ne font pas passer un code de trop.
+    // Un verrou pour le plafond commun : deux demandes ensemble ne font pas passer un code de trop.
     await c.query("SELECT pg_advisory_xact_lock(hashtext('console_codes'))")
     const { rows } = await c.query<{ n: number }>(`SELECT count(*)::int AS n FROM console_codes WHERE cree_le > now() - ($1 || ' minutes')::interval`, [String(CONSOLE.fenetreMinutes)])
     if (rows[0].n >= CONSOLE.codesParFenetre) return false
-    await c.query(`INSERT INTO console_codes (code_hache, expire_le) VALUES ($1, now() + ($2 || ' minutes')::interval)`, [empreinte(code), String(CONSOLE.codeMinutes)])
+    if (!(await prendrePlace(c, `console-code:${empreinteIp(ip)}`, CONSOLE.codesParIp))) return false
+    await c.query(`INSERT INTO console_codes (code_hache, expire_le) VALUES ($1, now() + ($2 || ' minutes')::interval)`, [empreinteCode(ip, code), String(CONSOLE.codeMinutes)])
     await journaliser(c, { action: "connexion_demandee" })
     return true
   })
@@ -55,30 +81,30 @@ export async function demanderCode(): Promise<boolean> {
   await envoyerCourriel({
     a: email,
     sujet: `Console Clairière : ${code}`,
-    texte: `Code de connexion à la console : ${code}\nValable ${CONSOLE.codeMinutes} minutes. Si vous n'avez rien demandé, ignorez ce message.`,
-    html: `<p>Code de connexion à la console : <strong>${code}</strong></p><p>Valable ${CONSOLE.codeMinutes} minutes. Si vous n'avez rien demandé, ignorez ce message.</p>`,
+    texte: `Code de connexion à la console : ${code}\nValable ${CONSOLE.codeMinutes} minutes, depuis l'appareil qui l'a demandé. Si vous n'avez rien demandé, ignorez ce message.`,
+    html: `<p>Code de connexion à la console : <strong>${code}</strong></p><p>Valable ${CONSOLE.codeMinutes} minutes, depuis l'appareil qui l'a demandé. Si vous n'avez rien demandé, ignorez ce message.</p>`,
     genre: "console_code",
   })
   return true
 }
 
-/** Le dernier code encore valable seulement : un code plus ancien ne sert plus dès qu'un autre est demandé. */
-export async function verifierCode(saisi: string): Promise<{ jeton: string; expire_le: Date } | null> {
+/** Le code n'est accepté que depuis l'adresse qui l'a demandé, une seule fois. Chaque essai prend une place de l'adresse, réussi ou non. */
+export async function verifierCode(saisi: string, ip?: string | null): Promise<{ jeton: string; expire_le: Date } | null> {
   if (!secret() || !/^\d{6}$/.test(saisi.trim())) return null
   return transaction(async (c) => {
-    const { rows } = await c.query<{ id: string; code_hache: string; essais: number }>(
-      `SELECT id, code_hache, essais FROM console_codes WHERE utilise_le IS NULL AND expire_le > now() ORDER BY id DESC LIMIT 1 FOR UPDATE`,
-    )
-    const l = rows[0]
-    if (!l) return null
-    const essais = l.essais + 1
-    const bon = egal(l.code_hache, empreinte(saisi.trim()))
-    // Au cinquième essai faux, le code est brûlé.
-    await c.query("UPDATE console_codes SET essais = $2::int, utilise_le = CASE WHEN $3::boolean OR $2::int >= $4::int THEN now() ELSE NULL END WHERE id = $1", [l.id, essais, bon, CONSOLE.essais])
-    if (!bon) {
-      await journaliser(c, { action: "connexion_refusee", details: { essai: essais } })
+    if (!(await prendrePlace(c, `console-essai:${empreinteIp(ip)}`, CONSOLE.essaisParIp))) {
+      await journaliser(c, { action: "connexion_refusee", details: { motif: "limite_adresse" } })
       return null
     }
+    const { rows } = await c.query<{ id: string }>(
+      `SELECT id FROM console_codes WHERE code_hache = $1 AND utilise_le IS NULL AND expire_le > now() ORDER BY id DESC LIMIT 1 FOR UPDATE`,
+      [empreinteCode(ip, saisi.trim())],
+    )
+    if (!rows[0]) {
+      await journaliser(c, { action: "connexion_refusee" })
+      return null
+    }
+    await c.query("UPDATE console_codes SET utilise_le = now() WHERE id = $1", [rows[0].id])
     const jeton = randomBytes(32).toString("base64url")
     const { rows: s } = await c.query<{ expire_le: Date }>(
       `INSERT INTO console_sessions (jeton_hache, expire_le) VALUES ($1, now() + ($2 || ' hours')::interval) RETURNING expire_le`,

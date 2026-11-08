@@ -6,7 +6,7 @@
  * ligne de `journal_console` dans la même transaction que le geste : un geste qui échoue ne laisse pas de ligne, un geste réussi en laisse toujours une.
  * Jamais d'adresse ni de code en clair dans le journal (levier `console_journal_hors_transaction` pour la première garantie).
  */
-import { Hono } from "hono"
+import { Hono, type Context } from "hono"
 import { z } from "zod"
 
 import { base, transaction } from "../base"
@@ -32,16 +32,19 @@ class DejaOuvert extends Error {}
 
 consoleAdmin.use("*", exigerSecret)
 
+/** L'adresse du visiteur, telle que la console la lit chez Vercel. Prise au sérieux seulement parce que la route exige déjà le secret de la console. */
+const ipDuVisiteur = (c: Context) => c.req.header("x-console-ip")?.trim().slice(0, 64) || null
+
 consoleAdmin.post("/connexion/demander", async (c) => {
   // Même réponse que le code parte ou non : la route ne dit pas si l'adresse est posée ni si la fenêtre est pleine.
-  await demanderCode().catch((e) => console.error(JSON.stringify({ level: "error", route: "console/connexion", erreur: (e as Error).message.slice(0, 160) })))
+  await demanderCode(ipDuVisiteur(c)).catch((e) => console.error(JSON.stringify({ level: "error", route: "console/connexion", erreur: (e as Error).message.slice(0, 160) })))
   return c.json({ ok: true })
 })
 
 consoleAdmin.post("/connexion/verifier", async (c) => {
   const lu = z.object({ code: z.string().max(12) }).safeParse(await c.req.json().catch(() => null))
   if (!lu.success) return c.json(INVALIDE, 400)
-  const s = await verifierCode(lu.data.code)
+  const s = await verifierCode(lu.data.code, ipDuVisiteur(c))
   if (!s) return c.json({ error: "Code refusé.", code: "CODE_REFUSE" }, 401)
   return c.json({ session: s.jeton, expire_le: s.expire_le })
 })
