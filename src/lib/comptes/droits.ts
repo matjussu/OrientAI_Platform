@@ -46,11 +46,12 @@ export async function droitOuvert(compteId: string, lecteur: Lecteur = base()): 
   return rows[0] ?? null
 }
 
-export async function ouvrirDroit(d: OuvrirDroit): Promise<Droit> {
+/** `lecteur` : une transaction, pour la console qui écrit son journal dans la même (décision 14668, point 3). */
+export async function ouvrirDroit(d: OuvrirDroit, lecteur: Lecteur = base()): Promise<Droit> {
   // Un droit expiré n'est plus ouvert : il se ferme ici, sinon l'index d'unicité refuserait le suivant.
-  await base().query(`UPDATE droits SET ferme_le = now(), motif_fermeture = 'fin' WHERE compte_id = $1 AND ferme_le IS NULL AND fin_le IS NOT NULL AND fin_le <= now()`, [d.compteId])
+  await lecteur.query(`UPDATE droits SET ferme_le = now(), motif_fermeture = 'fin' WHERE compte_id = $1 AND ferme_le IS NULL AND fin_le IS NOT NULL AND fin_le <= now()`, [d.compteId])
   const valeurs = [d.compteId, d.source, d.offre, d.payeur, d.finLe ?? null, d.stripeAbonnement ?? null, d.stripeClient ?? null]
-  const { rows } = await base().query<Droit>(
+  const { rows } = await lecteur.query<Droit>(
     `INSERT INTO droits (compte_id, source, offre, payeur, fin_le, stripe_abonnement, stripe_client, cle_idempotence)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
      ON CONFLICT DO NOTHING
@@ -59,16 +60,16 @@ export async function ouvrirDroit(d: OuvrirDroit): Promise<Droit> {
   )
   if (rows[0]) return rows[0]
   // Déjà traité, ou un droit déjà ouvert : on rend celui qui existe. Un double achat ne crée jamais deux droits.
-  const existant = await droitOuvert(d.compteId)
+  const existant = await droitOuvert(d.compteId, lecteur)
   if (existant) return existant
-  const { rows: meme } = await base().query<Droit>("SELECT * FROM droits WHERE cle_idempotence = $1", [d.cleIdempotence])
+  const { rows: meme } = await lecteur.query<Droit>("SELECT * FROM droits WHERE cle_idempotence = $1", [d.cleIdempotence])
   if (meme[0]) return meme[0]
   throw new Error("droit non écrit")
 }
 
 /** Rend vrai si un droit vient d'être fermé par cet appel : l'e-mail de fin d'accès ne part qu'une fois, que le webhook ou la tâche quotidienne arrive le premier. */
-export async function fermerDroit(f: { compteId: string; motif: "resilie" | "rembourse" | "litige" | "fin"; cleIdempotence: string }): Promise<boolean> {
-  const { rowCount } = await base().query(`UPDATE droits SET ferme_le = now(), motif_fermeture = $2 WHERE compte_id = $1 AND ferme_le IS NULL`, [f.compteId, f.motif])
+export async function fermerDroit(f: { compteId: string; motif: "resilie" | "rembourse" | "litige" | "fin"; cleIdempotence: string }, lecteur: Lecteur = base()): Promise<boolean> {
+  const { rowCount } = await lecteur.query(`UPDATE droits SET ferme_le = now(), motif_fermeture = $2 WHERE compte_id = $1 AND ferme_le IS NULL`, [f.compteId, f.motif])
   return (rowCount ?? 0) > 0
 }
 

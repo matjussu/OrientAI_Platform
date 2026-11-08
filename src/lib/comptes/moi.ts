@@ -46,8 +46,16 @@ export async function lireMoi(
   const compte = await compteDepuisSession(entetes)
   if (!compte) return { ...MOI_SANS_COMPTE, ...(await compteur({ compteId: null, premium: false })) }
   const [profil, droit] = await Promise.all([lireProfil(compte.id), droitOuvert(compte.id)])
-  // Une seule écriture par jour au plus : sert à l'effacement après 12 mois sans connexion.
-  await base().query("UPDATE profils SET derniere_activite = now() WHERE compte_id = $1 AND derniere_activite < now() - interval '1 day'", [compte.id])
+  // Une seule écriture par jour de Paris au plus : sert à l'effacement après 12 mois sans connexion, et au nombre d'actifs du jour de la console
+  // (`activite_jours`, migration 0007), compté dans la même requête : un compte compte une fois par jour, et aucune ligne par élève ne garde ses jours.
+  await base().query(
+    `WITH maj AS (
+       UPDATE profils SET derniere_activite = now(), compte_le = (now() AT TIME ZONE 'Europe/Paris')::date
+       WHERE compte_id = $1 AND compte_le IS DISTINCT FROM (now() AT TIME ZONE 'Europe/Paris')::date RETURNING 1)
+     INSERT INTO activite_jours (jour, comptes) SELECT (now() AT TIME ZONE 'Europe/Paris')::date, count(*) FROM maj HAVING count(*) > 0
+     ON CONFLICT (jour) DO UPDATE SET comptes = activite_jours.comptes + EXCLUDED.comptes`,
+    [compte.id],
+  )
   // La date chiffrée, pas `majeur_le`, arrondi au mois (`profil.ts`).
   const naissance = profil?.naissance_chiffree ? dechiffrer(profil.naissance_chiffree, await cleDuCompte(base(), compte.id), `naissance:${compte.id}`) : null
   return {

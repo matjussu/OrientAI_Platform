@@ -4,6 +4,23 @@ Créé le 15/10/2026 (phase A de l'ordre 2026-10-15-1634) : le dépôt n'en avai
 (`git ls-tree -r --name-only origin/main | grep -i backlog` vide). Chaque item cite la mesure qui l'ouvre. Un item se
 ferme avec la mesure qui le ferme.
 
+## Ouverts par la console d'administration (ordre 2026-11-08-1238)
+
+Console de Matteo (décisions 14668), branche `feat/console-admin`. Garanties et leviers : `src/lib/comptes/__tests__/console.test.ts`. Cadrage : `_orientai-ref/console-admin-2026-11-08/` (hors dépôt).
+
+| Item | Lot | Mesure qui l'ouvre |
+|---|---|---|
+| Codes d'avant la console : ne se revoient pas | codes | créés hachés seulement (`codes.ts` avant 0007) ; `code_chiffre` à null, la console les marque « non revisible » (test « un code d'avant la console »). Leur nombre en prod : non mesuré |
+| « Mineur » de la console : au mois près | lecture | la console lit `majeur_le`, arrondi au mois suivant la majorité (`profil.ts`, `auMoisSuivant`), jamais la date de naissance (décision 14668, point 4) : un élève peut apparaître mineur jusqu'à un mois après ses 18 ans |
+| Actifs par jour : la courbe démarre au déploiement de 0007 | lecture | `activite_jours` n'a pas de passé ; `derniere_activite` s'écrase et ne peut pas le reconstituer (cadrage, section 1.3) |
+| `derniere_activite` écrite une fois par jour de Paris, au lieu d'une fois par 24 h | comportement | `moi.ts` : la même requête compte l'actif du jour. Effet sur l'effacement après 12 mois : une écriture de plus au plus par jour, aucun changement de délai (supposé, non joué sur la tâche) |
+| Chiffre d'affaires absent de la console | lecture | aucun montant en base, seuls les identifiants Stripe (`droits`, migration 0001) |
+| Adresse IP des sessions en clair, non citée par la politique | RGPD | `sessions.adresse`, écrite par Better Auth (`auth.ts`, `ipAddress`) ; brouillon de la politique du 05/11 relu le 08/11 sans la trouver. La console ne l'affiche pas (balayage G1) |
+| Registre des traitements absent | RGPD | aucune trace dans `_orientai-ref`, `docs` et `orientai-hq/content` (recherche du 08/11) ; la console ajoute un accès, journalisé dans `journal_console` |
+| Quota des fiches du moteur compté par adresse | moteur | la console relaie `/v2/fiches` comme le site ; le moteur voit l'adresse de Vercel pour tous (B368, supposé, non mesuré). La recherche a son propre quota (`recherche:`) |
+| « Fiche ouverte » inscrite à chaque rendu de la fiche, y compris celui qui suit un geste | journal | parcours de la console du 08/11 : 4 lignes « fiche ouverte » pour une visite avec deux gestes (capture 12-journal). Exact (les données ont été relues), mais bavard ; à regrouper par session et par minute si Matteo le trouve gênant |
+| Rotation de `CLAIRIERE_CLE_CODES` : non construite | codes | une clé neuve rend les codes déjà créés non revisibles, sans les rendre inutilisables (le hachage reste) |
+
 ## Ouverts par la V3 à l'ordinateur (ordre 2026-11-07-1603)
 
 La V3 (accueil fond 11 vert, base commune, vagues 1 et 2, décisions de Matteo 14570) est le style de l'ordinateur sans
