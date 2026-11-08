@@ -29,11 +29,17 @@
     "texte": "Le compte Clairière pour lequel vous aviez réglé un accès vient d'être supprimé, et l'abonnement est résilié.\n\nClairière, l'orientation après le bac.",
     "visible": "Un compte Clairière a été supprimé Le compte Clairière pour lequel vous aviez réglé un accès vient d'être supprimé, et l'abonnement est résilié. Clairière, l'orientation après le bac."
   },
-  "droit-ouvert": {
+  "droit-ouvert-au-mois": {
     "genre": "droit_ouvert",
     "sujet": "Votre accès est ouvert",
-    "texte": "Votre accès Premium est ouvert : vous pouvez poser vos questions à Claire.\n\nClairière, l'orientation après le bac.",
-    "visible": "Votre accès est ouvert Votre accès Premium est ouvert : vous pouvez poser vos questions à Claire. Clairière, l'orientation après le bac."
+    "texte": "Votre accès au mois est ouvert : vous pouvez poser vos questions à Claire.\n\nClairière, l'orientation après le bac.",
+    "visible": "Votre accès est ouvert Votre accès au mois est ouvert : vous pouvez poser vos questions à Claire. Clairière, l'orientation après le bac."
+  },
+  "droit-ouvert-pack": {
+    "genre": "droit_ouvert",
+    "sujet": "Votre accès est ouvert",
+    "texte": "Votre accès pack est ouvert : vous pouvez poser vos questions à Claire.\n\nClairière, l'orientation après le bac.",
+    "visible": "Votre accès est ouvert Votre accès pack est ouvert : vous pouvez poser vos questions à Claire. Clairière, l'orientation après le bac."
   },
   "resiliation-date": {
     "genre": "resiliation",

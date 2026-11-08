@@ -18,7 +18,9 @@ export const CATALOGUE: { nom: string; courriel: Courriel }[] = [
   { nom: "ancienne-adresse", courriel: G.courrielAncienneAdresse(A) },
   { nom: "suppression", courriel: G.courrielSuppression(A) },
   { nom: "parent-suppression", courriel: G.courrielParentSuppression(A) },
-  { nom: "droit-ouvert", courriel: G.courrielDroitOuvert(A, "Premium") },
+  // Valeurs réelles de l'offre : « au mois » ou « pack » (outil.ts et console/routes.ts, main 36e1464).
+  { nom: "droit-ouvert-au-mois", courriel: G.courrielDroitOuvert(A, "au mois") },
+  { nom: "droit-ouvert-pack", courriel: G.courrielDroitOuvert(A, "pack") },
   { nom: "resiliation-date", courriel: G.courrielResiliation(A, "05/12/2026") },
   { nom: "resiliation-sans-date", courriel: G.courrielResiliation(A, null) },
   { nom: "fin-acces", courriel: G.courrielFinAcces(A) },
