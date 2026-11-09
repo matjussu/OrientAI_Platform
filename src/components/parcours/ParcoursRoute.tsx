@@ -10,7 +10,7 @@ import * as api from "@/lib/parcours/api"
 import { cheminDeLEtape, etapeDuChemin, modeDuChemin, retourSur } from "@/lib/parcours/routes"
 
 import { coteParcours, Parcours } from "./Parcours"
-import { RenoncerParent } from "./Retractation"
+import { AnnulerParent } from "./Retractation"
 import { StripeCadre, useCadreStripe, type ResultatPaiement } from "./StripeCadre"
 
 /** Le parcours continue sans chargement de page : sans cette relecture, le compte précédent restait dans la barre, et rien ne se synchronisait jusqu'au chargement suivant. */
@@ -65,7 +65,7 @@ function Dedans() {
     let vivant = true
     void api.lireOffres().then((r) => vivant && r.ok && setOffres(r.corps))
     if (jeton) {
-      // Lue avant d'afficher : la scène ne reprend son état de départ qu'une fois. Lien non payé : 404, donc pas de lien vers la rétractation.
+      // Lue avant d'afficher : la scène ne reprend son état de départ qu'une fois. Lien non payé : « rien à rétracter ».
       void Promise.all([api.lireLienParent(jeton), api.lireRetractationParent(jeton)]).then(([r, rt]) => {
         if (!vivant) return
         setRetractationParent(rt.ok ? rt.corps : null)
@@ -192,14 +192,17 @@ function Dedans() {
   const depart = useMemo(() => {
     const base = { etape, mode: modeDuChemin(chemin), ctx: depuis === "bienvenue" || depuis === "compte" ? (depuis === "compte" ? "compte" : "") : depuis, date: "", phase: "type", prenom: "", classe: "", voie: "", offre: lireChoixSur()?.offre ?? "", sans_compte: false, code: "", q: "", vue: "choix" }
     if (!lien) return base
-    const etat = lien.etat === "expire" || lien.etat === "refuse" ? "lien_perime" : lien.etat === "utilise" ? (q.get("action") === "resilier" ? "parent_resil" : "lien_utilise") : "parent"
+    const etat = lien.etat === "expire" || lien.etat === "refuse" ? "lien_perime" : lien.etat === "utilise" ? (q.get("action") === "resilier" || q.get("action") === "annuler" ? "parent_resil" : "lien_utilise") : "parent"
     return { ...base, etape: etat, prenom: lien.prenom ?? "", classe: lien.classe ?? "", offre: lien.offre === "mois" ? "mois" : "pack" }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- l'état de départ ne vaut qu'à l'arrivée
   }, [moiLu, lienLu])
 
   if (jeton ? !lien : moi === undefined) return null
-  // La déclaration du parent, hors de la scène : une page à elle, la même feuille que dans Mon compte (pièce A).
-  if (jeton && q.get("action") === "renoncer") return <RenoncerParent jeton={jeton} offre={retractationParent} retour={() => router.replace(`/parent/${encodeURIComponent(jeton)}`)} />
+  // Annuler, chez le parent (pièce A, décision de Matteo 14859) : pendant le délai, « Annuler » comme le bouton « Résilier » de son e-mail
+  // mènent au choix, hors de la scène. Hors délai, Premium va à l'écran de résiliation de la scène (son état de départ, plus haut).
+  const action = q.get("action")
+  if (jeton && lien?.etat === "utilise" && (action === "annuler" || action === "resilier") && (retractationParent?.possible || lien.offre !== "mois"))
+    return <AnnulerParent jeton={jeton} offre={retractationParent} pack={lien.offre !== "mois"} retour={() => router.replace(`/parent/${encodeURIComponent(jeton)}`)} />
   return (
     <>
       <Parcours depart={depart} reel={reel} machineRef={machine} paiement={cadre.paiement} />

@@ -1,12 +1,15 @@
 /**
- * Rétractation en ligne (ordre 2026-11-09-1455, pièce A), jouée dans Chromium sur un build, à l'ordinateur et au téléphone : le bouton
- * « Renoncer au contrat ici » dans Mon compte, la déclaration, « Confirmer la rétractation », l'accusé ; puis le parent payeur depuis son lien.
+ * Annuler, avec la rétractation (ordre 2026-11-09-1455, pièce A, écran décidé par Matteo 14859 et 14861), jouée dans Chromium sur un
+ * build, à l'ordinateur et au téléphone : un seul bouton « Annuler mon abonnement » (« Annuler mon achat » pour un pack), le choix
+ * « Arrêter tout de suite et être remboursé » / « Garder mon abonnement jusqu'au [date] », la déclaration, « Confirmer l'annulation et le
+ * remboursement », l'accusé. Hors délai, Premium va droit à la résiliation, un pack n'a plus de bouton. Puis le parent payeur, sans compte.
  * Vrai PostgreSQL, vraie session. Aucun moteur, aucun appel payant. Le droit payé est posé en base : sa session Stripe est fictive, donc le
  * remboursement échoue chez Stripe (clé de test) et la déclaration doit tenir quand même, ce que le relevé vérifie.
  *   flock -o /tmp/clairiere-lourd.lock sh -c 'CLAIRIERE_COMPTES=on ./node_modules/.bin/next build && node verify/retractation.verif.mjs'
  * Variables : STRIPE_SECRET_KEY_TEST et STRIPE_PUBLISHABLE_KEY_TEST (clés de test seulement), CAPTURES (dossier des captures).
  */
 import { execFileSync, spawn } from "node:child_process"
+import { createHash } from "node:crypto"
 import { mkdirSync } from "node:fs"
 import { join } from "node:path"
 
@@ -23,7 +26,7 @@ const cleTest = process.env.STRIPE_SECRET_KEY_TEST ?? ""
 if (!/^(sk|rk)_test_/.test(cleTest)) throw new Error("STRIPE_SECRET_KEY_TEST (clé de test) requise")
 
 const psql = (sql) => execFileSync("docker", ["exec", "clairiere-dev", "psql", "-U", "clairiere", "-d", "postgres", "-c", sql], { stdio: "pipe" })
-const base = (sql) => execFileSync("docker", ["exec", "clairiere-dev", "psql", "-U", "clairiere", "-d", NOM, "-Atc", sql], { encoding: "utf8" }).trim()
+const base = (sql) => execFileSync("docker", ["exec", "clairiere-dev", "psql", "-U", "clairiere", "-d", NOM, "-Atc", sql], { encoding: "utf8" }).trim().split("\n")[0]
 const enfants = []
 const attendre = async (url, ms = 120_000) => {
   const fin = Date.now() + ms
@@ -44,6 +47,7 @@ const api = (p, chemin, methode = "GET", corps) => p.evaluate(async ([c, m, b]) 
 async function eleve(p, email, naissance) {
   await p.goto(`${BASE}/`)
   await p.waitForSelector('html[data-coquille="prete"]')
+  await api(p, "/auth/sign-out", "POST", {})
   await api(p, "/auth/email-otp/send-verification-otp", "POST", { email, type: "sign-in" })
   const { corps } = await api(p, `/dev/courriels?a=${encodeURIComponent(email)}`)
   const r = await api(p, "/auth/sign-in/email-otp", "POST", { email, otp: /(\d{6})/.exec(corps.courriels[0].sujet)[1] })
@@ -51,8 +55,19 @@ async function eleve(p, email, naissance) {
   for (const champs of [{ naissance }, { classe: "Licence 1", voie: "Droit" }, { prenom: "Léa", fini: true }]) await api(p, "/v1/profil", "PATCH", champs)
   return base(`SELECT id FROM comptes WHERE email = '${email}'`)
 }
-const poserAchat = (compte, payeur) =>
-  base(`INSERT INTO droits (compte_id, source, offre, payeur, stripe_abonnement, stripe_client, cle_idempotence) VALUES ('${compte}', 'paiement', 'mois', '${payeur}', 'sub_verif_${compte}', 'cus_verif_${compte}', 'session:cs_test_verif_${compte}') RETURNING id`).split("\n")[0]
+const poserAchat = (compte, payeur, offre = "mois") =>
+  base(`INSERT INTO droits (compte_id, source, offre, payeur, fin_le, stripe_abonnement, stripe_client, cle_idempotence) VALUES ('${compte}', 'paiement', '${offre}', '${payeur}', ${offre === "pack" ? "now() + interval '300 days'" : "NULL"}, ${offre === "mois" ? `'sub_verif_${compte}'` : "NULL"}, 'cus_verif_${compte}', 'session:cs_test_verif_${compte}') RETURNING id`)
+/** Un e-mail affiché, rendu comme le verrait le destinataire, puis capturé. */
+async function capturerCourriel(p, a, genre, fichier) {
+  const { corps } = await api(p, `/dev/courriels?a=${encodeURIComponent(a)}`)
+  const m = corps.courriels.find((x) => x.genre === genre)
+  if (!m) return null
+  const q = await p.context().newPage()
+  await q.setContent(m.html, { waitUntil: "load" })
+  await q.screenshot({ path: join(CAPTURES, fichier), fullPage: true })
+  await q.close()
+  return m
+}
 
 const pages = []
 let code = 1
@@ -72,112 +87,139 @@ try {
   enfants.push(site)
   await attendre(`${BASE}/api/health`)
 
-  // ---- L'élève, à l'ordinateur puis au téléphone ----
-  for (const [cote, appareil, zone] of [["ordi", { width: 1440, height: 900 }, '[data-compte="ordi"]'], ["tel", "mobile", '[data-compte="tel"]']]) {
+  for (const [cote, appareil, zone] of [["tel", "mobile", '[data-compte="tel"]'], ["ordi", { width: 1440, height: 900 }, '[data-compte="ordi"]']]) {
     const s = await launchPage({ device: appareil })
     pages.push(s)
     const p = s.page
+    const z = p.locator(zone)
+    const bouton = (nom) => z.getByRole("button", { name: nom, exact: true })
+
+    // ---- Premium pendant le délai : le choix, puis la déclaration ----
     const email = `retract-${cote}-${process.pid}@exemple.test`
     const compte = await eleve(p, email, "2000-03-14")
     const droit = poserAchat(compte, "eleve")
     await p.goto(`${BASE}/compte`)
-    const z = p.locator(zone)
-    const bouton = z.getByRole("button", { name: "Renoncer au contrat ici" })
-    await bouton.waitFor({ timeout: 30_000 })
-    check(await bouton.isVisible(), `${cote} : « Renoncer au contrat ici » visible dans Mon compte`)
-    check(/jusqu'au \d+ \S+ inclus/.test(await z.getByText("Vous avez 14 jours pour renoncer").textContent()), `${cote} : la ligne dit jusqu'à quand`)
-    await bouton.scrollIntoViewIfNeeded()
+    await bouton("Annuler mon abonnement").waitFor({ timeout: 30_000 })
+    check((await bouton("Résilier").count()) === 0 && (await bouton("Renoncer au contrat ici").count()) === 0, `${cote} : un seul bouton, « Annuler mon abonnement », plus de « Résilier » ni de « Renoncer »`)
+    check(!/\d+ jours?|jusqu'au/.test(await z.locator(".regl-ligne").filter({ has: p.getByRole("button", { name: "Annuler mon abonnement", exact: true }) }).first().textContent()), `${cote} : pas de compte à rebours sur la ligne`)
+    await bouton("Annuler mon abonnement").evaluate((b) => b.scrollIntoView({ block: "center" }))
     await settle(p)
     await p.screenshot({ path: join(CAPTURES, `${cote}-1-mon-compte.png`) })
 
-    await bouton.click()
-    const feuille = z.getByRole("dialog", { name: "Renoncer au contrat" })
+    await bouton("Annuler mon abonnement").click()
+    const choix = z.getByRole("dialog", { name: "Annuler mon abonnement" })
+    await choix.waitFor()
+    check(await choix.getByRole("button", { name: "Arrêter tout de suite et être remboursé" }).isVisible(), `${cote} : choix 1, « Arrêter tout de suite et être remboursé »`)
+    const garder = choix.getByRole("button", { name: /^Garder mon abonnement jusqu'au \d+ \S+ \d{4}$/ })
+    check(await garder.isVisible(), `${cote} : choix 2, « Garder mon abonnement jusqu'au <date> »`)
+    await settle(p)
+    await p.screenshot({ path: join(CAPTURES, `${cote}-2-choix.png`) })
+
+    await choix.getByRole("button", { name: "Arrêter tout de suite et être remboursé" }).click()
+    const feuille = z.getByRole("dialog", { name: "Arrêter et être remboursé" })
     await feuille.waitFor()
     check((await feuille.getByLabel("Prénom", { exact: true }).inputValue()) === "Léa", `${cote} : prénom prérempli`)
     check((await feuille.getByLabel("E-mail pour recevoir l'accusé de réception").inputValue()) === email, `${cote} : adresse de l'accusé préremplie`)
-    check((await feuille.textContent()).includes(`(référence C-${droit})`), `${cote} : le contrat visé est nommé avec sa référence`)
-    // Défaut vu à la première capture du 09/11 : « 23 novembreinclus », l'espace perdue à la compilation.
-    check(/jusqu'au \d+ [a-zéû]+ inclus,/.test(await feuille.textContent()), `${cote} : « jusqu'au <date> inclus », espace comprise`)
+    check((await feuille.textContent()).includes(`(référence C-${droit})`), `${cote} : l'achat visé est nommé avec sa référence`)
+    check(!/rétract|jusqu'au/i.test(await feuille.textContent()), `${cote} : ni jargon ni compte à rebours dans la déclaration`)
     await settle(p)
-    await p.screenshot({ path: join(CAPTURES, `${cote}-2-declaration.png`) })
+    await p.screenshot({ path: join(CAPTURES, `${cote}-3-declaration.png`) })
 
-    // Sans nom : refusé à l'écran, rien n'est envoyé.
-    await feuille.getByRole("button", { name: "Confirmer la rétractation" }).click()
+    const confirmer = feuille.getByRole("button", { name: "Confirmer l'annulation et le remboursement" })
+    await confirmer.click()
     check((await feuille.getByRole("status").textContent()).includes("prénom et votre nom"), `${cote} : sans nom, la feuille le dit`)
     check(base(`SELECT count(*) FROM retractations WHERE compte_id = '${compte}'`) === "0", `${cote} : sans nom, rien en base`)
-
     await feuille.getByLabel("Nom", { exact: true }).fill("Martin")
-    await feuille.getByRole("button", { name: "Confirmer la rétractation" }).click()
-    const recue = z.getByRole("dialog", { name: "Rétractation reçue" })
-    await recue.waitFor({ timeout: 30_000 })
-    check((await recue.textContent()).includes(email), `${cote} : l'écran dit où part l'accusé`)
+    await confirmer.click()
+    const fait = z.getByRole("dialog", { name: "C'est annulé" })
+    await fait.waitFor({ timeout: 30_000 })
+    check((await fait.textContent()).includes(email), `${cote} : l'écran dit où part l'accusé`)
     await settle(p)
-    await p.screenshot({ path: join(CAPTURES, `${cote}-3-recue.png`) })
+    await p.screenshot({ path: join(CAPTURES, `${cote}-4-confirmation.png`) })
 
     check(base(`SELECT ferme_le IS NOT NULL AND motif_fermeture = 'retracte' FROM droits WHERE id = ${droit}`) === "t", `${cote} : l'accès payant est fermé en base`)
     check(base(`SELECT count(*) FROM retractations WHERE compte_id = '${compte}' AND accuse_envoye_le IS NOT NULL`) === "1", `${cote} : une déclaration, accusé envoyé`)
     // Session fictive : Stripe refuse, la ligne reste à finir et Matteo est prévenu. C'est le chemin de panne, vu de bout en bout.
     check(base(`SELECT rembourse_le IS NULL AND derniere_erreur LIKE 'remboursement%' FROM retractations WHERE compte_id = '${compte}'`) === "t", `${cote} : remboursement en panne noté pour la tâche`)
-    const { corps: acc } = await api(p, `/dev/courriels?a=${encodeURIComponent(email)}`)
-    const accuse = acc.courriels.find((m) => m.genre === "accuse_retractation")
+    const accuse = await capturerCourriel(p, email, "accuse_retractation", `${cote}-5-mail-accuse.png`)
     check(Boolean(accuse) && accuse.texte.includes("Nom : Martin") && /à \d{2}:\d{2} \(heure de Paris\)/.test(accuse.texte), `${cote} : accusé avec la déclaration, la date et l'heure`)
     const { corps: al } = await api(p, `/dev/courriels?a=${encodeURIComponent("matteo@exemple.test")}`)
     check(al.courriels.some((m) => m.sujet.includes("retractation")), `${cote} : Matteo prévenu de la panne`)
+    await fait.getByRole("button", { name: "Fermer" }).click()
+    check((await bouton("Annuler mon abonnement").count()) === 0, `${cote} : après l'annulation, plus de bouton`)
 
-    await recue.getByRole("button", { name: "Fermer" }).click()
-    check((await z.getByRole("button", { name: "Renoncer au contrat ici" }).count()) === 0, `${cote} : après la rétractation, plus de bouton`)
-    await settle(p)
-    await p.screenshot({ path: join(CAPTURES, `${cote}-4-apres.png`) })
-
-    // Hors délai : un second compte, achat d'il y a 20 jours.
-    const email2 = `retract-${cote}-tard-${process.pid}@exemple.test`
-    await api(p, "/auth/sign-out", "POST", {})
-    const compte2 = await eleve(p, email2, "2000-03-14")
+    // ---- Premium pendant le délai : « Garder » est la résiliation ----
+    const compte2 = await eleve(p, `retract-${cote}-garde-${process.pid}@exemple.test`, "2000-03-14")
     poserAchat(compte2, "eleve")
-    base(`UPDATE droits SET debut_le = now() - interval '20 days' WHERE compte_id = '${compte2}'`)
     await p.goto(`${BASE}/compte`)
-    await z.getByRole("button", { name: "Résilier" }).first().waitFor({ timeout: 30_000 })
-    check((await z.getByRole("button", { name: "Renoncer au contrat ici" }).count()) === 0, `${cote} : après le délai, pas de bouton`)
+    await bouton("Annuler mon abonnement").click()
+    const resiliation = p.waitForRequest((r) => r.url().endsWith("/api/v1/abonnement/resilier") && r.method() === "POST", { timeout: 15_000 })
+    await z.getByRole("dialog", { name: "Annuler mon abonnement" }).getByRole("button", { name: /^Garder mon abonnement/ }).click()
+    check(Boolean(await resiliation.catch(() => null)), `${cote} : « Garder mon abonnement » lance la résiliation`)
+    check(base(`SELECT count(*) FROM retractations WHERE compte_id = '${compte2}'`) === "0", `${cote} : « Garder » ne rétracte rien`)
+
+    // ---- Premium après le délai : droit à la résiliation, sans choix ----
+    const compte3 = await eleve(p, `retract-${cote}-tard-${process.pid}@exemple.test`, "2000-03-14")
+    poserAchat(compte3, "eleve")
+    base(`UPDATE droits SET debut_le = now() - interval '40 days' WHERE compte_id = '${compte3}'`)
+    await p.goto(`${BASE}/compte`)
+    await bouton("Annuler mon abonnement").click()
+    await z.getByRole("dialog").filter({ hasText: "Résilier Premium" }).waitFor({ timeout: 15_000 })
+    check((await z.getByRole("button", { name: "Arrêter tout de suite et être remboursé" }).count()) === 0, `${cote} : après le délai, le bouton mène droit à la résiliation`)
+
+    // ---- Pack pendant puis après le délai ----
+    const compte4 = await eleve(p, `retract-${cote}-pack-${process.pid}@exemple.test`, "2000-03-14")
+    poserAchat(compte4, "eleve", "pack")
+    await p.goto(`${BASE}/compte`)
+    await bouton("Annuler mon achat").click()
+    const choixPack = z.getByRole("dialog", { name: "Annuler mon achat" })
+    await choixPack.waitFor()
+    check((await choixPack.getByRole("button", { name: "Arrêter tout de suite et être remboursé" }).count()) === 1 && (await choixPack.getByRole("button", { name: /^Garder/ }).count()) === 0, `${cote} : pack, un seul choix, être remboursé`)
+    await choixPack.getByRole("button", { name: "Retour" }).click()
+    base(`UPDATE droits SET debut_le = now() - interval '40 days' WHERE compte_id = '${compte4}'`)
+    await p.goto(`${BASE}/compte`)
+    await z.getByRole("button", { name: "Saisir" }).waitFor({ timeout: 30_000 })
+    check((await bouton("Annuler mon achat").count()) === 0, `${cote} : pack après le délai, plus de bouton`)
     check(s.consoleErrors.length === 0, `${cote} : 0 erreur console${s.consoleErrors.length ? ` (${s.consoleErrors.slice(0, 2).join(" | ")})` : ""}`)
   }
 
   // ---- Le parent qui a payé, sans compte, depuis son lien ----
-  for (const [cote, appareil] of [["ordi", { width: 1440, height: 900 }], ["tel", "mobile"]]) {
+  for (const [cote, appareil] of [["tel", "mobile"], ["ordi", { width: 1440, height: 900 }]]) {
     const s = await launchPage({ device: appareil })
     pages.push(s)
     const p = s.page
-    const email = `retract-mineur-${cote}-${process.pid}@exemple.test`
-    const compte = await eleve(p, email, `${new Date().getFullYear() - 16}-03-14`)
+    const compte = await eleve(p, `retract-mineur-${cote}-${process.pid}@exemple.test`, `${new Date().getFullYear() - 16}-03-14`)
     await api(p, "/auth/sign-out", "POST", {})
     const jeton = `jeton-verif-${cote}-${process.pid}`
-    const hache = execFileSync("node", ["-e", `process.stdout.write(require("node:crypto").createHash("sha256").update(${JSON.stringify(jeton)}).digest("hex"))`], { encoding: "utf8" })
-    base(`INSERT INTO liens_parent (id, jeton_hache, compte_id, email_parent, offre, expire_le, etat) VALUES ('lien-${cote}-${process.pid}', '${hache}', '${compte}', 'parent-${cote}@exemple.test', 'mois', now() + interval '7 days', 'paye')`)
+    base(`INSERT INTO liens_parent (id, jeton_hache, compte_id, email_parent, offre, expire_le, etat) VALUES ('lien-${cote}-${process.pid}', '${createHash("sha256").update(jeton).digest("hex")}', '${compte}', 'parent-${cote}@exemple.test', 'mois', now() + interval '7 days', 'paye')`)
     poserAchat(compte, "parent")
 
     await p.goto(`${BASE}/parent/${jeton}`)
-    const lien = p.getByRole("link", { name: "Renoncer au contrat ici" }).filter({ visible: true })
+    const lien = p.getByRole("link", { name: "Annuler l'abonnement" }).filter({ visible: true })
     await lien.first().waitFor({ timeout: 30_000 })
-    check((await lien.count()) === 1, `parent ${cote} : « Renoncer au contrat ici » sur l'écran du lien utilisé`)
+    check((await lien.count()) === 1, `parent ${cote} : « Annuler l'abonnement » sur l'écran du lien utilisé`)
     await settle(p)
     await p.screenshot({ path: join(CAPTURES, `parent-${cote}-1-lien.png`) })
     await lien.first().click()
-    const feuille = p.getByRole("dialog", { name: "Renoncer au contrat" })
-    await feuille.waitFor({ timeout: 30_000 })
+    const choix = p.getByRole("dialog", { name: "Annuler l'abonnement" })
+    await choix.waitFor({ timeout: 30_000 })
+    check(await choix.getByRole("button", { name: /^Garder l'abonnement jusqu'au/ }).isVisible(), `parent ${cote} : les deux choix, « Garder l'abonnement jusqu'au »`)
+    await settle(p)
+    await p.screenshot({ path: join(CAPTURES, `parent-${cote}-2-choix.png`) })
+    await choix.getByRole("button", { name: "Arrêter tout de suite et être remboursé" }).click()
+    const feuille = p.getByRole("dialog", { name: "Arrêter et être remboursé" })
+    await feuille.waitFor()
     check((await feuille.getByLabel("Prénom", { exact: true }).inputValue()) === "", `parent ${cote} : le prénom de l'élève n'est pas prérempli à sa place`)
     check((await feuille.getByLabel("E-mail pour recevoir l'accusé de réception").inputValue()) === `parent-${cote}@exemple.test`, `parent ${cote} : son adresse préremplie`)
-    await settle(p)
-    await p.screenshot({ path: join(CAPTURES, `parent-${cote}-2-declaration.png`) })
     await feuille.getByLabel("Prénom", { exact: true }).fill("Anne")
     await feuille.getByLabel("Nom", { exact: true }).fill("Martin")
-    await feuille.getByRole("button", { name: "Confirmer la rétractation" }).click()
-    await p.getByRole("dialog", { name: "Rétractation reçue" }).waitFor({ timeout: 30_000 })
-    await settle(p)
-    await p.screenshot({ path: join(CAPTURES, `parent-${cote}-3-recue.png`) })
+    await feuille.getByRole("button", { name: "Confirmer l'annulation et le remboursement" }).click()
+    await p.getByRole("dialog", { name: "C'est annulé" }).waitFor({ timeout: 30_000 })
     check(base(`SELECT count(*) FROM retractations WHERE compte_id = '${compte}' AND par = 'parent' AND accuse_envoye_le IS NOT NULL`) === "1", `parent ${cote} : déclaration enregistrée, accusé envoyé`)
-    // Revenir au lien : l'écran ne propose plus la rétractation.
-    await p.goto(`${BASE}/parent/${jeton}`)
-    await p.getByText("Ce lien a déjà servi").first().waitFor({ timeout: 30_000 })
-    check((await p.getByRole("link", { name: "Renoncer au contrat ici" }).filter({ visible: true }).count()) === 0, `parent ${cote} : après la rétractation, plus de lien`)
+    // Le bouton « Résilier » de son e-mail, après coup : plus de remboursement à offrir, l'écran le dit.
+    await p.goto(`${BASE}/parent/${jeton}?action=resilier`)
+    await p.getByText(/C'est annulé|Résilier Premium/).filter({ visible: true }).first().waitFor({ timeout: 30_000 })
+    check((await p.getByRole("button", { name: "Arrêter tout de suite et être remboursé" }).count()) === 0, `parent ${cote} : après l'annulation, plus de remboursement offert`)
     check(s.consoleErrors.length === 0, `parent ${cote} : 0 erreur console${s.consoleErrors.length ? ` (${s.consoleErrors.slice(0, 2).join(" | ")})` : ""}`)
   }
   code = 0

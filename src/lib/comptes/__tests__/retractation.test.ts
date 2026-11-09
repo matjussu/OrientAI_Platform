@@ -191,6 +191,27 @@ describe("l'élève se rétracte depuis Mon compte", () => {
     expect(await droitOuvert(a.id)).not.toBeNull()
   })
 
+  it("un renouvellement mensuel ne rouvre pas le délai : il compte depuis l'achat initial", async () => {
+    const a = await abonne()
+    doublerStripe()
+    // Abonné depuis 40 jours : le renouvellement du mois 2 vient d'être payé (facture du cycle, aucun nouveau droit).
+    await reculerAchat(a.id, 40)
+    const facture = { id: `in_cycle_${a.id}`, object: "invoice", billing_reason: "subscription_cycle", attempt_count: 1, status: "paid", parent: { subscription_details: { subscription: a.sub } } }
+    expect((await webhook(evenement("invoice.paid", facture))).status).toBe(200)
+    const { rows } = await base().query("SELECT count(*)::int AS n FROM droits WHERE compte_id = $1", [a.id])
+    expect(rows[0].n).toBe(1)
+    expect((await appeler("GET", "/v1/retractation", undefined, a.cookie)).corps).toMatchObject({ possible: false })
+  })
+
+  it("Premium : le contrat donne la fin du mois payé, pour « Garder mon abonnement jusqu'au »", async () => {
+    const a = await abonne()
+    const { corps } = await appeler("GET", "/v1/retractation", undefined, a.cookie)
+    const achat = new Date(corps.contrat.achete_le)
+    const fin = new Date(achat)
+    fin.setUTCMonth(fin.getUTCMonth() + 1)
+    expect(corps.contrat.fin_mois_paye).toBe(fin.toISOString())
+  })
+
   it("levier : hors délai, la fonction reste ouverte", async () => {
     const a = await abonne()
     await reculerAchat(a.id, 20)

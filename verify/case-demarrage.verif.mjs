@@ -141,6 +141,13 @@ try {
     const { corps } = await api(p, `/dev/courriels?a=${encodeURIComponent(email)}`)
     const merci = corps.courriels.find((m) => m.genre === "merci_achat")
     check(Boolean(merci) && /prenne effet dès maintenant, le \d+ \S+ \d{4} à \d{2}:\d{2}/.test(merci.texte), "ordi : le remerciement confirme la demande, date et heure")
+    // Le remerciement, rendu au format téléphone, pour les captures de Matteo.
+    if (merci) {
+      const t = await launchPage({ device: "mobile" })
+      await t.page.setContent(merci.html, { waitUntil: "load" })
+      await t.page.screenshot({ path: join(CAPTURES, "mail-merci-avec-case.png"), fullPage: true })
+      await t.close()
+    }
 
     // La rétractation de la pièce A, jusqu'au vrai remboursement de Stripe (mode test).
     const r = await api(p, "/v1/retractation", "POST", { prenom: "Léa", nom: "Martin", email })
