@@ -91,7 +91,8 @@ export class MachineCompte extends Component {
     v.peut_annuler = mois_actif || rembourse_possible;
     v.titre_annuler = pack ? v.nom_pack : 'Premium';
     v.bouton_annuler = pack ? 'Annuler mon achat' : 'Annuler mon abonnement';
-    v.txt_annuler = pack ? "L'accès s'arrête et vous êtes remboursé." : s.mineur && s.payeur !== 'seul' ? 'Votre parent a aussi reçu un lien pour le faire.' : 'Sans frais, quand vous voulez.';
+    /* Sous « Premium », plus de sous-titre (Matteo 14892) ; le mineur dont le parent paie garde l'information utile. */
+    v.txt_annuler = pack ? "L'accès s'arrête et vous êtes remboursé." : s.mineur && s.payeur !== 'seul' ? 'Votre parent a aussi reçu un lien pour le faire.' : '';
     v.ouvre_annuler = () => this.setState({ feuille: rembourse_possible ? 'annuler' : 'resilier' });
     v.feuille_annuler = s.feuille === 'annuler';
     v.feuille_renoncer = s.feuille === 'renoncer' && rembourse_possible;

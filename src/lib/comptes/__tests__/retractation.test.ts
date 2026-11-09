@@ -164,8 +164,17 @@ describe("l'élève se rétracte depuis Mon compte", () => {
   it("une déclaration incomplète est refusée sans rien fermer", async () => {
     const a = await abonne()
     doublerStripe()
-    for (const d of [{ prenom: "Léa", nom: "", email: a.email }, { prenom: "Léa", nom: "Martin", email: "pas-une-adresse" }]) expect((await appeler("POST", "/v1/retractation", d, a.cookie)).statut).toBe(400)
+    for (const d of [{ prenom: "", nom: "Martin", email: a.email }, { prenom: "Léa", nom: "Martin", email: "pas-une-adresse" }]) expect((await appeler("POST", "/v1/retractation", d, a.cookie)).statut).toBe(400)
     expect(await droitOuvert(a.id)).not.toBeNull()
+  })
+
+  it("le nom est facultatif : sans lui, la déclaration passe et l'accusé n'a pas de ligne Nom vide", async () => {
+    const a = await abonne()
+    doublerStripe()
+    expect((await appeler("POST", "/v1/retractation", { prenom: "Léa", nom: "", email: "sans-nom@exemple.test" }, a.cookie)).corps).toMatchObject({ ok: true, accuse: true })
+    const [accuse] = (await courriels("sans-nom@exemple.test")).filter((m) => m.genre === "accuse_retractation")
+    expect(accuse.texte).toContain("Prénom : Léa")
+    expect(accuse.texte).not.toContain("Nom :")
   })
 
   it("avec la demande de commencer tout de suite, seule la part non fournie revient", async () => {

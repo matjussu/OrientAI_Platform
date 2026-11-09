@@ -105,16 +105,18 @@ export const courrielAccuseRetractation = (a: string, d: { prenom: string; nom: 
   const lignes = [
     `Nous avons bien reçu votre rétractation, envoyée le ${d.date} à ${d.heure} (heure de Paris).`,
     "Votre déclaration :",
-    `Nom : ${d.nom}`,
+    // Nom facultatif : sans nom, pas de ligne vide qui ferait croire à un oubli de notre part.
+    ...(d.nom ? [`Nom : ${d.nom}`] : []),
     `Prénom : ${d.prenom}`,
     `Contrat : ${d.contrat}`,
     `Adresse pour cet accusé : ${d.email}`,
     "Le contrat s'arrête, et l'accès payant avec lui. Le remboursement part sur le moyen de paiement utilisé pour l'achat, au plus tard 14 jours après votre rétractation.",
   ]
+  const fin = lignes.length - 1
   return message(a, "accuse_retractation", "Votre rétractation est bien reçue", lignes, [
     { p: echapper(lignes[0]) },
-    { p: `<b>${echapper(lignes[1])}</b><br>${lignes.slice(2, 6).map(echapper).join("<br>")}` },
-    { p: echapper(lignes[6]) },
+    { p: `<b>${echapper(lignes[1])}</b><br>${lignes.slice(2, fin).map(echapper).join("<br>")}` },
+    { p: echapper(lignes[fin]) },
   ])
 }
 
