@@ -278,10 +278,10 @@ async function envoyerAccuse(r: LigneRetractation): Promise<void> {
  * Le paiement de l'achat, lu chez Stripe depuis sa session. Formes mesurées le 09/11 en mode test (API 2026-10-28) : une facture relue
  * avec `expand: ["payments"]` porte `payments.data[0].payment.payment_intent`. Session de paiement d'un pack : `payment_intent` (types du
  * SDK 23.1.0, non joué en réel).
- * Délai mesuré le 09/11 (verify/case-demarrage.verif.mjs, événements du compte de test) : `checkout.session.completed` à 15:34:20, le lien
- * de la facture à son paiement (`invoice_payment.paid`) à 15:34:32 seulement ; une rétractation à 15:34:20,7 trouvait une facture sans
- * paiement. Repli : le paiement réussi du client que Checkout a créé pour cette session (`payment_intent.succeeded` à 15:34:18), créé
- * après elle. Sans l'un ni l'autre, l'erreur remonte et la tâche quotidienne réessaie.
+ * Repli : le paiement réussi du client que Checkout a créé pour cette session, créé après elle. Pourquoi : dans les événements du compte
+ * de test (09/11), `invoice_payment.paid` arrive 12 s après `checkout.session.completed`. Que `payments` soit VIDE dans cet intervalle
+ * n'est pas mesuré : l'échec observé à ce moment-là venait de la clé d'idempotence (voir `rembourser`). Mesure faite par
+ * verify/case-demarrage.verif.mjs, qui relit la facture à l'instant du paiement. Sans l'un ni l'autre, l'erreur remonte et la tâche réessaie.
  */
 async function paiementDeLAchat(sessionId: string): Promise<Stripe.PaymentIntent> {
   const s = stripe()
@@ -313,8 +313,10 @@ async function rembourser(r: LigneRetractation): Promise<void> {
   const finPeriode = r.offre === "mois" ? unMoisApres(achat) : r.droit_fin_le ? new Date(r.droit_fin_le) : unMoisApres(achat)
   const montant = montantARembourser({ paye, achat, finPeriode, declaration: new Date(r.declaree_le), demarrageImmediat: r.demarrage_immediat })
   let refund: string | null = null
-  // Clé d'idempotence par déclaration : rejoué, Stripe rend le même remboursement (mesuré le 09/11, même id rendu), jamais un second.
-  if (montant > 0) refund = (await stripe().refunds.create({ payment_intent: pi.id, amount: montant, metadata: { retractation: r.id } }, { idempotencyKey: sabotage("retractation_double_remboursement") ? undefined : `retractation:${r.id}` })).id
+  // Clé d'idempotence par ACHAT (la session Stripe) : rejoué, Stripe rend le même remboursement (mesuré le 09/11, même id rendu), jamais un
+  // second. Pas l'id de la ligne : Stripe garde ses clés 24 h pour tout le compte, et une autre base sur le même compte (préversion, base
+  // restaurée, base de test) repart à 1. Mesuré le 09/11 : « Keys for idempotent requests can only be used with the same parameters », remboursement bloqué.
+  if (montant > 0) refund = (await stripe().refunds.create({ payment_intent: pi.id, amount: montant, metadata: { retractation: r.id, session: r.session_stripe } }, { idempotencyKey: sabotage("retractation_double_remboursement") ? undefined : `retractation:${r.session_stripe}` })).id
   await base().query("UPDATE retractations SET montant_paye = $2, montant_rembourse = $3, remboursement_stripe = $4, rembourse_le = now(), derniere_erreur = NULL WHERE id = $1", [r.id, paye, montant, refund])
 }
 

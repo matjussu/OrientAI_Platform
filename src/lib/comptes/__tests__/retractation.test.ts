@@ -136,7 +136,7 @@ describe("l'élève se rétracte depuis Mon compte", () => {
     expect(s.session).toHaveBeenCalledWith(`cs_${a.id}`)
     const [params, options] = s.rembourser.mock.calls[0] as unknown as [{ payment_intent: string; amount: number }, { idempotencyKey?: string }]
     expect(params).toMatchObject({ payment_intent: `pi_in_cs_${a.id}`, amount: 490 })
-    expect(options.idempotencyKey).toMatch(/^retractation:\d+$/)
+    expect(options.idempotencyKey).toBe(`retractation:cs_${a.id}`)
 
     // L'accusé : à l'adresse déclarée, avec la déclaration, sa date et son heure (D221-5).
     const [accuse] = (await courriels("accuse@exemple.test")).filter((m) => m.genre === "accuse_retractation")
