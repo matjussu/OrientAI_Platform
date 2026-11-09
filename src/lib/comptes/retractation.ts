@@ -187,6 +187,8 @@ export interface Declaration {
   prenom: string
   nom: string
   email: string
+  /** « Pourquoi partez-vous ? », facultatif (Matteo 14894) : chiffré avec la déclaration, jamais dans l'accusé ni dans la console. */
+  raison?: string
 }
 
 export type ResultatRetractation =
@@ -198,9 +200,9 @@ const COURRIEL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 export function validerDeclaration(x: unknown): Declaration | null {
   const o = (x ?? {}) as Record<string, unknown>
   const champ = (k: string) => (typeof o[k] === "string" ? (o[k] as string).trim() : "")
-  const d = { prenom: champ("prenom").slice(0, 80), nom: champ("nom").slice(0, 80), email: champ("email").slice(0, 200).toLowerCase() }
-  // Nom facultatif (Matteo 14892, D221-5 : « permettre [...] de fournir ou de confirmer ») ; le prénom vient prérempli.
-  if (!d.prenom || !COURRIEL.test(d.email)) return null
+  const raison = champ("raison").slice(0, 500)
+  const d: Declaration = { prenom: champ("prenom").slice(0, 80), nom: champ("nom").slice(0, 80), email: champ("email").slice(0, 200).toLowerCase(), ...(raison ? { raison } : {}) }
+  if (!d.prenom || !d.nom || !COURRIEL.test(d.email)) return null
   return d
 }
 
@@ -278,7 +280,8 @@ async function envoyerAccuse(r: LigneRetractation): Promise<void> {
   const cle = await cleDuCompte(base(), r.compte_id)
   const decl = JSON.parse(dechiffrer(r.declaration_chiffree, cle, contexteDeclaration(r.id))) as Declaration & { contrat: string }
   const le = new Date(r.declaree_le)
-  await envoyerCourriel(courrielAccuseRetractation(decl.email, { ...decl, date: dateLongue(le), heure: heureParis(le) }))
+  // La raison de départ reste dans la déclaration chiffrée : l'accusé ne reprend que ce que D221-5 demande.
+  await envoyerCourriel(courrielAccuseRetractation(decl.email, { prenom: decl.prenom, nom: decl.nom, contrat: decl.contrat, email: decl.email, date: dateLongue(le), heure: heureParis(le) }))
   await base().query("UPDATE retractations SET accuse_envoye_le = now() WHERE id = $1", [r.id])
 }
 
