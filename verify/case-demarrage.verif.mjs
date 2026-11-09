@@ -9,6 +9,8 @@
 import { execFileSync, spawn } from "node:child_process"
 import { createHash } from "node:crypto"
 import { mkdirSync } from "node:fs"
+
+import Stripe from "stripe"
 import { join } from "node:path"
 
 import { freePort, killPort, launchPage, makeCheck, settle } from "/home/matteo_linux/projets/.claude/verify-kit/harness.mjs"
@@ -124,6 +126,14 @@ try {
     await p.locator(".pa-pay").filter({ visible: true }).click()
     const droit = await jusqua(() => base(`SELECT demarrage_immediat_le IS NOT NULL FROM droits WHERE compte_id = '${compte}'`) === "t", 60_000)
     check(droit, "ordi : payé, le droit porte la date de la demande")
+    // Mesure (justification du repli de retractation.ts) : la facture a-t-elle déjà son paiement quand le droit s'ouvre ?
+    {
+      const sid = base(`SELECT substr(cle_idempotence, 9) FROM droits WHERE compte_id = '${compte}'`)
+      const st = new Stripe(sk)
+      const ses = await st.checkout.sessions.retrieve(sid)
+      const f = ses.invoice ? await st.invoices.retrieve(typeof ses.invoice === "string" ? ses.invoice : ses.invoice.id, { expand: ["payments"] }) : null
+      console.log(`MESURE ${new Date().toISOString()} facture ${f?.id ?? "aucune"} : ${f?.payments?.data?.length ?? 0} paiement(s) rattaché(s) à l'ouverture du droit`)
+    }
     check(base(`SELECT (SELECT demarrage_immediat_le FROM droits WHERE compte_id = '${compte}') = (SELECT donne_le FROM consentements WHERE compte_id = '${compte}' AND sujet = 'demarrage_immediat' ORDER BY id DESC LIMIT 1)`) === "t", "ordi : c'est la date de la coche, écrite avant le paiement")
     await p.getByText("C'est bon", { exact: false }).filter({ visible: true }).first().waitFor({ timeout: 30_000 })
     await settle(p)
@@ -134,7 +144,7 @@ try {
 
     // La rétractation de la pièce A, jusqu'au vrai remboursement de Stripe (mode test).
     const r = await api(p, "/v1/retractation", "POST", { prenom: "Léa", nom: "Martin", email })
-    check(r.statut === 200 && r.corps.rembourse === true, `ordi : rétractation, remboursement parti (${JSON.stringify(r.corps).slice(0, 120)})`)
+    check(r.statut === 200 && r.corps.rembourse === true, `ordi : rétractation, remboursement parti (${JSON.stringify(r.corps).slice(0, 120)}) ${base(`SELECT coalesce(derniere_erreur, '') FROM retractations WHERE compte_id = '${compte}'`)}`)
     const ligne = base(`SELECT montant_paye || ':' || montant_rembourse || ':' || coalesce(remboursement_stripe, '') || ':' || (abonnement_annule_le IS NOT NULL) FROM retractations WHERE compte_id = '${compte}'`)
     const [paye, rendu, re, annule] = ligne.split(":")
     check(paye === "490" && rendu === "490" && re.startsWith("re_") && annule === "true", `ordi : Stripe a payé 490, rendu ${rendu} (0 jour écoulé), remboursement ${re.slice(0, 6)}..., abonnement annulé`)
