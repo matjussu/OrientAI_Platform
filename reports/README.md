@@ -2,7 +2,7 @@
 
 Ce dossier reçoit les sorties des scripts de qualité automatisée :
 
-- `axe.json` — rapport vitest-axe (généré par `pnpm test:a11y`, gitignored)
+- `axe.json` : rapport axe-core de la V3, écran par écran (généré par `pnpm test:a11y`, soit verify/clairiere/v3-a11y.verif.mjs, depuis le 09/11 ; gitignored)
 
 ## Dernières régen validées
 
