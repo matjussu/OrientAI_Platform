@@ -79,7 +79,7 @@ const reculerAchat = (compte: string, jours: number) => base().query("UPDATE dro
 const courriels = async (a: string) => ((await appeler("GET", `/dev/courriels?a=${encodeURIComponent(a)}`)).corps as { courriels: { genre: string; texte: string; sujet: string }[] }).courriels
 const alertes = async (sujet: string) => (await courriels(ALERTES)).filter((m) => JSON.stringify(m).includes(sujet))
 
-describe("fin du délai (L221-18, lecture la plus généreuse)", () => {
+describe("fin du délai (L221-18 1°, L221-19)", () => {
   const paris = (iso: string) => new Date(iso)
   it("le jour de l'achat ne compte pas, le délai finit à minuit au soir du quatorzième jour", () => {
     // Lundi 9 novembre 2026, 14 h à Paris : dernier jour lundi 23, fin à minuit, 23 h UTC (heure d'hiver).

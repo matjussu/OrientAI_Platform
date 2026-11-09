@@ -68,11 +68,12 @@ function ferie(a: number, m: number, j: number): boolean {
 }
 
 /**
- * Fin du délai : le délai court « à compter du jour de la conclusion du contrat » (L221-18 1°). Lecture retenue, plus généreuse que
- * l'autre : le jour de l'achat ne compte pas, le délai finit à minuit (Paris) au soir du quatorzième jour, et un dernier jour tombant un
- * samedi, un dimanche ou un jour férié se prolonge au jour ouvrable suivant. C'est la règle du règlement n° 1182/71 (art. 3), que le
- * considérant 41 de la directive 2011/83 dit applicable : **supposé, ni l'un ni l'autre n'a été relu le 09/11**. Dans le doute, le
- * côté retenu ne ferme jamais la fonction avant l'heure. Fériés : ceux de la métropole, sans le lundi de Pentecôte travaillé ni l'Alsace.
+ * Fin du délai : il court « à compter du jour de la conclusion du contrat » (L221-18 1°), et L221-19 en fixe le calcul (texte lu par
+ * Jarvis le 09/11 sur codes.droit.org, édition du jour) : 1° le jour de la conclusion ne compte pas ; 2° le délai court du début de la
+ * première heure du premier jour jusqu'à la fin de la dernière heure du dernier jour ; 3° « Si ce délai expire un samedi, un dimanche
+ * ou un jour férié ou chômé, il est prorogé jusqu'au premier jour ouvrable suivant. » Heure de Paris. Fériés : les onze de la
+ * métropole, lundi de Pentecôte compris ; ceux d'Alsace-Moselle et d'outre-mer ne sont pas comptés (un jour de moins au pire, à revoir
+ * si des élèves de ces régions s'inscrivent).
  */
 export function finDuDelai(achat: Date): Date {
   const [a, m, j] = jourDeParis(achat).split("-").map(Number)
