@@ -462,6 +462,8 @@
 :where([data-parcours]) .pa-bas { margin-top: auto }
 :where([data-parcours]) .pa-panneau > * { flex-shrink: 0 }
 :where([data-parcours]) .pa-place-wallets { min-height: 50px }
+/* Appareil sans Apple Pay ni Google Pay (Stripe le dit à l'arrivée, boutons montés sous voile) : la place se referme (option (a), 09/11). */
+:where([data-parcours]) .pa-place-wallets[data-vide="oui"] { display: none }
 :where([data-parcours]) .pa-champs { position: relative; flex: none; min-height: 170.4px }
 :where([data-parcours]) [data-offre="mois"] .pa-champs { min-height: 215.4px }
 :where([data-parcours]) .pa-charge { display: flex; flex-direction: column; gap: 6px }
