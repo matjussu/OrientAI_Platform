@@ -53,6 +53,17 @@ app.get("/health", (c) =>
  */
 const FICHES_ECHEANCE_MS = 8_000   // supposée : la latence de bout en bout se mesure sur la préversion (contrat 3.2)
 
+/**
+ * Billet des routes de lecture (fiches, signalements) : rien n'est réservé, le moteur n'en lit que le sujet, pour sa
+ * limite de débit (B368). Sans lui, il comptait par la sortie de la fonction Vercel, un compteur pour tous les élèves
+ * (mesure du 16/10, docs/refonte-clairiere/limite-de-debit-phase1.md). Même entrée que le titre : compte, visiteur au
+ * cookie, sinon l'adresse du jour. Secrets absents ou levier `non_signe` : pas de billet, le moteur compte par adresse.
+ */
+async function billetDeLecture(entetes: Headers, requestId: string): Promise<string | null> {
+  const cid = requestId.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64)
+  return billetDuTour({ tourCle: requestId, cid, entreeSujet: await entreeDe(entetes), classe: "gratuit", mode: "complet" }).billet
+}
+
 app.get("/v2/fiches", async (c) => {
   const requestId = crypto.randomUUID()
   const apiUrl = process.env.ORIENTIA_API_URL
@@ -62,10 +73,12 @@ app.get("/v2/fiches", async (c) => {
   }
   const startedAt = Date.now()
   try {
+    const billet = await billetDeLecture(c.req.raw.headers, requestId)
     const upstream = await fetch(`${apiUrl.replace(/\/$/, "")}/v2/fiches?ids=${encodeURIComponent(ids)}`, {
       headers: {
         accept: "application/json",
         "x-request-id": requestId,
+        ...(billet ? { "x-clairiere-billet": billet } : {}),
         ...(process.env.ORIENTIA_API_KEY ? { authorization: `Bearer ${process.env.ORIENTIA_API_KEY}` } : {}),
       },
       signal: AbortSignal.timeout(FICHES_ECHEANCE_MS),
@@ -680,12 +693,14 @@ app.post(
     if (!apiUrl) return c.json({ error: "OrientIA backend not configured", code: "INTERNAL", request_id: requestId }, 500)
     const debut = Date.now()
     try {
+      const billet = await billetDeLecture(c.req.raw.headers, requestId)
       const upstream = await fetch(`${apiUrl.replace(/\/$/, "")}/v2/signalements`, {
         method: "POST",
         headers: {
           "content-type": "application/json",
           accept: "application/json",
           "x-request-id": requestId,
+          ...(billet ? { "x-clairiere-billet": billet } : {}),
           ...(process.env.ORIENTIA_API_KEY ? { authorization: `Bearer ${process.env.ORIENTIA_API_KEY}` } : {}),
         },
         body: JSON.stringify(c.req.valid("json")),
