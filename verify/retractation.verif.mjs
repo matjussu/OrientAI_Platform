@@ -91,6 +91,10 @@ try {
     const s = await launchPage({ device: appareil })
     pages.push(s)
     const p = s.page
+    // Chaque réponse en erreur, avec son adresse : la console ne dit que « Failed to load resource ».
+    const enErreur = []
+    const attendues = []
+    p.on("response", (r) => { if (r.status() >= 400) enErreur.push(`${r.status()} ${r.request().method()} ${new URL(r.url()).pathname}`) })
     const z = p.locator(zone)
     const bouton = (nom) => z.getByRole("button", { name: nom, exact: true })
 
@@ -164,9 +168,12 @@ try {
     poserAchat(compte2, "eleve")
     await p.goto(`${BASE}/compte`)
     await bouton("Annuler mon abonnement").click()
-    const resiliation = p.waitForRequest((r) => r.url().endsWith("/api/v1/abonnement/resilier") && r.method() === "POST", { timeout: 15_000 })
+    const resiliation = p.waitForResponse((r) => r.url().endsWith("/api/v1/abonnement/resilier") && r.request().method() === "POST", { timeout: 15_000 })
     await z.getByRole("dialog", { name: "Annuler mon abonnement" }).getByRole("button", { name: /^Garder mon abonnement/ }).click()
-    check(Boolean(await resiliation.catch(() => null)), `${cote} : « Garder mon abonnement » lance la résiliation`)
+    const reponse = await resiliation.catch(() => null)
+    check(Boolean(reponse), `${cote} : « Garder mon abonnement » lance la résiliation`)
+    // Abonnement fictif (posé en base) : Stripe ne le connaît pas, la route rend 503. Attendu, et compté comme tel ci-dessous.
+    if (reponse?.status() === 503) attendues.push("503 POST /api/v1/abonnement/resilier")
     check(base(`SELECT count(*) FROM retractations WHERE compte_id = '${compte2}'`) === "0", `${cote} : « Garder » ne rétracte rien`)
 
     // ---- Premium après le délai : droit à la résiliation, sans choix ----
@@ -191,7 +198,8 @@ try {
     await p.goto(`${BASE}/compte`)
     await z.getByRole("button", { name: "Saisir" }).waitFor({ timeout: 30_000 })
     check((await bouton("Annuler mon achat").count()) === 0, `${cote} : pack après le délai, plus de bouton`)
-    check(s.consoleErrors.length === 0, `${cote} : 0 erreur console${s.consoleErrors.length ? ` (${s.consoleErrors.slice(0, 2).join(" | ")})` : ""}`)
+    // Pas de filtre : la liste des réponses en erreur doit être EXACTEMENT celle attendue, et la console n'en dire pas plus.
+    check(JSON.stringify(enErreur) === JSON.stringify(attendues) && s.consoleErrors.length === attendues.length, `${cote} : aucune erreur hors de l'attendue (réponses : ${enErreur.join(" ; ") || "aucune"} ; console : ${s.consoleErrors.length})`)
   }
 
   // ---- Le parent qui a payé, sans compte, depuis son lien ----
