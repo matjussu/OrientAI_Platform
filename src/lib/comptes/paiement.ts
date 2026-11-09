@@ -9,7 +9,8 @@ import { courrielFinAcces, courrielMerciAchat, courrielParentFin, courrielParent
 import { sabotage } from "./sabotage"
 import { dateEtHeure, reporterDemarrage } from "./demarrage"
 import { droitOuvert, fermerDroit, ouvrirDroitNouveau, programmerFin, type Droit, type Offre as OffreDroit } from "./droits"
-import { offreDeLaClasse } from "./offres"
+import { NOM_OFFRE, offreDeLaClasse } from "./offres"
+import { pieceConditionsVente } from "@/lib/legal/document"
 import { estRemboursementDeRetractation } from "./retractation"
 import { annulerAbonnement, CLES_PRIX, stripe, type Offre } from "./stripe"
 
@@ -51,9 +52,20 @@ export async function ouvrirDepuisSession(session: Stripe.Checkout.Session): Pro
   // `session:<id>`), que le webhook, son rejeu ou le retour de page arrive le premier. Levier : `merci_sans_garde`.
   if (payeur === "eleve" && (nouveau || sabotage("merci_sans_garde"))) {
     const { rows } = await base().query<{ email: string }>("SELECT email FROM comptes WHERE id = $1", [m.compte_id])
-    if (rows[0]) await prevenir([courrielMerciAchat(rows[0].email, offre, demarrage ? dateEtHeure(new Date(demarrage)) : undefined)])
+    if (rows[0]) await prevenir([confirmationDuContrat(courrielMerciAchat(rows[0].email, offre, demarrage ? dateEtHeure(new Date(demarrage)) : undefined), session, offre)])
   }
   return true
+}
+
+/**
+ * Le remerciement est la confirmation du contrat (L221-13, pièce C ; décision de Jarvis, 18:23Z) : il porte les conditions de vente en
+ * vigueur, formulaire de rétractation compris, en pièce jointe. Montant : celui que Stripe a encaissé pour cette session.
+ */
+export function confirmationDuContrat<T extends Courriel>(m: T, session: Stripe.Checkout.Session, offre: Offre): T {
+  if (sabotage("confirmation_sans_conditions")) return m
+  const le = dateEtHeure(new Date())
+  const prix = typeof session.amount_total === "number" ? new Intl.NumberFormat("fr-FR", { style: "currency", currency: (session.currency ?? "eur").toUpperCase() }).format(session.amount_total / 100).replace(/[\u202f\u00a0]/g, " ") : null
+  return { ...m, pieces: [pieceConditionsVente({ offre: offre === "mois" ? `${NOM_OFFRE.mois} au mois` : NOM_OFFRE[offre], le: `${le.date} à ${le.heure}`, prix })] }
 }
 
 /** Fin de période d'un abonnement (API récente : elle vit sur la ligne d'abonnement, lu dans les types du SDK 23.1.0). */

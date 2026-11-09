@@ -4,7 +4,7 @@
  */
 import type { Courriel } from "./courriel"
 import { echapper, habiller, URL_SITE } from "./gabarit-v3"
-import { blocDemarrage } from "./demarrage"
+import { blocDemarrage, PHRASE_CONDITIONS_JOINTES } from "./demarrage"
 import { souscrireA } from "./offres"
 import type { Offre } from "./stripe"
 
@@ -52,7 +52,7 @@ export function courrielLienParent(a: string, prenom: string | null, offre: Offr
 /** `demarrage` : la case cochée par le parent au paiement (pièce B), confirmée ici avec sa date et son heure (voir `blocDemarrage`). */
 export function courrielParentAConfirme(a: string, prenom: string | null, urlResilier: string, demarrage?: { date: string; heure: string }): Courriel {
   const min = prenom?.trim() || "votre enfant"
-  const bloc = demarrage ? blocDemarrage(`l'accès de ${min}`, demarrage, "depuis la page du bouton ci-dessous") : undefined
+  const bloc = [demarrage ? blocDemarrage(`l'accès de ${min}`, demarrage, "depuis la page du bouton ci-dessous") : null, PHRASE_CONDITIONS_JOINTES].filter(Boolean).join(" ")
   return enveloppe(
     a,
     "parent_confirmation",

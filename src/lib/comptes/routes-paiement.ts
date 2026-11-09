@@ -8,6 +8,8 @@ import { Hono } from "hono"
 import type Stripe from "stripe"
 
 import { base } from "./base"
+import { VERSION_CGV } from "@/lib/legal/document"
+
 import { dateEtHeure, VERSION_CASE } from "./demarrage"
 import { droitOuvert } from "./droits"
 import { envoyerCourriel } from "./courriel"
@@ -93,7 +95,7 @@ paiement.post("/v1/paiement/confirmer", async (c) => {
     const prenom = rows[0] && corps.jeton ? (await lireProfilPourPaiement(session.metadata.compte_id as string)).prenom : null
     const { rows: dem } = await base().query<{ demarrage_immediat_le: Date | null }>("SELECT demarrage_immediat_le FROM droits WHERE cle_idempotence = $1", [`session:${session.id}`])
     const demarrage = dem[0]?.demarrage_immediat_le ? dateEtHeure(new Date(dem[0].demarrage_immediat_le)) : undefined
-    if (rows[0] && corps.jeton) await envoyerCourriel(courrielParentAConfirme(rows[0].email_parent, prenom, `${origine(c.req.url)}/parent/${corps.jeton}?action=resilier`, demarrage)).catch((e) => console.error(JSON.stringify({ route: "/v1/paiement/confirmer", erreur: (e as Error).message })))
+    if (rows[0] && corps.jeton) await envoyerCourriel(p.confirmationDuContrat(courrielParentAConfirme(rows[0].email_parent, prenom, `${origine(c.req.url)}/parent/${corps.jeton}?action=resilier`, demarrage), session, session.metadata?.offre_stripe as Offre)).catch((e) => console.error(JSON.stringify({ route: "/v1/paiement/confirmer", erreur: (e as Error).message })))
   }
   return c.json({ actif })
 })
@@ -125,7 +127,8 @@ paiement.post("/v1/paiement/demarrage", async (c) => {
   if (!compteId) return c.json({ error: "Session sans compte.", code: "VALIDATION_ERROR" }, 400)
   const { rows } = await base().query<{ donne_le: Date }>(
     "INSERT INTO consentements (compte_id, sujet, version_texte, valeur, reference) VALUES ($1, 'demarrage_immediat', $2, $3, $4) RETURNING donne_le",
-    [compteId, `${VERSION_CASE}:${session.metadata?.offre_stripe ?? ""}:${corps.jeton ? "parent" : "eleve"}`, corps.valeur, session.id],
+    // La version des conditions de vente acceptées avec la case (pièce C) : la même que celle du fichier joint à la confirmation.
+    [compteId, `${VERSION_CASE}:${session.metadata?.offre_stripe ?? ""}:${corps.jeton ? "parent" : "eleve"}:cgv-${VERSION_CGV}`, corps.valeur, session.id],
   )
   return c.json({ ok: true, le: rows[0].donne_le })
 })

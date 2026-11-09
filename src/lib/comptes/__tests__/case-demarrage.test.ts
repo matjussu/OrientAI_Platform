@@ -4,6 +4,8 @@
  */
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { VERSION_CGV } from "@/lib/legal/document"
+
 import { base } from "../base"
 import { droitOuvert } from "../droits"
 import { hacherJeton } from "../paiement"
@@ -83,7 +85,7 @@ describe("l'élève coche la case avant de payer", () => {
     expect(merci!.texte.indexOf("Votre reçu arrive à part.")).toBeLessThan(merci!.texte.indexOf("Vous avez accepté les conditions de vente"))
     // La version du texte est écrite avec la coche.
     const { rows } = await base().query("SELECT version_texte, valeur FROM consentements WHERE reference = $1", [s.id])
-    expect(rows).toEqual([{ version_texte: "case-demarrage-v1:mois:eleve", valeur: true }])
+    expect(rows).toEqual([{ version_texte: `case-demarrage-v1:mois:eleve:cgv-${VERSION_CGV}`, valeur: true }])
   })
 
   it("cochée puis décochée : c'est non, et le remerciement n'en parle pas", async () => {
