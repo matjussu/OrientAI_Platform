@@ -1,10 +1,4 @@
 {
-  "_": "Violations axe connues, nommées une à une (format, écran, règle, cible). Toute autre violation rougit, et une exception qui ne se reproduit plus rougit aussi : elle se retire de ce fichier avec son correctif. Relevées le 09/11 sur main 8b0dc4c (ordre 2026-11-09-1225). Item du backlog : docs/refonte-clairiere/BACKLOG.md, « Gate a11y : deux défauts de contraste connus ».",
-  "exceptions": [
-    { "format": "tel", "ecran": "I10-3-tel", "regle": "color-contrast", "cible": ".pa-off", "raison": "« Continuer vers le paiement » inactif (opacité .45, 2,6:1) sans aria-disabled, alors que le clic ne fait rien" },
-    { "format": "tel", "ecran": "I12-3-tel", "regle": "color-contrast", "cible": ".pa-off", "raison": "idem" },
-    { "format": "ordi", "ecran": "I10-3-ordi", "regle": "color-contrast", "cible": ".pa-off", "raison": "idem" },
-    { "format": "ordi", "ecran": "I12-3-ordi", "regle": "color-contrast", "cible": ".pa-off", "raison": "idem" },
-    { "format": "ordi", "ecran": "I13-1-ordi", "regle": "color-contrast", "cible": "div > .vi-l", "raison": "« Se connecter » #127A49 sur la carte jaune #F6C445, 3,3:1 (v3-compte.css, règle .vi-l de l'ordinateur)" }
-  ]
+  "_": "Violations axe connues, nommées une à une (format, écran, règle, cible). Toute autre violation rougit, et une exception qui ne se reproduit plus rougit aussi : elle se retire de ce fichier avec son correctif. Vide depuis le 09/11 : les deux défauts relevés sur main 8b0dc4c (« Continuer vers le paiement » inactif sans aria-disabled, « Se connecter » à 3,3:1 sur la carte jaune) sont corrigés (ordre 2026-11-09-1225).",
+  "exceptions": []
 }

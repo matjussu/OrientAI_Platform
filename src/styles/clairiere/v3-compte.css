@@ -205,6 +205,9 @@
 [data-parcours="ordi"][data-version="3"] .vi-creer:hover { background: var(--v3-vert-2); }
 [data-parcours="ordi"][data-version="3"] .vi-l { color: var(--v3-vert); font-weight: 700; text-decoration-thickness: 1.5px; text-underline-offset: 4px; transition: text-underline-offset 220ms ease; }
 [data-parcours="ordi"][data-version="3"] .vi-l:hover { text-underline-offset: 7px; }
+/* Sur la carte jaune (#F6C445), le vert des liens ne lit qu'à 3,3:1 (gate a11y de la V3, I13-1-ordi, 09/11). Matteo choisit
+   le jeton --v3-vert-3 (#0B5733, 5,32:1), ordre 2026-11-09-1225. */
+[data-parcours="ordi"][data-version="3"] .vi-ligne .vi-l { color: var(--v3-vert-3); }
 [data-parcours="ordi"][data-version="3"] .vi-plus { color: var(--v3-encre-2); }
 [data-parcours="ordi"][data-version="3"] :is(.vi-creer, .vi-l, .vi-plus):focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
 
