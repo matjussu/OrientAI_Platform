@@ -1,0 +1,73 @@
+"use client"
+
+import "@/styles/clairiere/legal.css"
+
+import { Coquille, useCoquille } from "./Coquille"
+import { IcoMenu } from "./icones"
+import { TitrePage } from "./TitrePage"
+
+/**
+ * Les pages légales (ordre 2026-11-09-1455, pièce D) : conditions d'utilisation, conditions de vente, politique de confidentialité,
+ * mentions légales. Le gabarit de Réglages (coquille V3, titre de page, défilement dans le cadre ; au téléphone, l'en-tête avec le menu).
+ * Le texte arrive déjà rendu par le serveur (src/lib/legal/markdown.ts, qui échappe tout) : aucun HTML venu d'ailleurs.
+ */
+export function PageLegale({ titre, html, version, ecran }: { titre: string; html: string; version: string; ecran: string }) {
+  return (
+    <Coquille
+      ecran={ecran}
+      ordi={<Ordi titre={titre} html={html} version={version} />}
+      tel={<Tel titre={titre} html={html} version={version} />}
+      styleTel={{ position: "relative", overflow: "hidden", background: "#F4F1E8", padding: "8px", display: "flex", flexDirection: "column", gap: "8px" }}
+    />
+  )
+}
+
+type Texte = { titre: string; html: string; version: string }
+
+function Corps({ html, version }: { html: string; version: string }) {
+  return (
+    <>
+      <div className="legal-texte" dangerouslySetInnerHTML={{ __html: html }} />
+      <p className="legal-version">Version {version}</p>
+    </>
+  )
+}
+
+function Ordi({ titre, html, version }: Texte) {
+  return (
+    <main id="main" tabIndex={-1} data-vt-logo="" style={{ position: "relative", outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: "column" }}>
+      <section className="poss" aria-labelledby="legal-titre" style={{ gap: "24px" }}>
+        <div className="ech-page legal-defile" style={{ position: "absolute", inset: "0", overflowY: "auto", padding: "30px 30px 40px", display: "flex", flexDirection: "column", gap: "18px" }}>
+          <div className="poss-tete">
+            <div>
+              <TitrePage id="legal-titre">{titre}</TitrePage>
+            </div>
+          </div>
+          <Corps html={html} version={version} />
+        </div>
+      </section>
+    </main>
+  )
+}
+
+function Tel({ titre, html, version }: Texte) {
+  const { ouvrirMenu } = useCoquille()
+  return (
+    <main id="main-tel" tabIndex={-1} className="lecture" aria-labelledby="legal-titre-tel" style={{ outline: "none", borderRadius: "30px" }}>
+      <div style={{ flex: "none", height: "60px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "6px", padding: "0 6px", borderBottom: "1px solid #EDE8DC", position: "relative", zIndex: "3", background: "#FBF9F3" }}>
+        <button className="ico" type="button" aria-label="Menu" style={{ width: "44px", height: "44px", color: "#1F3D2B" }} onClick={ouvrirMenu}>
+          <IcoMenu />
+        </button>
+        <h1 id="legal-titre-tel" style={{ margin: "0", flex: "1", minWidth: "0", textAlign: "center", fontSize: "15px", fontWeight: "700" }}>
+          {titre}
+        </h1>
+        <span aria-hidden="true" style={{ width: "44px", height: "44px", flex: "none" }} />
+      </div>
+      <div style={{ flex: "1", minHeight: "0", overflow: "hidden", position: "relative" }}>
+        <div className="ech-page legal-defile" style={{ position: "absolute", inset: "0", overflowY: "auto", padding: "18px 18px 32px" }}>
+          <Corps html={html} version={version} />
+        </div>
+      </div>
+    </main>
+  )
+}

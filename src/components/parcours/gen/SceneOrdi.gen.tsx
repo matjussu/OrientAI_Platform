@@ -664,11 +664,11 @@ export default function SceneOrdi({ v, foret }: { v: any; foret: ReactNode }) {
                   </div>
                   <p className="entre" style={{ "--i": "2", margin: "0", fontSize: "13px", lineHeight: "1.45", color: "#4A5C50", textAlign: "center", textWrap: "balance" }}>
                     {"En continuant, vous acceptez les "}
-                    <a href="#">
+                    <a href="/conditions-utilisation" target="_blank" rel="noopener">
                       {"conditions"}
                     </a>
                     {" et la "}
-                    <a href="#">
+                    <a href="/confidentialite" target="_blank" rel="noopener">
                       {"politique de confidentialité"}
                     </a>
                     {"."}
@@ -1467,7 +1467,11 @@ export default function SceneOrdi({ v, foret }: { v: any; foret: ReactNode }) {
                     <label className="pa-case pa-accord pa-demarrage" data-alerte={v.alerte_case} style={{ fontSize: "13.5px" }}>
                       <input type="checkbox" checked={v.case_demarrage} onChange={v.bascule_demarrage} />
                       <span>
-                        {v.txt_case}
+                        {"J'accepte les "}
+                        <a href="/conditions-vente" target="_blank" rel="noopener">
+                          {"conditions de vente"}
+                        </a>
+                        {v.txt_case_suite}
                       </span>
                     </label>
                     {v.stripe ? <div ref={v.stripe.portefeuilles} data-emplacement="portefeuilles" data-vide={v.wallets_vide} className="pa-place-wallets" /> : null}
@@ -1584,11 +1588,7 @@ export default function SceneOrdi({ v, foret }: { v: any; foret: ReactNode }) {
                       </button>
                       <p className="pa-pied">
                         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: "<rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2.5\"></rect><path d=\"M8 11V7.5a4 4 0 0 1 8 0V11\"></path>" }} />
-                        {"Paiement sécurisé. En payant, vous acceptez les "}
-                        <a href="#">
-                          {"conditions de vente"}
-                        </a>
-                        {"."}
+                        {"Paiement sécurisé."}
                       </p>
                     </div>
                     {v.en_banque ? (
@@ -1677,7 +1677,11 @@ export default function SceneOrdi({ v, foret }: { v: any; foret: ReactNode }) {
                     <label className="pa-case pa-accord pa-demarrage" data-alerte={v.alerte_case} style={{ fontSize: "13.5px" }}>
                       <input type="checkbox" checked={v.case_demarrage} onChange={v.bascule_demarrage} />
                       <span>
-                        {v.txt_case}
+                        {"J'accepte les "}
+                        <a href="/conditions-vente" target="_blank" rel="noopener">
+                          {"conditions de vente"}
+                        </a>
+                        {v.txt_case_suite}
                       </span>
                     </label>
                     {v.stripe ? <div ref={v.stripe.portefeuilles} data-emplacement="portefeuilles" data-vide={v.wallets_vide} className="pa-place-wallets" /> : null}

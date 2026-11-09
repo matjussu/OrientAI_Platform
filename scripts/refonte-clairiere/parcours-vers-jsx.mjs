@@ -157,7 +157,28 @@ function scene(cote) {
   // La case au paiement (ordre 2026-11-09-1455, pièce B ; L221-25 al. 1), texte arrêté par Matteo (14837 à 14841) : une seule case,
   // jamais cochée d'avance, dans l'encadré des cases du paiement (la ligne de dessous retirée, Matteo 14892, 14894). Chez l'élève, sous le
   // montant ; chez le parent, sous sa case d'accord. Absente de l'atelier.
-  const CASE = '<label class="pa-case pa-accord pa-demarrage" data-alerte="{{ alerte_case }}" style="font-size: 13.5px"><input type="checkbox" checked="{{ case_demarrage }}" onChange="{{ bascule_demarrage }}"><span>{{ txt_case }}</span></label>'
+  const CASE = '<label class="pa-case pa-accord pa-demarrage" data-alerte="{{ alerte_case }}" style="font-size: 13.5px"><input type="checkbox" checked="{{ case_demarrage }}" onChange="{{ bascule_demarrage }}"><span>J\'accepte les <a href="/conditions-vente" target="_blank" rel="noopener">conditions de vente</a>{{ txt_case_suite }}</span></label>'
+  // Pages légales (pièce D) : les liens de l'inscription mènent aux pages, dans un nouvel onglet (l'inscription reste ouverte) ; le pied
+  // du paiement perd « En payant, vous acceptez les conditions de vente » (la case le dit, Jarvis 14892), et le lien vers les conditions
+  // de vente passe dans la case.
+  const liens = { conditions: "/conditions-utilisation", "politique de confidentialité": "/confidentialite" }
+  let branches = 0
+  for (const a of [...racineScene.querySelectorAll('a[href="#"]')]) {
+    const cible = liens[a.textContent.trim()]
+    if (!cible || !a.parentElement?.textContent.includes("En continuant, vous acceptez les")) continue
+    a.setAttribute("href", cible)
+    a.setAttribute("target", "_blank")
+    a.setAttribute("rel", "noopener")
+    branches++
+  }
+  if (branches !== 2) throw new Error(`liens de l'inscription : 2 attendus, ${branches} branchés`)
+  const pieds = [...racineScene.querySelectorAll("p.pa-pied")].filter((p) => p.textContent.includes("En payant, vous acceptez les"))
+  if (pieds.length !== 1) throw new Error(`pied du paiement : 1 attendu, ${pieds.length} lus`)
+  for (const pied of pieds) {
+    const svg = pied.querySelector("svg")
+    pied.innerHTML = ""
+    pied.append(svg, "Paiement sécurisé.")
+  }
   const montant = racineScene.querySelector('sc-if[value="{{ est_paiement }}"] .pa-panneau > div:first-child')
   const accordParent = racineScene.querySelector('sc-if[value="{{ est_parent }}"] .pa-panneau > label.pa-accord')
   if (!montant || !accordParent) throw new Error("panneau de paiement introuvable : la case n'a plus où se poser")
