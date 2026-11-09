@@ -274,7 +274,15 @@ async function envoyerAccuse(r: LigneRetractation): Promise<void> {
   await base().query("UPDATE retractations SET accuse_envoye_le = now() WHERE id = $1", [r.id])
 }
 
-/** Le paiement de l'achat, lu chez Stripe depuis sa session. Formes mesurées le 09/11 en mode test (API 2026-10-28) : une facture relue avec `expand: ["payments"]` porte `payments.data[0].payment.payment_intent`. Session de paiement d'un pack : `payment_intent` (types du SDK 23.1.0, non joué en réel). */
+/**
+ * Le paiement de l'achat, lu chez Stripe depuis sa session. Formes mesurées le 09/11 en mode test (API 2026-10-28) : une facture relue
+ * avec `expand: ["payments"]` porte `payments.data[0].payment.payment_intent`. Session de paiement d'un pack : `payment_intent` (types du
+ * SDK 23.1.0, non joué en réel).
+ * Délai mesuré le 09/11 (verify/case-demarrage.verif.mjs, événements du compte de test) : `checkout.session.completed` à 15:34:20, le lien
+ * de la facture à son paiement (`invoice_payment.paid`) à 15:34:32 seulement ; une rétractation à 15:34:20,7 trouvait une facture sans
+ * paiement. Repli : le paiement réussi du client que Checkout a créé pour cette session (`payment_intent.succeeded` à 15:34:18), créé
+ * après elle. Sans l'un ni l'autre, l'erreur remonte et la tâche quotidienne réessaie.
+ */
 async function paiementDeLAchat(sessionId: string): Promise<Stripe.PaymentIntent> {
   const s = stripe()
   const session = await s.checkout.sessions.retrieve(sessionId)
@@ -282,6 +290,11 @@ async function paiementDeLAchat(sessionId: string): Promise<Stripe.PaymentIntent
   if (!pi && session.invoice) {
     const f = await s.invoices.retrieve(typeof session.invoice === "string" ? session.invoice : session.invoice.id, { expand: ["payments"] })
     pi = f.payments?.data?.[0]?.payment?.payment_intent ?? null
+  }
+  const client = typeof session.customer === "string" ? session.customer : session.customer?.id
+  if (!pi && client && !sabotage("retractation_sans_repli_client")) {
+    const { data } = await s.paymentIntents.list({ customer: client, created: { gte: session.created }, limit: 10 })
+    pi = data.filter((x) => x.status === "succeeded").sort((x, y) => x.created - y.created)[0] ?? null
   }
   if (!pi) throw new Error(`session ${sessionId} : aucun paiement retrouvé`)
   return typeof pi === "string" ? s.paymentIntents.retrieve(pi) : pi
@@ -294,6 +307,8 @@ async function rembourser(r: LigneRetractation): Promise<void> {
   }
   const pi = await paiementDeLAchat(r.session_stripe)
   const paye = pi.amount_received
+  // Un montant illisible ne vaut jamais « rien à rendre » : l'étape échoue et se rejoue (un NaN marquait la ligne remboursée sans rien rembourser, vu le 09/11).
+  if (!Number.isInteger(paye) || paye <= 0) throw new Error(`paiement ${pi.id} : montant reçu illisible`)
   const achat = new Date(r.achete_le)
   const finPeriode = r.offre === "mois" ? unMoisApres(achat) : r.droit_fin_le ? new Date(r.droit_fin_le) : unMoisApres(achat)
   const montant = montantARembourser({ paye, achat, finPeriode, declaration: new Date(r.declaree_le), demarrageImmediat: r.demarrage_immediat })

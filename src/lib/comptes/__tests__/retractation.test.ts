@@ -270,6 +270,40 @@ describe("une panne après la déclaration ne perd rien", () => {
   })
 })
 
+describe("juste après le paiement, la facture n'a pas encore son paiement (mesuré le 09/11 : 12 s d'écart)", () => {
+  function factureSansPaiement() {
+    const s = doublerStripe()
+    s.session.mockImplementation((async (id: string) => ({ id, payment_intent: null, invoice: `in_${id}`, customer: `cus_de_${id}`, created: 1_794_000_000 })) as never)
+    s.facture.mockImplementation((async (id: string) => ({ id, payments: { data: [] } })) as never)
+    const lister = vi.spyOn(stripe().paymentIntents, "list").mockImplementation((async () => ({ data: [{ id: "pi_echoue", status: "requires_payment_method", created: 1_794_000_001 }, { id: "pi_du_client", status: "succeeded", created: 1_794_000_002, amount_received: 490 }] })) as never)
+    return { ...s, lister }
+  }
+
+  it("le remboursement part sur le paiement réussi du client de la session, créé après elle", async () => {
+    const a = await abonne()
+    const s = factureSansPaiement()
+    const r = await appeler("POST", "/v1/retractation", declaration(a.email), a.cookie)
+    expect(r.corps).toMatchObject({ ok: true, rembourse: true })
+    expect(s.lister).toHaveBeenCalledWith(expect.objectContaining({ customer: `cus_de_cs_${a.id}`, created: { gte: 1_794_000_000 } }))
+    expect(s.rembourser.mock.calls[0][0]).toMatchObject({ payment_intent: "pi_du_client" })
+  })
+
+  it("un montant payé illisible ne marque jamais la ligne remboursée", async () => {
+    const a = await abonne()
+    const s = doublerStripe()
+    s.paiement.mockImplementation((async (id: string) => ({ id })) as never)
+    expect((await appeler("POST", "/v1/retractation", declaration(a.email), a.cookie)).corps).toMatchObject({ ok: true, rembourse: false })
+    expect(s.rembourser).not.toHaveBeenCalled()
+  })
+
+  it("levier : sans le repli, rien ne rembourse tout de suite", async () => {
+    const a = await abonne()
+    factureSansPaiement()
+    saboter("retractation_sans_repli_client")
+    expect((await appeler("POST", "/v1/retractation", declaration(a.email), a.cookie)).corps).toMatchObject({ ok: true, rembourse: false })
+  })
+})
+
 describe("le parent qui a payé se rétracte depuis son lien, sans compte", () => {
   async function achatDuParent() {
     const annee = new Date().getFullYear()
