@@ -9,7 +9,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:a11y": "vitest run --testNamePattern \"a11y\" --reporter=default --reporter=json --outputFile=reports/axe.json",
+    "test:a11y": "node verify/clairiere/v3-a11y.verif.mjs",
     "test:e2e": "playwright test",
     "test:e2e:install": "playwright install chromium",
     "db:migrer": "node scripts/comptes/migrer.mjs",

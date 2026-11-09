@@ -1,7 +1,7 @@
-# RGAA / WCAG — gate accessibilité automatisée.
-# Lance vitest filtré sur les tests "a11y" + ESLint jsx-a11y. Toute violation
-# axe-core ou anti-pattern jsx-a11y bloque la PR. Le rapport JSON est attaché
-# en artefact pour audit a posteriori.
+# RGAA / WCAG : gate accessibilité automatisée.
+# Job axe : vitest entier + ESLint jsx-a11y. Job e2e : axe-core dans Chromium sur chaque page et chaque écran du
+# parcours V3, téléphone et ordinateur (`pnpm test:a11y`, verify/clairiere/v3-a11y.verif.mjs), rouge sur toute violation
+# hors des exceptions nommées et sur un compte d'écrans différent de l'attendu. Le rapport JSON est attaché en artefact.
 name: a11y-gate
 
 on:
@@ -37,12 +37,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # Toute la suite (37 s, mesure du 05/11) : `test:a11y` ne joue que les noms qui contiennent « a11y ». Les tests sur PostgreSQL ont leur job (comptes.yml).
+      # Toute la suite (37 s, mesure du 05/11). Les tests sur PostgreSQL ont leur job (comptes.yml) ; axe sur la V3 tourne dans le job e2e, contre l'app construite.
       - name: Run vitest
         run: pnpm exec vitest run --exclude '**/comptes/__tests__/**'
-
-      - name: Run vitest a11y suite
-        run: pnpm test:a11y
 
       # Client SSE et vecteurs du backend v2 (ordre 2026-09-28-1525, lot 2) : ces tests ne tournaient pas en CI.
       - name: Run vitest client SSE (v1 et v2)
@@ -51,19 +48,11 @@ jobs:
       - name: Lint jsx-a11y rules
         run: pnpm exec eslint "src/**/*.{tsx,jsx}" --rule '{"jsx-a11y/alt-text":"error","jsx-a11y/anchor-has-content":"error","jsx-a11y/anchor-is-valid":"error","jsx-a11y/aria-activedescendant-has-tabindex":"error","jsx-a11y/aria-props":"error","jsx-a11y/aria-proptypes":"error","jsx-a11y/aria-role":"error","jsx-a11y/aria-unsupported-elements":"error","jsx-a11y/click-events-have-key-events":"error","jsx-a11y/heading-has-content":"error","jsx-a11y/iframe-has-title":"error","jsx-a11y/img-redundant-alt":"error","jsx-a11y/interactive-supports-focus":"error","jsx-a11y/label-has-associated-control":"error","jsx-a11y/no-autofocus":"error","jsx-a11y/no-redundant-roles":"error","jsx-a11y/role-has-required-aria-props":"error","jsx-a11y/role-supports-aria-props":"error"}'
 
-      - name: Upload axe report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: axe-report
-          path: reports/axe.json
-          if-no-files-found: ignore
-          retention-days: 30
-
   e2e:
     name: Playwright keyboard nav + screen reader cues
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # 10 min 14 s sur main le 08/11, plus le gate a11y de la V3 (environ 3 min en local, 122 écrans) : 15 ne tenait plus.
+    timeout-minutes: 25
     needs: axe
 
     steps:
@@ -115,6 +104,18 @@ jobs:
           BASE=http://localhost:4421 node verify/clairiere/sans-defilement.verif.mjs
           BASE=http://localhost:4421 node verify/clairiere/v3-telephone.verif.mjs
           node verify/clairiere/v3-tel-accueil.verif.mjs http://localhost:4421
+          # Gate a11y de la V3 (ordre 2026-11-09-1225). Remplace `vitest --testNamePattern "a11y"`, qui jouait 0 test
+          # depuis le 16/10 (run 38913750632, étape verte). Rouge sur une preuve à zéro écran (levier SABOTAGE=zero).
+          BASE=http://localhost:4421 pnpm test:a11y
+
+      - name: Upload axe report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: axe-report
+          path: reports/axe.json
+          if-no-files-found: ignore
+          retention-days: 30
 
       - name: Upload Playwright report
         if: always()
