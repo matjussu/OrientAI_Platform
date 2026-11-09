@@ -280,8 +280,10 @@ async function envoyerAccuse(r: LigneRetractation): Promise<void> {
  * SDK 23.1.0, non joué en réel).
  * Repli : le paiement réussi du client que Checkout a créé pour cette session, créé après elle. Pourquoi : dans les événements du compte
  * de test (09/11), `invoice_payment.paid` arrive 12 s après `checkout.session.completed`. Que `payments` soit VIDE dans cet intervalle
- * n'est pas mesuré : l'échec observé à ce moment-là venait de la clé d'idempotence (voir `rembourser`). Mesure faite par
- * verify/case-demarrage.verif.mjs, qui relit la facture à l'instant du paiement. Sans l'un ni l'autre, l'erreur remonte et la tâche réessaie.
+ * n'était pas mesuré : l'échec observé à ce moment-là venait de la clé d'idempotence (voir `rembourser`). Mesure du 09/11
+ * (verify/case-demarrage.verif.mjs, une seule fois) : à l'ouverture du droit, la facture avait DÉJÀ son paiement. Le repli n'a donc
+ * pas de justification établie : gardé parce qu'il ne coûte qu'un appel et ne rembourse que le paiement de ce client, à réexaminer.
+ * Sans l'un ni l'autre, l'erreur remonte et la tâche quotidienne réessaie.
  */
 async function paiementDeLAchat(sessionId: string): Promise<Stripe.PaymentIntent> {
   const s = stripe()
