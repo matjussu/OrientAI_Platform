@@ -95,6 +95,10 @@ function attributs(el) {
       if (!(id in BLOBS)) throw new Error(`image /_blob/ inconnue : ${id}`)
       value = BLOBS[id]
     }
+    // Écart nommé (ordre 2026-11-09-1225, go Jarvis) : « Continuer vers le paiement » grisé par `pa-off` ne fait rien au clic
+    // (`avec_accord`, Machine.tsx) ; sans aria-disabled, axe le lit comme un bouton actif à 2,6:1 (gate a11y de la V3).
+    // Aucun changement visuel : l'atelier n'a pas d'attribut pour l'état inactif.
+    if (name === "class" && /\{\{\s*classe_accord\s*\}\}/.test(value)) out.push(`aria-disabled={v.classe_accord ? "true" : undefined}`)
     // Les liens de sortie de l'atelier mènent à un autre écran : l'adresse réelle vient de la machine.
     if (name === "href" && value.endsWith(".dc.html")) { out.push("href={v.lien_conversation}"); continue }
     out.push(`${nom(name)}=${valeurAttr(name, value)}`)
