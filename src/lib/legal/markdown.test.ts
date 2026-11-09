@@ -22,6 +22,9 @@ describe("markdown des textes légaux", () => {
     expect(markdownVersHtml("> (*) Rayez la mention inutile.")).toBe("<blockquote><p>(*) Rayez la mention inutile.</p></blockquote>")
     expect(markdownVersHtml("- *Si la case est remise (reco)* : au moment")).toBe("<ul><li><em>Si la case est remise (reco)</em> : au moment</li></ul>")
   })
+  it("code en ligne, sans accents graves", () => {
+    expect(markdownVersHtml("voir `SOURCES.md`")).toBe("<p>voir <code>SOURCES.md</code></p>")
+  })
   it("énumérations du code, une par ligne", () => {
     expect(markdownVersHtml("> 1° Le refus ;\n> 2° Le retard.")).toBe("<blockquote><p>1° Le refus ;<br>2° Le retard.</p></blockquote>")
   })

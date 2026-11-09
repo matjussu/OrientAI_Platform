@@ -8,6 +8,8 @@ const echapper = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").r
 /** Gras puis italique, sur du texte déjà échappé. */
 function enLigne(s: string): string {
   return echapper(s)
+    // Code en ligne (`SOURCES.md` dans les textes de Jarvis) : sans les accents graves, en police à chasse fixe.
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     // L'italique commence par une lettre ou un chiffre et finit sur un non-blanc : les « (*) » du formulaire type restent du texte.
     .replace(/(^|[^*\p{L}\p{N}])\*([\p{L}\p{N}](?:[^*]*[^*\s])?)\*(?=[^*\p{L}\p{N}]|$)/gu, "$1<em>$2</em>")

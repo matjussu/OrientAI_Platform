@@ -29,7 +29,7 @@ export function documentConditionsVente(achat: AchatConfirme): string {
     `<style>body{margin:0;padding:24px 16px 48px;background:#FBF9F3;color:#14352A;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}` +
     `main{max-width:720px;margin:0 auto}h1{font-size:28px;line-height:1.2;margin:0 0 12px}h2{font-size:20px;margin:28px 0 8px}h3{font-size:17px;margin:20px 0 6px}` +
     `blockquote{margin:12px 0;padding:10px 14px;border-left:3px solid #127A49;background:#FFFEFA}table{border-collapse:collapse;width:100%;margin:12px 0}` +
-    `th,td{border:1px solid #CFE0D3;padding:6px 8px;text-align:left;vertical-align:top}.achat{padding:12px 14px;border-radius:12px;background:#E4F3E9;margin:0 0 20px}</style></head>` +
+    `th,td{border:1px solid #CFE0D3;padding:6px 8px;text-align:left;vertical-align:top}code{font:14px ui-monospace,Menlo,Consolas,monospace}.achat{padding:12px 14px;border-radius:12px;background:#E4F3E9;margin:0 0 20px}</style></head>` +
     `<body><main><p class="achat"><strong>Votre achat :</strong> ${echapper(ligneAchat)}<br>Conditions de vente en vigueur pour cet achat, version ${echapper(VERSION_CGV)}. Gardez ce fichier : c'est la confirmation de votre contrat.</p>` +
     markdownVersHtml(TEXTES["conditions-vente"].md) +
     `</main></body></html>`

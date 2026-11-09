@@ -69,7 +69,7 @@ describe("le remerciement est la confirmation du contrat", () => {
     expect(p?.html).toContain("Formulaire de rétractation")
     expect(p?.html).toContain("Je/nous (*) vous notifie/notifions (*) par la présente ma/notre (*) rétractation")
     expect(p?.html).toContain(`version ${VERSION_CGV}`)
-    expect(p?.html).toMatch(/Premium au mois, acheté le \d+ \S+ \d{4} à \d{2}:\d{2} \(heure de Paris\), 4,90 €\./)
+    expect(p?.html).toMatch(/Premium au mois, acheté le \d+ \S+ \d{4} à \d{2}:\d{2} \(heure de Paris\), 4,90\u00a0€\./)
   })
 
   it("le parent payeur la reçoit aussi, avec sa lettre", async () => {

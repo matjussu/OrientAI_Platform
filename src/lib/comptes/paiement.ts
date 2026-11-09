@@ -64,7 +64,7 @@ export async function ouvrirDepuisSession(session: Stripe.Checkout.Session): Pro
 export function confirmationDuContrat<T extends Courriel>(m: T, session: Stripe.Checkout.Session, offre: Offre): T {
   if (sabotage("confirmation_sans_conditions")) return m
   const le = dateEtHeure(new Date())
-  const prix = typeof session.amount_total === "number" ? new Intl.NumberFormat("fr-FR", { style: "currency", currency: (session.currency ?? "eur").toUpperCase() }).format(session.amount_total / 100).replace(/[\u202f\u00a0]/g, " ") : null
+  const prix = typeof session.amount_total === "number" ? new Intl.NumberFormat("fr-FR", { style: "currency", currency: (session.currency ?? "eur").toUpperCase() }).format(session.amount_total / 100).replace(/\u202f/g, "\u00a0") : null
   return { ...m, pieces: [pieceConditionsVente({ offre: offre === "mois" ? `${NOM_OFFRE.mois} au mois` : NOM_OFFRE[offre], le: `${le.date} à ${le.heure}`, prix })] }
 }
 
