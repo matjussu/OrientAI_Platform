@@ -129,12 +129,18 @@ export interface Contrat {
   jusqu_au: string
   /** La demande de commencer tout de suite (pièce B) : l'écran dit alors que la part écoulée reste due. */
   demarrage_immediat: boolean
+  /** Premium : fin du premier mois payé, pour « Garder mon abonnement jusqu'au [date] ». Pendant le délai, c'est toujours le premier mois. */
+  fin_mois_paye: string | null
 }
 
 const dateLongue = (d: Date) => new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: PARIS }).format(d)
 const heureParis = (d: Date) => new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: PARIS }).format(d)
 
-/** Le dernier achat payé de ce compte par ce payeur, encore dans son délai, sans déclaration. Null : pas de bouton. */
+/**
+ * Le dernier achat payé de ce compte par ce payeur, encore dans son délai, sans déclaration. Null : pas de choix « être remboursé ».
+ * Le délai court une seule fois, depuis l'achat (L221-18 1° : « à compter du jour de la conclusion du contrat ») : un renouvellement
+ * mensuel n'ouvre pas de droit nouveau, il ne fait que facturer le même (`droits.debut_le` ne bouge pas, voir paiement.ts).
+ */
 async function droitRetractable(compteId: string, par: Payeur, maintenant: Date, lecteur: Pick<PoolClient, "query"> = base(), verrou = false): Promise<LigneDroit | null> {
   const { rows } = await lecteur.query<LigneDroit>(
     `SELECT d.* FROM droits d
@@ -160,6 +166,7 @@ async function decrireContrat(d: LigneDroit): Promise<Contrat> {
     achete_le: achat.toISOString(),
     jusqu_au: finDuDelai(achat).toISOString(),
     demarrage_immediat: Boolean(d.demarrage_immediat_le),
+    fin_mois_paye: d.offre === "mois" ? unMoisApres(achat).toISOString() : null,
   }
 }
 

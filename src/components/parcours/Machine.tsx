@@ -556,9 +556,12 @@ export class Machine extends Component {
     v.renvoi_s = s.renvoi ?? 24; v.renvoi_attente = v.renvoi_s > 0; v.renvoi_pret = !v.renvoi_attente;
     v.renvoyer = () => this.renvoyerCode();
     v.code_nouveau = () => (this.props.reel ? this.renvoyerCode() : this.setState({ code_etat: '', code: '', code_phase: 'type' }));
-    /* Rétractation du parent (pièce A) : le lien n'apparaît que si le serveur l'offre encore, et mène hors de la scène. */
-    v.parent_peut_renoncer = !!this.props.reel?.retractationParent?.possible;
-    v.lien_renoncer = this.props.reel?.jeton ? '/parent/' + encodeURIComponent(this.props.reel.jeton) + '?action=renoncer' : '#';
+    /* Annuler, chez le parent (pièce A, décision de Matteo 14859) : Premium s'annule toujours (choix pendant le délai, résiliation après) ;
+       un pack seulement pendant le délai, puisqu'il n'y a rien à résilier. Le lien mène hors de la scène (ParcoursRoute, `?action=annuler`). */
+    const remboursable = !!this.props.reel?.retractationParent?.possible;
+    v.parent_peut_annuler = s.offre === 'pack' ? remboursable : !!this.props.reel?.jeton;
+    v.txt_parent_annuler = s.offre === 'pack' ? "Annuler l'achat" : "Annuler l'abonnement";
+    v.lien_annuler = this.props.reel?.jeton ? '/parent/' + encodeURIComponent(this.props.reel.jeton) + '?action=annuler' : '#';
     v.vers_parent_ok = () => {
       const reel = this.props.reel;
       if (!reel?.resilierParent) { this.avancer('parent_resil_ok'); return; }

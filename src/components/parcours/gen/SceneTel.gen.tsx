@@ -538,10 +538,10 @@ export default function SceneTel({ v, foret }: { v: any; foret: ReactNode }) {
                     {v.nom_eleve}
                     {" est active, il n'y a plus rien à faire. Pour la résilier, utilisez le lien de votre e-mail de confirmation."}
                   </p>
-                  {v.parent_peut_renoncer ? (
+                  {v.parent_peut_annuler ? (
                     <>
-                      <a href={v.lien_renoncer} className="entre" style={{ "--i": "2", alignSelf: "center", width: "auto", fontSize: "15px", fontWeight: "600", color: "#14352A" }}>
-                        {"Renoncer au contrat ici"}
+                      <a href={v.lien_annuler} className="entre" style={{ "--i": "2", alignSelf: "center", width: "auto", fontSize: "15px", fontWeight: "600", color: "#14352A" }}>
+                        {v.txt_parent_annuler}
                       </a>
                     </>
                   ) : null}
@@ -564,13 +564,6 @@ export default function SceneTel({ v, foret }: { v: any; foret: ReactNode }) {
                   <a href="#" className="entre" style={{ "--i": "3", alignSelf: "center", width: "auto", fontSize: "15px", fontWeight: "600", color: "#14352A" }}>
                     {"Gérer ma carte et mes reçus"}
                   </a>
-                  {v.parent_peut_renoncer ? (
-                    <>
-                      <a href={v.lien_renoncer} className="entre" style={{ "--i": "4", alignSelf: "center", width: "auto", fontSize: "15px", fontWeight: "600", color: "#14352A" }}>
-                        {"Renoncer au contrat ici"}
-                      </a>
-                    </>
-                  ) : null}
                 </div>
               </>
             ) : null}
