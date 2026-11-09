@@ -538,6 +538,13 @@ export default function SceneTel({ v, foret }: { v: any; foret: ReactNode }) {
                     {v.nom_eleve}
                     {" est active, il n'y a plus rien à faire. Pour la résilier, utilisez le lien de votre e-mail de confirmation."}
                   </p>
+                  {v.parent_peut_annuler ? (
+                    <>
+                      <a href={v.lien_annuler} className="entre" style={{ "--i": "2", alignSelf: "center", width: "auto", fontSize: "15px", fontWeight: "600", color: "#14352A" }}>
+                        {v.txt_parent_annuler}
+                      </a>
+                    </>
+                  ) : null}
                 </div>
               </>
             ) : null}

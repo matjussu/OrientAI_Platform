@@ -81,6 +81,16 @@ export type LienParent = { etat: "ouvert" | "expire" | "utilise" | "refuse"; pre
 export const lireLienParent = (jeton: string) => lireJson<LienParent>(`/api/v1/parent/${encodeURIComponent(jeton)}`, { cache: "no-store" })
 export const creerSessionParent = (jeton: string) => lireJson<SessionPaiement>(`/api/v1/parent/${encodeURIComponent(jeton)}/session`, { method: "POST", body: "{}" })
 export const refuserLienParent = (jeton: string) => appel(`/api/v1/parent/${encodeURIComponent(jeton)}/refus`, { method: "POST", body: "{}" })
+// Rétractation (ordre 2026-11-09-1455, pièce A ; serveur : src/lib/comptes/retractation.ts).
+export type ContratRetractable = { reference: string; offre: "mois" | "pack"; libelle: string; achete_le: string; jusqu_au: string; demarrage_immediat: boolean; fin_mois_paye: string | null }
+export type OffreRetractation = { possible: true; contrat: ContratRetractable; prenom: string; email: string } | { possible: false; faite?: { declaree_le: string } | null }
+export type DeclarationRetractation = { prenom: string; nom: string; email: string }
+export type ResultatRetractation = { ok: true; declaree_le: string; accuse: boolean; rembourse: boolean }
+export const lireRetractation = () => lireJson<OffreRetractation>("/api/v1/retractation", { cache: "no-store" })
+export const retracter = (d: DeclarationRetractation) => lireJson<ResultatRetractation>("/api/v1/retractation", { method: "POST", body: JSON.stringify(d) })
+export const lireRetractationParent = (jeton: string) => lireJson<OffreRetractation>(`/api/v1/parent/${encodeURIComponent(jeton)}/retractation`, { cache: "no-store" })
+export const retracterParent = (jeton: string, d: DeclarationRetractation) =>
+  lireJson<ResultatRetractation>(`/api/v1/parent/${encodeURIComponent(jeton)}/retractation`, { method: "POST", body: JSON.stringify(d) })
 export const resilierParent = (jeton: string) => appel(`/api/v1/parent/${encodeURIComponent(jeton)}/resilier`, { method: "POST", body: "{}" })
 
 export async function ouvrirPortail(): Promise<string | null> {

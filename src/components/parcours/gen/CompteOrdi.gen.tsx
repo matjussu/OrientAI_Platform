@@ -401,36 +401,19 @@ export default function CompteOrdi({ v }: { v: any }) {
                               </div>
                             </>
                           ) : null}
-                          {v.majeur_resilie ? (
+                          {v.peut_annuler ? (
                             <>
                               <div className="regl-ligne">
                                 <span>
                                   <b>
-                                    {"Résilier Premium"}
+                                    {v.titre_annuler}
                                   </b>
                                   <small>
-                                    {"Vous gardez l'accès jusqu'à la fin du mois payé."}
+                                    {v.txt_annuler}
                                   </small>
                                 </span>
-                                <button type="button" className="co-l" onClick={v.ouvre_res} style={{ fontSize: "15px" }}>
-                                  {"Résilier"}
-                                </button>
-                              </div>
-                            </>
-                          ) : null}
-                          {v.parent_resilie ? (
-                            <>
-                              <div className="regl-ligne">
-                                <span>
-                                  <b>
-                                    {"Résilier Premium"}
-                                  </b>
-                                  <small>
-                                    {"Vous gardez l'accès jusqu'à la fin du mois payé. Votre parent a aussi reçu un lien pour résilier."}
-                                  </small>
-                                </span>
-                                <button type="button" className="co-l" onClick={v.ouvre_res} style={{ fontSize: "15px" }}>
-                                  {"Résilier"}
+                                <button type="button" className="co-l" onClick={v.ouvre_annuler} style={{ fontSize: "15px" }}>
+                                  {v.bouton_annuler}
                                 </button>
                               </div>
                             </>

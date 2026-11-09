@@ -18,6 +18,7 @@ export function CompteReel() {
   const [moi, setMoi] = useState<api.Moi | null | undefined>(undefined)
   const [etat, setEtat] = useState("")
   const [offres, setOffres] = useState<api.Offres | null>(null)
+  const [retractation, setRetractation] = useState<api.OffreRetractation | null>(null)
   const [fin, setFin] = useState<FinDeCompte | null>(null)
   const finLue = useRef<FinDeCompte | null>(null)
   const { conversations, clearAll } = useConversations()
@@ -36,10 +37,12 @@ export function CompteReel() {
       else if (m?.onboarding) router.replace(`/bienvenue/${m.onboarding}`)
       else {
         // L'état se lit avant d'afficher : la machine ne prend ses valeurs de départ qu'une fois.
-        void Promise.all([api.lireEtatPaiement(), api.lireOffres()]).then(([r, o]) => {
+        void Promise.all([api.lireEtatPaiement(), api.lireOffres(), api.lireRetractation()]).then(([r, o, rt]) => {
           if (!vivant) return
           if (r.ok) setEtat(r.corps.etat)
           if (o.ok) setOffres(o.corps)
+          // Lecture impossible : pas de bouton plutôt qu'un bouton qui échoue. La fonction reste offerte à la visite suivante.
+          setRetractation(rt.ok ? rt.corps : null)
           setMoi(m)
         })
       }
@@ -56,6 +59,7 @@ export function CompteReel() {
             moi,
             etat,
             offres,
+            retractation,
             rafraichir,
             quitterAppareil,
             viderEffacements: viderAvantDeconnexion,
@@ -78,7 +82,7 @@ export function CompteReel() {
             },
           }
         : null,
-    [moi, etat, offres, rafraichir, clearAll, conversations],
+    [moi, etat, offres, retractation, rafraichir, clearAll, conversations],
   )
   if (fin) return <PageCompte depart={{ [fin]: true, prenom: "" }} />
   if (moi === undefined) return null

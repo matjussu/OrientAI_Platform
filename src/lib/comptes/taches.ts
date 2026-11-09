@@ -12,6 +12,7 @@ import { fermerDroitsExpires } from "./droits"
 import { effacerInactifs } from "./inactivite"
 import { nettoyerAbandons, purgerEffacements, purgerTraces, rejouerEffacements } from "./profil"
 import { envoyerRappels } from "./rappels"
+import { finirRetractations } from "./retractation"
 import { sabotage } from "./sabotage"
 
 /** La fonction tient 280 s en prévisualisation (mesure du 02/11, `route.ts`, `maxDuration` 300). Au-delà de cette marge, ce qui reste attend le lendemain. */
@@ -45,6 +46,8 @@ export async function passerTacheQuotidienne(maintenant = Date.now): Promise<Pas
     ["traces", () => purgerTraces()],
     ["pannes", () => solderToutesPannes()],
     ["droits_expires", () => fermerDroitsExpires()],
+    // Avant les effacements d'inactifs : un remboursement dû passe avant tout.
+    ["retractations", () => finirRetractations()],
     ["inactifs", () => effacerInactifs(reste)],
     // En dernier : ce qui efface passe avant, et un envoi lent n'empêche jamais la rétention.
     ["rappels", () => envoyerRappels(maintenant, reste)],

@@ -131,6 +131,12 @@
     "texte": "Sans connexion d'ici le 05/12/2027, votre compte Clairière et vos données seront effacés, comme prévu après 12 mois sans connexion.\nPour le garder, il suffit de vous connecter avant cette date.\n\nL'équipe Clairière",
     "visible": "Votre compte sera bientôt effacé Sans connexion d'ici le 05/12/2027, votre compte Clairière et vos données seront effacés, comme prévu après 12 mois sans connexion. Pour le garder, il suffit de vous connecter avant cette date. L'équipe Clairière"
   },
+  "accuse-retractation": {
+    "genre": "accuse_retractation",
+    "sujet": "Votre rétractation est bien reçue",
+    "texte": "Nous avons bien reçu votre rétractation, envoyée le 12 novembre 2026 à 18:07 (heure de Paris).\nVotre déclaration :\nNom : Martin\nPrénom : Léa\nContrat : Premium au mois, acheté le 9 novembre 2026 (référence C-42)\nAdresse pour cet accusé : eleve@exemple.fr\nLe contrat s'arrête, et l'accès payant avec lui. Le remboursement part sur le moyen de paiement utilisé pour l'achat, au plus tard 14 jours après votre rétractation.\n\nL'équipe Clairière",
+    "visible": "Votre rétractation est bien reçue Nous avons bien reçu votre rétractation, envoyée le 12 novembre 2026 à 18:07 (heure de Paris). Votre déclaration : Nom : Martin Prénom : Léa Contrat : Premium au mois, acheté le 9 novembre 2026 (référence C-42) Adresse pour cet accusé : eleve@exemple.fr Le contrat s'arrête, et l'accès payant avec lui. Le remboursement part sur le moyen de paiement utilisé pour l'achat, au plus tard 14 jours après votre rétractation. L'équipe Clairière"
+  },
   "rappel-parcoursup-voeux-ouverture-2027": {
     "genre": "rappel_date",
     "sujet": "Parcoursup : les vœux sont ouverts",

@@ -9,6 +9,7 @@ import { Coquille, useCoquille } from "@/components/clairiere/Coquille"
 import CompteOrdi from "./gen/CompteOrdi.gen"
 import CompteTel from "./gen/CompteTel.gen"
 import { MachineCompte as MachineBrute } from "./MachineCompte"
+import { ChoixAnnulation, FormulaireRetractation } from "./Retractation"
 
 // La machine vient de l'atelier, sans types, jusqu'à son branchement au réel (LD).
 const Machine = MachineBrute as unknown as React.ComponentType<Record<string, unknown>>
@@ -25,6 +26,32 @@ function Tel({ v }: { v: Vals }) {
  * l'ordinateur, la coquille porte l'écran au style V3 (v3-compte.css, deux colonnes au lieu de trois, ordre 2026-11-06-1826,
  * b) ; le téléphone reste celui de main.
  */
+/** Le choix d'annulation et la déclaration de rétractation, dans le même voile que les feuilles générées (`co-feuille`), donc au même endroit (pièce A). */
+function FeuilleRetractation({ v, cote }: { v: Vals; cote: "ordi" | "tel" }) {
+  type Choix = Parameters<typeof ChoixAnnulation>[0]
+  type Formulaire = Parameters<typeof FormulaireRetractation>[0]
+  if (v.feuille_annuler)
+    return (
+      <div className="co-feuille">
+        <ChoixAnnulation
+          offre={v.retractation as Choix["offre"]}
+          pack={Boolean(v.est_pack_achat)}
+          garderJusquau={(v.garder_jusquau as string | null) ?? null}
+          rembourser={v.choisir_rembourse as () => void}
+          garder={v.choisir_garder as () => void}
+          fermer={v.ferme as () => void}
+          cote={cote}
+        />
+      </div>
+    )
+  if (!v.feuille_renoncer) return null
+  return (
+    <div className="co-feuille">
+      <FormulaireRetractation offre={v.retractation as Formulaire["offre"]} envoyer={v.envoyer_retractation as Formulaire["envoyer"]} fermer={v.ferme_renoncer as () => void} cote={cote} />
+    </div>
+  )
+}
+
 function Vue({ v }: { v: Vals }) {
   return (
     <Coquille
@@ -32,11 +59,13 @@ function Vue({ v }: { v: Vals }) {
       ordi={
         <main data-compte="ordi" style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
           <CompteOrdi v={v} />
+          <FeuilleRetractation v={v} cote="ordi" />
         </main>
       }
       tel={
         <div data-compte="tel" style={{ display: "contents" }}>
           <Tel v={v} />
+          <FeuilleRetractation v={v} cote="tel" />
         </div>
       }
       styleTel={{ position: "relative", overflow: "hidden", background: "#F4F1E8", padding: "8px", display: "flex", flexDirection: "column", color: "#1F3D2B" }}
