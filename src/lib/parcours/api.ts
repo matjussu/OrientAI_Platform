@@ -91,6 +91,8 @@ export const retracter = (d: DeclarationRetractation) => lireJson<ResultatRetrac
 export const lireRetractationParent = (jeton: string) => lireJson<OffreRetractation>(`/api/v1/parent/${encodeURIComponent(jeton)}/retractation`, { cache: "no-store" })
 export const retracterParent = (jeton: string, d: DeclarationRetractation) =>
   lireJson<ResultatRetractation>(`/api/v1/parent/${encodeURIComponent(jeton)}/retractation`, { method: "POST", body: JSON.stringify(d) })
+// La case au paiement (pièce B) : chaque coche s'écrit au serveur, rattachée à la session, avant le paiement.
+export const noterDemarrage = (session: string, valeur: boolean, jeton?: string) => appel("/api/v1/paiement/demarrage", { method: "POST", body: JSON.stringify({ session, valeur, jeton }) })
 export const resilierParent = (jeton: string) => appel(`/api/v1/parent/${encodeURIComponent(jeton)}/resilier`, { method: "POST", body: "{}" })
 
 export async function ouvrirPortail(): Promise<string | null> {

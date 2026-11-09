@@ -8,6 +8,7 @@ import { Hono } from "hono"
 import type Stripe from "stripe"
 
 import { base } from "./base"
+import { dateEtHeure, VERSION_CASE } from "./demarrage"
 import { droitOuvert } from "./droits"
 import { envoyerCourriel } from "./courriel"
 import { lireProfilPourPaiement } from "./paiement-profil"
@@ -90,9 +91,43 @@ paiement.post("/v1/paiement/confirmer", async (c) => {
     if (corps.jeton) await base().query("INSERT INTO consentements (compte_id, sujet, version_texte, valeur) VALUES ($1, 'accord_parent', $2, true)", [session.metadata.compte_id, VERSION_ACCORD])
     const { rows } = await base().query<{ email: string; email_parent: string }>("SELECT c.email, l.email_parent FROM liens_parent l JOIN comptes c ON c.id = l.compte_id WHERE l.id = $1", [session.metadata.lien_id])
     const prenom = rows[0] && corps.jeton ? (await lireProfilPourPaiement(session.metadata.compte_id as string)).prenom : null
-    if (rows[0] && corps.jeton) await envoyerCourriel(courrielParentAConfirme(rows[0].email_parent, prenom, `${origine(c.req.url)}/parent/${corps.jeton}?action=resilier`)).catch((e) => console.error(JSON.stringify({ route: "/v1/paiement/confirmer", erreur: (e as Error).message })))
+    const { rows: dem } = await base().query<{ demarrage_immediat_le: Date | null }>("SELECT demarrage_immediat_le FROM droits WHERE cle_idempotence = $1", [`session:${session.id}`])
+    const demarrage = dem[0]?.demarrage_immediat_le ? dateEtHeure(new Date(dem[0].demarrage_immediat_le)) : undefined
+    if (rows[0] && corps.jeton) await envoyerCourriel(courrielParentAConfirme(rows[0].email_parent, prenom, `${origine(c.req.url)}/parent/${corps.jeton}?action=resilier`, demarrage)).catch((e) => console.error(JSON.stringify({ route: "/v1/paiement/confirmer", erreur: (e as Error).message })))
   }
   return c.json({ actif })
+})
+
+/**
+ * La case au paiement (pièce B) : chaque coche et décoche s'écrit, rattachée à sa session, AVANT le paiement. Le navigateur l'envoie quand
+ * la case change ; le bouton Payer et les portefeuilles attendent la réponse. Une session déjà payée refuse : une demande écrite après
+ * coup ne serait pas « préalable ». Sans ligne (client trafiqué, panne), le droit n'a pas de date : la rétractation rembourse tout.
+ */
+paiement.post("/v1/paiement/demarrage", async (c) => {
+  const corps = ((await c.req.json().catch(() => ({}))) ?? {}) as { session?: string; jeton?: string; valeur?: boolean }
+  if (typeof corps.session !== "string" || typeof corps.valeur !== "boolean") return c.json({ error: "Requête invalide.", code: "VALIDATION_ERROR" }, 400)
+  let session: Stripe.Checkout.Session
+  try {
+    session = await stripe().checkout.sessions.retrieve(corps.session)
+  } catch {
+    return c.json({ error: "Session inconnue.", code: "VALIDATION_ERROR" }, 404)
+  }
+  if (corps.jeton) {
+    const lien = await p.lireLien(corps.jeton)
+    if (!sabotage("case_autre_session") && (!lien || lien.id !== session.metadata?.lien_id)) return c.json(REFUS.LIEN, 403)
+  } else {
+    const compte = await compteDepuisSession(c.req.raw.headers)
+    if (!compte) return c.json(REFUS.SESSION_REQUISE, 401)
+    if (!sabotage("case_autre_session") && session.metadata?.compte_id !== compte.id) return c.json({ error: "Session d'un autre compte.", code: "VALIDATION_ERROR" }, 403)
+  }
+  if (session.status !== "open" && !sabotage("case_apres_paiement")) return c.json({ error: "Paiement déjà passé.", code: "SESSION_FERMEE" }, 409)
+  const compteId = session.metadata?.compte_id
+  if (!compteId) return c.json({ error: "Session sans compte.", code: "VALIDATION_ERROR" }, 400)
+  const { rows } = await base().query<{ donne_le: Date }>(
+    "INSERT INTO consentements (compte_id, sujet, version_texte, valeur, reference) VALUES ($1, 'demarrage_immediat', $2, $3, $4) RETURNING donne_le",
+    [compteId, `${VERSION_CASE}:${session.metadata?.offre_stripe ?? ""}:${corps.jeton ? "parent" : "eleve"}`, corps.valeur, session.id],
+  )
+  return c.json({ ok: true, le: rows[0].donne_le })
 })
 
 /** Corps brut, signature vérifiée : sans elle, n'importe qui s'ouvrirait un droit. */

@@ -56,7 +56,8 @@ function Dedans() {
   const [etape, setEtape] = useState(etapeUrl)
   const [parentOuvert, setParentOuvert] = useState(false)
   const machine = useRef<{ allerA?: (e: string, m: string) => void; avancer?: (e: string) => void; setState?: (s: object) => void } | null>(null)
-  const cadre = useCadreStripe(!jeton)
+  // Portefeuilles fermés tant que la case au paiement n'est pas cochée et enregistrée (pièce B), pour l'élève comme pour le parent.
+  const cadre = useCadreStripe(false)
   if (etape !== etapeUrl && !jeton) setEtape(etapeUrl)
 
   // Lue une fois à l'arrivée. Inconnue ou en panne : on n'écarte personne, le serveur tranchera à la prochaine écriture.
@@ -169,6 +170,7 @@ function Dedans() {
       retractationParent,
       refuserLien: jeton ? () => api.refuserLienParent(jeton) : undefined,
       resilierParent: jeton ? () => api.resilierParent(jeton) : undefined,
+      noterDemarrage: idSession ? (oui: boolean) => api.noterDemarrage(idSession, oui, jeton) : undefined,
       naviguer: (e: string, mode: string) => {
         if (jeton) return
         const c = cheminDeLEtape(e, mode)

@@ -65,6 +65,18 @@
     "texte": "Merci pour votre achat et votre soutien !\nVotre Pack Mon Master est disponible : vous pouvez poser vos questions à Claire.\nVotre reçu arrive à part.\n\nL'équipe Clairière",
     "visible": "Merci pour votre achat Merci pour votre achat et votre soutien ! Votre Pack Mon Master est disponible : vous pouvez poser vos questions à Claire. Votre reçu arrive à part. L'équipe Clairière"
   },
+  "merci-achat-premium-case": {
+    "genre": "merci_achat",
+    "sujet": "Merci pour votre achat",
+    "texte": "Merci pour votre achat et votre soutien !\nVotre accès Premium est disponible : vous pouvez poser vos questions à Claire.\nVotre reçu arrive à part.\nVous avez accepté les conditions de vente et demandé que votre abonnement prenne effet dès maintenant, le 9 novembre 2026 à 15:42 (heure de Paris). Vous pouvez l'annuler pendant 14 jours depuis Mon compte.\n\nL'équipe Clairière",
+    "visible": "Merci pour votre achat Merci pour votre achat et votre soutien ! Votre accès Premium est disponible : vous pouvez poser vos questions à Claire. Votre reçu arrive à part. Vous avez accepté les conditions de vente et demandé que votre abonnement prenne effet dès maintenant, le 9 novembre 2026 à 15:42 (heure de Paris). Vous pouvez l'annuler pendant 14 jours depuis Mon compte. L'équipe Clairière"
+  },
+  "merci-achat-pack-parcoursup-case": {
+    "genre": "merci_achat",
+    "sujet": "Merci pour votre achat",
+    "texte": "Merci pour votre achat et votre soutien !\nVotre Pack Parcoursup est disponible : vous pouvez poser vos questions à Claire.\nVotre reçu arrive à part.\nVous avez accepté les conditions de vente et demandé que votre accès prenne effet dès maintenant, le 9 novembre 2026 à 15:42 (heure de Paris). Vous pouvez l'annuler pendant 14 jours depuis Mon compte.\n\nL'équipe Clairière",
+    "visible": "Merci pour votre achat Merci pour votre achat et votre soutien ! Votre Pack Parcoursup est disponible : vous pouvez poser vos questions à Claire. Votre reçu arrive à part. Vous avez accepté les conditions de vente et demandé que votre accès prenne effet dès maintenant, le 9 novembre 2026 à 15:42 (heure de Paris). Vous pouvez l'annuler pendant 14 jours depuis Mon compte. L'équipe Clairière"
+  },
   "resiliation-date": {
     "genre": "resiliation",
     "sujet": "Votre résiliation est confirmée",
@@ -226,5 +238,11 @@
     "sujet": "Votre paiement sur Clairière",
     "texte": "Bonjour,\nMerci pour votre achat et votre soutien !\nL'offre de votre enfant est active. Votre reçu arrive à part.\nLes conversations de votre enfant restent privées : vous n'y avez pas accès.\nVous pouvez résilier à tout moment, sans créer de compte, avec le bouton ci-dessous.\n\nRésilier : https://clairiere.eu/parent/jeton-exemple?action=resilier",
     "visible": "Bonjour, Merci pour votre achat et votre soutien ! L'offre de votre enfant est active. Votre reçu arrive à part. Les conversations de votre enfant restent privées : vous n'y avez pas accès. Vous pouvez résilier à tout moment, sans créer de compte, avec le bouton ci-dessous. Résilier"
+  },
+  "parent-a-confirme-case": {
+    "genre": "parent_confirmation",
+    "sujet": "Votre paiement sur Clairière",
+    "texte": "Bonjour,\nMerci pour votre achat et votre soutien !\nL'offre de Léa est active. Votre reçu arrive à part.\nLes conversations de Léa restent privées : vous n'y avez pas accès.\nVous pouvez résilier à tout moment, sans créer de compte, avec le bouton ci-dessous.\n\nRésilier : https://clairiere.eu/parent/jeton-exemple?action=resilier\n\nVous avez accepté les conditions de vente et demandé que l'accès de Léa prenne effet dès maintenant, le 9 novembre 2026 à 15:42 (heure de Paris). Vous pouvez l'annuler pendant 14 jours depuis la page du bouton ci-dessous.",
+    "visible": "Bonjour, Merci pour votre achat et votre soutien ! L'offre de Léa est active. Votre reçu arrive à part. Les conversations de Léa restent privées : vous n'y avez pas accès. Vous pouvez résilier à tout moment, sans créer de compte, avec le bouton ci-dessous. Résilier Vous avez accepté les conditions de vente et demandé que l'accès de Léa prenne effet dès maintenant, le 9 novembre 2026 à 15:42 (heure de Paris). Vous pouvez l'annuler pendant 14 jours depuis la page du bouton ci-dessous."
   }
 }

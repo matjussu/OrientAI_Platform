@@ -1407,6 +1407,12 @@ export default function SceneTel({ v, foret }: { v: any; foret: ReactNode }) {
                         {v.conditions}
                       </p>
                     </div>
+                    <label className="pa-case pa-accord pa-demarrage" data-alerte={v.alerte_case} style={{ fontSize: "13.5px" }}>
+                      <input type="checkbox" checked={v.case_demarrage} onChange={v.bascule_demarrage} />
+                      <span>
+                        {v.txt_case}
+                      </span>
+                    </label>
                     {v.stripe ? <div ref={v.stripe.portefeuilles} data-emplacement="portefeuilles" data-vide={v.wallets_vide} className="pa-place-wallets" /> : null}
                     {!v.stripe && v.pa_wallets ? (
                       <>
@@ -1582,6 +1588,12 @@ export default function SceneTel({ v, foret }: { v: any; foret: ReactNode }) {
                       <input type="checkbox" checked={v.consent} onChange={v.bascule_consent} />
                       <span>
                         {"Je suis son parent ou responsable légal et je suis d'accord pour cet achat"}
+                      </span>
+                    </label>
+                    <label className="pa-case pa-accord pa-demarrage" data-alerte={v.alerte_case} style={{ fontSize: "13.5px" }}>
+                      <input type="checkbox" checked={v.case_demarrage} onChange={v.bascule_demarrage} />
+                      <span>
+                        {v.txt_case}
                       </span>
                     </label>
                     {v.stripe ? <div ref={v.stripe.portefeuilles} data-emplacement="portefeuilles" data-vide={v.wallets_vide} className="pa-place-wallets" /> : null}

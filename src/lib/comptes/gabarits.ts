@@ -4,6 +4,7 @@
  */
 import type { Courriel } from "./courriel"
 import { echapper, habiller, habillerSobre, lienMention, SIGNATURE, URL_SITE, type Bloc } from "./gabarit-v3"
+import { blocDemarrage } from "./demarrage"
 import { NOM_OFFRE, votreOffre } from "./offres"
 import { LIEN_PARCOURSUP, type RappelDate } from "./rappels-dates"
 import type { Offre } from "./stripe"
@@ -40,8 +41,12 @@ export const courrielDroitOuvert = (a: string, offre: Offre) =>
   message(a, "droit_ouvert", "Votre accès est disponible", [`${votreOffre(offre)} est disponible : vous pouvez poser vos questions à Claire.`])
 
 /** Remerciement de l'élève qui paie lui-même (Matteo 14759). Déclencheur et garde d'unicité : `ouvrirDepuisSession`, paiement.ts. */
-export const courrielMerciAchat = (a: string, offre: Offre) =>
-  message(a, "merci_achat", "Merci pour votre achat", ["Merci pour votre achat et votre soutien !", `${votreOffre(offre)} est disponible : vous pouvez poser vos questions à Claire.`, "Votre reçu arrive à part."])
+export const courrielMerciAchat = (a: string, offre: Offre, demarrage?: { date: string; heure: string }) => {
+  const bloc = demarrage ? blocDemarrage(offre === "mois" ? "votre abonnement" : "votre accès", demarrage, "depuis Mon compte") : null
+  const lignes = ["Merci pour votre achat et votre soutien !", `${votreOffre(offre)} est disponible : vous pouvez poser vos questions à Claire.`, "Votre reçu arrive à part."]
+  // Avec la case, un bloc discret en dernier (Matteo 14896) : en mention dans le HTML (petit, gris), à la fin dans la version texte.
+  return message(a, "merci_achat", "Merci pour votre achat", bloc ? [...lignes, bloc] : lignes, bloc ? [...lignes.map((l) => ({ p: echapper(l) })), { mention: echapper(bloc) }] : undefined)
+}
 
 export const courrielResiliation = (a: string, finLe: string | null) =>
   message(a, "resiliation", "Votre résiliation est confirmée", [finLe ? `Votre abonnement prendra fin le ${finLe}. Vous gardez ${NOM_OFFRE.mois} jusqu'à cette date, et vos conversations restent disponibles.` : "Votre abonnement est résilié. Vos conversations restent disponibles."])
