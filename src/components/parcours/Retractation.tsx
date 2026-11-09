@@ -109,6 +109,7 @@ export function ChoixAnnulation({
 export function FormulaireRetractation({ offre, envoyer, fermer, cote = "tel" }: { offre: Possible; envoyer: Envoi; fermer?: () => void; cote?: Cote }) {
   const [prenom, setPrenom] = useState(offre.prenom)
   const [nom, setNom] = useState("")
+  const [raison, setRaison] = useState("")
   const [email, setEmail] = useState(offre.email)
   const [etat, setEtat] = useState<"saisie" | "envoi" | "fait">("saisie")
   const [erreur, setErreur] = useState("")
@@ -122,9 +123,8 @@ export function FormulaireRetractation({ offre, envoyer, fermer, cote = "tel" }:
   useEchap(fermer, etat !== "envoi")
 
   const confirmer = () => {
-    const d = { prenom: prenom.trim(), nom: nom.trim(), email: email.trim() }
-    // Nom facultatif (Matteo 14892) : D221-5 demande de « permettre » de fournir ou confirmer nom et prénom, pas de l'imposer.
-    if (!d.prenom) return setErreur("Indiquez votre prénom.")
+    const d = { prenom: prenom.trim(), nom: nom.trim(), email: email.trim(), ...(raison.trim() ? { raison: raison.trim() } : {}) }
+    if (!d.prenom || !d.nom) return setErreur("Indiquez votre prénom et votre nom.")
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) return setErreur("Vérifiez l'adresse e-mail.")
     setErreur("")
     setEtat("envoi")
@@ -174,12 +174,17 @@ export function FormulaireRetractation({ offre, envoyer, fermer, cote = "tel" }:
         <input ref={premier} className="co-f" style={st.champ} type="text" autoComplete="given-name" value={prenom} onChange={(e) => setPrenom(e.target.value.slice(0, 80))} />
       </label>
       <label style={st.etiquette}>
-        Nom (facultatif)
+        Nom
         <input className="co-f" style={st.champ} type="text" autoComplete="family-name" value={nom} onChange={(e) => setNom(e.target.value.slice(0, 80))} />
       </label>
       <label style={st.etiquette}>
         E-mail pour recevoir l&apos;accusé de réception
         <input className="co-f" style={st.champ} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value.slice(0, 200))} />
+      </label>
+      {/* Facultatif (Matteo 14894) : gardé chiffré avec la déclaration, jamais dans l'accusé ni dans la console. */}
+      <label style={st.etiquette}>
+        Pourquoi partez-vous ? (facultatif)
+        <textarea className="co-f" style={{ ...st.champ, height: "72px", padding: "10px 12px", resize: "vertical", fontFamily: "inherit" }} maxLength={500} value={raison} onChange={(e) => setRaison(e.target.value.slice(0, 500))} />
       </label>
       <p role="status" style={{ margin: "0", minHeight: "20px", fontSize: "14.5px", fontWeight: "600", color: "#A92409" }}>
         {erreur}

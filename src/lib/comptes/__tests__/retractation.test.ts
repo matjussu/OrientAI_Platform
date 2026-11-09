@@ -164,17 +164,22 @@ describe("l'élève se rétracte depuis Mon compte", () => {
   it("une déclaration incomplète est refusée sans rien fermer", async () => {
     const a = await abonne()
     doublerStripe()
-    for (const d of [{ prenom: "", nom: "Martin", email: a.email }, { prenom: "Léa", nom: "Martin", email: "pas-une-adresse" }]) expect((await appeler("POST", "/v1/retractation", d, a.cookie)).statut).toBe(400)
+    for (const d of [{ prenom: "", nom: "Martin", email: a.email }, { prenom: "Léa", nom: "", email: a.email }, { prenom: "Léa", nom: "Martin", email: "pas-une-adresse" }]) expect((await appeler("POST", "/v1/retractation", d, a.cookie)).statut).toBe(400)
     expect(await droitOuvert(a.id)).not.toBeNull()
   })
 
-  it("le nom est facultatif : sans lui, la déclaration passe et l'accusé n'a pas de ligne Nom vide", async () => {
+  it("la raison de départ, facultative, est gardée chiffrée et n'apparaît pas dans l'accusé", async () => {
     const a = await abonne()
     doublerStripe()
-    expect((await appeler("POST", "/v1/retractation", { prenom: "Léa", nom: "", email: "sans-nom@exemple.test" }, a.cookie)).corps).toMatchObject({ ok: true, accuse: true })
-    const [accuse] = (await courriels("sans-nom@exemple.test")).filter((m) => m.genre === "accuse_retractation")
-    expect(accuse.texte).toContain("Prénom : Léa")
-    expect(accuse.texte).not.toContain("Nom :")
+    const raison = "Trop cher pour moi en ce moment"
+    expect((await appeler("POST", "/v1/retractation", { ...declaration("raison@exemple.test"), raison }, a.cookie)).corps).toMatchObject({ ok: true, accuse: true })
+    const { rows } = await base().query<{ id: string; declaration_chiffree: string }>("SELECT id, declaration_chiffree FROM retractations WHERE compte_id = $1", [a.id])
+    expect(rows[0].declaration_chiffree).not.toContain("cher")
+    const { cleDuCompte, dechiffrer } = await import("../chiffre")
+    const lue = JSON.parse(dechiffrer(rows[0].declaration_chiffree, await cleDuCompte(base(), a.id), `retractation:${rows[0].id}`))
+    expect(lue.raison).toBe(raison)
+    const [accuse] = (await courriels("raison@exemple.test")).filter((m) => m.genre === "accuse_retractation")
+    expect(JSON.stringify(accuse)).not.toContain("cher")
   })
 
   it("avec la demande de commencer tout de suite, seule la part non fournie revient", async () => {

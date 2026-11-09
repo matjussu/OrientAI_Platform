@@ -105,8 +105,7 @@ export const courrielAccuseRetractation = (a: string, d: { prenom: string; nom: 
   const lignes = [
     `Nous avons bien reçu votre rétractation, envoyée le ${d.date} à ${d.heure} (heure de Paris).`,
     "Votre déclaration :",
-    // Nom facultatif : sans nom, pas de ligne vide qui ferait croire à un oubli de notre part.
-    ...(d.nom ? [`Nom : ${d.nom}`] : []),
+    `Nom : ${d.nom}`,
     `Prénom : ${d.prenom}`,
     `Contrat : ${d.contrat}`,
     `Adresse pour cet accusé : ${d.email}`,
