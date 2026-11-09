@@ -47,6 +47,9 @@ export type Sabotage =
   | "retractation_panne_muette" // un accusé ou un remboursement en panne, et personne ne le sait
   | "retractation_autre_compte" // un parent se rétracte sur l'achat d'un autre lien, ou un élève sur l'achat de son parent
   | "retractation_sans_repli_client" // juste après le paiement, la facture n'a pas encore son paiement : rien ne rembourse
+  | "case_ignoree" // la case cochée au paiement ne passe pas sur le droit
+  | "case_apres_paiement" // la case s'écrit encore après le paiement
+  | "case_autre_session" // la case s'écrit sur la session d'un autre compte
 
 /** Posé par erreur en production, un levier n'y fait rien : l'âge ou l'effacement ne tiennent pas à l'absence d'une variable. Sous vitest, le test du refus en production a besoin de `courriel_prod_affiche`. */
 export const sabotage = (s: Sabotage) => process.env.CLAIRIERE_SABOTAGE_COMPTES === s && (process.env.VERCEL_ENV !== "production" || Boolean(process.env.VITEST))

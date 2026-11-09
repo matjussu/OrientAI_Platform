@@ -7,6 +7,7 @@ import { base } from "./base"
 import { envoyerCourriel, type Courriel } from "./courriel"
 import { courrielFinAcces, courrielMerciAchat, courrielParentFin, courrielParentRefus, courrielParentResiliation, courrielRefusRenouvellement, courrielResiliation } from "./gabarits"
 import { sabotage } from "./sabotage"
+import { dateEtHeure, reporterDemarrage } from "./demarrage"
 import { droitOuvert, fermerDroit, ouvrirDroitNouveau, programmerFin, type Droit, type Offre as OffreDroit } from "./droits"
 import { offreDeLaClasse } from "./offres"
 import { estRemboursementDeRetractation } from "./retractation"
@@ -43,12 +44,14 @@ export async function ouvrirDepuisSession(session: Stripe.Checkout.Session): Pro
     cleIdempotence: `session:${session.id}`,
   })
   if (m.lien_id) await base().query("UPDATE liens_parent SET etat = 'paye' WHERE id = $1", [m.lien_id])
+  // La case du paiement (pièce B) passe sur le droit, quel que soit le chemin arrivé le premier : sans elle, la rétractation rembourse tout.
+  const demarrage = sabotage("case_ignoree") ? null : await reporterDemarrage(session.id)
   // Remerciement de l'élève qui paie lui-même (Matteo 14759) : jamais pour un parent, un code ou une attribution (seul ce chemin vient d'un
   // paiement). Une fois par paiement : porté par la création du droit, que seul un appel obtient (INSERT ... ON CONFLICT DO NOTHING sur
   // `session:<id>`), que le webhook, son rejeu ou le retour de page arrive le premier. Levier : `merci_sans_garde`.
   if (payeur === "eleve" && (nouveau || sabotage("merci_sans_garde"))) {
     const { rows } = await base().query<{ email: string }>("SELECT email FROM comptes WHERE id = $1", [m.compte_id])
-    if (rows[0]) await prevenir([courrielMerciAchat(rows[0].email, offre)])
+    if (rows[0]) await prevenir([courrielMerciAchat(rows[0].email, offre, demarrage ? dateEtHeure(new Date(demarrage)) : undefined)])
   }
   return true
 }

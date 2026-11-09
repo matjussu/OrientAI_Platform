@@ -4,6 +4,7 @@
  */
 import type { Courriel } from "./courriel"
 import { echapper, habiller, URL_SITE } from "./gabarit-v3"
+import { lignesDemarrage } from "./demarrage"
 import { souscrireA } from "./offres"
 import type { Offre } from "./stripe"
 
@@ -46,7 +47,8 @@ export function courrielLienParent(a: string, prenom: string | null, offre: Offr
   )
 }
 
-export function courrielParentAConfirme(a: string, prenom: string | null, urlResilier: string): Courriel {
+/** `demarrage` : la case cochée par le parent au paiement (pièce B), confirmée ici avec sa date et son heure (voir `lignesDemarrage`). */
+export function courrielParentAConfirme(a: string, prenom: string | null, urlResilier: string, demarrage?: { date: string; heure: string }): Courriel {
   const min = prenom?.trim() || "votre enfant"
   return enveloppe(
     a,
@@ -57,6 +59,7 @@ export function courrielParentAConfirme(a: string, prenom: string | null, urlRes
       "Merci pour votre achat et votre soutien !",
       `L'offre de ${min} est active. Votre reçu arrive à part.`,
       `Les conversations de ${min} restent privées : vous n'y avez pas accès.`,
+      ...(demarrage ? lignesDemarrage(`l'accès de ${min}`, demarrage, "depuis la page du bouton ci-dessous") : []),
       "Vous pouvez résilier à tout moment, sans créer de compte, avec le bouton ci-dessous.",
     ],
     { texte: "Résilier", url: urlResilier },
