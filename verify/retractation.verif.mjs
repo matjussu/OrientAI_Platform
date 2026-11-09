@@ -45,9 +45,11 @@ const api = (p, chemin, methode = "GET", corps) => p.evaluate(async ([c, m, b]) 
 
 /** Un élève inscrit jusqu'au bout de l'onboarding, par les vraies routes. */
 async function eleve(p, email, naissance) {
+  // Déconnecter AVANT de recharger : après, la page chargée avec la session d'avant synchronise encore ses conversations et prend un
+  // 401 (GET /api/v1/conversations, vu le 09/11 : c'était le 401 « non expliqué » des passages précédents).
+  if (p.url().startsWith(BASE)) await api(p, "/auth/sign-out", "POST", {})
   await p.goto(`${BASE}/`)
   await p.waitForSelector('html[data-coquille="prete"]')
-  await api(p, "/auth/sign-out", "POST", {})
   await api(p, "/auth/email-otp/send-verification-otp", "POST", { email, type: "sign-in" })
   const { corps } = await api(p, `/dev/courriels?a=${encodeURIComponent(email)}`)
   const r = await api(p, "/auth/sign-in/email-otp", "POST", { email, otp: /(\d{6})/.exec(corps.courriels[0].sujet)[1] })
