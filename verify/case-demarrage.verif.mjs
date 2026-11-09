@@ -39,10 +39,10 @@ const attendre = async (url, ms = 120_000) => {
 }
 const jusqua = async (f, ms = 30_000) => {
   const fin = Date.now() + ms
-  let v = f()
+  let v = await f()
   while (!v && Date.now() < fin) {
     await new Promise((r) => setTimeout(r, 400))
-    v = f()
+    v = await f()
   }
   return v
 }
@@ -127,6 +127,9 @@ try {
     await caseB.locator("input").check()
     const ecrit = await jusqua(() => base(`SELECT count(*) FROM consentements WHERE compte_id = '${compte}' AND sujet = 'demarrage_immediat' AND valeur`) === "1")
     check(ecrit, `${cote} : la case cochée s'écrit au serveur, rattachée à la session`)
+    // Option (a) du 09/11 : sans Apple Pay ni Google Pay sur l'appareil (le Chromium de test), leur place se referme ; plus de blanc.
+    const place = await jusqua(async () => p.evaluate(() => { const e = [...document.querySelectorAll(".pa-place-wallets")].find((x) => x.closest(".pa-panneau")?.getBoundingClientRect().height); return e ? { vide: e.getAttribute("data-vide"), affiche: getComputedStyle(e).display } : null }))
+    check(Boolean(place) && place.vide === "oui" && place.affiche === "none", `${cote} : sans portefeuille, leur place est refermée ${JSON.stringify(place)}`)
     await settle(p)
     await p.screenshot({ path: join(CAPTURES, `eleve-${cote}-2-case-cochee.png`) })
     if (cote === "tel") {

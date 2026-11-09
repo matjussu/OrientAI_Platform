@@ -80,14 +80,15 @@ export function useCadreStripe(portefeuillesPermis = true): Cadre {
     () => ({
       emplacements,
       pret,
-      sansPortefeuille: !permis || !portefeuillesLa,
+      // Les boutons sont montés dès l'arrivée (sous un voile tant que la case n'est pas cochée) : on sait tout de suite si l'appareil en a.
+      sansPortefeuille: !portefeuillesLa,
       confirmer,
       ecouter: (f) => {
         ecouteur.current = f
       },
       permettrePortefeuilles: setPermis,
     }),
-    [confirmer, emplacements, pret, permis, portefeuillesLa],
+    [confirmer, emplacements, pret, portefeuillesLa],
   )
   const poser = useCallback((c: Paiement["confirmer"]) => {
     confirmerRef.current = c
@@ -100,6 +101,10 @@ function Elements({ cadre, apres }: { cadre: Cadre; apres?: (id: string) => Prom
   const r = useCheckoutElements()
   const checkout = r.type === "success" ? r.checkout : null
   const { poser, portefeuilles, champs, signaler, permis, marquerPret, marquerPortefeuilles } = cadre
+  const permisRef = useRef(permis)
+  useEffect(() => {
+    permisRef.current = permis
+  }, [permis])
   const fin = useCallback(
     async (res: Awaited<ReturnType<NonNullable<typeof checkout>["confirm"]>>): Promise<ResultatPaiement> => {
       if (res.type !== "success") return { ok: false, message: res.error.message }
@@ -119,17 +124,27 @@ function Elements({ cadre, apres }: { cadre: Cadre; apres?: (id: string) => Prom
   if (!checkout) return null
   return (
     <>
-      {/* Dans ce mode, l'élément n'a pas d'événement `click` (types du SDK 7.0.1, 05/11) : la case du parent ne peut pas retenir un portefeuille
-          après coup. Repli de l'étude v2, 5.2 : les boutons n'apparaissent qu'une fois la case cochée. */}
-      {portefeuilles && permis
+      {/* Dans ce mode, l'élément n'a pas d'événement `click` (types du SDK 7.0.1, 05/11) : une case ne peut pas retenir un portefeuille
+          après coup. Avant (étude v2, 5.2) : les boutons n'apparaissaient qu'une fois la case cochée, et leur place restait vide sur un
+          appareil sans portefeuille (capture 02 du 09/11). Option (a) tranchée par Jarvis : montés dès l'arrivée sous un voile inerte
+          (`inert`, aucun clic ni focus), levé quand les cases sont cochées ; sans portefeuille, leur place se referme. */}
+      {portefeuilles
         ? createPortal(
+            <div inert={!permis} aria-hidden={!permis} data-voile={permis ? "non" : "oui"} style={{ pointerEvents: permis ? undefined : "none", opacity: permis ? 1 : 0.45, transition: "opacity 200ms ease" }}>
             <ExpressCheckoutElement
               options={{ buttonHeight: 50, buttonTheme: { applePay: "black", googlePay: "black" }, buttonType: { applePay: "plain", googlePay: "plain" }, paymentMethodOrder: ["apple_pay", "google_pay"], layout: { maxColumns: 2, maxRows: 1 }, paymentMethods: { applePay: "auto", googlePay: "auto", link: "never", paypal: "never", klarna: "never", amazonPay: "never" } }}
               onReady={({ availablePaymentMethods }) => marquerPortefeuilles(!!availablePaymentMethods)}
               onConfirm={async (evenement) => {
+                // Garde en plus du voile : sans les cases, aucun portefeuille ne se confirme.
+                if (!permisRef.current) {
+                  evenement.paymentFailed({ reason: "fail" })
+                  signaler({ ok: false, message: "Cochez d'abord la case des conditions de vente." })
+                  return
+                }
                 signaler(await fin(await checkout.confirm({ expressCheckoutConfirmEvent: evenement, redirect: "if_required" })))
               }}
-            />,
+            />
+            </div>,
             portefeuilles,
           )
         : null}
