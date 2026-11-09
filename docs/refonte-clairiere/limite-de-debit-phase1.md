@@ -1,5 +1,9 @@
 # Limite de débit par élève : phase 1 (mesure, inventaire, options)
 
+> **Périmé le 09/11 : l'état à jour est `limite-de-debit-etat-2026-11-09.md`.** Depuis : Vercel Pro, fonctions en cdg1,
+> billet signé exigé par le moteur, titre et résumé passés par le moteur, compteur des comptes en base. Ce fichier reste
+> comme trace de la mesure du 16/10.
+
 Ordre 2026-10-16-1605 (Jarvis), phase 1 seule, sans code. Périmètre réduit par Matteo (12902) : la limite n'est pas
 nécessaire pour la mise en prod de test (Matteo seul sur la prod) ; elle passe **avant diffusion publique**. La phase 2
 attend un go.
