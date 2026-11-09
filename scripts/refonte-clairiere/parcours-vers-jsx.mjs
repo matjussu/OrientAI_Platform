@@ -351,13 +351,15 @@ function style({ base = "I10-1", attr = "data-parcours", fichier = "parcours.css
 :where([data-parcours="ordi"]) .scene[data-ecran="parent"] .of-cartes[data-vue="seul"][data-choix="pack"] .of-esc[data-o="pack"] { translate: -723px 0 }
 :where([data-parcours="ordi"]) .scene[data-ecran="parent"] .pa-panneau { left: 517px !important; width: 640px !important; padding: 16px 28px !important }
 :where([data-parcours="ordi"]) .scene[data-ecran="parent"] .pa-note { left: 1164px !important }
-:where([data-parcours="ordi"]) .scene[data-ecran="parent"] .pa-accord { padding: 8px 12px }
+:where([data-parcours="ordi"]) .scene[data-ecran="parent"] .pa-accord { padding: 5px 12px }
+:where([data-parcours="ordi"]) .scene[data-ecran="parent"] .pa-panneau { gap: 4px !important }
 :where([data-parcours="ordi"]) .scene[data-ecran="parent"] .pa-bas { flex-direction: row; align-items: center; justify-content: space-between; gap: 14px }
 :where([data-parcours="ordi"]) .scene[data-ecran="parent"] .pa-bas .pa-lien { flex: none; width: auto !important }
 :where([data-parcours="ordi"]) .scene[data-ecran="parent"] .pa-pay[data-pay="idle"] { width: 56% }
 :where([data-parcours]) .pa-bas { margin-top: auto }
 :where([data-parcours]) .pa-panneau > * { flex-shrink: 0 }
 :where([data-parcours]) .pa-place-wallets { min-height: 50px }
+:where([data-parcours]) .pa-place-wallets[data-vide="oui"] { display: none }
 :where([data-parcours]) .pa-champs { position: relative; flex: none; min-height: 170.4px }
 :where([data-parcours]) [data-offre="mois"] .pa-champs { min-height: 215.4px }
 :where([data-parcours]) .pa-charge { display: flex; flex-direction: column; gap: 6px }
