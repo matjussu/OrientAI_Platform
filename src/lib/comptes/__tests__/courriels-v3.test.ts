@@ -21,7 +21,8 @@ describe("catalogue des e-mails", () => {
   it("couvre toutes les fonctions d'e-mail exportées", () => {
     // 17 dans gabarits.ts sur main 36e1464 ; passe des textes du 08/11 : 2 supprimées (jamais appelées), 1 ajoutée (remerciement d'achat).
     // 2 dans gabarits-parent.ts. Une nouvelle fonction fait rougir ce test tant qu'elle n'est pas au catalogue.
-    expect(EXPORTS).toEqual({ gabarits: 16, parent: 2 })
+    // Rétractation (ordre 2026-11-09-1455, pièce A) : l'accusé de réception, 1 ajoutée.
+    expect(EXPORTS).toEqual({ gabarits: 17, parent: 2 })
   })
 
   it.skipIf(!process.env.CLAIRIERE_FIGER_TEXTES)("fige la référence des textes", () => {

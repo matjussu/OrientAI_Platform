@@ -24,6 +24,8 @@ export class MachineCompte extends Component {
     }
     this.state.mail_code = ''; this.state.mail_err = '';
     if (props.reel?.etat) this.state.etat = props.reel.etat;
+    /* Rétractation (pièce A) : lue par CompteReel avant d'afficher, comme l'état du paiement. */
+    this.state.retractation = props.reel?.retractation ?? null;
   }
   componentWillUnmount() { this.minuteries.forEach(clearTimeout); }
   noter(note) {
@@ -79,7 +81,33 @@ export class MachineCompte extends Component {
     v.nom_pack = s.plan === 'sup' ? 'Pack Parcoursup' : 'Pack Mon Master';
     v.date_pack = date_pack;
     v.feuille_res = s.feuille === 'resilier'; v.feuille_sup = s.feuille === 'supprimer'; v.feuille_out = s.feuille === 'deconnexion';
-    v.avec_feuille = !!s.feuille;
+    /* Annuler (pièce A, décision de Matteo 14859) : un seul bouton à la place des lignes « Résilier Premium » de l'atelier. Pendant le délai
+       de rétractation, il ouvre le choix (rembourser ou garder jusqu'à la fin du mois payé) ; hors délai, Premium va droit à la résiliation
+       et un pack n'a plus de bouton. Le choix et la déclaration ne sont pas dans l'atelier : PageCompte les pose, avec leur voile. */
+    v.avec_feuille = !!s.feuille && s.feuille !== 'annuler' && s.feuille !== 'renoncer';
+    const ret = s.retractation;
+    const rembourse_possible = !!ret?.possible;
+    const mois_actif = s.plan === 'mois' && !s.resilie && !s.offert;
+    v.peut_annuler = mois_actif || rembourse_possible;
+    v.titre_annuler = pack ? v.nom_pack : 'Premium';
+    v.bouton_annuler = pack ? 'Annuler mon achat' : 'Annuler mon abonnement';
+    /* Sous « Premium », plus de sous-titre (Matteo 14892) ; le mineur dont le parent paie garde l'information utile. */
+    v.txt_annuler = pack ? "L'accès s'arrête et vous êtes remboursé." : s.mineur && s.payeur !== 'seul' ? 'Votre parent a aussi reçu un lien pour le faire.' : '';
+    v.ouvre_annuler = () => this.setState({ feuille: rembourse_possible ? 'annuler' : 'resilier' });
+    v.feuille_annuler = s.feuille === 'annuler';
+    v.feuille_renoncer = s.feuille === 'renoncer' && rembourse_possible;
+    v.retractation = ret;
+    v.est_pack_achat = pack;
+    v.garder_jusquau = mois_actif && rembourse_possible ? ret.contrat.fin_mois_paye : null;
+    v.choisir_rembourse = () => this.setState({ feuille: 'renoncer' });
+    v.choisir_garder = () => v.resilier();
+    v.envoyer_retractation = (d) => (this.props.reel ? this.props.reel.api.retracter(d) : Promise.resolve({ ok: true, corps: { ok: true, declaree_le: new Date().toISOString(), accuse: true, rembourse: true } })).then((r) => { if (r.ok) this.setState({ renonce: true }); return r; });
+    /* Fermer après une rétractation : l'accès payant est fermé, Mon compte se relit pour repasser en gratuit. Avant : retour au choix. */
+    v.ferme_renoncer = () => {
+      if (!this.state.renonce) { this.setState({ feuille: 'annuler' }); return; }
+      this.setState({ feuille: '', retractation: { possible: false }, plan: 'gratuit', resilie: false, renonce: false });
+      this.props.reel?.rafraichir();
+    };
     v.est_majeur = !s.mineur; v.est_mineur = s.mineur;
     v.notif = s.notif; v.relecture = s.relecture; v.relecture_txt = s.relecture ? 'true' : 'false'; v.notif_txt = s.notif ? 'true' : 'false';
     v.prenom = s.prenom; v.mail = s.mail; v.mail_edit = s.mail_edit; v.mail_fixe = !s.mail_edit; v.mail_neuf = s.mail_neuf;

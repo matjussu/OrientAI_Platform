@@ -25,6 +25,11 @@ export type Sabotage =
   | "double_achat" // un compte déjà abonné repaie
   | "droit_sans_paiement" // une session impayée ouvre le droit
   | "suppression_sans_resilier" // le compte part, l'abonnement continue de débiter
+  | "remboursement_sans_annuler" // remboursé, l'abonnement continue de débiter
+  | "annulation_echec_muette" // l'annulation échoue, personne ne le sait et Stripe ne rejoue pas
+  | "partiel_ferme_droit" // un remboursement partiel ferme le droit et annule l'abonnement
+  | "fin_ferme_autre_droit" // la fin d'un ancien abonnement ferme le droit d'un nouvel achat
+  | "suppression_oublie_rembourse" // un compte remboursé part, son abonnement encore actif continue
   | "rappel_deux_fois" // un rappel repart à chaque passage, y compris vers un compte parti entre-temps
   | "rappel_sans_case" // un rappel part sans la case des notifications
   | "rappel_toute_classe" // un rappel Parcoursup part à toutes les classes
@@ -34,6 +39,18 @@ export type Sabotage =
   | "console_sans_session" // le secret de la console suffit, sans session de Matteo
   | "console_journal_hors_transaction" // le journal de la console s'écrit hors de la transaction du geste
   | "merci_sans_garde" // le remerciement d.achat repart à chaque confirmation ou livraison du même paiement
+  | "retractation_hors_delai" // la fonction de rétractation reste ouverte après la fin du délai
+  | "retractation_prorata_sans_case" // sans demande de commencer tout de suite, une part reste quand même due
+  | "retractation_droit_reste_ouvert" // l'accès payant continue après la rétractation
+  | "retractation_sans_annuler" // rétracté, l'abonnement continue de débiter
+  | "retractation_double_remboursement" // un remboursement rejoué part une seconde fois
+  | "retractation_panne_muette" // un accusé ou un remboursement en panne, et personne ne le sait
+  | "retractation_autre_compte" // un parent se rétracte sur l'achat d'un autre lien, ou un élève sur l'achat de son parent
+  | "retractation_sans_repli_client" // juste après le paiement, la facture n'a pas encore son paiement : rien ne rembourse
+  | "case_ignoree" // la case cochée au paiement ne passe pas sur le droit
+  | "case_apres_paiement" // la case s'écrit encore après le paiement
+  | "case_autre_session" // la case s'écrit sur la session d'un autre compte
+  | "confirmation_sans_conditions" // la confirmation d'achat part sans les conditions de vente jointes
   | "purge_parent_inerte" // l'adresse d'un parent sans achat reste indéfiniment
   | "purge_parent_achats" // la purge efface aussi l'adresse d'un parent qui a payé
 

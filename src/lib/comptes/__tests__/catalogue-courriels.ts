@@ -25,6 +25,9 @@ export const CATALOGUE: { nom: string; courriel: Courriel }[] = [
   { nom: "merci-achat-premium", courriel: G.courrielMerciAchat(A, "mois") },
   { nom: "merci-achat-pack-parcoursup", courriel: G.courrielMerciAchat(A, "pack_parcoursup") },
   { nom: "merci-achat-pack-monmaster", courriel: G.courrielMerciAchat(A, "pack_monmaster") },
+  // Case au paiement cochée (ordre 2026-11-09-1455, pièce B) : la confirmation de la demande, avec sa date et son heure.
+  { nom: "merci-achat-premium-case", courriel: G.courrielMerciAchat(A, "mois", { date: "9 novembre 2026", heure: "15:42" }) },
+  { nom: "merci-achat-pack-parcoursup-case", courriel: G.courrielMerciAchat(A, "pack_parcoursup", { date: "9 novembre 2026", heure: "15:42" }) },
   { nom: "resiliation-date", courriel: G.courrielResiliation(A, "05/12/2026") },
   { nom: "resiliation-sans-date", courriel: G.courrielResiliation(A, null) },
   { nom: "fin-acces", courriel: G.courrielFinAcces(A, "mois") },
@@ -36,6 +39,7 @@ export const CATALOGUE: { nom: string; courriel: Courriel }[] = [
   { nom: "parent-resiliation", courriel: G.courrielParentResiliation(A, "05/12/2026") },
   { nom: "parent-fin", courriel: G.courrielParentFin(A) },
   { nom: "avant-effacement", courriel: G.courrielAvantEffacement(A, "05/12/2027") },
+  { nom: "accuse-retractation", courriel: G.courrielAccuseRetractation(A, { prenom: "Léa", nom: "Martin", contrat: "Premium au mois, acheté le 9 novembre 2026 (référence C-42)", email: A, date: "12 novembre 2026", heure: "18:07" }) },
   ...RAPPELS.map((r) => ({ nom: `rappel-${r.id}`, courriel: G.courrielRappel(A, r, DESINSCRIPTION) })),
   { nom: "alerte-matteo", courriel: G.courrielAlerteMatteo(A, "exemple d'alerte", "Texte d'une alerte d'exemple.") },
   { nom: "parent-lien-prenom-mois", courriel: P.courrielLienParent(A, "Léa", "mois", LIEN) },
@@ -44,6 +48,7 @@ export const CATALOGUE: { nom: string; courriel: Courriel }[] = [
   { nom: "parent-lien-sans-prenom", courriel: P.courrielLienParent(A, null, "mois", LIEN) },
   { nom: "parent-a-confirme", courriel: P.courrielParentAConfirme(A, "Léa", `${LIEN}?action=resilier`) },
   { nom: "parent-a-confirme-sans-prenom", courriel: P.courrielParentAConfirme(A, null, `${LIEN}?action=resilier`) },
+  { nom: "parent-a-confirme-case", courriel: P.courrielParentAConfirme(A, "Léa", `${LIEN}?action=resilier`, { date: "9 novembre 2026", heure: "15:42" }) },
 ]
 
 /** Nombre de fonctions d'e-mail exportées, pour que le catalogue ne prenne pas de retard. */

@@ -8,12 +8,16 @@ import { Hono } from "hono"
 import type Stripe from "stripe"
 
 import { base } from "./base"
+import { VERSION_CGV } from "@/lib/legal/document"
+
+import { dateEtHeure, VERSION_CASE } from "./demarrage"
 import { droitOuvert } from "./droits"
 import { envoyerCourriel } from "./courriel"
 import { lireProfilPourPaiement } from "./paiement-profil"
 import { courrielLienParent, courrielParentAConfirme } from "./gabarits-parent"
 import * as p from "./paiement"
 import { rappelsPromis } from "./rappels"
+import * as r from "./retractation"
 import { compteDepuisSession } from "./session"
 import { sabotage } from "./sabotage"
 import { clePublique, CleStripeRefusee, creerSessionPaiement, stripe, type Offre } from "./stripe"
@@ -89,9 +93,44 @@ paiement.post("/v1/paiement/confirmer", async (c) => {
     if (corps.jeton) await base().query("INSERT INTO consentements (compte_id, sujet, version_texte, valeur) VALUES ($1, 'accord_parent', $2, true)", [session.metadata.compte_id, VERSION_ACCORD])
     const { rows } = await base().query<{ email: string; email_parent: string }>("SELECT c.email, l.email_parent FROM liens_parent l JOIN comptes c ON c.id = l.compte_id WHERE l.id = $1", [session.metadata.lien_id])
     const prenom = rows[0] && corps.jeton ? (await lireProfilPourPaiement(session.metadata.compte_id as string)).prenom : null
-    if (rows[0] && corps.jeton) await envoyerCourriel(courrielParentAConfirme(rows[0].email_parent, prenom, `${origine(c.req.url)}/parent/${corps.jeton}?action=resilier`)).catch((e) => console.error(JSON.stringify({ route: "/v1/paiement/confirmer", erreur: (e as Error).message })))
+    const { rows: dem } = await base().query<{ demarrage_immediat_le: Date | null }>("SELECT demarrage_immediat_le FROM droits WHERE cle_idempotence = $1", [`session:${session.id}`])
+    const demarrage = dem[0]?.demarrage_immediat_le ? dateEtHeure(new Date(dem[0].demarrage_immediat_le)) : undefined
+    if (rows[0] && corps.jeton) await envoyerCourriel(p.confirmationDuContrat(courrielParentAConfirme(rows[0].email_parent, prenom, `${origine(c.req.url)}/parent/${corps.jeton}?action=resilier`, demarrage), session, session.metadata?.offre_stripe as Offre)).catch((e) => console.error(JSON.stringify({ route: "/v1/paiement/confirmer", erreur: (e as Error).message })))
   }
   return c.json({ actif })
+})
+
+/**
+ * La case au paiement (pièce B) : chaque coche et décoche s'écrit, rattachée à sa session, AVANT le paiement. Le navigateur l'envoie quand
+ * la case change ; le bouton Payer et les portefeuilles attendent la réponse. Une session déjà payée refuse : une demande écrite après
+ * coup ne serait pas « préalable ». Sans ligne (client trafiqué, panne), le droit n'a pas de date : la rétractation rembourse tout.
+ */
+paiement.post("/v1/paiement/demarrage", async (c) => {
+  const corps = ((await c.req.json().catch(() => ({}))) ?? {}) as { session?: string; jeton?: string; valeur?: boolean }
+  if (typeof corps.session !== "string" || typeof corps.valeur !== "boolean") return c.json({ error: "Requête invalide.", code: "VALIDATION_ERROR" }, 400)
+  let session: Stripe.Checkout.Session
+  try {
+    session = await stripe().checkout.sessions.retrieve(corps.session)
+  } catch {
+    return c.json({ error: "Session inconnue.", code: "VALIDATION_ERROR" }, 404)
+  }
+  if (corps.jeton) {
+    const lien = await p.lireLien(corps.jeton)
+    if (!sabotage("case_autre_session") && (!lien || lien.id !== session.metadata?.lien_id)) return c.json(REFUS.LIEN, 403)
+  } else {
+    const compte = await compteDepuisSession(c.req.raw.headers)
+    if (!compte) return c.json(REFUS.SESSION_REQUISE, 401)
+    if (!sabotage("case_autre_session") && session.metadata?.compte_id !== compte.id) return c.json({ error: "Session d'un autre compte.", code: "VALIDATION_ERROR" }, 403)
+  }
+  if (session.status !== "open" && !sabotage("case_apres_paiement")) return c.json({ error: "Paiement déjà passé.", code: "SESSION_FERMEE" }, 409)
+  const compteId = session.metadata?.compte_id
+  if (!compteId) return c.json({ error: "Session sans compte.", code: "VALIDATION_ERROR" }, 400)
+  const { rows } = await base().query<{ donne_le: Date }>(
+    "INSERT INTO consentements (compte_id, sujet, version_texte, valeur, reference) VALUES ($1, 'demarrage_immediat', $2, $3, $4) RETURNING donne_le",
+    // La version des conditions de vente acceptées avec la case (pièce C) : la même que celle du fichier joint à la confirmation.
+    [compteId, `${VERSION_CASE}:${session.metadata?.offre_stripe ?? ""}:${corps.jeton ? "parent" : "eleve"}:cgv-${VERSION_CGV}`, corps.valeur, session.id],
+  )
+  return c.json({ ok: true, le: rows[0].donne_le })
 })
 
 /** Corps brut, signature vérifiée : sans elle, n'importe qui s'ouvrirait un droit. */
@@ -204,6 +243,47 @@ paiement.post("/v1/parent/:jeton/resilier", async (c) => {
   if (lien.etat !== "paye") return c.json({ error: "Rien à résilier.", code: "AUCUN_ABONNEMENT" }, 404)
   const d = await p.resilier(lien.compte_id)
   return d ? c.json({ ok: true }) : c.json({ error: "Rien à résilier.", code: "AUCUN_ABONNEMENT" }, 404)
+})
+
+// ---- Rétractation (retractation.ts) : l'élève depuis sa session, le parent payeur depuis son lien payé. ----
+const proposerRetractation = async (compteId: string, par: "eleve" | "parent", email: string, prenom: string | null) => {
+  const contrat = await r.contratRetractable(compteId, par)
+  return contrat ? { possible: true as const, contrat, prenom: prenom ?? "", email } : { possible: false as const, faite: await r.derniereDeclaration(compteId, par) }
+}
+const repondreRetractation = (c: import("hono").Context, res: r.ResultatRetractation) =>
+  res.ok ? c.json(res) : res.code === "AUCUN_CONTRAT" ? c.json({ error: "Plus rien à rétracter.", code: res.code }, 409) : c.json({ error: "Déclaration incomplète.", code: res.code }, 400)
+
+paiement.get("/v1/retractation", async (c) => {
+  c.header("cache-control", "no-store")
+  const compte = await compteDepuisSession(c.req.raw.headers)
+  if (!compte) return c.json(REFUS.SESSION_REQUISE, 401)
+  return c.json(await proposerRetractation(compte.id, "eleve", compte.email, (await lireProfilPourPaiement(compte.id)).prenom))
+})
+
+paiement.post("/v1/retractation", async (c) => {
+  const compte = await compteDepuisSession(c.req.raw.headers)
+  if (!compte) return c.json(REFUS.SESSION_REQUISE, 401)
+  const decl = r.validerDeclaration(await c.req.json().catch(() => null))
+  if (!decl) return c.json({ error: "Déclaration incomplète.", code: "VALIDATION_ERROR" }, 400)
+  return repondreRetractation(c, await r.retracter(compte.id, "eleve", decl))
+})
+
+paiement.get("/v1/parent/:jeton/retractation", async (c) => {
+  c.header("cache-control", "no-store")
+  const lien = await p.lireLien(c.req.param("jeton"))
+  if (!lien) return c.json(REFUS.LIEN, 404)
+  // Lien connu mais pas encore payé : rien à rétracter, et la page du parent le lit à chaque arrivée (un 404 y restait en console, vu le 09/11).
+  if (lien.etat !== "paye") return c.json({ possible: false as const, faite: null })
+  // Le parent ne voit ni le prénom de l'élève à sa place ni rien d'autre : ses propres champs sont vides, son adresse est celle du lien.
+  return c.json(await proposerRetractation(lien.compte_id, "parent", lien.email_parent, null))
+})
+
+paiement.post("/v1/parent/:jeton/retractation", async (c) => {
+  const lien = await p.lireLien(c.req.param("jeton"))
+  if (!lien || lien.etat !== "paye") return c.json(REFUS.LIEN, 404)
+  const decl = r.validerDeclaration(await c.req.json().catch(() => null))
+  if (!decl) return c.json({ error: "Déclaration incomplète.", code: "VALIDATION_ERROR" }, 400)
+  return repondreRetractation(c, await r.retracter(lien.compte_id, "parent", decl))
 })
 
 paiement.post("/v1/parent/:jeton/portail", async (c) => {

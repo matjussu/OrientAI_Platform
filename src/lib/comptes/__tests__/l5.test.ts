@@ -196,8 +196,10 @@ describe("webhook", () => {
     await base().query("UPDATE droits SET ferme_le = NULL WHERE compte_id = $1", [id])
     await webhook(evenement(`evt_d_${id}`, "customer.subscription.deleted", { id: sub }))
     expect(await droitOuvert(id)).not.toBeNull()
-    await webhook(evenement(`evt_r_${id}`, "charge.refunded", { id: "ch_1", customer: `cus_${id}` }))
+    const annuler = vi.spyOn(stripe().subscriptions, "cancel").mockResolvedValue({} as never)
+    await webhook(evenement(`evt_r_${id}`, "charge.refunded", { id: "ch_1", customer: `cus_${id}`, refunded: true }))
     expect(await droitOuvert(id)).toBeNull()
+    expect(annuler).toHaveBeenCalledWith(sub)
   })
 })
 

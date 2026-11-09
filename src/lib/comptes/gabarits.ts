@@ -4,6 +4,7 @@
  */
 import type { Courriel } from "./courriel"
 import { echapper, habiller, habillerSobre, lienMention, SIGNATURE, URL_SITE, type Bloc } from "./gabarit-v3"
+import { blocDemarrage, PHRASE_CONDITIONS_JOINTES } from "./demarrage"
 import { NOM_OFFRE, votreOffre } from "./offres"
 import { LIEN_PARCOURSUP, type RappelDate } from "./rappels-dates"
 import type { Offre } from "./stripe"
@@ -40,8 +41,13 @@ export const courrielDroitOuvert = (a: string, offre: Offre) =>
   message(a, "droit_ouvert", "Votre accès est disponible", [`${votreOffre(offre)} est disponible : vous pouvez poser vos questions à Claire.`])
 
 /** Remerciement de l'élève qui paie lui-même (Matteo 14759). Déclencheur et garde d'unicité : `ouvrirDepuisSession`, paiement.ts. */
-export const courrielMerciAchat = (a: string, offre: Offre) =>
-  message(a, "merci_achat", "Merci pour votre achat", ["Merci pour votre achat et votre soutien !", `${votreOffre(offre)} est disponible : vous pouvez poser vos questions à Claire.`, "Votre reçu arrive à part."])
+export const courrielMerciAchat = (a: string, offre: Offre, demarrage?: { date: string; heure: string }) => {
+  const bloc = [demarrage ? blocDemarrage(offre === "mois" ? "votre abonnement" : "votre accès", demarrage, "depuis Mon compte") : null, PHRASE_CONDITIONS_JOINTES].filter(Boolean).join(" ")
+  const lignes = ["Merci pour votre achat et votre soutien !", `${votreOffre(offre)} est disponible : vous pouvez poser vos questions à Claire.`, "Votre reçu arrive à part."]
+  // Le bloc discret en dernier (Matteo 14896) : en mention dans le HTML (petit, gris), à la fin dans la version texte. Il dit la case si
+  // elle a été cochée, et toujours la confirmation du contrat jointe (pièce C).
+  return message(a, "merci_achat", "Merci pour votre achat", [...lignes, bloc], [...lignes.map((l) => ({ p: echapper(l) })), { mention: echapper(bloc) }])
+}
 
 export const courrielResiliation = (a: string, finLe: string | null) =>
   message(a, "resiliation", "Votre résiliation est confirmée", [finLe ? `Votre abonnement prendra fin le ${finLe}. Vous gardez ${NOM_OFFRE.mois} jusqu'à cette date, et vos conversations restent disponibles.` : "Votre abonnement est résilié. Vos conversations restent disponibles."])
@@ -89,6 +95,29 @@ export const courrielRappel = (a: string, r: RappelDate, lienDesinscription: str
       { mention: `${echapper("Vous recevez ce message parce que vous avez accepté les notifications par e-mail.")} ${lienMention("Ne plus les recevoir", lienDesinscription)}` },
     ],
   )
+
+/**
+ * Accusé de réception de la rétractation (L221-21 al. 2, D221-5 dernier alinéa) : « le contenu de la déclaration de rétractation ainsi que
+ * la date et l'heure de son envoi ». Un e-mail est un support durable s'il garde le texte tel qu'envoyé, ce que ne fait pas une page du site.
+ * Texte de Claudette (ordre 2026-11-09-1455), à relire par Matteo et Jarvis.
+ */
+export const courrielAccuseRetractation = (a: string, d: { prenom: string; nom: string; contrat: string; email: string; date: string; heure: string }) => {
+  const lignes = [
+    `Nous avons bien reçu votre rétractation, envoyée le ${d.date} à ${d.heure} (heure de Paris).`,
+    "Votre déclaration :",
+    `Nom : ${d.nom}`,
+    `Prénom : ${d.prenom}`,
+    `Contrat : ${d.contrat}`,
+    `Adresse pour cet accusé : ${d.email}`,
+    "Le contrat s'arrête, et l'accès payant avec lui. Le remboursement part sur le moyen de paiement utilisé pour l'achat, au plus tard 14 jours après votre rétractation.",
+  ]
+  const fin = lignes.length - 1
+  return message(a, "accuse_retractation", "Votre rétractation est bien reçue", lignes, [
+    { p: echapper(lignes[0]) },
+    { p: `<b>${echapper(lignes[1])}</b><br>${lignes.slice(2, fin).map(echapper).join("<br>")}` },
+    { p: echapper(lignes[fin]) },
+  ])
+}
 
 // Hors V3 (Matteo 14765) : ni en-tête illustré ni signature, le problème en titre.
 export const courrielAlerteMatteo = (a: string, sujet: string, texte: string): Courriel => ({

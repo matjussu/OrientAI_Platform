@@ -158,6 +158,22 @@ function scene(cote) {
   const corps = s.match(/<\/helmet>([\s\S]*?)<\/x-dc>/)[1]
   const dom = new JSDOM(`<!doctype html><body>${corps}</body>`)
   const racineScene = dom.window.document.querySelector(".scene")
+  // La case au paiement (ordre 2026-11-09-1455, pièce B ; L221-25 al. 1), texte arrêté par Matteo (14837 à 14841) : une seule case,
+  // jamais cochée d'avance, dans l'encadré des cases du paiement (la ligne de dessous retirée, Matteo 14892, 14894). Chez l'élève, sous le
+  // montant ; chez le parent, sous sa case d'accord. Absente de l'atelier.
+  const CASE = '<label class="pa-case pa-accord pa-demarrage" data-alerte="{{ alerte_case }}" style="font-size: 13.5px"><input type="checkbox" checked="{{ case_demarrage }}" onChange="{{ bascule_demarrage }}"><span>{{ txt_case }}</span></label>'
+  const montant = racineScene.querySelector('sc-if[value="{{ est_paiement }}"] .pa-panneau > div:first-child')
+  const accordParent = racineScene.querySelector('sc-if[value="{{ est_parent }}"] .pa-panneau > label.pa-accord')
+  if (!montant || !accordParent) throw new Error("panneau de paiement introuvable : la case n'a plus où se poser")
+  montant.insertAdjacentHTML("afterend", CASE)
+  accordParent.insertAdjacentHTML("afterend", CASE)
+  // Annuler, chez le parent qui a payé (ordre 2026-11-09-1455, pièce A, décision de Matteo 14859 ; D221-5, D215-1) : absent de l'atelier.
+  // Un seul lien sur l'écran du lien déjà utilisé, « Annuler l'abonnement » ou « Annuler l'achat », vers le même choix que Mon compte, hors
+  // de la scène (ParcoursRoute, `?action=annuler`). L'écran de résiliation (`?action=resilier`, bouton de son e-mail) reste celui de l'atelier :
+  // pendant le délai, ParcoursRoute y montre le choix à la place.
+  const lienUtilise = racineScene.querySelector('sc-if[value="{{ est_lien_utilise }}"] > .pile')
+  if (!lienUtilise) throw new Error("écran du lien utilisé introuvable : l'annulation du parent n'a plus où se poser")
+  lienUtilise.insertAdjacentHTML("beforeend", '<sc-if value="{{ parent_peut_annuler }}" hint-placeholder-val="{{ false }}"><a href="{{ lien_annuler }}" class="entre" style="--i: 2; align-self: center; width: auto; font-size: 15px; font-weight: 600; color: #14352A">{{ txt_parent_annuler }}</a></sc-if>')
   // Montants lus au serveur (LC, L5) : l'atelier écrit « [Prix] », la machine le rend tant qu'elle n'en sait pas plus. Rappels : « bientôt » (Matteo 14292).
   for (const t of [...racineScene.querySelectorAll("span, b, p")]) {
     if (t.children.length) continue
@@ -339,13 +355,15 @@ function style({ base = "I10-1", attr = "data-parcours", fichier = "parcours.css
 :where([data-parcours="ordi"]) .scene[data-ecran="parent"] .of-cartes[data-vue="seul"][data-choix="pack"] .of-esc[data-o="pack"] { translate: -723px 0 }
 :where([data-parcours="ordi"]) .scene[data-ecran="parent"] .pa-panneau { left: 517px !important; width: 640px !important; padding: 16px 28px !important }
 :where([data-parcours="ordi"]) .scene[data-ecran="parent"] .pa-note { left: 1164px !important }
-:where([data-parcours="ordi"]) .scene[data-ecran="parent"] .pa-accord { padding: 8px 12px }
+:where([data-parcours="ordi"]) .scene[data-ecran="parent"] .pa-accord { padding: 5px 12px }
+:where([data-parcours="ordi"]) .scene[data-ecran="parent"] .pa-panneau { gap: 4px !important }
 :where([data-parcours="ordi"]) .scene[data-ecran="parent"] .pa-bas { flex-direction: row; align-items: center; justify-content: space-between; gap: 14px }
 :where([data-parcours="ordi"]) .scene[data-ecran="parent"] .pa-bas .pa-lien { flex: none; width: auto !important }
 :where([data-parcours="ordi"]) .scene[data-ecran="parent"] .pa-pay[data-pay="idle"] { width: 56% }
 :where([data-parcours]) .pa-bas { margin-top: auto }
 :where([data-parcours]) .pa-panneau > * { flex-shrink: 0 }
 :where([data-parcours]) .pa-place-wallets { min-height: 50px }
+:where([data-parcours]) .pa-place-wallets[data-vide="oui"] { display: none }
 :where([data-parcours]) .pa-champs { position: relative; flex: none; min-height: 170.4px }
 :where([data-parcours]) [data-offre="mois"] .pa-champs { min-height: 215.4px }
 :where([data-parcours]) .pa-charge { display: flex; flex-direction: column; gap: 6px }
@@ -397,6 +415,16 @@ function compte(cote) {
   if (!consigne) throw new Error("encart du changement d'adresse introuvable")
   consigne.textContent = "Un code vient de partir à {{ mail_lien }}. Votre adresse change quand vous le saisissez ici. Sans code, rien ne change."
   avis.querySelector("span").insertAdjacentHTML("afterend", '<div style="display: flex; align-items: center; gap: 10px"><input class="co-f" style="width: 150px" type="text" inputmode="numeric" autocomplete="one-time-code" aria-label="Code à 6 chiffres" value="{{ mail_code }}" onchange="{{ s_mail_code }}"><button type="button" class="co-l" onclick="{{ confirme_mail }}" style="font-size: 15px">Confirmer</button></div><small role="status">{{ mail_err }}</small>')
+  // Annuler (ordre 2026-11-09-1455, pièce A, décision de Matteo 14859 et 14861) : un seul bouton, « Annuler mon abonnement » ou « Annuler
+  // mon achat », à la place des deux lignes « Résilier Premium » de l'atelier (majeur, mineur). Il ouvre un choix (feuille écrite à la main,
+  // Retractation.tsx, posée par PageCompte) : « Arrêter tout de suite et être remboursé » pendant le délai de L221-19 (la rétractation,
+  // L221-21 al. 3, D221-5), « Garder mon abonnement jusqu'au [date] » (la résiliation). Hors délai, il mène droit à la résiliation.
+  const resMajeur = lecture.querySelector('sc-if[value="{{ majeur_resilie }}"]')
+  const resParent = lecture.querySelector('sc-if[value="{{ parent_resilie }}"]')
+  if (!resMajeur || !resParent) throw new Error("lignes de résiliation introuvables : le bouton d'annulation n'a plus où se poser")
+  resMajeur.insertAdjacentHTML("beforebegin", '<sc-if value="{{ peut_annuler }}" hint-placeholder-val="{{ false }}"><div class="regl-ligne"><span><b>{{ titre_annuler }}</b><small>{{ txt_annuler }}</small></span><button type="button" class="co-l" onClick="{{ ouvre_annuler }}" style="font-size: 15px">{{ bouton_annuler }}</button></div></sc-if>')
+  resMajeur.remove()
+  resParent.remove()
   // Boutons sans effet dans l'atelier : carte et reçus passent par le portail de Stripe (repli du plan), les données par l'export.
   for (const b of [...rac.querySelectorAll("button")]) {
     const t = b.textContent.trim()

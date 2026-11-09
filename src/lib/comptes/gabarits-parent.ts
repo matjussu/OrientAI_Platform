@@ -4,17 +4,18 @@
  */
 import type { Courriel } from "./courriel"
 import { echapper, habiller, URL_SITE } from "./gabarit-v3"
+import { blocDemarrage, PHRASE_CONDITIONS_JOINTES } from "./demarrage"
 import { souscrireA } from "./offres"
 import type { Offre } from "./stripe"
 
 /** Le site, pour le parent qui ne connaît pas Clairière (Matteo 14763) : une ligne sous le bouton. */
 const SITE = { texte: "clairiere.eu", url: URL_SITE }
 
-const enveloppe = (a: string, genre: string, sujet: string, lignes: string[], lien: { texte: string; url: string }, decouvrir = false): Courriel => ({
+const enveloppe = (a: string, genre: string, sujet: string, lignes: string[], lien: { texte: string; url: string }, decouvrir = false, mention?: string): Courriel => ({
   a: a.toLowerCase(),
   genre,
   sujet,
-  texte: [...lignes, "", `${lien.texte} : ${lien.url}`, ...(decouvrir ? [`Découvrir Clairière : ${SITE.url}`] : [])].join("\n"),
+  texte: [...lignes, "", `${lien.texte} : ${lien.url}`, ...(decouvrir ? [`Découvrir Clairière : ${SITE.url}`] : []), ...(mention ? ["", mention] : [])].join("\n"),
   // Forme V3 (gabarit-v3.ts), sans titre ni pied : la lettre au parent n'en avait pas.
   html: habiller(
     {
@@ -22,6 +23,8 @@ const enveloppe = (a: string, genre: string, sujet: string, lignes: string[], li
         ...lignes.map((l) => ({ p: echapper(l) })),
         { bouton: lien.texte, url: lien.url },
         ...(decouvrir ? [{ p: `Découvrir Clairière : <a href="${echapper(SITE.url)}" style="color:#127A49">${echapper(SITE.texte)}</a>` }] : []),
+        // La confirmation de la case (pièce B), en petit et en gris, sous le bouton (Matteo 14894).
+        ...(mention ? [{ mention: echapper(mention) }] : []),
       ],
     },
     sujet,
@@ -46,8 +49,10 @@ export function courrielLienParent(a: string, prenom: string | null, offre: Offr
   )
 }
 
-export function courrielParentAConfirme(a: string, prenom: string | null, urlResilier: string): Courriel {
+/** `demarrage` : la case cochée par le parent au paiement (pièce B), confirmée ici avec sa date et son heure (voir `blocDemarrage`). */
+export function courrielParentAConfirme(a: string, prenom: string | null, urlResilier: string, demarrage?: { date: string; heure: string }): Courriel {
   const min = prenom?.trim() || "votre enfant"
+  const bloc = [demarrage ? blocDemarrage(`l'accès de ${min}`, demarrage, "depuis la page du bouton ci-dessous") : null, PHRASE_CONDITIONS_JOINTES].filter(Boolean).join(" ")
   return enveloppe(
     a,
     "parent_confirmation",
@@ -60,5 +65,7 @@ export function courrielParentAConfirme(a: string, prenom: string | null, urlRes
       "Vous pouvez résilier à tout moment, sans créer de compte, avec le bouton ci-dessous.",
     ],
     { texte: "Résilier", url: urlResilier },
+    false,
+    bloc,
   )
 }

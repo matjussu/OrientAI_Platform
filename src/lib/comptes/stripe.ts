@@ -28,6 +28,13 @@ export function stripe(env: Env = process.env): Stripe {
   return client
 }
 
+/** Annule tout de suite. Rejouable : un second appel rend 404 `resource_missing` (mesuré le 05/11, mode test, API 2026-10-28), plus rien ne peut alors débiter. Toute autre erreur remonte. */
+export async function annulerAbonnement(id: string, env: Env = process.env): Promise<void> {
+  await stripe(env).subscriptions.cancel(id).catch((e: { code?: string }) => {
+    if (e.code !== "resource_missing") throw e
+  })
+}
+
 export type Offre = "mois" | "pack_parcoursup" | "pack_monmaster"
 
 /**
