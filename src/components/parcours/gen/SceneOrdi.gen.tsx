@@ -1471,6 +1471,15 @@ export default function SceneOrdi({ v, foret }: { v: any; foret: ReactNode }) {
                         {v.conditions}
                       </p>
                     </div>
+                    <label className="pa-case pa-accord pa-demarrage" data-alerte={v.alerte_case} style={{ fontSize: "13.5px" }}>
+                      <input type="checkbox" checked={v.case_demarrage} onChange={v.bascule_demarrage} />
+                      <span>
+                        {v.txt_case}
+                        <small style={{ display: "block", marginTop: "3px", fontWeight: "400", color: "#4A5C50" }}>
+                          {"Une demande de remboursement sous 14 jours est possible."}
+                        </small>
+                      </span>
+                    </label>
                     {v.stripe ? <div ref={v.stripe.portefeuilles} data-emplacement="portefeuilles" data-vide={v.wallets_vide} className="pa-place-wallets" /> : null}
                     {!v.stripe && v.pa_wallets ? (
                       <>
@@ -1673,6 +1682,15 @@ export default function SceneOrdi({ v, foret }: { v: any; foret: ReactNode }) {
                       <input type="checkbox" checked={v.consent} onChange={v.bascule_consent} />
                       <span>
                         {"Je suis son parent ou responsable légal et je suis d'accord pour cet achat"}
+                      </span>
+                    </label>
+                    <label className="pa-case pa-accord pa-demarrage" data-alerte={v.alerte_case} style={{ fontSize: "13.5px" }}>
+                      <input type="checkbox" checked={v.case_demarrage} onChange={v.bascule_demarrage} />
+                      <span>
+                        {v.txt_case}
+                        <small style={{ display: "block", marginTop: "3px", fontWeight: "400", color: "#4A5C50" }}>
+                          {"Une demande de remboursement sous 14 jours est possible."}
+                        </small>
                       </span>
                     </label>
                     {v.stripe ? <div ref={v.stripe.portefeuilles} data-emplacement="portefeuilles" data-vide={v.wallets_vide} className="pa-place-wallets" /> : null}

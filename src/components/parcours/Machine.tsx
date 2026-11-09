@@ -26,6 +26,8 @@ export class Machine extends Component {
     this.state.q5 = QUESTION_5;
     this.state.q6 = QUESTION_6;
     /* la personne sans compte (Matteo, 04/11) : tout ce parcours vit dans la même scène */
+    /* La case au paiement (pièce B) : jamais cochée d'avance, remise à zéro à chaque nouvelle offre. */
+    Object.assign(this.state, { case_demarrage: false, case_attente: false, alerte_case: 'non' });
     Object.assign(this.state, { pause: false, inv_session: false, pa_etat: '', code_etat: '', sans_compte: false, invit: false, mode: 'inscrire', courriel: '', erreur_courriel: '', code: '482', code_phase: 'type' }, {"var_cl": "A"});
     if (['mineur', 'paiement', 'parent'].includes(this.state.etape)) this.state.vue = 'seul';
     if (['merci', 'parent_ok'].includes(this.state.etape)) { this.state.fin = true; this.state.sceau = 'ouvert'; }
@@ -128,7 +130,7 @@ export class Machine extends Component {
   /* de 15 à 17 ans le paiement passe par un parent, à 18 ans on paie seul (ADR du 03/11) */
   choisirOffre(offre) {
     this.redresser();
-    this.setState({ offre, vue: 'seul', consent: false, accord: false, pay: 'idle', alerte: 'non', erreur_mail: '' });
+    this.setState({ offre, vue: 'seul', consent: false, accord: false, pay: 'idle', alerte: 'non', erreur_mail: '', case_demarrage: false, alerte_case: 'non' });
     this.props.reel?.choisir?.({ offre, accord: false });
     const reel = this.props.reel;
     if (reel) {
@@ -260,7 +262,13 @@ export class Machine extends Component {
     else if (c.cvc.d.length < lg) e.err_cvc = 'Le code de sécurité est incomplet.';
     return e;
   }
+  /* Payer exige la case au paiement, enregistrée par le serveur (pièce B) ; chez le parent, aussi sa case d'accord. */
   accordManquant(parent) {
+    if (!this.state.case_demarrage || this.state.case_attente) {
+      this.setState({ alerte_case: 'oui', message: this.state.case_attente ? 'Un instant, votre choix s\'enregistre.' : "Cochez d'abord la case des conditions de vente." });
+      this.plusTard(() => this.setState({ alerte_case: 'non' }), 700);
+      return true;
+    }
     if (!parent || this.state.consent) return false;
     this.setState({ alerte: 'oui', message: "Cochez d'abord la case pour confirmer votre accord." });
     this.plusTard(() => this.setState({ alerte: 'non' }), 700);
@@ -717,7 +725,26 @@ export class Machine extends Component {
     v.parent_ok_txt = v.offre_nom + ' est actif pour ' + v.nom_min + (mois ? '. Votre reçu arrive par e-mail, avec un lien pour résilier à tout moment.' : '. Votre reçu arrive par e-mail.');
     v.titre_parent = "L'offre de " + v.nom_min;
     v.mail = s.mail; v.erreur_mail = s.erreur_mail; v.accord = s.accord; v.consent = s.consent; v.alerte = s.alerte; v.pay = s.pay;
-    v.bascule_consent = (e) => { this.props.paiement?.permettrePortefeuilles(e.target.checked); this.setState({ consent: e.target.checked, alerte: 'non', message: '' }); };
+    v.bascule_consent = (e) => { this.props.paiement?.permettrePortefeuilles(e.target.checked && this.state.case_demarrage && !this.state.case_attente); this.setState({ consent: e.target.checked, alerte: 'non', message: '' }); };
+    /* La case au paiement (pièce B) : écrite au serveur avant tout paiement ; tant qu'il n'a pas répondu, ni Payer ni portefeuille. Refusée : décochée, et l'écran le dit. */
+    v.case_demarrage = s.case_demarrage; v.alerte_case = s.alerte_case;
+    const pourParent = s.etape === 'parent';
+    v.txt_case = "J'accepte les conditions de vente et je veux que " + (pourParent ? (mois ? "l'abonnement" : "l'accès") : (mois ? 'mon abonnement' : 'mon accès')) + ' prenne effet dès maintenant.';
+    v.bascule_demarrage = (e) => {
+      const oui = e.target.checked;
+      const autres = !pourParent || this.state.consent;
+      this.props.paiement?.permettrePortefeuilles(false);
+      /* Page d'essai, sans serveur : la case suffit. */
+      if (!this.props.reel) { this.setState({ case_demarrage: oui, alerte_case: 'non', message: '' }); this.props.paiement?.permettrePortefeuilles(oui && autres); return; }
+      const noter = this.props.reel.noterDemarrage;
+      /* La session de paiement n'est pas encore là : rien à quoi rattacher la case, elle ne se coche pas. */
+      if (!noter) { this.setState({ case_demarrage: false, message: 'Le paiement se prépare. Cochez la case dans un instant.' }); return; }
+      this.setState({ case_demarrage: oui, case_attente: true, alerte_case: 'non', message: '' });
+      noter(oui).then((r) => {
+        if (r.ok) { this.setState({ case_attente: false }); this.props.paiement?.permettrePortefeuilles(oui && (!pourParent || this.state.consent)); return; }
+        this.setState({ case_demarrage: false, case_attente: false, message: "Votre choix ne s'est pas enregistré. Cochez la case à nouveau." });
+      });
+    };
     v.marque = s.marque; v.e_num = s.err_num ? 'oui' : 'non'; v.e_exp = s.err_exp ? 'oui' : 'non'; v.e_cvc = s.err_cvc ? 'oui' : 'non';
     v.message = s.err_num || s.err_exp || s.err_cvc || s.message;
     v.cvc_ex = s.marque === 'amex' ? '1234' : '123';
@@ -748,7 +775,7 @@ export class Machine extends Component {
     v.payer_parent = () => this.payer('parent_ok', true);
     v.payer_parent_w = () => this.payerPortefeuille('parent_ok', true);
     v.voir_lettre = () => this.avancer('lettre');
-    v.voir_offre = () => { this.setState({ pay: 'idle', consent: false }); this.avancer('parent'); };
+    v.voir_offre = () => { this.setState({ pay: 'idle', consent: false, case_demarrage: false }); this.props.paiement?.permettrePortefeuilles(false); this.avancer('parent'); };
     v.non_merci = () => { this.props.reel?.refuserLien?.(); this.avancer('parent_non'); };
     v.salut = s.ctx === 'mur' ? 'Continuer maintenant' : s.ctx === 'compte' ? 'Votre abonnement' : prenom ? 'Bienvenue, ' + prenom + '.' : 'Bienvenue.';
     v.sous_titre = 'Choisissez votre abonnement :';
