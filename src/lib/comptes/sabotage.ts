@@ -39,6 +39,13 @@ export type Sabotage =
   | "console_sans_session" // le secret de la console suffit, sans session de Matteo
   | "console_journal_hors_transaction" // le journal de la console s'écrit hors de la transaction du geste
   | "merci_sans_garde" // le remerciement d.achat repart à chaque confirmation ou livraison du même paiement
+  | "retractation_hors_delai" // la fonction de rétractation reste ouverte après la fin du délai
+  | "retractation_prorata_sans_case" // sans demande de commencer tout de suite, une part reste quand même due
+  | "retractation_droit_reste_ouvert" // l'accès payant continue après la rétractation
+  | "retractation_sans_annuler" // rétracté, l'abonnement continue de débiter
+  | "retractation_double_remboursement" // un remboursement rejoué part une seconde fois
+  | "retractation_panne_muette" // un accusé ou un remboursement en panne, et personne ne le sait
+  | "retractation_autre_compte" // un parent se rétracte sur l'achat d'un autre lien, ou un élève sur l'achat de son parent
 
 /** Posé par erreur en production, un levier n'y fait rien : l'âge ou l'effacement ne tiennent pas à l'absence d'une variable. Sous vitest, le test du refus en production a besoin de `courriel_prod_affiche`. */
 export const sabotage = (s: Sabotage) => process.env.CLAIRIERE_SABOTAGE_COMPTES === s && (process.env.VERCEL_ENV !== "production" || Boolean(process.env.VITEST))

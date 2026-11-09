@@ -9,6 +9,7 @@ import { courrielFinAcces, courrielMerciAchat, courrielParentFin, courrielParent
 import { sabotage } from "./sabotage"
 import { droitOuvert, fermerDroit, ouvrirDroitNouveau, programmerFin, type Droit, type Offre as OffreDroit } from "./droits"
 import { offreDeLaClasse } from "./offres"
+import { estRemboursementDeRetractation } from "./retractation"
 import { annulerAbonnement, CLES_PRIX, stripe, type Offre } from "./stripe"
 
 /**
@@ -184,6 +185,9 @@ async function compteDeLaCharge(o: Stripe.Charge | Stripe.Dispute): Promise<stri
  */
 async function traiterRemboursement(charge: Stripe.Charge, idEvenement: string): Promise<void> {
   if (!charge.refunded && !sabotage("partiel_ferme_droit")) {
+    // Le partiel d'une rétractation au prorata (retractation.ts) : droit fermé et abonnement annulé là-bas, rien à dire ici.
+    const compte = await compteDeLaCharge(charge)
+    if (compte && (await estRemboursementDeRetractation(compte))) return
     await alerterMatteo("remboursement-partiel", `Remboursement partiel ${charge.id} : droit et abonnement gardés.`)
     return
   }

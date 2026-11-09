@@ -90,6 +90,28 @@ export const courrielRappel = (a: string, r: RappelDate, lienDesinscription: str
     ],
   )
 
+/**
+ * Accusé de réception de la rétractation (L221-21 al. 2, D221-5 dernier alinéa) : « le contenu de la déclaration de rétractation ainsi que
+ * la date et l'heure de son envoi ». Un e-mail est un support durable s'il garde le texte tel qu'envoyé, ce que ne fait pas une page du site.
+ * Texte de Claudette (ordre 2026-11-09-1455), à relire par Matteo et Jarvis.
+ */
+export const courrielAccuseRetractation = (a: string, d: { prenom: string; nom: string; contrat: string; email: string; date: string; heure: string }) => {
+  const lignes = [
+    `Nous avons bien reçu votre rétractation, envoyée le ${d.date} à ${d.heure} (heure de Paris).`,
+    "Votre déclaration :",
+    `Nom : ${d.nom}`,
+    `Prénom : ${d.prenom}`,
+    `Contrat : ${d.contrat}`,
+    `Adresse pour cet accusé : ${d.email}`,
+    "Le contrat s'arrête, et l'accès payant avec lui. Le remboursement part sur le moyen de paiement utilisé pour l'achat, au plus tard 14 jours après votre rétractation.",
+  ]
+  return message(a, "accuse_retractation", "Votre rétractation est bien reçue", lignes, [
+    { p: echapper(lignes[0]) },
+    { p: `<b>${echapper(lignes[1])}</b><br>${lignes.slice(2, 6).map(echapper).join("<br>")}` },
+    { p: echapper(lignes[6]) },
+  ])
+}
+
 // Hors V3 (Matteo 14765) : ni en-tête illustré ni signature, le problème en titre.
 export const courrielAlerteMatteo = (a: string, sujet: string, texte: string): Courriel => ({
   a: a.toLowerCase(),

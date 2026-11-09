@@ -36,6 +36,7 @@ export const CATALOGUE: { nom: string; courriel: Courriel }[] = [
   { nom: "parent-resiliation", courriel: G.courrielParentResiliation(A, "05/12/2026") },
   { nom: "parent-fin", courriel: G.courrielParentFin(A) },
   { nom: "avant-effacement", courriel: G.courrielAvantEffacement(A, "05/12/2027") },
+  { nom: "accuse-retractation", courriel: G.courrielAccuseRetractation(A, { prenom: "Léa", nom: "Martin", contrat: "Premium au mois, acheté le 9 novembre 2026 (référence C-42)", email: A, date: "12 novembre 2026", heure: "18:07" }) },
   ...RAPPELS.map((r) => ({ nom: `rappel-${r.id}`, courriel: G.courrielRappel(A, r, DESINSCRIPTION) })),
   { nom: "alerte-matteo", courriel: G.courrielAlerteMatteo(A, "exemple d'alerte", "Texte d'une alerte d'exemple.") },
   { nom: "parent-lien-prenom-mois", courriel: P.courrielLienParent(A, "Léa", "mois", LIEN) },

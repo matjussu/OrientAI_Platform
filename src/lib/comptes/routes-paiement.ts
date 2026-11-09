@@ -14,6 +14,7 @@ import { lireProfilPourPaiement } from "./paiement-profil"
 import { courrielLienParent, courrielParentAConfirme } from "./gabarits-parent"
 import * as p from "./paiement"
 import { rappelsPromis } from "./rappels"
+import * as r from "./retractation"
 import { compteDepuisSession } from "./session"
 import { sabotage } from "./sabotage"
 import { clePublique, CleStripeRefusee, creerSessionPaiement, stripe, type Offre } from "./stripe"
@@ -204,6 +205,45 @@ paiement.post("/v1/parent/:jeton/resilier", async (c) => {
   if (lien.etat !== "paye") return c.json({ error: "Rien à résilier.", code: "AUCUN_ABONNEMENT" }, 404)
   const d = await p.resilier(lien.compte_id)
   return d ? c.json({ ok: true }) : c.json({ error: "Rien à résilier.", code: "AUCUN_ABONNEMENT" }, 404)
+})
+
+// ---- Rétractation (retractation.ts) : l'élève depuis sa session, le parent payeur depuis son lien payé. ----
+const proposerRetractation = async (compteId: string, par: "eleve" | "parent", email: string, prenom: string | null) => {
+  const contrat = await r.contratRetractable(compteId, par)
+  return contrat ? { possible: true as const, contrat, prenom: prenom ?? "", email } : { possible: false as const, faite: await r.derniereDeclaration(compteId, par) }
+}
+const repondreRetractation = (c: import("hono").Context, res: r.ResultatRetractation) =>
+  res.ok ? c.json(res) : res.code === "AUCUN_CONTRAT" ? c.json({ error: "Plus rien à rétracter.", code: res.code }, 409) : c.json({ error: "Déclaration incomplète.", code: res.code }, 400)
+
+paiement.get("/v1/retractation", async (c) => {
+  c.header("cache-control", "no-store")
+  const compte = await compteDepuisSession(c.req.raw.headers)
+  if (!compte) return c.json(REFUS.SESSION_REQUISE, 401)
+  return c.json(await proposerRetractation(compte.id, "eleve", compte.email, (await lireProfilPourPaiement(compte.id)).prenom))
+})
+
+paiement.post("/v1/retractation", async (c) => {
+  const compte = await compteDepuisSession(c.req.raw.headers)
+  if (!compte) return c.json(REFUS.SESSION_REQUISE, 401)
+  const decl = r.validerDeclaration(await c.req.json().catch(() => null))
+  if (!decl) return c.json({ error: "Déclaration incomplète.", code: "VALIDATION_ERROR" }, 400)
+  return repondreRetractation(c, await r.retracter(compte.id, "eleve", decl))
+})
+
+paiement.get("/v1/parent/:jeton/retractation", async (c) => {
+  c.header("cache-control", "no-store")
+  const lien = await p.lireLien(c.req.param("jeton"))
+  if (!lien || lien.etat !== "paye") return c.json(REFUS.LIEN, 404)
+  // Le parent ne voit ni le prénom de l'élève à sa place ni rien d'autre : ses propres champs sont vides, son adresse est celle du lien.
+  return c.json(await proposerRetractation(lien.compte_id, "parent", lien.email_parent, null))
+})
+
+paiement.post("/v1/parent/:jeton/retractation", async (c) => {
+  const lien = await p.lireLien(c.req.param("jeton"))
+  if (!lien || lien.etat !== "paye") return c.json(REFUS.LIEN, 404)
+  const decl = r.validerDeclaration(await c.req.json().catch(() => null))
+  if (!decl) return c.json({ error: "Déclaration incomplète.", code: "VALIDATION_ERROR" }, 400)
+  return repondreRetractation(c, await r.retracter(lien.compte_id, "parent", decl))
 })
 
 paiement.post("/v1/parent/:jeton/portail", async (c) => {
