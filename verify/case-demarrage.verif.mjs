@@ -162,6 +162,17 @@ try {
       const t = await launchPage({ device: "mobile" })
       await t.page.setContent(merci.html, { waitUntil: "load" })
       await t.page.screenshot({ path: join(CAPTURES, "mail-merci-avec-case.png"), fullPage: true })
+      // La confirmation du contrat jointe (pièce C) : le document lui-même, rendu au téléphone, en tête puis au formulaire.
+      const piece = merci.pieces?.[0]
+      check(Boolean(piece) && piece.nom === "conditions-de-vente-clairiere.html", "ordi : le remerciement porte les conditions de vente en pièce jointe")
+      if (piece) {
+        const html = Buffer.from(piece.contenu, "base64").toString("utf8")
+        check(html.includes("Formulaire de rétractation") && /Premium au mois, acheté le .*, 4,90\s€\./.test(html), "ordi : la pièce porte l'achat et le formulaire de rétractation")
+        await t.page.setContent(html, { waitUntil: "load" })
+        await t.page.screenshot({ path: join(CAPTURES, "piece-conditions-1-tete.png") })
+        await t.page.getByRole("heading", { name: "Formulaire de rétractation" }).evaluate((e) => e.scrollIntoView({ block: "start" }))
+        await t.page.screenshot({ path: join(CAPTURES, "piece-conditions-2-formulaire.png") })
+      }
       await t.close()
     }
 
@@ -202,7 +213,7 @@ try {
     await p.locator(".pa-pay").filter({ visible: true }).click()
     check(((await p.locator(".pa-msg").filter({ visible: true }).textContent()) ?? "").includes("Cochez d'abord la case des conditions de vente"), `parent ${cote} : accord seul, Payer refuse`)
     await caseB.locator("input").check()
-    check(await jusqua(() => base(`SELECT version_texte FROM consentements WHERE compte_id = '${compte}' AND sujet = 'demarrage_immediat' AND valeur`).endsWith(":parent")), `parent ${cote} : sa case s'écrit, marquée parent`)
+    check(await jusqua(() => base(`SELECT version_texte FROM consentements WHERE compte_id = '${compte}' AND sujet = 'demarrage_immediat' AND valeur`).includes(":parent:")), `parent ${cote} : sa case s'écrit, marquée parent`)
     await settle(p, { extraMs: 1200 })
     await p.screenshot({ path: join(CAPTURES, `parent-${cote}-cases.png`) })
     check(s.consoleErrors.length === 0, `parent ${cote} : 0 erreur console${s.consoleErrors.length ? ` (${s.consoleErrors.slice(0, 2).join(" | ")})` : ""}`)

@@ -37,3 +37,6 @@ export async function reporterDemarrage(sessionId: string): Promise<Date | null>
   )
   return rows[0]?.demarrage_immediat_le ?? null
 }
+
+/** La confirmation du contrat est jointe (pièce C, L221-13) : dite dans le même bloc discret, en dernier. */
+export const PHRASE_CONDITIONS_JOINTES = "Vos conditions de vente, avec le formulaire de rétractation, sont jointes à cet e-mail."

@@ -10,12 +10,20 @@ import { waitUntil } from "@vercel/functions"
 import { sabotage } from "./sabotage"
 import { base } from "./base"
 
+/** Une pièce jointe : la confirmation du contrat porte les conditions de vente (pièce C). Brevo accepte `html` (doc lue le 09/11). */
+export interface Piece {
+  nom: string
+  /** Contenu en base64, comme Brevo le veut. */
+  contenu: string
+}
+
 export interface Courriel {
   a: string
   sujet: string
   texte: string
   html: string
   genre: string
+  pieces?: Piece[]
 }
 
 export const enProduction = () => process.env.VERCEL_ENV === "production"
@@ -36,7 +44,8 @@ async function envoyerBrevo(m: Courriel): Promise<void> {
   const r = await fetch(`${BREVO}/email`, {
     method: "POST",
     headers: { "content-type": "application/json", accept: "application/json", "api-key": cle },
-    body: JSON.stringify({ sender: { email: expediteur, name: "Clairière" }, to: [{ email: m.a }], subject: m.sujet, textContent: m.texte, htmlContent: m.html }),
+    // `attachment` : `name` et `content` en base64 (référence de Brevo, send-transac-email, lue le 09/11 ; extensions admises : html, pdf, txt...).
+    body: JSON.stringify({ sender: { email: expediteur, name: "Clairière" }, to: [{ email: m.a }], subject: m.sujet, textContent: m.texte, htmlContent: m.html, ...(m.pieces?.length ? { attachment: m.pieces.map((p) => ({ name: p.nom, content: p.contenu })) } : {}) }),
     signal: AbortSignal.timeout(8_000),
   })
   if (!r.ok) throw new Error(`Brevo : ${r.status}`)
@@ -44,7 +53,7 @@ async function envoyerBrevo(m: Courriel): Promise<void> {
 
 export async function envoyerCourriel(m: Courriel): Promise<void> {
   if (modeCourriel() === "affiche") {
-    await base().query("INSERT INTO courriels_affiches (a, sujet, texte, html, genre) VALUES ($1, $2, $3, $4, $5)", [m.a, m.sujet, m.texte, m.html, m.genre])
+    await base().query("INSERT INTO courriels_affiches (a, sujet, texte, html, genre, pieces) VALUES ($1, $2, $3, $4, $5, $6)", [m.a, m.sujet, m.texte, m.html, m.genre, m.pieces?.length ? JSON.stringify(m.pieces) : null])
     return
   }
   await envoyerBrevo(m)
@@ -72,6 +81,6 @@ export function oublierChezLeTransport(email: string): void {
 }
 
 export async function lireCourriels(a: string, limite = 20) {
-  const { rows } = await base().query("SELECT id, a, sujet, texte, html, genre, cree_le FROM courriels_affiches WHERE a = $1 ORDER BY id DESC LIMIT $2", [a.toLowerCase(), limite])
+  const { rows } = await base().query("SELECT id, a, sujet, texte, html, genre, pieces, cree_le FROM courriels_affiches WHERE a = $1 ORDER BY id DESC LIMIT $2", [a.toLowerCase(), limite])
   return rows
 }
