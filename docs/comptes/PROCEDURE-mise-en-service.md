@@ -214,6 +214,8 @@ Une fréquence quotidienne suffit : le droit expiré et le tour sans avis sont d
 5. Reçus par e-mail de Stripe (Réglages, E-mails clients) : non joués, à activer ou non avec l'avis juridique, comme le nom public du compte, repris dans la mention « vous autorisez [nom] à vous débiter » (`MESURES-STRIPE.md`).
 6. `STRIPE_PUBLISHABLE_KEY` en `pk_live_`, et **`CLAIRIERE_STRIPE_REEL=oui`** : sans lui, une clé réelle est refusée (`stripe.ts`).
 
+**Rembourser depuis le tableau de bord :** un remboursement total ferme le droit et annule l'abonnement, tout de suite et sans autre geste. Pour un geste commercial qui garde l'abonnement, rembourser **partiellement** : rien ne change, une alerte le confirme. Annulation en échec : alerte `remboursement-abonnement-actif`, et Stripe rejoue l'événement. Le droit de la clé restreinte (Subscriptions en écriture) n'a pas été joué en réel : un refus suit ce même chemin.
+
 **Non établis :** livraison réelle des webhooks, Apple Pay et Google Pay, police dans le cadre en HTTPS (`MESURES-STRIPE.md`). **Premier vrai paiement, le témoin de tout :** Matteo paie, le droit s'ouvre, l'onglet « Événements envoyés » montre des 200, il se rembourse, `charge.refunded` ferme le droit.
 
 ## 10. La console d'administration (ordre 2026-11-08-1238)

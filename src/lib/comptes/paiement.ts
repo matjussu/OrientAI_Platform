@@ -9,7 +9,7 @@ import { courrielFinAcces, courrielMerciAchat, courrielParentFin, courrielParent
 import { sabotage } from "./sabotage"
 import { droitOuvert, fermerDroit, ouvrirDroitNouveau, programmerFin, type Droit, type Offre as OffreDroit } from "./droits"
 import { offreDeLaClasse } from "./offres"
-import { CLES_PRIX, stripe, type Offre } from "./stripe"
+import { annulerAbonnement, CLES_PRIX, stripe, type Offre } from "./stripe"
 
 /**
  * Stripe et les droits (étude v2, section 5.4). Le droit s'écrit par deux chemins, le retour de la page et le webhook, parfois en même
@@ -133,8 +133,11 @@ export async function traiterEvenement(e: Stripe.Event): Promise<void> {
       break
     }
     case "customer.subscription.deleted": {
-      const compteId = await compteDeLAbonnement(e.data.object.id)
-      if (compteId && ((await fermerDroit({ compteId, motif: "fin", cleIdempotence: e.id })) || sabotage("courriels_paiement_sans_garde"))) tout_de_suite = await courrielsDeLaFin(compteId)
+      const id = e.data.object.id
+      const compteId = await compteDeLAbonnement(id)
+      // Seul le droit de cet abonnement : l'annulation d'un ancien, après un remboursement rejoué, ne ferme pas celui d'un nouvel achat.
+      const concerne = compteId && ((await droitOuvert(compteId))?.stripe_abonnement === id || sabotage("fin_ferme_autre_droit"))
+      if (compteId && ((concerne && (await fermerDroit({ compteId, motif: "fin", cleIdempotence: e.id }))) || sabotage("courriels_paiement_sans_garde"))) tout_de_suite = await courrielsDeLaFin(compteId)
       break
     }
     case "invoice.payment_failed": {
@@ -148,9 +151,11 @@ export async function traiterEvenement(e: Stripe.Event): Promise<void> {
       break
     }
     case "charge.refunded":
+      await traiterRemboursement(e.data.object, e.id)
+      break
     case "charge.dispute.created": {
       const compteId = await compteDeLaCharge(e.data.object)
-      if (compteId) await fermerDroit({ compteId, motif: e.type === "charge.refunded" ? "rembourse" : "litige", cleIdempotence: e.id })
+      if (compteId) await fermerDroit({ compteId, motif: "litige", cleIdempotence: e.id })
       break
     }
     default:
@@ -168,6 +173,39 @@ async function compteDeLaCharge(o: Stripe.Charge | Stripe.Dispute): Promise<stri
   }
   const m = "metadata" in o ? o.metadata : null
   return m?.compte_id ?? null
+}
+
+/**
+ * Un remboursement ne résilie rien chez Stripe : abonnement toujours `active` après un remboursement total (mesuré le 05/11, mode test). Décisions :
+ * - total (`refunded` vrai, y compris par cumul de partiels) : droit fermé et abonnement annulé, ou le mois suivant serait débité sans accès ;
+ * - partiel (`refunded` faux, même événement) : un geste commercial, droit et abonnement restent, Matteo est prévenu ;
+ * - pack : pas d'abonnement, le total ferme le droit. Sa charge n'a pas de client, seulement ses métadonnées (mesuré, même sonde).
+ * Annulation en échec : le droit reste fermé, Matteo est prévenu, et l'erreur remonte : le webhook rend 500, l'événement n'est pas retenu, Stripe le rejoue.
+ */
+async function traiterRemboursement(charge: Stripe.Charge, idEvenement: string): Promise<void> {
+  if (!charge.refunded && !sabotage("partiel_ferme_droit")) {
+    await alerterMatteo("remboursement-partiel", `Remboursement partiel ${charge.id} : droit et abonnement gardés.`)
+    return
+  }
+  const compteId = await compteDeLaCharge(charge)
+  if (!compteId) {
+    await alerterMatteo("remboursement-sans-compte", `Remboursement ${charge.id} : aucun compte retrouvé, rien fermé ni annulé.`)
+    return
+  }
+  const client = typeof charge.customer === "string" ? charge.customer : charge.customer?.id
+  const { rows } = client ? await base().query<{ stripe_abonnement: string | null }>("SELECT stripe_abonnement FROM droits WHERE stripe_client = $1 ORDER BY id DESC LIMIT 1", [client]) : { rows: [] }
+  const abonnement = rows[0]?.stripe_abonnement ?? null
+  // Le droit de ce paiement seulement : le remboursement d'un ancien achat ne ferme pas un droit plus récent, dont l'abonnement continuerait.
+  const ouvert = await droitOuvert(compteId)
+  if (ouvert && (ouvert.stripe_abonnement ?? null) === abonnement) await fermerDroit({ compteId, motif: "rembourse", cleIdempotence: idEvenement })
+  if (!abonnement || sabotage("remboursement_sans_annuler")) return
+  try {
+    await annulerAbonnement(abonnement)
+  } catch (err) {
+    if (sabotage("annulation_echec_muette")) return
+    await alerterMatteo("remboursement-abonnement-actif", `Remboursement ${charge.id} : l'abonnement ${abonnement} n'a pas pu être annulé et peut encore débiter. Stripe rejouera l'événement ; sinon, l'annuler sur le tableau de bord.`)
+    throw err
+  }
 }
 
 export async function resilier(compteId: string): Promise<Droit | null> {

@@ -25,6 +25,11 @@ export type Sabotage =
   | "double_achat" // un compte déjà abonné repaie
   | "droit_sans_paiement" // une session impayée ouvre le droit
   | "suppression_sans_resilier" // le compte part, l'abonnement continue de débiter
+  | "remboursement_sans_annuler" // remboursé, l'abonnement continue de débiter
+  | "annulation_echec_muette" // l'annulation échoue, personne ne le sait et Stripe ne rejoue pas
+  | "partiel_ferme_droit" // un remboursement partiel ferme le droit et annule l'abonnement
+  | "fin_ferme_autre_droit" // la fin d'un ancien abonnement ferme le droit d'un nouvel achat
+  | "suppression_oublie_rembourse" // un compte remboursé part, son abonnement encore actif continue
   | "rappel_deux_fois" // un rappel repart à chaque passage, y compris vers un compte parti entre-temps
   | "rappel_sans_case" // un rappel part sans la case des notifications
   | "rappel_toute_classe" // un rappel Parcoursup part à toutes les classes
