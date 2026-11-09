@@ -396,6 +396,12 @@ html[data-entree-v3] body { animation: v3c-entree 320ms cubic-bezier(.22,1,.36,1
   & .of-b { border-radius: var(--v3c-r-bouton); -webkit-tap-highlight-color: transparent; }
   & .of-b:focus-visible { outline-offset: 3px; }
 }
+/* Paiement de l'élève au téléphone en V3 : la carte de l'offre recouvrait le titre « Votre paiement » (mesuré le 09/11, 390 px de large :
+   titre de 86 à 123 px, carte à partir de 96 px ; chez le parent, la carte part de 134 px et ne touche rien). Go de Matteo (14892, point 7).
+   La carte descend de 38 px pour partir à 134 px, comme chez le parent ; le pack, plus haut, est rogné d'autant en bas pour ne pas
+   entrer dans le panneau de paiement (240 px). Base de main : parcours.css, translate 0 -260px / -474px, rognage 112 / 130 px. */
+[data-parcours="tel"][data-version="3"] .scene[data-ecran="paiement"] .of-cartes[data-vue="seul"][data-choix="mois"] .of-esc[data-o="mois"] { translate: 0 -222px; }
+[data-parcours="tel"][data-version="3"] .scene[data-ecran="paiement"] .of-cartes[data-vue="seul"][data-choix="pack"] .of-esc[data-o="pack"] { translate: 0 -436px; clip-path: inset(0 0 168px 0 round 18px); }
 /* Mon Master sans prix ni date de fin (décision de Matteo, 14570, demande 3) : la note posée par Machine.tsx
    (data-master-manque, texte dans --v3-master-manque), blanche et pleine sur la carte violette, au-dessus du bouton, qui
    se dit éteint (contour, sans plein ; il ne mène nulle part : pick_pack vide en V3). */

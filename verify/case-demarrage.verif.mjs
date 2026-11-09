@@ -101,7 +101,20 @@ try {
     const caseB = p.locator("label.pa-demarrage").filter({ visible: true })
     await caseB.waitFor({ timeout: 30_000 })
     check((await caseB.textContent()).includes("J'accepte les conditions de vente et je veux que mon abonnement prenne effet dès maintenant."), `${cote} : texte de la case, celui de Matteo`)
-    check((await caseB.textContent()).includes("Une demande de remboursement sous 14 jours est possible."), `${cote} : la ligne sous la case`)
+    check(!(await caseB.textContent()).includes("remboursement"), `${cote} : plus de ligne sous la case (Matteo 14892)`)
+    // Le titre n'est plus recouvert par la carte de l'offre (Matteo 14892, point 7) : au téléphone, la carte visible commence sous le
+    // titre et finit avant le panneau. À l'ordinateur, carte et panneau sont côte à côte : sans objet.
+    if (cote === "tel") {
+      await p.waitForTimeout(1200)
+      const g = await p.evaluate(() => {
+        const h1 = [...document.querySelectorAll("h1")].find((h) => h.textContent.includes("Votre paiement") && h.getBoundingClientRect().height > 0)
+        const carte = [...document.querySelectorAll(".of-esc")].find((e) => e.getBoundingClientRect().height > 0 && getComputedStyle(e).visibility !== "hidden")
+        const panneau = [...document.querySelectorAll(".pa-panneau")].find((e) => e.getBoundingClientRect().height > 0)
+        const clip = carte ? Number((getComputedStyle(carte).clipPath.match(/inset\(0px 0px (\d+)px/) ?? [0, 0])[1]) : 0
+        return h1 && carte && panneau ? { titreBas: h1.getBoundingClientRect().bottom, carteHaut: carte.getBoundingClientRect().top, carteBasVisible: carte.getBoundingClientRect().bottom - clip, panneauHaut: panneau.getBoundingClientRect().top } : null
+      })
+      check(Boolean(g) && g.carteHaut >= g.titreBas && g.carteBasVisible <= g.panneauHaut, `${cote} : titre dégagé et carte hors du panneau ${JSON.stringify(g)}`)
+    }
     check(!(await caseB.locator("input").isChecked()), `${cote} : la case n'est pas cochée d'avance`)
     await jusqua(() => p.frames().some((f) => f.url().includes("elements-inner-payment")), 30_000)
     await settle(p, { extraMs: 1500 })

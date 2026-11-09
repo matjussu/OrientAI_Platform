@@ -155,8 +155,9 @@ function scene(cote) {
   const dom = new JSDOM(`<!doctype html><body>${corps}</body>`)
   const racineScene = dom.window.document.querySelector(".scene")
   // La case au paiement (ordre 2026-11-09-1455, pièce B ; L221-25 al. 1), texte arrêté par Matteo (14837 à 14841) : une seule case,
-  // jamais cochée d'avance, et sa ligne dessous. Chez l'élève, sous le montant ; chez le parent, sous sa case d'accord. Absente de l'atelier.
-  const CASE = '<label class="pa-case pa-accord pa-demarrage" data-alerte="{{ alerte_case }}" style="font-size: 13.5px"><input type="checkbox" checked="{{ case_demarrage }}" onChange="{{ bascule_demarrage }}"><span>{{ txt_case }}<small style="display: block; margin-top: 3px; font-weight: 400; color: #4A5C50">Une demande de remboursement sous 14 jours est possible.</small></span></label>'
+  // jamais cochée d'avance, dans l'encadré des cases du paiement (la ligne de dessous retirée, Matteo 14892, 14894). Chez l'élève, sous le
+  // montant ; chez le parent, sous sa case d'accord. Absente de l'atelier.
+  const CASE = '<label class="pa-case pa-accord pa-demarrage" data-alerte="{{ alerte_case }}" style="font-size: 13.5px"><input type="checkbox" checked="{{ case_demarrage }}" onChange="{{ bascule_demarrage }}"><span>{{ txt_case }}</span></label>'
   const montant = racineScene.querySelector('sc-if[value="{{ est_paiement }}"] .pa-panneau > div:first-child')
   const accordParent = racineScene.querySelector('sc-if[value="{{ est_parent }}"] .pa-panneau > label.pa-accord')
   if (!montant || !accordParent) throw new Error("panneau de paiement introuvable : la case n'a plus où se poser")

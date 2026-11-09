@@ -1,19 +1,21 @@
 /**
  * La case au paiement (ordre 2026-11-09-1455, pièce B). Texte arrêté par Matteo (14837 à 14841), une seule case, jamais cochée d'avance :
- * « J'accepte les conditions de vente et je veux que mon abonnement prenne effet dès maintenant. » (« mon accès » pour un pack), et dessous
- * « Une demande de remboursement sous 14 jours est possible. ». Elle porte la demande expresse de L221-25 al. 1 ; l'information de
- * L221-5 9° (la part utilisée reste due) est dans les conditions de vente, section 6.
+ * « J'accepte les conditions de vente et je veux que mon abonnement prenne effet dès maintenant. » (« mon accès » pour un pack). La ligne
+ * de dessous a été retirée (Matteo 14892). Elle porte la demande expresse de L221-25 al. 1 ; l'information de L221-5 9° (la part
+ * utilisée reste due) est dans les conditions de vente, section 6.
  */
 import { base } from "./base"
 
 /** Version du texte, écrite avec chaque coche : le texte change, la version change. */
 export const VERSION_CASE = "case-demarrage-v1"
 
-/** Les lignes de confirmation (L221-13 : sur support durable), dans le remerciement de l'élève et la lettre au parent. */
-export const lignesDemarrage = (sujet: string, d: { date: string; heure: string }, ou: string) => [
-  `Vous avez accepté les conditions de vente et demandé que ${sujet} prenne effet dès maintenant, le ${d.date} à ${d.heure} (heure de Paris).`,
-  `Vous pouvez encore y renoncer pendant 14 jours, ${ou} : la part déjà utilisée reste alors due, le reste vous est remboursé.`,
-]
+/**
+ * Le bloc discret de la case, en fin du remerciement de l'élève et de la lettre au parent (Matteo 14892, 14894, 14896) : la confirmation
+ * de la demande, date et heure (L221-13 al. 2, support durable), puis « Vous pouvez l'annuler pendant 14 jours [où]. ». L'e-mail le met en
+ * petit et en gris ; la phrase sur la part utilisée est retirée (14892), l'information reste dans les conditions de vente, section 6.
+ */
+export const blocDemarrage = (sujet: string, d: { date: string; heure: string }, ou: string) =>
+  `Vous avez accepté les conditions de vente et demandé que ${sujet} prenne effet dès maintenant, le ${d.date} à ${d.heure} (heure de Paris). Vous pouvez l'annuler pendant 14 jours ${ou}.`
 
 const PARIS = "Europe/Paris"
 export const dateEtHeure = (le: Date) => ({

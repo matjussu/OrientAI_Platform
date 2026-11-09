@@ -77,7 +77,10 @@ describe("l'élève coche la case avant de payer", () => {
     expect(await dateDuDroit(e.id)).toEqual(new Date(r.corps.le))
     const merci = (await courriels(e.email)).find((m) => m.genre === "merci_achat")
     expect(merci?.texte).toMatch(/demandé que votre abonnement prenne effet dès maintenant, le \d+ \S+ \d{4} à \d{2}:\d{2} \(heure de Paris\)/)
-    expect(merci?.texte).toContain("la part déjà utilisée reste alors due")
+    expect(merci?.texte).toContain("Vous pouvez l'annuler pendant 14 jours depuis Mon compte.")
+    expect(merci?.texte).not.toContain("part déjà utilisée")
+    // Ordre de Matteo (14896) : le reçu avant le bloc discret de la case, qui finit le mail (avant la signature).
+    expect(merci!.texte.indexOf("Votre reçu arrive à part.")).toBeLessThan(merci!.texte.indexOf("Vous avez accepté les conditions de vente"))
     // La version du texte est écrite avec la coche.
     const { rows } = await base().query("SELECT version_texte, valeur FROM consentements WHERE reference = $1", [s.id])
     expect(rows).toEqual([{ version_texte: "case-demarrage-v1:mois:eleve", valeur: true }])
