@@ -126,6 +126,8 @@ export interface Contrat {
   libelle: string
   achete_le: string
   jusqu_au: string
+  /** La demande de commencer tout de suite (pièce B) : l'écran dit alors que la part écoulée reste due. */
+  demarrage_immediat: boolean
 }
 
 const dateLongue = (d: Date) => new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: PARIS }).format(d)
@@ -156,6 +158,7 @@ async function decrireContrat(d: LigneDroit): Promise<Contrat> {
     libelle: `${nom}, acheté le ${dateLongue(achat)}`,
     achete_le: achat.toISOString(),
     jusqu_au: finDuDelai(achat).toISOString(),
+    demarrage_immediat: Boolean(d.demarrage_immediat_le),
   }
 }
 

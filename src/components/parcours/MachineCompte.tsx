@@ -24,6 +24,8 @@ export class MachineCompte extends Component {
     }
     this.state.mail_code = ''; this.state.mail_err = '';
     if (props.reel?.etat) this.state.etat = props.reel.etat;
+    /* Rétractation (pièce A) : lue par CompteReel avant d'afficher, comme l'état du paiement. */
+    this.state.retractation = props.reel?.retractation ?? null;
   }
   componentWillUnmount() { this.minuteries.forEach(clearTimeout); }
   noter(note) {
@@ -79,7 +81,21 @@ export class MachineCompte extends Component {
     v.nom_pack = s.plan === 'sup' ? 'Pack Parcoursup' : 'Pack Mon Master';
     v.date_pack = date_pack;
     v.feuille_res = s.feuille === 'resilier'; v.feuille_sup = s.feuille === 'supprimer'; v.feuille_out = s.feuille === 'deconnexion';
-    v.avec_feuille = !!s.feuille;
+    /* La feuille de la rétractation n'est pas dans l'atelier : PageCompte la pose elle-même, avec son voile (pièce A). */
+    v.avec_feuille = !!s.feuille && s.feuille !== 'renoncer';
+    const ret = s.retractation;
+    v.peut_renoncer = !!ret?.possible;
+    v.txt_renoncer = ret?.possible ? "Vous avez 14 jours pour renoncer à cet achat, jusqu'au " + new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', timeZone: 'Europe/Paris' }).format(new Date(new Date(ret.contrat.jusqu_au).getTime() - 1)) + ' inclus.' : '';
+    v.ouvre_renoncer = () => this.setState({ feuille: 'renoncer' });
+    v.feuille_renoncer = s.feuille === 'renoncer' && !!ret?.possible;
+    v.retractation = ret;
+    v.envoyer_retractation = (d) => (this.props.reel ? this.props.reel.api.retracter(d) : Promise.resolve({ ok: true, corps: { ok: true, declaree_le: new Date().toISOString(), accuse: true, rembourse: true } })).then((r) => { if (r.ok) this.setState({ renonce: true }); return r; });
+    /* Fermer après une rétractation : l'accès payant est fermé, Mon compte se relit pour repasser en gratuit. */
+    v.ferme_renoncer = () => {
+      if (!this.state.renonce) { this.setState({ feuille: '' }); return; }
+      this.setState({ feuille: '', retractation: { possible: false }, plan: 'gratuit', resilie: false, renonce: false });
+      this.props.reel?.rafraichir();
+    };
     v.est_majeur = !s.mineur; v.est_mineur = s.mineur;
     v.notif = s.notif; v.relecture = s.relecture; v.relecture_txt = s.relecture ? 'true' : 'false'; v.notif_txt = s.notif ? 'true' : 'false';
     v.prenom = s.prenom; v.mail = s.mail; v.mail_edit = s.mail_edit; v.mail_fixe = !s.mail_edit; v.mail_neuf = s.mail_neuf;

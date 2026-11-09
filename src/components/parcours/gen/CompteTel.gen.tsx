@@ -416,6 +416,23 @@ export default function CompteTel({ v }: { v: any }) {
                             </div>
                           </>
                         ) : null}
+                        {v.peut_renoncer ? (
+                          <>
+                            <div className="regl-ligne">
+                              <span>
+                                <b>
+                                  {"Changer d'avis"}
+                                </b>
+                                <small>
+                                  {v.txt_renoncer}
+                                </small>
+                              </span>
+                              <button type="button" className="co-l" onClick={v.ouvre_renoncer} style={{ fontSize: "15px" }}>
+                                {"Renoncer au contrat ici"}
+                              </button>
+                            </div>
+                          </>
+                        ) : null}
                       </div>
                     </section>
                   </>

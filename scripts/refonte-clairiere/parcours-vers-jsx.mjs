@@ -154,6 +154,13 @@ function scene(cote) {
   const corps = s.match(/<\/helmet>([\s\S]*?)<\/x-dc>/)[1]
   const dom = new JSDOM(`<!doctype html><body>${corps}</body>`)
   const racineScene = dom.window.document.querySelector(".scene")
+  // Rétractation du parent qui a payé (ordre 2026-11-09-1455, pièce A ; D221-5, D215-1) : absente de l'atelier. Un lien de plus sur ses
+  // deux écrans d'après l'achat, le temps du délai ; il mène à la déclaration, hors de la scène (ParcoursRoute, `?action=renoncer`).
+  for (const [ecran, rang] of [["est_lien_utilise", 2], ["est_parent_resil", 4]]) {
+    const pile = racineScene.querySelector(`sc-if[value="{{ ${ecran} }}"] > .pile`)
+    if (!pile) throw new Error(`écran ${ecran} introuvable : la rétractation du parent n'a plus où se poser`)
+    pile.insertAdjacentHTML("beforeend", `<sc-if value="{{ parent_peut_renoncer }}" hint-placeholder-val="{{ false }}"><a href="{{ lien_renoncer }}" class="entre" style="--i: ${rang}; align-self: center; width: auto; font-size: 15px; font-weight: 600; color: #14352A">Renoncer au contrat ici</a></sc-if>`)
+  }
   // Montants lus au serveur (LC, L5) : l'atelier écrit « [Prix] », la machine le rend tant qu'elle n'en sait pas plus. Rappels : « bientôt » (Matteo 14292).
   for (const t of [...racineScene.querySelectorAll("span, b, p")]) {
     if (t.children.length) continue
@@ -393,6 +400,12 @@ function compte(cote) {
   if (!consigne) throw new Error("encart du changement d'adresse introuvable")
   consigne.textContent = "Un code vient de partir à {{ mail_lien }}. Votre adresse change quand vous le saisissez ici. Sans code, rien ne change."
   avis.querySelector("span").insertAdjacentHTML("afterend", '<div style="display: flex; align-items: center; gap: 10px"><input class="co-f" style="width: 150px" type="text" inputmode="numeric" autocomplete="one-time-code" aria-label="Code à 6 chiffres" value="{{ mail_code }}" onchange="{{ s_mail_code }}"><button type="button" class="co-l" onclick="{{ confirme_mail }}" style="font-size: 15px">Confirmer</button></div><small role="status">{{ mail_err }}</small>')
+  // Rétractation (ordre 2026-11-09-1455, pièce A ; L221-21 al. 3, D221-5) : absente de l'atelier. Une ligne de plus dans la carte de
+  // l'abonnement, sous la résiliation, le temps du délai ; le bouton porte « Renoncer au contrat ici ». La déclaration est une feuille
+  // écrite à la main (Retractation.tsx), posée par PageCompte.
+  const resParent = lecture.querySelector('sc-if[value="{{ parent_resilie }}"]')
+  if (!resParent) throw new Error("ligne de résiliation introuvable : la rétractation n'a plus où se poser")
+  resParent.insertAdjacentHTML("afterend", '<sc-if value="{{ peut_renoncer }}" hint-placeholder-val="{{ false }}"><div class="regl-ligne"><span><b>Changer d\'avis</b><small>{{ txt_renoncer }}</small></span><button type="button" class="co-l" onClick="{{ ouvre_renoncer }}" style="font-size: 15px">Renoncer au contrat ici</button></div></sc-if>')
   // Boutons sans effet dans l'atelier : carte et reçus passent par le portail de Stripe (repli du plan), les données par l'export.
   for (const b of [...rac.querySelectorAll("button")]) {
     const t = b.textContent.trim()
