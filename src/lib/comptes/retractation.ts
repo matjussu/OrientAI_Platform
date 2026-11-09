@@ -199,7 +199,8 @@ export function validerDeclaration(x: unknown): Declaration | null {
   const o = (x ?? {}) as Record<string, unknown>
   const champ = (k: string) => (typeof o[k] === "string" ? (o[k] as string).trim() : "")
   const d = { prenom: champ("prenom").slice(0, 80), nom: champ("nom").slice(0, 80), email: champ("email").slice(0, 200).toLowerCase() }
-  if (!d.prenom || !d.nom || !COURRIEL.test(d.email)) return null
+  // Nom facultatif (Matteo 14892, D221-5 : « permettre [...] de fournir ou de confirmer ») ; le prénom vient prérempli.
+  if (!d.prenom || !COURRIEL.test(d.email)) return null
   return d
 }
 

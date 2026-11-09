@@ -85,7 +85,7 @@ export function ChoixAnnulation({
           </button>
           <p style={st.sous}>
             {possible.contrat.demarrage_immediat
-              ? "L'accès s'arrête maintenant. Vous êtes remboursé, moins les jours déjà écoulés."
+              ? "L'accès s'arrête maintenant. Vous êtes remboursé partiellement."
               : "L'accès s'arrête maintenant. Vous êtes remboursé de tout."}
           </p>
         </>
@@ -123,7 +123,8 @@ export function FormulaireRetractation({ offre, envoyer, fermer, cote = "tel" }:
 
   const confirmer = () => {
     const d = { prenom: prenom.trim(), nom: nom.trim(), email: email.trim() }
-    if (!d.prenom || !d.nom) return setErreur("Indiquez votre prénom et votre nom.")
+    // Nom facultatif (Matteo 14892) : D221-5 demande de « permettre » de fournir ou confirmer nom et prénom, pas de l'imposer.
+    if (!d.prenom) return setErreur("Indiquez votre prénom.")
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) return setErreur("Vérifiez l'adresse e-mail.")
     setErreur("")
     setEtat("envoi")
@@ -161,7 +162,7 @@ export function FormulaireRetractation({ offre, envoyer, fermer, cote = "tel" }:
       </h2>
       <p style={st.texte}>
         {offre.contrat.demarrage_immediat
-          ? "L'accès payant s'arrête dès la confirmation. Vous êtes remboursé de ce que vous avez payé, moins les jours déjà écoulés, sur votre moyen de paiement, sous 14 jours au plus tard."
+          ? "L'accès payant s'arrête dès la confirmation. Vous êtes remboursé partiellement, sur votre moyen de paiement, sous 14 jours au plus tard."
           : "L'accès payant s'arrête dès la confirmation. Vous êtes remboursé de tout, sur votre moyen de paiement, sous 14 jours au plus tard."}
       </p>
       <div style={{ ...st.etiquette, fontWeight: "400" }}>
@@ -173,7 +174,7 @@ export function FormulaireRetractation({ offre, envoyer, fermer, cote = "tel" }:
         <input ref={premier} className="co-f" style={st.champ} type="text" autoComplete="given-name" value={prenom} onChange={(e) => setPrenom(e.target.value.slice(0, 80))} />
       </label>
       <label style={st.etiquette}>
-        Nom
+        Nom (facultatif)
         <input className="co-f" style={st.champ} type="text" autoComplete="family-name" value={nom} onChange={(e) => setNom(e.target.value.slice(0, 80))} />
       </label>
       <label style={st.etiquette}>
