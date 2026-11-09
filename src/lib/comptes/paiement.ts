@@ -191,6 +191,20 @@ export const DUREE_LIEN_MS = 7 * 24 * 3600 * 1000
 export const ENVOIS_PAR_JOUR = 3
 
 export const hacherJeton = (j: string) => createHash("sha256").update(j).digest("hex")
+
+/**
+ * L'adresse du parent sans achat (ordre 2026-11-09-1455, pièce E ; décision D7 de Matteo, 09/11) : effacée 30 jours après l'expiration
+ * de son lien. Toute la ligne part : elle ne sert qu'à cette demande. Avec un achat (`paye`, `resilie`), elle reste avec l'achat (lettre
+ * de confirmation, résiliation, fin d'accès). Étape de la tâche quotidienne ; rend le nombre de lignes effacées.
+ */
+export const RETENUE_LIEN_PARENT_JOURS = 30
+export async function purgerLiensParentSansAchat(): Promise<number> {
+  const { rowCount } = await base().query(
+    `DELETE FROM liens_parent WHERE expire_le < now() - ($1 || ' days')::interval AND etat ${sabotage("purge_parent_achats") ? "IS NOT NULL" : "IN ('envoye', 'refuse', 'expire')"}`,
+    [sabotage("purge_parent_inerte") ? "36500" : String(RETENUE_LIEN_PARENT_JOURS)],
+  )
+  return rowCount ?? 0
+}
 export const nouveauJeton = () => randomBytes(32).toString("base64url")
 
 export type LienParent = { id: string; compte_id: string; email_parent: string; offre: string; etat: string; expire_le: Date }

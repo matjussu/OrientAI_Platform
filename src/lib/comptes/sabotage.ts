@@ -34,6 +34,8 @@ export type Sabotage =
   | "console_sans_session" // le secret de la console suffit, sans session de Matteo
   | "console_journal_hors_transaction" // le journal de la console s'écrit hors de la transaction du geste
   | "merci_sans_garde" // le remerciement d.achat repart à chaque confirmation ou livraison du même paiement
+  | "purge_parent_inerte" // l'adresse d'un parent sans achat reste indéfiniment
+  | "purge_parent_achats" // la purge efface aussi l'adresse d'un parent qui a payé
 
 /** Posé par erreur en production, un levier n'y fait rien : l'âge ou l'effacement ne tiennent pas à l'absence d'une variable. Sous vitest, le test du refus en production a besoin de `courriel_prod_affiche`. */
 export const sabotage = (s: Sabotage) => process.env.CLAIRIERE_SABOTAGE_COMPTES === s && (process.env.VERCEL_ENV !== "production" || Boolean(process.env.VITEST))

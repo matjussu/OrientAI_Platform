@@ -11,6 +11,7 @@ import { solderToutesPannes } from "./compteur"
 import { fermerDroitsExpires } from "./droits"
 import { effacerInactifs } from "./inactivite"
 import { nettoyerAbandons, purgerEffacements, purgerTraces, rejouerEffacements } from "./profil"
+import { purgerLiensParentSansAchat } from "./paiement"
 import { envoyerRappels } from "./rappels"
 import { sabotage } from "./sabotage"
 
@@ -43,6 +44,7 @@ export async function passerTacheQuotidienne(maintenant = Date.now): Promise<Pas
     ["purge_effacements", () => purgerEffacements()],
     ["abandons", () => nettoyerAbandons(7, reste)],
     ["traces", () => purgerTraces()],
+    ["liens_parent", () => purgerLiensParentSansAchat()],
     ["pannes", () => solderToutesPannes()],
     ["droits_expires", () => fermerDroitsExpires()],
     ["inactifs", () => effacerInactifs(reste)],
