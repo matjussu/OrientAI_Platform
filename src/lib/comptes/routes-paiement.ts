@@ -233,7 +233,9 @@ paiement.post("/v1/retractation", async (c) => {
 paiement.get("/v1/parent/:jeton/retractation", async (c) => {
   c.header("cache-control", "no-store")
   const lien = await p.lireLien(c.req.param("jeton"))
-  if (!lien || lien.etat !== "paye") return c.json(REFUS.LIEN, 404)
+  if (!lien) return c.json(REFUS.LIEN, 404)
+  // Lien connu mais pas encore payé : rien à rétracter, et la page du parent le lit à chaque arrivée (un 404 y restait en console, vu le 09/11).
+  if (lien.etat !== "paye") return c.json({ possible: false as const, faite: null })
   // Le parent ne voit ni le prénom de l'élève à sa place ni rien d'autre : ses propres champs sont vides, son adresse est celle du lien.
   return c.json(await proposerRetractation(lien.compte_id, "parent", lien.email_parent, null))
 })

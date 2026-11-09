@@ -297,7 +297,9 @@ describe("le parent qui a payé se rétracte depuis son lien, sans compte", () =
   it("un lien inconnu ou non payé n'ouvre rien", async () => {
     const p = await achatDuParent()
     await base().query("UPDATE liens_parent SET etat = 'envoye' WHERE compte_id = $1", [p.id])
-    expect((await appeler("GET", `/v1/parent/${p.jeton}/retractation`)).statut).toBe(404)
+    expect((await appeler("GET", `/v1/parent/${p.jeton}/retractation`)).corps).toMatchObject({ possible: false })
+    expect((await appeler("POST", `/v1/parent/${p.jeton}/retractation`, { prenom: "A", nom: "B", email: "a@b.fr" })).statut).toBe(404)
+    expect((await appeler("GET", "/v1/parent/inconnu/retractation")).statut).toBe(404)
     expect((await appeler("POST", "/v1/parent/inconnu/retractation", { prenom: "A", nom: "B", email: "a@b.fr" })).statut).toBe(404)
   })
 
