@@ -24,6 +24,16 @@ Repasse légale de Jarvis du 09/11 (`_orientai-ref/pages-legales-2026-11-09/`, `
 | Durée du journal de la console : aucune | RGPD | table `journal_console` (`db/migrations/0007_console.sql`) : une ligne par geste et par fiche ouverte. Mesuré le 10/11 : aucun `DELETE` hors des tests (`console.test.ts`). La politique publiée dit « chaque consultation d'un compte est notée dans un journal » sans durée. Fixer une durée (et la dire), puis la purge |
 | Question ouverte : l'interrupteur « Aider à améliorer Claire » reste affiché | produit, priorité haute | la politique publiée (#162, section 4) dit que ce réglage « ne déclenche aujourd'hui aucune relecture ». L'interrupteur reste dans Mon compte, actif par défaut (voir « Relecture anonymisée » plus haut). À trancher par Matteo : le masquer jusqu'à la relecture, ou le laisser avec ce texte |
 
+## Ouverts par les aperçus de liens et le logo Apple Pay (ordres 2026-11-10-1600 et 2026-11-10-1445)
+
+Pare-feu : règle bypass « Appels de service Clairiere », groupes 6 (`/apple-icon.png`) et 7 (robots d'aperçu Telegram, WhatsApp, Discord, Slack en GET/HEAD sur 11 chemins publics). Balises : #168 (9a4a47d).
+
+| Item | Lot | Mesure qui l'ouvre |
+|---|---|---|
+| Balise `description` de la page : périmée | SEO | mesuré en prod le 10/11 (build de #168) : `<meta name="description">` de l'accueil, de /offres et des pages sans titre propre dit encore « ... pour les étudiants ... Aucune inscription, aucun tracking. », alors que les comptes existent. Les balises og et twitter portent déjà le texte de Matteo (14998) « Posez vos questions d'orientation à Claire, gratuitement. ». À aligner sur ce texte (consigne Jarvis, 10/11) ; `apercu()` de `src/lib/apercu.ts` prend déjà un texte d'aperçu distinct, il suffit de changer le deuxième argument du layout. |
+| Aperçu iMessage : non couvert par la règle, témoin non joué | aperçus | métrique Vercel, 14 jours au 10/11 : 1 requête d'iMessage (UA Mac 10_11_1 ... facebookexternalhit/1.1 Facebot Twitterbot/1.0) sur `/`, 200 allow, sans règle. Si la recette de Matteo montre un aperçu vide, ajouter `Facebot` au motif du groupe 7. |
+| Logo dans la feuille Apple Pay : témoin iPhone non joué | paiement | 09/11 : `PassbookUIService` recevait 429 challenge sur `/apple-icon.png` (métrique Vercel) d'où un monogramme « C ». Groupe 6 publié le 10/11, curl 200 `image/png` identique au fichier du dépôt. Reste l'œil de Matteo : ouvrir la feuille Apple Pay sans payer. |
+
 ## Ouverts par les e-mails V3 (ordre 2026-11-08-1420)
 
 Version B « Vallon » choisie par Matteo (14723), branche `feat/emails-v3`. Forme : `src/lib/comptes/gabarit-v3.ts` ; textes inchangés, vérifiés contre main 36e1464 par `courriels-v3.test.ts` (32 e-mails, référence tirée de main sur copie jetable ; falsifié le 08/11 sur les 31 d'alors : un bouton changé rougit les 8 rappels, le texte brut changé rougit les 26 e-mails de `gabarits.ts`). Planches et mesures Brevo : `_orientai-ref/emails-2026-11-08/` (hors dépôt).
