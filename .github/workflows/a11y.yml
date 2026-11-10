@@ -85,8 +85,10 @@ jobs:
     #  - au push sur main : la PR fusionnée l'a déjà joué sur son commit de fusion (21 runs et 295 minutes en novembre) ;
     #    ce qui n'est plus testé, c'est la combinaison de deux PR fusionnées l'une après l'autre sans que la seconde ait
     #    été rejouée sur la nouvelle main. Le job axe et comptes.yml restent sur le push ;
-    #  - sur une PR en brouillon : GitHub refuse de fusionner un brouillon, donc le job tourne avant toute fusion, au
-    #    passage en prête (ready_for_review) et à chaque push ensuite.
+    #  - sur une PR en brouillon : il tourne au passage en prête (ready_for_review) et à chaque push ensuite. Que GitHub
+    #    refuse de fusionner un brouillon est SUPPOSÉ (documentation), pas mesuré : sur #167 en brouillon, l'API rendait
+    #    mergeStateStatus CLEAN le 10/11. Le garde-fou réel est au moment de fusionner : `gh pr checks` doit montrer
+    #    ce job en pass, jamais en skipping.
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft)
 
     steps:
