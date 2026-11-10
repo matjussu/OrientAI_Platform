@@ -17,7 +17,6 @@
 .cq-ordi[data-version="3"] .heros .champ textarea::placeholder { color: var(--r-encre-2); }
 .cq-ordi[data-version="3"] .heros :is(.envoyer, .micro) { border-radius: 12px; }
 .cq-ordi[data-version="3"] .frise { background: var(--r-blanc); border: 0; }
-.cq-ordi[data-version="3"] .jalon .pt { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .cq-ordi[data-version="3"] :is(.puce, .envoyer, .micro, .frise-tete a):focus-visible { outline: 3px solid var(--r-encre); outline-offset: 2px; }
 .cq-ordi[data-version="3"] .heros :is(.puce):focus-visible { outline-color: var(--r-blanc); }
 
@@ -53,18 +52,49 @@
 .cq-ordi[data-version="3"] .frise h2 { color: var(--r-encre); font-size: 18px; }
 .cq-ordi[data-version="3"] .frise-tete a { color: var(--r-vert); font-weight: 700; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; transition: text-underline-offset 220ms ease; }
 .cq-ordi[data-version="3"] .frise-tete a:hover { text-underline-offset: 7px; }
-/* Frise (ordre 2026-11-06-1440) : la ligne va du pied du premier point au pied du dernier (4 colonnes égales, point de
-   26 px en tête de colonne) ; le point n'est coupé qu'en bas, sur la ligne, si bien qu'il se lève au survol sans perdre
-   son haut (avant, overflow: hidden le coupait à plat). */
-.cq-ordi[data-version="3"] .jalons::before { background: var(--r-vert); top: 13px; height: 2px; left: 0; right: calc(25% - 26px); }
-.cq-ordi[data-version="3"] .jalon .pt { width: 26px; height: 13px; margin-bottom: 14px; overflow: visible; clip-path: inset(-12px -6px 0 -6px); color: var(--r-vert); }
-.cq-ordi[data-version="3"] .jalon .pt svg { width: 26px; height: 26px; display: block; transform: translateY(0); transition: transform 520ms cubic-bezier(.34,1.4,.64,1); }
-.cq-ordi[data-version="3"] .jalon:hover .pt svg { transform: translateY(-4px); }
-.cq-ordi[data-version="3"] .jalon.proche .pt { color: var(--r-soleil); }
-.cq-ordi[data-version="3"] .jalon .date { font-size: 24px; letter-spacing: -.035em; color: var(--r-encre); }
-.cq-ordi[data-version="3"] .jalon.proche .date { color: var(--r-vert); }
-.cq-ordi[data-version="3"] .jalon .quoi { color: var(--r-encre); }
-.cq-ordi[data-version="3"] .jalon.proche .dans { color: var(--r-vert); font-weight: 700; }
+/* ---------- Frise Échelle (choix de Matteo 15040, ordre 2026-11-10-2210 ; FriseEchelle.tsx, echelle.ts) ----------
+   Bloc de 196 px (main) : 20 px en haut, 16 en bas (22 dans main : la place gagnée va à l'air sous le titre). En-tête de
+   22 px, puis 16 px d'air (point 3 de l'ordre), puis la zone du trait, 122 px. Le trait (2 px, vert) est à 70 px du haut
+   de la zone et va d'un bord à l'autre du contenu ; aujourd'hui à gauche, une date est un point sans largeur à --x
+   (0 à 1) de la largeur. Un drapeau du haut finit 28 px au-dessus du trait (le soleil levé, 20 px, plus 8 d'air) : tous
+   les drapeaux du haut commencent donc à la même hauteur, en haut de la zone (2 lignes : 24 + 18 = 42 px). Un drapeau
+   du bas commence sous le trait, 8 px plus bas. Hampe : 2 px, couleur des filets (--r-ligne), du texte jusqu'au trait. */
+.cq-ordi[data-version="3"] .frise.ech { padding-bottom: 16px; display: flex; flex-direction: column; }
+.cq-ordi[data-version="3"] .ech .frise-tete { align-items: center; }
+.cq-ordi[data-version="3"] .ech .frise-tete h2 { line-height: 22px; }
+.cq-ordi[data-version="3"] .ech .frise-tete a { line-height: 22px; }
+.ech .ech-zone { --axe: 70px; --r-ligne: #DCE8DF; position: relative; flex: 1; margin-top: 16px; }
+.ech .ech-trait { position: absolute; left: 0; right: 0; top: var(--axe); height: 2px; background: var(--r-vert); }
+/* Aujourd'hui : un trait vertical qui ouvre le trait, et le mot dessous, à gauche (seul ajout de contenu, ordre 2210). */
+.ech .ech-trait::before { content: ""; position: absolute; left: 0; top: -5px; width: 2px; height: 12px; background: var(--r-vert); }
+.cq-ordi[data-version="3"] .ech .ech-auj { position: absolute; left: 0; top: calc(var(--axe) + 12px); font-size: 12.5px; line-height: 16px; font-weight: 600; color: var(--r-encre-2); white-space: nowrap; }
+/* Un cran par début de mois : 2 x 8 px, vert éclairci, à cheval sur le trait. */
+.ech .ech-cran { position: absolute; top: -3px; left: calc(var(--x) * 100%); width: 2px; height: 8px; margin-left: -1px; background: color-mix(in srgb, var(--r-vert) 45%, var(--r-blanc)); }
+.ech .ech-dates { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.ech .ech-date { position: absolute; top: 0; bottom: 0; left: calc(var(--x) * 100%); width: 0; }
+/* Soleil : demi-disque vert de 18 px posé sur le trait ; la prochaine date, jaune, 22 px ; levée (14 jours ou moins,
+   echelle.ts), un disque entier de 20 px posé sur le trait. */
+.ech .ech-soleil { --s: 18px; position: absolute; z-index: 1; left: calc(var(--s) / -2); top: calc(var(--axe) - var(--s) / 2); width: var(--s); height: calc(var(--s) / 2); border-radius: var(--s) var(--s) 0 0; background: var(--r-vert); }
+.ech [data-prochaine] .ech-soleil { --s: 22px; background: var(--r-soleil); }
+.ech .ech-soleil[data-leve] { --s: 20px; top: calc(var(--axe) - var(--s)); height: var(--s); border-radius: 50%; }
+.ech .ech-texte { position: absolute; left: -1px; display: flex; flex-direction: column; padding-left: 10px; border-left: 2px solid var(--r-ligne); white-space: nowrap; }
+.ech [data-ancre="fin"] .ech-texte { left: auto; right: -1px; align-items: flex-end; text-align: right; padding: 0 10px 0 0; border-left: 0; border-right: 2px solid var(--r-ligne); }
+.ech [data-cote="haut"] .ech-texte { bottom: calc(100% - var(--axe) + 28px); }
+.ech [data-cote="haut"] .ech-texte::after { content: ""; position: absolute; left: -2px; bottom: -28px; width: 2px; height: 28px; background: var(--r-ligne); }
+.ech [data-cote="haut"][data-ancre="fin"] .ech-texte::after { left: auto; right: -2px; }
+.ech [data-cote="bas"] .ech-texte { top: calc(var(--axe) + 2px); padding-top: 8px; }
+.cq-ordi[data-version="3"] .ech .ech-jour { font-size: 20px; line-height: 24px; font-weight: 700; letter-spacing: -.03em; color: var(--r-encre); font-variant-numeric: tabular-nums; }
+.cq-ordi[data-version="3"] .ech [data-prochaine] .ech-jour { color: var(--r-vert); }
+.cq-ordi[data-version="3"] .ech .ech-heure { font-size: 14px; letter-spacing: 0; color: var(--r-encre-2); font-weight: 600; }
+.cq-ordi[data-version="3"] .ech .ech-quoi { font-size: 14px; line-height: 18px; font-weight: 600; color: var(--r-encre); }
+/* Petit corps : posé par FriseEchelle quand aucune place ne tient au corps normal (fenêtre étroite). */
+.cq-ordi[data-version="3"] .ech [data-serre] .ech-jour { font-size: 17px; line-height: 21px; }
+.cq-ordi[data-version="3"] .ech [data-serre] .ech-quoi { font-size: 12.5px; line-height: 16px; }
+/* Survol : le soleil monte de 3 px, 200 ms, à la souris seulement et jamais en mouvement réduit. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .ech .ech-soleil { transition: transform 200ms cubic-bezier(.23,1,.32,1); }
+  .ech .ech-date:hover .ech-soleil { transform: translateY(-3px); }
+}
 
 /* ---------- Fond du bloc du haut : le 11 en vert (ordre 2026-11-06-1418), fond-v3.gen.ts ---------- */
 .v3f-couche { position: absolute; left: -28px; right: -28px; top: 0; bottom: 0; translate: calc(var(--px) * var(--d) * -1) 0; transition: translate 900ms cubic-bezier(.22,1,.36,1); animation: v3-monte 900ms cubic-bezier(.22,1,.36,1) backwards; animation-delay: calc(var(--k) * 120ms + 80ms); }
@@ -190,7 +220,11 @@
 .cq-tel[data-version="3"] .acc-date { background: var(--v3-blanc) !important; color: var(--v3-encre) !important; box-shadow: none !important; border-radius: var(--v3-r-bloc) !important; }
 .cq-tel[data-version="3"] .acc-date > svg { color: var(--v3-vert); }
 .cq-tel[data-version="3"] .acc-date-lib { color: var(--v3-vert) !important; }
-.cq-tel[data-version="3"] .acc-date-pt { width: 18px !important; height: 9px !important; border-radius: 9px 9px 0 0 !important; background: var(--v3-soleil) !important; box-shadow: 0 1.5px 0 var(--v3-pale) !important; }
+/* Repère de la carte, au dessin de la frise Échelle de l'ordinateur (ordre 2026-11-10-2210) : le demi-soleil posé sur un
+   bout de trait vert de 34 px, centré dessus ; levé (disque entier) si la date est dans 14 jours ou moins (echelle.ts). */
+.cq-tel[data-version="3"] .acc-date-pt { position: relative; align-self: center; margin: 0 8px; width: 18px !important; height: 9px !important; border-radius: 9px 9px 0 0 !important; background: var(--v3-soleil) !important; box-shadow: none !important; }
+.cq-tel[data-version="3"] .acc-date-pt::after { content: ""; position: absolute; left: -8px; right: -8px; bottom: -2px; height: 2px; background: var(--v3-vert); }
+.cq-tel[data-version="3"] .acc-date[data-leve] .acc-date-pt { height: 18px !important; border-radius: 50% !important; }
 
 /* Toucher (useAppuiTel, AccueilV3.tsx) : data-appui tant que le doigt est posé, data-vie le temps de la petite vie. */
 @media (prefers-reduced-motion: no-preference) {

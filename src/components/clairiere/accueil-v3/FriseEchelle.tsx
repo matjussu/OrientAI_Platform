@@ -1,0 +1,100 @@
+"use client"
+
+import Link from "next/link"
+import { useLayoutEffect, useMemo, useRef, useState } from "react"
+
+import { jourIso, type DateClairiere } from "@/lib/clairiere/dates"
+import { echelle, placerDrapeaux, soleilLeve, type Drapeau } from "@/lib/clairiere/echelle"
+
+/**
+ * Frise « Vos dates » de l'accueil de l'ordinateur, dessin Échelle (choix de Matteo 15040, ordre 2026-11-10-2210 ;
+ * prototype de l'ordre 2101, branche maquette/frise-accueil). Le trait est le temps : il commence aujourd'hui (petit
+ * trait vertical et mot « aujourd'hui » au bord gauche) et finit un peu après la dernière date ; chaque date est posée
+ * à sa vraie place, un cran par début de mois. Le texte d'une date est un drapeau accroché à son soleil, au-dessus ou
+ * en dessous du trait, vers la droite ou la gauche : placerDrapeaux (echelle.ts) choisit, sur les largeurs mesurées,
+ * une place où aucun texte n'en touche un autre. Mêmes données et même lien que la frise de main ; seul ajout de
+ * contenu, le mot « aujourd'hui » (ordre 2210, point 2). Géométrie : accueil-v3.css, section « Frise Échelle ».
+ */
+export function FriseEchelle({ id, dates, aujourdhui, heureRdv }: { id: string; dates: DateClairiere[]; aujourdhui: Date; heureRdv: string | null }) {
+  const jour = jourIso(aujourdhui)
+  const cle = dates.map((d) => d.date).join(",")
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- la clé résume les dates
+  const { x, crans } = useMemo(() => echelle(jour, dates.map((d) => d.date)), [jour, cle])
+  const zone = useRef<HTMLDivElement>(null)
+  const [plan, setPlan] = useState<{ drapeaux: Drapeau[]; serre: boolean } | null>(null)
+
+  // Placement mesuré avant la première peinture, puis à chaque changement de largeur. En petit corps (data-serre) si
+  // aucune place ne tient au corps normal : on mesure d'abord au corps normal, puis, au besoin, au petit.
+  useLayoutEffect(() => {
+    const el = zone.current
+    if (!el) return
+    const calculer = () => {
+      const mesurer = () => {
+        const w = el.clientWidth
+        const textes = [...el.querySelectorAll<HTMLElement>(".ech-texte")]
+        const auj = el.querySelector<HTMLElement>(".ech-auj")
+        return placerDrapeaux(
+          x.map((v, i) => ({ px: v * w, largeur: textes[i]?.offsetWidth ?? 0 })),
+          w,
+          auj ? [{ cote: "bas", g: 0, d: auj.offsetWidth }] : [],
+        )
+      }
+      el.removeAttribute("data-serre")
+      let p = mesurer()
+      if (p.serre) {
+        el.setAttribute("data-serre", "")
+        p = mesurer()
+      }
+      setPlan({ drapeaux: p.drapeaux, serre: el.hasAttribute("data-serre") })
+    }
+    calculer()
+    const o = new ResizeObserver(calculer)
+    o.observe(el)
+    return () => o.disconnect()
+  }, [x])
+
+  return (
+    <section className="frise ech" aria-labelledby={`fr-${id}`} style={{ height: "196px", flex: "none" }}>
+      <div className="frise-tete">
+        <h2 id={`fr-${id}`}>Vos dates</h2>
+        <Link href="/echeances">
+          {"Calendrier complet "}
+          <span aria-hidden="true" className="fleche">→</span>
+        </Link>
+      </div>
+      <div ref={zone} className="ech-zone" data-serre={plan?.serre || undefined}>
+        <div className="ech-trait" aria-hidden="true">
+          {crans.map((c) => (
+            <i key={c} className="ech-cran" style={{ "--x": c } as React.CSSProperties} />
+          ))}
+        </div>
+        <span className="ech-auj" aria-hidden="true">aujourd&apos;hui</span>
+        <ol className="ech-dates">
+          {dates.map((d, i) => {
+            const p = plan?.drapeaux[i] ?? { cote: i % 2 ? "bas" : "haut", ancre: "debut" }
+            const prochaine = i === 0
+            return (
+              <li
+                key={d.date + d.quoi}
+                className="ech-date"
+                data-cote={p.cote}
+                data-ancre={p.ancre}
+                data-prochaine={prochaine || undefined}
+                style={{ "--x": x[i] } as React.CSSProperties}
+              >
+                <i className="ech-soleil" data-leve={(prochaine && soleilLeve(jour, d.date)) || undefined} aria-hidden="true" />
+                <span className="ech-texte">
+                  <span className="ech-jour">
+                    {d.libelle}
+                    {d.demarche === "rendez-vous" && heureRdv && <span className="ech-heure">{` ${heureRdv}`}</span>}
+                  </span>
+                  <span className="ech-quoi">{d.quoi}</span>
+                </span>
+              </li>
+            )
+          })}
+        </ol>
+      </div>
+    </section>
+  )
+}

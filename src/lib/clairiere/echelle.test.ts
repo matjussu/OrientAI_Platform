@@ -1,0 +1,102 @@
+/**
+ * Frise Échelle (echelle.ts). Leviers de falsification (CLAIRIERE_SABOTAGE), qui cassent la propriété protégée et doivent
+ * faire rougir le test :
+ *   CLAIRIERE_SABOTAGE=fin        le trait finit sur la dernière date (règle de fin retirée)
+ *   CLAIRIERE_SABOTAGE=drapeaux   les textes sont posés sans chercher (alternance et ancre « debut » imposées)
+ */
+import { describe, expect, it } from "vitest"
+
+import { JALONS_ACCUEIL, prochainesDates, jourIso } from "./dates"
+import { echelle, joursEntre, placerDrapeaux, soleilLeve, ECART, type Drapeau } from "./echelle"
+
+const SABOTAGE = process.env.CLAIRIERE_SABOTAGE
+const dates = (jour: string) => prochainesDates(new Date(`${jour}T12:00:00`)).map((d) => d.date)
+const ech = (jour: string, ds: string[]) => {
+  const e = echelle(jour, ds)
+  return SABOTAGE === "fin" ? { ...e, x: ds.map((d) => joursEntre(jour, d) / joursEntre(jour, ds[ds.length - 1])) } : e
+}
+const placer: typeof placerDrapeaux = (j, w, o) =>
+  SABOTAGE === "drapeaux" ? { drapeaux: j.map((_, i): Drapeau => ({ cote: i % 2 ? "bas" : "haut", ancre: "debut" })), serre: false } : placerDrapeaux(j, w, o)
+
+describe("échelle du temps", () => {
+  it("les jours se comptent sans glisser d'un changement d'heure", () => {
+    expect(joursEntre("2027-03-20", "2027-04-01")).toBe(12)
+    expect(joursEntre("2026-10-20", "2026-11-10")).toBe(21)
+  })
+
+  it("les dates sont rangées dans l'ordre et à leur place : l'écart sur le trait suit l'écart en jours", () => {
+    const ds = dates("2026-11-10")
+    expect(ds).toHaveLength(4)
+    const { x } = ech("2026-11-10", ds)
+    for (let i = 1; i < x.length; i++) expect(x[i]).toBeGreaterThan(x[i - 1])
+    // 11 mars → 1er avril (21 jours) est plus court que 18 janv. → 11 mars (52 jours), dans le même rapport.
+    expect((x[2] - x[1]) / (x[1] - x[0])).toBeCloseTo(21 / 52, 5)
+  })
+
+  it("la dernière date n'est jamais au bord droit, avec 1, 2 ou 4 dates", () => {
+    for (const jour of ["2026-11-10", "2027-03-20", "2027-04-15", "2027-01-15", "2027-05-31"]) {
+      const ds = dates(jour)
+      expect(ds.length).toBeGreaterThan(0)
+      const { x } = ech(jour, ds)
+      expect(x[x.length - 1]).toBeLessThanOrEqual(0.81)
+    }
+  })
+
+  it("un cran par début de mois, tous sur le trait", () => {
+    const { crans } = echelle("2026-11-10", dates("2026-11-10"))
+    // Du 10/11/2026 au 1er juin 2027 plus un quart : déc., janv., fév., mars, avr., mai, juin, juil.
+    expect(crans.length).toBeGreaterThanOrEqual(7)
+    for (const c of crans) expect(c).toBeGreaterThan(0)
+    for (const c of crans) expect(c).toBeLessThan(1)
+  })
+
+  it("soleil levé à 14 jours ou moins, à moitié au-delà", () => {
+    expect(soleilLeve("2027-01-15", "2027-01-18")).toBe(true)
+    expect(soleilLeve("2027-01-04", "2027-01-18")).toBe(true)
+    expect(soleilLeve("2027-01-03", "2027-01-18")).toBe(false)
+    expect(soleilLeve(jourIso(new Date("2026-11-10T12:00:00")), JALONS_ACCUEIL[0].date)).toBe(false)
+  })
+})
+
+describe("placement des textes", () => {
+  /** Textes de même côté : au moins ECART entre eux, et tous dans le trait. */
+  function propre(j: { px: number; largeur: number }[], w: number, d: Drapeau[]) {
+    const e = d.map((x, i) => ({ cote: x.cote, g: x.ancre === "debut" ? j[i].px - 1 : j[i].px + 1 - j[i].largeur, d: x.ancre === "debut" ? j[i].px - 1 + j[i].largeur : j[i].px + 1 }))
+    for (const a of e) if (a.g < 0 || a.d > w) return false
+    for (let i = 0; i < e.length; i++) for (let k = i + 1; k < e.length; k++) if (e[i].cote === e[k].cote && Math.min(e[i].d, e[k].d) + ECART > Math.max(e[i].g, e[k].g)) return false
+    return true
+  }
+
+  it("quatre dates sur un trait de 684 px (fenêtre de 1024) : aucun texte n'en touche un autre ni ne sort", () => {
+    const w = 684
+    const { x } = echelle("2026-11-10", dates("2026-11-10"))
+    const j = x.map((v) => ({ px: 11 + v * (w - 22), largeur: 190 }))
+    const { drapeaux, serre } = placer(j, w)
+    expect(serre).toBe(false)
+    expect(propre(j, w, drapeaux)).toBe(true)
+  })
+
+  it("préfère l'alternance haut, bas quand elle tient, et le texte qui part vers la droite", () => {
+    const j = [100, 400, 700, 1000].map((px) => ({ px, largeur: 190 }))
+    expect(placer(j, 1200).drapeaux).toEqual([
+      { cote: "haut", ancre: "debut" },
+      { cote: "bas", ancre: "debut" },
+      { cote: "haut", ancre: "debut" },
+      { cote: "bas", ancre: "debut" },
+    ])
+  })
+
+  it("contourne un obstacle (le repère « aujourd'hui ») : le texte change de côté", () => {
+    const j = [{ px: 60, largeur: 190 }, { px: 500, largeur: 190 }]
+    // Sans obstacle : haut puis bas. Avec le haut occupé de 0 à 90 px, la première date passe en bas.
+    expect(placer(j, 900).drapeaux[0].cote).toBe("haut")
+    const { drapeaux, serre } = placer(j, 900, [{ cote: "haut", g: 0, d: 90 }])
+    expect(serre).toBe(false)
+    expect(drapeaux[0].cote).toBe("bas")
+  })
+
+  it("trait trop court : le placement le dit (serre), il ne prétend pas avoir réussi", () => {
+    const j = [10, 20, 30, 40].map((px) => ({ px, largeur: 190 }))
+    expect(placerDrapeaux(j, 200).serre).toBe(true)
+  })
+})
