@@ -83,7 +83,7 @@
 .ech [data-cote="haut"] .ech-texte::after { content: ""; position: absolute; left: -2px; bottom: -28px; width: 2px; height: 28px; background: var(--r-ligne); }
 .ech [data-cote="haut"][data-ancre="fin"] .ech-texte::after { left: auto; right: -2px; }
 .ech [data-cote="bas"] .ech-texte { top: calc(var(--axe) + 2px); padding-top: 8px; }
-.cq-ordi[data-version="3"] .ech .ech-jour { font-size: 20px; line-height: 24px; font-weight: 700; letter-spacing: -.03em; color: var(--r-encre); font-variant-numeric: tabular-nums; }
+.cq-ordi[data-version="3"] .ech .ech-jour { font-size: 20px; line-height: 24px; font-weight: 700; letter-spacing: -.03em; color: var(--r-encre); }
 .cq-ordi[data-version="3"] .ech [data-prochaine] .ech-jour { color: var(--r-vert); }
 .cq-ordi[data-version="3"] .ech .ech-heure { font-size: 14px; letter-spacing: 0; color: var(--r-encre-2); font-weight: 600; }
 .cq-ordi[data-version="3"] .ech .ech-quoi { font-size: 14px; line-height: 18px; font-weight: 600; color: var(--r-encre); }

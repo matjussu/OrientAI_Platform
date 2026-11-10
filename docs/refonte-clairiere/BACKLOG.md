@@ -4,6 +4,22 @@ Créé le 15/10/2026 (phase A de l'ordre 2026-10-15-1634) : le dépôt n'en avai
 (`git ls-tree -r --name-only origin/main | grep -i backlog` vide). Chaque item cite la mesure qui l'ouvre. Un item se
 ferme avec la mesure qui le ferme.
 
+## Frise « Vos dates » au dessin Échelle (ordres 2026-11-10-2101 et 2026-11-10-2210)
+
+Prototype de trois dessins (branche `maquette/frise-accueil`, non fusionnée), choix de Matteo 15040 : Échelle. Captures
+et planches avant/après : `_orientai-ref/retouches-ecrans-2026-11-10/frise/promotion/`.
+
+| Item | Lot | Mesure |
+|---|---|---|
+| Frise de l'accueil « rien n'est géométrique et propre, ça fait très débutant » (Matteo 15015) **Fermé le 10/11 (#170)** | accueil | avant (main 6413755) : dates à espacement égal quel que soit l'écart, trait arrêté au dernier point, 52 px entre l'en-tête et les textes. Après : le trait est le temps, la dernière date à 136 px au moins du bord droit du trait (1024 px) ; 25 captures (5 cas x 5 tailles : 1024, 1280, 1536, 1920 et 390) : 0 chevauchement, 0 texte hors du bloc, 0 débordement, 0 erreur console, 14 px d'air au moins sous l'en-tête (`verify/clairiere/frise-echelle.capture.mjs`) ; contrôle de chevauchement falsifié (`SABOTAGE=chevauche`) |
+| Repère « aujourd'hui » : à confirmer par Matteo | accueil | seul ajout de contenu (ordre 2210, point 2), Matteo prévenu par Jarvis ; s'il le refuse, retirer `.ech-auj` et l'obstacle passé à `placerDrapeaux` (`FriseEchelle.tsx`) |
+| Soleil levé à 14 jours : seuil à trancher | accueil | main n'avait aucune règle de proximité (la première date était toujours « proche ») ; 14 jours est un choix de dessin (`SOLEIL_LEVE_JOURS`, `echelle.ts`), pas une mesure |
+| Survol de la frise non capturé | accueil | le soleil monte de 3 px en 200 ms à la souris ; captures et baselines sont en mouvement réduit, le survol n'a pas de témoin |
+| Fenêtres de 768 à 1023 px non capturées | accueil | mesuré de 1024 à 1920 seulement ; en dessous, `placerDrapeaux` passe en petit corps (`data-serre`) si rien ne tient, sans mesure à ces tailles |
+| Mini frise au téléphone : proposée, non faite | accueil | l'accueil du téléphone n'a pas de frise (structure de main, une carte « Prochaine date ») ; seul son repère suit Échelle. Une mini frise des 2 ou 3 prochaines dates changerait la structure : à décider par Matteo |
+| Test instable « le texte d'un compte recopié sur un autre ne se déchiffre pas » | comptes | `src/lib/comptes/__tests__/l2.test.ts:297` remplace le 1er caractère du chiffré par « A » : si c'est déjà un « A » (base64 aléatoire), rien n'est modifié et le test échoue, une fois sur 64 environ (supposé par lecture du code, non mesuré). Rouge au run 42901568631 (#170, aucun fichier des comptes touché) ; main vert sur ses 3 derniers runs. Correctif : remplacer par un caractère différent de l'original |
+| `pnpm lint` rouge sur main : 1 erreur | outillage | mesuré le 10/11 (gate verify-kit de #170) : `docs/refonte-clairiere/atelier-comptes/dc-runtime.js:46`, `no-require-imports`, fichier inchangé depuis ef5d518 (05/11). La CI ne lance pas `pnpm lint` en entier (règles jsx-a11y sur `src` seulement), d'où le vert. Piste : ignorer `docs/**/atelier-*/` dans `eslint.config.mjs` (copie d'atelier, pas notre code) |
+
 ## Ouverts par la mise en vente (ordre 2026-11-09-1455, pièce F)
 
 Repasse légale de Jarvis du 09/11 (`_orientai-ref/pages-legales-2026-11-09/`, `DECISIONS.md` et réponses de Matteo), PR #159 à #161 et la pièce D.
