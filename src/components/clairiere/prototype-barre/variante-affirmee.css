@@ -1,0 +1,98 @@
+/* PROTOTYPE, variante « Affirmée » (ordre 2026-11-10-2100). Axe : le contraste et la typographie. La hiérarchie vient
+   de la couleur et de la graisse : Nouvelle question en soleil (seul aplat chaud de la barre), page active en négatif
+   (fond clair, texte encre), titres de section plus grands et serrés, groupes en capitales espacées couleur chemin.
+   Compte : pastille soleil et prénom en gras ; réglages : bouton cerclé, derrière un filet vertical.
+   Les !important battent les styles en ligne de BarreLaterale.tsx et ceux de accueil-v3.css. */
+
+html[data-proto-barre="affirmee"] .cq-ordi[data-version="3"] .side {
+  --p-encre: #14352A; --p-pale: #CFEBD9; --p-blanc: #FFFEFA; --p-soleil: #F6C445; --p-vert: #127A49; --p-chemin: #E9D48C;
+  --p-texte-2: #C3D6C9;
+}
+
+/* Nouvelle question : soleil, texte encre, graisse forte. */
+html[data-proto-barre="affirmee"] .cq-ordi[data-version="3"] .side .btn-nouvelle {
+  background: var(--p-soleil) !important; color: var(--p-encre) !important; min-height: 50px;
+  border-radius: 14px !important; font-size: 16px; font-weight: 800; letter-spacing: -.012em; gap: 8px !important;
+  box-shadow: none !important; margin-bottom: 12px !important;
+  transition: background-color 150ms ease, transform 160ms cubic-bezier(.23, 1, .32, 1);
+}
+html[data-proto-barre="affirmee"] .cq-ordi[data-version="3"] .side .btn-nouvelle svg { width: 18px !important; height: 18px !important; stroke-width: 2.6; }
+
+/* Navigation : texte plus grand et serré, icônes nues ; la page active passe en négatif. */
+html[data-proto-barre="affirmee"] .cq-ordi[data-version="3"] .side .nav a {
+  font-size: 15.5px !important; font-weight: 600 !important; letter-spacing: -.008em; color: var(--p-blanc) !important;
+  gap: 12px !important; padding: 0 12px !important;
+}
+html[data-proto-barre="affirmee"] .cq-ordi[data-version="3"] .side .nav a i {
+  background: transparent !important; width: 22px !important; height: 22px !important; color: var(--p-pale);
+}
+html[data-proto-barre="affirmee"] .cq-ordi[data-version="3"] .side .nav a i svg { width: 20px !important; height: 20px !important; }
+html[data-proto-barre="affirmee"] .cq-ordi[data-version="3"] .side :is(.nav a, .hist a).actif {
+  background: var(--p-blanc) !important; color: var(--p-encre) !important; font-weight: 700 !important;
+}
+html[data-proto-barre="affirmee"] .cq-ordi[data-version="3"] .side .nav a.actif i { color: var(--p-vert); }
+html[data-proto-barre="affirmee"] .cq-ordi[data-version="3"] .side .nav a .compte {
+  color: var(--p-encre) !important; background: var(--p-pale); padding: 1px 8px; border-radius: 99px; font-size: 12px; font-weight: 800;
+}
+
+html[data-proto-barre="affirmee"] .cq-ordi[data-version="3"] .side .side-sep { background: rgba(255, 254, 250, .14) !important; margin: 10px 8px !important; }
+
+/* Vos questions : un vrai titre de section. */
+html[data-proto-barre="affirmee"] .cq-ordi[data-version="3"] .side .side-lib {
+  color: var(--p-blanc) !important; font-size: 15px !important; font-weight: 800; letter-spacing: -.012em;
+}
+html[data-proto-barre="affirmee"] .cq-ordi[data-version="3"] .side .hist-tete { padding-left: 12px !important; }
+html[data-proto-barre="affirmee"] .cq-ordi[data-version="3"] .side > .side-lib { padding: 4px 12px !important; }
+html[data-proto-barre="affirmee"] .cq-ordi[data-version="3"] .side .hist-groupe {
+  color: var(--p-chemin); font-size: 10.5px; font-weight: 800; letter-spacing: .12em; padding: 12px 12px 4px !important;
+}
+html[data-proto-barre="affirmee"] .cq-ordi[data-version="3"] .side .hist a {
+  padding: 8px 12px !important; font-size: 14px; color: #E6EEE8; transition: background-color 150ms ease, color 150ms ease;
+}
+
+/* État vide : la phrase plus grande, sous un trait soleil court. */
+html[data-proto-barre="affirmee"] .cq-ordi[data-version="3"] .side .side-vide {
+  position: relative; padding: 18px 12px 4px !important; font-size: 15px; line-height: 1.45; font-weight: 500;
+  color: var(--p-texte-2) !important;
+}
+html[data-proto-barre="affirmee"] .cq-ordi[data-version="3"] .side .side-vide::before {
+  content: ""; position: absolute; left: 12px; top: 6px; width: 28px; height: 3px; border-radius: 2px; background: var(--p-soleil);
+}
+
+/* Compte : pastille soleil, prénom en gras ; réglages : bouton cerclé derrière un filet. */
+html[data-proto-barre="affirmee"] .cq-ordi[data-version="3"] .side .carte-compte {
+  background: rgba(255, 254, 250, .06) !important; border-radius: 16px !important; padding: 6px !important; gap: 0 !important;
+}
+html[data-proto-barre="affirmee"] .cq-ordi[data-version="3"] .side .carte-compte > :is(a, button):not(.ico) {
+  padding: 4px 6px !important; margin-right: 12px; border-radius: 12px; min-height: 46px; transition: background-color 150ms ease;
+}
+html[data-proto-barre="affirmee"] .cq-ordi[data-version="3"] .side .carte-compte .avatar {
+  width: 36px !important; height: 36px !important; border-radius: 50% !important;
+  background: var(--p-soleil) !important; color: var(--p-encre) !important; font-weight: 800; font-size: 16px !important;
+}
+html[data-proto-barre="affirmee"] .cq-ordi[data-version="3"] .side .carte-compte b { font-size: 15px !important; font-weight: 800; letter-spacing: -.01em; }
+html[data-proto-barre="affirmee"] .cq-ordi[data-version="3"] .side .carte-compte small { color: var(--p-texte-2) !important; }
+html[data-proto-barre="affirmee"] .cq-ordi[data-version="3"] .side .carte-compte > .ico {
+  position: relative; width: 42px !important; height: 42px !important; border-radius: 50% !important;
+  border: 1.5px solid rgba(207, 235, 217, .45) !important; background: transparent !important; color: var(--p-blanc) !important;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+html[data-proto-barre="affirmee"] .cq-ordi[data-version="3"] .side .carte-compte > .ico::before {
+  content: ""; position: absolute; left: -8px; top: 4px; bottom: 4px; width: 1px; background: rgba(255, 254, 250, .16);
+}
+html[data-proto-barre="affirmee"] .cq-ordi[data-version="3"] .side .carte-compte > .ico[aria-current="page"] {
+  background: var(--p-blanc) !important; border-color: var(--p-blanc) !important; color: var(--p-encre) !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-proto-barre="affirmee"] .cq-ordi[data-version="3"] .side .btn-nouvelle:hover { background: #F8D068 !important; }
+  html[data-proto-barre="affirmee"] .cq-ordi[data-version="3"] .side :is(.nav a, .hist a):not(.actif):hover { background: rgba(255, 254, 250, .08) !important; }
+  html[data-proto-barre="affirmee"] .cq-ordi[data-version="3"] .side .carte-compte > :is(a, button):not(.ico):hover { background: rgba(255, 254, 250, .06); }
+  html[data-proto-barre="affirmee"] .cq-ordi[data-version="3"] .side .carte-compte > .ico:not([aria-current]):hover { border-color: var(--p-pale) !important; background: rgba(255, 254, 250, .06) !important; }
+}
+html[data-proto-barre="affirmee"] .cq-ordi[data-version="3"] .side :is(a, button):focus-visible { outline: 2px solid var(--p-soleil) !important; outline-offset: 2px; }
+html[data-proto-barre="affirmee"] .cq-ordi[data-version="3"] .side .btn-nouvelle:focus-visible { outline-color: var(--p-blanc) !important; }
+html[data-proto-barre="affirmee"] .cq-ordi[data-version="3"] .side .btn-nouvelle:active { transform: scale(.97); }
+@media (prefers-reduced-motion: reduce) {
+  html[data-proto-barre="affirmee"] .cq-ordi[data-version="3"] .side .btn-nouvelle:active { transform: none; }
+}

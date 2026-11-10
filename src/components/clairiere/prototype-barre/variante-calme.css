@@ -1,0 +1,110 @@
+/* PROTOTYPE, variante « Calme » (ordre 2026-11-10-2100). Axe : l'espace et les lignes fines font la hiérarchie, rien ne
+   se soulève. Les tuiles d'icônes disparaissent, la page active se lit à un trait soleil, le compte et les réglages sont
+   deux commandes de forme différente (une ligne et un bouton cerclé) séparées par un filet.
+   Les !important battent les styles en ligne de BarreLaterale.tsx et ceux, eux-mêmes !important, de accueil-v3.css. */
+
+html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side {
+  --p-encre: #14352A; --p-pale: #CFEBD9; --p-blanc: #FFFEFA; --p-soleil: #F6C445; --p-vert: #127A49;
+  --p-texte-2: #D2E1D7; --p-filet: rgba(255, 254, 250, .12);
+  padding: 20px 14px 14px !important;
+  gap: 4px !important;
+}
+
+/* Nouvelle question : surface pâle, texte encre, pastille encre ; seule surface claire de la barre, donc l'action première. */
+html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .btn-nouvelle {
+  background: var(--p-pale) !important; color: var(--p-encre) !important;
+  justify-content: flex-start !important; gap: 10px !important; padding: 0 14px 0 8px !important;
+  min-height: 46px; border-radius: 14px !important; font-size: 15px; font-weight: 700; letter-spacing: -.005em;
+  box-shadow: none !important; margin-bottom: 14px !important;
+  transition: background-color 150ms ease, transform 160ms cubic-bezier(.23, 1, .32, 1);
+}
+html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .btn-nouvelle svg {
+  width: 30px !important; height: 30px !important; padding: 8px; border-radius: 10px;
+  background: var(--p-encre); color: var(--p-pale); box-sizing: border-box;
+}
+
+/* Navigation : icône nue, trait soleil à gauche sur la page active. */
+html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .nav { gap: 2px !important; }
+html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .nav a {
+  position: relative; padding: 0 10px 0 12px !important; gap: 12px !important; font-weight: 500;
+  color: var(--p-texte-2) !important; transition: background-color 150ms ease, color 150ms ease !important;
+}
+html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .nav a i {
+  background: transparent !important; width: 20px !important; height: 20px !important; color: var(--p-pale);
+}
+html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .nav a i svg { width: 19px !important; height: 19px !important; }
+html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side :is(.nav a, .hist a).actif {
+  background: rgba(255, 254, 250, .07) !important; color: var(--p-blanc) !important; font-weight: 700;
+}
+html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side :is(.nav a, .hist a).actif::before {
+  content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--p-soleil);
+}
+html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .nav a .compte {
+  color: var(--p-texte-2) !important; font-size: 12.5px; font-weight: 600;
+}
+
+/* Le filet devient de l'espace. */
+html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .side-sep { background: transparent !important; margin: 10px 4px !important; }
+
+/* Vos questions : titre de section discret, groupes en petites capitales espacées. */
+html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .side-lib {
+  color: var(--p-texte-2) !important; font-size: 12.5px !important; font-weight: 700; letter-spacing: .01em;
+}
+html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .hist-groupe {
+  font-size: 10.5px; letter-spacing: .09em; color: #93B39E; padding: 12px 12px 4px !important;
+}
+html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .hist a {
+  position: relative; padding: 8px 12px !important; font-size: 13.5px; color: #DCE7DF;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+/* État vide : un cadre en pointillé, la place réservée. */
+html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .side-vide {
+  margin: 6px 4px 0 !important; padding: 14px 14px !important; border: 1px dashed rgba(207, 235, 217, .28);
+  border-radius: 12px; color: var(--p-texte-2) !important; font-size: 13.5px; line-height: 1.5;
+}
+
+/* Compte et réglages : deux commandes de forme différente, séparées par un filet vertical. */
+html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .carte-compte {
+  background: transparent !important; box-shadow: none !important; border-radius: 0 !important;
+  border-top: 1px solid var(--p-filet); padding: 12px 0 0 !important; gap: 0 !important;
+}
+html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .carte-compte > :is(a, button):not(.ico) {
+  padding: 6px 8px !important; margin-right: 10px; border-radius: 12px; min-height: 48px;
+  transition: background-color 150ms ease;
+}
+html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .carte-compte .avatar {
+  border-radius: 50% !important; width: 34px !important; height: 34px !important;
+  background: var(--p-vert) !important; color: var(--p-blanc) !important;
+}
+html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .carte-compte b { font-size: 14.5px !important; font-weight: 700; }
+html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .carte-compte small { color: var(--p-texte-2) !important; }
+html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .carte-compte > .ico {
+  position: relative; width: 42px !important; height: 42px !important; border-radius: 12px !important;
+  border: 1px solid rgba(207, 235, 217, .3) !important; background: transparent !important; color: var(--p-pale) !important;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .carte-compte > .ico::before {
+  content: ""; position: absolute; left: -11px; top: 6px; bottom: 6px; width: 1px; background: var(--p-filet);
+}
+html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .carte-compte > .ico[aria-current="page"] {
+  background: var(--p-pale) !important; border-color: var(--p-pale) !important; color: var(--p-encre) !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .btn-nouvelle:hover { background: #DDF2E5 !important; }
+  html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side :is(.nav a, .hist a):not(.actif):hover {
+    background: rgba(255, 254, 250, .05) !important; color: var(--p-blanc) !important; padding-left: 12px !important;
+  }
+  html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .carte-compte > :is(a, button):not(.ico):hover { background: rgba(255, 254, 250, .05); }
+  html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .carte-compte > .ico:not([aria-current]):hover {
+    background: rgba(255, 254, 250, .06) !important; border-color: rgba(207, 235, 217, .5) !important;
+  }
+}
+html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side :is(a, button):focus-visible {
+  outline: 2px solid var(--p-soleil) !important; outline-offset: 2px;
+}
+html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .btn-nouvelle:active { transform: scale(.97); }
+@media (prefers-reduced-motion: reduce) {
+  html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .btn-nouvelle:active { transform: none; }
+}

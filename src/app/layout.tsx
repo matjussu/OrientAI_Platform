@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next"
 
 import { LienEvitement } from "@/components/clairiere/LienEvitement"
+// PROTOTYPE (branche maquette/barre-laterale, ordre 2026-11-10-2100) : sélecteur de variantes de la barre, hors production.
+import { SelecteurBarre } from "@/components/clairiere/prototype-barre/SelecteurBarre"
 import { CompletionsProvider } from "@/contexts/completions-context"
 import { ConversationsProvider } from "@/contexts/conversations-context"
 import { DroitsProvider } from "@/contexts/droits-context"
@@ -42,7 +44,10 @@ export default function RootLayout({
           <CompletionsProvider>
             <ConversationsProvider>
               <PossibilitesProvider>
-                <DroitsProvider>{children}</DroitsProvider>
+                <DroitsProvider>
+                  {children}
+                  {process.env.NODE_ENV !== "production" && <SelecteurBarre />}
+                </DroitsProvider>
               </PossibilitesProvider>
             </ConversationsProvider>
           </CompletionsProvider>
