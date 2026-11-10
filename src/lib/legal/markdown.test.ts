@@ -9,7 +9,9 @@ describe("markdown des textes légaux", () => {
   it("listes, citations, tableaux", () => {
     expect(markdownVersHtml("- un\n- deux")).toBe("<ul><li>un</li><li>deux</li></ul>")
     expect(markdownVersHtml("> ligne\n>\n> suite")).toBe("<blockquote><p>ligne</p>\n<p>suite</p></blockquote>")
-    expect(markdownVersHtml("| A | B |\n|---|---|\n| 1 | **2** |")).toBe("<table><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td>1</td><td><strong>2</strong></td></tr></tbody></table>")
+    expect(markdownVersHtml("| A | B |\n|---|---|\n| 1 | **2** |")).toBe('<table><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td data-label="A">1</td><td data-label="B"><strong>2</strong></td></tr></tbody></table>')
+    // L'étiquette est le texte brut de l'en-tête, échappé : ni marque, ni HTML.
+    expect(markdownVersHtml('| **Qui** <b>"x"</b> |\n|---|\n| 1 |')).toContain('<td data-label="Qui &lt;b&gt;&quot;x&quot;&lt;/b&gt;">1</td>')
   })
   it("échappe tout HTML du texte : un texte n'injecte rien", () => {
     expect(markdownVersHtml("<script>alert(1)</script> & \"x\"")).toBe("<p>&lt;script&gt;alert(1)&lt;/script&gt; &amp; &quot;x&quot;</p>")

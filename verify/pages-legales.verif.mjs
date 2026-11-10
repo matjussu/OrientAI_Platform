@@ -58,6 +58,22 @@ try {
       check(/^[0-9a-f]{12}$/.test((await z.locator(".legal-texte").getAttribute("data-version")) ?? ""), `${cote} ${chemin} : l'empreinte du texte reste dans data-version`)
       const robots = (await p.locator('meta[name="robots"]').getAttribute("content").catch(() => null)) ?? ""
       check(!robots.includes("noindex"), `${cote} ${chemin} : la page s'indexe (robots « ${robots} »)`)
+      // Tableaux (Jarvis, 10/11) : au téléphone, des fiches dont rien ne sort de l'écran ; à l'ordinateur, le tableau.
+      // Levier : SABOTAGE=tableau remet le tableau d'avant au téléphone, et ce contrôle doit rougir.
+      if (process.env.SABOTAGE === "tableau") await p.addStyleTag({ content: ".cq-tel .legal-texte table { display: block !important } .cq-tel .legal-texte tr { display: table-row !important } .cq-tel .legal-texte td { display: table-cell !important; min-width: 7em !important } .cq-tel .legal-texte thead { display: table-header-group !important }" })
+      const tab = await z.evaluate((zone) => {
+        const W = innerWidth
+        const cellules = [...zone.querySelectorAll(".legal-texte td, .legal-texte th")].filter((c) => c.getClientRects().length)
+        const dehors = cellules.filter((c) => { const b = c.getBoundingClientRect(); return b.right > W + 1 || b.left < -1 }).map((c) => (c.textContent ?? "").slice(0, 24))
+        const defile = [...zone.querySelectorAll(".legal-texte table")].filter((t) => t.scrollWidth > t.clientWidth + 1).length
+        const tables = zone.querySelectorAll(".legal-texte table").length
+        const enTableau = [...zone.querySelectorAll(".legal-texte td")].some((c) => getComputedStyle(c).display === "table-cell")
+        return { W, tables, cellules: cellules.length, dehors, defile, enTableau }
+      })
+      if (tab.tables) {
+        if (cote === "tel") check(tab.cellules > 0 && tab.dehors.length === 0 && tab.defile === 0 && !tab.enTableau, `tel ${chemin} : ${tab.tables} tableau(x) en fiches, aucune des ${tab.cellules} cellules ne sort des ${tab.W} px${tab.dehors.length ? ` (dehors : ${tab.dehors.slice(0, 3).join(" | ")})` : ""}${tab.defile ? `, ${tab.defile} défile(nt) en largeur` : ""}`)
+        else check(tab.enTableau, `ordi ${chemin} : les ${tab.tables} tableau(x) restent des tableaux`)
+      }
       const brut = await (await fetch(`${BASE}${chemin}`)).text()
       check(!/BROUILLON|NON VALIDÉ|À COMPLÉTER|Note pour l|noindex/.test(brut), `${cote} ${chemin} : le HTML servi ne porte ni brouillon, ni note, ni noindex`)
       await settle(p)

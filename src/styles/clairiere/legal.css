@@ -14,4 +14,15 @@
 .legal-texte table { overflow-wrap: normal; }
 .legal-texte th, .legal-texte td { min-width: 7em; border: 1px solid #DCE8DE; padding: 7px 9px; text-align: left; vertical-align: top; }
 .legal-texte th { background: #EEF5EF; }
+/* Au téléphone, chaque ligne d'un tableau devient une fiche (Jarvis, 10/11) : la première cellule en titre, les autres en lignes
+   étiquetées par l'en-tête de leur colonne (data-label, posé par markdown.ts). Mesuré le 10/11 à 390 px : en tableau, la colonne
+   « Combien de temps » de la politique commençait hors de l'écran. L'ordinateur garde le tableau. */
+.cq-tel .legal-texte table, .cq-tel .legal-texte tbody, .cq-tel .legal-texte tr, .cq-tel .legal-texte td { display: block; width: auto; min-width: 0; overflow: visible; }
+.cq-tel .legal-texte table { margin: 12px 0 16px; font-size: 15px; }
+.cq-tel .legal-texte thead { display: none; }
+.cq-tel .legal-texte tr { margin: 0 0 10px; padding: 12px 14px; border: 1px solid #DCE8DE; border-radius: 14px; background: #FFFEFA; }
+.cq-tel .legal-texte td { border: 0; padding: 0; overflow-wrap: anywhere; }
+.cq-tel .legal-texte td + td { margin-top: 6px; }
+.cq-tel .legal-texte td:first-child { margin-bottom: 8px; font-size: 16px; font-weight: 700; color: #14352A; }
+.cq-tel .legal-texte td + td::before { content: attr(data-label); display: block; font-size: 12.5px; font-weight: 700; letter-spacing: .01em; color: #4A5C50; }
 .legal-texte code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92em; }
