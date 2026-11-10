@@ -12,6 +12,7 @@ import "@/styles/clairiere/reglages.css"
 // deux arbres (ordinateur : ordre 2026-11-07-1603 ; téléphone : ordre 2026-11-07-2016).
 import "@/styles/clairiere/accueil-v3.css"
 import "@/styles/clairiere/base-v3.css"
+import "@/styles/clairiere/barre-v3.css"
 
 import { BarreLaterale } from "./BarreLaterale"
 import { MenuTelephone } from "./MenuTelephone"

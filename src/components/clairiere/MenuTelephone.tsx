@@ -12,6 +12,7 @@ import { useProfile } from "@/contexts/profile-context"
 import { libelleJour } from "@/lib/clairiere/historique"
 import { prenomAffiche } from "@/lib/clairiere/prenom"
 
+import { AvatarPaysage } from "./AvatarPaysage"
 import { useCoquille } from "./Coquille"
 import { useGlisser } from "./use-glisser"
 import { useGlisserFeuille, useMouvementFeuille } from "./use-mouvement-menu"
@@ -100,9 +101,7 @@ export function MenuTelephone() {
           {/* Même logique que la carte de la barre latérale : Mon compte s'ouvre ici au téléphone. Droits inconnus ou panne : la ligne d'avant. */}
           {moi?.connecte ? (
             <Link className="mt-compte" href="/compte" onClick={fermerMenu} style={{ flex: "1", minWidth: "0", display: "flex", alignItems: "center", gap: "12px", color: "#F4F1E8", textDecoration: "none", minHeight: "48px" }}>
-              <span className="mt-avatar" style={{ width: "42px", height: "42px", flex: "none", borderRadius: "13px", background: "#5E8A5A", color: "#F4F1E8", display: "inline-flex", alignItems: "center", justifyContent: "center", fontWeight: "700", fontSize: "17px" }}>
-                {(moi.prenom ?? "V").charAt(0).toUpperCase()}
-              </span>
+              <AvatarPaysage prenom={moi.prenom} className="mt-avatar" />
               <span style={{ display: "flex", flexDirection: "column", gap: "1px" }}>
                 <b style={{ fontSize: "16px" }}>{moi.prenom ? prenomAffiche(moi.prenom) : "Vous"}</b>
                 <small className="mt-sous" style={{ fontSize: "13px", color: "#CFDCC6" }}>Mon compte</small>
@@ -110,9 +109,7 @@ export function MenuTelephone() {
             </Link>
           ) : moi ? (
             <button className="mt-compte" type="button" onClick={() => { fermerMenu(); ouvrirInvitation() }} style={{ flex: "1", minWidth: "0", display: "flex", alignItems: "center", gap: "12px", color: "#F4F1E8", background: "none", border: "0", padding: "0", font: "inherit", textAlign: "left", cursor: "pointer", minHeight: "48px" }}>
-              <span className="mt-avatar" style={{ width: "42px", height: "42px", flex: "none", borderRadius: "13px", background: "#5E8A5A", color: "#F4F1E8", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
-                <IcoPersonne taille={20} />
-              </span>
+              <AvatarPaysage prenom={null} className="mt-avatar" />
               <span style={{ display: "flex", flexDirection: "column", gap: "1px" }}>
                 <b style={{ fontSize: "16px" }}>Se connecter</b>
                 <small className="mt-sous" style={{ fontSize: "13px", color: "#CFDCC6" }}>Ou créer un compte</small>
@@ -126,13 +123,9 @@ export function MenuTelephone() {
             style={{ flex: "1", minWidth: "0", display: "flex", alignItems: "center", gap: "12px", color: "#F4F1E8", textDecoration: "none", minHeight: "48px" }}
           >
             {profile ? (
-              <span className="mt-avatar" style={{ width: "42px", height: "42px", flex: "none", borderRadius: "13px", background: "#5E8A5A", color: "#F4F1E8", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: "17px", fontWeight: "700" }}>
-                {profile.firstName.charAt(0).toUpperCase()}
-              </span>
+              <AvatarPaysage prenom={profile.firstName} className="mt-avatar" />
             ) : (
-              <span className="mt-avatar" style={{ width: "42px", height: "42px", flex: "none", borderRadius: "13px", background: "#5E8A5A", color: "#F4F1E8", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
-                <IcoPersonne taille={20} />
-              </span>
+              <AvatarPaysage prenom={null} className="mt-avatar" />
             )}
             <span style={{ display: "flex", flexDirection: "column", gap: "1px" }}>
               <b style={{ fontSize: "16px" }}>{profile ? prenomAffiche(profile.firstName) : "Ajouter votre prénom"}</b>

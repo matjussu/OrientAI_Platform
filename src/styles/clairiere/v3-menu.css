@@ -9,7 +9,11 @@
 .cq-tel[data-version="3"] .mt-feuille > .grain { display: none; }
 .cq-tel[data-version="3"] .mt-poignee { background: var(--v3-encre-survol) !important; }
 .cq-tel[data-version="3"] .mt-compte { color: var(--v3-blanc) !important; }
-.cq-tel[data-version="3"] .mt-avatar { background: var(--v3-vert) !important; color: var(--v3-blanc) !important; border-radius: var(--v3-r-bouton) !important; }
+/* Avatar Paysage (AvatarPaysage.tsx, ordre 2026-11-10-2320), le même qu'à l'ordinateur : le dessin porte sa forme ronde.
+   Hors de .cq-tel : le menu s'ouvre aussi dans la coquille ancienne (page Accessibilité), où le dessin n'aurait sinon
+   aucune taille (un svg sans dimensions prend 300 x 150). */
+.mt-avatar { width: 42px; height: 42px; flex: none; display: block; }
+.mt-avatar svg { width: 42px; height: 42px; display: block; overflow: visible; }
 .cq-tel[data-version="3"] .mt-sous { color: var(--v3-pale) !important; }
 .cq-tel[data-version="3"] .mt-reglages { background: var(--v3-encre-survol) !important; border: 0 !important; border-radius: var(--v3-r-bouton) !important; color: var(--v3-blanc) !important; }
 .cq-tel[data-version="3"] .mt-nouvelle { background: var(--v3-vert) !important; color: var(--v3-blanc) !important; box-shadow: none !important; border-radius: var(--v3-r-nouvelle) !important; }

@@ -11,6 +11,7 @@ import { useProfile } from "@/contexts/profile-context"
 import { grouperHistorique } from "@/lib/clairiere/historique"
 import { prenomAffiche } from "@/lib/clairiere/prenom"
 
+import { AvatarPaysage } from "./AvatarPaysage"
 import { useCoquille } from "./Coquille"
 import { Grain } from "./Decor"
 import { IcoCalendrier, IcoLoupe, IcoPersonne, IcoPlus, IcoReglages, IcoReplier, IcoSignet } from "./icones"
@@ -19,10 +20,10 @@ import { useDebordement } from "./use-debordement"
 
 /**
  * Barre latérale de l'ordinateur (atelier : écrans 1.1 Dir-1-matiere pour la première visite,
- * 1.5 Home-2-retour-ordi pour le retour, 1.7 Home-4-recherche-ordi pour la recherche ; actif : 5.1 et 2.2). Classes et styles en ligne repris
- * par scripts/refonte-clairiere/vers-jsx.mjs.
+ * 1.5 Home-2-retour-ordi pour le retour, 1.7 Home-4-recherche-ordi pour la recherche ; actif : 5.1 et 2.2). Classes reprises
+ * par scripts/refonte-clairiere/vers-jsx.mjs. Dessin « Calme » en vert et avatar Paysage (choix de Matteo, Telegram
+ * 15054, ordre 2026-11-10-2320) : les couleurs sont dans src/styles/clairiere/barre-v3.css, plus aucune en ligne.
  */
-const STYLE_ICONE_NAV = { background: "rgba(244,241,232,.08)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.08)" }
 
 export function BarreLaterale({ classe }: { classe?: string } = {}) {
   const { profile } = useProfile()
@@ -51,7 +52,7 @@ export function BarreLaterale({ classe }: { classe?: string } = {}) {
 
 
   return (
-    <nav className={classe ? `side ${classe}` : "side"} aria-label="Navigation principale" style={{ position: "relative", overflow: "hidden", background: "linear-gradient(165deg, #2A4C37 0%, #1F3D2B 42%, #182F21 100%)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.09), 0 1px 2px rgba(31,61,43,.18), 0 18px 40px -18px rgba(31,61,43,.45)" }}>
+    <nav className={classe ? `side ${classe}` : "side"} aria-label="Navigation principale" style={{ position: "relative", overflow: "hidden" }}>
       <Grain style={{ opacity: ".14" }} />
       <div className="side-haut" style={{ position: "relative" }}>
         <Link href="/" aria-label="Clairière, accueil" style={{ display: "flex" }} onClick={nouvelle}>
@@ -62,51 +63,51 @@ export function BarreLaterale({ classe }: { classe?: string } = {}) {
           <IcoReplier />
         </button>
       </div>
-      <Link className="btn-nouvelle" href="/" onClick={nouvelle} style={{ position: "relative", boxShadow: "inset 0 -1px 0 rgba(31,61,43,.12), 0 6px 16px -8px rgba(0,0,0,.5)" }}>
+      <Link className="btn-nouvelle" href="/" onClick={nouvelle} style={{ position: "relative" }}>
         <IcoPlus />
         Nouvelle question
       </Link>
       <div className="nav" style={{ position: "relative" }}>
         <Link href="/mes-possibilites" {...actif("/mes-possibilites")}>
-          <i style={STYLE_ICONE_NAV}>
+          <i>
             <IcoSignet />
           </i>
           Mes possibilités
           {nbPossibilites > 0 && (
-            <span className="compte" style={{ color: "#CFDCC6" }}>
+            <span className="compte">
               {nbPossibilites}
             </span>
           )}
         </Link>
         <Link href="/echeances" {...actif("/echeances")}>
-          <i style={STYLE_ICONE_NAV}>
+          <i>
             <IcoCalendrier />
           </i>
           Échéances
         </Link>
         <Link href="/rendez-vous" {...actif("/rendez-vous")}>
-          <i style={STYLE_ICONE_NAV}>
+          <i>
             <IcoPersonne />
           </i>
           Rendez-vous
         </Link>
       </div>
-      <div className="side-sep" aria-hidden="true" style={{ position: "relative", background: "rgba(244,241,232,.1)" }} />
+      <div className="side-sep" aria-hidden="true" style={{ position: "relative" }} />
       {recherche ? (
         <RechercheBarre fermer={() => setRecherche(false)} />
       ) : groupes.length === 0 ? (
         <>
-          <p className="side-lib" style={{ position: "relative", color: "#CFDCC6" }}>
+          <p className="side-lib" style={{ position: "relative" }}>
             Vos questions
           </p>
-          <p className="side-vide" style={{ position: "relative", color: "#CFDCC6" }}>
+          <p className="side-vide" style={{ position: "relative" }}>
             Elles s&apos;afficheront ici.
           </p>
         </>
       ) : (
         <>
           <div className="hist-tete" style={{ position: "relative" }}>
-            <p className="side-lib" style={{ padding: "0", color: "#CFDCC6" }}>
+            <p className="side-lib" style={{ padding: "0" }}>
               Vos questions
             </p>
             <button className="ico" type="button" aria-label="Rechercher dans vos questions" onClick={() => setRecherche(true)}>
@@ -114,8 +115,8 @@ export function BarreLaterale({ classe }: { classe?: string } = {}) {
             </button>
           </div>
           <ul ref={refHist} className={defile ? "hist defile" : "hist"} style={{ position: "relative" }}>
-            {groupes.map((g, i) => [
-              <li key={g.libelle} className="hist-groupe" aria-hidden="true" style={i > 0 ? { paddingTop: "25px" } : undefined}>
+            {groupes.map((g) => [
+              <li key={g.libelle} className="hist-groupe" aria-hidden="true">
                 {g.libelle}
               </li>,
               ...g.entrees.map((e) => (
@@ -133,45 +134,37 @@ export function BarreLaterale({ classe }: { classe?: string } = {}) {
           </ul>
         </>
       )}
-      <div className="carte-compte" style={{ position: "relative", padding: "6px 6px 6px 10px", background: "rgba(244,241,232,.07)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.07)" }}>
+      <div className="carte-compte" style={{ position: "relative" }}>
         {/* Le compte se lit au serveur (19, 17.x) ; droits inconnus ou panne : l'ancienne carte, sans rien promettre. */}
         {moi?.connecte ? (
           <Link href="/compte" style={{ flex: "1", minWidth: "0", display: "flex", alignItems: "center", gap: "9px", color: "inherit", textDecoration: "none" }}>
-            <span className="avatar" style={{ background: "#5E8A5A", fontSize: "15px" }}>
-              {(moi.prenom ?? "V").charAt(0).toUpperCase()}
-            </span>
+            <AvatarPaysage prenom={moi.prenom} className="avatar" />
             <span>
               <b>{moi.prenom ? prenomAffiche(moi.prenom) : "Vous"}</b>
-              <small style={{ color: "#CFDCC6" }}>Mon compte</small>
+              <small>Mon compte</small>
             </span>
           </Link>
         ) : moi ? (
-          <button type="button" onClick={() => ouvrirInvitation()} style={{ flex: "1", minWidth: "0", display: "flex", alignItems: "center", gap: "9px", padding: "0", border: "0", background: "none", color: "inherit", font: "inherit", textAlign: "left", cursor: "pointer" }}>
-            <span className="avatar" style={{ background: "#5E8A5A", fontSize: "15px" }}>
-              <IcoPersonne />
-            </span>
+          <button type="button" onClick={() => ouvrirInvitation()} style={{ flex: "1", minWidth: "0", display: "flex", alignItems: "center", gap: "9px", border: "0", background: "none", color: "inherit", font: "inherit", textAlign: "left", cursor: "pointer" }}>
+            <AvatarPaysage prenom={null} className="avatar" />
             <span>
               <b>Se connecter</b>
-              <small style={{ color: "#CFDCC6" }}>Ou créer un compte</small>
+              <small>Ou créer un compte</small>
             </span>
           </button>
         ) : (
         <Link href="/reglages" style={{ flex: "1", minWidth: "0", display: "flex", alignItems: "center", gap: "9px", color: "inherit", textDecoration: "none" }}>
           {profile ? (
             <>
-              <span className="avatar" style={{ background: "#5E8A5A", fontSize: "15px" }}>
-                {profile.firstName.charAt(0).toUpperCase()}
-              </span>
+              <AvatarPaysage prenom={profile.firstName} className="avatar" />
               <span>
                 <b>{prenomAffiche(profile.firstName)}</b>
-                <small style={{ color: "#CFDCC6" }}>Votre profil</small>
+                <small>Votre profil</small>
               </span>
             </>
           ) : (
             <>
-              <span className="avatar" style={{ background: "#5E8A5A" }}>
-                <IcoPersonne />
-              </span>
+              <AvatarPaysage prenom={null} className="avatar" />
               <span>
                 <b>Ajouter votre prénom</b>
               </span>
@@ -185,7 +178,6 @@ export function BarreLaterale({ classe }: { classe?: string } = {}) {
           href="/reglages"
           aria-label="Réglages"
           {...(pathname === "/reglages" ? { "aria-current": "page" as const } : {})}
-          style={pathname === "/reglages" ? { color: "#F4F1E8", background: "rgba(244,241,232,.16)" } : { color: "#F4F1E8" }}
         >
           <IcoReglages />
         </Link>
