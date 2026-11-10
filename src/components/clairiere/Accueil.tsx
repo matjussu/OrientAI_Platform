@@ -8,12 +8,14 @@ import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type
 
 import { useProfile } from "@/contexts/profile-context"
 import donnees from "@/lib/clairiere/donnees-atelier.json"
-import { phraseDate, prochainesDates } from "@/lib/clairiere/dates"
+import { jourIso, phraseDate, prochainesDates } from "@/lib/clairiere/dates"
+import { soleilLeve } from "@/lib/clairiere/echelle"
 import { prenomAffiche } from "@/lib/clairiere/prenom"
 import { CLE_RENDEZ_VOUS, lireRendezVous, type RendezVous } from "@/lib/clairiere/rendez-vous"
 import { noterEnvoi } from "@/lib/clairiere/scene"
 
-import { FondV3, RaccourcisV3, SoleilJalon, useAppuiTel } from "./accueil-v3/AccueilV3"
+import { FondV3, RaccourcisV3, useAppuiTel } from "./accueil-v3/AccueilV3"
+import { FriseEchelle } from "./accueil-v3/FriseEchelle"
 import { useCoquille } from "./Coquille"
 import { Grain, Halo } from "./Decor"
 import { IcoChevron, IcoEnvoyer, IcoMenu, IcoMicro, IcoReplier, IcoVerifie } from "./icones"
@@ -227,25 +229,7 @@ export function AccueilOrdi({ onSubmit }: Props) {
       ) : dates.length === 0 ? (
         <Raccourcis />
       ) : (
-      <section className="frise" aria-labelledby={`fr-${id}`} style={{ height: "196px", flex: "none" }}>
-        <div className="frise-tete">
-          <h2 id={`fr-${id}`}>Vos dates</h2>
-          <Link href="/echeances">
-            {"Calendrier complet "}
-            <span aria-hidden="true" className="fleche">→</span>
-          </Link>
-        </div>
-        <ol className="jalons" style={{ listStyle: "none", margin: "22px 0 0", padding: "0" }}>
-          {dates.map((d, i) => (
-            <li key={d.date + d.quoi} className={i === 0 ? "jalon proche" : "jalon"}>
-              <span className="pt"><SoleilJalon /></span>
-              <span className="date">{d.libelle}</span>
-              <span className="quoi">{d.quoi}</span>
-              {d.demarche === "rendez-vous" && rdv?.heure && <span className="dans">{heureAffichee(rdv.heure)}</span>}
-            </li>
-          ))}
-        </ol>
-      </section>
+        <FriseEchelle id={id} dates={dates} aujourdhui={aujourdhui} heureRdv={rdv?.heure ? heureAffichee(rdv.heure) : null} />
       )}
     </main>
   )
@@ -307,7 +291,7 @@ export function AccueilTel({ onSubmit }: Props) {
         {v3 && <FondV3 portrait />}
         <Salut taille="40px" centre={false} />
         {prochaine && !sansCarte && (
-          <Link className="acc-date" href={estRdv ? "/rendez-vous" : "/echeances"} style={{ display: "flex", alignItems: "center", gap: "14px", padding: "12px 14px", borderRadius: "16px", background: "#FBF9F3", color: "#1F3D2B", textDecoration: "none", boxShadow: "0 10px 24px -14px rgba(0,0,0,.6)", paddingRight: "17px", paddingLeft: "17px", marginRight: "0px", marginLeft: "0px", marginTop: "11px", marginBottom: "11px" }}>
+          <Link className="acc-date" data-leve={(v3 && soleilLeve(jourIso(aujourdhui), prochaine.date)) || undefined} href={estRdv ? "/rendez-vous" : "/echeances"} style={{ display: "flex", alignItems: "center", gap: "14px", padding: "12px 14px", borderRadius: "16px", background: "#FBF9F3", color: "#1F3D2B", textDecoration: "none", boxShadow: "0 10px 24px -14px rgba(0,0,0,.6)", paddingRight: "17px", paddingLeft: "17px", marginRight: "0px", marginLeft: "0px", marginTop: "11px", marginBottom: "11px" }}>
             <span className="acc-date-pt" style={{ width: "12px", height: "12px", flex: "none", borderRadius: "99px", background: "#E8B04B", boxShadow: "0 0 0 4px rgba(232,176,75,.25)" }} />
             <span style={{ flex: "1", display: "flex", flexDirection: "column", gap: "1px" }}>
               <span className="acc-date-lib" style={{ fontSize: "12px", fontWeight: "700", letterSpacing: "0.05em", color: "rgb(122, 84, 16)" }}>{estRdv ? "VOTRE RENDEZ-VOUS" : "PROCHAINE DATE PARCOURSUP"}</span>

@@ -13,7 +13,7 @@ import { FOND_V3_PORTRAIT } from "./fond-v3-portrait.gen"
 /**
  * Pièces de l'accueil de l'ordinateur au style V3 (accueil retenu par Matteo, en prod par l'ordre 2026-11-07-1603). La
  * structure reste celle de main (Accueil.tsx) ; seuls changent la palette, le fond du bloc du haut, les points de la
- * frise et les cartes d'un visiteur sans compte.
+ * frise (FriseEchelle.tsx depuis l'ordre 2026-11-10-2210) et les cartes d'un visiteur sans compte.
  */
 
 /** Cadre du dessin (gen_fond_v3.py : viewBox 0 0 1600 800, xMidYMax slice) et débord des couches (accueil-v3.css, .v3f-couche). */
@@ -152,15 +152,6 @@ export function useAppuiTel(zone: React.RefObject<HTMLElement | null>) {
       for (const m of minuteurs.values()) clearTimeout(m)
     }
   }, [zone])
-}
-
-/** Point d'un jalon : un soleil posé sur l'horizon de la frise, levé pour la date proche. */
-export function SoleilJalon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="10" fill="currentColor" />
-    </svg>
-  )
 }
 
 /*
