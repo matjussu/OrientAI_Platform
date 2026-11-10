@@ -1,6 +1,6 @@
 # Politique de confidentialité
 
-Cette page explique quelles données Clairière garde sur vous, pourquoi, combien de temps, et qui les voit. Nous l'avons écrite pour qu'elle se lise sans être juriste.
+Cette page explique quelles données Clairière garde sur vous, pourquoi, combien de temps, et qui les voit.
 
 ## 1. Qui est responsable
 
