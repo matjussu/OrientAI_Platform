@@ -8,10 +8,7 @@
   --r-blanc: #FFFEFA; --r-encre-2: #4A5C50;
   color: var(--r-encre) !important;
 }
-.cq-ordi[data-version="3"] .side { box-shadow: none !important; }
-.cq-ordi[data-version="3"] .side .grain { display: none; }
-.cq-ordi[data-version="3"] :is(.side .nav a i, .side .carte-compte, .btn-nouvelle) { box-shadow: none !important; }
-.cq-ordi[data-version="3"] .btn-nouvelle { border-radius: 14px; font-weight: 700; }
+/* La barre latérale (fond, Nouvelle question, navigation, compte) : barre-v3.css, dessin « Calme » en vert (ordre 2026-11-10-2320). */
 .cq-ordi[data-version="3"] .heros { box-shadow: none !important; }
 .cq-ordi[data-version="3"] .heros form.champ { box-shadow: none !important; border-radius: 18px; background: var(--r-blanc); }
 .cq-ordi[data-version="3"] .heros .champ textarea::placeholder { color: var(--r-encre-2); }
@@ -21,15 +18,6 @@
 .cq-ordi[data-version="3"] .heros :is(.puce):focus-visible { outline-color: var(--r-blanc); }
 
 .cq-ordi[data-version="3"] { background: #FBF9F3 !important; }
-.cq-ordi[data-version="3"] .side { background: var(--r-encre) !important; }
-.cq-ordi[data-version="3"] .side .nav a i { background: var(--r-vert) !important; }
-.cq-ordi[data-version="3"] .side .nav a { transition: padding-left 260ms cubic-bezier(.22,1,.36,1), background-color 160ms ease; }
-.cq-ordi[data-version="3"] .side .nav a:hover { background: #1F4A3A; padding-left: 14px; }
-.cq-ordi[data-version="3"] .side .ico:hover { background: #1F4A3A; }
-.cq-ordi[data-version="3"] .side .side-sep { background: #1F4A3A !important; }
-.cq-ordi[data-version="3"] .side .carte-compte { background: #1F4A3A !important; }
-.cq-ordi[data-version="3"] .side .avatar { background: var(--r-vert) !important; color: var(--r-blanc); }
-.cq-ordi[data-version="3"] .btn-nouvelle { background: var(--r-vert); color: var(--r-blanc); }
 
 .cq-ordi[data-version="3"] .heros { background: var(--r-vert) !important; padding-bottom: 64px !important; }
 .cq-ordi[data-version="3"] .heros .mini-barre { background: var(--r-vert-3) !important; box-shadow: none !important; }

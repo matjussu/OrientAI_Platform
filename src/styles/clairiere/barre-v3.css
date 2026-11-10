@@ -1,0 +1,103 @@
+/* Barre latérale de l'ordinateur, dessin « Calme » en vert (choix de Matteo, Telegram 15054, ordre 2026-11-10-2320 ;
+   prototype : branche maquette/barre-laterale, variante Calme, essai de couleur « vert »).
+   L'espace et les lignes fines font la hiérarchie, rien ne se soulève : icônes sans tuile, page active marquée d'un trait
+   soleil, compte (une ligne) et réglages (un carré cerclé) séparés par un filet. Seul accent : le vert de la V3.
+   Partout où la barre existe : la coquille V3 (.cq-ordi[data-version="3"]) et la coquille ancienne de la page
+   Accessibilité (.cq-u, DocLayout), qui montrait encore la barre d'avant la V3 (dégradé, bouton crème : capture du 10/11).
+   Hors couche, chargée par la coquille comme accueil-v3.css : elle passe devant clairiere.css (couche « clairiere »)
+   sans !important. Les couleurs ne sont plus en ligne dans BarreLaterale.tsx.
+   Contrastes (mesurés le 10/11, fond #14352A) : textes 9,85:1 ; groupes 5,84:1 ; bouton, texte blanc sur vert 5,33:1 ;
+   roue active 5,33:1 ; focus soleil 8,20:1. Le bouton vert ne se détache du fond qu'à 2,48:1 : son texte le porte
+   (réserve dite à Matteo, gardée par lui). Icônes de navigation neutres : en vert, 2,48:1. */
+
+:is(.cq-ordi[data-version="3"], .cq-u) .side {
+  --b-fond: #14352A; --b-vert: #127A49; --b-vert-fonce: #0E6A3E; --b-vert-profond: #0B5733; --b-blanc: #FFFEFA;
+  --b-soleil: #F6C445; --b-texte: #D2E1D7; --b-groupe: #93B39E; --b-titre-hist: #DCE7DF;
+  --b-filet: rgba(255, 254, 250, .12); --b-trait: rgba(255, 254, 250, .24); --b-trait-fort: rgba(255, 254, 250, .42);
+  --b-survol: rgba(255, 254, 250, .05); --b-actif: rgba(255, 254, 250, .07);
+  background: var(--b-fond);
+  padding: 20px 14px 14px;
+  gap: 4px;
+}
+/* Le grain de la barre ne s'affiche plus depuis la V3 (backlog : à trancher avec Matteo). */
+:is(.cq-ordi[data-version="3"], .cq-u) .side .grain { display: none; }
+
+/* Nouvelle question : le vert de la V3, texte blanc, le « + » dans un carré vert profond. */
+:is(.cq-ordi[data-version="3"], .cq-u) .side .btn-nouvelle {
+  background: var(--b-vert); color: var(--b-blanc);
+  justify-content: flex-start; gap: 10px; padding: 0 14px 0 8px;
+  min-height: 46px; border-radius: 14px; font-size: 15px; font-weight: 700; letter-spacing: -.005em;
+  margin-bottom: 14px;
+  transition: background-color 150ms ease, transform 160ms cubic-bezier(.23, 1, .32, 1);
+}
+:is(.cq-ordi[data-version="3"], .cq-u) .side .btn-nouvelle svg {
+  width: 30px; height: 30px; padding: 8px; border-radius: 10px; box-sizing: border-box;
+  background: var(--b-vert-profond); color: var(--b-blanc);
+}
+
+/* Navigation : icône nue, trait soleil à gauche sur la page active. */
+:is(.cq-ordi[data-version="3"], .cq-u) .side .nav { gap: 2px; }
+:is(.cq-ordi[data-version="3"], .cq-u) .side .nav a {
+  position: relative; padding: 0 10px 0 12px; gap: 12px; font-weight: 500; color: var(--b-texte);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+:is(.cq-ordi[data-version="3"], .cq-u) .side .nav a i { background: transparent; width: 20px; height: 20px; color: var(--b-texte); }
+:is(.cq-ordi[data-version="3"], .cq-u) .side .nav a i svg { width: 19px; height: 19px; }
+:is(.cq-ordi[data-version="3"], .cq-u) .side :is(.nav a, .hist a).actif { background: var(--b-actif); color: var(--b-blanc); font-weight: 700; }
+:is(.cq-ordi[data-version="3"], .cq-u) .side :is(.nav a, .hist a).actif::before {
+  content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--b-soleil);
+}
+:is(.cq-ordi[data-version="3"], .cq-u) .side .nav a .compte { color: var(--b-texte); font-size: 12.5px; font-weight: 600; }
+
+/* Le filet devient de l'espace. */
+:is(.cq-ordi[data-version="3"], .cq-u) .side .side-sep { background: transparent; margin: 10px 4px; }
+
+/* Vos questions : titre discret, groupes en petites capitales espacées. */
+:is(.cq-ordi[data-version="3"], .cq-u) .side .side-lib { color: var(--b-texte); font-size: 12.5px; font-weight: 700; letter-spacing: .01em; }
+:is(.cq-ordi[data-version="3"], .cq-u) .side .hist-groupe { font-size: 10.5px; letter-spacing: .09em; color: var(--b-groupe); padding: 12px 12px 4px; }
+:is(.cq-ordi[data-version="3"], .cq-u) .side .hist a {
+  position: relative; padding: 8px 12px; font-size: 13.5px; color: var(--b-titre-hist);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+/* État vide : un cadre en pointillé, la place réservée (comme au téléphone). */
+:is(.cq-ordi[data-version="3"], .cq-u) .side .side-vide {
+  margin: 6px 4px 0; padding: 14px; border: 1px dashed var(--b-trait);
+  border-radius: 12px; color: var(--b-texte); font-size: 13.5px; line-height: 1.5;
+}
+
+/* Compte et réglages : deux commandes de forme différente, séparées par un filet vertical. */
+:is(.cq-ordi[data-version="3"], .cq-u) .side .carte-compte {
+  background: transparent; border-radius: 0; border-top: 1px solid var(--b-filet); padding: 12px 0 0; gap: 0;
+}
+:is(.cq-ordi[data-version="3"], .cq-u) .side .carte-compte > :is(a, button):not(.ico) {
+  padding: 6px 8px; margin-right: 10px; border-radius: 12px; min-height: 48px; transition: background-color 150ms ease;
+}
+/* Avatar Paysage (AvatarPaysage.tsx) : le dessin porte sa forme, le conteneur n'en a plus. */
+:is(.cq-ordi[data-version="3"], .cq-u) .side .carte-compte .avatar { width: 36px; height: 36px; border-radius: 0; background: transparent; }
+:is(.cq-ordi[data-version="3"], .cq-u) .side .carte-compte .avatar svg { width: 36px; height: 36px; display: block; overflow: visible; }
+:is(.cq-ordi[data-version="3"], .cq-u) .side .carte-compte b { font-size: 14.5px; font-weight: 700; }
+/* « Ajouter votre prénom » passe à la ligne au lieu de passer sous la roue (mesuré le 10/11 : 2 px de chevauchement sur
+   la barre d'avant, 12 px avec les marges de ce dessin). */
+:is(.cq-ordi[data-version="3"], .cq-u) .side .carte-compte > :is(a, button):not(.ico) > span:last-child { min-width: 0; }
+:is(.cq-ordi[data-version="3"], .cq-u) .side .carte-compte > :is(a, button):not(.ico) b { white-space: normal; line-height: 1.2; }
+:is(.cq-ordi[data-version="3"], .cq-u) .side .carte-compte small { color: var(--b-texte); }
+:is(.cq-ordi[data-version="3"], .cq-u) .side .carte-compte > .ico {
+  position: relative; width: 42px; height: 42px; border-radius: 12px;
+  border: 1px solid var(--b-trait); background: transparent; color: var(--b-texte);
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+:is(.cq-ordi[data-version="3"], .cq-u) .side .carte-compte > .ico::before {
+  content: ""; position: absolute; left: -11px; top: 6px; bottom: 6px; width: 1px; background: var(--b-filet);
+}
+:is(.cq-ordi[data-version="3"], .cq-u) .side .carte-compte > .ico[aria-current="page"] { background: var(--b-vert); border-color: var(--b-vert); color: var(--b-blanc); }
+
+@media (hover: hover) and (pointer: fine) {
+  /* Le bouton fonce au survol : éclairci (#168A54), son texte tomberait à 4,34:1. */
+  :is(.cq-ordi[data-version="3"], .cq-u) .side .btn-nouvelle:hover { background: var(--b-vert-fonce); color: var(--b-blanc); }
+  :is(.cq-ordi[data-version="3"], .cq-u) .side :is(.nav a, .hist a):not(.actif):hover { background: var(--b-survol); color: var(--b-blanc); padding-left: 12px; }
+  :is(.cq-ordi[data-version="3"], .cq-u) .side .carte-compte > :is(a, button):not(.ico):hover { background: var(--b-survol); }
+  :is(.cq-ordi[data-version="3"], .cq-u) .side .ico:not([aria-current]):hover { background: rgba(255, 254, 250, .06); }
+  :is(.cq-ordi[data-version="3"], .cq-u) .side .carte-compte > .ico:not([aria-current]):hover { border-color: var(--b-trait-fort); }
+}
+:is(.cq-ordi[data-version="3"], .cq-u) .side :is(a, button):focus-visible { outline: 2px solid var(--b-soleil); outline-offset: 2px; }
