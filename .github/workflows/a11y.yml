@@ -4,12 +4,39 @@
 # hors des exceptions nommées et sur un compte d'écrans différent de l'attendu. Le rapport JSON est attaché en artefact.
 name: a11y-gate
 
+# Budget (ordre 2026-11-10-1420, CI allégée) : 1 610 minutes facturées du 01/11 au 10/11, dont 1 368 pour ce workflow et
+# 722 s par run dans la seule étape « Parcours du compte » (mesure par l'API des jobs, 254 runs ; détail dans la PR).
 on:
   push:
     branches: [main]
+    paths:
+      - "**"
+      # Le markdown de docs/ ne change ni le site ni un test, SAUF docs/comptes (fiche.test.ts lit
+      # docs/comptes/PROCEDURE-mise-en-service.md) : relevé le 10/11 par un grep des readFileSync de src, tests et verify.
+      # Les .json, .css, .html et .txt de docs/ sont lus par des tests : ils déclenchent toujours.
+      # Les textes légaux (src/lib/legal/textes/*.md) sont du contenu servi : ils déclenchent toujours.
+      - "!docs/**/*.md"
+      - "docs/comptes/**"
+      - "!README.md"
   pull_request:
     # chantier/comptes : brief du chantier du 05/11, les PR de lot visent cette branche d'integration.
     branches: [main, chantier/comptes]
+    # ready_for_review : le job e2e saute les PR en brouillon (voir plus bas) et tourne quand elles passent prêtes.
+    types: [opened, synchronize, reopened, ready_for_review]
+    # Même liste que pour le push, recopiée : les ancres YAML ne sont pas utilisées ici.
+    paths:
+      - "**"
+      - "!docs/**/*.md"
+      - "docs/comptes/**"
+      - "!README.md"
+  # Lancer le tout à la main, sur main ou sur une branche (le push sur main ne joue plus le job e2e).
+  workflow_dispatch:
+
+# Un nouveau push sur une PR annule le run en cours de cette PR : 22 runs dépassés en novembre, 126 minutes (mesure du
+# 10/11). Sur main, un run n'en annule jamais un autre : chaque fusion garde son run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -54,6 +81,13 @@ jobs:
     # 10 min 14 s sur main le 08/11, plus le gate a11y de la V3 (environ 3 min en local, 122 écrans) : 15 ne tenait plus.
     timeout-minutes: 25
     needs: axe
+    # Le job e2e tourne sur une PR prête, et à la main. Il ne tourne plus :
+    #  - au push sur main : la PR fusionnée l'a déjà joué sur son commit de fusion (21 runs et 295 minutes en novembre) ;
+    #    ce qui n'est plus testé, c'est la combinaison de deux PR fusionnées l'une après l'autre sans que la seconde ait
+    #    été rejouée sur la nouvelle main. Le job axe et comptes.yml restent sur le push ;
+    #  - sur une PR en brouillon : GitHub refuse de fusionner un brouillon, donc le job tourne avant toute fusion, au
+    #    passage en prête (ready_for_review) et à chaque push ensuite.
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft)
 
     steps:
       - uses: actions/checkout@v4
@@ -96,6 +130,9 @@ jobs:
           CI: "true"
 
       # Parcours du compte, contre une doublure au format du contrat : la logique, pas le pixel (consigne de Matteo 14300).
+      # Joués l'un après l'autre, volontairement : le runner a 2 processeurs (Next y génère avec 1 worker, run
+      # 42818611447 du 10/11) et chaque écran coûte environ 740 ms de calcul (hydratation, mesure du 10/11). Les trois
+      # longs en même temps ne récupèrent que les attentes fixes, pour trois Chromium en mémoire.
       - name: Parcours du compte
         run: |
           pnpm exec next start -p 4421 &
