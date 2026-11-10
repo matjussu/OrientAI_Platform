@@ -1,12 +1,12 @@
 import { ExternalLink, Mail } from "lucide-react"
 
 import { DocLayout, DocSection } from "@/components/docs/DocLayout"
+import { apercu } from "@/lib/apercu"
 
-export const metadata = {
-  title: "Déclaration d'accessibilité - Clairière",
-  description:
-    "Engagement RGAA 4.1 de Clairière : état de conformité, méthodologie d'audit, voies de recours. Format Etalab.",
-}
+export const metadata = apercu(
+  "Déclaration d'accessibilité - Clairière",
+  "Engagement RGAA 4.1 de Clairière : état de conformité, méthodologie d'audit, voies de recours. Format Etalab.",
+)
 
 /**
  * Déclaration d'accessibilité au format Etalab — obligatoire pour tout service
