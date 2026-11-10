@@ -2,11 +2,28 @@
 # 05/11, validé par le brief du chantier : sans base, ces tests échouent, ils ne s'ignorent pas.
 name: comptes
 
+# Mêmes filtres de chemins et même annulation que a11y.yml (ordre 2026-11-10-1420), raisons écrites là-bas. Ce
+# workflow garde le push sur main : 2 minutes, et c'est lui qui voit une fusion casser le typage ou les comptes.
 on:
   push:
     branches: [main]
+    paths:
+      - "**"
+      - "!docs/**/*.md"
+      - "docs/comptes/**"
+      - "!README.md"
   pull_request:
     branches: [main, chantier/comptes]
+    paths:
+      - "**"
+      - "!docs/**/*.md"
+      - "docs/comptes/**"
+      - "!README.md"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
