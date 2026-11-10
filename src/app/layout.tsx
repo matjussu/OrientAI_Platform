@@ -6,16 +6,20 @@ import { ConversationsProvider } from "@/contexts/conversations-context"
 import { DroitsProvider } from "@/contexts/droits-context"
 import { PossibilitesProvider } from "@/contexts/possibilites-context"
 import { ProfileProvider } from "@/contexts/profile-context"
+import { apercu, BASE_APERCU } from "@/lib/apercu"
 
 import "./globals.css"
 
 // Refonte Clairière, lot 0 : nom de la plateforme dans les métadonnées ; icônes par convention de fichier
 // (src/app/icon.svg, icon.png, apple-icon.png, tirées du symbole officiel). Police : Atkinson Hyperlegible Next
 // servie par src/styles/clairiere/police.css (importée dans globals.css), plus aucune police next/font.
+// Aperçu des liens partagés : socle og et carte large de X (src/lib/apercu.ts).
 export const metadata: Metadata = {
-  title: "Clairière",
-  description:
+  metadataBase: BASE_APERCU,
+  ...apercu(
+    "Clairière",
     "Plateforme d'orientation augmentée par l'IA pour les étudiants : réponses sourcées, anti-hallucination, accessibilité RGAA 4.1. Aucune inscription, aucun tracking.",
+  ),
 }
 
 // Couleur de la barre du navigateur au téléphone, maintenant que la page va bord à bord (ordre 2026-10-16-2115) : le
