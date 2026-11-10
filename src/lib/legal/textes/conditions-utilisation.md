@@ -15,7 +15,7 @@ Clairière est un service d'aide à l'orientation pour lycéens et étudiants. I
 
 Sans compte, vous pouvez essayer Claire, dans une limite de questions par jour.
 
-Le compte se crée avec une adresse e-mail et un code à 6 chiffres, valable 5 minutes. Il n'y a pas de mot de passe. Une connexion dure 30 jours au plus.
+Le compte se crée avec une adresse e-mail et un code à 6 chiffres, valable 5 minutes. Il n'y a pas de mot de passe. Vous restez connecté jusqu'à 30 jours après votre dernière visite.
 
 ## 4. Vos questions
 

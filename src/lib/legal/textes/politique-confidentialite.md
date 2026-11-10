@@ -14,7 +14,7 @@ Matteo Lepietre, éditeur de Clairière, 153 rue Lamarck, 75018 Paris. Pour tout
 | Votre prénom et votre date de naissance (chiffrés) | Vérifier l'âge minimal, gérer l'achat d'un mineur | Le contrat | Tant que votre compte existe |
 | Votre classe et votre voie | Vous rappeler les dates qui vous concernent | Le contrat | Tant que votre compte existe |
 | Vos conversations avec Claire (chiffrées) | Les retrouver sur vos appareils | Le contrat | Jusqu'à ce que vous les effaciez, ou que le compte soit supprimé |
-| L'adresse IP et le navigateur d'une connexion | Sécurité | Notre intérêt légitime | 30 jours au plus |
+| L'adresse IP et le navigateur d'une connexion | Sécurité | Notre intérêt légitime | Jusqu'à 30 jours après votre dernière visite |
 | Les codes de connexion et les limites d'envoi | Vous connecter, éviter les abus | Notre intérêt légitime | Effacés le lendemain de leur fin |
 | Sans compte : une empreinte de votre adresse IP | Limiter les abus | Notre intérêt légitime | Jusqu'au lendemain |
 | Le nombre de questions posées | Appliquer la limite | Le contrat | 14 jours |
@@ -72,7 +72,7 @@ Il faut avoir 15 ans pour créer un compte. Si un parent paie pour vous, il ne v
 
 Le site enregistre sur votre appareil vos questions, vos formations sauvegardées et vos réglages. **Sans compte, rien de cela n'est gardé sur nos serveurs.** Si vous créez un compte ensuite, les conversations de cet appareil y sont ajoutées. Dans Réglages, vous pouvez tout effacer.
 
-Un cookie garde votre connexion, 30 jours au plus. Le site n'utilise aucun outil de mesure d'audience ni aucune publicité. Les seuls cookies sont ceux nécessaires au service, c'est pourquoi il n'y a pas de bandeau à accepter.
+Un cookie garde votre connexion, jusqu'à 30 jours après votre dernière visite. Le site n'utilise aucun outil de mesure d'audience ni aucune publicité. Les seuls cookies sont ceux nécessaires au service, c'est pourquoi il n'y a pas de bandeau à accepter.
 
 ## 8. Vos droits
 
