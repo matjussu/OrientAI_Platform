@@ -2,9 +2,10 @@
 
 /**
  * PROTOTYPE, à ne jamais fusionner (branche maquette/barre-laterale, ordres Jarvis 2026-11-10-2100 et 2145).
- * Sélecteur du skill `prototype` (~/.claude/skills/prototype/PICKER.md, copié tel quel), deux tours :
+ * Sélecteur du skill `prototype` (~/.claude/skills/prototype/PICKER.md, copié tel quel), trois tours :
  *   - tour 1 (?tour=1, ordre 2100) : trois variantes de style de la barre latérale, une feuille de style chacune, active
  *     sous html[data-proto-barre="<nom>"] ; le JSX de la barre n'est pas touché ;
+ *   - tour 3 (?tour=3, ordre 2145, précision 2) : essais de couleur de Calme, sous html[data-proto-teinte] ;
  *   - tour 2 (par défaut, ordre 2145) : Calme retenue, six pistes d'avatar du compte (AvatarProto.tsx), sous
  *     html[data-proto-avatar="<piste>"].
  * Le choix tient au rechargement par ?tour= et ?v=, et d'une page à l'autre par sessionStorage (Next retire les
@@ -18,8 +19,8 @@ import "./variante-calme.css"
 import "./variante-relief.css"
 import "./variante-affirmee.css"
 
-type Variante = { nom: string; cle: string | null; avatar?: string }
-const TOURS: Record<1 | 2, readonly Variante[]> = {
+type Variante = { nom: string; cle: string | null; avatar?: string; teinte?: string }
+const TOURS: Record<1 | 2 | 3, readonly Variante[]> = {
   1: [
     { nom: "Actuelle", cle: null },
     { nom: "Calme", cle: "calme" },
@@ -35,11 +36,19 @@ const TOURS: Record<1 | 2, readonly Variante[]> = {
     { nom: "Trait", cle: "calme", avatar: "trait" },
     { nom: "Galet", cle: "calme", avatar: "galet" },
   ],
+  // Tour 3 (ordre 2145, précision 2) : essais de couleur de Calme, avatar de main.
+  3: [
+    { nom: "Calme", cle: "calme" },
+    { nom: "Calme vert", cle: "calme", teinte: "vert" },
+    { nom: "Calme blanc", cle: "calme", teinte: "blanc" },
+    { nom: "Calme noir", cle: "calme", teinte: "noir" },
+  ],
 }
 
-function lireDepart(): { tour: 1 | 2; i: number } {
+function lireDepart(): { tour: 1 | 2 | 3; i: number } {
   const q = new URLSearchParams(window.location.search)
-  const tour = (q.get("tour") ?? sessionStorage.getItem("proto_barre_tour")) === "1" ? 1 : 2
+  const lu = q.get("tour") ?? sessionStorage.getItem("proto_barre_tour")
+  const tour = lu === "1" ? 1 : lu === "3" ? 3 : 2
   const liste = TOURS[tour]
   const n = Number.parseInt(q.get("v") ?? "", 10)
   if (n >= 1 && n <= liste.length) return { tour, i: n - 1 }
@@ -48,7 +57,7 @@ function lireDepart(): { tour: 1 | 2; i: number } {
 }
 
 export function SelecteurBarre() {
-  const [tour, setTour] = useState<1 | 2>(2)
+  const [tour, setTour] = useState<1 | 2 | 3>(2)
   const [courant, setCourant] = useState<number | null>(null)
   const [pret, setPret] = useState(false)
   const refItems = useRef<(HTMLButtonElement | null)[]>([])
@@ -66,12 +75,14 @@ export function SelecteurBarre() {
   // Variante posée sur html, adresse et session tenues à jour, à chaque choix et après chaque navigation.
   useEffect(() => {
     if (courant === null) return
-    const { cle, avatar } = liste[courant]
+    const { cle, avatar, teinte } = liste[courant]
     const html = document.documentElement
     if (cle) html.dataset.protoBarre = cle
     else delete html.dataset.protoBarre
     if (avatar) html.dataset.protoAvatar = avatar
     else delete html.dataset.protoAvatar
+    if (teinte) html.dataset.protoTeinte = teinte
+    else delete html.dataset.protoTeinte
     sessionStorage.setItem("proto_barre_tour", String(tour))
     sessionStorage.setItem(`proto_barre_v${tour}`, String(courant + 1))
     const url = new URL(window.location.href)

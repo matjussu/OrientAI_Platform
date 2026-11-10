@@ -6,21 +6,27 @@
 html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side {
   --p-encre: #14352A; --p-pale: #CFEBD9; --p-blanc: #FFFEFA; --p-soleil: #F6C445; --p-vert: #127A49;
   --p-texte-2: #D2E1D7; --p-filet: rgba(255, 254, 250, .12);
+  /* Accents (essais de couleur de l'ordre 2145, précision 2 : data-proto-teinte, plus bas). Par défaut, le pâle. */
+  --a-btn: var(--p-pale); --a-btn-texte: var(--p-encre); --a-btn-survol: #DDF2E5; --a-btn-bord: transparent;
+  --a-plus: var(--p-encre); --a-plus-texte: var(--p-pale);
+  --a-icone: var(--p-pale); --a-roue: var(--p-pale); --a-roue-bord: rgba(207, 235, 217, .3); --a-roue-bord-survol: rgba(207, 235, 217, .5);
+  --a-roue-active: var(--p-pale); --a-roue-active-texte: var(--p-encre); --a-vide: rgba(207, 235, 217, .28);
   padding: 20px 14px 14px !important;
   gap: 4px !important;
 }
 
 /* Nouvelle question : surface pâle, texte encre, pastille encre ; seule surface claire de la barre, donc l'action première. */
 html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .btn-nouvelle {
-  background: var(--p-pale) !important; color: var(--p-encre) !important;
+  background: var(--a-btn) !important; color: var(--a-btn-texte) !important;
   justify-content: flex-start !important; gap: 10px !important; padding: 0 14px 0 8px !important;
   min-height: 46px; border-radius: 14px !important; font-size: 15px; font-weight: 700; letter-spacing: -.005em;
-  box-shadow: none !important; margin-bottom: 14px !important;
+  /* Filet intérieur (noir seulement) : un contour sans épaisseur de mise en page, Calme pâle reste au pixel. */
+  box-shadow: inset 0 0 0 1px var(--a-btn-bord) !important; margin-bottom: 14px !important;
   transition: background-color 150ms ease, transform 160ms cubic-bezier(.23, 1, .32, 1);
 }
 html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .btn-nouvelle svg {
   width: 30px !important; height: 30px !important; padding: 8px; border-radius: 10px;
-  background: var(--p-encre); color: var(--p-pale); box-sizing: border-box;
+  background: var(--a-plus); color: var(--a-plus-texte); box-sizing: border-box;
 }
 
 /* Navigation : icône nue, trait soleil à gauche sur la page active. */
@@ -30,7 +36,7 @@ html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .nav a {
   color: var(--p-texte-2) !important; transition: background-color 150ms ease, color 150ms ease !important;
 }
 html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .nav a i {
-  background: transparent !important; width: 20px !important; height: 20px !important; color: var(--p-pale);
+  background: transparent !important; width: 20px !important; height: 20px !important; color: var(--a-icone);
 }
 html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .nav a i svg { width: 19px !important; height: 19px !important; }
 html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side :is(.nav a, .hist a).actif {
@@ -60,7 +66,7 @@ html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .hist a {
 
 /* État vide : un cadre en pointillé, la place réservée. */
 html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .side-vide {
-  margin: 6px 4px 0 !important; padding: 14px 14px !important; border: 1px dashed rgba(207, 235, 217, .28);
+  margin: 6px 4px 0 !important; padding: 14px 14px !important; border: 1px dashed var(--a-vide);
   border-radius: 12px; color: var(--p-texte-2) !important; font-size: 13.5px; line-height: 1.5;
 }
 
@@ -90,24 +96,24 @@ html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .carte-compte > 
 html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .carte-compte small { color: var(--p-texte-2) !important; }
 html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .carte-compte > .ico {
   position: relative; width: 42px !important; height: 42px !important; border-radius: 12px !important;
-  border: 1px solid rgba(207, 235, 217, .3) !important; background: transparent !important; color: var(--p-pale) !important;
+  border: 1px solid var(--a-roue-bord) !important; background: transparent !important; color: var(--a-roue) !important;
   transition: background-color 150ms ease, border-color 150ms ease;
 }
 html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .carte-compte > .ico::before {
   content: ""; position: absolute; left: -11px; top: 6px; bottom: 6px; width: 1px; background: var(--p-filet);
 }
 html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .carte-compte > .ico[aria-current="page"] {
-  background: var(--p-pale) !important; border-color: var(--p-pale) !important; color: var(--p-encre) !important;
+  background: var(--a-roue-active) !important; border-color: var(--a-roue-active) !important; color: var(--a-roue-active-texte) !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .btn-nouvelle:hover { background: #DDF2E5 !important; }
+  html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .btn-nouvelle:hover { background: var(--a-btn-survol) !important; }
   html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side :is(.nav a, .hist a):not(.actif):hover {
     background: rgba(255, 254, 250, .05) !important; color: var(--p-blanc) !important; padding-left: 12px !important;
   }
   html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .carte-compte > :is(a, button):not(.ico):hover { background: rgba(255, 254, 250, .05); }
   html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .carte-compte > .ico:not([aria-current]):hover {
-    background: rgba(255, 254, 250, .06) !important; border-color: rgba(207, 235, 217, .5) !important;
+    background: rgba(255, 254, 250, .06) !important; border-color: var(--a-roue-bord-survol) !important;
   }
 }
 html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side :is(a, button):focus-visible {
@@ -116,4 +122,27 @@ html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side :is(a, button):f
 html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .btn-nouvelle:active { transform: scale(.97); }
 @media (prefers-reduced-motion: reduce) {
   html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .btn-nouvelle:active { transform: none; }
+}
+
+/* Essais de couleur (ordre 2145, précision 2, Telegram 15033 : « changer le bleu par le vert de la version précédente »).
+   Le « bleu » lu comme le vert pâle #CFEBD9 des accents (lecture de Jarvis, non confirmée par Matteo). Structure inchangée.
+   Dans les trois : icônes de navigation neutres (couleur du texte, 9,85:1), parce que le vert #127A49 sur le fond n'y
+   fait que 2,48:1 ; roue neutre au repos, verte quand la page Réglages est ouverte. Contrastes : RAPPORT.md. */
+html[data-proto-barre="calme"][data-proto-teinte] .cq-ordi[data-version="3"] .side {
+  --a-icone: var(--p-texte-2); --a-roue: var(--p-texte-2); --a-roue-bord: rgba(255, 254, 250, .24); --a-roue-bord-survol: rgba(255, 254, 250, .42);
+  --a-roue-active: var(--p-vert); --a-roue-active-texte: var(--p-blanc); --a-vide: rgba(255, 254, 250, .22);
+}
+/* Vert : le bouton d'aujourd'hui, texte clair, carré du « + » en vert profond ; au survol il fonce (6,61:1), car en
+   s'éclaircissant (#168A54) le texte tomberait à 4,34:1. */
+html[data-proto-barre="calme"][data-proto-teinte="vert"] .cq-ordi[data-version="3"] .side {
+  --a-btn: var(--p-vert); --a-btn-texte: var(--p-blanc); --a-btn-survol: #0E6A3E; --a-plus: #0B5733; --a-plus-texte: var(--p-blanc);
+}
+/* Blanc : le blanc de la marque, texte foncé, carré du « + » vert. */
+html[data-proto-barre="calme"][data-proto-teinte="blanc"] .cq-ordi[data-version="3"] .side {
+  --a-btn: var(--p-blanc); --a-btn-texte: var(--p-encre); --a-btn-survol: #EEF6F0; --a-plus: var(--p-vert); --a-plus-texte: var(--p-blanc);
+}
+/* Noir : noir franc, texte clair, carré du « + » vert. Le noir ne fait que 1,57:1 contre le fond : un filet clair le borde. */
+html[data-proto-barre="calme"][data-proto-teinte="noir"] .cq-ordi[data-version="3"] .side {
+  --a-btn: #000000; --a-btn-texte: var(--p-blanc); --a-btn-survol: #0B1712; --a-btn-bord: rgba(255, 254, 250, .16);
+  --a-plus: var(--p-vert); --a-plus-texte: var(--p-blanc);
 }

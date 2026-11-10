@@ -60,8 +60,9 @@ async function capturer(nav, variante, [nom, chemin, moi, stockage, geste]) {
   await page.addInitScript((s) => { try { sessionStorage.clear(); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v) } catch {} }, stockage)
   // Tour 1 du sélecteur (SelecteurBarre.tsx) : 1 Actuelle, 2 Calme, 3 Relief, 4 Affirmée. Sans paramètre, le sélecteur
   // ouvre le tour 2 sur Calme : « avant » passe donc ?tour=1&v=1, la barre de main (aucun attribut posé).
-  const numero = { avant: 1, calme: 2, relief: 3, affirmee: 4 }[variante]
-  const url = `${BASE}${chemin}?tour=1&v=${numero}`
+  // Tour 3 (ordre 2145, précision 2) : 2 Calme vert, 3 Calme blanc, 4 Calme noir.
+  const [tour, numero] = { avant: [1, 1], calme: [1, 2], relief: [1, 3], affirmee: [1, 4], "calme-vert": [3, 2], "calme-blanc": [3, 3], "calme-noir": [3, 4] }[variante]
+  const url = `${BASE}${chemin}?tour=${tour}&v=${numero}`
   await page.goto(url, { waitUntil: "networkidle" }).catch(() => {})
   await page.waitForSelector('html[data-coquille="prete"]', { timeout: 15000 }).catch(() => erreurs.push("coquille jamais prête"))
   await page.waitForTimeout(1500)
@@ -82,7 +83,10 @@ async function capturer(nav, variante, [nom, chemin, moi, stockage, geste]) {
     })
     if (!visible) erreurs.push("focus de la roue invisible (pas de :focus-visible ou contour < 2 px)")
   }
-  const posee = await page.evaluate(() => document.documentElement.dataset.protoBarre ?? "avant")
+  const posee = await page.evaluate(() => {
+    const d = document.documentElement.dataset
+    return (d.protoBarre ?? "avant") + (d.protoTeinte ? `-${d.protoTeinte}` : "")
+  })
   const deborde = await page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - window.innerWidth))
   const fichier = `${variante}-${nom}`
   await page.screenshot({ path: `${OUT}/${fichier}.png` })
