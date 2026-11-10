@@ -5,8 +5,7 @@ import { pageLegale } from "@/lib/legal/pages"
 
 const page = pageLegale("mentions-legales")
 
-// Brouillon v2 (crochets visibles) : pas d'indexation tant que le texte final n'est pas posé (pièce D, ordre 2026-11-09-1455).
-export const metadata: Metadata = { title: `${page.titre} - Clairière`, description: "Mentions légales de Clairière.", robots: { index: false, follow: true } }
+export const metadata: Metadata = { title: `${page.titre} - Clairière`, description: "Mentions légales de Clairière." }
 
 export default function Page() {
   return <PageLegale titre={page.titre} html={page.html} version={page.version} ecran="legal" />

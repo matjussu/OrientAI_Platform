@@ -8,7 +8,9 @@ describe("pages légales (pièce D)", () => {
       const p = pageLegale(cle)
       expect(p.html).not.toContain("<h1>")
       expect(p.html.length).toBeGreaterThan(500)
-      expect(p.version).toMatch(/^\d{4}-\d{2}-\d{2}-[0-9a-f]{12}$/)
+      expect(p.version).toMatch(/^[0-9a-f]{12}$/)
+      // Textes publiables du 10/11 : plus aucune marque de brouillon, de crochet à compléter ni de note pour l'avis.
+      expect(p.html).not.toMatch(/BROUILLON|NON VALIDÉ|\[À COMPLÉTER|\[Note|\[réf\./)
       return p.titre
     })
     expect(titres).toEqual(["Conditions d'utilisation", "Conditions générales de vente", "Politique de confidentialité", "Mentions légales"])

@@ -24,13 +24,9 @@ export function PageLegale({ titre, html, version, ecran }: { titre: string; htm
 
 type Texte = { titre: string; html: string; version: string }
 
+/** Pas de ligne « Version » à l'écran (demande de Matteo, 10/11) : l'empreinte du texte reste lisible dans data-version. */
 function Corps({ html, version }: { html: string; version: string }) {
-  return (
-    <>
-      <div className="legal-texte" dangerouslySetInnerHTML={{ __html: html }} />
-      <p className="legal-version">Version {version}</p>
-    </>
-  )
+  return <div className="legal-texte" data-version={version} dangerouslySetInnerHTML={{ __html: html }} />
 }
 
 function Ordi({ titre, html, version }: Texte) {

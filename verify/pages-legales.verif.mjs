@@ -53,9 +53,13 @@ try {
       check(r?.status() === 200, `${cote} ${chemin} : 200`)
       await z.getByRole("heading", { level: 1, name: titre }).waitFor({ timeout: 30_000 })
       const texte = (await z.locator(".legal-texte").textContent()) ?? ""
-      check(texte.includes("BROUILLON v2") && texte.length > 1500, `${cote} ${chemin} : le texte v2 est rendu (${texte.length} caractères)`)
-      check(/^Version \d{4}-\d{2}-\d{2}-[0-9a-f]{12}$/.test(((await z.locator(".legal-version").textContent()) ?? "").trim()), `${cote} ${chemin} : la version est affichée`)
-      check(((await p.locator('meta[name="robots"]').getAttribute("content")) ?? "").includes("noindex"), `${cote} ${chemin} : pas d'indexation tant que c'est un brouillon`)
+      check(texte.length > 1000 && !/BROUILLON|NON VALIDÉ|\[À COMPLÉTER|\[Note|\[réf\./.test(texte), `${cote} ${chemin} : le texte publiable est rendu, sans marque de brouillon (${texte.length} caractères)`)
+      check(!/Version\s/.test(texte) && (await p.locator(".legal-version").count()) === 0, `${cote} ${chemin} : aucune ligne « Version » à l'écran`)
+      check(/^[0-9a-f]{12}$/.test((await z.locator(".legal-texte").getAttribute("data-version")) ?? ""), `${cote} ${chemin} : l'empreinte du texte reste dans data-version`)
+      const robots = (await p.locator('meta[name="robots"]').getAttribute("content").catch(() => null)) ?? ""
+      check(!robots.includes("noindex"), `${cote} ${chemin} : la page s'indexe (robots « ${robots} »)`)
+      const brut = await (await fetch(`${BASE}${chemin}`)).text()
+      check(!/BROUILLON|NON VALIDÉ|À COMPLÉTER|Note pour l|noindex/.test(brut), `${cote} ${chemin} : le HTML servi ne porte ni brouillon, ni note, ni noindex`)
       await settle(p)
       await p.screenshot({ path: join(CAPTURES, `${cote}${chemin.replace("/", "-")}.png`) })
     }
