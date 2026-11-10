@@ -12,6 +12,8 @@ import { grouperHistorique } from "@/lib/clairiere/historique"
 import { prenomAffiche } from "@/lib/clairiere/prenom"
 
 import { useCoquille } from "./Coquille"
+// PROTOTYPE (ordre 2026-11-10-2145) : pistes d'avatar, hors production seulement ; sans piste, l'avatar de main tel quel.
+import { AvatarProto } from "./prototype-barre/AvatarProto"
 import { Grain } from "./Decor"
 import { IcoCalendrier, IcoLoupe, IcoPersonne, IcoPlus, IcoReglages, IcoReplier, IcoSignet } from "./icones"
 import { RechercheBarre } from "./RechercheHistorique"
@@ -137,9 +139,11 @@ export function BarreLaterale({ classe }: { classe?: string } = {}) {
         {/* Le compte se lit au serveur (19, 17.x) ; droits inconnus ou panne : l'ancienne carte, sans rien promettre. */}
         {moi?.connecte ? (
           <Link href="/compte" style={{ flex: "1", minWidth: "0", display: "flex", alignItems: "center", gap: "9px", color: "inherit", textDecoration: "none" }}>
-            <span className="avatar" style={{ background: "#5E8A5A", fontSize: "15px" }}>
-              {(moi.prenom ?? "V").charAt(0).toUpperCase()}
-            </span>
+            <AvatarProto prenom={moi.prenom ? prenomAffiche(moi.prenom) : null}>
+              <span className="avatar" style={{ background: "#5E8A5A", fontSize: "15px" }}>
+                {(moi.prenom ?? "V").charAt(0).toUpperCase()}
+              </span>
+            </AvatarProto>
             <span>
               <b>{moi.prenom ? prenomAffiche(moi.prenom) : "Vous"}</b>
               <small style={{ color: "#CFDCC6" }}>Mon compte</small>
@@ -147,9 +151,11 @@ export function BarreLaterale({ classe }: { classe?: string } = {}) {
           </Link>
         ) : moi ? (
           <button type="button" onClick={() => ouvrirInvitation()} style={{ flex: "1", minWidth: "0", display: "flex", alignItems: "center", gap: "9px", padding: "0", border: "0", background: "none", color: "inherit", font: "inherit", textAlign: "left", cursor: "pointer" }}>
-            <span className="avatar" style={{ background: "#5E8A5A", fontSize: "15px" }}>
-              <IcoPersonne />
-            </span>
+            <AvatarProto prenom={null}>
+              <span className="avatar" style={{ background: "#5E8A5A", fontSize: "15px" }}>
+                <IcoPersonne />
+              </span>
+            </AvatarProto>
             <span>
               <b>Se connecter</b>
               <small style={{ color: "#CFDCC6" }}>Ou créer un compte</small>
@@ -159,9 +165,11 @@ export function BarreLaterale({ classe }: { classe?: string } = {}) {
         <Link href="/reglages" style={{ flex: "1", minWidth: "0", display: "flex", alignItems: "center", gap: "9px", color: "inherit", textDecoration: "none" }}>
           {profile ? (
             <>
-              <span className="avatar" style={{ background: "#5E8A5A", fontSize: "15px" }}>
-                {profile.firstName.charAt(0).toUpperCase()}
-              </span>
+              <AvatarProto prenom={prenomAffiche(profile.firstName)}>
+                <span className="avatar" style={{ background: "#5E8A5A", fontSize: "15px" }}>
+                  {profile.firstName.charAt(0).toUpperCase()}
+                </span>
+              </AvatarProto>
               <span>
                 <b>{prenomAffiche(profile.firstName)}</b>
                 <small style={{ color: "#CFDCC6" }}>Votre profil</small>
@@ -169,9 +177,11 @@ export function BarreLaterale({ classe }: { classe?: string } = {}) {
             </>
           ) : (
             <>
-              <span className="avatar" style={{ background: "#5E8A5A" }}>
-                <IcoPersonne />
-              </span>
+              <AvatarProto prenom={null}>
+                <span className="avatar" style={{ background: "#5E8A5A" }}>
+                  <IcoPersonne />
+                </span>
+              </AvatarProto>
               <span>
                 <b>Ajouter votre prénom</b>
               </span>

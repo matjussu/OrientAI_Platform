@@ -58,9 +58,10 @@ async function capturer(nav, variante, [nom, chemin, moi, stockage, geste]) {
     return json(r, 200, { ok: true })
   })
   await page.addInitScript((s) => { try { sessionStorage.clear(); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v) } catch {} }, stockage)
-  // Ordre du sélecteur (SelecteurBarre.tsx) : 1 Actuelle, 2 Calme, 3 Relief, 4 Affirmée.
-  const numero = { calme: 2, relief: 3, affirmee: 4 }[variante]
-  const url = BASE + chemin + (variante === "avant" ? "" : `?v=${numero}`)
+  // Tour 1 du sélecteur (SelecteurBarre.tsx) : 1 Actuelle, 2 Calme, 3 Relief, 4 Affirmée. Sans paramètre, le sélecteur
+  // ouvre le tour 2 sur Calme : « avant » passe donc ?tour=1&v=1, la barre de main (aucun attribut posé).
+  const numero = { avant: 1, calme: 2, relief: 3, affirmee: 4 }[variante]
+  const url = `${BASE}${chemin}?tour=1&v=${numero}`
   await page.goto(url, { waitUntil: "networkidle" }).catch(() => {})
   await page.waitForSelector('html[data-coquille="prete"]', { timeout: 15000 }).catch(() => erreurs.push("coquille jamais prête"))
   await page.waitForTimeout(1500)

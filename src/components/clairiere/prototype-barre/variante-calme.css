@@ -77,7 +77,16 @@ html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .carte-compte .a
   border-radius: 50% !important; width: 34px !important; height: 34px !important;
   background: var(--p-vert) !important; color: var(--p-blanc) !important;
 }
+/* Pistes d'avatar (ordre 2145, AvatarProto.tsx) : le dessin porte sa forme, le conteneur n'en a plus. */
+html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .carte-compte .avatar.avatar-proto {
+  width: 36px !important; height: 36px !important; border-radius: 0 !important; background: transparent !important;
+}
+html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .carte-compte .avatar-proto svg { width: 36px; height: 36px; display: block; overflow: visible; }
 html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .carte-compte b { font-size: 14.5px !important; font-weight: 700; }
+/* « Ajouter votre prénom » passe à la ligne au lieu de passer sous la roue (mesuré le 10/11 : 12 px de chevauchement en
+   Calme, 2 px déjà sur la barre actuelle de main). */
+html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .carte-compte > :is(a, button):not(.ico) > span:last-child { min-width: 0; }
+html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .carte-compte > :is(a, button):not(.ico) b { white-space: normal !important; line-height: 1.2; }
 html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .carte-compte small { color: var(--p-texte-2) !important; }
 html[data-proto-barre="calme"] .cq-ordi[data-version="3"] .side .carte-compte > .ico {
   position: relative; width: 42px !important; height: 42px !important; border-radius: 12px !important;

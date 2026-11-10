@@ -1,14 +1,14 @@
 "use client"
 
 /**
- * PROTOTYPE, à ne jamais fusionner (branche maquette/barre-laterale, ordre Jarvis 2026-11-10-2100).
- * Trois variantes de style de la barre latérale de l'ordinateur, derrière le sélecteur du skill `prototype`
- * (~/.claude/skills/prototype/PICKER.md, copié tel quel). Le JSX de BarreLaterale n'est pas touché : chaque variante est
- * une feuille de style, active sous html[data-proto-barre="<nom>"]. La structure (éléments, ordre, destinations, libellés)
- * est donc celle de main par construction (règle de Matteo 14455).
- *
- * ?v=1 est la barre actuelle (aucun attribut posé). Le choix tient au rechargement par ?v= et d'une page à l'autre par
- * sessionStorage (Next retire le paramètre à la navigation). Monté par src/app/layout.tsx hors production seulement.
+ * PROTOTYPE, à ne jamais fusionner (branche maquette/barre-laterale, ordres Jarvis 2026-11-10-2100 et 2145).
+ * Sélecteur du skill `prototype` (~/.claude/skills/prototype/PICKER.md, copié tel quel), deux tours :
+ *   - tour 1 (?tour=1, ordre 2100) : trois variantes de style de la barre latérale, une feuille de style chacune, active
+ *     sous html[data-proto-barre="<nom>"] ; le JSX de la barre n'est pas touché ;
+ *   - tour 2 (par défaut, ordre 2145) : Calme retenue, six pistes d'avatar du compte (AvatarProto.tsx), sous
+ *     html[data-proto-avatar="<piste>"].
+ * Le choix tient au rechargement par ?tour= et ?v=, et d'une page à l'autre par sessionStorage (Next retire les
+ * paramètres à la navigation). Monté par src/app/layout.tsx hors production seulement.
  */
 import { usePathname } from "next/navigation"
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
@@ -18,42 +18,67 @@ import "./variante-calme.css"
 import "./variante-relief.css"
 import "./variante-affirmee.css"
 
-const VARIANTES = [
-  { nom: "Actuelle", cle: null },
-  { nom: "Calme", cle: "calme" },
-  { nom: "Relief", cle: "relief" },
-  { nom: "Affirmée", cle: "affirmee" },
-] as const
-const CLE_SESSION = "proto_barre_v"
+type Variante = { nom: string; cle: string | null; avatar?: string }
+const TOURS: Record<1 | 2, readonly Variante[]> = {
+  1: [
+    { nom: "Actuelle", cle: null },
+    { nom: "Calme", cle: "calme" },
+    { nom: "Relief", cle: "relief" },
+    { nom: "Affirmée", cle: "affirmee" },
+  ],
+  2: [
+    { nom: "Calme", cle: "calme" },
+    { nom: "Arbre", cle: "calme", avatar: "arbre" },
+    { nom: "Soleil", cle: "calme", avatar: "soleil" },
+    { nom: "Initiale", cle: "calme", avatar: "initiale" },
+    { nom: "Paysage", cle: "calme", avatar: "paysage" },
+    { nom: "Trait", cle: "calme", avatar: "trait" },
+    { nom: "Galet", cle: "calme", avatar: "galet" },
+  ],
+}
 
-function lireDepart(): number {
-  const n = Number.parseInt(new URLSearchParams(window.location.search).get("v") ?? "", 10)
-  if (n >= 1 && n <= VARIANTES.length) return n - 1
-  const s = Number.parseInt(sessionStorage.getItem(CLE_SESSION) ?? "", 10)
-  return s >= 1 && s <= VARIANTES.length ? s - 1 : 0
+function lireDepart(): { tour: 1 | 2; i: number } {
+  const q = new URLSearchParams(window.location.search)
+  const tour = (q.get("tour") ?? sessionStorage.getItem("proto_barre_tour")) === "1" ? 1 : 2
+  const liste = TOURS[tour]
+  const n = Number.parseInt(q.get("v") ?? "", 10)
+  if (n >= 1 && n <= liste.length) return { tour, i: n - 1 }
+  const s = Number.parseInt(sessionStorage.getItem(`proto_barre_v${tour}`) ?? "", 10)
+  return { tour, i: s >= 1 && s <= liste.length ? s - 1 : 0 }
 }
 
 export function SelecteurBarre() {
+  const [tour, setTour] = useState<1 | 2>(2)
   const [courant, setCourant] = useState<number | null>(null)
   const [pret, setPret] = useState(false)
   const refItems = useRef<(HTMLButtonElement | null)[]>([])
   const refSurbrillance = useRef<HTMLSpanElement>(null)
   const pathname = usePathname()
+  const liste = TOURS[tour]
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture de l'adresse au montage, côté client seulement
-  useEffect(() => setCourant(lireDepart()), [])
+  useEffect(() => {
+    const d = lireDepart()
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture de l'adresse au montage, côté client seulement
+    setTour(d.tour)
+    setCourant(d.i)
+  }, [])
 
   // Variante posée sur html, adresse et session tenues à jour, à chaque choix et après chaque navigation.
   useEffect(() => {
     if (courant === null) return
-    const cle = VARIANTES[courant].cle
-    if (cle) document.documentElement.dataset.protoBarre = cle
-    else delete document.documentElement.dataset.protoBarre
-    sessionStorage.setItem(CLE_SESSION, String(courant + 1))
+    const { cle, avatar } = liste[courant]
+    const html = document.documentElement
+    if (cle) html.dataset.protoBarre = cle
+    else delete html.dataset.protoBarre
+    if (avatar) html.dataset.protoAvatar = avatar
+    else delete html.dataset.protoAvatar
+    sessionStorage.setItem("proto_barre_tour", String(tour))
+    sessionStorage.setItem(`proto_barre_v${tour}`, String(courant + 1))
     const url = new URL(window.location.href)
+    url.searchParams.set("tour", String(tour))
     url.searchParams.set("v", String(courant + 1))
     window.history.replaceState(window.history.state, "", url)
-  }, [courant, pathname])
+  }, [courant, tour, liste, pathname])
 
   const placer = useCallback(() => {
     if (courant === null) return
@@ -77,27 +102,28 @@ export function SelecteurBarre() {
 
   useEffect(() => {
     window.addEventListener("resize", placer)
+    const n = liste.length
     const auClavier = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement
       if (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable) return
       if (e.metaKey || e.ctrlKey || e.altKey) return
-      const n = Number.parseInt(e.key, 10)
-      if (n >= 1 && n <= VARIANTES.length) setCourant(n - 1)
-      else if (e.key === "ArrowRight") setCourant((c) => ((c ?? 0) + 1) % VARIANTES.length)
-      else if (e.key === "ArrowLeft") setCourant((c) => ((c ?? 0) - 1 + VARIANTES.length) % VARIANTES.length)
+      const k = Number.parseInt(e.key, 10)
+      if (k >= 1 && k <= n) setCourant(k - 1)
+      else if (e.key === "ArrowRight") setCourant((c) => ((c ?? 0) + 1) % n)
+      else if (e.key === "ArrowLeft") setCourant((c) => ((c ?? 0) - 1 + n) % n)
     }
     document.addEventListener("keydown", auClavier)
     return () => {
       window.removeEventListener("resize", placer)
       document.removeEventListener("keydown", auClavier)
     }
-  }, [placer])
+  }, [placer, liste])
 
   if (courant === null) return null
   return (
     <nav className="proto-picker" aria-label="Prototype variants" data-ready={pret || undefined} data-proto-selecteur="">
       <span ref={refSurbrillance} className="proto-picker-highlight" aria-hidden="true" />
-      {VARIANTES.map((v, i) => (
+      {liste.map((v, i) => (
         <button
           key={v.nom}
           ref={(el) => {
