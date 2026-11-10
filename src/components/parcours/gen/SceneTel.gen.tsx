@@ -1778,7 +1778,7 @@ export default function SceneTel({ v, foret }: { v: any; foret: ReactNode }) {
                         {"Un parent est d'accord pour cet achat"}
                       </span>
                     </label>
-                    <button type="button" className={`of-b ${v.classe_accord}`} onClick={v.avec_accord} style={{ background: "#14352A", color: "#FFFEFA", height: "44px" }}>
+                    <button type="button" aria-disabled={v.classe_accord ? "true" : undefined} className={`of-b ${v.classe_accord}`} onClick={v.avec_accord} style={{ background: "#14352A", color: "#FFFEFA", height: "44px" }}>
                       {"Continuer vers le paiement"}
                     </button>
                   </div>

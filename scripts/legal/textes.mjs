@@ -7,13 +7,22 @@ import { createHash } from "node:crypto"
 import { readFileSync, readdirSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
+const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+/** La date du texte : « BROUILLON v2 du 09/11/2026 » (brouillons) ou « Version du 9 novembre 2026. » (texte publiable du 09/11). */
+function dateDuTexte(md) {
+  const b = md.match(/BROUILLON v\d+ du (\d{2})\/(\d{2})\/(\d{4})/)
+  if (b) return `${b[3]}-${b[2]}-${b[1]}`
+  const v = md.match(/^Version du (\d{1,2}) ([a-zéû]+) (\d{4})\./m)
+  const m = v ? MOIS.indexOf(v[2]) + 1 : 0
+  return m ? `${v[3]}-${String(m).padStart(2, "0")}-${v[1].padStart(2, "0")}` : null
+}
+
 const dossier = join(process.cwd(), "src/lib/legal/textes")
 const textes = {}
 for (const f of readdirSync(dossier).filter((n) => n.endsWith(".md")).sort()) {
   const md = readFileSync(join(dossier, f), "utf8")
-  const date = md.match(/BROUILLON v\d+ du (\d{2})\/(\d{2})\/(\d{4})/)
   const empreinte = createHash("sha256").update(md).digest("hex").slice(0, 12)
-  textes[f.replace(/\.md$/, "")] = { version: `${date ? `${date[3]}-${date[2]}-${date[1]}` : "sans-date"}-${empreinte}`, md }
+  textes[f.replace(/\.md$/, "")] = { version: `${dateDuTexte(md) ?? "sans-date"}-${empreinte}`, md }
 }
 writeFileSync(
   join(process.cwd(), "src/lib/legal/textes.gen.ts"),

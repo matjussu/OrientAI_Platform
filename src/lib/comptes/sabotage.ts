@@ -51,6 +51,8 @@ export type Sabotage =
   | "case_apres_paiement" // la case s'écrit encore après le paiement
   | "case_autre_session" // la case s'écrit sur la session d'un autre compte
   | "confirmation_sans_conditions" // la confirmation d'achat part sans les conditions de vente jointes
+  | "purge_parent_inerte" // l'adresse d'un parent sans achat reste indéfiniment
+  | "purge_parent_achats" // la purge efface aussi l'adresse d'un parent qui a payé
 
 /** Posé par erreur en production, un levier n'y fait rien : l'âge ou l'effacement ne tiennent pas à l'absence d'une variable. Sous vitest, le test du refus en production a besoin de `courriel_prod_affiche`. */
 export const sabotage = (s: Sabotage) => process.env.CLAIRIERE_SABOTAGE_COMPTES === s && (process.env.VERCEL_ENV !== "production" || Boolean(process.env.VITEST))

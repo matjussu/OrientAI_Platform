@@ -189,18 +189,28 @@ try {
   }
 
   // ---- Le parent : ses deux cases ----
-  for (const [cote, appareil] of [["tel", "mobile"], ["ordi", { width: 1440, height: 900 }]]) {
+  // Le pack du parent à 1366 x 650 : la case allongeait le panneau et la zone du bas défilait de 13 px (CI de #160, 09/11, I10-6-ordi).
+  for (const [cote, appareil, offre] of [["tel", "mobile", "mois"], ["ordi", { width: 1440, height: 900 }, "mois"], ["ordi-1366x650-pack", { width: 1366, height: 650 }, "pack"]]) {
     const s = await launchPage({ device: appareil })
     pages.push(s)
     const p = s.page
     const compte = await eleve(p, `case-mineur-${cote}-${process.pid}@exemple.test`, `${new Date().getFullYear() - 16}-03-14`)
     await api(p, "/auth/sign-out", "POST", {})
+    // Le pack vendu est celui de Parcoursup (Mon Master n'est pas en vente) : un lycéen.
+    if (offre === "pack") base(`UPDATE profils SET classe = 'Terminale', voie = 'Générale' WHERE compte_id = '${compte}'`)
     const jeton = `jeton-case-${cote}-${process.pid}`
-    base(`INSERT INTO liens_parent (id, jeton_hache, compte_id, email_parent, offre, expire_le) VALUES ('lien-case-${cote}-${process.pid}', '${createHash("sha256").update(jeton).digest("hex")}', '${compte}', 'parent-${cote}@exemple.test', 'mois', now() + interval '7 days')`)
+    base(`INSERT INTO liens_parent (id, jeton_hache, compte_id, email_parent, offre, expire_le) VALUES ('lien-case-${cote}-${process.pid}', '${createHash("sha256").update(jeton).digest("hex")}', '${compte}', 'parent-${cote}@exemple.test', '${offre === "pack" ? "pack_parcoursup" : "mois"}', now() + interval '7 days')`)
     await p.goto(`${BASE}/parent/${jeton}`)
     const caseB = p.locator("label.pa-demarrage").filter({ visible: true })
     await caseB.waitFor({ timeout: 30_000 })
-    check((await caseB.textContent()).includes("je veux que l'abonnement prenne effet dès maintenant."), `parent ${cote} : texte de la case, à la troisième personne`)
+    check((await caseB.textContent()).includes(`je veux que ${offre === "pack" ? "l'accès" : "l'abonnement"} prenne effet dès maintenant.`), `parent ${cote} : texte de la case, à la troisième personne`)
+    if (offre === "pack") {
+      await jusqua(() => p.frames().some((f) => f.url().includes("elements-inner-payment")), 30_000)
+      await p.waitForTimeout(2500)
+      const d = await p.evaluate(() => [...document.querySelectorAll(".bas-defile")].map((e) => ({ s: e.scrollHeight, c: e.clientHeight })).concat([{ s: document.scrollingElement.scrollHeight, c: innerHeight }]))
+      check(d.every((x) => x.s <= x.c + 1), `parent ${cote} : rien ne défile, Stripe chargé ${JSON.stringify(d)}`)
+      await p.screenshot({ path: join(CAPTURES, `parent-${cote}.png`) })
+    }
     await jusqua(() => p.frames().some((f) => f.url().includes("elements-inner-payment")), 30_000)
     await p.locator(".pa-accord:not(.pa-demarrage) input").filter({ visible: true }).check()
     await p.locator(".pa-pay").filter({ visible: true }).click()

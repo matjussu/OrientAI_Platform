@@ -6,9 +6,13 @@
  */
 const LIBRES = [".conv-couche .lecture", ".conv-couche nav.side", "nav.side", "[data-fil]", "[data-clairiere-fil]"]
 
-/** Le contenu au repos : une carte qui entre passe sous la fenêtre le temps de son animation, ce n'est pas un débordement. */
+/**
+ * Le contenu au repos : une carte qui entre passe sous la fenêtre le temps de son animation, ce n'est pas un débordement.
+ * Et la police chargée : mesurée le 09/11 sur I10-6-ordi à 1366x650, la police de secours fait 667 px pour 650 (le titre passe sur deux
+ * lignes) et la police du site 650. La CI de #161 a rendu 663 sans que #161 touche l'écran : la mesure tombait avant la police.
+ */
 export async function repos(page) {
-  await page.evaluate(() => Promise.race([Promise.allSettled(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished)), new Promise((f) => setTimeout(f, 3000))]))
+  await page.evaluate(() => Promise.race([Promise.allSettled([document.fonts.ready, ...document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished)]), new Promise((f) => setTimeout(f, 3000))]))
 }
 
 export async function defauts(page) {

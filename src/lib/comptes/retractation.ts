@@ -359,7 +359,8 @@ async function finirUne(id: string): Promise<{ accuse: boolean; rembourse: boole
 }
 
 async function noterPanne(id: string, etape: string, e: unknown): Promise<void> {
-  const msg = (e as Error).message.slice(0, 160)
+  // 500 et non 160 : le refus de Stripe du 09/11 (clé restreinte sans droit de remboursement) était coupé avant la ressource à activer.
+  const msg = (e as Error).message.slice(0, 500)
   console.error(JSON.stringify({ level: "error", retractation: id, etape, erreur: msg }))
   await base().query("UPDATE retractations SET derniere_erreur = $2 WHERE id = $1", [id, `${etape} : ${msg}`])
   if (!sabotage("retractation_panne_muette")) await alerterMatteo("retractation", `Rétractation ${id} : ${etape} en panne (${msg}). Reprise par la tâche quotidienne ; délai légal de remboursement : 14 jours après la déclaration.`)
