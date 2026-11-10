@@ -13,12 +13,14 @@ import "./globals.css"
 // Refonte Clairière, lot 0 : nom de la plateforme dans les métadonnées ; icônes par convention de fichier
 // (src/app/icon.svg, icon.png, apple-icon.png, tirées du symbole officiel). Police : Atkinson Hyperlegible Next
 // servie par src/styles/clairiere/police.css (importée dans globals.css), plus aucune police next/font.
-// Aperçu des liens partagés : socle og et carte large de X (src/lib/apercu.ts).
+// Aperçu des liens partagés : socle og et carte large de X (src/lib/apercu.ts). Texte de l'aperçu choisi par Matteo
+// (14998, 10/11) pour les balises og et twitter ; la balise description, hors de cette décision, est inchangée.
 export const metadata: Metadata = {
   metadataBase: BASE_APERCU,
   ...apercu(
     "Clairière",
     "Plateforme d'orientation augmentée par l'IA pour les étudiants : réponses sourcées, anti-hallucination, accessibilité RGAA 4.1. Aucune inscription, aucun tracking.",
+    "Posez vos questions d'orientation à Claire, gratuitement.",
   ),
 }
 

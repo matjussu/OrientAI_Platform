@@ -13,11 +13,16 @@ const IMAGE = { url: "/clairiere/apercu-liens.png", width: 1200, height: 630, al
 
 export const BASE_APERCU = new URL(URL_SITE)
 
-export function apercu(title: string, description: string): Pick<Metadata, "title" | "description" | "openGraph" | "twitter"> {
+// `descriptionApercu` : texte de l'aperçu seul (og et twitter) quand il diffère de la balise description de la page.
+export function apercu(
+  title: string,
+  description: string,
+  descriptionApercu: string = description,
+): Pick<Metadata, "title" | "description" | "openGraph" | "twitter"> {
   return {
     title,
     description,
-    openGraph: { type: "website", siteName: "Clairière", locale: "fr_FR", title, description, images: [IMAGE] },
-    twitter: { card: "summary_large_image", title, description, images: [IMAGE] },
+    openGraph: { type: "website", siteName: "Clairière", locale: "fr_FR", title, description: descriptionApercu, images: [IMAGE] },
+    twitter: { card: "summary_large_image", title, description: descriptionApercu, images: [IMAGE] },
   }
 }
