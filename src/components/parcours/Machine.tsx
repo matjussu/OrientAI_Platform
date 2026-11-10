@@ -732,7 +732,8 @@ export class Machine extends Component {
     /* La case au paiement (pièce B) : écrite au serveur avant tout paiement ; tant qu'il n'a pas répondu, ni Payer ni portefeuille. Refusée : décochée, et l'écran le dit. */
     v.case_demarrage = s.case_demarrage; v.alerte_case = s.alerte_case;
     const pourParent = s.etape === 'parent';
-    v.txt_case = "J'accepte les conditions de vente et je veux que " + (pourParent ? (mois ? "l'abonnement" : "l'accès") : (mois ? 'mon abonnement' : 'mon accès')) + ' prenne effet dès maintenant.';
+    /* « J'accepte les conditions de vente » : « conditions de vente » est un lien vers la page (pièce D), posé par le générateur ; la suite ici. */
+    v.txt_case_suite = ' et je veux que ' + (pourParent ? (mois ? "l'abonnement" : "l'accès") : (mois ? 'mon abonnement' : 'mon accès')) + ' prenne effet dès maintenant.';
     v.bascule_demarrage = (e) => {
       const oui = e.target.checked;
       const autres = !pourParent || this.state.consent;

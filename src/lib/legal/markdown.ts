@@ -44,7 +44,10 @@ export function markdownVersHtml(md: string): string {
       i += 2
       const corps: string[][] = []
       while (i < lignes.length && /^\s*\|/.test(lignes[i])) corps.push(cellules(lignes[i++]))
-      sortie.push(`<table><thead><tr>${tete.map((c) => `<th>${enLigne(c)}</th>`).join("")}</tr></thead><tbody>${corps.map((r) => `<tr>${r.map((c) => `<td>${enLigne(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`)
+      // data-label : l'en-tête de la colonne, en texte brut, sur chaque cellule. Au téléphone, legal.css en fait des fiches empilées
+      // dont chaque ligne porte son étiquette (Jarvis, 10/11 : la colonne « Combien de temps » sortait de l'écran à 390 px).
+      const etiquette = (j: number) => echapper((tete[j] ?? "").replace(/\*\*|`/g, ""))
+      sortie.push(`<table><thead><tr>${tete.map((c) => `<th>${enLigne(c)}</th>`).join("")}</tr></thead><tbody>${corps.map((r) => `<tr>${r.map((c, j) => `<td data-label="${etiquette(j)}">${enLigne(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`)
       continue
     }
     if (/^\s*[-*]\s+/.test(l)) {

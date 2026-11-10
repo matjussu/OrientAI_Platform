@@ -1,7 +1,5 @@
 # Conditions générales de vente
 
-Version du 9 novembre 2026.
-
 ## 1. Qui vend
 
 Clairière est vendu par Matteo Lepietre, 153 rue Lamarck, 75018 Paris, joignable au 06 88 92 58 86 et à contact@clairiere.eu.

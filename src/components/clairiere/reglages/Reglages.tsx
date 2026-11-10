@@ -26,10 +26,17 @@ import { IcoMenu } from "../icones"
  * Défilement : comme Échéances, la page défile dans un conteneur posé à l'intérieur du cadre de l'atelier, qui garde
  * overflow hidden et porte les fondus (verify/clairiere/defilement.mjs).
  *
- * À propos : « Comment Claire répond ? » et « Confidentialité » renvoient à des pages reportées (README de l'atelier,
- * « Reporté ou écarté ») ; tant qu'elles n'existent pas, ce sont des lignes sans lien (aria-disabled), même rendu.
+ * À propos : « Comment Claire répond ? » renvoie à une page reportée (README de l'atelier, « Reporté ou écarté ») ; tant qu'elle
+ * n'existe pas, c'est une ligne sans lien (aria-disabled), même rendu. Confidentialité et les pages légales ont leur lien (pièce D, 09/11).
  * Décision avant la bascule (liste de Jarvis).
  */
+
+const LIENS_LEGAUX = [
+  ["Confidentialité", "/confidentialite"],
+  ["Conditions d'utilisation", "/conditions-utilisation"],
+  ["Conditions de vente", "/conditions-vente"],
+  ["Mentions légales", "/mentions-legales"],
+] as const
 
 const DUREE_TOAST_MS = 8000
 const CLE_HISTORIQUE = "orientai_history_v2"
@@ -356,7 +363,16 @@ function APropos({ tel }: { tel: boolean }) {
       <h2 id={id}>À PROPOS</h2>
       <div className="regl-carte">
         {reportee("Comment Claire répond ?")}
-        {reportee("Confidentialité")}
+        {/* Pièce D (ordre 2026-11-09-1455) : la confidentialité et les trois autres pages légales existent ; les mentions légales doivent
+            rester facilement accessibles (LCEN, art. 1-1), et c'est ici que le site les liste. */}
+        {LIENS_LEGAUX.map(([titre, href]) => (
+          <Link key={href} className="regl-ligne lien" href={href}>
+            <span>
+              <b>{titre}</b>
+            </span>
+            <IcoSuite />
+          </Link>
+        ))}
         <Link className="regl-ligne lien" href="/accessibilite">
           <span>
             <b>Accessibilité</b>

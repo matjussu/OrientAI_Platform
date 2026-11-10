@@ -102,6 +102,9 @@ try {
     await caseB.waitFor({ timeout: 30_000 })
     check((await caseB.textContent()).includes("J'accepte les conditions de vente et je veux que mon abonnement prenne effet dès maintenant."), `${cote} : texte de la case, celui de Matteo`)
     check(!(await caseB.textContent()).includes("remboursement"), `${cote} : plus de ligne sous la case (Matteo 14892)`)
+    // Pièce D : « conditions de vente » de la case mène à la page, dans un nouvel onglet ; le pied ne dit plus « En payant, vous acceptez ».
+    check((await caseB.getByRole("link", { name: "conditions de vente" }).getAttribute("href")) === "/conditions-vente", `${cote} : « conditions de vente » de la case mène à la page`)
+    check(((await p.locator(".pa-pied").filter({ visible: true }).first().textContent()) ?? "").trim() === "Paiement sécurisé.", `${cote} : le pied dit seulement « Paiement sécurisé. »`)
     // Le titre n'est plus recouvert par la carte de l'offre (Matteo 14892, point 7) : au téléphone, la carte visible commence sous le
     // titre et finit avant le panneau. À l'ordinateur, carte et panneau sont côte à côte : sans objet.
     if (cote === "tel") {

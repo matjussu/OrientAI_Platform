@@ -1,0 +1,28 @@
+/* Pages légales (ordre 2026-11-09-1455, pièce D) : le texte rendu par src/lib/legal/markdown.ts, aux couleurs et à la police de la coquille V3.
+   Portée : .legal-texte seulement. Lisibilité d'abord : ligne de 72 caractères au plus à l'ordinateur, 16 px, interligne 1,55. */
+.legal-texte { max-width: 72ch; color: #1F3D2B; font-size: 16px; line-height: 1.55; overflow-wrap: anywhere; }
+.legal-texte > :first-child { margin-top: 0; }
+.legal-texte h2 { margin: 30px 0 8px; font-size: 21px; line-height: 1.25; letter-spacing: -.01em; color: #14352A; }
+.legal-texte h3 { margin: 22px 0 6px; font-size: 17px; line-height: 1.3; color: #14352A; }
+.legal-texte p { margin: 0 0 12px; }
+.legal-texte ul { margin: 0 0 12px; padding-left: 22px; }
+.legal-texte li { margin: 4px 0; }
+.legal-texte blockquote { margin: 14px 0; padding: 10px 14px; border-left: 3px solid #127A49; border-radius: 0 10px 10px 0; background: #FFFEFA; }
+.legal-texte blockquote > :last-child { margin-bottom: 0; }
+.legal-texte table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; margin: 12px 0 16px; font-size: 15px; }
+/* Au téléphone, le tableau défile en largeur plutôt que de couper les mots (« Premi-um », capture du 09/11). */
+.legal-texte table { overflow-wrap: normal; }
+.legal-texte th, .legal-texte td { min-width: 7em; border: 1px solid #DCE8DE; padding: 7px 9px; text-align: left; vertical-align: top; }
+.legal-texte th { background: #EEF5EF; }
+/* Au téléphone, chaque ligne d'un tableau devient une fiche (Jarvis, 10/11) : la première cellule en titre, les autres en lignes
+   étiquetées par l'en-tête de leur colonne (data-label, posé par markdown.ts). Mesuré le 10/11 à 390 px : en tableau, la colonne
+   « Combien de temps » de la politique commençait hors de l'écran. L'ordinateur garde le tableau. */
+.cq-tel .legal-texte table, .cq-tel .legal-texte tbody, .cq-tel .legal-texte tr, .cq-tel .legal-texte td { display: block; width: auto; min-width: 0; overflow: visible; }
+.cq-tel .legal-texte table { margin: 12px 0 16px; font-size: 15px; }
+.cq-tel .legal-texte thead { display: none; }
+.cq-tel .legal-texte tr { margin: 0 0 10px; padding: 12px 14px; border: 1px solid #DCE8DE; border-radius: 14px; background: #FFFEFA; }
+.cq-tel .legal-texte td { border: 0; padding: 0; overflow-wrap: anywhere; }
+.cq-tel .legal-texte td + td { margin-top: 6px; }
+.cq-tel .legal-texte td:first-child { margin-bottom: 8px; font-size: 16px; font-weight: 700; color: #14352A; }
+.cq-tel .legal-texte td + td::before { content: attr(data-label); display: block; font-size: 12.5px; font-weight: 700; letter-spacing: .01em; color: #4A5C50; }
+.legal-texte code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92em; }
