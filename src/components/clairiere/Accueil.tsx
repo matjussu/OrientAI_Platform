@@ -8,7 +8,7 @@ import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type
 
 import { useProfile } from "@/contexts/profile-context"
 import donnees from "@/lib/clairiere/donnees-atelier.json"
-import { phraseDate, prochainesDates } from "@/lib/clairiere/dates"
+import { jourIso, phraseDate, prochainesDates } from "@/lib/clairiere/dates"
 import { prenomAffiche } from "@/lib/clairiere/prenom"
 import { CLE_RENDEZ_VOUS, lireRendezVous, type RendezVous } from "@/lib/clairiere/rendez-vous"
 import { noterEnvoi } from "@/lib/clairiere/scene"
@@ -33,6 +33,10 @@ import { ViewTransition } from "./ViewTransition"
  */
 interface Props {
   onSubmit: (question: string) => void
+  /** Prototype de la frise (route /prototypes/frise, ordre 2026-11-10-2101) : remplace le dessin de « Vos dates ». Absent en prod. */
+  dessinFrise?: (p: { id: string; dates: ReturnType<typeof prochainesDates>; aujourdhui: Date; heureRdv: string | null }) => ReactNode
+  /** Prototype de la frise : nom du dessin posé sur la carte de date du téléphone (data-dessin). Absent en prod. */
+  dessinCarte?: string
 }
 
 // Une suggestion est un lien (comme dans l'atelier) vers l'accueil avec la question pré-remplie ; le clic remplit
@@ -156,7 +160,7 @@ function Salut({ taille, centre }: { taille: string; centre: boolean }) {
   )
 }
 
-export function AccueilOrdi({ onSubmit }: Props) {
+export function AccueilOrdi({ onSubmit, dessinFrise }: Props) {
   const { repliee, basculerRepli, aujourdhui } = useCoquille()
   const { moi } = useDroits()
   // V3 (ordre 2026-11-06-1535) : un visiteur sans compte voit les trois cartes de la maquette à la place de la frise.
@@ -226,6 +230,8 @@ export function AccueilOrdi({ onSubmit }: Props) {
         <RaccourcisV3 />
       ) : dates.length === 0 ? (
         <Raccourcis />
+      ) : dessinFrise ? (
+        dessinFrise({ id, dates, aujourdhui, heureRdv: rdv?.heure ? heureAffichee(rdv.heure) : null })
       ) : (
       <section className="frise" aria-labelledby={`fr-${id}`} style={{ height: "196px", flex: "none" }}>
         <div className="frise-tete">
@@ -251,7 +257,7 @@ export function AccueilOrdi({ onSubmit }: Props) {
   )
 }
 
-export function AccueilTel({ onSubmit }: Props) {
+export function AccueilTel({ onSubmit, dessinCarte }: Props) {
   const { ouvrirMenu, aujourdhui, version } = useCoquille()
   // V3 au téléphone (ordre 2026-11-07-2016) : la coquille la pose toujours ; la branche « sinon » garde le rendu de main.
   const v3 = version === 3
@@ -307,7 +313,7 @@ export function AccueilTel({ onSubmit }: Props) {
         {v3 && <FondV3 portrait />}
         <Salut taille="40px" centre={false} />
         {prochaine && !sansCarte && (
-          <Link className="acc-date" href={estRdv ? "/rendez-vous" : "/echeances"} style={{ display: "flex", alignItems: "center", gap: "14px", padding: "12px 14px", borderRadius: "16px", background: "#FBF9F3", color: "#1F3D2B", textDecoration: "none", boxShadow: "0 10px 24px -14px rgba(0,0,0,.6)", paddingRight: "17px", paddingLeft: "17px", marginRight: "0px", marginLeft: "0px", marginTop: "11px", marginBottom: "11px" }}>
+          <Link className="acc-date" data-dessin={dessinCarte} data-leve={dessinCarte && (Date.parse(prochaine.date) - Date.parse(jourIso(aujourdhui))) / 86_400_000 <= 14 ? "" : undefined} href={estRdv ? "/rendez-vous" : "/echeances"} style={{ display: "flex", alignItems: "center", gap: "14px", padding: "12px 14px", borderRadius: "16px", background: "#FBF9F3", color: "#1F3D2B", textDecoration: "none", boxShadow: "0 10px 24px -14px rgba(0,0,0,.6)", paddingRight: "17px", paddingLeft: "17px", marginRight: "0px", marginLeft: "0px", marginTop: "11px", marginBottom: "11px" }}>
             <span className="acc-date-pt" style={{ width: "12px", height: "12px", flex: "none", borderRadius: "99px", background: "#E8B04B", boxShadow: "0 0 0 4px rgba(232,176,75,.25)" }} />
             <span style={{ flex: "1", display: "flex", flexDirection: "column", gap: "1px" }}>
               <span className="acc-date-lib" style={{ fontSize: "12px", fontWeight: "700", letterSpacing: "0.05em", color: "rgb(122, 84, 16)" }}>{estRdv ? "VOTRE RENDEZ-VOUS" : "PROCHAINE DATE PARCOURSUP"}</span>

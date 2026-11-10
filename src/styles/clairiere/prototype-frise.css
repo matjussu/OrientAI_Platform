@@ -1,0 +1,204 @@
+/* PROTOTYPE, à jeter (ordre 2026-11-10-2101) : trois dessins de la frise « Vos dates » (FriseVariantes.tsx) et la carte
+   de date du téléphone assortie. Jetons de la base V3 (base-v3.css). Interdits de Matteo : dégradé, halo, verre, ombre
+   floue. Le sélecteur (PICKER.md du skill prototype d'Emil Kowalski) est recopié tel quel en bas de fichier. */
+
+/* ---------- Commun ---------- */
+.cq-ordi[data-version="3"] .pf { position: relative; display: flex; flex-direction: column; overflow: hidden; }
+.cq-ordi[data-version="3"] .pf .frise-tete { align-items: center; }
+.cq-ordi[data-version="3"] .pf .frise-tete h2 { line-height: 22px; letter-spacing: -.02em; }
+.cq-ordi[data-version="3"] .pf .frise-tete a { font-size: 14px; line-height: 22px; }
+.cq-ordi[data-version="3"] .pf ol { list-style: none; margin: 0; padding: 0; }
+.pf .pf-texte { display: flex; flex-direction: column; }
+.cq-ordi[data-version="3"] .pf .pf-date { font-weight: 700; color: var(--v3-encre); font-variant-numeric: tabular-nums; }
+.cq-ordi[data-version="3"] .pf .pf-quoi { font-weight: 600; color: var(--v3-encre); }
+.cq-ordi[data-version="3"] .pf .pf-dans { font-size: 13px; color: var(--v3-encre-2); }
+.cq-ordi[data-version="3"] .pf [data-prochaine] .pf-date,
+.cq-ordi[data-version="3"] .pf [data-prochaine] .pf-b-chiffre { color: var(--v3-vert); }
+
+/* Soleil : demi-disque de 18 px posé par sa base ; la prochaine date en jaune, 22 px ; levée, un disque entier. */
+.pf-soleil { --s: 18px; display: block; width: var(--s); height: calc(var(--s) / 2); border-radius: var(--s) var(--s) 0 0; background: var(--v3-vert); transform-origin: 50% 100%; }
+.pf-soleil[data-prochaine] { --s: 22px; background: var(--v3-soleil); }
+.pf-soleil[data-leve] { height: var(--s); border-radius: 50%; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .pf-soleil { transition: transform 200ms cubic-bezier(.23,1,.32,1); }
+  .pf li:hover .pf-soleil { transform: translateY(-3px); }
+}
+
+/* ---------- Échelle : le trait est le temps ----------
+   Zone sous l'en-tête, 126 px ; l'axe à mi-hauteur (63 px), d'un bord à l'autre du contenu. Un jalon est un point sans
+   largeur posé à sa place (--x de 0 à 1) ; son soleil est centré dessus, son texte est un drapeau dont la hampe (le
+   bord gauche, ou droit au-delà de 72 %) part du soleil. Haut : le texte finit au sommet du soleil ; bas : il commence
+   sous l'axe. Les jalons alternent haut et bas. */
+.pf-a .pf-a-zone { position: relative; flex: 1; margin-top: 6px; --axe: 63px; --r: 11px; }
+.pf-a .pf-a-axe { position: absolute; left: 0; right: 0; top: var(--axe); height: 2px; background: var(--v3-vert); }
+.pf-a .pf-a-cran { position: absolute; top: -3px; width: 2px; height: 8px; margin-left: -1px; left: calc(var(--r) + var(--x) * (100% - 2 * var(--r))); background: color-mix(in srgb, var(--v3-vert) 45%, var(--v3-blanc)); }
+.pf-a .pf-a-jalons { position: absolute; inset: 0; }
+.pf-a .pf-a-jalon { position: absolute; top: 0; bottom: 0; width: 0; left: calc(var(--r) + var(--x) * (100% - 2 * var(--r))); }
+.pf-a .pf-soleil { position: absolute; left: calc(var(--s) / -2); bottom: calc(100% - var(--axe)); }
+.pf-a .pf-texte { position: absolute; left: -1px; padding-left: 10px; border-left: 2px solid var(--v3-ligne); white-space: nowrap; }
+.pf-a [data-ancre="fin"] .pf-texte { left: auto; right: -1px; padding: 0 10px 0 0; border-left: 0; border-right: 2px solid var(--v3-ligne); text-align: right; align-items: flex-end; }
+.pf-a [data-cote="haut"] .pf-texte { bottom: calc(100% - var(--axe) + 13px); padding-bottom: 0; }
+.pf-a [data-cote="bas"] .pf-texte { top: calc(var(--axe) + 2px); padding-top: 10px; }
+.pf-a [data-cote="haut"] .pf-texte::after { content: ""; position: absolute; left: -2px; bottom: -13px; width: 2px; height: 13px; background: var(--v3-ligne); }
+.pf-a [data-ancre="fin"][data-cote="haut"] .pf-texte::after { left: auto; right: -2px; }
+.cq-ordi[data-version="3"] .pf-a .pf-date { font-size: 20px; line-height: 24px; letter-spacing: -.03em; }
+.cq-ordi[data-version="3"] .pf-a .pf-quoi { font-size: 14px; line-height: 19px; }
+
+/* ---------- Agenda : la colonne fait la date ----------
+   Colonnes égales (--n), filet vertical de 1 px entre deux colonnes, 24 px de part et d'autre. Dans une colonne : le
+   chiffre du jour (44 px, interlettrage serré) et son mois sur la même ligne de base ; un bout d'horizon de la largeur
+   du texte, le soleil posé à son bord gauche ; puis le libellé. Tout part du même bord gauche. */
+.pf-b .pf-b-grille { flex: 1; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin-top: 16px; }
+.pf-b .pf-b-col { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 0 24px; }
+.pf-b .pf-b-col:first-child { padding-left: 0; }
+.pf-b .pf-b-col:last-child { padding-right: 0; }
+.pf-b .pf-b-col + .pf-b-col { box-shadow: inset 1px 0 0 var(--v3-ligne); }
+.pf-b .pf-b-jour { display: flex; align-items: baseline; gap: 8px; height: 44px; }
+.cq-ordi[data-version="3"] .pf-b .pf-b-chiffre { font-size: 44px; line-height: 44px; font-weight: 700; letter-spacing: -.045em; color: var(--v3-encre); font-variant-numeric: tabular-nums; }
+.pf-b .pf-b-chiffre sup { font-size: 16px; letter-spacing: 0; vertical-align: 1.15em; margin-left: 1px; line-height: 0; }
+.cq-ordi[data-version="3"] .pf-b .pf-b-mois { font-size: 16px; font-weight: 700; color: var(--v3-encre-2); letter-spacing: -.01em; }
+.pf-b .pf-b-horizon { position: relative; display: block; height: 11px; margin-top: 12px; border-bottom: 2px solid var(--v3-vert); }
+.pf-b .pf-soleil { position: absolute; left: 0; bottom: 0; }
+.cq-ordi[data-version="3"] .pf-b .pf-quoi { margin-top: 12px; font-size: 14.5px; line-height: 20px; }
+.pf-b .pf-dans { margin-top: 2px; }
+
+/* ---------- Horizon : une ligne de sol d'un bord du bloc à l'autre ----------
+   Le sol (vert doux, 30 px) remplit le bas du bloc, l'horizon est son bord haut (2 px vert), du bord gauche au bord droit
+   du bloc. Quatre places égales posées dessus, 24 px entre elles, alignées sur le contenu de l'en-tête ; chaque soleil
+   sous le premier caractère de sa date, tous les textes finissent 14 px au-dessus du soleil. */
+.pf-c { --sol: 30px; }
+.pf-c::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--sol); background: var(--v3-vert-doux); }
+.pf-c .pf-c-horizon { position: absolute; z-index: 1; left: 0; right: 0; bottom: var(--sol); height: 2px; background: var(--v3-vert); }
+.pf-c .pf-c-places { position: absolute; z-index: 1; left: 26px; right: 26px; bottom: calc(var(--sol) + 2px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 24px; align-items: end; }
+.pf-c .pf-c-place { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; min-width: 0; }
+.cq-ordi[data-version="3"] .pf-c .pf-date { font-size: 24px; line-height: 28px; letter-spacing: -.035em; }
+.cq-ordi[data-version="3"] .pf-c .pf-quoi { font-size: 14.5px; line-height: 20px; }
+
+/* ---------- Téléphone : la carte de la prochaine date, au dessin de chaque direction ----------
+   L'accueil du téléphone n'a pas de frise (structure de main) : seul le repère de sa carte change. */
+.cq-tel[data-version="3"] .acc-date[data-dessin] .acc-date-pt { position: relative; }
+.cq-tel[data-version="3"] .acc-date[data-dessin][data-leve] .acc-date-pt { height: 18px !important; border-radius: 50% !important; }
+/* Échelle : le soleil sur un bout d'axe de 34 px, centré dessus. */
+.cq-tel[data-version="3"] .acc-date[data-dessin="echelle"] .acc-date-pt { box-shadow: none !important; margin: 0 8px; align-self: center; }
+.cq-tel[data-version="3"] .acc-date[data-dessin="echelle"] .acc-date-pt::after { content: ""; position: absolute; left: -8px; right: -8px; bottom: -2px; height: 2px; background: var(--v3-vert); }
+/* Agenda : le soleil sur son horizon, puis un filet vertical avant le texte. */
+.cq-tel[data-version="3"] .acc-date[data-dessin="agenda"] { gap: 0 !important; }
+.cq-tel[data-version="3"] .acc-date[data-dessin="agenda"] .acc-date-pt { box-shadow: none !important; margin-right: 18px; }
+.cq-tel[data-version="3"] .acc-date[data-dessin="agenda"] .acc-date-pt::after { content: ""; position: absolute; left: -3px; right: -3px; bottom: -2px; height: 2px; background: var(--v3-vert); }
+.cq-tel[data-version="3"] .acc-date[data-dessin="agenda"] .acc-date-pt + span { padding-left: 16px; box-shadow: inset 1px 0 0 var(--v3-ligne); margin-right: 14px; }
+/* Horizon : sol et horizon au bas de la carte, d'un bord à l'autre ; le soleil posé dessus, sous le début du texte. */
+.cq-tel[data-version="3"] .acc-date[data-dessin="horizon"] { position: relative; overflow: hidden; padding-bottom: 34px !important; }
+.cq-tel[data-version="3"] .acc-date[data-dessin="horizon"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: var(--v3-vert-doux); box-shadow: 0 -2px 0 var(--v3-vert); }
+.cq-tel[data-version="3"] .acc-date[data-dessin="horizon"] .acc-date-pt { position: absolute !important; left: 17px; bottom: 14px; box-shadow: none !important; }
+
+/* ---------- Sélecteur : PICKER.md, recopié tel quel ---------- */
+.proto-picker {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(10, 10, 10, 0.82);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: blur(12px) saturate(1.4);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+    0 8px 24px rgba(0, 0, 0, 0.24),
+    0 2px 6px rgba(0, 0, 0, 0.12);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 13px;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.proto-picker-highlight {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  height: 28px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  will-change: transform;
+}
+
+.proto-picker[data-ready] .proto-picker-highlight {
+  transition:
+    transform 250ms cubic-bezier(0.23, 1, 0.32, 1),
+    width 250ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proto-picker[data-ready] .proto-picker-highlight { transition: none; }
+}
+
+.proto-picker-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.55);
+  font: inherit;
+  cursor: pointer;
+  transition: color 150ms ease-out;
+}
+
+.proto-picker-item:hover {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.proto-picker-item:active {
+  transform: scale(0.97);
+}
+
+.proto-picker-item:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.4);
+  outline-offset: 2px;
+}
+
+.proto-picker-item[data-active] {
+  color: #fff;
+}
+
+.proto-picker-divider {
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.proto-picker-replay {
+  padding: 0 10px;
+  font-size: 14px;
+}
+
+.proto-picker[data-position="top"] {
+  bottom: auto;
+  top: 24px;
+}
+
+/* Échelle : soleil au-dessus de la hampe ; un soleil levé repousse son texte d'autant. */
+.pf-a .pf-soleil { z-index: 1; }
+.pf-a .pf-a-zone { --axe: 66px; }
+.pf-a [data-cote="haut"]:has(.pf-soleil[data-leve]) .pf-texte { bottom: calc(100% - var(--axe) + 26px); }
+.pf-a [data-cote="haut"]:has(.pf-soleil[data-leve]) .pf-texte::after { bottom: -26px; height: 26px; }
+
+/* Horizon : le soleil est posé à part (absolu), pour que tous les textes finissent à la même hauteur quel que soit le
+   soleil (levé ou non, 18 ou 22 px) ; la place réserve la hauteur d'un demi-soleil de 22 px plus 14 px. */
+.pf-c .pf-c-place { position: relative; gap: 0; padding-bottom: 25px; }
+.pf-c .pf-soleil { position: absolute; left: 0; bottom: 0; }
+
+/* Agenda : plus d'air sous l'en-tête ; le « er » de « 1er » s'aligne sur le haut des capitales du chiffre (44 px :
+   hauteur de capitale d'environ 31 px, supposée pour cette police, à vérifier sur capture). */
+.cq-ordi[data-version="3"] .pf-b .pf-b-grille { margin-top: 24px; }
+.pf-b .pf-b-chiffre sup { font-size: 15px; vertical-align: baseline; position: relative; top: -18px; line-height: 1; margin-left: 2px; }
