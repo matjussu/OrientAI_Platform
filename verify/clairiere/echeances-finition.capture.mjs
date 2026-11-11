@@ -25,8 +25,8 @@
  *            Prochaine étape ;
  *   refaire  « Remettre à faire » (cas coché) : l'étape quitte « Déjà fait » et revient dans son mois ;
  *   survol   à la souris, la carte survolée prend le fond vert doux ; au téléphone (hover: none), rien.
- * Leviers de falsification (SONDES=1, chacun doit rougir sa sonde) : SABOTAGE=lien (lien non étiré), coche (coche
- * sous le lien étiré), saut (ligne sans transition), barre (clic de la barre intercepté avant React) ; et sur les
+ * Leviers de falsification (SONDES=1, chacun doit rougir sa sonde) : SABOTAGE=lien (lien non étiré), coche (lien
+ * étiré au-dessus de la coche), saut (ligne sans transition), barre (clic de la barre intercepté avant React) ; et sur les
  * images fixes SABOTAGE=grille (une date décalée de 3 px).
  * VIDEO=1 : enregistre une courte séquence (survol, coche, barre, remettre à faire) dans <sortie>/video/.
  * Sortie : resultats.json, une ligne par cas ; code de sortie 1 si une mesure ou une sonde est hors règle.
@@ -54,7 +54,9 @@ const CAS = [
 
 const SABOTAGES_CSS = {
   lien: ".ech-titre::after { display: none !important }",
-  coche: ".ech-ligne .coche { position: static !important; z-index: auto !important }",
+  // Le lien étiré passe au-dessus de la coche. Première version (coche en position static, 11/11) : son fond ::before
+  // couvrait alors toute la carte et c'est la sonde « carte » qui rougissait, pas « coche » : levier refait.
+  coche: ".ech-titre::after { z-index: 2 !important }",
   saut: ".ech-item, .mois-e { transition: none !important }",
 }
 
@@ -96,7 +98,9 @@ async function mesurer(page, vue) {
     const deborde = Math.max(0, document.documentElement.scrollWidth - window.innerWidth)
     if (!racine) return { deborde, absente: true }
     if (sabotage === "grille") {
-      const q = racine.querySelectorAll(".ech-ligne:not(.faite) .ech-quand")
+      // Une cellule que le contrôle mesure à cette taille : la date à l'ordinateur, le texte au téléphone (la première
+      // version décalait la date, que le téléphone n'a pas en colonne : restée verte, 11/11).
+      const q = racine.querySelectorAll(tel ? ".ech-ligne:not(.faite) .ech-quoi" : ".ech-ligne:not(.faite) .ech-quand")
       if (q[1]) q[1].style.transform = "translateX(3px)"
     }
     const visible = (e) => {
@@ -200,6 +204,17 @@ async function capturer(nav, cas) {
 
 // ---------- Sondes d'interaction ----------
 
+/**
+ * Clic de souris aux coordonnées de l'élément, comme un élève : locator.click() refuse un élément couvert et expire
+ * (mesuré le 11/11 : le levier « coche » faisait planter la sonde au lieu de la rougir), alors qu'un vrai clic atteint
+ * ce qui est dessus. C'est ce qui est dessus que les sondes doivent voir.
+ */
+async function cliquer(page, loc) {
+  await loc.scrollIntoViewIfNeeded()
+  const b = await loc.boundingBox()
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2)
+}
+
 const etat = (page, vue) =>
   page.evaluate((vue) => {
     const racine = document.querySelector(`${vue} main`)
@@ -213,7 +228,10 @@ async function sondeCarte(nav) {
   const lien = await ligne.locator("a.ech-titre").getAttribute("href")
   const pages = []
   ctx.on("page", (p) => pages.push(p))
-  await ligne.locator(".ech-quoi > span").first().click()
+  // Un vrai clic de souris aux coordonnées du texte : locator.click() refuse un élément couvert, et c'est justement le
+  // lien étiré qui le couvre (« <a class=ech-titre> intercepts pointer events », 11/11).
+  const b = await ligne.locator(".ech-quoi > span").last().boundingBox()
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2)
   await page.waitForTimeout(800)
   const urls = pages.map((p) => p.url())
   await ctx.close()
@@ -241,12 +259,15 @@ async function sondeCoche(nav, { reduit = false, reprise = false } = {}) {
     }
     requestAnimationFrame(pas)
   }, vue)
-  await cible.locator(".coche").click()
+  await cliquer(page, cible.locator(".coche"))
   // Juste après le clic : la ligne cochée est-elle encore là, marquée sortante ?
   const a100 = await page.evaluate((vue) => ({ sortante: !!document.querySelector(`${vue} .mois-e:not([aria-label]) .ech-item[data-sortant]`) }), vue)
   if (reprise) {
     await page.waitForTimeout(50)
-    await page.locator(`${vue} .mois-e:not([aria-label]) .ech-item[data-sortant] .coche`).first().click()
+    // Sans ligne sortante (le premier clic n'a pas coché : levier « coche »), rien à reprendre : la sonde rougit sur
+    // la page ouverte au lieu d'attendre un élément absent.
+    const sortante = page.locator(`${vue} .mois-e:not([aria-label]) .ech-item[data-sortant] .coche`).first()
+    if (await sortante.count()) await cliquer(page, sortante)
   }
   await page.waitForTimeout(100)
   const remplie = await page.evaluate((vue) => {
@@ -280,7 +301,7 @@ async function sondeBarre(nav, { clavier = false, texte = "Demande de bourse", a
   if (clavier) {
     await barre.focus()
     await page.keyboard.press("Enter")
-  } else await barre.click()
+  } else await cliquer(page, barre)
   await page.waitForTimeout(250)
   const repere = await page.evaluate((id) => !!document.querySelector(`#o-etape-${id}[data-repere], .prochaine[data-etape="${id}"][data-repere]`), attendu)
   await page.waitForTimeout(700)
@@ -298,7 +319,7 @@ async function sondeBarre(nav, { clavier = false, texte = "Demande de bourse", a
 async function sondeRefaire(nav) {
   const { ctx, page, vue } = await ouvrir(nav, CAS[1], { reduit: false })
   const avant = await etat(page, vue)
-  await page.locator(`${vue} .mois-e[aria-label="Déjà fait"] .btn-refaire`).first().click()
+  await cliquer(page, page.locator(`${vue} .mois-e[aria-label="Déjà fait"] .btn-refaire`).first())
   await page.waitForTimeout(700)
   const apres = await etat(page, vue)
   const parti = avant.faits.find((f) => !apres.faits.includes(f))
@@ -314,7 +335,10 @@ async function sondeSurvol(nav) {
   const fond = () => carte.locator(".ech-ligne").evaluate((e) => getComputedStyle(e).backgroundColor)
   const repos = await fond()
   if (!tel) await carte.hover()
-  else await carte.locator(".ech-quoi > span").first().dispatchEvent("pointerover")
+  else {
+    const b = await carte.locator(".ech-quoi > span").last().boundingBox()
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2)
+  }
   await page.waitForTimeout(300)
   const survol = await fond()
   await ctx.close()
