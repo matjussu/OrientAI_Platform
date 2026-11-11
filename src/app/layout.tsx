@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next"
 
 import { LienEvitement } from "@/components/clairiere/LienEvitement"
+// PROTOTYPE (branche maquette/reglages-compte, ordre 2026-11-11-0050) : sélecteur des variantes de Réglages et Mon compte, hors production.
+import { SelecteurRC } from "@/components/clairiere/prototype-rc/SelecteurRC"
 import { CompletionsProvider } from "@/contexts/completions-context"
 import { ConversationsProvider } from "@/contexts/conversations-context"
 import { DroitsProvider } from "@/contexts/droits-context"
@@ -42,7 +44,10 @@ export default function RootLayout({
           <CompletionsProvider>
             <ConversationsProvider>
               <PossibilitesProvider>
-                <DroitsProvider>{children}</DroitsProvider>
+                <DroitsProvider>
+                  {children}
+                  {process.env.NODE_ENV !== "production" && <SelecteurRC />}
+                </DroitsProvider>
               </PossibilitesProvider>
             </ConversationsProvider>
           </CompletionsProvider>

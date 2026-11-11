@@ -1,0 +1,58 @@
+/* PROTOTYPE (branche maquette/reglages-compte, ordre 2026-11-11-0050), variante « Colonne ».
+   L'idée : une seule colonne centrée, comme les réglages d'un téléphone ; on lit de haut en bas, et l'offre de Mon compte
+   devient un bandeau en tête de la colonne.
+   Axe : la disposition (une colonne de lecture au lieu de deux colonnes inégales).
+   Style seulement : aucun bloc, libellé, lien ni texte ne change ; l'ordre de lecture est celui du DOM de main.
+   Interdits de Matteo tenus : ni dégradé, ni halo, ni verre, ni texture ; ombres en socles pleins sans flou. */
+
+/* ---------- Commun aux deux pages, ordinateur et téléphone ---------- */
+html[data-proto-rc="colonne"] :is(.cq-ordi, .cq-tel)[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) {
+  /* Titres de groupe : en minuscules avec majuscule initiale (« Vos données »), plus lisibles que les capitales espacées,
+     alignés sur le texte des lignes. Le texte du DOM reste « VOS DONNÉES » : c'est la feuille qui l'écrit autrement. */
+  & .regl-bloc > h2 { text-transform: lowercase; letter-spacing: 0; font-size: 15px; font-weight: 700; color: var(--v3-encre-2); padding-inline: 20px; }
+  & .regl-bloc > h2::first-letter { text-transform: uppercase; }
+  & .regl-bloc { gap: 8px; }
+  /* Surfaces : blanches, coins de 18, un trait de contour au lieu d'une bordure (même place, plus net). */
+  & .regl-carte { border: 0; box-shadow: 0 0 0 1px var(--v3-ligne); }
+  /* Séparateurs en retrait, comme une liste groupée : ils partent du texte, pas du bord. */
+  & .regl-ligne { position: relative; padding-inline: 20px; }
+  & .regl-ligne + .regl-ligne { border-top: 0; }
+  & .regl-ligne + .regl-ligne::before { content: ""; position: absolute; left: 20px; right: 0; top: 0; height: 1px; background: var(--v3-ligne); }
+  /* Ce qui ne se défait pas : la ligne « Supprimer mon compte » prend le rouge dès son titre. */
+  & .regl-ligne:has(> .co-danger) b { color: #A92409; }
+  /* « Comment Claire répond ? » ne mène encore nulle part (aria-disabled) : flèche grise, comme au téléphone de main. */
+  & .regl-ligne.lien[aria-disabled="true"] > svg { color: var(--v3-encre-2); opacity: .55; }
+}
+
+/* ---------- Réglages, ordinateur : la colonne centrée ---------- */
+html[data-proto-rc="colonne"] .cq-ordi[data-version="3"][data-ecran="reglages"] {
+  & .regl-defile > * { width: 100%; max-width: 680px; margin-inline: auto; box-sizing: border-box; }
+  & .regl-grille { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  & .regl-col { gap: 30px; }
+  & .regl-ligne.lien { min-height: 52px; }
+}
+
+/* ---------- Mon compte, ordinateur : bandeau d'offre puis la colonne ---------- */
+html[data-proto-rc="colonne"] .cq-ordi[data-version="3"][data-ecran="compte"] {
+  & .co-grille { grid-template-columns: minmax(0, 1fr) !important; width: 100%; max-width: 680px; margin-inline: auto; box-sizing: border-box; padding: 26px 0 48px !important; gap: 30px !important; }
+  & .co-gauche { padding-bottom: 0; gap: 14px !important; }
+  & .co-droite { max-width: none; gap: 30px !important; }
+  /* Code reprend sa place du DOM, entre Paiement et Notifications : plus besoin de le poser à gauche. */
+  & .co-droite > .regl-bloc[aria-labelledby="g-code"] { position: static; width: auto; }
+
+  /* La carte de l'offre devient un bandeau : le texte à gauche, le bois à droite, sa couleur gardée. */
+  & .co-carte { height: 236px !important; }
+  & .co-carte > div { padding: 24px 28px !important; }
+  & .co-carte > div > div:nth-child(2) { font-size: 44px !important; letter-spacing: -.045em !important; max-width: 56%; }
+  & .co-carte > div > p { max-width: 50%; font-size: 15.5px !important; }
+  & .co-carte > div > div:last-child:has(> .co-b) { max-width: 240px; }
+  & .co-carte > div > div:first-child > span:last-child { margin-right: 0; }
+  & .co-carte .of-bois { left: auto !important; width: 380px; height: 190px !important; }
+  /* « Se déconnecter » : un bouton à sa taille, sous le bandeau, au lieu d'une barre pleine largeur. */
+  & .co-gauche > .co-b { align-self: flex-start; width: auto; height: 40px; padding-inline: 22px; }
+
+  & .regl-ligne { min-height: 52px; }
+}
+
+/* ---------- Téléphone : déjà une colonne ; mêmes titres, mêmes séparateurs, même rouge ---------- */
+html[data-proto-rc="colonne"] .cq-tel[data-version="3"][data-ecran="compte"] .co-carte > div > div:nth-child(2) { letter-spacing: -.045em !important; }

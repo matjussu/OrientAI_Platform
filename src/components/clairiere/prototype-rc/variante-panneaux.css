@@ -1,0 +1,70 @@
+/* PROTOTYPE (branche maquette/reglages-compte, ordre 2026-11-11-0050), variante « Panneaux ».
+   L'idée : chaque groupe a sa surface et sa couleur selon son rôle ; d'un coup d'oeil on voit ce qui sert souvent (blanc,
+   posé sur un socle), ce qui touche à l'argent (soleil doux), ce qui est rare (gris doux) et ce qui ne se défait pas (rouge).
+   Axe : la hiérarchie par les surfaces (couleur et relief), deux colonnes gardées et remplies.
+   Style seulement : aucun bloc, libellé, lien ni texte ne change.
+   Interdits de Matteo tenus : ni dégradé, ni halo, ni verre, ni texture ; ombres en socles pleins sans flou. */
+
+/* ---------- Commun aux deux pages, ordinateur et téléphone ---------- */
+html[data-proto-rc="panneaux"] :is(.cq-ordi, .cq-tel)[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) {
+  --pn-rouge: #A92409;
+  --pn-rouge-doux: #FBEDE9;
+  --pn-rouge-trait: #F1C9BE;
+  & .regl-bloc > h2 { padding-left: 4px; }
+  /* Par défaut, un groupe est une surface blanche posée sur un socle plein : c'est ce qui sert. */
+  & .regl-carte { border: 0; border-radius: var(--v3-r-bloc); box-shadow: 0 0 0 1px var(--v3-ligne), 0 3px 0 var(--v3-socle); }
+  & .regl-ligne { padding-inline: 18px; }
+  /* Ce qui est rare (À propos, Notifications, Vos données) : gris doux, sans socle, il ne demande rien. */
+  & .regl-bloc:is([aria-labelledby^="g-propos"], [aria-labelledby="g-notif"], [aria-labelledby="g-don"]) .regl-carte { background: var(--v3-gris-doux); box-shadow: none; }
+  & .regl-bloc:is([aria-labelledby^="g-propos"], [aria-labelledby="g-notif"], [aria-labelledby="g-don"]) .regl-ligne + .regl-ligne { border-top-color: #DCE3DD; }
+  & .regl-bloc:is([aria-labelledby^="g-propos"], [aria-labelledby="g-notif"], [aria-labelledby="g-don"]) a.regl-ligne.lien:hover { background: #E3EAE5; }
+  /* Ce qui touche à l'argent (Paiement, Code) : soleil doux, contour soleil. */
+  & .regl-bloc:is([aria-labelledby="g-paie"], [aria-labelledby="g-code"]) .regl-carte { background: var(--v3-soleil-doux); box-shadow: 0 0 0 1px var(--v3-soleil-trait); }
+  & .regl-bloc:is([aria-labelledby="g-paie"], [aria-labelledby="g-code"]) .regl-ligne + .regl-ligne { border-top-color: var(--v3-soleil-trait); }
+  & .regl-bloc:is([aria-labelledby="g-paie"], [aria-labelledby="g-code"]) .co-l { color: var(--v3-vert-3); }
+  /* Ce qui ne se défait pas : la ligne « Supprimer mon compte » est sa propre petite surface rouge, au bas du groupe. */
+  & .regl-ligne:has(> .co-danger) { background: var(--pn-rouge-doux); border-top: 1px solid var(--pn-rouge-trait) !important; }
+  & .regl-ligne:has(> .co-danger) b { color: var(--pn-rouge); }
+  /* Lecture : le réglage qu'on vient faire ici, en vert doux (ordinateur et téléphone). */
+  & .regl-bloc[aria-labelledby^="g-lecture"] .regl-carte { background: var(--v3-vert-doux); box-shadow: 0 0 0 1px #D5E8DB, 0 3px 0 var(--v3-socle); }
+  & .regl-bloc[aria-labelledby^="g-lecture"] .regl-ligne + .regl-ligne { border-top-color: #D5E8DB; }
+  & .regl-bloc[aria-labelledby^="g-lecture"] .segment-r { background: var(--v3-blanc); box-shadow: 0 0 0 1px #D5E8DB; }
+  /* « Comment Claire répond ? » ne mène encore nulle part (aria-disabled) : flèche grise. */
+  & .regl-ligne.lien[aria-disabled="true"] > svg { color: var(--v3-encre-2); opacity: .55; }
+}
+
+/* ---------- Réglages, ordinateur : les deux colonnes remplies ---------- */
+html[data-proto-rc="panneaux"] .cq-ordi[data-version="3"][data-ecran="reglages"] {
+  & .regl-grille { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: stretch; gap: 28px; }
+  /* Lecture remplit sa colonne : c'est le réglage qu'on vient faire ici. Surface vert doux, la taille en trois tuiles. */
+  & .regl-col:first-child > .regl-bloc { flex: 1; }
+  & .regl-bloc[aria-labelledby="g-lecture"] .regl-carte { flex: 1; display: flex; flex-direction: column; }
+  & .regl-bloc[aria-labelledby="g-lecture"] .regl-ligne.pile { flex: 1; align-items: stretch; padding-top: 20px; padding-bottom: 20px; }
+  & .regl-bloc[aria-labelledby="g-lecture"] .regl-ligne.pile > span { flex: none; }
+  & .regl-bloc[aria-labelledby="g-lecture"] .segment-r { flex: 1; display: grid; box-shadow: none; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 12px; padding: 0; background: transparent; border-radius: 0; min-height: 132px; }
+  /* Chaque tuile est un petit dessin de page : en haut, trois lignes de texte à l'épaisseur de la taille ; en bas, le nom
+     de la taille, écrit à sa taille (le rapport de main, 14 / 15,5 / 17, gardé et agrandi). Les lignes sont un ::before
+     sans contenu : rien n'est lu par un lecteur d'écran, le nom accessible reste « Normal », « Grand », « Très grand ». */
+  & .segment-r button { position: relative; display: flex; align-items: flex-end; justify-content: flex-start; height: auto; padding: 16px 18px; border-radius: 16px; background: var(--v3-blanc); color: var(--v3-encre); box-shadow: 0 0 0 1.5px #D5E8DB, 0 3px 0 var(--v3-socle); transition: background-color var(--v3-court) ease, color var(--v3-court) ease, box-shadow var(--v3-court) ease; }
+  & .segment-r button::before { content: ""; position: absolute; left: 18px; top: 18px; width: 58%; height: var(--pn-trait); border-radius: 99px; background: currentColor; opacity: .22; box-shadow: 0 var(--pn-pas) 0 currentColor, 0 calc(var(--pn-pas) * 2) 0 currentColor; }
+  & .segment-r button:nth-child(1) { font-size: 17px !important; --pn-trait: 5px; --pn-pas: 12px; }
+  & .segment-r button:nth-child(2) { font-size: 20px !important; --pn-trait: 7px; --pn-pas: 15px; }
+  & .segment-r button:nth-child(3) { font-size: 23px !important; --pn-trait: 9px; --pn-pas: 18px; }
+  & .segment-r button:hover { color: var(--v3-vert); box-shadow: 0 0 0 1.5px var(--v3-vert), 0 3px 0 var(--v3-socle); }
+  & .segment-r button[aria-pressed="true"] { background: var(--v3-encre); color: var(--v3-blanc); box-shadow: 0 3px 0 var(--v3-vert-3); }
+  & .segment-r button[aria-pressed="true"]::before { opacity: .4; }
+  & .regl-bloc[aria-labelledby="g-lecture"] .regl-ligne:not(.pile) { min-height: 76px; }
+  /* Votre compte : la porte de Mon compte, plus haute. */
+  & .regl-bloc[aria-labelledby="g-compte"] .regl-ligne { min-height: 72px; }
+  & .regl-bloc[aria-labelledby="g-propos"] .regl-ligne.lien { min-height: 48px; }
+}
+
+/* ---------- Mon compte, ordinateur : la mise en page de main, les surfaces par rôle ---------- */
+html[data-proto-rc="panneaux"] .cq-ordi[data-version="3"][data-ecran="compte"] {
+  & .co-droite { gap: 18px !important; }
+  /* L'offre et le groupe Vous partagent le même socle : ce sont les deux choses que l'on vient voir. */
+  & .co-carte { box-shadow: 0 4px 0 rgba(20, 53, 42, .18); }
+  & .regl-bloc[aria-labelledby="g-vous"] .regl-ligne { min-height: 52px; }
+  /* « Se déconnecter » : rare, il se tait (contour gris, texte encre). */
+  & .co-gauche > .co-b { box-shadow: inset 0 0 0 1.5px var(--v3c-ligne-fine) !important; color: var(--v3-encre) !important; }
+}
