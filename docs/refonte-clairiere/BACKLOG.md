@@ -4,6 +4,17 @@ Créé le 15/10/2026 (phase A de l'ordre 2026-10-15-1634) : le dépôt n'en avai
 (`git ls-tree -r --name-only origin/main | grep -i backlog` vide). Chaque item cite la mesure qui l'ouvre. Un item se
 ferme avec la mesure qui le ferme.
 
+## Réglages et Mon compte au style Panneaux (ordres 2026-11-11-0050 et 2026-11-11-1245)
+
+Prototype de trois variantes de style (branche `maquette/reglages-compte`, non fusionnée), choix de Matteo 15077 :
+Panneaux. Captures et planches avant/après : `_orientai-ref/retouches-ecrans-2026-11-10/reglages-compte/promotion/`.
+
+| Item | Lot | Mesure |
+|---|---|---|
+| « Se déconnecter » au milieu de Mon compte à l'ordinateur | compte | `CompteOrdi.gen.tsx` : le bouton est le dernier enfant de `.co-gauche`, sous la carte de l'offre, donc avant Vous et tous les groupes de droite ; au téléphone (`CompteTel.gen.tsx`), il est en bas de la page. Panneaux le passe en gris (rare), sans le déplacer : le déplacer change l'ordre des blocs, à décider par Matteo |
+| Bloc Code : dessiné à gauche, lu à droite | compte | `v3-compte.css`, section 2 : Code reste dans `.co-droite` (DOM de main) et la mise en page le pose à gauche sous « Se déconnecter » (`position: absolute`). Un lecteur d'écran et le clavier le rencontrent après Paiement, loin de l'endroit où il est vu ; le prototype Colonne le remettait à sa place de lecture. Le déplacer dans le DOM est un changement de structure, à décider par Matteo |
+| Classe en minuscules : la liste Niveau d'étude affiche « Seconde » | compte | vu au prototype (11/11) avec un compte doublé `classe: "terminale"` : la liste de Mon compte n'a pas d'option de cette valeur, le navigateur montre la première, « Seconde ». Mesuré le 11/11 : le seul chemin qui écrit `profils.classe` est `PATCH /api/v1/profil` (`routes.ts`, `PatchProfilSchema` de `profil.ts`, `z.enum(CLASSES)`), et il refuse « terminale », « TERMINALE » et « Terminale  » (sonde du schéma : seule « Terminale » passe) ; aucune autre écriture de la colonne dans `src` (grep des INSERT/UPDATE de `profils`) ni dans `clairiere-console` (lecture seule). La colonne n'a pas de CHECK (`0001_comptes.sql`) : seule une écriture SQL à la main la produirait. Inatteignable par l'application ; non mesuré dans la base de production (pas d'accès). Ce sont nos doublures de test qui l'écrivent en minuscules (10 fichiers de `verify/clairiere`, dont `v3-a11y.verif.mjs` et `v3-telephone.verif.mjs`) : celles qui ouvrent Mon compte y montrent « Seconde » (vu sur les captures du prototype ; pas recompté fichier par fichier). À corriger dans les doublures ; un CHECK sur la colonne est une migration, à décider |
+
 ## Barre latérale Calme en vert et avatar Paysage (ordres 2026-11-10-2100, 2145 et 2320)
 
 Prototype de trois barres puis de six avatars et de trois couleurs (branche `maquette/barre-laterale`, non fusionnée),
