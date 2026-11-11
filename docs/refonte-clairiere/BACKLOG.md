@@ -4,6 +4,37 @@ Créé le 15/10/2026 (phase A de l'ordre 2026-10-15-1634) : le dépôt n'en avai
 (`git ls-tree -r --name-only origin/main | grep -i backlog` vide). Chaque item cite la mesure qui l'ouvre. Un item se
 ferme avec la mesure qui le ferme.
 
+## Mineur en attente du parent et historique au-delà de 50 (ordre 2026-11-11-2130)
+
+Casses 1, 1 bis et 2 du rapport break-ui du 11/11 (`_orientai-ref/retouches-ecrans-2026-11-10/break-ui/RAPPORT.md`) ;
+go de Matteo « lot 2 A » (15138). PR #176. Captures et relevés : `.../break-ui/mineur-historique/`. Phrases nouvelles :
+`docs/refonte-clairiere/mineur-historique/TEXTES-A-VALIDER.md`, à valider par Matteo avant la fusion.
+
+- **Fermé, 2 (historique vidé au-delà de 50) :** fusion plafonnée à 50 (`synchro.ts`, `fusionner`), chargement qui garde
+  les 50 plus récentes au lieu de tout jeter (`conversations.ts`, `loadHistory`, `plafonner`). Sonde
+  `break-ui-historique.sonde.mjs` sur copies jetables, main ca29295 puis la branche : 60, 0, 50 devient 50, 50, 50 ;
+  témoin à 6 : 6, 6, 6 des deux côtés. Leviers `historique_tout_ou_rien`, `fusion_sans_plafond` rouges
+  (`historique-plafond.test.ts`).
+- **Fermé, 2 (conversation gardée exprès sur l'appareil) :** déduite du code dans le rapport, jouée le 11/11 (jeu
+  « historique-locale », la plus ancienne des 60 marquée locale) : sur main, présente à l'arrivée puis perdue pour de bon
+  au rechargement et après la synchro ; sur la branche, présente aux trois relevés (elle passe devant au plafond).
+  Levier `plafond_sans_garder` rouge. Plus de 50 locales : les 50 plus récentes restent (limite de l'appareil).
+- **Fermé, 1 (adresse d'exemple et « 7 jours » dans le bandeau) :** `GET /v1/paiement/etat` rend l'adresse masquée
+  (`masquerAdresse`, première lettre, trois points, domaine entier) et `expire_le` ; le bandeau les affiche, ordinateur et
+  téléphone, par le générateur (marque `txt_attente`). Tests rejoués sur une copie de main : 4 rouges. Ni la réponse ni les
+  journaux ne portent l'adresse en clair (levier `adresse_parent_en_clair` rouge).
+- **Ouvert, 1 bis (Annuler, Renvoyer, Changer d'adresse sans effet) :** en attente de Matteo sur trois choix remontés le
+  11/11 : état « annulé » (migration 0011, le CHECK de `liens_parent` le refuse), « Renvoyer » qui envoie un nouveau lien
+  (le jeton n'est gardé qu'haché, le même lien ne peut pas repartir), paiement Stripe déjà ouvert avant l'annulation.
+- **Ouvert, outillage : le générateur des écrans n'est pas neutre sur main.** `parcours-vers-jsx.mjs` rejoué sur ca29295
+  réécrit `RdvOrdi`, `RdvTel` et `SceneOrdi.gen.tsx` : il retire des retouches faites à la main et notées dans le fichier
+  (« Édité à la main (ordre 2026-11-06-1826, b) », `master_manque`). Ce lot ne garde que les deux fichiers du compte. Toute
+  retouche de l'écran du parent (`SceneOrdi`) passe d'abord par le report de ces retouches dans le générateur.
+- **Noté, sans effet sur le réel : adresse d'exemple dans l'état de départ des écrans de l'atelier.**
+  `etats-ecrans.gen.json` porte `"mail":"parent@exemple.fr"` pour les écrans d'essai. Lu dans le code le 11/11 : le réel
+  part de `mail: ""` (`Machine.tsx:22`) et `ParcoursRoute.tsx` ne lit pas ce fichier (son état de départ, l.193, ne pose
+  pas `mail`). Non joué à l'écran.
+
 ## Téléphone, audit mobile-native et défauts 1 et 2 (ordres 2026-11-11-1836 et 1856)
 
 Audit en lecture du 11/11 (`_orientai-ref/retouches-ecrans-2026-11-10/mobile-native/RAPPORT.md`) ; go de Matteo (15120)
