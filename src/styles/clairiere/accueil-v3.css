@@ -82,6 +82,10 @@
 .ech [data-cote="haut"] .ech-texte::after { content: ""; position: absolute; left: -2px; bottom: calc(var(--h) - 28px); width: 2px; height: calc(28px - var(--h)); background: var(--r-ligne); }
 .ech [data-cote="haut"][data-ancre="fin"] .ech-texte::after { left: auto; right: -2px; }
 .ech [data-cote="bas"] .ech-texte { top: calc(var(--axe) + 2px); padding-top: 8px; }
+/* Texte borné au plus grand côté de son soleil (FriseEchelle.tsx) : la bordure compte dans la borne, et une ligne trop
+   longue finit en points de suspension (ordre 2026-11-11-2131). */
+.ech .ech-texte { box-sizing: border-box; }
+.ech :is(.ech-jour, .ech-quoi) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .cq-ordi[data-version="3"] .ech .ech-jour { font-size: 20px; line-height: 24px; font-weight: 700; letter-spacing: -.03em; color: var(--r-encre); }
 .cq-ordi[data-version="3"] .ech [data-prochaine] .ech-jour { color: var(--r-vert); }
 .cq-ordi[data-version="3"] .ech .ech-heure { font-size: 14px; letter-spacing: 0; color: var(--r-encre-2); font-weight: 600; }
