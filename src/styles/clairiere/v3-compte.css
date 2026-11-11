@@ -509,3 +509,18 @@ html[data-entree-v3] body { animation: v3c-entree 320ms cubic-bezier(.22,1,.36,1
   /* « Comment Claire répond ? » ne mène encore nulle part (aria-disabled) : sa flèche s'efface. */
   & .regl-ligne.lien[aria-disabled="true"] > svg { color: var(--v3-encre-2); opacity: .55; }
 }
+
+/* ---------- Réglages dans les pires cas (ordre 2026-11-11-2131, rapport break-ui, casses 5, 8 et 9) ----------
+   Rien ne bouge tant que tout tient (témoin : baselines panneaux-*-reglages-*) ; seul ce qui ne tient plus passe à la
+   ligne au lieu de sortir de sa carte ou de l'écran.
+   - Champ du prénom : il cède sa largeur (min-width: 0), « Retirer » reste visible (casse 8 à 320 px, casse 5 en Très
+     grand + dyslexie, où « Retirer » disparaissait).
+   - Sélecteur de taille du téléphone : la troisième taille passe sous les deux autres plutôt que d'être coupée
+     (« Très gr », casse 5) ; un libellé seul trop long passe lui-même à la ligne.
+   - Tuiles de l'ordinateur : « Très grand » passe sur deux lignes au lieu d'être coupé (« Très gran », casse 9, 1024 px).
+   - Boutons d'effacement : leur libellé passe à la ligne dans le bouton (casse 5 : « Effacer l'historique des quest »). */
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="reglages"] .prenom-r { min-width: 0; }
+.cq-tel[data-version="3"][data-ecran="reglages"] .segment-r { flex-wrap: wrap; max-width: 100%; }
+.cq-tel[data-version="3"][data-ecran="reglages"] .segment-r button { max-width: 100%; white-space: normal; }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .segment-r button { white-space: normal; text-align: left; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="reglages"] .resume-actions .btn-r { max-width: 100%; white-space: normal; text-align: left; }

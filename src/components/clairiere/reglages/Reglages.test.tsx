@@ -158,3 +158,19 @@ describe("le prénom d'un compte", () => {
     expect(etat.modifier).not.toHaveBeenCalled()
   })
 })
+
+describe("D7 : « Retirer » seulement quand un prénom est là (ordre 2026-11-11-2131, Matteo 15138)", () => {
+  it("compte sans prénom : aucun « Retirer » ; avec un prénom : « Retirer » ; vidé à la main : il disparaît", () => {
+    etat.moi = { connecte: true, prenom: "" }
+    const { unmount } = render(<Reglages />)
+    const tel = within(screen.getByTestId("tel"))
+    expect(tel.queryAllByRole("button", { name: "Retirer" })).toEqual([])
+    unmount()
+    etat.moi = { connecte: true, prenom: "Léa" }
+    render(<Reglages />)
+    const tel2 = within(screen.getByTestId("tel"))
+    expect(tel2.getAllByRole("button", { name: "Retirer" }).length).toBeGreaterThan(0)
+    fireEvent.change(tel2.getByLabelText("Prénom"), { target: { value: "  " } })
+    expect(tel2.queryAllByRole("button", { name: "Retirer" })).toEqual([])
+  })
+})
