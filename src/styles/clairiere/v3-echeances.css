@@ -277,3 +277,17 @@
   .cq-tel[data-version="3"][data-ecran="echeances"] .ech-defile:not([data-vivant]) > :nth-child(3) { animation-delay: 180ms; }
   .cq-tel[data-version="3"][data-ecran="echeances"] .ech-defile:not([data-vivant]) > :nth-child(n + 4) { animation-delay: 240ms; }
 }
+
+/* ---------- Pires cas (ordre 2026-11-11-2131, rapport break-ui) ----------
+   D3 : étape fermée depuis 7 jours au plus sans avoir été cochée (etapesDeLaListe) : ligne calme, « FERMÉ LE 11 mars »
+   (ordinateur) ou « Fermé le 11 mars » (téléphone), date et titre à l'encre secondaire, jamais au vert de la date proche
+   ni au rouge d'une alerte. */
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .mois-e .ech-item > .ech-ligne[data-fermee] :is(.ech-quand b, .ech-date, .ech-titre) { color: var(--v3-encre-2); }
+/* Casse 10 : nom de barre plus long que sa barre (1024 px : « Découvert », « Logement Cro ») : points de suspension, le
+   nom entier au survol (title, Echeances.tsx). Le texte est dans son propre bloc : une boîte flex ne pose pas de points
+   de suspension sur son texte. */
+.cq-ordi[data-version="3"][data-ecran="echeances"] .fe-barre-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* I1 : nom de démarche plus large que sa colonne (152 px à l'ordinateur) : il passe à la ligne dans sa colonne au lieu de
+   recouvrir le titre ; à droite, comme sur une ligne. Même règle au téléphone (I2 : l'étiquette sortait de la carte). */
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .ech-ligne .tag-e { white-space: normal; max-width: 100%; }
+.cq-ordi[data-version="3"][data-ecran="echeances"] .ech-ligne .tag-e { text-align: right; }

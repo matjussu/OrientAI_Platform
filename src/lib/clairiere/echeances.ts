@@ -76,6 +76,8 @@ export interface Etape {
   tete: { titre: string; texte: string; bouton: string }
   /** Date (« 11 mars ») de la tête dessinée par l'atelier pour cette étape, ou null : l'état qu'elle décrit. */
   teteDate: string | null
+  /** Fermée depuis peu sans avoir été cochée (décision D3) : ligne calme « Fermé le 11 mars ». */
+  fermee?: boolean
 }
 
 export const ETAPES: readonly Etape[] = DEMO.map((d) => {
@@ -165,6 +167,37 @@ export function prochaineEtape(etapes: readonly Etape[], jour: string): Tete | n
   const avenir = [...vivantes].sort((a, b) => a.ouverture.localeCompare(b.ouverture))
   return avenir.length ? { etape: avenir[0], ...teteAVenir(avenir[0]) } : null
 }
+
+/** Décision D3 (Matteo 15138) : une étape fermée sans avoir été cochée reste ce nombre de jours dans la liste. */
+export const JOURS_FERMEE = 7
+/** Étiquette d'une étape fermée (liste de l'ordinateur ; le téléphone écrit « Fermé le 11 mars »). */
+export const LIB_FERMEE = "FERMÉ LE"
+
+const JOUR_MS = 86_400_000
+const joursDepuis = (de: string, a: string) => Math.round((Date.parse(`${a}T00:00:00Z`) - Date.parse(`${de}T00:00:00Z`)) / JOUR_MS)
+
+/**
+ * Étapes de la liste mois par mois, parmi les étapes à faire, hors `sauf` (la prochaine étape, déjà en tête) : celles
+ * encore ouvertes ou à venir, et celles fermées depuis 1 à JOURS_FERMEE jours sans avoir été cochées. Ces dernières
+ * gardent leur place au jour de leur fermeture, en ligne calme « Fermé le 11 mars », sans alerte (décision D3 : le
+ * 12 mars, les vœux du 11 disparaissaient sans laisser de trace). Ordre rendu : celui reçu.
+ */
+export function etapesDeLaListe(aFaire: readonly Etape[], jour: string, sauf?: string): Etape[] {
+  return aFaire.flatMap((e): Etape[] => {
+    if (e.id === sauf) return []
+    if (e.fin >= jour) return [e]
+    return joursDepuis(e.fin, jour) <= JOURS_FERMEE ? [{ ...e, lib: LIB_FERMEE, jour: e.fin, fermee: true }] : []
+  })
+}
+
+/**
+ * Décision D6 (Matteo 15138) : toutes les étapes de l'année sont cochées. Toutes, filtres ignorés : un filtre qui cache
+ * une étape à faire ne la rend pas faite.
+ */
+export const toutEstFait = (etapes: readonly Etape[], completions: CompletionsMap) => etapes.length > 0 && etapes.every((e) => completions[e.id])
+
+/** Phrase de tête quand tout est fait (D6), mot pour mot (Matteo 15138) ; espace insécable avant « ! » (typographie). */
+export const PHRASE_TOUT_FAIT = "Bravo\u00a0! Tout est fait pour cette année."
 
 export interface Mois {
   titre: string
