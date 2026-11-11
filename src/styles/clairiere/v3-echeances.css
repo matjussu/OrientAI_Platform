@@ -80,6 +80,9 @@
 .cq-ordi[data-version="3"][data-ecran="echeances"] .fe-barre.re { background: var(--v3-demarche-re); color: var(--v3-encre); }
 .cq-ordi[data-version="3"][data-ecran="echeances"] .fe-barre.passe { opacity: .5; }
 .cq-ordi[data-version="3"][data-ecran="echeances"] :is(.fe-m, .fe-barre):focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
+/* Le trait passe SOUS les barres : au-dessus, il barrait le texte de « Demande de bourse » le 5 mars (capture du 11/11 ; le
+   trait jaune de main faisait de même). */
+.cq-ordi[data-version="3"][data-ecran="echeances"] .fe-barre { z-index: 1; }
 .cq-ordi[data-version="3"][data-ecran="echeances"] .fe-auj { background: var(--v3-vert); }
 .cq-ordi[data-version="3"][data-ecran="echeances"] .fe-auj-cran { position: absolute; bottom: -7px; width: 2px; height: 12px; margin-left: -1px; background: var(--v3-vert); pointer-events: none; }
 .cq-ordi[data-version="3"][data-ecran="echeances"] .fe-pied-axe { position: relative; height: 24px; }
