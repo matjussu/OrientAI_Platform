@@ -97,6 +97,8 @@ export const ROUTES_PAIEMENT = ["/inscription/:etape*", "/connexion/:etape*", "/
 const comptesOuverts = process.env.CLAIRIERE_COMPTES === "on"
 
 const nextConfig: NextConfig = {
+  // MAQUETTE break-ui : indicateur de dev retiré, il couvrait l'avatar sur les captures.
+  devIndicators: false,
   env: { NEXT_PUBLIC_CLAIRIERE_COMPTES: comptesOuverts ? "on" : "off" },
   async redirects() {
     return REDIRECTIONS
