@@ -35,6 +35,13 @@ export function FriseEchelle({ id, dates, aujourdhui, heureRdv }: { id: string; 
       const mesurer = () => {
         const w = el.clientWidth
         const textes = [...el.querySelectorAll<HTMLElement>(".ech-texte")]
+        // Un texte ne dépasse jamais le plus grand côté de son soleil : plus large, il ne tiendrait d'aucun côté et
+        // sortait de la fenêtre (rejeu break-ui du 11/11, jeu « Contenu » à 1024 px : deux dates du 1er juin réunies,
+        // défilement de côté). Borné, il finit en points de suspension (accueil-v3.css). Sans effet sur un texte qui tient.
+        textes.forEach((t, i) => {
+          const px = (x[i] ?? 0) * w
+          t.style.maxWidth = `${Math.max(px, w - px)}px`
+        })
         const auj = el.querySelector<HTMLElement>(".ech-auj")
         return placerDrapeaux(
           x.map((v, i) => ({ px: v * w, largeur: textes[i]?.offsetWidth ?? 0 })),

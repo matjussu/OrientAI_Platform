@@ -523,4 +523,6 @@ html[data-entree-v3] body { animation: v3c-entree 320ms cubic-bezier(.22,1,.36,1
 .cq-tel[data-version="3"][data-ecran="reglages"] .segment-r { flex-wrap: wrap; max-width: 100%; }
 .cq-tel[data-version="3"][data-ecran="reglages"] .segment-r button { max-width: 100%; white-space: normal; }
 .cq-ordi[data-version="3"][data-ecran="reglages"] .segment-r button { white-space: normal; text-align: left; }
-:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="reglages"] .resume-actions .btn-r { max-width: 100%; white-space: normal; text-align: left; }
+/* Marges haute et basse de 6 px : sans effet supposé sur une ligne (hauteur minimale de 44 px ; témoin : baselines panneaux-*-reglages-*), elles
+   donnent de l'air au libellé passé sur deux lignes (rejeu du 11/11, Très grand + dyslexie à 390 px). */
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="reglages"] .resume-actions .btn-r { max-width: 100%; white-space: normal; text-align: left; padding-top: 6px; padding-bottom: 6px; }

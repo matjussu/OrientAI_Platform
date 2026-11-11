@@ -126,7 +126,9 @@ export function BarreLaterale({ classe }: { classe?: string } = {}) {
                     {...(pathname === `/conversation/${e.id}` ? { className: "actif", "aria-current": "page" as const } : {})}
                     onClick={() => setActiveId(e.id)}
                   >
-                    {e.titre}
+                    {/* Deux lignes au plus (décision D4) : la coupe est sur ce span sans marge, pas sur le lien, dont la
+                        marge basse laissait voir le haut de la troisième ligne (rejeu break-ui du 11/11). */}
+                    <span className="hist-t">{e.titre}</span>
                   </Link>
                 </li>
               )),
