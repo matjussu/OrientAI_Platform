@@ -20,7 +20,9 @@ export interface DateClairiere {
   demarche: "parcoursup" | "rendez-vous"
 }
 
-export const JALONS_ACCUEIL: readonly DateClairiere[] = donnees.jalons as DateClairiere[]
+// MAQUETTE break-ui (ordre 2026-11-11-1835) : le jeu « contenu » remplace les jalons (amorce, window.__BREAKUI__).
+const SURCHARGE = typeof window !== "undefined" ? (window as unknown as { __BREAKUI__?: { jalons?: DateClairiere[] } }).__BREAKUI__ : undefined
+export const JALONS_ACCUEIL: readonly DateClairiere[] = SURCHARGE?.jalons ?? (donnees.jalons as DateClairiere[])
 
 /**
  * Jour fictif des écrans 1.1 à 1.5 et 1.7 : ils montrent le 18 janvier comme prochaine date. Choisi

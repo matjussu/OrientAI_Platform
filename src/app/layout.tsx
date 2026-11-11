@@ -10,6 +10,11 @@ import { apercu, BASE_APERCU } from "@/lib/apercu"
 
 import "./globals.css"
 
+import { Bascule } from "@/maquette/break-ui/Bascule"
+import { JEUX } from "@/maquette/break-ui/jeux"
+
+const BREAK_UI = process.env.NEXT_PUBLIC_BREAK_UI === "on"
+
 // Refonte Clairière, lot 0 : nom de la plateforme dans les métadonnées ; icônes par convention de fichier
 // (src/app/icon.svg, icon.png, apple-icon.png, tirées du symbole officiel). Police : Atkinson Hyperlegible Next
 // servie par src/styles/clairiere/police.css (importée dans globals.css), plus aucune police next/font.
@@ -36,7 +41,16 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fr">
+      {/* MAQUETTE break-ui (ordre 2026-11-11-1835) : seulement avec NEXT_PUBLIC_BREAK_UI=on, branche jamais poussée. */}
+      {BREAK_UI && (
+        <head>
+          <script dangerouslySetInnerHTML={{ __html: `window.__BREAKUI_JEUX__=${JSON.stringify(JEUX).replace(/</g, "\\u003c")}` }} />
+          {/* eslint-disable-next-line @next/next/no-sync-scripts -- l'amorce doit tourner avant tout script de l'application */}
+          <script src="/maquette-break-ui/amorce.js" />
+        </head>
+      )}
       <body>
+        {BREAK_UI && <Bascule />}
         <LienEvitement />
         <ProfileProvider>
           <CompletionsProvider>

@@ -17,7 +17,10 @@ import type { CompletionsMap } from "@/lib/calendar/completions"
 
 export type Demarche = "ps" | "bl" | "re"
 
-export const FILTRES = atelier.filtres as { cle: Demarche; nom: string; couleur: string; presse: boolean }[]
+// MAQUETTE break-ui (ordre 2026-11-11-1835) : le jeu « contenu » remplace démarches et étapes (amorce, window.__BREAKUI__).
+type SurchargeEtape = { id: string; titre: string; ouverture: string; fin: string; lien: string; demarche: Demarche; lib: string; detail: string }
+const SURCHARGE = typeof window !== "undefined" ? (window as unknown as { __BREAKUI__?: { filtres?: typeof atelier.filtres; etapes?: SurchargeEtape[] } }).__BREAKUI__ : undefined
+export const FILTRES = (SURCHARGE?.filtres ?? atelier.filtres) as { cle: Demarche; nom: string; couleur: string; presse: boolean }[]
 export const NOM_DEMARCHE: Record<Demarche, string> = Object.fromEntries(FILTRES.map((f) => [f.cle, f.nom])) as Record<Demarche, string>
 
 const PARCOURSUP = "https://www.parcoursup.gouv.fr/" // timeline.ts : parcoursup-voeux et suivantes
@@ -78,8 +81,8 @@ export interface Etape {
   teteDate: string | null
 }
 
-export const ETAPES: readonly Etape[] = DEMO.map((d) => {
-  const a = atelier.etapes.find((e) => e.titre === d.titre)
+export const ETAPES: readonly Etape[] = ((SURCHARGE?.etapes ?? DEMO) as (typeof DEMO[number] & Partial<SurchargeEtape>)[]).map((d) => {
+  const a = d.demarche ? { demarche: d.demarche, lib: d.lib, detail: d.detail } : atelier.etapes.find((e) => e.titre === d.titre)
   const t = d.tete !== undefined ? atelier.tetes[d.tete] : null
   const demarche = (a?.demarche ?? "ps") as Demarche
   const lib = a?.lib ?? "JUSQU'AU"
