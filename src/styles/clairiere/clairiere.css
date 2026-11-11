@@ -581,9 +581,6 @@ sup.src{font-size:11px;font-weight:700;color:#1F3D2B;background:#E7ECDF;border-r
 .segment-r{display:inline-flex;align-items:center;padding:3px;border-radius:999px;background:#EEEAE0;gap:2px}
 .segment-r button{min-height:40px;padding:0 16px;border-radius:999px;border:0;background:transparent;font:inherit;font-weight:600;color:#4D5C51;cursor:pointer;white-space:nowrap}
 .segment-r button[aria-pressed="true"]{background:#FFFFFF;color:#1F3D2B;box-shadow:0 1px 3px rgba(31,61,43,.18)}
-.segment-r button[data-taille="normal"]{font-size:14px}
-.segment-r button[data-taille="grand"]{font-size:15.5px}
-.segment-r button[data-taille="tres-grand"]{font-size:17px}
 .prenom-r{height:42px;box-sizing:border-box;padding:0 12px;border-radius:10px;border:1px solid #DAD5C6;background:#FBF9F3;font:inherit;font-size:15.5px;font-weight:600;color:#1F3D2B;width:170px;flex:none}
 .donnees-r{margin:0;font-size:15px;line-height:1.55;color:#1F3D2B}
 .btn-r.fort{border-color:#E2D3AE;color:#7A5410}

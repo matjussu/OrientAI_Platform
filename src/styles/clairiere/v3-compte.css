@@ -34,6 +34,12 @@
 .cq-ordi[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) a.regl-ligne.lien:hover > svg { transform: translateX(4px); }
 .cq-ordi[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) a.regl-ligne.lien:focus-visible { outline: 3px solid var(--v3-encre); outline-offset: -3px; }
 
+/* Taille du texte : chaque bouton écrit à sa taille, le rapport de main (14 / 15,5 / 17), ordinateur et téléphone. Lu sur
+   data-taille (Reglages.tsx), plus en ligne : les tuiles de l'ordinateur l'agrandissent (section 3) sans !important.
+   Pas dans clairiere.css : elle est la copie à l'octet de celle de l'atelier (clairiere.test.ts). */
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="reglages"] .segment-r button[data-taille="normal"] { font-size: 14px; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="reglages"] .segment-r button[data-taille="grand"] { font-size: 15.5px; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="reglages"] .segment-r button[data-taille="tres-grand"] { font-size: 17px; }
 /* Interrupteur : vert de la V3 quand il est ouvert. */
 .cq-ordi[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .inter-r { background: var(--v3-gris); box-shadow: inset 0 0 0 1.5px var(--v3c-ligne-fine); transition: background-color var(--v3-court) ease; }
 .cq-ordi[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .inter-r::after { box-shadow: 0 1px 0 rgba(20,53,42,.25); transition: left var(--v3-moyen) var(--v3-ressort); }

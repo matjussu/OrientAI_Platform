@@ -41,7 +41,7 @@ const LIENS_LEGAUX = [
 const DUREE_TOAST_MS = 8000
 const CLE_HISTORIQUE = "orientai_history_v2"
 
-// Chaque bouton est écrit à sa taille (14 / 15,5 / 17 px) par la feuille, via data-taille (clairiere.css) : plus de taille
+// Chaque bouton est écrit à sa taille (14 / 15,5 / 17 px) par la feuille, via data-taille (v3-compte.css) : plus de taille
 // en ligne, que les tuiles de Panneaux (v3-compte.css, section 3) n'auraient pu agrandir qu'en !important.
 const TAILLES: { valeur: TailleTexte; libelle: string }[] = [
   { valeur: "normal", libelle: "Normal" },
