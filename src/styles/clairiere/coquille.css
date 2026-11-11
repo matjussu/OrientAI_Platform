@@ -126,6 +126,14 @@
      button.ico et a.res-carte). Même retour que les icônes des pages V3 (v3-possibilites.css, .ico:active). */
   .cq-tel:not([data-ecran]) #main-tel .ico:active { background: var(--v3-vert-doux); }
   .cq-tel .res-carte:active { background: var(--v3-vert-doux); }
+  /* Même mesure, autres familles sans retour au doigt : Envoyer et Dicter (accueil, conversation ; appui.css ne vaut que
+     pour la souris), la date de l'accueil, « Voir les offres » (Mon compte, conversation), « Mon compte » et « Tout
+     voir » du menu. Un ton plus sombre, comme les tuiles du menu (v3-menu.css) ; la feuille de rétractation reste hors. */
+  .cq-tel[data-version="3"] :is(.envoyer, .co-b, .mu-etat, .acc-date):active:not(:disabled, .co-feuille *) { filter: brightness(.92); }
+  /* !important : le fond transparent de Dicter est posé hors couche (accueil-v3.css, base-v3.css), il gagnait (rendu du
+     11/11 : appui toujours muet sans lui). */
+  .cq-tel[data-version="3"] .micro:active:not(:disabled) { background: var(--v3-vert-doux) !important; }
+  .cq-tel[data-version="3"] :is(.mt-compte, .mt-tout):active { background: var(--v3-vert-2) !important; }
 }
 
 /* La page du téléphone ne défile qu'en hauteur (retour de Matteo du 21/10, capture Safari 4 : sur Échéances, tout le

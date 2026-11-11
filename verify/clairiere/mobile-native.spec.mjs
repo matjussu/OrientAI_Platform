@@ -10,7 +10,9 @@
  *   ~/projets/.claude/verify-kit/node_modules/.bin/playwright test \
  *     --config ~/projets/.claude/verify-kit/visual.config.mjs mobile-native
  * Mouvement réduit posé par emulateMedia (le `reducedMotion` de la config du kit est sans effet, README du kit).
- * Levier de falsification SABOTAGE=decale : le premier champ de la page décalé d'un pixel ; chaque capture doit rougir.
+ * Levier de falsification SABOTAGE=decale : le premier champ de la feuille ouverte, sinon de la page, décalé d'un pixel ;
+ * chaque capture doit rougir (le premier champ trouvé était un champ caché de la feuille de rétractation : capture restée
+ * verte, mesuré le 11/11 ; d'où le premier champ VISIBLE).
  */
 import { test, expect } from "/home/matteo_linux/projets/.claude/verify-kit/test.mjs"
 import { settle } from "/home/matteo_linux/projets/.claude/verify-kit/harness.mjs"
@@ -38,7 +40,7 @@ const changerAdresse = async (page, w) => {
   await page.locator(cote(w)).getByRole("button", { name: "Changer" }).first().click()
   await page.locator(`${cote(w)} input[aria-label="Nouvelle adresse e-mail"]`).waitFor()
 }
-const decaler = (page) => process.env.SABOTAGE === "decale" && page.evaluate(() => { const c = [...document.querySelectorAll("input, textarea, select")].find((e) => e.checkVisibility()); if (c) c.style.transform = "translateX(1px)" })
+const decaler = (page) => process.env.SABOTAGE === "decale" && page.evaluate(() => { const vis = (sel) => [...document.querySelectorAll(sel)].find((e) => e.checkVisibility() && !e.closest("[inert]")); const c = vis(".co-feuille input") ?? vis("input, textarea, select"); if (c) c.style.transform = "translateX(1px)" })
 
 for (const [nom, w, h, geste, moi, retractation] of [
   ["ordi-1280-compte", 1280, 800, null, moiDe()],

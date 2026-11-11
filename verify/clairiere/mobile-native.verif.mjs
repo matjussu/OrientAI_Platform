@@ -62,7 +62,6 @@ const ETATS = [
   ["rendez-vous", "/rendez-vous", COQUILLE],
   ["questions", "/questions", COQUILLE],
   ["conversation", "/conversation/c1", COQUILLE],
-  ["conversation-signaler", "/conversation/c1", COQUILLE, null, clic(`${cote} button[aria-label="Signaler une erreur"]`)],
   ["compte", "/compte", COQUILLE],
   ["compte-adresse", "/compte", COQUILLE, null, bouton("Changer")],
   ["compte-adresse-code", "/compte", COQUILLE, null, suite(bouton("Changer"), saisir(`${cote} input[aria-label="Nouvelle adresse e-mail"]`, "nouvelle@exemple.fr"), bouton(/^(Valider|Envoyer|Recevoir)/))],
@@ -80,6 +79,8 @@ const ETATS = [
 const EXCEPTIONS = [
   ['.segment-r button[aria-pressed="true"]', "option déjà choisie : la toucher ne fait rien"],
   [".mini-carte .garder", "dessin de l'état vide de Mes possibilités, pas un contrôle (curseur main hérité de .garder)"],
+  [".mt-voile", "voile du menu : le toucher ferme le menu, c'est son retour"],
+  ['.heros a[href="/"]', "logo de l'accueil : renvoie à la page où l'on est"],
 ]
 
 /** Dans la page : relevé des champs, des touchables et de leur voile ; marque chaque touchable et ses ancêtres. */

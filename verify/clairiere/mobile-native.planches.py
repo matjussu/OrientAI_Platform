@@ -22,13 +22,13 @@ ecrites = []
 for nom in NOMS:
     a, b = Image.open(AVANT / f"{nom}.png").convert("RGB"), Image.open(APRES / f"{nom}.png").convert("RGB")
     diff = ImageChops.difference(a, b) if a.size == b.size else None
-    n = sum(1 for px in diff.getdata() if px != (0, 0, 0)) if diff else -1
+    n = sum(1 for px in diff.getdata() if px != (0, 0, 0)) if diff else -1  # noqa
     haut = 78
     out = Image.new("RGB", (a.width + b.width + GAP, max(a.height, b.height) + haut), FOND)
     d = ImageDraw.Draw(out)
-    d.text((12, 10), f"{nom} : avant (main)", font=GRAS, fill=ENCRE)
-    d.text((a.width + GAP + 12, 10), "après (cette PR)", font=GRAS, fill=ENCRE)
-    d.text((12, 44), f"{n} pixels différents" if n >= 0 else "tailles différentes", font=PETITE, fill=(74, 92, 80))
+    d.text((12, 8), f"{nom} : {n} pixels différents" if n >= 0 else f"{nom} : tailles différentes", font=PETITE, fill=(74, 92, 80))
+    d.text((12, 40), "Avant (main)", font=GRAS, fill=ENCRE)
+    d.text((a.width + GAP + 12, 40), "Après (cette PR)", font=GRAS, fill=ENCRE)
     out.paste(a, (0, haut))
     out.paste(b, (a.width + GAP, haut))
     p = OUT / f"{nom}.png"
