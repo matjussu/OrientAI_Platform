@@ -4,7 +4,7 @@ import Link from "next/link"
 import { useLayoutEffect, useMemo, useRef, useState } from "react"
 
 import { jourIso, type DateClairiere } from "@/lib/clairiere/dates"
-import { echelle, placerDrapeaux, soleilLeve, type Drapeau } from "@/lib/clairiere/echelle"
+import { cransDegages, echelle, placerDrapeaux, soleilLeve, type Drapeau } from "@/lib/clairiere/echelle"
 
 /**
  * Frise « Vos dates » de l'accueil de l'ordinateur, dessin Échelle (choix de Matteo 15040, ordre 2026-11-10-2210 ;
@@ -21,7 +21,7 @@ export function FriseEchelle({ id, dates, aujourdhui, heureRdv }: { id: string; 
   // eslint-disable-next-line react-hooks/exhaustive-deps -- la clé résume les dates
   const { x, crans } = useMemo(() => echelle(jour, dates.map((d) => d.date)), [jour, cle])
   const zone = useRef<HTMLDivElement>(null)
-  const [plan, setPlan] = useState<{ drapeaux: Drapeau[]; serre: boolean } | null>(null)
+  const [plan, setPlan] = useState<{ drapeaux: Drapeau[]; serre: boolean; largeur: number } | null>(null)
 
   // Placement mesuré avant la première peinture, puis à chaque changement de largeur. En petit corps (data-serre) si
   // aucune place ne tient au corps normal : on mesure d'abord au corps normal, puis, au besoin, au petit.
@@ -45,7 +45,7 @@ export function FriseEchelle({ id, dates, aujourdhui, heureRdv }: { id: string; 
         el.setAttribute("data-serre", "")
         p = mesurer()
       }
-      setPlan({ drapeaux: p.drapeaux, serre: el.hasAttribute("data-serre") })
+      setPlan({ drapeaux: p.drapeaux, serre: el.hasAttribute("data-serre"), largeur: el.clientWidth })
     }
     calculer()
     const o = new ResizeObserver(calculer)
@@ -64,7 +64,8 @@ export function FriseEchelle({ id, dates, aujourdhui, heureRdv }: { id: string; 
       </div>
       <div ref={zone} className="ech-zone" data-serre={plan?.serre || undefined}>
         <div className="ech-trait" aria-hidden="true">
-          {crans.map((c) => (
+          {/* Aucun cran sous un soleil : le soleil marque déjà ce jour (ordre 2026-11-11-1246). Avant la mesure, aucun cran. */}
+          {(plan ? cransDegages(crans, x, plan.largeur) : []).map((c) => (
             <i key={c} className="ech-cran" style={{ "--x": c } as React.CSSProperties} />
           ))}
         </div>
