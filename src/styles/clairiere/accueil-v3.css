@@ -46,7 +46,8 @@
    de la zone et va d'un bord à l'autre du contenu ; aujourd'hui à gauche, une date est un point sans largeur à --x
    (0 à 1) de la largeur. Un drapeau du haut finit 28 px au-dessus du trait (le soleil levé, 20 px, plus 8 d'air) : tous
    les drapeaux du haut commencent donc à la même hauteur, en haut de la zone (2 lignes : 24 + 18 = 42 px). Un drapeau
-   du bas commence sous le trait, 8 px plus bas. Hampe : 2 px, couleur des filets (--r-ligne), du texte jusqu'au trait. */
+   du bas commence sous le trait, 8 px plus bas. Hampe : 2 px, couleur des filets (--r-ligne), du texte jusqu'au soleil
+   (haut) ou depuis le trait (bas). */
 .cq-ordi[data-version="3"] .frise.ech { padding-bottom: 16px; display: flex; flex-direction: column; }
 .cq-ordi[data-version="3"] .ech .frise-tete { align-items: center; }
 .cq-ordi[data-version="3"] .ech .frise-tete h2 { line-height: 22px; }
@@ -56,19 +57,29 @@
 /* Aujourd'hui : un trait vertical qui ouvre le trait, et le mot dessous, à gauche (seul ajout de contenu, ordre 2210). */
 .ech .ech-trait::before { content: ""; position: absolute; left: 0; top: -5px; width: 2px; height: 12px; background: var(--r-vert); }
 .cq-ordi[data-version="3"] .ech .ech-auj { position: absolute; left: 0; top: calc(var(--axe) + 12px); font-size: 12.5px; line-height: 16px; font-weight: 600; color: var(--r-encre-2); white-space: nowrap; }
-/* Un cran par début de mois : 2 x 8 px, vert éclairci, à cheval sur le trait. */
+/* Un cran par début de mois : 2 x 8 px, vert éclairci, à cheval sur le trait ; aucun sous un soleil (cransDegages,
+   echelle.ts : le cran du 1er avril coupait le trait sous le soleil du 1er avril, ordre 1246). */
 .ech .ech-cran { position: absolute; top: -3px; left: calc(var(--x) * 100%); width: 2px; height: 8px; margin-left: -1px; background: color-mix(in srgb, var(--r-vert) 45%, var(--r-blanc)); }
 .ech .ech-dates { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
 .ech .ech-date { position: absolute; top: 0; bottom: 0; left: calc(var(--x) * 100%); width: 0; }
-/* Soleil : demi-disque vert de 18 px posé sur le trait ; la prochaine date, jaune, 22 px ; levée (14 jours ou moins,
-   echelle.ts), un disque entier de 20 px posé sur le trait. */
-.ech .ech-soleil { --s: 18px; position: absolute; z-index: 1; left: calc(var(--s) / -2); top: calc(var(--axe) - var(--s) / 2); width: var(--s); height: calc(var(--s) / 2); border-radius: var(--s) var(--s) 0 0; background: var(--r-vert); }
-.ech [data-prochaine] .ech-soleil { --s: 22px; background: var(--r-soleil); }
-.ech .ech-soleil[data-leve] { --s: 20px; top: calc(var(--axe) - var(--s)); height: var(--s); border-radius: 50%; }
+/* Soleil : un disque PLEIN de --s px, vu par une fenêtre carrée posée sur le trait (overflow hidden) : ce qui passe sous
+   l'horizon est caché, jamais absent (ordre 2026-11-11-1246, Matteo : « comme si c'était un cercle plein »). Vert, 18 px,
+   à moitié sous l'horizon ; la prochaine date, jaune, 22 px ; levée (14 jours ou moins, echelle.ts), 20 px, posée
+   entière sur le trait. --h : hauteur visible au repos, là où s'arrête la hampe d'un drapeau du haut. Les deux sont
+   posés sur la date (li) pour que la hampe les lise. */
+.ech .ech-date { --s: 18px; --h: calc(var(--s) / 2); }
+.ech .ech-date[data-prochaine] { --s: 22px; }
+.ech .ech-date:has(> .ech-soleil[data-leve]) { --s: 20px; --h: var(--s); }
+.ech .ech-soleil { position: absolute; z-index: 1; left: calc(var(--s) / -2); top: calc(var(--axe) - var(--s)); width: var(--s); height: var(--s); overflow: hidden; }
+.ech .ech-soleil::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--r-vert); transform: translateY(calc(var(--s) - var(--h))); }
+.ech [data-prochaine] .ech-soleil::before { background: var(--r-soleil); }
 .ech .ech-texte { position: absolute; left: -1px; display: flex; flex-direction: column; padding-left: 10px; border-left: 2px solid var(--r-ligne); white-space: nowrap; }
 .ech [data-ancre="fin"] .ech-texte { left: auto; right: -1px; align-items: flex-end; text-align: right; padding: 0 10px 0 0; border-left: 0; border-right: 2px solid var(--r-ligne); }
 .ech [data-cote="haut"] .ech-texte { bottom: calc(100% - var(--axe) + 28px); }
-.ech [data-cote="haut"] .ech-texte::after { content: ""; position: absolute; left: -2px; bottom: -28px; width: 2px; height: 28px; background: var(--r-ligne); }
+/* Hampe du haut : du texte jusqu'au haut du soleil au repos, pas plus bas ; elle ne passe jamais sous le disque, ni sur
+   le trait, ni de l'autre côté (ordre 1246, point 1 ; contrôle : frise-hampe.capture.mjs). Celle du bas commence sous le
+   trait (bordure du texte). */
+.ech [data-cote="haut"] .ech-texte::after { content: ""; position: absolute; left: -2px; bottom: calc(var(--h) - 28px); width: 2px; height: calc(28px - var(--h)); background: var(--r-ligne); }
 .ech [data-cote="haut"][data-ancre="fin"] .ech-texte::after { left: auto; right: -2px; }
 .ech [data-cote="bas"] .ech-texte { top: calc(var(--axe) + 2px); padding-top: 8px; }
 .cq-ordi[data-version="3"] .ech .ech-jour { font-size: 20px; line-height: 24px; font-weight: 700; letter-spacing: -.03em; color: var(--r-encre); }
@@ -78,10 +89,13 @@
 /* Petit corps : posé par FriseEchelle quand aucune place ne tient au corps normal (fenêtre étroite). */
 .cq-ordi[data-version="3"] .ech [data-serre] .ech-jour { font-size: 17px; line-height: 21px; }
 .cq-ordi[data-version="3"] .ech [data-serre] .ech-quoi { font-size: 12.5px; line-height: 16px; }
-/* Survol : le soleil monte de 3 px, 200 ms, à la souris seulement et jamais en mouvement réduit. */
+/* Survol : le disque monte de 4 px dans sa fenêtre, 200 ms, à la souris seulement et jamais en mouvement réduit. Il
+   découvre plus de son cercle sans jamais le montrer en entier : le cercle entier posé sur le trait reste le signe d'une
+   date à 14 jours ou moins (soleil levé). Un soleil déjà levé ne bouge pas : monter le décollerait du trait et
+   laisserait un vide dessous, le défaut que Matteo a relevé (ordre 1246, point 2). */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .ech .ech-soleil { transition: transform 200ms cubic-bezier(.23,1,.32,1); }
-  .ech .ech-date:hover .ech-soleil { transform: translateY(-3px); }
+  .ech .ech-soleil::before { transition: transform 200ms cubic-bezier(.23,1,.32,1); }
+  .ech .ech-date:hover .ech-soleil:not([data-leve])::before { transform: translateY(calc(var(--s) - var(--h) - 4px)); }
 }
 
 /* ---------- Fond du bloc du haut : le 11 en vert (ordre 2026-11-06-1418), fond-v3.gen.ts ---------- */
