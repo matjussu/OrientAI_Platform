@@ -34,6 +34,7 @@ import { Coquille, useCoquille } from "../Coquille"
 import { TitrePage } from "../TitrePage"
 import { IcoMenu } from "../icones"
 import { useGlisser } from "../use-glisser"
+import { dureeSortie, useSortie } from "./use-sortie"
 
 /**
  * Page Échéances de la refonte Clairière (atelier : 7.1 Ech-1-annee, 7.2 Ech-2-coche, 7.3 Ech-3-bas, ordinateur et
@@ -64,9 +65,15 @@ function IcoExterne() {
   )
 }
 
-/** Titre lien de l'atelier : le dernier mot et l'icône ne se séparent pas (gen_ech_suite.py, titre_lien). */
+/**
+ * Titre lien de l'atelier : le dernier mot et l'icône ne se séparent pas (gen_ech_suite.py, titre_lien). Le lien est
+ * étiré sur toute la ligne par un pseudo-élément (v3-echeances.css, « Carte entière cliquable », ordre 2026-11-11-1300) :
+ * un clic n'importe où sur la carte l'ouvre ; la coche et « Remettre à faire » sont posées au-dessus, hors du lien. Une
+ * étape sans lien n'a qu'un titre, ni lien ni carte cliquable.
+ */
 function TitreLien({ etape }: { etape: Etape }) {
   const i = etape.titre.lastIndexOf(" ")
+  if (!etape.lien) return <span className="ech-titre">{etape.titre}</span>
   return (
     <a className="ech-titre" href={etape.lien} target="_blank" rel="noopener noreferrer">
       {etape.titre.slice(0, i + 1)}
@@ -98,8 +105,23 @@ function usePage() {
   const visibles = hydrated ? ETAPES.filter((e) => filtres[e.demarche]) : []
   const aFaire = visibles.filter((e) => !completions[e.id])
   const tete = prochaineEtape(aFaire, jour)
-  const mois = parMois(aFaire.filter((e) => e.id !== tete?.etape.id && e.fin >= jour))
-  const faites = listeFaites(visibles, completions)
+  // Une étape qui quitte la liste (cochée, filtrée, devenue la prochaine étape) y reste le temps de sa sortie
+  // (use-sortie.ts) : la case se remplit, la ligne s'apaise puis se replie, sans saut de mise en page.
+  const duree = dureeSortie()
+  const liste = useSortie(aFaire.filter((e) => e.id !== tete?.etape.id && e.fin >= jour), (e) => e.id, (e) => ETAPES.indexOf(e), duree)
+  const sortants = new Set(liste.filter((p) => p.sortant).map((p) => p.item.id))
+  const mois = parMois(liste.map((p) => p.item))
+  const faites = useSortie(listeFaites(visibles, completions), (f) => f.etape.id, (f) => -Date.parse(f.le), duree)
+
+  // Entrées animées (une étape qui revient dans sa liste, une étape qui rejoint « Déjà fait ») : seulement une fois la
+  // page ouverte, sinon toute la page entrerait ligne par ligne. Une seconde : la montée d'arrivée des blocs du
+  // téléphone dure 700 ms après 240 ms d'attente (v3-echeances.css), elle est finie.
+  const [vivant, setVivant] = useState(false)
+  useEffect(() => {
+    if (!hydrated) return
+    const t = setTimeout(() => setVivant(true), 1000)
+    return () => clearTimeout(t)
+  }, [hydrated])
 
   const faire = useCallback(
     (id: string) => {
@@ -121,6 +143,9 @@ function usePage() {
     tete,
     mois,
     faites,
+    vivant,
+    sortant: (id: string) => sortants.has(id),
+    moisSortant: (m: { etapes: Etape[] }) => m.etapes.every((e) => sortants.has(e.id)),
     estFaite: (id: string) => Boolean(hydrated && completions[id]),
     faire,
     refaire: markUncompleted,
@@ -234,11 +259,38 @@ function Toast({ page, style }: { page: Page; style: React.CSSProperties }) {
 
 // ---------- Ordinateur ----------
 
+/**
+ * Une barre du calendrier mène à sa ligne de la liste (ordre 2026-11-11-1300, point C, décision de Matteo 15080) :
+ * défilement doux (instantané en mouvement réduit), ligne mise en évidence un instant, focus clavier sur son titre.
+ * Une barre de plusieurs étapes (« CVEC et inscription ») mène à la première. Si cette étape est la prochaine, elle n'est
+ * pas dans la liste : la barre mène au bloc « Prochaine étape ». Sans cible, le lien d'ancre garde son effet ordinaire.
+ */
+function allerA(id: string, e: React.MouseEvent) {
+  const ligne = document.getElementById(`o-etape-${id}`)
+  const tete = document.querySelector<HTMLElement>(`.cq-ordi .prochaine[data-etape="${id}"]`)
+  const cible = ligne ?? tete
+  if (!cible) return
+  e.preventDefault()
+  const reduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  cible.scrollIntoView({ behavior: reduit ? "auto" : "smooth", block: "center" })
+  ;(cible.querySelector<HTMLElement>("a.ech-titre") ?? cible).focus({ preventScroll: true })
+  cible.removeAttribute("data-repere")
+  void cible.offsetWidth
+  cible.setAttribute("data-repere", "")
+  window.setTimeout(() => cible.removeAttribute("data-repere"), 1200)
+}
+
+/**
+ * Calendrier de l'année, sur une grille (ordre 2026-11-11-1300) : une colonne de libellés de 172 px (« BOURSE ET
+ * LOGEMENT » sur une ligne), puis dix colonnes égales, une par mois ; chaque étiquette commence au bord de sa colonne, les
+ * filets des pistes sont ces bords, les barres sont posées au jour près dans les mêmes colonnes (positionFrise).
+ * Aujourd'hui : le repère de la frise de l'accueil (FriseEchelle) : un trait vert qui traverse l'horizon des mois et
+ * descend les pistes, et le mot « aujourd'hui » dessous.
+ */
 function Frise({ page }: { page: Page }) {
   const auj = positionAujourdhui(page.jour)
   const sections = new Set(page.mois.map((m) => m.titre))
   const faite = (ids: string[]) => ids.length > 0 && ids.every((id) => page.estFaite(id))
-  // V3 : sur la première piste, le trait d'aujourd'hui porte un demi-soleil (classe de la base).
   return (
     <div className="frise-e" role="group" aria-label={FRISE.libelle}>
       <div className="fe-ligne">
@@ -260,11 +312,12 @@ function Frise({ page }: { page: Page }) {
               </span>
             )
           })}
+          {auj !== null && <span className="fe-auj-cran" aria-hidden="true" style={{ left: `${auj}%` }} />}
         </div>
       </div>
       {FRISE.pistes
         .filter((p) => page.filtres[p.demarche])
-        .map((p, n) => (
+        .map((p) => (
           <div key={p.lib} className="fe-ligne">
             <span className="fe-lib">{p.lib}</span>
             <div className="fe-piste">
@@ -281,7 +334,7 @@ function Frise({ page }: { page: Page }) {
                   </>
                 )
                 return b.etapes.length ? (
-                  <a key={b.texte} className={cls} href={`#o-etape-${b.etapes[0]}`} style={style}>
+                  <a key={b.texte} className={cls} href={`#o-etape-${b.etapes[0]}`} style={style} onClick={(e) => allerA(b.etapes[0], e)}>
                     {contenu}
                   </a>
                 ) : (
@@ -290,32 +343,67 @@ function Frise({ page }: { page: Page }) {
                   </span>
                 )
               })}
-              {auj !== null && (
-                <span className="fe-auj" aria-hidden="true" style={{ left: `${auj}%` }}>
-                  {n === 0 && <i className="v3-demi-soleil" />}
-                </span>
-              )}
+              {auj !== null && <span className="fe-auj" aria-hidden="true" style={{ left: `${auj}%` }} />}
             </div>
           </div>
         ))}
+      {auj !== null && (
+        <div className="fe-ligne fe-pied" aria-hidden="true">
+          <span />
+          <div className="fe-pied-axe">
+            <span className="fe-auj-mot" data-fin={auj > 85 || undefined} style={{ left: `${auj}%` }}>
+              aujourd&apos;hui
+            </span>
+          </div>
+        </div>
+      )}
     </div>
+  )
+}
+
+/**
+ * Une ligne de la liste : l'élément de liste (.ech-item) porte l'ancre et se replie à sa sortie ; la carte (.ech-ligne)
+ * porte la grille. Colonnes de l'ordinateur : date 128 px, quoi, démarche 152 px calée à droite, coche 44 px : les dates
+ * et les coches sont au même bord d'une carte à l'autre, quelle que soit la longueur de l'étiquette.
+ */
+function Item({ id, sortant, children }: { id: string; sortant: boolean; children: ReactNode }) {
+  // Sortante, la ligne rend son identifiant : la même étape arrive au même moment dans l'autre liste (« Déjà fait » ou son
+  // mois) avec le même, et une ancre ou une barre du calendrier doit viser celle qui reste.
+  return (
+    <li id={sortant ? undefined : id} className="ech-item" data-sortant={sortant || undefined}>
+      {children}
+    </li>
   )
 }
 
 function LigneOrdi({ page, etape }: { page: Page; etape: Etape }) {
   return (
-    <li id={`o-etape-${etape.id}`} className="ech-ligne">
-      <span className="ech-quand">
-        <small>{etape.lib}</small>
-        <b>{dateCourte(etape.jour)}</b>
-      </span>
-      <div className="ech-quoi">
-        <TitreLien etape={etape} />
-        <span>{etape.detail}</span>
+    <Item id={`o-etape-${etape.id}`} sortant={page.sortant(etape.id)}>
+      <div className="ech-ligne">
+        <span className="ech-quand">
+          <small>{etape.lib}</small>
+          <b>{dateCourte(etape.jour)}</b>
+        </span>
+        <div className="ech-quoi">
+          <TitreLien etape={etape} />
+          <span>{etape.detail}</span>
+        </div>
+        <span className={`tag-e ${etape.demarche}`}>{NOM_DEMARCHE[etape.demarche]}</span>
+        <Coche page={page} etape={etape} />
       </div>
-      <span className={`tag-e ${etape.demarche}`}>{NOM_DEMARCHE[etape.demarche]}</span>
-      <Coche page={page} etape={etape} />
-    </li>
+    </Item>
+  )
+}
+
+/** Une section de mois : elle se replie avec sa dernière ligne (data-sortant), et entre avec la première. */
+function SectionMois({ id, sortant, label, titre, children }: { id?: string; sortant: boolean; label?: string; titre: string; children: ReactNode }) {
+  return (
+    <section id={id} className="mois-e" data-sortant={sortant || undefined} aria-label={label}>
+      <div className="mois-e-corps">
+        <h2>{titre}</h2>
+        <ul className="liste-e">{children}</ul>
+      </div>
+    </section>
   )
 }
 
@@ -359,14 +447,16 @@ function PageOrdi({ page, campagne }: { page: Page; campagne: Campagne | null })
   return (
     <main id="main" tabIndex={-1} data-vt-logo="" style={{ position: "relative", outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: "column" }}>
       <section className="poss" aria-labelledby="ech-titre" style={{ gap: "22px" }}>
-        <div ref={ref} className="ech-page ech-defile" style={{ position: "absolute", inset: "0", overflowY: "auto", scrollbarWidth: "none", padding: "30px 30px 24px", display: "flex", flexDirection: "column", gap: "22px" }}>
+        <div ref={ref} className="ech-page ech-defile" data-vivant={page.vivant || undefined} style={{ position: "absolute", inset: "0", overflowY: "auto", scrollbarWidth: "none", padding: "30px 30px 24px", display: "flex", flexDirection: "column", gap: "22px" }}>
           <div className="ech-tete">
             <TitrePage id="ech-titre">Échéances</TitrePage>
             <Filtres page={page} tel={false} />
           </div>
           {t && (
-            <section className="prochaine" aria-labelledby="pe-titre">
-              <div className="pe-quand">
+            // data-etape : cible d'une barre du calendrier quand son étape est la prochaine (allerA). Les deux blocs de
+            // texte changent avec l'étape (key) : la suivante entre en fondu (v3-echeances.css, « Prochaine étape »).
+            <section className="prochaine" aria-labelledby="pe-titre" data-etape={t.etape.id} tabIndex={-1}>
+              <div key={`q-${t.etape.id}`} className="pe-quand">
                 <span className="pe-lib">
                   <i className="v3-demi-soleil" data-sol="" aria-hidden="true" />
                   {TEXTES.prochaine}
@@ -374,7 +464,7 @@ function PageOrdi({ page, campagne }: { page: Page; campagne: Campagne | null })
                 {t.ouvre && <span className="pe-ouvre">Ouvre le</span>}
                 <span className="pe-date">{dateCourte(t.date)}</span>
               </div>
-              <div className="pe-quoi">
+              <div key={`t-${t.etape.id}`} className="pe-quoi">
                 <h2 id="pe-titre">{t.titre}</h2>
                 <p>{t.texte}</p>
               </div>
@@ -382,23 +472,19 @@ function PageOrdi({ page, campagne }: { page: Page; campagne: Campagne | null })
             </section>
           )}
           {page.pret && <Frise page={page} />}
-          <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+          <div className="ech-listes" style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
             {page.mois.map((m) => (
-              <section key={m.titre} id={ancre("o-mois", m.titre)} className="mois-e">
-                <h2>{m.titre}</h2>
-                <ul className="liste-e">
-                  {m.etapes.map((e) => (
-                    <LigneOrdi key={e.id} page={page} etape={e} />
-                  ))}
-                </ul>
-              </section>
+              <SectionMois key={m.titre} id={ancre("o-mois", m.titre)} sortant={page.moisSortant(m)} titre={m.titre}>
+                {m.etapes.map((e) => (
+                  <LigneOrdi key={e.id} page={page} etape={e} />
+                ))}
+              </SectionMois>
             ))}
             {page.faites.length > 0 && (
-              <section className="mois-e" aria-label="Déjà fait">
-                <h2>{TEXTES.titreFaites}</h2>
-                <ul className="liste-e">
-                  {page.faites.map(({ etape, le }) => (
-                    <li key={etape.id} id={`o-etape-${etape.id}`} className="ech-ligne faite">
+              <SectionMois sortant={page.faites.every((f) => f.sortant)} label="Déjà fait" titre={TEXTES.titreFaites}>
+                {page.faites.map(({ item: { etape, le }, sortant }) => (
+                  <Item key={etape.id} id={`o-etape-${etape.id}`} sortant={sortant}>
+                    <div className="ech-ligne faite">
                       <span className="ech-quand">
                         <small>{TEXTES.faites.lib}</small>
                         <b>{dateCourte(jourIso(new Date(le)))}</b>
@@ -410,10 +496,10 @@ function PageOrdi({ page, campagne }: { page: Page; campagne: Campagne | null })
                         {TEXTES.faites.bouton}
                       </button>
                       <Coche page={page} etape={etape} />
-                    </li>
-                  ))}
-                </ul>
-              </section>
+                    </div>
+                  </Item>
+                ))}
+              </SectionMois>
             )}
             <p className="note-e">{TEXTES.note}</p>
           </div>
@@ -433,15 +519,17 @@ function PageOrdi({ page, campagne }: { page: Page; campagne: Campagne | null })
 
 function LigneTel({ page, etape }: { page: Page; etape: Etape }) {
   return (
-    <li id={`t-etape-${etape.id}`} className="ech-ligne mob">
-      <div className="ech-quoi">
-        <span className="ech-date">{dateTelephone(etape)}</span>
-        <TitreLien etape={etape} />
-        <span>{etape.detail}</span>
-        <span className={`tag-e ${etape.demarche}`}>{NOM_DEMARCHE[etape.demarche]}</span>
+    <Item id={`t-etape-${etape.id}`} sortant={page.sortant(etape.id)}>
+      <div className="ech-ligne mob">
+        <div className="ech-quoi">
+          <span className="ech-date">{dateTelephone(etape)}</span>
+          <TitreLien etape={etape} />
+          <span>{etape.detail}</span>
+          <span className={`tag-e ${etape.demarche}`}>{NOM_DEMARCHE[etape.demarche]}</span>
+        </div>
+        <Coche page={page} etape={etape} />
       </div>
-      <Coche page={page} etape={etape} />
-    </li>
+    </Item>
   )
 }
 
@@ -465,7 +553,7 @@ function PageTel({ page, campagne }: { page: Page; campagne: Campagne | null }) 
         <span aria-hidden="true" style={{ width: "44px", height: "44px", flex: "none" }} />
       </div>
       <div style={{ flex: "1", minHeight: "0", overflow: "hidden", position: "relative" }}>
-        <div ref={ref} className="ech-page ech-defile" style={{ position: "absolute", inset: "0", overflowY: "auto", scrollbarWidth: "none", padding: "16px 16px 20px", display: "flex", flexDirection: "column", gap: "16px" }}>
+        <div ref={ref} className="ech-page ech-defile" data-vivant={page.vivant || undefined} style={{ position: "absolute", inset: "0", overflowY: "auto", scrollbarWidth: "none", padding: "16px 16px 20px", display: "flex", flexDirection: "column", gap: "16px" }}>
           {sansDates && page.pret && <SansDates id="ech-vide-titre-tel" />}
           {!sansDates && <Filtres page={page} tel />}
           {!sansDates && t && (
@@ -476,7 +564,7 @@ function PageTel({ page, campagne }: { page: Page; campagne: Campagne | null }) 
                   {TEXTES.prochaine}
                 </span>
               </div>
-              <div className="pe-quoi" style={{ gap: "4px" }}>
+              <div key={`t-${t.etape.id}`} className="pe-quoi" style={{ gap: "4px" }}>
                 {t.ouvre && <span className="pe-ouvre">Ouvre le</span>}
                 <span className="pe-date" style={{ fontSize: "32px" }}>
                   {dateCourte(t.date)}
@@ -490,33 +578,30 @@ function PageTel({ page, campagne }: { page: Page; campagne: Campagne | null }) 
             </section>
           )}
           {!sansDates && page.mois.map((m) => (
-            <section key={m.titre} id={ancre("t-mois", m.titre)} className="mois-e">
-              <h2>{m.titre}</h2>
-              <ul className="liste-e">
-                {m.etapes.map((e) => (
-                  <LigneTel key={e.id} page={page} etape={e} />
-                ))}
-              </ul>
-            </section>
+            <SectionMois key={m.titre} id={ancre("t-mois", m.titre)} sortant={page.moisSortant(m)} titre={m.titre}>
+              {m.etapes.map((e) => (
+                <LigneTel key={e.id} page={page} etape={e} />
+              ))}
+            </SectionMois>
           ))}
           {!sansDates && page.faites.length > 0 && (
-            <section className="mois-e" aria-label="Déjà fait">
-              <h2>{TEXTES.titreFaites}</h2>
-              <ul className="liste-e">
-                {page.faites.map(({ etape, le }) => (
-                  <li key={etape.id} id={`t-etape-${etape.id}`} className="ech-ligne mob faite">
+            <SectionMois sortant={page.faites.every((f) => f.sortant)} label="Déjà fait" titre={TEXTES.titreFaites}>
+              {page.faites.map(({ item: { etape, le }, sortant }) => (
+                <Item key={etape.id} id={`t-etape-${etape.id}`} sortant={sortant}>
+                  <div className="ech-ligne mob faite">
                     <div className="ech-quoi">
                       <span className="ech-date">{`Fait le ${dateLongue(jourIso(new Date(le)))}`}</span>
                       <TitreLien etape={etape} />
-                      <button className="btn-refaire" type="button" style={{ marginLeft: "-4px", minHeight: "36px" }} onClick={() => page.refaire(etape.id)}>
+                      {/* 44 px : la cible du doigt (36 avant, relevé du 11/11, ordre 0051 ; corrigé à l'ordre 1300). */}
+                      <button className="btn-refaire" type="button" style={{ marginLeft: "-4px", minHeight: "44px" }} onClick={() => page.refaire(etape.id)}>
                         {TEXTES.faites.bouton}
                       </button>
                     </div>
                     <Coche page={page} etape={etape} />
-                  </li>
-                ))}
-              </ul>
-            </section>
+                  </div>
+                </Item>
+              ))}
+            </SectionMois>
           )}
           {!sansDates && <p className="note-e">{TEXTES.note}</p>}
         </div>

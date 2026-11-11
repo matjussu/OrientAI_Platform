@@ -23,6 +23,10 @@ const pret = async (page, vue) => {
   await page.waitForSelector('html[data-coquille="prete"]')
   await page.locator(`${vue} .ech-defile .note-e`).waitFor()
 }
+// Depuis l'ordre 2026-11-11-1300, une ligne qui quitte une liste y reste le temps de sa sortie (400 ms, use-sortie.ts) :
+// on lit les listes une fois les sorties finies. Sans cette attente, mesuré le 11/11 : « Annuler » laissait la ligne
+// sortante dans « Déjà fait » à la lecture, et la coche suivante trouvait deux titres (mode strict de Playwright).
+const sorties = (page) => page.waitForFunction(() => !document.querySelector(".ech-item[data-sortant], .mois-e[data-sortant]"))
 const faites = (page) => page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem("orientai_calendar_completions_v1") || '{"completions":{}}').completions))
 
 // ---- Ordinateur, 1280 x 860 -------------------------------------------------------------------------------
@@ -53,17 +57,21 @@ const faites = (page) => page.evaluate(() => Object.keys(JSON.parse(localStorage
   check((await o.locator(".fe-barre svg").count()) === 1, "ordi : la barre des vœux est cochée dans la frise")
   check((await faites(p)).includes("parcoursup-voeux-2027"), "ordi : l'étape faite est gardée sur l'appareil")
   await o.getByRole("button", { name: "Annuler" }).click()
+  await sorties(p)
   check((await tete()) === "11 mars" && (await o.locator('section[aria-label="Déjà fait"]').count()) === 0, "ordi : Annuler remet l'étape en tête et vide « Déjà fait »")
   check((await o.locator(".toast").count()) === 0, "ordi : la confirmation disparaît après Annuler")
 
   await o.getByRole("button", { name: "C'est fait : Compléter votre dossier et confirmer vos vœux" }).click()
+  await sorties(p)
   check((await o.locator('section[aria-label="Déjà fait"] .ech-titre').textContent()) === "Compléter votre dossier et confirmer vos vœux", "ordi : la coche d'une ligne la range dans « Déjà fait »")
   await o.getByRole("button", { name: "Remettre à faire", exact: true }).click()
+  await sorties(p)
   check((await o.locator('section[aria-label="Déjà fait"]').count()) === 0 && (await o.locator("#o-mois-avril .ech-titre").count()) === 1, "ordi : « Remettre à faire » la remet sous son mois")
   await p.waitForTimeout(8500)
   check((await o.locator(".toast").count()) === 0, "ordi : la confirmation se retire seule (8 s)")
 
   await o.getByRole("button", { name: "Parcoursup", exact: true }).click()
+  await sorties(p)
   check((await o.getByRole("button", { name: "Parcoursup", exact: true }).getAttribute("aria-pressed")) === "false", "ordi : le filtre Parcoursup se désactive")
   check((await o.locator(".ech-defile .tag-e.ps").count()) === 0 && (await o.locator(".fe-lib", { hasText: "PARCOURSUP" }).count()) === 0, "ordi : sans Parcoursup, ni ses étapes ni sa piste")
   check((await tete()) === "1er mars", "ordi : la prochaine étape suit les filtres")
