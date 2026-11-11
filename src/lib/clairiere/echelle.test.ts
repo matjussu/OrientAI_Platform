@@ -4,11 +4,12 @@
  *   CLAIRIERE_SABOTAGE=fin        le trait finit sur la dernière date (règle de fin retirée)
  *   CLAIRIERE_SABOTAGE=drapeaux   les textes sont posés sans chercher (alternance et ancre « debut » imposées)
  *   CLAIRIERE_SABOTAGE=crans      tous les crans sont gardés, même sous un soleil
+ *   CLAIRIERE_SABOTAGE=jour       les dates d'un même jour restent deux drapeaux (le dessin de main, casse 7 du rapport break-ui)
  */
 import { describe, expect, it } from "vitest"
 
 import { JALONS_ACCUEIL, prochainesDates, jourIso } from "./dates"
-import { cransDegages, echelle, joursEntre, placerDrapeaux, soleilLeve, CRAN_DEGAGE, ECART, type Drapeau } from "./echelle"
+import { cransDegages, echelle, grouperParJour as vraiGrouper, joursEntre, placerDrapeaux, soleilLeve, CRAN_DEGAGE, ECART, SEPARATEUR_JOUR, type Drapeau } from "./echelle"
 
 const SABOTAGE = process.env.CLAIRIERE_SABOTAGE
 const dates = (jour: string) => prochainesDates(new Date(`${jour}T12:00:00`)).map((d) => d.date)
@@ -16,6 +17,8 @@ const ech = (jour: string, ds: string[]) => {
   const e = echelle(jour, ds)
   return SABOTAGE === "fin" ? { ...e, x: ds.map((d) => joursEntre(jour, d) / joursEntre(jour, ds[ds.length - 1])) } : e
 }
+const grouperParJour: typeof vraiGrouper = (ds) =>
+  SABOTAGE === "jour" ? ds.map((d) => ({ date: d.date, libelle: d.libelle, quoi: d.quoi, rdv: d.demarche === "rendez-vous" })) : vraiGrouper(ds)
 const placer: typeof placerDrapeaux = (j, w, o) =>
   SABOTAGE === "drapeaux" ? { drapeaux: j.map((_, i): Drapeau => ({ cote: i % 2 ? "bas" : "haut", ancre: "debut" })), serre: false } : placerDrapeaux(j, w, o)
 
@@ -109,5 +112,34 @@ describe("placement des textes", () => {
   it("trait trop court : le placement le dit (serre), il ne prétend pas avoir réussi", () => {
     const j = [10, 20, 30, 40].map((px) => ({ px, largeur: 190 }))
     expect(placerDrapeaux(j, 200).serre).toBe(true)
+  })
+})
+
+describe("dates du même jour (casse 7 du rapport break-ui, ordre 2026-11-11-2131)", () => {
+  const rdv = { date: "2027-01-18", libelle: "18 janv.", quoi: "Échange en visio avec Matteo", heure: "18:00", avec: "Matteo" as const }
+
+  it("un rendez-vous le jour de l'ouverture des vœux, vu ce jour-là : un seul drapeau, le rendez-vous d'abord", () => {
+    const ds = prochainesDates(new Date("2027-01-18T10:00:00"), 4, rdv)
+    const jalons = grouperParJour(ds)
+    expect(jalons).toHaveLength(ds.length - 1)
+    expect(jalons[0]).toEqual({ date: "2027-01-18", libelle: "18 janv.", quoi: `Échange en visio avec Matteo${SEPARATEUR_JOUR}Ouverture des vœux`, rdv: true })
+    // Un seul point sur le trait pour ce jour, à aujourd'hui.
+    const { x } = echelle("2027-01-18", jalons.map((j) => j.date))
+    expect(x.filter((v) => v === 0)).toHaveLength(1)
+  })
+
+  it("des jours différents restent des drapeaux distincts", () => {
+    const ds = prochainesDates(new Date("2027-01-10T10:00:00"), 4, { ...rdv, date: "2027-02-18", libelle: "18 févr." })
+    expect(grouperParJour(ds).map((j) => j.date)).toEqual(["2027-01-18", "2027-02-18", "2027-03-11", "2027-04-01"])
+  })
+
+  it("le seul drapeau du jour, au bord gauche, passe au-dessus du trait, loin du repère « aujourd'hui » (dessous)", () => {
+    // Un drapeau posé à aujourd'hui dépasse toujours d'un pixel à gauche (bordure à -1 px) : le placement le dit serré,
+    // comme sur main pour une date du jour seule. Ce qui compte ici : aucun texte du même côté que le repère, au même point.
+    const jalons = grouperParJour(prochainesDates(new Date("2027-01-18T10:00:00"), 4, rdv))
+    const { x } = echelle("2027-01-18", jalons.map((j) => j.date))
+    const { drapeaux } = placer(x.map((v) => ({ px: v * 1100, largeur: 300 })), 1100, [{ cote: "bas", g: 0, d: 80 }])
+    expect(x.filter((v) => v === 0)).toHaveLength(1)
+    expect(drapeaux[x.indexOf(0)].cote).toBe("haut")
   })
 })

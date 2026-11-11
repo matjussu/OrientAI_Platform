@@ -59,6 +59,14 @@
   position: relative; padding: 8px 12px; font-size: 13.5px; color: var(--b-titre-hist);
   transition: background-color var(--d-court) var(--c-doux), color var(--d-court) var(--c-doux);
 }
+/* Décision D4 (Matteo 15138, ordre 2026-11-11-2131) : un titre de question tient sur deux lignes au plus, coupé au bout
+   de la seconde, au lieu d'une ligne coupée vers 28 caractères : deux questions qui commencent pareil se confondaient, et
+   une infobulle ne s'affiche pas au téléphone (rapport break-ui, 607 titres coupés relevés). Un titre qui tient sur une
+   ligne ne change pas. */
+:is(.cq-ordi[data-version="3"], .cq-u) .side .hist a {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+  white-space: normal; overflow: hidden; overflow-wrap: anywhere;
+}
 
 /* État vide : un cadre en pointillé, la place réservée (comme au téléphone). */
 :is(.cq-ordi[data-version="3"], .cq-u) .side .side-vide {

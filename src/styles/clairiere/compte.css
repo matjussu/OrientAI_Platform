@@ -187,3 +187,19 @@
 :where([data-compte="ordi"]) .regl-ligne > span { min-width: 0; overflow-wrap: anywhere }
 :where([data-compte="ordi"]) .co-f { height: 34px; max-width: 150px }
 :where([data-compte="ordi"]) .co-recu + .co-recu { margin-top: 2px }
+
+/* Pires cas (ordre 2026-11-11-2131, rapport break-ui, casses 3 et 4). Rien ne bouge tant que tout tient (témoin :
+   baselines panneaux-* et mobile-native-*).
+   Casse 3, ordinateur 1024 px : la colonne de « Vous » n'a que ~220 px ; le libellé, coupable n'importe où
+   (overflow-wrap: anywhere) et de base nulle (flex: 1), cédait toute la place au champ et s'écrivait une lettre par
+   ligne. Il garde maintenant la largeur de son mot le plus long ; la ligne passe à la ligne quand libellé et champ ne
+   tiennent plus côte à côte, le champ dessous. */
+:where([data-compte="ordi"]) .regl-ligne { flex-wrap: wrap }
+:where([data-compte="ordi"]) .regl-ligne > span { min-width: auto; overflow-wrap: normal }
+/* Casse 4, toutes largeurs : une adresse longue (60 caractères, ou 27 en capitales à 320 px) poussait « Changer » hors de
+   l'écran, l'adresse coupée sans moyen de la lire. L'adresse passe à la ligne n'importe où (une adresse n'a pas
+   d'espace), « Changer » garde sa largeur. Le bloc adresse + « Changer » est un style en ligne de l'atelier
+   (white-space: nowrap), d'où !important. */
+:where([data-compte]) .regl-ligne > div:has(> div + button.co-l) { min-width: 0; max-width: 100%; white-space: normal !important }
+:where([data-compte]) .regl-ligne > div:has(> div + button.co-l) > div { min-width: 0; overflow-wrap: anywhere }
+:where([data-compte]) .regl-ligne > div:has(> div + button.co-l) > button.co-l { flex-shrink: 0 }

@@ -10,7 +10,7 @@ import { useProfile } from "@/contexts/profile-context"
 import donnees from "@/lib/clairiere/donnees-atelier.json"
 import { jourIso, phraseDate, prochainesDates } from "@/lib/clairiere/dates"
 import { soleilLeve } from "@/lib/clairiere/echelle"
-import { prenomAffiche } from "@/lib/clairiere/prenom"
+import { prenomAffiche, saluReduit, SALUT_REDUIT } from "@/lib/clairiere/prenom"
 import { CLE_RENDEZ_VOUS, lireRendezVous, type RendezVous } from "@/lib/clairiere/rendez-vous"
 import { noterEnvoi } from "@/lib/clairiere/scene"
 
@@ -150,10 +150,13 @@ function Salut({ taille, centre }: { taille: string; centre: boolean }) {
   const { profile } = useProfile()
   const { moi } = useDroits()
   const prenom = profile?.firstName || (moi?.connecte ? moi.prenom : null)
+  // Prénom long : salut réduit, prénom entier (décision D5). Espace insécable avant « ? » : le point d'interrogation ne
+  // part jamais seul à la ligne (casse 11, 1024 px).
+  const corps = saluReduit(prenom) ? `calc(${taille} * ${SALUT_REDUIT})` : taille
   return (
-    <h1 className="salut" style={centre ? { fontSize: taille, textAlign: "center", position: "relative" } : { fontSize: taille }}>
+    <h1 className="salut" style={centre ? { fontSize: corps, textAlign: "center", position: "relative" } : { fontSize: corps }}>
       {prenom ? `Bonjour ${prenomAffiche(prenom)}.` : "Bonjour."}
-      <span style={{ color: "#CFDCC6" }}>Quelle est votre question ?</span>
+      <span style={{ color: "#CFDCC6" }}>{"Quelle est votre question\u00a0?"}</span>
     </h1>
   )
 }
@@ -282,7 +285,9 @@ export function AccueilTel({ onSubmit }: Props) {
         <span aria-hidden="true" style={{ width: "44px", height: "44px" }} />
       </div>
 
-      <div style={{ position: "relative", flex: "1", display: "flex", flexDirection: "column", gap: "22px", padding: "30px 18px 0" }}>
+      {/* minHeight 0 et overflow hidden : quand le salut ne tient plus (prénom de 30 lettres à 320 px, casse 6 du rapport
+          break-ui), c'est cette zone qui se coupe, jamais le champ ni Envoyer, qui sortaient de l'écran. */}
+      <div style={{ position: "relative", flex: "1", minHeight: "0", overflow: "hidden", display: "flex", flexDirection: "column", gap: "22px", padding: "30px 18px 0" }}>
         {/* V3 : la scène de l'ordinateur recomposée pour le portrait (décisions Matteo 14614 et 14631 : mêmes éléments,
             soleil et oiseaux dans le cadre ; fond-v3-portrait.gen.ts). Son cadre occupe la zone du milieu, du bas de
             l'en-tête au haut des suggestions : la fourche des trois chemins se lit au-dessus des suggestions ; sous le
