@@ -27,8 +27,10 @@ Ce que la règle ne cache pas : un domaine personnel (`@famille-durand.fr`) rest
 
 ## 2. Les trois boutons du bandeau
 
-En attente des choix de schéma remontés à Jarvis (état « annulé », « Renvoyer » qui envoie un nouveau lien). Les phrases ci-dessous suivent ma
-proposition ; elles changent si tu choisis autrement.
+Codés selon tes choix du 11/11 (15142 : « go reco pour les 3 »). Seules les deux petites notes, « Demande annulée. » et « Lien renvoyé. », sont
+nouvelles ; elles s'affichent 1,8 seconde à côté du titre « Vous », à la place où Mon compte dit déjà « Enregistré ». Comme « Enregistré »,
+elles sont posées dans le titre, sans zone annoncée (lu dans `CompteOrdi.gen.tsx` et `CompteTel.gen.tsx`) : ce qu'un lecteur d'écran en dit
+n'est pas mesuré.
 
 | Geste | Avant (en prod) | Après |
 |---|---|---|

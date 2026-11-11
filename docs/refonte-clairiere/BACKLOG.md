@@ -23,9 +23,22 @@ go de Matteo « lot 2 A » (15138). PR #176. Captures et relevés : `.../break-u
   (`masquerAdresse`, première lettre, trois points, domaine entier) et `expire_le` ; le bandeau les affiche, ordinateur et
   téléphone, par le générateur (marque `txt_attente`). Tests rejoués sur une copie de main : 4 rouges. Ni la réponse ni les
   journaux ne portent l'adresse en clair (levier `adresse_parent_en_clair` rouge).
-- **Ouvert, 1 bis (Annuler, Renvoyer, Changer d'adresse sans effet) :** en attente de Matteo sur trois choix remontés le
-  11/11 : état « annulé » (migration 0011, le CHECK de `liens_parent` le refuse), « Renvoyer » qui envoie un nouveau lien
-  (le jeton n'est gardé qu'haché, le même lien ne peut pas repartir), paiement Stripe déjà ouvert avant l'annulation.
+- **Fermé dans la PR, 1 bis (Annuler, Renvoyer, Changer d'adresse sans effet) :** choix de Matteo 15142 (état « annule »
+  par la migration 0011 ; « Renvoyer » envoie un nouveau lien et annule l'ancien, le jeton n'étant gardé qu'haché ; un
+  parent déjà sur la page de paiement peut payer). Un seul lien en attente par compte, tout envoi dans une transaction
+  verrouillée sur le compte (limite de 3 par jour tenue sous deux clics simultanés). `lien-parent-bandeau.test.ts` (24
+  tests, leviers `lien_annule_ouvert`, `annulation_inerte`, `renvoi_sans_limite` rouges) ; de bout en bout, vrai serveur
+  et vraie base : `mineur-attente.verif.mjs`, 17 sur 17 à 390 et à 1536 ; `SABOTAGE=annulation_inerte` 5 rouges,
+  `SABOTAGE=adresse_parent_en_clair` 3 rouges. Défaut trouvé et corrigé en route : « Changer d'adresse » par navigation
+  interne laissait la politique de sécurité de /compte bloquer Stripe (erreur console, contrôle rouge) ; vrai chargement
+  par `entrerParcours`.
+- **Ouvert, à la mise en prod : migration 0011 avant le code, sur le go de Matteo.** Elle échoue si le CHECK de prod ne
+  s'appelle pas `liens_parent_etat_check` (nom relevé en local le 11/11, pas en prod).
+- **Ouvert, à décider par Matteo : écran du parent sur un lien annulé.** Option A (en place) : « Ce lien a expiré »,
+  inchangé. Option B : titre « Ce lien n'est plus valable » ; demande de toucher `SceneOrdi.gen.tsx` (voir le générateur
+  ci-dessous). `TEXTES-A-VALIDER.md`, section 3.
+- **Non testé, Q3 :** un lien annulé dont le parent a déjà ouvert la page de paiement paie encore (le webhook passe le lien à
+  `paye` sans relire son état, `paiement.ts`). Comportement choisi par Matteo, lu dans le code, non joué.
 - **Ouvert, outillage : le générateur des écrans n'est pas neutre sur main.** `parcours-vers-jsx.mjs` rejoué sur ca29295
   réécrit `RdvOrdi`, `RdvTel` et `SceneOrdi.gen.tsx` : il retire des retouches faites à la main et notées dans le fichier
   (« Édité à la main (ordre 2026-11-06-1826, b) », `master_manque`). Ce lot ne garde que les deux fichiers du compte. Toute
