@@ -5,7 +5,7 @@
 // La machine de Mon compte, reprise de l'atelier (Compte-2), puis branchée au réel. Chaque écart se note dans ECARTS.md.
 import { Component } from "react"
 
-import { CHEMINS, CLE_CHOIX_OFFRE } from "@/lib/parcours/routes"
+import { CHEMINS, CLE_CHOIX_OFFRE, entrerParcours } from "@/lib/parcours/routes"
 
 export class MachineCompte extends Component {
   constructor(props) {
@@ -70,7 +70,9 @@ export class MachineCompte extends Component {
       if (!reel_) return;
       const offre = (s.attente ?? reel_.attente)?.offre === 'pack' ? 'pack' : 'mois';
       try { sessionStorage.setItem(CLE_CHOIX_OFFRE, JSON.stringify({ offre, accord: false })); } catch {}
-      (reel_.aller ?? ((c) => window.location.assign(c)))(CHEMINS.mineur + '?depuis=compte');
+      /* Un vrai chargement, pas une navigation interne : la politique de sécurité qui laisse passer Stripe est celle du document, et /compte
+         est hors du groupe du parcours (next.config.ts, ROUTES_PAIEMENT ; js.stripe.com refusé en console par router.push, mineur-attente.verif du 12/11). */
+      (reel_.entrer ?? entrerParcours)(CHEMINS.mineur + '?depuis=compte');
     };
     v.ouvre_code = () => this.setState({ feuille: 'code', code: '', code_err: '' });
     v.feuille_code = s.feuille === 'code'; v.code = s.code; v.code_err = s.code_err;

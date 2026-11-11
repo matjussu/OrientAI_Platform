@@ -20,7 +20,7 @@ const reel = (attente: unknown, api: Record<string, unknown> = {}) => ({
   viderEffacements: vi.fn(async () => true),
   oublierEffacements: vi.fn(),
   api,
-  aller: vi.fn(),
+  entrer: vi.fn(),
 })
 
 describe.each([
@@ -54,6 +54,7 @@ describe.each([
     const { container } = render(createElement(MachineCompte as never, { reel: reel(ATT, api), Vue } as never))
     fireEvent.click(screen.getByRole("button", { name: "Annuler la demande" }))
     await waitFor(() => expect(container.textContent).not.toContain("En attente de votre parent"))
+    expect(container.textContent).toContain("Demande annulée.")
     expect(api.annulerLienParent).toHaveBeenCalledTimes(1)
   })
 
@@ -70,6 +71,7 @@ describe.each([
     const { container } = render(createElement(MachineCompte as never, { reel: reel(ATT, api), Vue } as never))
     fireEvent.click(screen.getByRole("button", { name: "Renvoyer" }))
     await waitFor(() => expect(container.textContent).toContain("Il reste valable jusqu'au 19 novembre 2026."))
+    expect(container.textContent).toContain("Lien renvoyé.")
     api.renvoyerLienParent.mockResolvedValueOnce({ ok: false, code: "TROP_DE_LIENS" } as never)
     fireEvent.click(screen.getByRole("button", { name: "Renvoyer" }))
     await waitFor(() => expect(container.textContent).toContain("Vous avez envoyé plusieurs liens. Réessayez demain."))
@@ -80,7 +82,7 @@ describe.each([
     const r = reel(ATT, api)
     render(createElement(MachineCompte as never, { reel: r, Vue } as never))
     fireEvent.click(screen.getByRole("button", { name: "Changer d'adresse" }))
-    expect(r.aller).toHaveBeenCalledWith("/offres/parent?depuis=compte")
+    expect(r.entrer).toHaveBeenCalledWith("/offres/parent?depuis=compte")
     expect(JSON.parse(sessionStorage.getItem("clairiere_choix_offre")!)).toEqual({ offre: "pack", accord: false })
     expect(api.annulerLienParent).not.toHaveBeenCalled()
   })

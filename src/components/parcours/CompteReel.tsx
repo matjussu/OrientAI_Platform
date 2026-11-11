@@ -64,7 +64,6 @@ export function CompteReel() {
             moi,
             etat,
             attente,
-            aller: (c: string) => router.push(c),
             offres,
             retractation,
             rafraichir,
@@ -89,7 +88,7 @@ export function CompteReel() {
             },
           }
         : null,
-    [moi, etat, attente, offres, retractation, rafraichir, clearAll, conversations, router],
+    [moi, etat, attente, offres, retractation, rafraichir, clearAll, conversations],
   )
   if (fin) return <PageCompte depart={{ [fin]: true, prenom: "" }} />
   if (moi === undefined) return null
