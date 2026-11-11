@@ -56,7 +56,10 @@ async function capturer(nav, [nom, chemin, moi, geste, etatPaiement]) {
         if (n.hasAttribute("data-fondu")) return
         const attrs = [...n.attributes]
           .filter((a) => !(sansStyle && (a.name === "style" || a.name === "data-taille")))
-          .map((a) => `${a.name}=${JSON.stringify(a.value.replace(/localhost(%3A|:)\d+/g, "localhost"))}`)
+          // Identifiants de React (useId, « _R_..._ ») : ils suivent la place du composant dans l'arbre, pas la page. Mesuré le
+          // 11/11 : seul écart de structure entre l'avant (servi par la branche du prototype, qui monte son sélecteur dans
+          // layout.tsx) et l'après, le clipPath de l'avatar Paysage de la barre, sur Réglages connecté.
+          .map((a) => `${a.name}=${JSON.stringify(a.value.replace(/localhost(%3A|:)\d+/g, "localhost").replace(/_R_[0-9a-z]+_/g, "_R_id_"))}`)
           .sort()
           .join(" ")
         out.push(" ".repeat(prof) + `<${tag} ${attrs}>`)

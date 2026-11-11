@@ -360,6 +360,18 @@ html[data-entree-v3] body { animation: v3c-entree 320ms cubic-bezier(.22,1,.36,1
 .cq-tel[data-version="3"][data-ecran="reglages"] .toast svg { color: var(--v3-pale); }
 .cq-tel[data-version="3"][data-ecran="reglages"] .toast .annuler-t { color: var(--v3-soleil); }
 
+/* ---------- 7.3 bis Cibles de 44 px (ordre 2026-11-11-1245 : « cibles de 44 px au téléphone ») ----------
+   Mesuré le 11/11 sur main (panneaux.verif.mjs, contrôle D, par ce que le doigt touche) : liens d'action de 20 à 22 px de
+   haut (Changer, Modifier, Télécharger, Annuler mon abonnement, Saisir, Effacer, Supprimer, et les liens des avis),
+   interrupteurs de 30 px, champs de 42 px. Le dessin ne change pas : un lien garde son texte souligné, la cible grandit
+   autour ; l'interrupteur gagne une zone de toucher (::before, transparent ; ::after est son bouton). */
+.cq-tel[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .co-l { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
+/* Les liens d'un avis passent à la ligne : chaque ligne fait déjà 44 px, l'écart vertical de main (6 px) n'a plus lieu d'être. */
+.cq-tel[data-version="3"][data-ecran="compte"] .co-avis-a { row-gap: 0; }
+.cq-tel[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .inter-r::before { content: ""; position: absolute; inset: -7px 0; }
+.cq-tel[data-version="3"][data-ecran="compte"] .co-f { height: 44px; }
+.cq-tel[data-version="3"][data-ecran="reglages"] .prenom-r { height: 44px; }
+
 /* ---------- 7.4 Mouvement : arrivée et petites vies, rien sous un mouvement réduit ---------- */
 @media (prefers-reduced-motion: no-preference) {
   /* Arrivée : les blocs montent de leur place en cascade (keyframes v3b-monte de la base), comme Échéances au téléphone. */

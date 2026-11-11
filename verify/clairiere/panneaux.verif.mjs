@@ -15,7 +15,7 @@
  *   VK_TEMOIN=contraste le gris doux du rare assombri : B ;
  *   VK_TEMOIN=focus     contours de focus retirés : C ;
  *   VK_TEMOIN=cible     boutons de la taille du texte ramenés à 36 px au téléphone : D ;
- *   VK_TEMOIN=tuiles    la taille du texte remise en ligne à l'ordinateur : E.
+ *   VK_TEMOIN=tuiles    la taille du texte et Lecture remises au dessin de main à l'ordinateur : E.
  *   BASE=http://localhost:4470 [VK_TEMOIN=...] [ETATS=<regex>] [TAILLES=1536x695,...] node verify/clairiere/panneaux.verif.mjs
  */
 import { launchPage, makeCheck } from "/home/matteo_linux/projets/.claude/verify-kit/harness.mjs"
@@ -33,7 +33,9 @@ const STYLE_TEMOIN = {
   contraste: 'html :is(.cq-ordi, .cq-tel)[data-version="3"] { --v3-role-rare: #8E9A91 }',
   focus: "*:focus, *:focus-visible { outline: none !important }",
   cible: ".cq-tel .segment-r button { min-height: 36px !important; height: 36px !important }",
-  tuiles: ".cq-ordi .segment-r { display: inline-flex !important; min-height: 0 !important }",
+  // Le dessin de main : sélecteur en ligne à sa hauteur, Lecture à la hauteur de son contenu. Un premier levier (en ligne
+  // seulement) est resté vert le 11/11 : les boutons, encore étirés, gardaient plus de 120 px ; il ne cassait pas la mesure.
+  tuiles: ".cq-ordi .segment-r { display: inline-flex !important; flex: none !important; min-height: 0 !important } .cq-ordi .regl-col:first-child > .regl-bloc { flex: none !important }",
 }
 if (TEMOIN && !STYLE_TEMOIN[TEMOIN]) throw new Error(`levier inconnu : ${TEMOIN}`)
 
@@ -139,19 +141,30 @@ async function focusClavier(p) {
 /** D : cibles du téléphone, mesurées par ce que le doigt touche. */
 const cibles = (p) =>
   p.evaluate(async () => {
+    // Le parcours au clavier (C) finit sur le lien d'évitement, qui s'affiche au focus et couvre le haut du bouton Menu
+    // (mesuré le 11/11 : Menu 44 x 22, portée vers le haut 0) : on mesure la page sans focus, comme le doigt la trouve.
+    document.activeElement?.blur()
     const arbre = document.querySelector(".cq-tel")
     const els = [...arbre.querySelectorAll('a[href], button, input, select, [role="switch"]')].filter((e) => e.getClientRects().length && !e.closest(".mt-feuille, [inert]") && getComputedStyle(e).visibility !== "hidden")
     const petites = []
     for (const e of els) {
-      e.scrollIntoView({ block: "center", inline: "center" })
-      await new Promise((r) => requestAnimationFrame(() => r()))
-      const r = e.getBoundingClientRect()
+      // Défiler seulement si l'élément n'est pas entier dans la fenêtre : elementFromPoint ne voit rien au-dehors, et un
+      // scrollIntoView sur l'en-tête le sortait à moitié (Menu mesuré 44 x 22 le 11/11, 44 x 44 au toucher réel).
+      let r = e.getBoundingClientRect()
+      if (r.top < 0 || r.bottom > innerHeight || r.left < 0 || r.right > innerWidth) {
+        e.scrollIntoView({ block: "center", inline: "center" })
+        await new Promise((ok) => requestAnimationFrame(() => ok()))
+        r = e.getBoundingClientRect()
+      }
       const cx = r.left + r.width / 2, cy = r.top + r.height / 2
-      const touche = (x, y) => { const t = document.elementFromPoint(x, y); return !!t && (t === e || e.contains(t)) }
+      const dedans = (x, y) => x >= 0 && y >= 0 && x < innerWidth && y < innerHeight
+      const touche = (x, y) => { if (!dedans(x, y)) return false; const t = document.elementFromPoint(x, y); return !!t && (t === e || e.contains(t)) }
       const etendue = (dx, dy) => { let n = 0; for (let k = 1; k <= 40 && touche(cx + dx * k, cy + dy * k); k++) n = k; return n }
       if (!touche(cx, cy)) continue // recouvert (fenêtre ouverte, élément masqué) : ce n'est pas une cible
-      const haut = etendue(0, -1) + etendue(0, 1) + 1, large = etendue(-1, 0) + etendue(1, 0) + 1
-      if (haut < 44 || large < 44) petites.push(`${(e.getAttribute("aria-label") || e.textContent || e.tagName).trim().slice(0, 24)} ${large}x${haut}`)
+      const [g, d, h, b] = [etendue(-1, 0), etendue(1, 0), etendue(0, -1), etendue(0, 1)]
+      const haut = h + b + 1, large = g + d + 1
+      // Les portées par direction (gauche, droite, haut, bas) disent pourquoi une cible est courte.
+      if (haut < 44 || large < 44) petites.push(`${(e.getAttribute("aria-label") || e.textContent || e.tagName).trim().slice(0, 24)} ${large}x${haut} (${g}/${d}/${h}/${b}, haut ${Math.round(r.top)})`)
     }
     return { n: els.length, petites }
   })
