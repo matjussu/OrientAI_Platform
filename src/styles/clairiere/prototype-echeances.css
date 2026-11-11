@@ -1,0 +1,337 @@
+/* PROTOTYPE, à jeter (ordre 2026-11-11-0051) : trois directions de la page Échéances (route /prototypes/echeances).
+   Tout est sous .pe3 (racine de la page de chaque direction) et data-dir ; les morceaux repris de main (.filtre,
+   .coche, .tag-e, .ech-titre, .toast, .v3-vide) gardent le style de v3-echeances.css, la coquille posant
+   data-ecran="echeances". Valeurs : jetons --v3-* de base-v3.css. Aucun dégradé, halo ni ombre floue (interdits de
+   Matteo, en-tête de v3-echeances.css). */
+
+/* ---------- Sélecteur du skill prototype (PICKER.md, verbatim) ---------- */
+.proto-picker {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(10, 10, 10, 0.82);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: blur(12px) saturate(1.4);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+    0 8px 24px rgba(0, 0, 0, 0.24),
+    0 2px 6px rgba(0, 0, 0, 0.12);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 13px;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.proto-picker-highlight {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  height: 28px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  will-change: transform;
+}
+.proto-picker[data-ready] .proto-picker-highlight {
+  transition:
+    transform 250ms cubic-bezier(0.23, 1, 0.32, 1),
+    width 250ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .proto-picker[data-ready] .proto-picker-highlight { transition: none; }
+}
+.proto-picker-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.55);
+  font: inherit;
+  cursor: pointer;
+  transition: color 150ms ease-out;
+}
+.proto-picker-item:hover { color: rgba(255, 255, 255, 0.85); }
+.proto-picker-item:active { transform: scale(0.97); }
+.proto-picker-item:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.4); outline-offset: 2px; }
+.proto-picker-item[data-active] { color: #fff; }
+.proto-picker-divider { width: 1px; height: 16px; margin: 0 4px; background: rgba(255, 255, 255, 0.12); }
+.proto-picker-replay { padding: 0 10px; font-size: 14px; }
+.proto-picker[data-position="top"] { bottom: auto; top: 24px; }
+
+/* ---------- Commun aux trois directions ---------- */
+.pe3 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pe3 .pe3-page { display: flex; flex-direction: column; gap: 22px; }
+.cq-tel .pe3 .pe3-page { gap: 14px; }
+.pe3 .pe3-tete { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.cq-ordi .pe3 .pe3-tete h1 { margin: 0; font-size: 34px; letter-spacing: -.035em; line-height: 1.06; color: var(--v3-encre); }
+.pe3 .pe3-note { margin: 0; }
+
+/* Filtres du téléphone : une rangée qui défile au doigt, bord à bord à droite, cibles de 44 (comme main). */
+.pe3 .pe3-filtres[data-tel] { flex-wrap: nowrap; margin-right: -16px; padding-right: 16px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.pe3 .pe3-filtres[data-tel]::-webkit-scrollbar { display: none; }
+.pe3 .pe3-filtres[data-tel] .filtre { min-height: 44px; }
+
+/* En-tête du téléphone (main : menu, titre centré, une case vide de 44). */
+.pe3 .pe3-tel-tete { flex: none; height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 6px; border-bottom: 1px solid var(--v3-ligne); position: relative; z-index: 3; background: var(--v3-creme); }
+.pe3 .pe3-tel-tete .ico { color: var(--v3-encre); border-radius: var(--v3-r-bouton); }
+.pe3 .pe3-tel-tete h1 { margin: 0; flex: 1; min-width: 0; text-align: center; font-size: 15px; font-weight: 700; color: var(--v3-encre); }
+
+/* Jauge de progression : un trait de 6 px, la part faite en vert. */
+.pe3 .pe3-jauge { display: block; height: 6px; border-radius: 99px; background: var(--v3-ligne); overflow: hidden; }
+.pe3 .pe3-jauge > span { display: block; height: 100%; border-radius: 99px; background: var(--v3-vert); }
+
+/* Compte à rebours : pastille de 26 px. Ouverte : vert doux ; urgente (14 jours ou moins) : soleil ; à venir : contour. */
+.pe3 .pe3-rebours { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 8px; font-size: 12.5px; font-weight: 700; white-space: nowrap; color: var(--v3-encre-2); box-shadow: inset 0 0 0 1.5px var(--v3-ligne); }
+.pe3 .pe3-rebours[data-ouverte] { background: var(--v3-vert-doux); color: var(--v3-vert-3); box-shadow: none; }
+.pe3 .pe3-rebours[data-urgente] { background: var(--v3-soleil-doux); color: #7A5410; box-shadow: inset 0 0 0 1.5px var(--v3-soleil-trait); }
+
+/* Prochaine étape : le bloc vert de main, en grille (quand 200, quoi, actions). */
+.pe3 .pe3-prochaine { position: relative; display: grid; grid-template-columns: 200px 1fr auto; gap: 28px; align-items: center; padding: 26px 26px 30px; border-radius: var(--v3-r-bloc); background: var(--v3-vert); color: var(--v3-blanc); }
+.pe3 .pe3-pq { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.pe3 .pe3-pl { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--v3-blanc); }
+.pe3 .pe3-po { font-size: 13px; font-weight: 600; color: var(--v3-blanc); }
+.pe3 .pe3-pd { font-size: 34px; line-height: 1; font-weight: 700; letter-spacing: -.035em; }
+.pe3 .pe3-prochaine .pe3-rebours { background: var(--v3-blanc); color: var(--v3-vert-3); box-shadow: none; }
+.pe3 .pe3-prochaine .pe3-rebours[data-urgente] { background: var(--v3-soleil); color: var(--v3-encre); }
+.pe3 .pe3-pt { min-width: 0; }
+.pe3 .pe3-pt h2 { margin: 0; font-size: 20px; line-height: 1.25; letter-spacing: -.02em; color: var(--v3-blanc); }
+.pe3 .pe3-pt p { margin: 6px 0 0; font-size: 14.5px; line-height: 1.45; color: var(--v3-blanc); }
+.pe3 .pe3-pa { display: flex; flex-direction: column; gap: 10px; }
+.pe3 .pe3-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--v3-r-bouton); font: inherit; font-size: 14.5px; font-weight: 700; white-space: nowrap; cursor: pointer; text-decoration: none; transition: background-color var(--v3-court) ease, color var(--v3-court) ease; }
+.pe3 .pe3-btn svg { width: 16px; height: 16px; }
+.pe3 .pe3-btn.plein { background: var(--v3-blanc); color: var(--v3-vert); }
+.pe3 .pe3-btn.creux { background: transparent; color: var(--v3-blanc); box-shadow: inset 0 0 0 1.5px rgba(255,254,250,.6); }
+.pe3 .pe3-btn:focus-visible { outline: 3px solid var(--v3-blanc); outline-offset: 2px; }
+@media (hover: hover) {
+  .pe3 .pe3-btn.plein:hover { background: var(--v3-pale); color: var(--v3-vert-3); }
+  .pe3 .pe3-btn.creux:hover { background: var(--v3-blanc); color: var(--v3-vert); box-shadow: none; }
+}
+/* Compacte (Thèmes) : une ligne, date et titre côte à côte, sans le paragraphe. */
+.pe3 .pe3-prochaine[data-compact] { grid-template-columns: auto 1fr auto; gap: 24px; padding: 16px 18px 16px 24px; }
+.pe3 .pe3-prochaine[data-compact] .pe3-pq { flex-direction: row; align-items: center; gap: 12px; }
+.pe3 .pe3-prochaine[data-compact] .pe3-pd { font-size: 26px; }
+.pe3 .pe3-prochaine[data-compact] .pe3-pt h2 { font-size: 17px; }
+.pe3 .pe3-prochaine[data-compact] .pe3-pa { flex-direction: row; }
+/* Téléphone : tout en colonne. */
+.cq-tel .pe3 .pe3-prochaine, .cq-tel .pe3 .pe3-prochaine[data-compact] { grid-template-columns: 1fr; gap: 14px; padding: 20px 18px 18px; }
+.cq-tel .pe3 .pe3-prochaine[data-compact] .pe3-pq { flex-wrap: wrap; }
+.cq-tel .pe3 .pe3-pa, .cq-tel .pe3 .pe3-prochaine[data-compact] .pe3-pa { flex-direction: column; }
+
+/* Confirmation « C'est fait » : en bas, centrée (main). */
+.pe3-toast { position: absolute; left: 0; right: 0; bottom: 24px; display: flex; justify-content: center; z-index: 5; }
+.pe3-toast[data-tel] { left: 8px; right: 8px; bottom: 30px; }
+
+/* ================= Direction 1 : la liste d'abord ================= */
+/* Bandeau : progression (200) et frise réduite, sur la surface blanche. */
+.pe3[data-dir="liste"] .d1-bandeau { display: grid; grid-template-columns: 200px 1fr; gap: 32px; align-items: center; padding: 18px 24px 16px; border-radius: var(--v3-r-bloc); background: var(--v3-blanc); }
+.pe3[data-dir="liste"] .d1-prog { display: flex; flex-direction: column; gap: 10px; }
+.pe3[data-dir="liste"] .d1-prog-n { font-size: 14px; font-weight: 600; color: var(--v3-encre-2); }
+.pe3[data-dir="liste"] .d1-prog-n b { font-size: 28px; font-weight: 700; letter-spacing: -.03em; color: var(--v3-vert); margin-right: 2px; }
+/* Frise réduite : mois en haut (18), trait à 34 px ; un point par étape à son dernier jour. */
+.pe3[data-dir="liste"] .d1-frise { position: relative; height: 56px; }
+.pe3[data-dir="liste"] .d1-fm span { position: absolute; top: 0; font-size: 12px; line-height: 16px; font-weight: 700; color: var(--v3-encre); white-space: nowrap; }
+.pe3[data-dir="liste"] .d1-fm span[data-passe] { color: #7C8A80; }
+.pe3[data-dir="liste"] .d1-ft { position: absolute; left: 0; right: 0; top: 36px; height: 2px; background: var(--v3-ligne); }
+.pe3[data-dir="liste"] .d1-ft-passe { position: absolute; left: 0; top: 0; height: 2px; background: var(--v3-vert); }
+.pe3[data-dir="liste"] .d1-cran { position: absolute; top: -3px; width: 2px; height: 8px; margin-left: -1px; background: var(--v3-ligne); }
+.pe3[data-dir="liste"] .d1-pt { position: absolute; top: 1px; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--v3-blanc); box-shadow: inset 0 0 0 2.5px var(--c); transform: translateY(calc(var(--k, 0) * -14px)); }
+.pe3[data-dir="liste"] .d1-pt.ps { --c: var(--v3-vert); }
+.pe3[data-dir="liste"] .d1-pt.bl { --c: var(--v3-soleil-fort); }
+.pe3[data-dir="liste"] .d1-pt.re { --c: #7C8A80; }
+.pe3[data-dir="liste"] .d1-pt[data-statut="faite"] { background: var(--c); }
+.pe3[data-dir="liste"] .d1-pt[data-urgente] { width: 16px; height: 16px; margin: -8px 0 0 -8px; background: var(--v3-soleil); box-shadow: inset 0 0 0 2.5px var(--v3-soleil-fort); }
+.pe3[data-dir="liste"] .d1-auj { position: absolute; top: -12px; width: 2px; height: 24px; margin-left: -1px; background: var(--v3-soleil); }
+.pe3[data-dir="liste"] .d1-auj .v3-demi-soleil { --v3-demi: 14px; position: absolute; left: -6px; top: -7px; }
+
+/* Sections : titre de 13 en capitales vertes, sous-titre en clair. */
+.pe3[data-dir="liste"] .d1-section { display: flex; flex-direction: column; gap: 10px; }
+.pe3[data-dir="liste"] .d1-h { margin: 0; display: flex; align-items: baseline; gap: 12px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--v3-vert-3); }
+.pe3[data-dir="liste"] .d1-h small { font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--v3-encre-2); }
+.pe3[data-dir="liste"] .d1-mois { display: flex; flex-direction: column; gap: 8px; }
+.pe3[data-dir="liste"] .d1-mois + .d1-mois { margin-top: 6px; }
+.pe3[data-dir="liste"] .d1-mois h3 { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .06em; color: var(--v3-encre-2); }
+.pe3[data-dir="liste"] .d1-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+
+/* Ligne : une grille de 5 colonnes partagée par toutes les lignes. */
+.pe3[data-dir="liste"] .d1-ligne { display: grid; grid-template-columns: 148px minmax(0, 1fr) 176px 168px 44px; column-gap: 20px; align-items: center; padding: 14px 16px 14px 20px; border-radius: var(--v3-r-champ); background: var(--v3-blanc); box-shadow: inset 0 0 0 1px var(--v3-ligne); }
+.pe3[data-dir="liste"] .d1-ligne[data-courte] { padding-top: 8px; padding-bottom: 8px; }
+.pe3[data-dir="liste"] .d1-ligne[data-urgente] { box-shadow: inset 0 0 0 1px var(--v3-soleil-trait), inset 4px 0 0 var(--v3-soleil); }
+.pe3[data-dir="liste"] .d1-ligne[data-statut="faite"] { background: transparent; box-shadow: inset 0 0 0 1px #C9DCCE; }
+.pe3[data-dir="liste"] .d1-ligne[data-statut="faite"] .ech-titre { color: var(--v3-encre-2); }
+.pe3[data-dir="liste"] .d1-quand { font-size: 14px; font-weight: 700; color: var(--v3-encre); }
+.pe3[data-dir="liste"] .d1-ligne[data-statut="ouverte"] .d1-quand { color: var(--v3-vert); }
+.pe3[data-dir="liste"] .d1-ligne[data-statut="faite"] .d1-quand { color: var(--v3-encre-2); font-weight: 600; }
+.pe3[data-dir="liste"] .d1-quoi { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.pe3[data-dir="liste"] .d1-detail { font-size: 13.5px; line-height: 1.4; color: var(--v3-encre-2); }
+.pe3[data-dir="liste"] .d1-rb, .pe3[data-dir="liste"] .d1-tag { justify-self: start; }
+
+/* Déjà fait : replié, le nombre dans une pastille ; le chevron tourne quand c'est ouvert. */
+.pe3[data-dir="liste"] .d1-faites { display: flex; flex-direction: column; gap: 10px; }
+.pe3[data-dir="liste"] .d1-faites summary { list-style: none; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; width: max-content; padding: 0 14px 0 10px; margin-left: -10px; border-radius: var(--v3-r-bouton); font-size: 13px; font-weight: 700; letter-spacing: .08em; color: var(--v3-vert-3); cursor: pointer; }
+.pe3[data-dir="liste"] .d1-faites summary::-webkit-details-marker { display: none; }
+.pe3[data-dir="liste"] .d1-faites summary::before { content: ""; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform 200ms var(--v3-sortie); }
+.pe3[data-dir="liste"] .d1-faites[open] summary::before { transform: rotate(45deg); }
+.pe3[data-dir="liste"] .d1-faites summary:focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
+@media (hover: hover) { .pe3[data-dir="liste"] .d1-faites summary:hover { background: var(--v3-vert-doux); } }
+.pe3[data-dir="liste"] .d1-faites-n { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 99px; background: var(--v3-vert); color: var(--v3-blanc); letter-spacing: 0; }
+
+/* Téléphone : bandeau en colonne ; ligne en 3 colonnes (rebours | démarche | coche), date et texte en pleine largeur. */
+.cq-tel .pe3[data-dir="liste"] .d1-bandeau { grid-template-columns: 1fr; gap: 14px; padding: 16px 16px 12px; }
+.cq-tel .pe3[data-dir="liste"] .d1-fm span { font-size: 11px; transform: translateX(-50%); margin-left: 9px; }
+.cq-tel .pe3[data-dir="liste"] .d1-ligne { grid-template-columns: auto minmax(0, 1fr) 44px; column-gap: 8px; row-gap: 6px; padding: 14px 12px 14px 16px; }
+.cq-tel .pe3[data-dir="liste"] .d1-quand { grid-column: 1 / 3; grid-row: 1; font-size: 13px; }
+.cq-tel .pe3[data-dir="liste"] .d1-quoi { grid-column: 1 / 3; grid-row: 2; }
+.cq-tel .pe3[data-dir="liste"] .d1-rb { grid-column: 1; grid-row: 3; }
+.cq-tel .pe3[data-dir="liste"] .d1-rb:empty { display: none; }
+.cq-tel .pe3[data-dir="liste"] .d1-tag { grid-column: 2; grid-row: 3; }
+.cq-tel .pe3[data-dir="liste"] .d1-rb:empty + .d1-tag { grid-column: 1 / 3; }
+.cq-tel .pe3[data-dir="liste"] .coche { grid-column: 3; grid-row: 1 / 4; align-self: center; }
+.cq-tel .pe3[data-dir="liste"] .d1-ligne[data-courte] .d1-quoi { gap: 0; }
+
+/* ================= Direction 2 : le calendrier d'abord ================= */
+/* Frise : libellés des pistes (168) | axe. Lignes de même hauteur des deux côtés : mois 52, pistes 40, écart 12. */
+.pe3[data-dir="calendrier"] .d2-cal { display: grid; grid-template-columns: 168px minmax(0, 1fr); column-gap: 16px; padding: 18px 24px 14px; border-radius: var(--v3-r-bloc); background: var(--v3-blanc); }
+.pe3[data-dir="calendrier"] .d2-libs { display: flex; flex-direction: column; gap: 12px; }
+.pe3[data-dir="calendrier"] .d2-libs-mois { height: 52px; }
+.pe3[data-dir="calendrier"] .d2-lib { height: 40px; display: flex; align-items: center; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; color: var(--v3-encre-2); }
+.pe3[data-dir="calendrier"] .d2-axe { position: relative; display: flex; flex-direction: column; gap: 12px; }
+/* Aujourd'hui : le bord gauche de l'axe, un trait soleil sur toute la hauteur des pistes. */
+.pe3[data-dir="calendrier"] .d2-axe::before { content: ""; position: absolute; z-index: 2; left: 0; top: 0; bottom: 30px; width: 2px; background: var(--v3-soleil); }
+.pe3[data-dir="calendrier"] .d2-bande { position: absolute; z-index: 0; top: 0; bottom: 30px; border-radius: 12px; background: var(--v3-vert-doux); }
+.pe3[data-dir="calendrier"] .d2-mois { position: relative; z-index: 1; height: 52px; }
+.pe3[data-dir="calendrier"] .d2-m { position: absolute; top: 4px; height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 4px; border: 2px solid transparent; background-clip: padding-box; border-radius: 14px; background-color: transparent; font: inherit; font-size: 13.5px; font-weight: 700; color: var(--v3-encre); cursor: pointer; overflow: hidden; white-space: nowrap; transition: background-color var(--v3-court) ease, color var(--v3-court) ease; }
+.pe3[data-dir="calendrier"] .d2-m[aria-pressed="true"] { background-color: var(--v3-vert); color: var(--v3-blanc); }
+.pe3[data-dir="calendrier"] .d2-m:focus-visible { outline: 3px solid var(--v3-encre); outline-offset: -2px; }
+@media (hover: hover) { .pe3[data-dir="calendrier"] .d2-m:not([aria-pressed="true"]):hover { background-color: var(--v3-pale); color: var(--v3-vert-3); } }
+.pe3[data-dir="calendrier"] .d2-m-n { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; background: var(--v3-soleil); color: var(--v3-encre); font-size: 11.5px; }
+.pe3[data-dir="calendrier"] .d2-m[aria-pressed="true"] .d2-m-n { background: var(--v3-blanc); color: var(--v3-vert); }
+.pe3[data-dir="calendrier"] .d2-pistes { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 12px; }
+.pe3[data-dir="calendrier"] .d2-cran { position: absolute; top: -12px; bottom: 0; width: 1px; background: var(--v3-ligne); }
+.pe3[data-dir="calendrier"] .d2-piste { position: relative; height: 40px; }
+.pe3[data-dir="calendrier"] .d2-barre { position: absolute; top: 6px; height: 28px; display: flex; align-items: center; gap: 4px; padding: 0 10px; border-radius: 8px; font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; box-sizing: border-box; }
+.pe3[data-dir="calendrier"] .d2-barre > span { overflow: hidden; text-overflow: ellipsis; }
+.pe3[data-dir="calendrier"] .d2-barre[data-coupee] { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.pe3[data-dir="calendrier"] .ps .d2-barre { background: var(--v3-demarche-ps); color: var(--v3-vert-3); }
+.pe3[data-dir="calendrier"] .bl .d2-barre { background: var(--v3-demarche-bl); color: var(--v3-encre); }
+.pe3[data-dir="calendrier"] .re .d2-barre { background: var(--v3-demarche-re); color: var(--v3-encre); }
+.pe3[data-dir="calendrier"] .d2-barre[data-faite] { opacity: .5; }
+/* Repère d'une étape sans barre : une hampe de 28 et un point à son dernier jour. */
+.pe3[data-dir="calendrier"] .d2-repere { position: absolute; top: 6px; height: 28px; width: 0; }
+.pe3[data-dir="calendrier"] .d2-repere::before { content: ""; position: absolute; left: -1px; top: 0; bottom: 0; width: 2px; background: var(--c); }
+.pe3[data-dir="calendrier"] .d2-repere::after { content: ""; position: absolute; left: -6px; top: -2px; width: 12px; height: 12px; border-radius: 50%; background: var(--v3-blanc); box-shadow: inset 0 0 0 2.5px var(--c); }
+.pe3[data-dir="calendrier"] .d2-repere[data-faite]::after { background: var(--c); }
+.pe3[data-dir="calendrier"] .ps .d2-repere { --c: var(--v3-vert); }
+.pe3[data-dir="calendrier"] .bl .d2-repere { --c: var(--v3-soleil-fort); }
+.pe3[data-dir="calendrier"] .re .d2-repere { --c: #7C8A80; }
+.pe3[data-dir="calendrier"] .d2-auj { position: relative; z-index: 1; height: 18px; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--v3-encre-2); }
+.pe3[data-dir="calendrier"] .d2-auj .v3-demi-soleil { --v3-demi: 14px; margin-left: -6px; }
+
+/* Dessous : la liste du mois choisi | la prochaine étape et le déjà fait (340). */
+.pe3[data-dir="calendrier"] .d2-bas { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
+.pe3[data-dir="calendrier"] .d2-periode, .pe3[data-dir="calendrier"] .d2-faites { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.pe3[data-dir="calendrier"] .d2-h { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 12px; font-size: 22px; font-weight: 700; letter-spacing: -.02em; color: var(--v3-encre); }
+.pe3[data-dir="calendrier"] .d2-h::first-letter { text-transform: uppercase; }
+.pe3[data-dir="calendrier"] .d2-h small { font-size: 14px; font-weight: 600; letter-spacing: 0; color: var(--v3-encre-2); }
+.pe3[data-dir="calendrier"] .d2-h2 { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .08em; color: var(--v3-vert-3); }
+.pe3[data-dir="calendrier"] .d2-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.pe3[data-dir="calendrier"] .d2-ligne { display: grid; grid-template-columns: 168px minmax(0, 1fr) 44px; column-gap: 16px; align-items: center; padding: 14px 16px; border-radius: var(--v3-r-champ); background: var(--v3-blanc); box-shadow: inset 0 0 0 1px var(--v3-ligne); }
+.pe3[data-dir="calendrier"] .d2-ligne[data-urgente] { box-shadow: inset 0 0 0 1px var(--v3-soleil-trait), inset 4px 0 0 var(--v3-soleil); }
+.pe3[data-dir="calendrier"] .d2-ligne[data-statut="faite"] { background: transparent; box-shadow: inset 0 0 0 1px #C9DCCE; }
+.pe3[data-dir="calendrier"] .d2-ligne[data-statut="faite"] .ech-titre { color: var(--v3-encre-2); }
+.pe3[data-dir="calendrier"] .d2-quand { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-size: 13.5px; font-weight: 700; color: var(--v3-encre); }
+.pe3[data-dir="calendrier"] .d2-quoi { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.pe3[data-dir="calendrier"] .d2-detail { font-size: 13.5px; line-height: 1.4; color: var(--v3-encre-2); }
+.pe3[data-dir="calendrier"] .d2-quoi .tag-e { margin-top: 4px; }
+.pe3[data-dir="calendrier"] .d2-cote { display: flex; flex-direction: column; gap: 18px; position: sticky; top: 0; }
+.pe3[data-dir="calendrier"] .d2-cote .pe3-prochaine { grid-template-columns: 1fr; gap: 14px; padding: 22px 22px 26px; }
+.pe3[data-dir="calendrier"] .d2-cote .pe3-pq { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 12px; }
+.pe3[data-dir="calendrier"] .d2-cote .pe3-pl { flex-basis: 100%; }
+.pe3[data-dir="calendrier"] .d2-cote .pe3-pa { flex-direction: column; }
+.pe3[data-dir="calendrier"] .d2-cote .d2-ligne { grid-template-columns: minmax(0, 1fr) 44px; }
+.pe3[data-dir="calendrier"] .d2-cote .d2-quand { grid-column: 1; grid-row: 1; }
+.pe3[data-dir="calendrier"] .d2-cote .d2-quoi { grid-column: 1; grid-row: 2; }
+.pe3[data-dir="calendrier"] .d2-cote .coche { grid-column: 2; grid-row: 1 / 3; }
+
+/* Téléphone : frise sans texte (pistes de 12), puis une rangée de mois qui défile au doigt (cibles de 44). */
+.cq-tel .pe3[data-dir="calendrier"] .d2-tel-cal { display: flex; flex-direction: column; gap: 12px; padding: 16px 16px 12px; border-radius: var(--v3-r-bloc); background: var(--v3-blanc); }
+.cq-tel .pe3[data-dir="calendrier"] .d2-axe { gap: 8px; }
+.cq-tel .pe3[data-dir="calendrier"] .d2-axe::before, .cq-tel .pe3[data-dir="calendrier"] .d2-bande { bottom: 26px; }
+.cq-tel .pe3[data-dir="calendrier"] .d2-pistes { gap: 6px; padding: 6px 0; }
+.cq-tel .pe3[data-dir="calendrier"] .d2-cran { top: 0; }
+.cq-tel .pe3[data-dir="calendrier"] .d2-piste { height: 12px; }
+.cq-tel .pe3[data-dir="calendrier"] .d2-barre { top: 0; height: 12px; padding: 0; border-radius: 4px; }
+.cq-tel .pe3[data-dir="calendrier"] .d2-repere { top: 0; height: 12px; }
+.cq-tel .pe3[data-dir="calendrier"] .d2-repere::after { top: 2px; width: 8px; height: 8px; left: -4px; box-shadow: inset 0 0 0 2px var(--c); }
+.cq-tel .pe3[data-dir="calendrier"] .d2-mois-tel { display: flex; gap: 6px; margin: 0 -16px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.cq-tel .pe3[data-dir="calendrier"] .d2-mois-tel::-webkit-scrollbar { display: none; }
+.cq-tel .pe3[data-dir="calendrier"] .d2-mois-tel .d2-m { position: static; flex: none; min-height: 44px; padding: 0 14px; border: 0; box-shadow: inset 0 0 0 1.5px var(--v3-ligne); }
+.cq-tel .pe3[data-dir="calendrier"] .d2-mois-tel .d2-m[aria-pressed="true"] { box-shadow: none; }
+.cq-tel .pe3[data-dir="calendrier"] .d2-h { font-size: 20px; }
+.cq-tel .pe3[data-dir="calendrier"] .d2-ligne { grid-template-columns: minmax(0, 1fr) 44px; column-gap: 10px; row-gap: 8px; padding: 14px 12px 14px 16px; }
+.cq-tel .pe3[data-dir="calendrier"] .d2-quand { grid-column: 1; grid-row: 1; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; }
+.cq-tel .pe3[data-dir="calendrier"] .d2-quoi { grid-column: 1; grid-row: 2; }
+.cq-tel .pe3[data-dir="calendrier"] .coche { grid-column: 2; grid-row: 1 / 3; }
+
+/* ================= Direction 3 : par thème ================= */
+.pe3[data-dir="themes"] .d3-prog { display: flex; align-items: center; gap: 14px; font-size: 14px; font-weight: 600; color: var(--v3-encre-2); }
+.pe3[data-dir="themes"] .d3-prog b { font-size: 22px; font-weight: 700; letter-spacing: -.02em; color: var(--v3-vert); }
+.pe3[data-dir="themes"] .d3-prog .pe3-jauge { width: 160px; }
+.pe3[data-dir="themes"] .d3-colonnes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.pe3[data-dir="themes"] .d3-theme { display: flex; flex-direction: column; gap: 12px; padding: 18px 20px 8px; border-radius: var(--v3-r-bloc); background: var(--v3-blanc); }
+.pe3[data-dir="themes"] .d3-tete { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pe3[data-dir="themes"] .d3-tete h2 { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; letter-spacing: -.02em; color: var(--v3-encre); }
+.pe3[data-dir="themes"] .d3-pastille { width: 12px; height: 12px; border-radius: 4px; background: var(--c); }
+.pe3[data-dir="themes"] .d3-n { font-size: 13px; font-weight: 700; color: var(--v3-encre-2); white-space: nowrap; }
+.pe3[data-dir="themes"] .ps { --c: var(--v3-loin); }
+.pe3[data-dir="themes"] .bl { --c: var(--v3-soleil-fort); }
+.pe3[data-dir="themes"] .re { --c: #7C8A80; }
+/* Petite frise : initiales des mois au milieu de chaque mois (14), puis une piste de 12 px ; même axe dans les trois. */
+.pe3[data-dir="themes"] .d3-frise { position: relative; height: 34px; }
+.pe3[data-dir="themes"] .d3-fm span { position: absolute; top: 0; transform: translateX(-50%); font-size: 10.5px; line-height: 14px; font-weight: 700; color: var(--v3-encre-2); }
+.pe3[data-dir="themes"] .d3-fm span[data-passe] { color: #A3AEA6; }
+.pe3[data-dir="themes"] .d3-ft { position: absolute; left: 0; right: 0; top: 20px; height: 12px; border-radius: 4px; background: #F1F5F2; }
+.pe3[data-dir="themes"] .d3-passe { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px 0 0 4px; background: var(--v3-ligne); }
+.pe3[data-dir="themes"] .d3-barre { position: absolute; top: 0; height: 12px; border-radius: 4px; background: var(--c); }
+.pe3[data-dir="themes"] .d3-barre:is([data-faite], [data-passee]) { opacity: .35; }
+.pe3[data-dir="themes"] .d3-auj { position: absolute; top: -4px; width: 2px; height: 20px; margin-left: -1px; background: var(--v3-encre); }
+/* Liste : lignes séparées d'un filet ; grille date 76 | texte | coche 44. */
+.pe3[data-dir="themes"] .d3-liste { list-style: none; margin: 0; padding: 0; }
+.pe3[data-dir="themes"] .d3-ligne { display: grid; grid-template-columns: 76px minmax(0, 1fr) 44px; column-gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--v3-ligne); }
+.pe3[data-dir="themes"] .d3-ligne:first-child { border-top: 0; }
+.pe3[data-dir="themes"] .d3-ligne[data-globale] { box-shadow: inset 3px 0 0 var(--v3-soleil); margin-left: -20px; padding-left: 20px; }
+.pe3[data-dir="themes"] .d3-quand { display: flex; flex-direction: column; align-self: start; }
+.pe3[data-dir="themes"] .d3-quand small { font-size: 11px; font-weight: 700; color: var(--v3-encre-2); }
+.pe3[data-dir="themes"] .d3-quand b { font-size: 24px; line-height: 28px; font-weight: 700; letter-spacing: -.03em; color: var(--v3-encre); }
+.pe3[data-dir="themes"] .d3-quand > span { font-size: 13px; font-weight: 600; color: var(--v3-encre-2); }
+.pe3[data-dir="themes"] .d3-ligne[data-statut="ouverte"] .d3-quand b { color: var(--v3-vert); }
+.pe3[data-dir="themes"] .d3-ligne[data-lointaine] .d3-quand b { color: var(--v3-encre-2); }
+.pe3[data-dir="themes"] .d3-fait { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--v3-vert-doux); color: var(--v3-vert); }
+.pe3[data-dir="themes"] .d3-fait svg { width: 16px; height: 16px; }
+.pe3[data-dir="themes"] .d3-quoi { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.pe3[data-dir="themes"] .d3-quoi .ech-titre { font-size: 15px; }
+.pe3[data-dir="themes"] .d3-ligne[data-lointaine] .ech-titre { font-weight: 600; color: var(--v3-encre-2); }
+.pe3[data-dir="themes"] .d3-ligne[data-statut="faite"] .ech-titre { font-weight: 600; color: var(--v3-encre-2); }
+.pe3[data-dir="themes"] .d3-detail { font-size: 13px; line-height: 1.4; color: var(--v3-encre-2); }
+.pe3[data-dir="themes"] .d3-quoi .pe3-rebours { margin-top: 2px; }
+
+/* Téléphone : trois onglets (cibles de 52), le thème choisi en pleine largeur. */
+.cq-tel .pe3[data-dir="themes"] .d3-prog { justify-content: space-between; }
+.cq-tel .pe3[data-dir="themes"] .d3-prog .pe3-jauge { flex: 1; width: auto; }
+.cq-tel .pe3[data-dir="themes"] .d3-onglets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 16px; background: var(--v3-blanc); box-shadow: inset 0 0 0 1px var(--v3-ligne); }
+.cq-tel .pe3[data-dir="themes"] .d3-onglet { min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px 6px; border: 0; border-radius: 12px; background: transparent; font: inherit; font-size: 13px; font-weight: 700; line-height: 1.15; text-align: center; color: var(--v3-encre-2); cursor: pointer; }
+.cq-tel .pe3[data-dir="themes"] .d3-onglet small { font-size: 12px; font-weight: 600; }
+.cq-tel .pe3[data-dir="themes"] .d3-onglet[aria-selected="true"] { background: var(--v3-encre); color: var(--v3-blanc); }
+.cq-tel .pe3[data-dir="themes"] .d3-onglet:focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
+.cq-tel .pe3[data-dir="themes"] .d3-theme { padding: 16px 16px 6px; }
+.cq-tel .pe3[data-dir="themes"] .d3-ligne[data-globale] { margin-left: -16px; padding-left: 16px; }
