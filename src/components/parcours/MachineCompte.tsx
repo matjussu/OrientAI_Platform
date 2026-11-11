@@ -5,6 +5,8 @@
 // La machine de Mon compte, reprise de l'atelier (Compte-2), puis branchée au réel. Chaque écart se note dans ECARTS.md.
 import { Component } from "react"
 
+import { CHEMINS, CLE_CHOIX_OFFRE } from "@/lib/parcours/routes"
+
 export class MachineCompte extends Component {
   constructor(props) {
     super(props);
@@ -47,6 +49,29 @@ export class MachineCompte extends Component {
     v.av_attente = s.etat === 'attente'; v.av_parentok = s.etat === 'parentok'; v.av_refuse = s.etat === 'refuse'; v.av_fin = s.etat === 'fin'; v.av_offert = s.offert;
     v.avec_avis = !!(v.av_attente || v.av_parentok || v.av_refuse || v.av_fin || s.offert);
     v.fermer_avis = () => this.setState({ etat: '', offert: false });
+    /* Les trois gestes du bandeau d'attente (casse 1 bis, ordre 2026-11-11-2130 ; go de Matteo 15142). Sans réel (atelier), l'avis se ferme comme avant. */
+    const reel_ = this.props.reel;
+    v.annuler_lien = () => {
+      if (!reel_) { v.fermer_avis(); return; }
+      reel_.api.annulerLienParent().then((r) => {
+        if (r.ok) { this.setState({ etat: '', attente: null }); this.noter('Demande annulée.'); }
+        else this.noter("Cela n'a pas marché. Réessayez.");
+      });
+    };
+    v.renvoyer_lien = () => {
+      if (!reel_) return;
+      reel_.api.renvoyerLienParent().then((r) => {
+        if (r.ok) { this.setState({ attente: { ...(s.attente ?? reel_.attente), parent: r.corps.parent, expire_le: r.corps.expire_le } }); this.noter('Lien renvoyé.'); }
+        else this.noter(r.code === 'TROP_DE_LIENS' ? 'Vous avez envoyé plusieurs liens. Réessayez demain.' : "Cela n'a pas marché. Réessayez.");
+      });
+    };
+    /* L'ancien lien n'est annulé qu'à l'envoi vers la nouvelle adresse (POST /v1/parent/lien) : abandonner la saisie ne change rien. */
+    v.changer_adresse = () => {
+      if (!reel_) return;
+      const offre = (s.attente ?? reel_.attente)?.offre === 'pack' ? 'pack' : 'mois';
+      try { sessionStorage.setItem(CLE_CHOIX_OFFRE, JSON.stringify({ offre, accord: false })); } catch {}
+      (reel_.aller ?? ((c) => window.location.assign(c)))(CHEMINS.mineur + '?depuis=compte');
+    };
     v.ouvre_code = () => this.setState({ feuille: 'code', code: '', code_err: '' });
     v.feuille_code = s.feuille === 'code'; v.code = s.code; v.code_err = s.code_err;
     v.s_code = (e) => this.setState({ code: e.target.value.toUpperCase().slice(0, 16), code_err: '' });
@@ -148,7 +173,7 @@ export class MachineCompte extends Component {
       v.txt_recu_prix = '';
       v.date_pack = jour(s.fin_le) ?? (s.plan === 'sup' ? date_pack : 'la fin de la campagne');
       /* Casse 1 du rapport break-ui (11/11) : l'adresse, masquée par le serveur, et la vraie fin du lien, au lieu d'un exemple écrit en dur. Sans elles, une phrase vraie sans adresse. */
-      const att = reel.attente, att_fin = jour(att?.expire_le);
+      const att = s.attente ?? reel.attente, att_fin = jour(att?.expire_le);
       v.txt_attente = att && att_fin
         ? 'Le lien est parti à ' + att.parent + ". Il reste valable jusqu'au " + att_fin + '. En attendant, votre accès gratuit continue.'
         : 'Le lien est parti à votre parent. En attendant, votre accès gratuit continue.';

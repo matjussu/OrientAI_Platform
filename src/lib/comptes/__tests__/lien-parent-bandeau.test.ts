@@ -6,7 +6,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { base } from "../base"
-import { DUREE_LIEN_MS, masquerAdresse } from "../paiement"
+import { DUREE_LIEN_MS, masquerAdresse, purgerLiensParentSansAchat } from "../paiement"
 import type { Sabotage } from "../sabotage"
 import { creerBaseDeTest, monterEnv } from "./base-test"
 import { appeler, inscrire } from "./parcours"
@@ -110,5 +110,135 @@ describe("ce que le serveur rend à l'élève", () => {
     const autre = await inscrire(MINEUR)
     const r = await appeler("GET", "/v1/paiement/etat", undefined, autre.cookie)
     expect(r.corps).toEqual({ etat: "" })
+  })
+})
+
+// ---- Casse 1 bis : Annuler, Renvoyer, Changer d'adresse (go de Matteo 15142 : Q1 a, Q2 a, Q3 laisser faire). ----
+describe("les trois gestes du bandeau", () => {
+  const jetonDe = async (adresse: string) => {
+    const { rows } = await base().query<{ texte: string }>("SELECT texte FROM courriels_affiches WHERE a = $1 ORDER BY id DESC LIMIT 1", [adresse])
+    return rows[0].texte.match(/\/parent\/([A-Za-z0-9_-]+)/)![1]
+  }
+  const etatDuJeton = async (jeton: string) => ((await appeler("GET", `/v1/parent/${jeton}`)).corps as { etat: string }).etat
+  let n = 0
+  async function envoye() {
+    const e = await inscrire(MINEUR)
+    const adresse = `parent-geste-${++n}@exemple.test`
+    expect((await appeler("POST", "/v1/parent/lien", { offre: "mois", email: adresse }, e.cookie)).statut).toBe(200)
+    return { ...e, adresse, jeton: await jetonDe(adresse) }
+  }
+
+  it("Annuler : le lien ne paie plus, le bandeau part, le parent voit le lien périmé", async () => {
+    const e = await envoye()
+    expect(await etatDuJeton(e.jeton)).toBe("ouvert")
+    expect((await appeler("POST", "/v1/parent/lien/annuler", {}, e.cookie)).statut).toBe(200)
+    expect((await appeler("GET", "/v1/paiement/etat", undefined, e.cookie)).corps).toEqual({ etat: "" })
+    expect(await etatDuJeton(e.jeton)).toBe("annule")
+    const s = await appeler("POST", `/v1/parent/${e.jeton}/session`, {})
+    expect(s.statut).toBe(409)
+    expect((s.corps as { code: string }).code).toBe("LIEN_FERME")
+    // Le parent ne peut plus non plus le « refuser » : il reste annulé.
+    await appeler("POST", `/v1/parent/${e.jeton}/refus`, {})
+    expect(await etatDuJeton(e.jeton)).toBe("annule")
+  })
+
+  it("levier lien_annule_ouvert : le lien annulé redevient payable (le contrôle sait rougir)", async () => {
+    const e = await envoye()
+    await appeler("POST", "/v1/parent/lien/annuler", {}, e.cookie)
+    saboter("lien_annule_ouvert")
+    expect(await etatDuJeton(e.jeton)).toBe("ouvert")
+  })
+
+  it("levier annulation_inerte : le bandeau reste en attente après Annuler", async () => {
+    const e = await envoye()
+    saboter("annulation_inerte")
+    await appeler("POST", "/v1/parent/lien/annuler", {}, e.cookie)
+    expect((await appeler("GET", "/v1/paiement/etat", undefined, e.cookie)).corps).toMatchObject({ etat: "attente" })
+  })
+
+  it("Renvoyer : un nouveau lien à la même adresse, l'ancien annulé, une nouvelle fin", async () => {
+    const e = await envoye()
+    await base().query("UPDATE liens_parent SET expire_le = now() + interval '1 day' WHERE compte_id = $1", [e.id])
+    const r = await appeler("POST", "/v1/parent/lien/renvoyer", {}, e.cookie)
+    expect(r.statut).toBe(200)
+    expect(r.corps).toMatchObject({ ok: true, parent: "p•••@exemple.test" })
+    const nouveau = await jetonDe(e.adresse)
+    expect(nouveau).not.toBe(e.jeton)
+    expect(await etatDuJeton(e.jeton)).toBe("annule")
+    expect(await etatDuJeton(nouveau)).toBe("ouvert")
+    const etat = (await appeler("GET", "/v1/paiement/etat", undefined, e.cookie)).corps as { expire_le: string }
+    expect(Math.abs(new Date(etat.expire_le).getTime() - (Date.now() + DUREE_LIEN_MS))).toBeLessThan(60_000)
+    // Même offre que le lien d'origine.
+    const { rows } = await base().query<{ offre: string }>("SELECT DISTINCT offre FROM liens_parent WHERE compte_id = $1", [e.id])
+    expect(rows).toHaveLength(1)
+  })
+
+  it("Renvoyer est limité : 3 envois par jour en tout, création comprise", async () => {
+    const e = await envoye()
+    expect((await appeler("POST", "/v1/parent/lien/renvoyer", {}, e.cookie)).statut).toBe(200)
+    expect((await appeler("POST", "/v1/parent/lien/renvoyer", {}, e.cookie)).statut).toBe(200)
+    const quatrieme = await appeler("POST", "/v1/parent/lien/renvoyer", {}, e.cookie)
+    expect(quatrieme.statut).toBe(429)
+    expect((quatrieme.corps as { code: string }).code).toBe("TROP_DE_LIENS")
+    // Refusé, il n'a rien annulé : le dernier lien marche encore.
+    expect(await etatDuJeton(await jetonDe(e.adresse))).toBe("ouvert")
+  })
+
+  it("levier renvoi_sans_limite : le quatrième part (le contrôle sait rougir)", async () => {
+    const e = await envoye()
+    await appeler("POST", "/v1/parent/lien/renvoyer", {}, e.cookie)
+    await appeler("POST", "/v1/parent/lien/renvoyer", {}, e.cookie)
+    saboter("renvoi_sans_limite")
+    expect((await appeler("POST", "/v1/parent/lien/renvoyer", {}, e.cookie)).statut).toBe(200)
+  })
+
+  it("deux clics en même temps ne contournent pas la limite", async () => {
+    const e = await envoye()
+    await appeler("POST", "/v1/parent/lien/renvoyer", {}, e.cookie)
+    const deux = await Promise.all([appeler("POST", "/v1/parent/lien/renvoyer", {}, e.cookie), appeler("POST", "/v1/parent/lien/renvoyer", {}, e.cookie)])
+    expect(deux.map((r) => r.statut).sort()).toEqual([200, 429])
+    const { rows } = await base().query<{ n: string }>("SELECT count(*) AS n FROM liens_parent WHERE compte_id = $1 AND etat = 'envoye'", [e.id])
+    expect(Number(rows[0].n)).toBe(1)
+  })
+
+  it("Changer d'adresse : l'envoi à la nouvelle adresse annule l'ancien lien", async () => {
+    const e = await envoye()
+    expect((await appeler("POST", "/v1/parent/lien", { offre: "mois", email: "maman.durand@exemple.test" }, e.cookie)).statut).toBe(200)
+    expect(await etatDuJeton(e.jeton)).toBe("annule")
+    expect(await etatDuJeton(await jetonDe("maman.durand@exemple.test"))).toBe("ouvert")
+    expect((await appeler("GET", "/v1/paiement/etat", undefined, e.cookie)).corps).toMatchObject({ etat: "attente", parent: "m•••@exemple.test" })
+  })
+
+  it("un e-mail qui ne part pas ne casse pas l'ancien lien", async () => {
+    const e = await envoye()
+    process.env.CLAIRIERE_COURRIEL = "brevo"
+    delete process.env.BREVO_CLE_API
+    const r = await appeler("POST", "/v1/parent/lien/renvoyer", {}, e.cookie).catch(() => ({ statut: 500 }))
+    monterEnv(url)
+    expect(r.statut).toBeGreaterThanOrEqual(500)
+    expect(await etatDuJeton(e.jeton)).toBe("ouvert")
+  })
+
+  it("chacun son lien : un élève n'annule ni ne renvoie celui d'un autre ; sans session, rien", async () => {
+    const a = await envoye()
+    const b = await inscrire(MINEUR)
+    await appeler("POST", "/v1/parent/lien/annuler", {}, b.cookie)
+    expect(await etatDuJeton(a.jeton)).toBe("ouvert")
+    expect((await appeler("POST", "/v1/parent/lien/renvoyer", {}, b.cookie)).statut).toBe(404)
+    expect((await appeler("POST", "/v1/parent/lien/annuler", {})).statut).toBe(401)
+    expect((await appeler("POST", "/v1/parent/lien/renvoyer", {})).statut).toBe(401)
+    // Renvoyer ne prend aucune adresse du client : rien à énumérer.
+    await appeler("POST", "/v1/parent/lien/renvoyer", { email: "autre@exemple.test" }, a.cookie)
+    const { rows } = await base().query("SELECT 1 FROM courriels_affiches WHERE a = 'autre@exemple.test'")
+    expect(rows).toHaveLength(0)
+  })
+
+  it("la purge à 30 jours emporte aussi un lien annulé", async () => {
+    const e = await envoye()
+    await appeler("POST", "/v1/parent/lien/annuler", {}, e.cookie)
+    await base().query("UPDATE liens_parent SET expire_le = now() - interval '31 days' WHERE compte_id = $1", [e.id])
+    await purgerLiensParentSansAchat()
+    const { rows } = await base().query("SELECT 1 FROM liens_parent WHERE compte_id = $1", [e.id])
+    expect(rows).toHaveLength(0)
   })
 })

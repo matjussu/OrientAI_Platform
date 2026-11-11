@@ -57,6 +57,9 @@ export type Sabotage =
   | "fusion_sans_plafond" // la fusion avec le serveur dépasse 50 conversations
   | "plafond_sans_garder" // au plafond, une conversation laissée sur l'appareil part comme les autres
   | "adresse_parent_en_clair" // le bandeau « En attente » rend l'adresse du parent en entier
+  | "lien_annule_ouvert" // un lien annulé par l'élève paie encore
+  | "annulation_inerte" // « Annuler la demande » et un nouvel envoi laissent l'ancien lien en attente
+  | "renvoi_sans_limite" // « Renvoyer » échappe à la limite de 3 envois par jour
 
 /** Posé par erreur en production, un levier n'y fait rien : l'âge ou l'effacement ne tiennent pas à l'absence d'une variable. Sous vitest, le test du refus en production a besoin de `courriel_prod_affiche`. */
 export const sabotage = (s: Sabotage) => process.env.CLAIRIERE_SABOTAGE_COMPTES === s && (process.env.VERCEL_ENV !== "production" || Boolean(process.env.VITEST))
