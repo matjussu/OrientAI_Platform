@@ -41,6 +41,9 @@ Régression visuelle des cas corrigés : `verify/clairiere/break-ui.spec.mjs` (l
   à 1536 px, plus aucun texte hors du cadre (dates du même jour réunies) ; à 1024 px, plus de défilement de côté (drapeau
   borné au plus grand côté de son soleil), mais « 2 juin » et « 4 juin » se chevauchent encore, comme sur main : trois
   dates en 3 jours n'ont pas de place au corps réduit. Ouvert, inatteignable avec le calendrier livré.
+- **Ouvert, I4** (inatteignable) : classe inconnue, « Niveau d'étude » affiche « Seconde ». Même cause que la classe en
+  minuscules (entrée « Classe en minuscules » plus bas) ; non traité dans ce lot. La doublure de `break-ui.spec.mjs`
+  écrit « Terminale » pour ne pas figer ce défaut dans ses baselines.
 - **Ouvert, fragile** : Réglages à 1024 px en Très grand + dyslexie, « grand » dépasse de sa tuile (déjà coupé sur main ;
   hors des 14 casses). Corps des tuiles à régler sur leur largeur, à décider.
 - **Ouvert, vu au rejeu** : carte de compte de la barre, prénom de 30 lettres sur 4 lignes (« Marie- / Clémentine- /
