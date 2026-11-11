@@ -4,6 +4,27 @@ Créé le 15/10/2026 (phase A de l'ordre 2026-10-15-1634) : le dépôt n'en avai
 (`git ls-tree -r --name-only origin/main | grep -i backlog` vide). Chaque item cite la mesure qui l'ouvre. Un item se
 ferme avec la mesure qui le ferme.
 
+## Page Échéances, finition de la page actuelle (ordre 2026-11-11-1300)
+
+Matteo garde la page actuelle (15077) ; plan accepté en partie (15080 : « cliquer une barre mène à la ligne » oui, ni
+compteur de progression ni jours restants). Captures, planches et vidéo :
+`_orientai-ref/retouches-ecrans-2026-11-10/echeances/finition/`. Mesures : `verify/clairiere/echeances-finition.capture.mjs`
+(images fixes : 3 cas x 1536, 1920, 390 ; sondes d'interaction à 1536 et 390), baselines `echeances-finition.spec.mjs`.
+
+| Item | Lot | Mesure |
+|---|---|---|
+| Cartes de la liste trop lourdes, survol du titre qui décale son soulignement (Matteo 15077) **Fermé le 11/11 (ordre 1300)** | échéances | les lignes d'un mois sur une surface blanche séparées d'un filet ; colonnes fixes : date 128, démarche 152 calée à droite, coche 44 (bords mesurés identiques d'une carte à l'autre aux 3 tailles ; levier `SABOTAGE=grille` rouge) ; survol de la carte entière, fond `--v3-vert-doux`, sous `(hover: hover) and (pointer: fine)` seulement (sonde survol : teinte à 1536, aucune à 390) |
+| Carte entière cliquable (Matteo 15080) **Fermé le 11/11 (ordre 1300)** | échéances | lien du titre étiré par `::after`, coche et « Remettre à faire » au-dessus. Sondes : un clic sur le texte de détail ouvre 1 page à l'adresse du lien officiel ; un clic sur la coche n'en ouvre aucune (leviers `lien` et `coche` rouges) |
+| Aucune animation quand on coche (Matteo 15077) **Fermé le 11/11 (ordre 1300)** | échéances | la case se remplit (180 ms), la ligne s'apaise puis se replie (400 ms en tout, `use-sortie.ts`, transitions) : sonde coche, 9 positions intermédiaires de la ligne suivante, aucun saut (levier `saut` : 0, rouge) ; un second clic pendant la sortie la reprend (sonde reprise) ; en mouvement réduit, changement d'un coup (sonde reduit) ; même chemin pour « Remettre à faire » et la Prochaine étape. Vidéo : `coche-survol-barre-1536.mp4` et ralentie x3 |
+| Calendrier pas sur une grille (ordre 1300) **Fermé le 11/11** | échéances | main c374439 : « BOURSE ET LOGEMENT » sur deux lignes (1536, 1920) ; après : libellés sur une ligne (colonne de 172), étiquettes de mois à 8 px du bord de leur colonne (10 sur 10), repère « aujourd'hui » de la frise de l'accueil, trait sous les barres (il barrait « Demande de bourse ») |
+| Une barre du calendrier mène à sa ligne (C, Matteo 15080) **Fermé le 11/11 (ordre 1300)** | échéances | défilement doux, ligne mise en évidence 1,2 s, focus sur son titre ; au clavier (Entrée) pareil ; une barre de plusieurs étapes (« CVEC et inscription ») mène à la première ; l'étape en tête mène au bloc Prochaine étape (sondes barre ; levier `barre` rouge) |
+| « Remettre à faire » à 36 px au téléphone (relevé du 11/11, ordre 0051) **Fermé le 11/11 (ordre 1300)** | échéances | 112 x 36 sur main ; 44 de haut après (aucune cible sous 44 px aux 3 cas) |
+| Contraste axe de la page Échéances : 2 violations sur main | échéances | `echeances.verif.mjs` sur main c374439 : `color-contrast (2)` ; sur la branche : 0 violation (élément en cause non relevé ; vraisemblablement la pastille jaune du mois courant, retirée : supposé, non vérifié) |
+| Mot « aujourd'hui » ajouté sous le calendrier | échéances, à confirmer par Matteo | même ajout que la frise de l'accueil (ordre 2210, point 2), même corps ; `aria-hidden`, le mois courant garde `aria-current="date"` |
+| `echeances.verif.mjs` s'arrête avant de conclure, sur main comme sur la branche | outillage | il attend un fondu `[data-fondu="haut"]` que la V3 masque (`display: none`) ; 21 assertions rendues, puis attente expirée (mesuré le 11/11 sur les deux). Depuis l'ordre 1300, il attend la fin des sorties de ligne avant de lire les listes |
+| `dates-officielles.verif.mjs` : 13 échecs sur main | outillage | mesuré le 11/11 sur main c374439 et sur la branche, les mêmes 13 : 10 « 0 erreur console » (accueil, Échéances, têtes datées ; cause non relevée) et 3 dates de l'accueil (deux au jour réel, une au téléphone le 15/01/2027) |
+| `attente-phrases.spec.mjs` et `survol-icones.spec.mjs` (envoyer) rouges, hors CI | outillage | 11/11 : texte attendu de 60 s contre « Claire travaille encore. Cela peut prendre une minute. » (spec du 02/11) ; baselines du bouton d'envoi du 17/10, avant la V3. Pages hors de l'ordre 1300 ; non rejouées sur main dans cette session |
+
 ## Réglages et Mon compte au style Panneaux (ordres 2026-11-11-0050 et 2026-11-11-1245)
 
 Prototype de trois variantes de style (branche `maquette/reglages-compte`, non fusionnée), choix de Matteo 15077 :
