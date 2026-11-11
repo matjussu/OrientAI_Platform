@@ -3,11 +3,12 @@
  * faire rougir le test :
  *   CLAIRIERE_SABOTAGE=fin        le trait finit sur la dernière date (règle de fin retirée)
  *   CLAIRIERE_SABOTAGE=drapeaux   les textes sont posés sans chercher (alternance et ancre « debut » imposées)
+ *   CLAIRIERE_SABOTAGE=crans      tous les crans sont gardés, même sous un soleil
  */
 import { describe, expect, it } from "vitest"
 
 import { JALONS_ACCUEIL, prochainesDates, jourIso } from "./dates"
-import { echelle, joursEntre, placerDrapeaux, soleilLeve, ECART, type Drapeau } from "./echelle"
+import { cransDegages, echelle, joursEntre, placerDrapeaux, soleilLeve, CRAN_DEGAGE, ECART, type Drapeau } from "./echelle"
 
 const SABOTAGE = process.env.CLAIRIERE_SABOTAGE
 const dates = (jour: string) => prochainesDates(new Date(`${jour}T12:00:00`)).map((d) => d.date)
@@ -48,6 +49,16 @@ describe("échelle du temps", () => {
     expect(crans.length).toBeGreaterThanOrEqual(7)
     for (const c of crans) expect(c).toBeGreaterThan(0)
     for (const c of crans) expect(c).toBeLessThan(1)
+  })
+
+  it("aucun cran sous un soleil : le 1er avril et le 1er juin perdent le leur, les autres restent", () => {
+    const ds = dates("2026-11-10")
+    const { x, crans } = echelle("2026-11-10", ds)
+    const degages = SABOTAGE === "crans" ? crans : cransDegages(crans, x, 684)
+    // Témoin : sans le filtre, deux crans tombent exactement sur une date (1er avril, 1er juin).
+    expect(crans.filter((c) => x.some((d) => Math.abs(c - d) < 1e-9))).toHaveLength(2)
+    expect(degages.length).toBe(crans.length - 2)
+    for (const c of degages) for (const d of x) expect(Math.abs(c - d) * 684).toBeGreaterThanOrEqual(CRAN_DEGAGE)
   })
 
   it("soleil levé à 14 jours ou moins, à moitié au-delà", () => {

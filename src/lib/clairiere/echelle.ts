@@ -48,6 +48,19 @@ export function echelle(jour: string, dates: readonly string[]): Echelle {
   return { x, crans }
 }
 
+/**
+ * Écart minimal, en px, entre un cran de mois et le point d'une date pour que le cran soit dessiné : le rayon du plus
+ * grand soleil (22 px, la prochaine date) plus 1 px. Mesuré le 11/11 (frise-hampe.capture.mjs, build de main 1cc3504) :
+ * le 1er avril et le 1er juin tombent sur leur cran, qui coupe le trait sous le soleil et dépasse de 3 px dessous ;
+ * Matteo l'a lu comme une hampe qui traverse (ordre 2026-11-11-1246).
+ */
+export const CRAN_DEGAGE = 12
+
+/** Les crans (0 à 1) à CRAN_DEGAGE px ou plus de toutes les dates, sur un trait de `largeur` px. */
+export function cransDegages(crans: readonly number[], x: readonly number[], largeur: number): number[] {
+  return crans.filter((c) => x.every((d) => Math.abs(c - d) * largeur >= CRAN_DEGAGE))
+}
+
 export type Cote = "haut" | "bas"
 export type Ancre = "debut" | "fin"
 export interface Drapeau {
