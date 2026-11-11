@@ -4,6 +4,36 @@ Créé le 15/10/2026 (phase A de l'ordre 2026-10-15-1634) : le dépôt n'en avai
 (`git ls-tree -r --name-only origin/main | grep -i backlog` vide). Chaque item cite la mesure qui l'ouvre. Un item se
 ferme avec la mesure qui le ferme.
 
+## Téléphone, audit mobile-native et défauts 1 et 2 (ordres 2026-11-11-1836 et 1856)
+
+Audit en lecture du 11/11 (`_orientai-ref/retouches-ecrans-2026-11-10/mobile-native/RAPPORT.md`) ; go de Matteo (15120)
+sur 1 et 2. Mesures au rendu : `verify/clairiere/mobile-native.verif.mjs` (75 états, téléphone tactile), baselines
+`mobile-native.spec.mjs` ; captures, planches et relevés : `.../mobile-native/correctifs/`.
+
+- **Fermé, 1 (zoom de Safari sur un champ sous 16 px) :** `.co-f` à 15,5 px (Mon compte, rétractation, page d'annulation
+  du parent) relevé à 16 px au téléphone (`coquille.css`). Police calculée de 84 champs sur 75 états, toutes à 16 px ou
+  plus ; sur main, 22 champs sous 16 px sur ces écrans. Levier `SABOTAGE=police` : 44 rouges. Ordinateur : relevé
+  identique à main (83 champs) et Mon compte au pixel (0 pixel, baselines prises sur d6b0aca).
+- **Fermé, 2 (voile gris du toucher) :** retiré sur les pages de la coquille au téléphone ; 565 touchables, voile
+  transparent sur tous ceux de la coquille, retour d'appui forcé (`:active`) sur chacun, hors deux exceptions motivées
+  dans le script. Retour ajouté là où main n'en avait aucun : interrupteurs (Mon compte, Réglages), Menu et cartes de Vos
+  questions, Envoyer, Dicter, date de l'accueil, « Voir les offres », « Mon compte » et « Tout voir » du menu. Leviers
+  `voile` 71 rouges, `appui` 192.
+- **Ouvert, à Matteo : voile gardé hors de la coquille, exprès.** Feuille de rétractation et page du parent (lot légal,
+  police seule), et toutes les scènes du parcours : écrans légaux (paiement, accord du parent, conditions), mais aussi le
+  Mur après inscription (visite, épuisé, premium) et les étapes de l'inscription. Liste mesurée :
+  `correctifs/tableau.md`. L'étendre au Mur et à l'inscription : correctif court, à décider.
+- **Ouvert, 3 (survols collés après un toucher) :** 6 effets, 31 règles sans garde dans des feuilles générées
+  (`parcours.css`, `compte.css`, `rdv.css`) et les dessins de filière (`v3-inscription.css:159-185`) ; liste et méthode :
+  `mobile-native/SURVOLS.md`. Attend les gestes 5 et 13 de Matteo.
+- **Ouvert, 4 (touche du clavier) :** 0 `enterKeyHint` (`grep -rn enterKeyHint src`) ; la touche « retour » envoie la
+  question. Proposé : `send` sur les champs de question, `search` sur Vos questions.
+- **Ouvert, aperçu de lien à l'appui long** sur les cartes et tuiles : à décider (geste 8).
+- **Non rejoué :** le champ de Signaler (déjà à 16 px depuis le 16/10, `coquille.css`) : la réponse de démonstration
+  n'a pas de bouton Signaler. L'appui à 0,97 au téléphone (ligne « à décider » plus bas) reste ouvert : les retours
+  ajoutés sont des couleurs, sans échelle.
+- **Ne se sait que sur l'iPhone :** zoom réel (geste 4), voile et retour d'appui au doigt (geste 2).
+
 ## Page Échéances, finition de la page actuelle (ordre 2026-11-11-1300)
 
 Matteo garde la page actuelle (15077) ; plan accepté en partie (15080 : « cliquer une barre mène à la ligne » oui, ni

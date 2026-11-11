@@ -102,9 +102,38 @@
    rechargement) ; la page glisse alors de droite à gauche (retour de Matteo du 16/10, mobile n° 4). Mesure du 16/10,
    WebKit à 390 px : e-mail de Rendez-vous 15 px, prénom de Réglages 15,5 px, détail de Signaler 15,5 px ; tous les
    autres champs à 16 px. Valeurs de l'atelier gardées à l'ordinateur (clairiere.css, copie à l'octet). !important : le
-   résumé modifiable de Rendez-vous porte font: inherit en style en ligne. */
+   résumé modifiable de Rendez-vous porte font: inherit en style en ligne.
+   Mon compte et la rétractation (ordre 2026-11-11-1856, audit mobile-native du 11/11) : .co-f à 15,5 px (compte.css,
+   feuille générée), posé après la mesure du 16/10 ; [data-compte="tel"] couvre la page Mon compte du téléphone et la
+   page d'annulation du parent, hors de la coquille (Retractation.tsx, AnnulerParent). Un champ qui pose sa taille en
+   style en ligne la garde (« Votre code » à 18 px) : !important l'aurait ramené à 16. */
 @media (max-width: 767.98px) {
-  .cq-tel .champ-r input, .cq-tel .prenom-r, .cq-tel .signal-champ, .cq-tel textarea.resume-r, .cq-tel select { font-size: 16px !important; }
+  .cq-tel .champ-r input, .cq-tel .prenom-r, .cq-tel .signal-champ, .cq-tel textarea.resume-r, .cq-tel select,
+  [data-compte="tel"] .co-f:not([style*="font-size"]) { font-size: 16px !important; }
+}
+
+/* Voile du toucher (ordre 2026-11-11-1856) : Safari et Chrome du téléphone peignent un rectangle gris sur tout élément
+   touché qui écoute le clic, par-dessus le retour d'appui dessiné ; seuls Mon compte, Réglages et l'inscription le
+   retiraient (15 déclarations locales, audit du 11/11). Retiré sur les pages de la coquille du téléphone (propriété
+   héritée) ; retour d'appui de chaque famille d'éléments touchables : verify/clairiere/mobile-native.verif.mjs.
+   Hors de cette règle, exprès : les scènes du parcours (inscription, paiement, consentement) et la feuille de
+   rétractation (.co-feuille), écrans du lot légal où l'ordre ne touche que la police des champs ; l'ordinateur. */
+@media (max-width: 767.98px) {
+  .cq-tel { -webkit-tap-highlight-color: transparent; }
+  .cq-tel .co-feuille { -webkit-tap-highlight-color: initial; }
+  /* Vos questions (/questions, page sans data-ecran, style d'avant la V3) : le bouton Menu et les cartes n'avaient aucun
+     retour d'appui au téléphone (mesure du 11/11 sur main, mobile-native.verif.mjs : « aucun retour d'appui » sur
+     button.ico et a.res-carte). Même retour que les icônes des pages V3 (v3-possibilites.css, .ico:active). */
+  .cq-tel:not([data-ecran]) #main-tel .ico:active { background: var(--v3-vert-doux); }
+  .cq-tel .res-carte:active { background: var(--v3-vert-doux); }
+  /* Même mesure, autres familles sans retour au doigt : Envoyer et Dicter (accueil, conversation ; appui.css ne vaut que
+     pour la souris), la date de l'accueil, « Voir les offres » (Mon compte, conversation), « Mon compte » et « Tout
+     voir » du menu. Un ton plus sombre, comme les tuiles du menu (v3-menu.css) ; la feuille de rétractation reste hors. */
+  .cq-tel[data-version="3"] :is(.envoyer, .co-b, .mu-etat, .acc-date):active:not(:disabled, .co-feuille *) { filter: brightness(.92); }
+  /* !important : le fond transparent de Dicter est posé hors couche (accueil-v3.css, base-v3.css), il gagnait (rendu du
+     11/11 : appui toujours muet sans lui). */
+  .cq-tel[data-version="3"] .micro:active:not(:disabled) { background: var(--v3-vert-doux) !important; }
+  .cq-tel[data-version="3"] :is(.mt-compte, .mt-tout):active { background: var(--v3-vert-2) !important; }
 }
 
 /* La page du téléphone ne défile qu'en hauteur (retour de Matteo du 21/10, capture Safari 4 : sur Échéances, tout le
