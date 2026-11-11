@@ -53,6 +53,9 @@ export type Sabotage =
   | "confirmation_sans_conditions" // la confirmation d'achat part sans les conditions de vente jointes
   | "purge_parent_inerte" // l'adresse d'un parent sans achat reste indéfiniment
   | "purge_parent_achats" // la purge efface aussi l'adresse d'un parent qui a payé
+  | "historique_tout_ou_rien" // au-delà de 50 conversations, le chargement jette tout l'historique de l'appareil
+  | "fusion_sans_plafond" // la fusion avec le serveur dépasse 50 conversations
+  | "plafond_sans_garder" // au plafond, une conversation laissée sur l'appareil part comme les autres
 
 /** Posé par erreur en production, un levier n'y fait rien : l'âge ou l'effacement ne tiennent pas à l'absence d'une variable. Sous vitest, le test du refus en production a besoin de `courriel_prod_affiche`. */
 export const sabotage = (s: Sabotage) => process.env.CLAIRIERE_SABOTAGE_COMPTES === s && (process.env.VERCEL_ENV !== "production" || Boolean(process.env.VITEST))

@@ -5,7 +5,9 @@
  * Sans compte : aucun appel. Panne de la lecture ou de l'écriture : rien ne bloque l'élève, l'appareil garde tout.
  */
 import { effacerTout } from "@/lib/clairiere/effacement"
-import type { StoredConversation, StoredHistory } from "@/lib/storage/conversations"
+import { plafonner, type StoredConversation, type StoredHistory } from "@/lib/storage/conversations"
+
+import { sabotage } from "./sabotage"
 
 export const CLE_MARQUE = "orientai_compte_marque_v1"
 export const CLE_LOCALES = "orientai_conversations_locales_v1"
@@ -174,15 +176,19 @@ export function envoyerChangements(conversations: StoredConversation[], fetchImp
   }
 }
 
-/** Dernier écrit gagnant, sur le titre et les messages. Une conversation restée locale n'est jamais remplacée. */
-export function fusionner(local: StoredConversation[], serveur: StoredConversation[]): StoredConversation[] {
+/** Dernier écrit gagnant, sur le titre et les messages. Une conversation restée locale n'est jamais remplacée, ni retirée au plafond. */
+export function fusionner(local: StoredConversation[], serveur: StoredConversation[], garder: ReadonlySet<string> = locales()): StoredConversation[] {
   const parId = new Map(local.map((c) => [c.id, c]))
   for (const c of serveur) {
     const l = parId.get(c.id)
     if (!l || l.updatedAt < c.updatedAt) parId.set(c.id, c)
   }
-  return [...parId.values()]
+  // Plafonnée comme le reste : 50 sur l'ordinateur et 10 du téléphone en faisaient 60, que le chargement suivant jetait en entier (casse 2, break-ui du 11/11).
+  return sabotage("fusion_sans_plafond") ? [...parId.values()] : plafonner([...parId.values()], garder)
 }
+
+/** Les conversations que le serveur n'aura jamais : elles passent devant au plafond (`plafonner`). */
+export const idsLocales = (): ReadonlySet<string> => locales()
 
 /**
  * À chaque page, et après une connexion : lit l'état, importe une fois, relit le serveur.

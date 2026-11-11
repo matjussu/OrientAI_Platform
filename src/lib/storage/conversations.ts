@@ -3,6 +3,7 @@ import { z } from "zod"
 import { DoneClairiereSchema } from "@/lib/clairiere/reponse"
 
 import { SourceSchema } from "@/lib/api/schemas"
+import { sabotage } from "@/lib/comptes/sabotage"
 import { FormationsSchema, VerificationSchema } from "@/lib/api/forme-schemas"
 import { NarrativeResponseSchema } from "@/lib/api/narrative-schemas"
 
@@ -11,7 +12,7 @@ import { NarrativeResponseSchema } from "@/lib/api/narrative-schemas"
 // nouveau schéma — `loadHistory()` retombe gracieusement sur EMPTY_HISTORY.
 // Acceptable Phase 0 (MVP démo INRIA, pas de prod existante).
 const STORAGE_KEY = "orientai_history_v2"
-const MAX_CONVERSATIONS = 50
+export const MAX_CONVERSATIONS = 50
 
 /**
  * Format des sources stockées en localStorage = format brut natif OrientIA.
@@ -63,13 +64,20 @@ export type StoredHistory = z.infer<typeof StoredHistorySchema>
 
 const EMPTY_HISTORY: StoredHistory = { version: 2, conversations: [] }
 
-export function loadHistory(): StoredHistory {
+// Lecture : le nombre n'est pas une raison de tout jeter. Un appareil a pu écrire plus de 50 conversations (fusion de deux
+// appareils avant le plafond, casse 2 du rapport break-ui du 11/11 : 60 à l'arrivée, 0 au rechargement). On garde les 50 plus
+// récentes. Le reste du schéma, lui, reste tout ou rien.
+const LectureHistorySchema = StoredHistorySchema.extend({ conversations: z.array(StoredConversationSchema) })
+
+/** `garder` : les conversations que le serveur n'a pas (laissées sur l'appareil exprès) ; elles passent devant au plafond. */
+export function loadHistory(garder: ReadonlySet<string> = new Set()): StoredHistory {
   if (typeof window === "undefined") return EMPTY_HISTORY
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY)
     if (!raw) return EMPTY_HISTORY
-    const parsed = StoredHistorySchema.safeParse(JSON.parse(raw))
-    return parsed.success ? parsed.data : EMPTY_HISTORY
+    const parsed = (sabotage("historique_tout_ou_rien") ? StoredHistorySchema : LectureHistorySchema).safeParse(JSON.parse(raw))
+    if (!parsed.success) return EMPTY_HISTORY
+    return { version: 2, conversations: plafonner(parsed.data.conversations, garder) }
   } catch {
     return EMPTY_HISTORY
   }
@@ -91,11 +99,23 @@ export function deriveTitle(firstUserMessage: string): string {
   return `${trimmed.slice(0, 57)}…`
 }
 
-export function rotateOldest(conversations: StoredConversation[]): StoredConversation[] {
+const plusRecentes = (cs: StoredConversation[], n: number) => [...cs].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, Math.max(0, n))
+
+/**
+ * Au plus 50, comme le serveur (comptes/conversations.ts, PLAFOND_CONVERSATIONS) : les plus récentes restent. Celles de `garder` passent
+ * devant, parce qu'elles n'existent nulle part ailleurs : une conversation sensible laissée sur l'appareil ne revient d'aucun serveur.
+ * Ce qui part au-delà est donc ce que le serveur a lui aussi laissé partir. L'ordre de la liste ne change pas.
+ */
+export function plafonner(conversations: StoredConversation[], garder: ReadonlySet<string> = new Set()): StoredConversation[] {
   if (conversations.length <= MAX_CONVERSATIONS) return conversations
-  const sorted = [...conversations].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-  return sorted.slice(0, MAX_CONVERSATIONS)
+  if (sabotage("plafond_sans_garder")) garder = new Set()
+  const gardees = plusRecentes(conversations.filter((c) => garder.has(c.id)), MAX_CONVERSATIONS)
+  const autres = plusRecentes(conversations.filter((c) => !garder.has(c.id)), MAX_CONVERSATIONS - gardees.length)
+  const restent = new Set([...gardees, ...autres].map((c) => c.id))
+  return conversations.filter((c) => restent.has(c.id))
 }
+
+export const rotateOldest = plafonner
 
 export function generateId(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
