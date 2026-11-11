@@ -102,9 +102,23 @@
    rechargement) ; la page glisse alors de droite à gauche (retour de Matteo du 16/10, mobile n° 4). Mesure du 16/10,
    WebKit à 390 px : e-mail de Rendez-vous 15 px, prénom de Réglages 15,5 px, détail de Signaler 15,5 px ; tous les
    autres champs à 16 px. Valeurs de l'atelier gardées à l'ordinateur (clairiere.css, copie à l'octet). !important : le
-   résumé modifiable de Rendez-vous porte font: inherit en style en ligne. */
+   résumé modifiable de Rendez-vous porte font: inherit en style en ligne.
+   Mon compte et la rétractation (ordre 2026-11-11-1856, audit mobile-native du 11/11) : .co-f à 15,5 px (compte.css,
+   feuille générée), posé après la mesure du 16/10 ; [data-compte="tel"] couvre la page Mon compte du téléphone et la
+   page d'annulation du parent, hors de la coquille (Retractation.tsx, AnnulerParent). Un champ qui pose sa taille en
+   style en ligne la garde (« Votre code » à 18 px) : !important l'aurait ramené à 16. */
 @media (max-width: 767.98px) {
-  .cq-tel .champ-r input, .cq-tel .prenom-r, .cq-tel .signal-champ, .cq-tel textarea.resume-r, .cq-tel select { font-size: 16px !important; }
+  .cq-tel .champ-r input, .cq-tel .prenom-r, .cq-tel .signal-champ, .cq-tel textarea.resume-r, .cq-tel select,
+  [data-compte="tel"] .co-f:not([style*="font-size"]) { font-size: 16px !important; }
+}
+
+/* Voile du toucher (ordre 2026-11-11-1856) : Safari et Chrome du téléphone peignent un rectangle gris sur tout élément
+   touché qui écoute le clic, par-dessus le retour d'appui dessiné ; seuls Mon compte, Réglages et l'inscription le
+   retiraient (15 déclarations locales, audit du 11/11). Retiré sur toute la mise en page du téléphone : chaque famille
+   d'éléments touchables y a son propre retour d'appui (:active), relevé au rendu par verify/clairiere/appui-tel.verif.mjs.
+   Borné à la mise en page du téléphone : à l'ordinateur, un écran tactile garde le voile, faute du même relevé. */
+@media (max-width: 767.98px) {
+  html { -webkit-tap-highlight-color: transparent; }
 }
 
 /* La page du téléphone ne défile qu'en hauteur (retour de Matteo du 21/10, capture Safari 4 : sur Échéances, tout le
