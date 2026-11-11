@@ -61,6 +61,37 @@ export function cransDegages(crans: readonly number[], x: readonly number[], lar
   return crans.filter((c) => x.every((d) => Math.abs(c - d) * largeur >= CRAN_DEGAGE))
 }
 
+/** Une place sur le trait : un jour, et tout ce qui tombe ce jour-là. */
+export interface Jalon {
+  date: string
+  libelle: string
+  /** Ce qui se passe ce jour-là, sur une ligne. */
+  quoi: string
+  /** Un rendez-vous tombe ce jour-là : son heure suit le libellé. */
+  rdv: boolean
+}
+
+/** Séparateur de deux choses du même jour sur la ligne du drapeau. */
+export const SEPARATEUR_JOUR = " · "
+
+/**
+ * Les dates d'un même jour forment un seul drapeau (casse 7 du rapport break-ui, ordre 2026-11-11-2131) : un soleil, le
+ * libellé du jour, puis ce qui s'y passe sur une seule ligne, dans l'ordre reçu (le rendez-vous d'abord, décision D1).
+ * Deux drapeaux au même point se recouvraient (texte sur « aujourd'hui », soleils l'un sur l'autre), et la zone n'a la
+ * hauteur que de deux lignes de texte par côté (accueil-v3.css, « Frise Échelle ») : une troisième ligne sortirait du bloc.
+ */
+export function grouperParJour(dates: readonly { date: string; libelle: string; quoi: string; demarche: string }[]): Jalon[] {
+  const jalons: Jalon[] = []
+  for (const d of dates) {
+    const dernier = jalons.at(-1)
+    if (dernier && dernier.date === d.date) {
+      dernier.quoi += `${SEPARATEUR_JOUR}${d.quoi}`
+      dernier.rdv ||= d.demarche === "rendez-vous"
+    } else jalons.push({ date: d.date, libelle: d.libelle, quoi: d.quoi, rdv: d.demarche === "rendez-vous" })
+  }
+  return jalons
+}
+
 export type Cote = "haut" | "bas"
 export type Ancre = "debut" | "fin"
 export interface Drapeau {
