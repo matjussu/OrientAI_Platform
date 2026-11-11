@@ -38,7 +38,8 @@ export async function doubler(page, moi, etatPaiement) {
     const u = new URL(r.request().url()).pathname
     if (u === "/api/v1/moi") return json(r, moi)
     if (u === "/api/v1/offres") return json(r, OFFRES)
-    if (u === "/api/v1/paiement/etat") return json(r, { etat: etatPaiement ?? "" })
+    // « attente » au format du serveur depuis l'ordre 2026-11-11-2130 : adresse masquée (masquerAdresse) et fin réelle du lien, 7 jours après l'horloge figée des captures.
+    if (u === "/api/v1/paiement/etat") return json(r, etatPaiement === "attente" ? { etat: "attente", parent: "p•••@exemple.fr", expire_le: "2026-11-18T09:00:00.000Z" } : { etat: etatPaiement ?? "" })
     return json(r, { ok: true })
   })
 }
