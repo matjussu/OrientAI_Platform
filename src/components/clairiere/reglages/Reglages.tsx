@@ -41,10 +41,12 @@ const LIENS_LEGAUX = [
 const DUREE_TOAST_MS = 8000
 const CLE_HISTORIQUE = "orientai_history_v2"
 
-const TAILLES: { valeur: TailleTexte; libelle: string; taille: string }[] = [
-  { valeur: "normal", libelle: "Normal", taille: "14px" },
-  { valeur: "grand", libelle: "Grand", taille: "15.5px" },
-  { valeur: "tres-grand", libelle: "Très grand", taille: "17px" },
+// Chaque bouton est écrit à sa taille (14 / 15,5 / 17 px) par la feuille, via data-taille (v3-compte.css) : plus de taille
+// en ligne, que les tuiles de Panneaux (v3-compte.css, section 3) n'auraient pu agrandir qu'en !important.
+const TAILLES: { valeur: TailleTexte; libelle: string }[] = [
+  { valeur: "normal", libelle: "Normal" },
+  { valeur: "grand", libelle: "Grand" },
+  { valeur: "tres-grand", libelle: "Très grand" },
 ]
 
 function IcoCorbeille() {
@@ -236,7 +238,7 @@ function Lecture({ page, tel }: { page: Page; tel: boolean }) {
           </span>
           <div className="segment-r" role="group" aria-label="Taille du texte">
             {TAILLES.map((t) => (
-              <button key={t.valeur} type="button" aria-pressed={page.prefs.tailleTexte === t.valeur} style={{ fontSize: t.taille }} onClick={() => page.choisirTaille(t.valeur)}>
+              <button key={t.valeur} type="button" aria-pressed={page.prefs.tailleTexte === t.valeur} data-taille={t.valeur} onClick={() => page.choisirTaille(t.valeur)}>
                 {t.libelle}
               </button>
             ))}

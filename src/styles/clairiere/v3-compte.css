@@ -21,8 +21,8 @@
 
 /* Titres de bloc : l'étiquette de main (capitales espacées) gardée, à l'encre seconde de la V3. */
 .cq-ordi[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .regl-bloc > h2 { font-size: 12.5px; letter-spacing: .08em; color: var(--v3-encre-2); }
-/* Surfaces de lecture : blanches, contour fin, coins de 18 (le champ de la base). */
-.cq-ordi[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .regl-carte { background: var(--v3-blanc); border: 1px solid var(--v3-ligne); border-radius: var(--v3-r-champ); overflow: hidden; }
+/* Surfaces : leur couleur suit leur rôle (section 8, Panneaux). Ici, seulement le rognage des lignes aux coins. */
+.cq-ordi[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .regl-carte { overflow: hidden; }
 .cq-ordi[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .regl-ligne { color: var(--v3-encre); }
 .cq-ordi[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .regl-ligne + .regl-ligne { border-top-color: var(--v3-ligne); }
 .cq-ordi[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .regl-ligne b { color: var(--v3-encre); letter-spacing: -.01em; }
@@ -34,6 +34,12 @@
 .cq-ordi[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) a.regl-ligne.lien:hover > svg { transform: translateX(4px); }
 .cq-ordi[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) a.regl-ligne.lien:focus-visible { outline: 3px solid var(--v3-encre); outline-offset: -3px; }
 
+/* Taille du texte : chaque bouton écrit à sa taille, le rapport de main (14 / 15,5 / 17), ordinateur et téléphone. Lu sur
+   data-taille (Reglages.tsx), plus en ligne : les tuiles de l'ordinateur l'agrandissent (section 3) sans !important.
+   Pas dans clairiere.css : elle est la copie à l'octet de celle de l'atelier (clairiere.test.ts). */
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="reglages"] .segment-r button[data-taille="normal"] { font-size: 14px; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="reglages"] .segment-r button[data-taille="grand"] { font-size: 15.5px; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="reglages"] .segment-r button[data-taille="tres-grand"] { font-size: 17px; }
 /* Interrupteur : vert de la V3 quand il est ouvert. */
 .cq-ordi[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .inter-r { background: var(--v3-gris); box-shadow: inset 0 0 0 1.5px var(--v3c-ligne-fine); transition: background-color var(--v3-court) ease; }
 .cq-ordi[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .inter-r::after { box-shadow: 0 1px 0 rgba(20,53,42,.25); transition: left var(--v3-moyen) var(--v3-ressort); }
@@ -55,24 +61,30 @@
 .cq-ordi[data-version="3"][data-ecran="compte"] .co-gauche { padding-bottom: 96px; }
 .cq-ordi[data-version="3"][data-ecran="compte"] .co-gauche { gap: 18px !important; }
 .cq-ordi[data-version="3"][data-ecran="compte"] .co-gauche h1 { font-size: 34px !important; letter-spacing: -.035em !important; line-height: 1.06 !important; color: var(--v3-encre); }
-.cq-ordi[data-version="3"][data-ecran="compte"] .co-droite { display: flex !important; flex-direction: column; columns: auto !important; gap: 12px !important; padding-top: 0 !important; max-width: 760px; }
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-droite { display: flex !important; flex-direction: column; columns: auto !important; gap: 18px !important; padding-top: 0 !important; max-width: 760px; }
 .cq-ordi[data-version="3"][data-ecran="compte"] .co-droite > * { margin-bottom: 0 !important; }
-.cq-ordi[data-version="3"][data-ecran="compte"] .regl-ligne { min-height: 44px; padding: 5px 16px; }
+/* Lignes basses (le retrait de 18 est celui des deux pages, section 8) ; Vous, ce qu'on vient voir, un peu plus haut. */
+.cq-ordi[data-version="3"][data-ecran="compte"] .regl-ligne { min-height: 44px; padding-block: 5px; }
+.cq-ordi[data-version="3"][data-ecran="compte"] .regl-bloc[aria-labelledby="g-vous"] .regl-ligne { min-height: 52px; }
 .cq-ordi[data-version="3"][data-ecran="compte"] .co-f { max-width: 240px; height: 36px; border: 0; box-shadow: inset 0 0 0 1.5px var(--v3c-ligne-fine); border-radius: var(--v3-r-bouton); background-color: var(--v3-blanc); color: var(--v3-encre); }
 .cq-ordi[data-version="3"][data-ecran="compte"] .co-f:focus { outline: 3px solid var(--v3-encre); outline-offset: 1px; }
 
 /* Carte de l'offre : coins de la V3 ; les couleurs par offre restent celles des maquettes (soleil, vert, Parcoursup,
    Mon Master), comme sur l'écran des offres ; son survol (14214) est celui de main, inchangé. */
 .cq-ordi[data-version="3"][data-ecran="compte"] .co-carte { height: 400px !important; border-radius: var(--v3-r-bloc) !important; }
-/* Boutons : coins de 12 ; le plein garde sa couleur, « Se déconnecter » prend le contour vert de la base. */
+/* Panneaux : l'offre est, avec Vous, ce qu'on vient voir ; au repos, elle se pose sur un socle plein, plus haut que celui
+   des groupes. Au survol, l'ombre de main (14214, compte.css) reprend la main : :not(:hover) la laisse passer. */
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-carte:not(:hover) { box-shadow: 0 4px 0 rgba(20,53,42,.18); }
+/* Boutons : coins de 12 ; le plein garde sa couleur. « Se déconnecter » est rare (Panneaux) : contour gris, texte encre,
+   et le contour vert de la base au survol. */
 .cq-ordi[data-version="3"][data-ecran="compte"] .co-b { border-radius: var(--v3-r-bouton); transition: background-color var(--v3-court) ease, color var(--v3-court) ease, box-shadow var(--v3-court) ease; }
-.cq-ordi[data-version="3"][data-ecran="compte"] .co-gauche > .co-b { box-shadow: inset 0 0 0 1.5px rgba(18,122,73,.45) !important; color: var(--v3-vert) !important; }
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-gauche > .co-b { box-shadow: inset 0 0 0 1.5px var(--v3c-ligne-fine) !important; color: var(--v3-encre) !important; }
 .cq-ordi[data-version="3"][data-ecran="compte"] .co-gauche > .co-b:hover { box-shadow: inset 0 0 0 1.5px var(--v3-vert) !important; background: var(--v3-vert-doux) !important; filter: none; }
 .cq-ordi[data-version="3"][data-ecran="compte"] .co-b:focus-visible { outline: 3px solid var(--v3-encre); }
 /* Liens d'action : le lien de la base (vert, soulignement qui descend au survol). Supprimer reste rouge. */
 .cq-ordi[data-version="3"][data-ecran="compte"] .co-l { color: var(--v3-vert); font-weight: 700; text-decoration-thickness: 1.5px; text-underline-offset: 4px; transition: text-underline-offset 220ms ease; }
 .cq-ordi[data-version="3"][data-ecran="compte"] .co-l:hover { text-underline-offset: 7px; }
-.cq-ordi[data-version="3"][data-ecran="compte"] .co-l.co-danger { color: #A92409; }
+.cq-ordi[data-version="3"][data-ecran="compte"] .co-l.co-danger { color: var(--v3-role-grave); }
 .cq-ordi[data-version="3"][data-ecran="compte"] .co-l:focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
 .cq-ordi[data-version="3"][data-ecran="compte"] .co-enregistre { color: var(--v3-vert); }
 /* Avis : coins de 18, sans changer leur teinte (elle porte le sens : attente, accord, refus, fin). */
@@ -96,11 +108,28 @@
    3. Réglages (demande 2 : l'aspect d'avant #148, au style V3)
    ====================================================================================================================== */
 .cq-ordi[data-version="3"][data-ecran="reglages"] .poss-tete h1 { font-size: 34px; letter-spacing: -.035em; line-height: 1.06; color: var(--v3-encre); }
-/* Taille du texte : boutons de 12, le choix plein d'encre (comme les filtres d'Échéances en V3). */
-.cq-ordi[data-version="3"][data-ecran="reglages"] .segment-r { border-radius: 14px; background: var(--v3-gris-doux); padding: 4px; gap: 4px; }
-.cq-ordi[data-version="3"][data-ecran="reglages"] .segment-r button { border-radius: var(--v3-r-bouton); color: var(--v3-encre-2); transition: background-color var(--v3-court) ease, color var(--v3-court) ease; }
-.cq-ordi[data-version="3"][data-ecran="reglages"] .segment-r button:hover { color: var(--v3-vert); }
-.cq-ordi[data-version="3"][data-ecran="reglages"] .segment-r button[aria-pressed="true"] { background: var(--v3-encre); color: var(--v3-blanc); box-shadow: none; }
+/* Panneaux : les deux colonnes se remplissent. Lecture, le réglage qu'on vient faire ici, prend toute sa colonne (surface
+   vert doux, section 8) et la taille du texte y devient trois tuiles. */
+.cq-ordi[data-version="3"][data-ecran="reglages"] .regl-grille { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: stretch; }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .regl-col:first-child > .regl-bloc { flex: 1; }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .regl-bloc[aria-labelledby="g-lecture"] .regl-carte { flex: 1; }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .regl-bloc[aria-labelledby="g-lecture"] .regl-ligne.pile { flex: 1; align-items: stretch; padding-block: 20px; }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .regl-bloc[aria-labelledby="g-lecture"] .regl-ligne.pile > span { flex: none; }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .regl-bloc[aria-labelledby="g-lecture"] .regl-ligne:not(.pile) { min-height: 76px; }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .regl-bloc[aria-labelledby="g-compte"] .regl-ligne { min-height: 72px; }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .regl-bloc[aria-labelledby="g-propos"] .regl-ligne.lien { min-height: 48px; }
+/* Taille du texte en trois tuiles. Chacune est un petit dessin de page : en haut, trois lignes de texte à l'épaisseur de
+   la taille (un ::before sans contenu, que rien ne lit : le nom accessible reste « Normal », « Grand », « Très grand ») ;
+   en bas, le nom de la taille écrit à sa taille (le rapport de main, 14 / 15,5 / 17, agrandi). Le choix plein d'encre. */
+.cq-ordi[data-version="3"][data-ecran="reglages"] .segment-r { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 12px; min-height: 132px; padding: 0; border-radius: 0; background: transparent; }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .segment-r button { --trait: 5px; --pas: 12px; position: relative; display: flex; align-items: flex-end; justify-content: flex-start; padding: 16px 18px; border-radius: 16px; background: var(--v3-blanc); color: var(--v3-encre); box-shadow: 0 0 0 1.5px var(--v3-role-lecture-trait), 0 3px 0 var(--v3-role-sert-socle); transition: background-color var(--v3-court) ease, color var(--v3-court) ease, box-shadow var(--v3-court) ease; }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .segment-r button::before { content: ""; position: absolute; left: 18px; top: 18px; width: 58%; height: var(--trait); border-radius: 99px; background: currentColor; opacity: .22; box-shadow: 0 var(--pas) 0 currentColor, 0 calc(var(--pas) * 2) 0 currentColor; }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .segment-r button[data-taille="normal"] { font-size: 17px; }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .segment-r button[data-taille="grand"] { font-size: 20px; --trait: 7px; --pas: 15px; }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .segment-r button[data-taille="tres-grand"] { font-size: 23px; --trait: 9px; --pas: 18px; }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .segment-r button:hover { color: var(--v3-vert); box-shadow: 0 0 0 1.5px var(--v3-vert), 0 3px 0 var(--v3-role-sert-socle); }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .segment-r button[aria-pressed="true"] { background: var(--v3-encre); color: var(--v3-blanc); box-shadow: 0 3px 0 var(--v3-vert-3); }
+.cq-ordi[data-version="3"][data-ecran="reglages"] .segment-r button[aria-pressed="true"]::before { opacity: .4; }
 .cq-ordi[data-version="3"][data-ecran="reglages"] .segment-r button:focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
 /* Prénom (sans compte) : le champ de la base, clair. */
 .cq-ordi[data-version="3"][data-ecran="reglages"] .prenom-r { border: 0; box-shadow: inset 0 0 0 1.5px var(--v3c-ligne-fine); border-radius: var(--v3-r-bouton); background: var(--v3-blanc); color: var(--v3-encre); }
@@ -250,7 +279,7 @@ html[data-entree-v3] body { animation: v3c-entree 320ms cubic-bezier(.22,1,.36,1
 /* Blocs (classes regl-* partagées) : les règles de la section 1, au téléphone. */
 .cq-tel[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) { --v3c-ligne-fine: rgba(20,53,42,.22); }
 .cq-tel[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .regl-bloc > h2 { font-size: 12.5px; letter-spacing: .08em; color: var(--v3-encre-2); }
-.cq-tel[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .regl-carte { background: var(--v3-blanc); border: 1px solid var(--v3-ligne); border-radius: var(--v3-r-champ); overflow: hidden; }
+.cq-tel[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .regl-carte { overflow: hidden; }
 .cq-tel[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .regl-ligne { color: var(--v3-encre); }
 .cq-tel[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .regl-ligne + .regl-ligne { border-top-color: var(--v3-ligne); }
 .cq-tel[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .regl-ligne b { color: var(--v3-encre); letter-spacing: -.01em; }
@@ -259,9 +288,7 @@ html[data-entree-v3] body { animation: v3c-entree 320ms cubic-bezier(.22,1,.36,1
 .cq-tel[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .regl-ligne.lien > svg { color: var(--v3-vert); transition: transform 260ms var(--v3-sortie); }
 .cq-tel[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) a.regl-ligne.lien:active { background: var(--v3-vert-doux); }
 .cq-tel[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) a.regl-ligne.lien:focus-visible { outline: 3px solid var(--v3-encre); outline-offset: -3px; }
-/* Lignes reportées de À propos (aria-disabled, « Comment Claire répond ? », « Confidentialité ») : la flèche reste
-   grise, elles ne mènent nulle part (main les grise déjà). */
-.cq-tel[data-version="3"][data-ecran="reglages"] .regl-ligne.lien[aria-disabled="true"] > svg { color: var(--v3-encre-2); }
+/* Lignes reportées de À propos (aria-disabled) : leur flèche est effacée en section 8, comme à l'ordinateur. */
 /* Interrupteur : vert de la V3 quand il est ouvert. */
 .cq-tel[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .inter-r { background: var(--v3-gris); box-shadow: inset 0 0 0 1.5px var(--v3c-ligne-fine); transition: background-color var(--v3-court) ease; -webkit-tap-highlight-color: transparent; }
 .cq-tel[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .inter-r::after { box-shadow: 0 1px 0 rgba(20,53,42,.25); transition: left var(--v3-moyen) var(--v3-ressort); }
@@ -279,7 +306,7 @@ html[data-entree-v3] body { animation: v3c-entree 320ms cubic-bezier(.22,1,.36,1
 /* Liens d'action : le lien de la base (vert, gras) ; à l'appui, le soulignement descend (le survol de l'ordinateur). */
 .cq-tel[data-version="3"][data-ecran="compte"] .co-l { color: var(--v3-vert); font-weight: 700; text-decoration-thickness: 1.5px; text-underline-offset: 4px; transition: text-underline-offset 220ms ease; -webkit-tap-highlight-color: transparent; }
 .cq-tel[data-version="3"][data-ecran="compte"] .co-l:active { text-underline-offset: 7px; }
-.cq-tel[data-version="3"][data-ecran="compte"] .co-l.co-danger { color: #A92409; }
+.cq-tel[data-version="3"][data-ecran="compte"] .co-l.co-danger { color: var(--v3-role-grave); }
 .cq-tel[data-version="3"][data-ecran="compte"] .co-l:focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
 .cq-tel[data-version="3"][data-ecran="compte"] .co-enregistre { color: var(--v3-vert); }
 /* Champs : contour léger, coins de 12, blanc (hauteur et largeur de main). */
@@ -294,9 +321,10 @@ html[data-entree-v3] body { animation: v3c-entree 320ms cubic-bezier(.22,1,.36,1
 .cq-tel[data-version="3"][data-ecran="compte"] .co-boite .co-b[style*="transparent"] { box-shadow: inset 0 0 0 1.5px var(--v3c-ligne-fine); }
 
 /* ---------- 7.3 Réglages (Reg-1-page-tel et -bas, Reg-2-effacer-tel, Reg-3-tres-grand-tel) ---------- */
-/* Taille du texte : boutons de 12, le choix plein d'encre (comme à l'ordinateur et les filtres d'Échéances). */
-.cq-tel[data-version="3"][data-ecran="reglages"] .segment-r { border-radius: 14px; background: var(--v3-gris-doux); padding: 4px; gap: 4px; }
-.cq-tel[data-version="3"][data-ecran="reglages"] .segment-r button { border-radius: var(--v3-r-bouton); color: var(--v3-encre-2); transition: background-color var(--v3-court) ease, color var(--v3-court) ease; -webkit-tap-highlight-color: transparent; }
+/* Taille du texte : boutons de 12, le choix plein d'encre (comme les filtres d'Échéances). Panneaux : le groupe Lecture
+   est vert doux (section 8), le sélecteur s'y détache en blanc cerclé ; boutons de 44 px de haut, la cible du téléphone. */
+.cq-tel[data-version="3"][data-ecran="reglages"] .segment-r { border-radius: 14px; background: var(--v3-blanc); box-shadow: 0 0 0 1px var(--v3-role-lecture-trait); padding: 4px; gap: 4px; }
+.cq-tel[data-version="3"][data-ecran="reglages"] .segment-r button { min-height: 44px; border-radius: var(--v3-r-bouton); color: var(--v3-encre-2); transition: background-color var(--v3-court) ease, color var(--v3-court) ease; -webkit-tap-highlight-color: transparent; }
 .cq-tel[data-version="3"][data-ecran="reglages"] .segment-r button:not([aria-pressed="true"]):active { color: var(--v3-vert); background: var(--v3-vert-doux); }
 .cq-tel[data-version="3"][data-ecran="reglages"] .segment-r button[aria-pressed="true"] { background: var(--v3-encre); color: var(--v3-blanc); box-shadow: none; }
 .cq-tel[data-version="3"][data-ecran="reglages"] .segment-r button:focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
@@ -331,6 +359,18 @@ html[data-entree-v3] body { animation: v3c-entree 320ms cubic-bezier(.22,1,.36,1
 .cq-tel[data-version="3"][data-ecran="reglages"] .toast { border-radius: 14px; background: var(--v3-encre); color: var(--v3-blanc); box-shadow: 0 3px 0 var(--v3-vert-3); }
 .cq-tel[data-version="3"][data-ecran="reglages"] .toast svg { color: var(--v3-pale); }
 .cq-tel[data-version="3"][data-ecran="reglages"] .toast .annuler-t { color: var(--v3-soleil); }
+
+/* ---------- 7.3 bis Cibles de 44 px (ordre 2026-11-11-1245 : « cibles de 44 px au téléphone ») ----------
+   Mesuré le 11/11 sur main (panneaux.verif.mjs, contrôle D, par ce que le doigt touche) : liens d'action de 20 à 22 px de
+   haut (Changer, Modifier, Télécharger, Annuler mon abonnement, Saisir, Effacer, Supprimer, et les liens des avis),
+   interrupteurs de 30 px, champs de 42 px. Le dessin ne change pas : un lien garde son texte souligné, la cible grandit
+   autour ; l'interrupteur gagne une zone de toucher (::before, transparent ; ::after est son bouton). */
+.cq-tel[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .co-l { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
+/* Les liens d'un avis passent à la ligne : chaque ligne fait déjà 44 px, l'écart vertical de main (6 px) n'a plus lieu d'être. */
+.cq-tel[data-version="3"][data-ecran="compte"] .co-avis-a { row-gap: 0; }
+.cq-tel[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .inter-r::before { content: ""; position: absolute; inset: -7px 0; }
+.cq-tel[data-version="3"][data-ecran="compte"] .co-f { height: 44px; }
+.cq-tel[data-version="3"][data-ecran="reglages"] .prenom-r { height: 44px; }
 
 /* ---------- 7.4 Mouvement : arrivée et petites vies, rien sous un mouvement réduit ---------- */
 @media (prefers-reduced-motion: no-preference) {
@@ -423,3 +463,45 @@ html[data-entree-v3] body { animation: v3c-entree 320ms cubic-bezier(.22,1,.36,1
 [data-v3-offres="tel"][data-master-manque="oui"] .scene[data-ecran="bienvenue"] .bas-scene { box-sizing: content-box !important; padding-top: 64px; }
 [data-v3-offres="tel"][data-master-manque="oui"] .of-esc[data-o="pack"][style*="rgb(90, 55, 214)"] .of-b { background: transparent !important; color: var(--v3c-blanc) !important; box-shadow: inset 0 0 0 1.5px rgba(255,254,250,.7); cursor: not-allowed; filter: none !important; }
 [data-v3-offres="tel"][data-master-manque="oui"] .of-esc[data-o="pack"][style*="rgb(90, 55, 214)"] .of-b:active { transform: none; }
+
+/* ======================================================================================================================
+   8. Panneaux : la surface d'un groupe dit son rôle (Réglages et Mon compte, ordinateur et téléphone)
+   Choix de Matteo (15077) parmi trois variantes de style, ordre 2026-11-11-1245 ; prototype et planches :
+   _orientai-ref/retouches-ecrans-2026-11-10/reglages-compte/. Les teintes sont les jetons --v3-role-* de base-v3.css,
+   écrits une fois : une autre page qui reprend ce code garde les mêmes rôles.
+     sert   : blanc posé sur un socle plein (Vous, Votre compte, et par défaut tout groupe) ;
+     lecture: vert doux (Lecture, le réglage qu'on vient faire ici) ;
+     argent : soleil doux à contour soleil, liens au vert proche (Paiement, Code) ;
+     rare   : gris doux, sans socle (À propos, Notifications, Vos données) ;
+     grave  : la ligne « Supprimer mon compte », sa propre bande rouge pâle et son titre rouge.
+   Style seulement : aucun bloc, libellé, lien ni texte légal ne change ; « Annuler mon abonnement » reste un lien lisible
+   (7,9:1 sur le soleil doux). La disposition propre à chaque page est dans ses sections (2 et 3 pour l'ordinateur, 7 pour
+   le téléphone) ; ici, ce que les deux pages et les deux tailles ont en commun.
+   ====================================================================================================================== */
+:is(.cq-ordi, .cq-tel)[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) {
+  & .regl-bloc > h2 { padding-left: 4px; }
+  & .regl-carte { border: 0; border-radius: var(--v3-r-bloc); background: var(--v3-role-sert); box-shadow: 0 0 0 1px var(--v3-ligne), 0 3px 0 var(--v3-role-sert-socle); }
+  & .regl-ligne { padding-inline: 18px; }
+
+  /* lecture */
+  & .regl-bloc[aria-labelledby^="g-lecture"] .regl-carte { background: var(--v3-role-lecture); box-shadow: 0 0 0 1px var(--v3-role-lecture-trait), 0 3px 0 var(--v3-role-sert-socle); }
+  & .regl-bloc[aria-labelledby^="g-lecture"] .regl-ligne + .regl-ligne { border-top-color: var(--v3-role-lecture-trait); }
+
+  /* argent */
+  & .regl-bloc:is([aria-labelledby="g-paie"], [aria-labelledby="g-code"]) .regl-carte { background: var(--v3-role-argent); box-shadow: 0 0 0 1px var(--v3-role-argent-trait); }
+  & .regl-bloc:is([aria-labelledby="g-paie"], [aria-labelledby="g-code"]) .regl-ligne + .regl-ligne { border-top-color: var(--v3-role-argent-trait); }
+  & .regl-bloc:is([aria-labelledby="g-paie"], [aria-labelledby="g-code"]) .co-l { color: var(--v3-role-argent-lien); }
+
+  /* rare */
+  & .regl-bloc:is([aria-labelledby^="g-propos"], [aria-labelledby="g-notif"], [aria-labelledby="g-don"]) .regl-carte { background: var(--v3-role-rare); box-shadow: none; }
+  & .regl-bloc:is([aria-labelledby^="g-propos"], [aria-labelledby="g-notif"], [aria-labelledby="g-don"]) .regl-ligne + .regl-ligne { border-top-color: var(--v3-role-rare-trait); }
+  & .regl-bloc:is([aria-labelledby^="g-propos"], [aria-labelledby="g-notif"], [aria-labelledby="g-don"]) a.regl-ligne.lien:hover { background: var(--v3-role-rare-survol); }
+
+  /* grave : la ligne est toujours précédée d'une autre (Télécharger mes données), d'où le trait du dessus. Le sélecteur
+     porte .regl-bloc[aria-labelledby] pour passer devant les séparateurs du gris doux, qui ont le même ordre. */
+  & .regl-bloc[aria-labelledby] .regl-ligne + .regl-ligne:has(> .co-danger) { background: var(--v3-role-grave-fond); border-top-color: var(--v3-role-grave-trait); }
+  & .regl-ligne:has(> .co-danger) b { color: var(--v3-role-grave); }
+
+  /* « Comment Claire répond ? » ne mène encore nulle part (aria-disabled) : sa flèche s'efface. */
+  & .regl-ligne.lien[aria-disabled="true"] > svg { color: var(--v3-encre-2); opacity: .55; }
+}

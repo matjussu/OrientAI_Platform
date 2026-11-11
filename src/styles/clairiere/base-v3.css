@@ -35,6 +35,22 @@
   --v3-soleil-socle: #F6DB8A;/* socle plat d'une carte soleil */
   --v3-gris: #E3ECE5;        /* gris vert : démarche Rentrée */
   --v3-gris-doux: #EDF1EE;   /* carte Rendez-vous (repos 3) */
+  /* Code couleur par rôle, « Panneaux » (Réglages et Mon compte, choix de Matteo 15077, ordre 2026-11-11-1245). Une
+     surface dit à quoi sert ce qu'elle porte ; une autre page qui le reprend garde ces rôles, pas seulement ces teintes.
+     Contrastes mesurés sur ces fonds : verify/clairiere/panneaux.verif.mjs. */
+  --v3-role-sert: var(--v3-blanc);           /* ce qui sert souvent (Vous, Votre compte, l'offre) : blanc posé sur un socle */
+  --v3-role-sert-socle: var(--v3-socle);     /* le socle plein, sans flou, sous une surface qui sert */
+  --v3-role-lecture: var(--v3-vert-doux);    /* le réglage qu'on vient faire (Lecture) : vert doux */
+  --v3-role-lecture-trait: #D5E8DB;          /* contour et séparateurs sur le vert doux */
+  --v3-role-argent: var(--v3-soleil-doux);   /* ce qui touche à l'argent (Paiement, Code) : soleil doux */
+  --v3-role-argent-trait: var(--v3-soleil-trait); /* contour et séparateurs sur le soleil doux */
+  --v3-role-argent-lien: var(--v3-vert-3);   /* lien sur le soleil doux : 7,9:1 (le vert de la V3 y tombe à 4,9:1, au ras du seuil) */
+  --v3-role-rare: var(--v3-gris-doux);       /* ce qui est rare (À propos, Notifications, Vos données) : gris doux, sans socle */
+  --v3-role-rare-trait: #DCE3DD;             /* séparateurs sur le gris doux */
+  --v3-role-rare-survol: #E3EAE5;            /* survol d'une ligne-lien sur le gris doux */
+  --v3-role-grave: #A92409;                  /* ce qui ne se défait pas (Supprimer mon compte) : texte rouge */
+  --v3-role-grave-fond: #FBEDE9;             /* sa bande, rouge pâle */
+  --v3-role-grave-trait: #F1C9BE;            /* le trait qui la sépare du reste du groupe */
   /* Teintes par démarche (Échéances : frise, étiquettes, filtres) et par famille de formation (Mes possibilités). */
   --v3-demarche-ps: var(--v3-pale);        /* Parcoursup */
   --v3-demarche-bl: var(--v3-soleil-socle);/* Bourse et logement */
