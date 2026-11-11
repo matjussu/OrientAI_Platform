@@ -293,6 +293,10 @@ html[data-entree-v3] body { animation: v3c-entree 320ms cubic-bezier(.22,1,.36,1
 .cq-tel[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .inter-r { background: var(--v3-gris); box-shadow: inset 0 0 0 1.5px var(--v3c-ligne-fine); transition: background-color var(--v3-court) ease; -webkit-tap-highlight-color: transparent; }
 .cq-tel[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .inter-r::after { box-shadow: 0 1px 0 rgba(20,53,42,.25); transition: left var(--v3-moyen) var(--v3-ressort); }
 .cq-tel[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .inter-r[aria-checked="true"] { background: var(--v3-vert); box-shadow: none; }
+/* Appui (ordre 2026-11-11-1856) : l'interrupteur n'avait aucun retour au doigt (mesure du 11/11 sur main,
+   mobile-native.verif.mjs), et le voile du toucher est retiré. Fermé : contour vert ; ouvert : vert un ton plus sombre. */
+.cq-tel[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .inter-r:active { box-shadow: inset 0 0 0 1.5px var(--v3-vert); }
+.cq-tel[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .inter-r[aria-checked="true"]:active { background: var(--v3-vert-2); }
 .cq-tel[data-version="3"]:is([data-ecran="compte"], [data-ecran="reglages"]) .inter-r:focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
 
 /* ---------- 7.2 Mon compte (Compte-1 à Compte-7 -tel) : une colonne, l'ordre de main ---------- */

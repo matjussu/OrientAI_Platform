@@ -114,11 +114,18 @@
 
 /* Voile du toucher (ordre 2026-11-11-1856) : Safari et Chrome du téléphone peignent un rectangle gris sur tout élément
    touché qui écoute le clic, par-dessus le retour d'appui dessiné ; seuls Mon compte, Réglages et l'inscription le
-   retiraient (15 déclarations locales, audit du 11/11). Retiré sur toute la mise en page du téléphone : chaque famille
-   d'éléments touchables y a son propre retour d'appui (:active), relevé au rendu par verify/clairiere/appui-tel.verif.mjs.
-   Borné à la mise en page du téléphone : à l'ordinateur, un écran tactile garde le voile, faute du même relevé. */
+   retiraient (15 déclarations locales, audit du 11/11). Retiré sur les pages de la coquille du téléphone (propriété
+   héritée) ; retour d'appui de chaque famille d'éléments touchables : verify/clairiere/mobile-native.verif.mjs.
+   Hors de cette règle, exprès : les scènes du parcours (inscription, paiement, consentement) et la feuille de
+   rétractation (.co-feuille), écrans du lot légal où l'ordre ne touche que la police des champs ; l'ordinateur. */
 @media (max-width: 767.98px) {
-  html { -webkit-tap-highlight-color: transparent; }
+  .cq-tel { -webkit-tap-highlight-color: transparent; }
+  .cq-tel .co-feuille { -webkit-tap-highlight-color: initial; }
+  /* Vos questions (/questions, page sans data-ecran, style d'avant la V3) : le bouton Menu et les cartes n'avaient aucun
+     retour d'appui au téléphone (mesure du 11/11 sur main, mobile-native.verif.mjs : « aucun retour d'appui » sur
+     button.ico et a.res-carte). Même retour que les icônes des pages V3 (v3-possibilites.css, .ico:active). */
+  .cq-tel:not([data-ecran]) #main-tel .ico:active { background: var(--v3-vert-doux); }
+  .cq-tel .res-carte:active { background: var(--v3-vert-doux); }
 }
 
 /* La page du téléphone ne défile qu'en hauteur (retour de Matteo du 21/10, capture Safari 4 : sur Échéances, tout le
