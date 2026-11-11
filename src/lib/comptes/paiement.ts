@@ -264,6 +264,18 @@ export async function purgerLiensParentSansAchat(): Promise<number> {
 }
 export const nouveauJeton = () => randomBytes(32).toString("base64url")
 
+/**
+ * Ce que l'élève voit de l'adresse de son parent, dans le bandeau « En attente » (casse 1 du rapport break-ui du 11/11) : la première
+ * lettre, trois points, puis le domaine entier. Les trois points ne dépendent pas de la longueur, qui ne se devine donc pas ; le domaine
+ * reste pour qu'une faute de frappe (« gmial.com ») se voie. Adresse illisible : trois points seuls, jamais l'adresse.
+ */
+export function masquerAdresse(email: string): string {
+  if (sabotage("adresse_parent_en_clair")) return email
+  const a = email.lastIndexOf("@")
+  if (a < 1 || a === email.length - 1) return "•••"
+  return `${Array.from(email.slice(0, a))[0]}•••@${email.slice(a + 1)}`
+}
+
 export type LienParent = { id: string; compte_id: string; email_parent: string; offre: string; etat: string; expire_le: Date }
 
 export async function lireLien(jeton: string): Promise<LienParent | null> {

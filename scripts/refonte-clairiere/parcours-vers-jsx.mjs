@@ -55,6 +55,8 @@ const MARQUES_COMPTE = [
   ["Vous gardez Premium jusqu'au [date]. Rien ne sera plus débité. Ensuite vous repassez en gratuit, sans rien perdre.", "txt_garde"],
   ["[Prix]", "txt_recu_prix"],
   ["[date]", "txt_recu_date"],
+  // Casse 1 du rapport break-ui (11/11) : l'adresse du parent, masquée par le serveur, et la vraie fin du lien. L'atelier portait un exemple en dur.
+  ["Le lien est parti à [adresse]. Il reste valable jusqu'au [date]. En attendant, votre accès gratuit continue.", "txt_attente"],
 ]
 const MARQUES_SCENE = [
   [" garde Premium jusqu'au [date]. Rien ne sera plus débité. Ensuite, retour au gratuit sans rien perdre.", "txt_parent_garde"],

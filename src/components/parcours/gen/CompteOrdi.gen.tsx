@@ -128,7 +128,7 @@ export default function CompteOrdi({ v }: { v: any }) {
                           {"En attente de votre parent"}
                         </b>
                         <span>
-                          {"Le lien est parti à parent@exemple.fr. Il reste valable 7 jours. En attendant, votre accès gratuit continue."}
+                          {v.txt_attente ?? "Le lien est parti à [adresse]. Il reste valable jusqu'au [date]. En attendant, votre accès gratuit continue."}
                         </span>
                         <div className="co-avis-a">
                           <button type="button" className="co-l">

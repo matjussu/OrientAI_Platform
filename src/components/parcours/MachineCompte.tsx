@@ -147,6 +147,11 @@ export class MachineCompte extends Component {
       v.txt_recu_date = 'Tous vos reçus';
       v.txt_recu_prix = '';
       v.date_pack = jour(s.fin_le) ?? (s.plan === 'sup' ? date_pack : 'la fin de la campagne');
+      /* Casse 1 du rapport break-ui (11/11) : l'adresse, masquée par le serveur, et la vraie fin du lien, au lieu d'un exemple écrit en dur. Sans elles, une phrase vraie sans adresse. */
+      const att = reel.attente, att_fin = jour(att?.expire_le);
+      v.txt_attente = att && att_fin
+        ? 'Le lien est parti à ' + att.parent + ". Il reste valable jusqu'au " + att_fin + '. En attendant, votre accès gratuit continue.'
+        : 'Le lien est parti à votre parent. En attendant, votre accès gratuit continue.';
     }
     v.lien_conversation = '/offres?depuis=compte';
     v.portail = () => reel?.api.ouvrirPortail().then((u) => { if (u) window.location.assign(u); else this.noter("Cela n'a pas marché. Réessayez."); });

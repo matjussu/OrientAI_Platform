@@ -178,8 +178,9 @@ paiement.get("/v1/paiement/etat", async (c) => {
   }
   if (d?.payeur === "parent" && Date.now() - new Date(d.debut_le).getTime() < 7 * 24 * 3600 * 1000) return c.json({ etat: "parentok" })
   if (d) return c.json({ etat: "" })
-  const { rows: liens } = await base().query<{ etat: string; expire_le: Date }>("SELECT etat, expire_le FROM liens_parent WHERE compte_id = $1 ORDER BY cree_le DESC LIMIT 1", [compte.id])
-  if (liens[0]?.etat === "envoye" && liens[0].expire_le > new Date()) return c.json({ etat: "attente" })
+  const { rows: liens } = await base().query<{ etat: string; expire_le: Date; email_parent: string }>("SELECT etat, expire_le, email_parent FROM liens_parent WHERE compte_id = $1 ORDER BY cree_le DESC LIMIT 1", [compte.id])
+  // L'adresse ne sort que masquée (p.masquerAdresse), avec la vraie fin du lien : le bandeau disait « parent@exemple.fr » et « 7 jours » à tous (casse 1, break-ui du 11/11).
+  if (liens[0]?.etat === "envoye" && liens[0].expire_le > new Date()) return c.json({ etat: "attente", parent: p.masquerAdresse(liens[0].email_parent), expire_le: liens[0].expire_le.toISOString() })
   const { rows: fins } = await base().query("SELECT 1 FROM droits WHERE compte_id = $1 AND ferme_le > now() - interval '7 days' LIMIT 1", [compte.id])
   return c.json({ etat: fins.length ? "fin" : "" })
 })
