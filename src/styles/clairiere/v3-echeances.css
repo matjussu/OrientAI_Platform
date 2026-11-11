@@ -57,63 +57,137 @@
 .cq-ordi[data-version="3"][data-ecran="echeances"] .btn-pe.creux:hover svg { transform: scale(1.15); transition-timing-function: var(--v3-ressort); }
 :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .btn-pe:focus-visible { outline: 3px solid var(--v3-blanc); outline-offset: 2px; }
 
-/* ---------- Frise de l'année : surface de lecture blanche, comme la frise de l'accueil ---------- */
-.cq-ordi[data-version="3"][data-ecran="echeances"] .frise-e { background: var(--v3-blanc); border-radius: var(--v3-r-bloc); padding: 18px 22px 16px; }
-.cq-ordi[data-version="3"][data-ecran="echeances"] .fe-lib { color: var(--v3-encre-2); }
+/* ---------- Calendrier de l'année, sur une grille (ordre 2026-11-11-1300) ----------
+   Surface blanche comme la frise de l'accueil. Colonne des libellés de 172 px, chaque libellé sur une ligne (136 px en
+   main coupaient « BOURSE ET LOGEMENT » en deux, capture du 11/11) ; puis dix colonnes égales. Chaque étiquette de mois
+   commence 8 px après le bord de sa colonne, sans pastille (le mois courant est vert, aria-current) ; les filets des
+   pistes sont ces bords. Barres de 26 px, centrées dans leur piste de 40. Aujourd'hui : le repère de la frise de
+   l'accueil (accueil-v3.css, .ech-trait::before et .ech-auj) : trait vert de 2 px qui traverse l'horizon (5 px dessus),
+   descend les pistes, et le mot « aujourd'hui » dessous, au même corps. */
+.cq-ordi[data-version="3"][data-ecran="echeances"] .frise-e { background: var(--v3-blanc); border-radius: var(--v3-r-bloc); padding: 18px 22px 12px; }
+.cq-ordi[data-version="3"][data-ecran="echeances"] .fe-ligne { grid-template-columns: 172px minmax(0, 1fr); }
+.cq-ordi[data-version="3"][data-ecran="echeances"] .fe-lib { color: var(--v3-encre-2); white-space: nowrap; }
 /* La ligne des mois est l'horizon de la frise : verte, de 2, comme celle de l'accueil. */
-.cq-ordi[data-version="3"][data-ecran="echeances"] .fe-mois { border-bottom: 2px solid var(--v3-vert); }
-.cq-ordi[data-version="3"][data-ecran="echeances"] .fe-m { border-radius: 8px; color: var(--v3-encre); transition: background-color var(--v3-court) ease, color var(--v3-court) ease; }
-.cq-ordi[data-version="3"][data-ecran="echeances"] .fe-m.passe { color: #7C8A80; }
-.cq-ordi[data-version="3"][data-ecran="echeances"] .fe-m.actuel { background: var(--v3-soleil); color: var(--v3-encre); }
-.cq-ordi[data-version="3"][data-ecran="echeances"] a.fe-m:not(.actuel):hover { background: var(--v3-pale); color: var(--v3-vert-3); }
-/* Traits des mois : arrêts nets, des traits pleins d'un pixel (le motif de main, reteinté au vert de la V3). */
+.cq-ordi[data-version="3"][data-ecran="echeances"] .fe-mois { position: relative; border-bottom: 2px solid var(--v3-vert); }
+.cq-ordi[data-version="3"][data-ecran="echeances"] .fe-m { margin-left: 0; padding: 3px 8px; border-radius: 8px; color: var(--v3-encre); transition: background-color var(--v3-court) ease, color var(--v3-court) ease; }
+.cq-ordi[data-version="3"][data-ecran="echeances"] .fe-m.passe { color: #6B756D; }
+.cq-ordi[data-version="3"][data-ecran="echeances"] .fe-m.actuel { background: transparent; color: var(--v3-vert); }
+/* Traits des mois : arrêts nets, des traits pleins d'un pixel au bord de chaque colonne (le motif de main, au vert V3). */
 .cq-ordi[data-version="3"][data-ecran="echeances"] .fe-piste { background: repeating-linear-gradient(to right, #E6EFE8 0 1px, transparent 1px 10%); }
-.cq-ordi[data-version="3"][data-ecran="echeances"] .fe-barre { border-radius: 8px; transition: transform 360ms var(--v3-ressort), background-color var(--v3-court) ease; }
+.cq-ordi[data-version="3"][data-ecran="echeances"] .fe-barre { top: 7px; bottom: 7px; padding: 0 8px; border-radius: 8px; transition: transform 200ms var(--v3-sortie), background-color var(--v3-court) ease; }
 .cq-ordi[data-version="3"][data-ecran="echeances"] .fe-barre.ps { background: var(--v3-demarche-ps); color: var(--v3-vert-3); }
 .cq-ordi[data-version="3"][data-ecran="echeances"] .fe-barre.bl { background: var(--v3-demarche-bl); color: var(--v3-encre); }
 .cq-ordi[data-version="3"][data-ecran="echeances"] .fe-barre.re { background: var(--v3-demarche-re); color: var(--v3-encre); }
 .cq-ordi[data-version="3"][data-ecran="echeances"] .fe-barre.passe { opacity: .5; }
-.cq-ordi[data-version="3"][data-ecran="echeances"] a.fe-barre:hover { transform: translateY(-2px); }
-.cq-ordi[data-version="3"][data-ecran="echeances"] a.fe-barre.ps:hover { background: #B9E0C7; }
-.cq-ordi[data-version="3"][data-ecran="echeances"] a.fe-barre.bl:hover { background: var(--v3-soleil); }
-.cq-ordi[data-version="3"][data-ecran="echeances"] a.fe-barre.re:hover { background: var(--v3-ligne); }
 .cq-ordi[data-version="3"][data-ecran="echeances"] :is(.fe-m, .fe-barre):focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
-/* Aujourd'hui : un trait soleil, et sur la première piste un demi-soleil (.v3-demi-soleil de la base, placé par
-   Echeances.tsx) levé sur l'horizon des mois. */
-.cq-ordi[data-version="3"][data-ecran="echeances"] .fe-auj { background: var(--v3-soleil); }
-.cq-ordi[data-version="3"][data-ecran="echeances"] .fe-auj .v3-demi-soleil { --v3-demi: 14px; position: absolute; left: 50%; top: -9px; margin-left: -7px; }
+.cq-ordi[data-version="3"][data-ecran="echeances"] .fe-auj { background: var(--v3-vert); }
+.cq-ordi[data-version="3"][data-ecran="echeances"] .fe-auj-cran { position: absolute; bottom: -7px; width: 2px; height: 12px; margin-left: -1px; background: var(--v3-vert); pointer-events: none; }
+.cq-ordi[data-version="3"][data-ecran="echeances"] .fe-pied-axe { position: relative; height: 24px; }
+.cq-ordi[data-version="3"][data-ecran="echeances"] .fe-auj-mot { position: absolute; top: 6px; margin-left: -1px; font-size: 12.5px; line-height: 16px; font-weight: 600; color: var(--v3-encre-2); white-space: nowrap; }
+.cq-ordi[data-version="3"][data-ecran="echeances"] .fe-auj-mot[data-fin] { margin-left: 1px; transform: translateX(-100%); }
+@media (hover: hover) and (pointer: fine) {
+  .cq-ordi[data-version="3"][data-ecran="echeances"] a.fe-m:not(.actuel):hover { background: var(--v3-pale); color: var(--v3-vert-3); }
+  .cq-ordi[data-version="3"][data-ecran="echeances"] a.fe-barre:hover { transform: translateY(-2px); }
+  .cq-ordi[data-version="3"][data-ecran="echeances"] a.fe-barre.ps:hover { background: #B9E0C7; }
+  .cq-ordi[data-version="3"][data-ecran="echeances"] a.fe-barre.bl:hover { background: var(--v3-soleil); }
+  .cq-ordi[data-version="3"][data-ecran="echeances"] a.fe-barre.re:hover { background: var(--v3-ligne); }
+}
 
-/* ---------- Liste mois par mois : lignes blanches à contour fin, dates au style de la frise ---------- */
-:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .mois-e > h2 { color: var(--v3-vert-3); }
-:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .ech-ligne { background: var(--v3-blanc); border-color: var(--v3-ligne); border-radius: var(--v3-r-champ); transition: border-color var(--v3-court) ease; }
-.cq-ordi[data-version="3"][data-ecran="echeances"] .ech-ligne:not(.faite):hover { border-color: #B9D6C2; }
+/* ---------- Liste mois par mois (ordre 2026-11-11-1300) ----------
+   Cartes plus légères : les lignes d'un mois sur une seule surface blanche, séparées par un filet, au lieu d'une carte
+   bordée par ligne. Ordinateur : date 128 px, quoi, démarche 152 px calée à droite, coche 44 px (Echeances.tsx, Item) :
+   dates, étiquettes et coches au même bord d'une carte à l'autre. */
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .mois-e-corps { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: clip; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .mois-e-corps > h2 { margin: 0 0 2px; font-size: 12.5px; font-weight: 700; letter-spacing: .08em; color: var(--v3-vert-3); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .liste-e { gap: 0; background: var(--v3-blanc); border-radius: var(--v3-r-champ); overflow: clip; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .ech-item { display: grid; grid-template-rows: 1fr; overflow: clip; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .ech-ligne { position: relative; min-height: 0; background: transparent; border: 0; border-radius: 0; transition: background-color var(--v3-court) ease; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .ech-item + .ech-item > .ech-ligne { border-top: 1px solid var(--v3-ligne); }
+.cq-ordi[data-version="3"][data-ecran="echeances"] .ech-ligne { grid-template-columns: 128px minmax(0, 1fr) 152px 44px; padding: 14px 14px 14px 20px; }
+.cq-ordi[data-version="3"][data-ecran="echeances"] .ech-ligne > :is(.tag-e, .btn-refaire) { justify-self: end; }
+.cq-tel[data-version="3"][data-ecran="echeances"] .ech-ligne.mob { padding: 14px 10px 14px 16px; }
 .cq-ordi[data-version="3"][data-ecran="echeances"] .ech-quand small { color: var(--v3-encre-2); }
 .cq-ordi[data-version="3"][data-ecran="echeances"] .ech-quand b { font-size: 20px; letter-spacing: -.035em; color: var(--v3-encre); }
 /* La première date de la liste est la plus proche après la tête : en vert, comme le jalon proche de l'accueil. */
-.cq-ordi[data-version="3"][data-ecran="echeances"] .mois-e:first-child .ech-ligne:first-child .ech-quand b { color: var(--v3-vert); }
-:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .ech-titre { color: var(--v3-encre); text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1.5px; text-underline-offset: 4px; transition: text-underline-offset 220ms ease, text-decoration-color var(--v3-court) ease, color var(--v3-court) ease; }
-.cq-ordi[data-version="3"][data-ecran="echeances"] .ech-titre:hover { color: var(--v3-vert); text-decoration-color: currentColor; text-underline-offset: 6px; }
-:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .ech-titre svg { color: var(--v3-vert); transition: transform 300ms var(--v3-sortie); }
-.cq-ordi[data-version="3"][data-ecran="echeances"] .ech-titre:hover svg { transform: translate(2px, -2px); }
+.cq-ordi[data-version="3"][data-ecran="echeances"] .mois-e:first-child .ech-item:first-child .ech-quand b { color: var(--v3-vert); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .ech-titre { color: var(--v3-encre); text-decoration: none; transition: color var(--v3-court) ease; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .ech-titre svg { color: var(--v3-vert); }
 :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .ech-quoi > span { color: var(--v3-encre-2); }
 :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .tag-e { border-radius: 8px; }
 :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .tag-e.ps { background: var(--v3-demarche-ps); color: var(--v3-vert-3); }
 :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .tag-e.bl { background: var(--v3-demarche-bl); color: var(--v3-encre); }
 :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .tag-e.re { background: var(--v3-demarche-re); color: var(--v3-encre); }
-/* Coche : bouton de 12, contour vert ; au survol elle se remplit de pâle ; faite, pleine verte, la coche rebondit. */
-:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .coche { border-radius: var(--v3-r-bouton); border: 0; box-shadow: inset 0 0 0 1.5px rgba(18,122,73,.45); color: var(--v3-vert); transition: background-color var(--v3-court) ease, box-shadow var(--v3-court) ease, color var(--v3-court) ease; }
-:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .coche svg { transition: transform 420ms var(--v3-ressort); }
-.cq-ordi[data-version="3"][data-ecran="echeances"] .coche:hover { background: var(--v3-pale); box-shadow: inset 0 0 0 1.5px var(--v3-vert); }
-.cq-ordi[data-version="3"][data-ecran="echeances"] .coche:hover svg { transform: scale(1.15); }
-:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .coche.faite { background: var(--v3-vert); box-shadow: none; color: var(--v3-blanc); }
-.cq-ordi[data-version="3"][data-ecran="echeances"] .coche.faite svg { animation: v3e-coche 520ms var(--v3-rebond); }
-@keyframes v3e-coche { from { transform: scale(.4); } }
+
+/* Carte entière cliquable : le lien du titre est étiré sur la carte par son ::after ; la coche et « Remettre à faire »
+   sont au-dessus (z-index), hors du lien : jamais de lien dans un bouton ni l'inverse. Le contour du focus est celui de la
+   carte, en dedans (la surface du mois rogne ce qui dépasse). Une étape sans lien (span.ech-titre) n'a rien de cela. */
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] a.ech-titre::after { content: ""; position: absolute; inset: 0; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] a.ech-titre:focus-visible { outline: none; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .ech-item:has(a.ech-titre:focus-visible) > .ech-ligne { outline: 3px solid var(--v3-encre); outline-offset: -3px; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .ech-ligne :is(.coche, .btn-refaire) { position: relative; z-index: 1; }
+/* Survol : la carte entière, sobrement (fond vert très doux, titre vert), à la souris seulement ; le soulignement qui se
+   décalait sur le titre est retiré (Matteo 15077). Au téléphone, la même teinte le temps de l'appui sur la carte. */
+@media (hover: hover) and (pointer: fine) {
+  .cq-ordi[data-version="3"][data-ecran="echeances"] .ech-item:has(a.ech-titre):hover > .ech-ligne { background: var(--v3-vert-doux); }
+  .cq-ordi[data-version="3"][data-ecran="echeances"] .ech-item:hover a.ech-titre { color: var(--v3-vert); }
+}
+.cq-tel[data-version="3"][data-ecran="echeances"] .ech-item:has(a.ech-titre:active) > .ech-ligne { background: var(--v3-vert-doux); }
+/* Une barre du calendrier a mené ici (allerA) : la ligne s'éclaire un instant, puis revient en 180 ms. */
+.cq-ordi[data-version="3"][data-ecran="echeances"] .ech-item[data-repere] > .ech-ligne { background: var(--v3-pale); }
+.cq-ordi[data-version="3"][data-ecran="echeances"] .prochaine { transition: box-shadow var(--v3-court) ease; }
+.cq-ordi[data-version="3"][data-ecran="echeances"] .prochaine[data-repere] { box-shadow: 0 0 0 4px var(--v3-soleil); }
+.cq-ordi[data-version="3"][data-ecran="echeances"] .prochaine:focus { outline: none; }
+
+/* Coche : bouton de 12, contour vert. Cochée, elle se REMPLIT : un fond vert (::before) qui grandit de 60 % à 100 % et
+   apparaît en 180 ms, la coche passe au blanc ; décochée, le chemin inverse. Des transitions, pas d'images clés : un
+   second clic pendant le remplissage le reprend d'où il en est. */
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .coche { isolation: isolate; border-radius: var(--v3-r-bouton); border: 0; background: transparent; box-shadow: inset 0 0 0 1.5px rgba(18,122,73,.45); color: var(--v3-vert); transition: background-color var(--v3-court) ease, box-shadow var(--v3-court) ease, color var(--v3-court) ease; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .coche::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--v3-vert); opacity: 0; transform: scale(.6); transition: transform var(--v3-court) var(--v3-sortie), opacity 120ms var(--v3-sortie); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .coche.faite { background: transparent; box-shadow: inset 0 0 0 1.5px var(--v3-vert); color: var(--v3-blanc); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .coche.faite::before { opacity: 1; transform: none; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .coche svg { transition: transform 200ms var(--v3-sortie); }
 :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .coche:focus-visible { outline: 3px solid var(--v3-encre); outline-offset: 2px; }
-:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .ech-ligne.faite { background: transparent; border-color: #C9DCCE; }
+@media (hover: hover) and (pointer: fine) {
+  .cq-ordi[data-version="3"][data-ecran="echeances"] .coche:not(.faite):hover { background: var(--v3-pale); box-shadow: inset 0 0 0 1.5px var(--v3-vert); }
+  .cq-ordi[data-version="3"][data-ecran="echeances"] .coche:not(.faite):hover svg { transform: scale(1.15); }
+  .cq-ordi[data-version="3"][data-ecran="echeances"] .btn-refaire:hover { text-underline-offset: 7px; }
+}
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .ech-ligne.faite { background: transparent; }
 :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .ech-ligne.faite .ech-titre { color: var(--v3-encre-2); }
+/* « Déjà fait » : la même surface, sans fond, cerclée d'un filet : ce qui est fait se retire. */
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .mois-e[aria-label="Déjà fait"] .liste-e { background: transparent; box-shadow: inset 0 0 0 1px var(--v3-ligne); }
 :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .btn-refaire { color: var(--v3-vert); font-weight: 700; text-decoration-thickness: 1.5px; text-underline-offset: 4px; transition: text-underline-offset 220ms ease; }
-.cq-ordi[data-version="3"][data-ecran="echeances"] .btn-refaire:hover { text-underline-offset: 7px; }
 :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .note-e { color: var(--v3-encre-2); }
+
+/* ---------- Sortie et entrée d'une ligne (use-sortie.ts) ----------
+   Cochée : pendant 160 ms la case se remplit et la ligne s'apaise (texte à 55 %) ; puis la ligne se replie (hauteur de sa
+   rangée de grille de 1fr à 0fr) et s'efface, en 220 ms : ce qui suit remonte d'un mouvement continu, sans saut. Total
+   400 ms (SORTIE_MS). Une section de mois part avec sa dernière ligne, son écart compris (--ecart, l'espace entre deux
+   blocs de la page). L'entrée (une étape revient dans son mois, une autre rejoint « Déjà fait ») est le même chemin à
+   l'envers, sans attente, et seulement une fois la page ouverte (data-vivant). Courbe : --v3-sortie, l'ease-out fort de
+   la V3. Hauteur animée : la seule façon de refermer une liste sans saut (recette « accordion » du skill animate),
+   courte pour rester bon marché. */
+.cq-ordi[data-version="3"][data-ecran="echeances"] .mois-e { --ecart: 18px; }
+.cq-tel[data-version="3"][data-ecran="echeances"] .mois-e { --ecart: 16px; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .mois-e { display: grid; grid-template-rows: 1fr; gap: 0; transition: grid-template-rows 220ms var(--v3-sortie), opacity 220ms var(--v3-sortie), margin-bottom 220ms var(--v3-sortie); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .ech-item { transition: grid-template-rows 220ms var(--v3-sortie), opacity 220ms var(--v3-sortie); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .ech-ligne > :is(.ech-quand, .ech-quoi, .tag-e) { transition: opacity var(--v3-court) ease; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .ech-item[data-sortant] > .ech-ligne > :is(.ech-quand, .ech-quoi, .tag-e) { opacity: .55; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] :is(.ech-item, .mois-e)[data-sortant] { grid-template-rows: 0fr; opacity: 0; transition-delay: 160ms; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .mois-e[data-sortant] { margin-bottom: calc(var(--ecart) * -1); }
+@starting-style {
+  :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] [data-vivant] :is(.ech-item, .mois-e) { grid-template-rows: 0fr; opacity: 0; }
+  :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] [data-vivant] .mois-e { margin-bottom: calc(var(--ecart) * -1); }
+}
+
+/* Prochaine étape : quand elle change (« C'est fait » du bloc), la suivante entre en fondu, 4 px plus bas, 220 ms ; le
+   bouton s'enfonce sous le doigt. */
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .prochaine :is(.pe-quand, .pe-quoi) { transition: opacity 220ms var(--v3-sortie), transform 220ms var(--v3-sortie); }
+@starting-style {
+  :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] [data-vivant] .prochaine :is(.pe-quand, .pe-quoi) { opacity: 0; transform: translateY(4px); }
+}
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .btn-pe { transition-property: background-color, color, box-shadow, transform; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .btn-pe:active { transform: scale(.97); }
 
 /* ---------- Confirmation : encre, socle plein sans flou ---------- */
 :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .toast { background: var(--v3-encre); color: var(--v3-blanc); border-radius: var(--v3-r-nouvelle); box-shadow: 0 3px 0 rgba(20,53,42,.25); }
@@ -131,8 +205,12 @@
    de la base). Les sélecteurs des boutons reprennent .plein et .creux : sans eux, la règle du survol l'emportait et la
    flèche bougeait encore (mesure du 06/11, 2e passe). */
 @media (prefers-reduced-motion: reduce) {
-  .cq-ordi[data-version="3"][data-ecran="echeances"] :is(.prochaine, .frise-e, .ech-defile > div:last-child, .v3-vide, .coche.faite svg) { animation: none; }
-  .cq-ordi[data-version="3"][data-ecran="echeances"] :is(.filtre:hover i, .btn-pe.plein:hover svg, .btn-pe.creux:hover svg, a.fe-barre:hover, .ech-titre:hover svg, .coche:hover svg) { transform: none; }
+  .cq-ordi[data-version="3"][data-ecran="echeances"] :is(.prochaine, .frise-e, .ech-defile > div:last-child, .v3-vide) { animation: none; }
+  .cq-ordi[data-version="3"][data-ecran="echeances"] :is(.filtre:hover i, .btn-pe.plein:hover svg, .btn-pe.creux:hover svg, a.fe-barre:hover, .coche:hover svg) { transform: none; }
+  /* Ordre 1300 : la coche change d'état d'un coup, la ligne quitte la liste d'un coup (use-sortie.ts, durée 0), la
+     prochaine étape change sans fondu, rien ne s'enfonce. Les couleurs du survol restent. */
+  :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] :is(.coche::before, .coche svg, .ech-item, .mois-e, .prochaine .pe-quand, .prochaine .pe-quoi, .ech-ligne > *) { transition: none; }
+  :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .btn-pe:active { transform: none; }
 }
 
 /* ---------- Téléphone (ordre 2026-11-07-2016) ----------
@@ -161,7 +239,7 @@
 
 /* Liste : la date de chaque ligne en texte second ; la première après la tête en vert, comme le jalon proche. */
 .cq-tel[data-version="3"][data-ecran="echeances"] .ech-date { color: var(--v3-encre-2); }
-.cq-tel[data-version="3"][data-ecran="echeances"] :is(.filtres, .prochaine) + .mois-e .ech-ligne:first-child .ech-date { color: var(--v3-vert); }
+.cq-tel[data-version="3"][data-ecran="echeances"] :is(.filtres, .prochaine) + .mois-e .ech-item:first-child .ech-date { color: var(--v3-vert); }
 
 /* Rangée des filtres : elle défile au doigt (Echeances.tsx, Filtres) ; aucune barre, Safari compris (scrollbar-width
    n'y est pas reconnu partout : supposé, non vérifié sur l'appareil). */
@@ -177,8 +255,7 @@
 .cq-tel[data-version="3"][data-ecran="echeances"] .filtre[aria-pressed="true"]:active { background: var(--v3-encre-survol); }
 .cq-tel[data-version="3"][data-ecran="echeances"] .btn-pe.plein:active { background: var(--v3-pale); color: var(--v3-vert-3); }
 .cq-tel[data-version="3"][data-ecran="echeances"] .btn-pe.creux:active { background: var(--v3-blanc); color: var(--v3-vert); box-shadow: none; }
-.cq-tel[data-version="3"][data-ecran="echeances"] .ech-titre:active { color: var(--v3-vert); text-decoration-color: currentColor; text-underline-offset: 6px; }
-.cq-tel[data-version="3"][data-ecran="echeances"] .ech-ligne:not(.faite):has(.ech-titre:active) { border-color: #B9D6C2; }
+.cq-tel[data-version="3"][data-ecran="echeances"] a.ech-titre:active { color: var(--v3-vert); }
 .cq-tel[data-version="3"][data-ecran="echeances"] .coche:not(.faite):active { background: var(--v3-pale); box-shadow: inset 0 0 0 1.5px var(--v3-vert); }
 .cq-tel[data-version="3"][data-ecran="echeances"] .btn-refaire:active { text-underline-offset: 7px; }
 /* La petite vie de chaque élément ; rien ne se déplace sous un mouvement réduit. */
@@ -189,11 +266,11 @@
   .cq-tel[data-version="3"][data-ecran="echeances"] .ech-titre:active svg { transform: translate(2px, -2px); }
   .cq-tel[data-version="3"][data-ecran="echeances"] .coche:not(.faite):active svg { transform: scale(1.15); }
   .cq-tel[data-version="3"][data-ecran="echeances"] .v3-vide:active .r3-soleil { transform: translateY(-7px); }
-  /* Coche faite : la coche rebondit, comme à l'ordinateur. */
-  .cq-tel[data-version="3"][data-ecran="echeances"] .coche.faite svg { animation: v3e-coche 520ms var(--v3-rebond); }
-  /* Arrivée : les blocs montent de leur place en cascade, comme les plans de l'accueil (keyframes de la base). */
-  .cq-tel[data-version="3"][data-ecran="echeances"] .ech-defile > * { animation: v3b-monte 700ms var(--v3-sortie) backwards; animation-delay: 60ms; }
-  .cq-tel[data-version="3"][data-ecran="echeances"] .ech-defile > :nth-child(2) { animation-delay: 120ms; }
-  .cq-tel[data-version="3"][data-ecran="echeances"] .ech-defile > :nth-child(3) { animation-delay: 180ms; }
-  .cq-tel[data-version="3"][data-ecran="echeances"] .ech-defile > :nth-child(n + 4) { animation-delay: 240ms; }
+  /* Arrivée : les blocs montent de leur place en cascade, comme les plans de l'accueil (keyframes de la base). Seulement
+     à l'ouverture (avant data-vivant, posé une seconde après, Echeances.tsx) : une section de mois qui revient plus tard
+     entre par le chemin de « Sortie et entrée d'une ligne », pas par cette montée de 700 ms après 240 ms d'attente. */
+  .cq-tel[data-version="3"][data-ecran="echeances"] .ech-defile:not([data-vivant]) > * { animation: v3b-monte 700ms var(--v3-sortie) backwards; animation-delay: 60ms; }
+  .cq-tel[data-version="3"][data-ecran="echeances"] .ech-defile:not([data-vivant]) > :nth-child(2) { animation-delay: 120ms; }
+  .cq-tel[data-version="3"][data-ecran="echeances"] .ech-defile:not([data-vivant]) > :nth-child(3) { animation-delay: 180ms; }
+  .cq-tel[data-version="3"][data-ecran="echeances"] .ech-defile:not([data-vivant]) > :nth-child(n + 4) { animation-delay: 240ms; }
 }
