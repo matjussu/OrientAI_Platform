@@ -50,9 +50,11 @@
 
 /* Tuiles sous 360 px de large (casse 13 du rapport break-ui, ordre 2026-11-11-2131) : à 320 px, « Mes possibilités » et
    « 200 sauvegardées » touchaient les bords de la tuile et « Rendez-vous » se coupait à son trait d'union, même avec les
-   données de démo. Corps réduit et marges de côté resserrées : chaque mot tient dans sa tuile. Au-delà de 360 px, rien ne
-   change (styles en ligne de l'atelier, d'où !important). */
+   données de démo. Corps réduit, marges de l'atelier gardées : « Rendez-vous » tient sur une ligne (72 px pour 73 de
+   place, rejeu du 11/11), un sous-titre trop long passe sur deux lignes au lieu de toucher les bords (avec des marges de
+   2 px, « 200 sauvegardées » allait d'un bord à l'autre). Au-delà de 360 px, rien ne change (styles en ligne de
+   l'atelier, d'où !important). */
 @media (max-width: 359px) {
-  .cq-tel[data-version="3"] .mt-tuile { font-size: 12px !important; padding-left: 2px !important; padding-right: 2px !important; }
+  .cq-tel[data-version="3"] .mt-tuile { font-size: 12px !important; }
   .cq-tel[data-version="3"] .mt-tuile .mt-sous { font-size: 11px !important; }
 }

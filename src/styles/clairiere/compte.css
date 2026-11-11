@@ -197,9 +197,10 @@
 :where([data-compte="ordi"]) .regl-ligne { flex-wrap: wrap }
 :where([data-compte="ordi"]) .regl-ligne > span { min-width: auto; overflow-wrap: normal }
 /* Casse 4, toutes largeurs : une adresse longue (60 caractères, ou 27 en capitales à 320 px) poussait « Changer » hors de
-   l'écran, l'adresse coupée sans moyen de la lire. L'adresse passe à la ligne n'importe où (une adresse n'a pas
-   d'espace), « Changer » garde sa largeur. Le bloc adresse + « Changer » est un style en ligne de l'atelier
-   (white-space: nowrap), d'où !important. */
-:where([data-compte]) .regl-ligne > div:has(> div + button.co-l) { min-width: 0; max-width: 100%; white-space: normal !important }
-:where([data-compte]) .regl-ligne > div:has(> div + button.co-l) > div { min-width: 0; overflow-wrap: anywhere }
+   l'écran, l'adresse coupée sans moyen de la lire. Quand adresse et « Changer » ne tiennent plus côte à côte,
+   « Changer » passe dessous ; une adresse plus large que la ligne entière se coupe (break-word, pas anywhere : à
+   anywhere, « lea.martin@gmail.com » se coupait en « gmail.c / om » à 1024 px, rejeu du 11/11). Le bloc adresse +
+   « Changer » est un style en ligne de l'atelier (white-space: nowrap), d'où !important. */
+:where([data-compte]) .regl-ligne > div:has(> div + button.co-l) { min-width: 0; max-width: 100%; flex-wrap: wrap; white-space: normal !important }
+:where([data-compte]) .regl-ligne > div:has(> div + button.co-l) > div { min-width: 0; max-width: 100%; overflow-wrap: break-word }
 :where([data-compte]) .regl-ligne > div:has(> div + button.co-l) > button.co-l { flex-shrink: 0 }

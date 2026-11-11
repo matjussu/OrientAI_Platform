@@ -152,9 +152,12 @@ function Salut({ taille, centre }: { taille: string; centre: boolean }) {
   const prenom = profile?.firstName || (moi?.connecte ? moi.prenom : null)
   // Prénom long : salut réduit, prénom entier (décision D5). Espace insécable avant « ? » : le point d'interrogation ne
   // part jamais seul à la ligne (casse 11, 1024 px).
-  const corps = saluReduit(prenom) ? `calc(${taille} * ${SALUT_REDUIT})` : taille
+  // À l'ordinateur, le salut réduit garde aussi la largeur du champ (720 px au plus) : à 1536 px, sur une ligne, le prénom
+  // de 30 lettres touchait encore le vol d'oiseaux du dessin (rejeu du 11/11) ; il passe sur deux lignes.
+  const reduit = saluReduit(prenom)
+  const corps = reduit ? `calc(${taille} * ${SALUT_REDUIT})` : taille
   return (
-    <h1 className="salut" style={centre ? { fontSize: corps, textAlign: "center", position: "relative" } : { fontSize: corps }}>
+    <h1 className="salut" style={centre ? { fontSize: corps, textAlign: "center", position: "relative", ...(reduit ? { maxWidth: "720px" } : {}) } : { fontSize: corps }}>
       {prenom ? `Bonjour ${prenomAffiche(prenom)}.` : "Bonjour."}
       <span style={{ color: "#CFDCC6" }}>{"Quelle est votre question\u00a0?"}</span>
     </h1>
