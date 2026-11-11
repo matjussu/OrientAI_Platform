@@ -201,6 +201,16 @@ export function CalendrierTel({ p }: { p: Proto }) {
                 ))}
                 <Pistes p={p} a={a} demarches={demarches} tel />
               </div>
+              {/* Initiale de chaque mois au milieu de ses colonnes ; aucune pour un mois de moins de 5 % de l'axe (le mois entamé). */}
+              <div className="d2-fm-tel">
+                {per.mois
+                  .filter((m) => m.d - m.g >= 0.05)
+                  .map((m) => (
+                    <span key={m.iso} style={{ left: `${((m.g + m.d) / 2) * 100}%` }}>
+                      {m.court.slice(0, 1).toUpperCase()}
+                    </span>
+                  ))}
+              </div>
               <span className="d2-auj">
                 <i className="v3-demi-soleil" />
                 aujourd&apos;hui

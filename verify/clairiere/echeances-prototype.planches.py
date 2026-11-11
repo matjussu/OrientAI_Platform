@@ -6,7 +6,8 @@ Le dossier des captures contient <taille>/<cas>-<version>.png (echeances-prototy
 1600 px de large au plus, découpées quand la page est longue (une planche de 4900 px était illisible sur Telegram).
 - Ordinateur, vue d'ensemble : pour chaque cas, les 4 versions (avant, liste, calendrier, thèmes) en 2 x 2, le haut
   de chaque page à demi-échelle (pour comparer la structure, pas pour lire).
-- Ordinateur, pleine taille : chaque version à l'échelle 1, coupée en morceaux de 1400 px de haut au plus.
+- Ordinateur, pleine taille (terminale, cochée, 11 novembre) : chaque version à l'échelle 1 (1920 ramené à 1600),
+  coupée en morceaux de 1400 px de haut au plus.
 - Téléphone : les 4 versions en 2 x 2 à l'échelle de capture (780 px de large chacune), coupées en morceaux.
 Chaque image porte son nom en tête. Une planche sans image source lève une erreur (une preuve sur zéro image ne prouve rien).
 """
@@ -22,6 +23,8 @@ POLICE = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.tt
 PETITE = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 20)
 FOND, ENCRE, MAX_L = (244, 241, 232), (20, 53, 42), 1600
 ecrites = []
+CAS_PLANCHES = ["terminale", "terminale-cochee", "terminale-11-novembre", "licence2-monmaster"]
+PLEINE = {"terminale", "terminale-cochee", "terminale-11-novembre"}
 
 
 def etiquette(img: Image.Image, texte: str, sous: str = "") -> Image.Image:
@@ -65,7 +68,8 @@ def grille(imgs: list[tuple[str, Image.Image]], cellule_l: int) -> Image.Image:
 for dossier in sorted(p for p in SRC.iterdir() if p.is_dir()):
     taille = dossier.name
     tel = taille.startswith("390")
-    cas = sorted({f.stem.rsplit("-", 1)[0] for f in dossier.glob("*-avant.png")})
+    # Seconde et classe inconnue : identiques au pixel à terminale (classes-identiques.log, 11/11), pas de planche.
+    cas = [c for c in CAS_PLANCHES if (dossier / f"{c}-avant.png").exists()]
     for c in cas:
         imgs = [(t, Image.open(dossier / f"{c}-{v}.png").convert("RGB")) for v, t in VERSIONS]
         if tel:
@@ -76,7 +80,12 @@ for dossier in sorted(p for p in SRC.iterdir() if p.is_dir()):
             p = OUT / f"{taille}-{c}-ensemble.png"
             etiquette(g, f"{c}, {taille}, haut de page, demi-échelle").save(p, optimize=True)
             ecrites.append(p)
+            if c not in PLEINE:
+                continue
             for (v, t), (_, i) in zip(VERSIONS, imgs):
+                # 1920 : ramenée à 1600 de large (échelle 0,83), le texte reste lisible.
+                if i.width > MAX_L:
+                    i = i.resize((MAX_L, round(i.height * MAX_L / i.width)), Image.LANCZOS)
                 decouper(i, 1400, f"{taille}-{c}-{v}", f"{t} | {c}, {taille}")
 
 if not ecrites:

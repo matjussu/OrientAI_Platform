@@ -139,13 +139,14 @@
 .pe3[data-dir="liste"] .d1-prog-n { font-size: 14px; font-weight: 600; color: var(--v3-encre-2); }
 .pe3[data-dir="liste"] .d1-prog-n b { font-size: 28px; font-weight: 700; letter-spacing: -.03em; color: var(--v3-vert); margin-right: 2px; }
 /* Frise réduite : mois en haut (18), trait à 34 px ; un point par étape à son dernier jour. */
-.pe3[data-dir="liste"] .d1-frise { position: relative; height: 56px; }
+.pe3[data-dir="liste"] .d1-frise { position: relative; height: 70px; }
 .pe3[data-dir="liste"] .d1-fm span { position: absolute; top: 0; font-size: 12px; line-height: 16px; font-weight: 700; color: var(--v3-encre); white-space: nowrap; }
-.pe3[data-dir="liste"] .d1-fm span[data-passe] { color: #7C8A80; }
+/* Mois passé : texte second, moins gras (#7C8A80 mesuré à 3,59 sur le blanc, contrastes.log du 11/11). */
+.pe3[data-dir="liste"] .d1-fm span[data-passe] { color: var(--v3-encre-2); font-weight: 500; }
 .pe3[data-dir="liste"] .d1-ft { position: absolute; left: 0; right: 0; top: 36px; height: 2px; background: var(--v3-ligne); }
 .pe3[data-dir="liste"] .d1-ft-passe { position: absolute; left: 0; top: 0; height: 2px; background: var(--v3-vert); }
 .pe3[data-dir="liste"] .d1-cran { position: absolute; top: -3px; width: 2px; height: 8px; margin-left: -1px; background: var(--v3-ligne); }
-.pe3[data-dir="liste"] .d1-pt { position: absolute; top: 1px; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--v3-blanc); box-shadow: inset 0 0 0 2.5px var(--c); transform: translateY(calc(var(--k, 0) * -14px)); }
+.pe3[data-dir="liste"] .d1-pt { position: absolute; top: 1px; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--v3-blanc); box-shadow: inset 0 0 0 2.5px var(--c); transform: translateY(calc(var(--k, 0) * 14px)); }
 .pe3[data-dir="liste"] .d1-pt.ps { --c: var(--v3-vert); }
 .pe3[data-dir="liste"] .d1-pt.bl { --c: var(--v3-soleil-fort); }
 .pe3[data-dir="liste"] .d1-pt.re { --c: #7C8A80; }
@@ -204,7 +205,7 @@
 .pe3[data-dir="calendrier"] .d2-cal { display: grid; grid-template-columns: 168px minmax(0, 1fr); column-gap: 16px; padding: 18px 24px 14px; border-radius: var(--v3-r-bloc); background: var(--v3-blanc); }
 .pe3[data-dir="calendrier"] .d2-libs { display: flex; flex-direction: column; gap: 12px; }
 .pe3[data-dir="calendrier"] .d2-libs-mois { height: 52px; }
-.pe3[data-dir="calendrier"] .d2-lib { height: 40px; display: flex; align-items: center; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; color: var(--v3-encre-2); }
+.pe3[data-dir="calendrier"] .d2-lib { height: 48px; display: flex; align-items: center; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; color: var(--v3-encre-2); }
 .pe3[data-dir="calendrier"] .d2-axe { position: relative; display: flex; flex-direction: column; gap: 12px; }
 /* Aujourd'hui : le bord gauche de l'axe, un trait soleil sur toute la hauteur des pistes. */
 .pe3[data-dir="calendrier"] .d2-axe::before { content: ""; position: absolute; z-index: 2; left: 0; top: 0; bottom: 30px; width: 2px; background: var(--v3-soleil); }
@@ -218,18 +219,23 @@
 .pe3[data-dir="calendrier"] .d2-m[aria-pressed="true"] .d2-m-n { background: var(--v3-blanc); color: var(--v3-vert); }
 .pe3[data-dir="calendrier"] .d2-pistes { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 12px; }
 .pe3[data-dir="calendrier"] .d2-cran { position: absolute; top: -12px; bottom: 0; width: 1px; background: var(--v3-ligne); }
-.pe3[data-dir="calendrier"] .d2-piste { position: relative; height: 40px; }
-.pe3[data-dir="calendrier"] .d2-barre { position: absolute; top: 6px; height: 28px; display: flex; align-items: center; gap: 4px; padding: 0 10px; border-radius: 8px; font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; box-sizing: border-box; }
-.pe3[data-dir="calendrier"] .d2-barre > span { overflow: hidden; text-overflow: ellipsis; }
+.pe3[data-dir="calendrier"] .d2-piste { position: relative; height: 48px; }
+.pe3[data-dir="calendrier"] .d2-barre { container-type: inline-size; position: absolute; top: 4px; height: 26px; display: flex; align-items: center; gap: 4px; padding: 0; border-radius: 8px; font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; box-sizing: border-box; }
+.pe3[data-dir="calendrier"] .d2-barre > span { padding: 0 10px; overflow: hidden; text-overflow: ellipsis; }
+.pe3[data-dir="calendrier"] .d2-barre > svg { margin-left: 8px; }
+.pe3[data-dir="calendrier"] .d2-barre > svg + span { padding-left: 0; }
+/* Barre étroite : la marge se resserre d'abord (« Dossier », 21 jours, environ 64 px à 1536 le 11/11) ; sous 44 px
+   (barre coupée à aujourd'hui), le nom se tait, la liste du mois le dit. */
+@container (max-width: 76px) { .pe3[data-dir="calendrier"] .d2-barre > span { padding: 0 5px; } }
+@container (max-width: 44px) { .pe3[data-dir="calendrier"] .d2-barre > span { display: none; } }
 .pe3[data-dir="calendrier"] .d2-barre[data-coupee] { border-top-left-radius: 0; border-bottom-left-radius: 0; }
 .pe3[data-dir="calendrier"] .ps .d2-barre { background: var(--v3-demarche-ps); color: var(--v3-vert-3); }
 .pe3[data-dir="calendrier"] .bl .d2-barre { background: var(--v3-demarche-bl); color: var(--v3-encre); }
 .pe3[data-dir="calendrier"] .re .d2-barre { background: var(--v3-demarche-re); color: var(--v3-encre); }
 .pe3[data-dir="calendrier"] .d2-barre[data-faite] { opacity: .5; }
-/* Repère d'une étape sans barre : une hampe de 28 et un point à son dernier jour. */
-.pe3[data-dir="calendrier"] .d2-repere { position: absolute; top: 6px; height: 28px; width: 0; }
-.pe3[data-dir="calendrier"] .d2-repere::before { content: ""; position: absolute; left: -1px; top: 0; bottom: 0; width: 2px; background: var(--c); }
-.pe3[data-dir="calendrier"] .d2-repere::after { content: ""; position: absolute; left: -6px; top: -2px; width: 12px; height: 12px; border-radius: 50%; background: var(--v3-blanc); box-shadow: inset 0 0 0 2.5px var(--c); }
+/* Repère d'une étape sans barre : un point de 10 à son dernier jour, sous les barres (34 à 44), jamais sur un texte. */
+.pe3[data-dir="calendrier"] .d2-repere { position: absolute; top: 34px; height: 10px; width: 0; }
+.pe3[data-dir="calendrier"] .d2-repere::after { content: ""; position: absolute; left: -5px; top: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--v3-blanc); box-shadow: inset 0 0 0 2.5px var(--c); }
 .pe3[data-dir="calendrier"] .d2-repere[data-faite]::after { background: var(--c); }
 .pe3[data-dir="calendrier"] .ps .d2-repere { --c: var(--v3-vert); }
 .pe3[data-dir="calendrier"] .bl .d2-repere { --c: var(--v3-soleil-fort); }
@@ -266,13 +272,16 @@
 /* Téléphone : frise sans texte (pistes de 12), puis une rangée de mois qui défile au doigt (cibles de 44). */
 .cq-tel .pe3[data-dir="calendrier"] .d2-tel-cal { display: flex; flex-direction: column; gap: 12px; padding: 16px 16px 12px; border-radius: var(--v3-r-bloc); background: var(--v3-blanc); }
 .cq-tel .pe3[data-dir="calendrier"] .d2-axe { gap: 8px; }
-.cq-tel .pe3[data-dir="calendrier"] .d2-axe::before, .cq-tel .pe3[data-dir="calendrier"] .d2-bande { bottom: 26px; }
 .cq-tel .pe3[data-dir="calendrier"] .d2-pistes { gap: 6px; padding: 6px 0; }
 .cq-tel .pe3[data-dir="calendrier"] .d2-cran { top: 0; }
 .cq-tel .pe3[data-dir="calendrier"] .d2-piste { height: 12px; }
 .cq-tel .pe3[data-dir="calendrier"] .d2-barre { top: 0; height: 12px; padding: 0; border-radius: 4px; }
 .cq-tel .pe3[data-dir="calendrier"] .d2-repere { top: 0; height: 12px; }
 .cq-tel .pe3[data-dir="calendrier"] .d2-repere::after { top: 2px; width: 8px; height: 8px; left: -4px; box-shadow: inset 0 0 0 2px var(--c); }
+.cq-tel .pe3[data-dir="calendrier"] .d2-repere[data-faite]::after { box-shadow: none; }
+.cq-tel .pe3[data-dir="calendrier"] .d2-axe::before, .cq-tel .pe3[data-dir="calendrier"] .d2-bande { bottom: 48px; }
+.cq-tel .pe3[data-dir="calendrier"] .d2-fm-tel { position: relative; height: 14px; }
+.cq-tel .pe3[data-dir="calendrier"] .d2-fm-tel span { position: absolute; top: 0; transform: translateX(-50%); font-size: 10.5px; line-height: 14px; font-weight: 700; color: var(--v3-encre-2); }
 .cq-tel .pe3[data-dir="calendrier"] .d2-mois-tel { display: flex; gap: 6px; margin: 0 -16px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
 .cq-tel .pe3[data-dir="calendrier"] .d2-mois-tel::-webkit-scrollbar { display: none; }
 .cq-tel .pe3[data-dir="calendrier"] .d2-mois-tel .d2-m { position: static; flex: none; min-height: 44px; padding: 0 14px; border: 0; box-shadow: inset 0 0 0 1.5px var(--v3-ligne); }
@@ -299,7 +308,7 @@
 /* Petite frise : initiales des mois au milieu de chaque mois (14), puis une piste de 12 px ; même axe dans les trois. */
 .pe3[data-dir="themes"] .d3-frise { position: relative; height: 34px; }
 .pe3[data-dir="themes"] .d3-fm span { position: absolute; top: 0; transform: translateX(-50%); font-size: 10.5px; line-height: 14px; font-weight: 700; color: var(--v3-encre-2); }
-.pe3[data-dir="themes"] .d3-fm span[data-passe] { color: #A3AEA6; }
+.pe3[data-dir="themes"] .d3-fm span[data-passe] { font-weight: 400; } /* #A3AEA6 mesuré à 2,27 : la graisse dit le passé */
 .pe3[data-dir="themes"] .d3-ft { position: absolute; left: 0; right: 0; top: 20px; height: 12px; border-radius: 4px; background: #F1F5F2; }
 .pe3[data-dir="themes"] .d3-passe { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px 0 0 4px; background: var(--v3-ligne); }
 .pe3[data-dir="themes"] .d3-barre { position: absolute; top: 0; height: 12px; border-radius: 4px; background: var(--c); }
@@ -311,9 +320,9 @@
 .pe3[data-dir="themes"] .d3-ligne:first-child { border-top: 0; }
 .pe3[data-dir="themes"] .d3-ligne[data-globale] { box-shadow: inset 3px 0 0 var(--v3-soleil); margin-left: -20px; padding-left: 20px; }
 .pe3[data-dir="themes"] .d3-quand { display: flex; flex-direction: column; align-self: start; }
-.pe3[data-dir="themes"] .d3-quand small { font-size: 11px; font-weight: 700; color: var(--v3-encre-2); }
-.pe3[data-dir="themes"] .d3-quand b { font-size: 24px; line-height: 28px; font-weight: 700; letter-spacing: -.03em; color: var(--v3-encre); }
-.pe3[data-dir="themes"] .d3-quand > span { font-size: 13px; font-weight: 600; color: var(--v3-encre-2); }
+.pe3[data-dir="themes"] .d3-quand small { font-size: 11px; line-height: 16px; font-weight: 700; color: var(--v3-encre-2); }
+.pe3[data-dir="themes"] .d3-quand b { font-size: 24px; line-height: 30px; font-weight: 700; letter-spacing: -.03em; color: var(--v3-encre); }
+.pe3[data-dir="themes"] .d3-quand > span { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--v3-encre-2); }
 .pe3[data-dir="themes"] .d3-ligne[data-statut="ouverte"] .d3-quand b { color: var(--v3-vert); }
 .pe3[data-dir="themes"] .d3-ligne[data-lointaine] .d3-quand b { color: var(--v3-encre-2); }
 .pe3[data-dir="themes"] .d3-fait { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--v3-vert-doux); color: var(--v3-vert); }
