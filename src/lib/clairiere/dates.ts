@@ -39,16 +39,47 @@ export function jourIso(d: Date): string {
 }
 
 /**
+ * Durée d'un rendez-vous qui n'en a pas d'enregistrée : 20 minutes, la visio de l'équipe (rendez-vous.ts, Matteo 12674).
+ */
+export const DUREE_RDV_DEFAUT_MIN = 20
+
+/**
+ * Fin d'un rendez-vous, heure locale : son début (`debut`, sinon `date` et `heure`) plus sa durée. null si l'heure ne se
+ * lit pas : le rendez-vous reste alors affiché jusqu'à la fin de son jour, comme avant la décision D2.
+ */
+export function finRendezVous(rdv: RendezVous): Date | null {
+  const d = rdv.debut?.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{1,2}):(\d{2})/)
+  const h = d ? null : rdv.heure?.trim().match(/^(\d{1,2})\s*[h:]\s*(\d{2})$/)
+  const [a, mo, j] = d ? [d[1], d[2], d[3]].map(Number) : rdv.date.split("-").map(Number)
+  const heure = d ? [Number(d[4]), Number(d[5])] : h ? [Number(h[1]), Number(h[2])] : null
+  if (!heure || !a || !mo || !j) return null
+  const duree = typeof rdv.duree === "number" && rdv.duree > 0 ? rdv.duree : DUREE_RDV_DEFAUT_MIN
+  return new Date(a, mo - 1, j, heure[0], heure[1] + duree)
+}
+
+/**
+ * Le rendez-vous est encore devant l'élève (décision D2, Matteo 15138 : retiré de l'accueil à sa fin, plus à minuit).
+ * Sans heure lisible, il compte jusqu'à la fin de son jour.
+ */
+export function rendezVousAVenir(rdv: RendezVous, maintenant: Date): boolean {
+  const fin = finRendezVous(rdv)
+  return fin ? maintenant.getTime() < fin.getTime() : rdv.date >= jourIso(maintenant)
+}
+
+/**
  * Les n prochaines dates à partir d'aujourd'hui inclus, rendez-vous à venir compris (écran 1.6 :
- * il devient la date proche).
+ * il devient la date proche). Un rendez-vous le jour d'une date Parcoursup passe devant elle (décision D1, Matteo
+ * 15138) : il a une heure précise, c'est lui qu'on rate. `aujourdhui` porte l'heure : un rendez-vous fini n'est plus
+ * rendu (D2).
  */
 export function prochainesDates(aujourdhui: Date, n = 4, rdv?: RendezVous | null): DateClairiere[] {
   const jour = jourIso(aujourdhui)
   const toutes: DateClairiere[] = [...JALONS_ACCUEIL]
-  if (rdv && rdv.date >= jour) toutes.push({ date: rdv.date, libelle: rdv.libelle, quoi: rdv.quoi, demarche: "rendez-vous" })
+  if (rdv && rendezVousAVenir(rdv, aujourdhui)) toutes.push({ date: rdv.date, libelle: rdv.libelle, quoi: rdv.quoi, demarche: "rendez-vous" })
+  const rang = (d: DateClairiere) => (d.demarche === "rendez-vous" ? 0 : 1)
   return toutes
     .filter((d) => d.date >= jour)
-    .sort((a, b) => a.date.localeCompare(b.date))
+    .sort((a, b) => a.date.localeCompare(b.date) || rang(a) - rang(b))
     .slice(0, n)
 }
 
