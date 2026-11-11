@@ -16,6 +16,11 @@ import { settle } from "/home/matteo_linux/projets/.claude/verify-kit/harness.mj
 
 import { doubler, ETATS } from "./panneaux.etats.mjs"
 
+// Seuil par pixel de pixelmatch, plus fin que celui du kit (0,05) : les teintes de Panneaux sont trop proches du blanc pour
+// lui. Calculé le 11/11 (distance YIQ de pixelmatch contre le blanc #FFFEFA) : soleil doux 0,0456, vert doux 0,044, gris
+// doux 0,0553, rouge pâle 0,055. Au seuil du kit, SABOTAGE=role (Paiement, Code et Lecture repeints en blanc) est resté
+// vert sur les 16 captures ; 0,02 voit chacune avec une marge de deux.
+const SEUIL = 0.02
 const SEPT = ETATS.filter(([nom]) => !nom.endsWith("-bas"))
 const PLAN = [
   [1536, 695, SEPT],
@@ -34,7 +39,7 @@ for (const [largeur, hauteur, etats] of PLAN) {
       await page.waitForSelector('html[data-coquille="prete"]')
       if (process.env.SABOTAGE === "role") await page.addStyleTag({ content: '.regl-bloc:is([aria-labelledby="g-paie"], [aria-labelledby="g-code"], [aria-labelledby^="g-lecture"]) .regl-carte { background: #FFFEFA !important }' })
       await settle(page)
-      await expect(page).toHaveScreenshot(`panneaux-${largeur}-${nom}.png`)
+      await expect(page).toHaveScreenshot(`panneaux-${largeur}-${nom}.png`, { threshold: SEUIL })
     })
   }
 }
