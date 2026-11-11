@@ -62,7 +62,7 @@ async function ouvrir(largeur, hauteur, [, chemin, moi, geste, etatPaiement]) {
 
 /** A, B, E : surfaces, contrastes et disposition, dans l'arbre visible (ordinateur ou téléphone). */
 const mesurer = (p, attendu) =>
-  p.evaluate(({ ROLE, SURFACE, GRAVE }) => {
+  p.evaluate(({ ROLE, SURFACE }) => {
     const lum = (c) => {
       const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map((x) => x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4))
       return 0.2126 * r + 0.7152 * g + 0.0722 * b
@@ -177,7 +177,7 @@ for (const [largeur, hauteur] of tailles) {
     const nom = `${largeur}x${hauteur} ${etat[0]}`
     const s = await ouvrir(largeur, hauteur, etat)
     try {
-      const m = await mesurer(s.page, { ROLE, SURFACE, GRAVE })
+      const m = await mesurer(s.page, { ROLE, SURFACE })
       mesures++
       const fausses = m.surfaces.filter((x) => x.rendu !== x.attendu)
       check(m.surfaces.length > 0 && !fausses.length, `A ${nom} : ${m.surfaces.length} groupes à leur surface (${m.surfaces.map((x) => `${x.id}=${x.role}`).join(" ")})${fausses.length ? " ; FAUX : " + fausses.map((x) => `${x.id} ${x.rendu} au lieu de ${x.attendu}`).join(", ") : ""}`)
