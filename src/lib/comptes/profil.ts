@@ -11,6 +11,7 @@ import { jugerNaissance } from "./age"
 import { base, transaction } from "./base"
 import { chiffrer, cleDuCompte, dechiffrer } from "./chiffre"
 import { CLASSES, voiesDe } from "./listes"
+import { effacerCopiesEleve } from "./copies"
 import { oublierChezLeTransport } from "./courriel"
 import { etatRelecture, noterRelecture } from "./relecture"
 import { sabotage } from "./sabotage"
@@ -70,6 +71,8 @@ export async function effacerCompte(client: Pick<PoolClient, "query">, compteId:
     return
   }
   // `position`, pas `LIKE` : le _ d'une adresse y serait un joker, et le code d'une autre adresse partirait avec.
+  // Les copies ne pointent pas vers le compte (clé opaque) : la cascade ne les atteint pas, on les efface ici, dans la même transaction.
+  await effacerCopiesEleve(client, compteId)
   await client.query("DELETE FROM codes WHERE position($1 in identifiant) > 0", [email.toLowerCase()])
   await client.query("DELETE FROM envois_codes WHERE cle = $1", [email.toLowerCase()])
   await client.query("DELETE FROM me_prevenir WHERE email = $1", [email.toLowerCase()])
@@ -122,6 +125,8 @@ export async function modifierProfil(compteId: string, email: string, p: PatchPr
       // La case n'est pas montrée à ce compte (âge inconnu, ou mineur sans CLAIRIERE_RELECTURE) : un appel direct ne l'écrit pas non plus.
       if (!(await etatRelecture(compteId, client)).montree && !sabotage("relecture_fermee_ecrite")) return { ok: false as const, statut: 400 as const, code: "VALIDATION_ERROR" as const, message: "Réglage indisponible." }
       await noterRelecture(client, compteId, p.relecture)
+      // Décocher efface toutes ses copies, dans la même transaction que le geste (contrat, 12.4).
+      if (!p.relecture && !sabotage("decocher_sans_effacer")) await effacerCopiesEleve(client, compteId)
     }
     if (p.fini) {
       const apres = { ...actuel, naissance_chiffree: actuel.naissance_chiffree ?? (p.naissance ? "x" : null), classe, voie: p.voie ?? actuel.voie }

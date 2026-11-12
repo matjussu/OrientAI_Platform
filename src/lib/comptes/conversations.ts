@@ -57,6 +57,12 @@ function cleSensible(idHache: string): string {
   return createHmac("sha256", secret).update(`sensible:${idHache}`).digest("base64url")
 }
 
+/** Une détresse a été vue dans cette conversation (marque posée par `retirerSiSensible`). Lue par la réception des copies (copies.ts). */
+export async function conversationSensible(c: Pick<PoolClient, "query">, idHache: string): Promise<boolean> {
+  const { rows } = await c.query("SELECT 1 FROM conversations_sensibles WHERE cle = $1", [cleSensible(idHache)])
+  return rows.length > 0
+}
+
 async function marquerSensible(c: Pick<PoolClient, "query">, compteId: string | null, idHache: string): Promise<void> {
   await c.query("INSERT INTO conversations_sensibles (cle) VALUES ($1) ON CONFLICT DO NOTHING", [cleSensible(idHache)])
   if (compteId && !sabotage("sensible_stockee")) await c.query("DELETE FROM conversations WHERE compte_id = $1 AND id_hache = $2", [compteId, idHache])

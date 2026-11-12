@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * Contrat v2 (comptage et conversations gardées) : les vecteurs de Claudette 2 (docs/comptes/CONTRACT-vecteurs-relecture.json, sha256
- * 86e535325d21, ordre 2026-11-12-1325), rejoués contre le code du site. Billets : même signature, même charge, et le bit tel que le site
+ * eb9495419e8b, ordre 2026-11-12-1325), rejoués contre le code du site. Billets : même signature, même charge, et le bit tel que le site
  * l'émet. Avis : signature, solde (champs v1) et comptage (champs v2) lus à part. Copies : signature avec leur propre secret, taille, forme
  * stricte, filet.
  */
@@ -50,8 +50,8 @@ describe("vecteurs du contrat v2", () => {
   afterEach(() => vi.unstubAllEnvs())
 
   it("sont ceux validés le 12/11 (une version changée se revalide), et en nombre : une preuve sur zéro élément ne prouve rien", () => {
-    expect(createHash("sha256").update(BRUT).digest("hex").slice(0, 12)).toBe("86e535325d21")
-    expect([V.billets.length, V.avis.length, V.copies.length, V.envois.length, V.effacements.length, V.signalements.length]).toEqual([11, 25, 12, 21, 7, 6])
+    expect(createHash("sha256").update(BRUT).digest("hex").slice(0, 12)).toBe("eb9495419e8b")
+    expect([V.billets.length, V.avis.length, V.copies.length, V.envois.length, V.effacements.length, V.signalements.length]).toEqual([11, 25, 14, 21, 7, 6])
     expect(V.themes_signalement).toEqual([...THEMES_SIGNALEMENT])
     expect(V.themes).toEqual([...THEMES])
     expect(Object.keys(V.etiquettes).sort()).toEqual([...ETIQUETTES].sort())
@@ -113,6 +113,17 @@ describe("vecteurs du contrat v2", () => {
       expect(lireCopie(JSON.stringify({ ...JSON.parse(cp1.corps), outils: ["lire_fiche"] })).statut).toBe(400)
     })
 
+    it("amendement H : les deux empreintes sont requises et portées par chaque copie valide (CP-R9, CP-R10 refusées)", () => {
+      for (const id of ["CP1", "CP2", "CP3", "CP4"]) {
+        const corps = JSON.parse(V.copies.find((c: Copie) => c.id === id).corps)
+        expect(corps.consigne_classement_sha).toMatch(/^[0-9a-f]{12}$/)
+        expect(corps.caviardage_sha).toMatch(/^[0-9a-f]{12}$/)
+      }
+      const cp1 = JSON.parse(V.copies.find((c: Copie) => c.id === "CP1").corps)
+      delete cp1.caviardage_sha
+      expect(lireCopie(JSON.stringify(cp1)).statut).toBe(400)
+    })
+
     it("le filet ne prend ni une note, ni une année, ni une étiquette (CP1 à CP4 passent)", () => {
       for (const id of ["CP1", "CP2", "CP3", "CP4"]) {
         const l = lireCopie(V.copies.find((c: Copie) => c.id === id).corps)
@@ -122,9 +133,10 @@ describe("vecteurs du contrat v2", () => {
   })
 
   describe("signalements (E1, choix b)", () => {
-    type Sig = { cas: string; reponse: { theme: string } }
+    type Sig = { cas: string; reponse: { theme?: string } }
     it.each((V.signalements as Sig[]).map((x) => [x.cas, x] as const))("%s : le site lit le thème rendu", (_, x) => {
-      expect(lireThemeSignalement(x.reponse)).toBe(x.reponse.theme)
+      // Sans clé `theme` (moteur en `off`, réponse du contrat C3) : rien n'est compté.
+      expect(lireThemeSignalement(x.reponse)).toBe(x.reponse.theme ?? null)
     })
     it("« inconnu » seulement dans la réponse à un signalement, jamais dans un avis", () => {
       expect(lireThemeSignalement({ id: "x", theme: "inconnu" })).toBe("inconnu")

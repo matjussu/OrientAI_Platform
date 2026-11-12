@@ -15,6 +15,7 @@ import { purgerLiensParentSansAchat } from "./paiement"
 import { envoyerRappels } from "./rappels"
 import { finirRetractations } from "./retractation"
 import { sabotage } from "./sabotage"
+import { purgerCopies } from "./copies"
 
 /** La fonction tient 280 s en prévisualisation (mesure du 02/11, `route.ts`, `maxDuration` 300). Au-delà de cette marge, ce qui reste attend le lendemain. */
 const ECHEANCE_MS = 240_000
@@ -47,6 +48,8 @@ export async function passerTacheQuotidienne(maintenant = Date.now): Promise<Pas
     ["traces", () => purgerTraces()],
     ["liens_parent", () => purgerLiensParentSansAchat()],
     ["pannes", () => solderToutesPannes()],
+    // Les copies de plus de 12 mois (contrat, 12.4).
+    ["copies", () => purgerCopies()],
     ["droits_expires", () => fermerDroitsExpires()],
     // Avant les effacements d'inactifs : un remboursement dû passe avant tout.
     ["retractations", () => finirRetractations()],

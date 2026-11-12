@@ -347,10 +347,11 @@ C'est C1 qui les ajoute dans `src/lib/api/schemas.ts`, premier commit sur le sit
 
 Ordre 2026-11-12-1325 (site, Claudette 1) et 2026-11-12-1319 (moteur, Claudette 2), via Jarvis. Conception et amendement de travail :
 `_orientai-ref/recuperation-conversations-2026-11-12/` (`CONCEPTION.md`, `CONTRACT.md` sections A à G). Ce texte en est le report : il suit
-les sections A à E **telles qu'amendées** par F et G. Vecteurs : `CONTRACT-vecteurs-relecture.json` (sha256 `86e535325d21`), générés par
+les sections A à E **telles qu'amendées** par F et G. Vecteurs : `CONTRACT-vecteurs-relecture.json` (sha256 `eb9495419e8b`), générés par
 `gen_vecteurs_relecture.py` côté moteur, copiés à l'octet ici, rejoués par `src/lib/comptes/relecture-vecteurs.test.ts`, qui épingle
 l'empreinte : une version changée se revalide. Validation croisée : 12/11, 56 tests sur la version 81f9e59b9ceb, puis la version
-86e535325d21 (copie sans `outils`, réponses aux signalements).
+86e535325d21 (copie sans `outils`, réponses aux signalements), puis eb9495419e8b (amendement H : `consigne_classement_sha` et
+`caviardage_sha`, requis, 12 caractères hexadécimaux ; une réponse de signalement sans `theme` quand le moteur est en `off`).
 
 ### 12.1 Billet : `relecture`
 
@@ -389,7 +390,8 @@ l'empreinte : une version changée se revalide. Validation croisée : 12/11, 56 
 - Forme stricte, aucune clé inconnue (CP-R3) : `v: 1`, `tour_id`, `question`, `reponse` (caviardées, la réponse suit la question),
   `retraits` (les dix étiquettes, toujours toutes, à zéro si rien : `prenom`, `nom`, `email`, `telephone`, `numero`, `etablissement`,
   `adresse`, `date_naissance`, `employeur`, `lien` ; CP-R4), `theme`, `etapes` (`{outil, args caviardés, n}`, seule source des outils de
-  la copie), `fiches`, `rien_trouve`, `reformulation`, `cout_usd`, `latence_s`, `version`. **Ni `conversation` ni `rang`** : le site les
+  la copie), `fiches`, `rien_trouve`, `reformulation`, `cout_usd`, `latence_s`, `version`, `consigne_classement_sha` et
+  `caviardage_sha` (amendement H : empreintes de la consigne de classement et du caviardage, 12 caractères hexadécimaux, requises). **Ni `conversation` ni `rang`** : le site les
   tire du tour (`tours.conversation_hache`, écrite à chaque réservation, `compteur.ts:238` ; l'ordre par l'heure de réception).
 - Côté site, à la réception : revérifier contre la base (compte, âge, case, tour soldé avec cet avis, conversation non marquée), puis
   écrire chiffré (`CLAIRIERE_CLE_RELECTURE`) avec `cle_eleve` = HMAC(id du compte) et `cle_conversation` = HMAC(`conversation_hache`),
@@ -398,6 +400,11 @@ l'empreinte : une version changée se revalide. Validation croisée : 12/11, 56 
   aussi : une copie perdue, pas une fuite). Réponse 204 écrite ou refusée par une condition, 400 forme, 401 signature, 413 taille.
 
 ### 12.4 Effacements (site)
+
+Réalisés au lot 3 (migration 0013, `copies.ts`). Un tour ne se copie qu'une fois (`tours.copie`). Sans `CLAIRIERE_RELECTURE_SECRET`
+alors que des copies existent, l'effacement lève : la suppression d'un compte échoue fort ; le solde d'un avis ou d'une panne, lui, passe
+et Matteo est alerté (`ecarterSansCasser`).
+
 
 - Avis `sensible` ou `sante_ecartee` : les copies de la conversation sont effacées **et** la conversation est marquée ; ses copies
   suivantes sont refusées (la détresse dans `conversations_sensibles`, la santé dans une marque à elle, posée à la réception de l'avis).

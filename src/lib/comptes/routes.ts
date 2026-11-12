@@ -10,6 +10,7 @@ import { alerterMatteo } from "./alertes"
 import { auth, CODES_AUTH } from "./auth"
 import { AvisSchema, avisSigneValide, lireComptage } from "./avis"
 import { comptageActif, ecrireComptage } from "./comptage"
+import { ecarterSansCasser, recevoirCopie } from "./copies"
 import { base, transaction } from "./base"
 import { utiliserCode } from "./codes"
 import { lireCompteur, solderAvis } from "./compteur"
@@ -130,9 +131,23 @@ comptes.post("/v1/moteur/avis", async (c) => {
   if (!lu.success) return c.json({ error: "Avis illisible.", code: "VALIDATION_ERROR" }, 400)
   // Le comptage (contrat, 12.2) : lu à part, écrit au premier solde seulement, jamais une condition du solde.
   const comptage = comptageActif() ? lireComptage(brut) : null
-  const r = await solderAvis(lu.data, retirerSiSensible, comptage ? async (cl, t) => void (await ecrireComptage(cl, t, lu.data, comptage)) : undefined)
+  // Santé vue dans ce tour (avis v2) : lue même illisible ailleurs, côté prudent ; un v2 sans `sante_ecartee: false` lisible vaut santé.
+  const santeVue = (brut as { v?: unknown }).v === 2 && (brut as { sante_ecartee?: unknown }).sante_ecartee !== false
+  const apres = async (cl: Parameters<typeof retirerSiSensible>[0], t: Parameters<typeof retirerSiSensible>[1]) => {
+    await retirerSiSensible(cl, t)
+    // Détresse ou santé : les copies de la conversation partent, et les suivantes sont refusées (contrat, 12.4).
+    if ((t.sensible || lu.data.sensible || santeVue) && t.conversation_hache) await ecarterSansCasser(cl, t.conversation_hache)
+  }
+  const r = await solderAvis(lu.data, apres, comptage ? async (cl, t) => void (await ecrireComptage(cl, t, lu.data, comptage)) : undefined)
   await signalerTacheEnRetard()
   return r === "inconnu" ? c.json({ error: "Tour inconnu.", code: "TOUR_INCONNU" }, 404) : c.json({ ok: true, etat: r })
+})
+
+/** Copie d'un tour (contrat, 12.3). 204 écrite ou refusée par une condition, 400 forme, 401 signature, 413 taille. */
+comptes.post("/v1/moteur/copie", async (c) => {
+  const r = await recevoirCopie(await c.req.text(), c.req.header("x-clairiere-copie"))
+  if (r.statut === 204) return c.body(null, 204)
+  return c.json({ error: "Refusé.", code: r.statut === 401 ? "INTERNAL" : "VALIDATION_ERROR" }, r.statut)
 })
 
 comptes.get("/v1/conversations", async (c) => {
