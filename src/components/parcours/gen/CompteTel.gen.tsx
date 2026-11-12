@@ -25,16 +25,16 @@ export default function CompteTel({ v }: { v: any }) {
                         {"En attente de votre parent"}
                       </b>
                       <span>
-                        {"Le lien est parti à parent@exemple.fr. Il reste valable 7 jours. En attendant, votre accès gratuit continue."}
+                        {v.txt_attente ?? "Le lien est parti à [adresse]. Il reste valable jusqu'au [date]. En attendant, votre accès gratuit continue."}
                       </span>
                       <div className="co-avis-a">
-                        <button type="button" className="co-l">
+                        <button type="button" className="co-l" onClick={v.renvoyer_lien}>
                           {"Renvoyer"}
                         </button>
-                        <button type="button" className="co-l">
+                        <button type="button" className="co-l" onClick={v.changer_adresse}>
                           {"Changer d'adresse"}
                         </button>
-                        <button type="button" className="co-l" onClick={v.fermer_avis}>
+                        <button type="button" className="co-l" onClick={v.annuler_lien}>
                           {"Annuler la demande"}
                         </button>
                       </div>

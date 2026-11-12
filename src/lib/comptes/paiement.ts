@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto"
 
 import type Stripe from "stripe"
+import type { PoolClient } from "pg"
 
 import { alerterMatteo } from "./alertes"
 import { base } from "./base"
@@ -257,12 +258,37 @@ export const hacherJeton = (j: string) => createHash("sha256").update(j).digest(
 export const RETENUE_LIEN_PARENT_JOURS = 30
 export async function purgerLiensParentSansAchat(): Promise<number> {
   const { rowCount } = await base().query(
-    `DELETE FROM liens_parent WHERE expire_le < now() - ($1 || ' days')::interval AND etat ${sabotage("purge_parent_achats") ? "IS NOT NULL" : "IN ('envoye', 'refuse', 'expire')"}`,
+    `DELETE FROM liens_parent WHERE expire_le < now() - ($1 || ' days')::interval AND etat ${sabotage("purge_parent_achats") ? "IS NOT NULL" : "IN ('envoye', 'refuse', 'expire', 'annule')"}`,
     [sabotage("purge_parent_inerte") ? "36500" : String(RETENUE_LIEN_PARENT_JOURS)],
   )
   return rowCount ?? 0
 }
 export const nouveauJeton = () => randomBytes(32).toString("base64url")
+
+/**
+ * Ce que l'élève voit de l'adresse de son parent, dans le bandeau « En attente » (casse 1 du rapport break-ui du 11/11) : la première
+ * lettre, trois points, puis le domaine entier. Les trois points ne dépendent pas de la longueur, qui ne se devine donc pas ; le domaine
+ * reste pour qu'une faute de frappe (« gmial.com ») se voie. Adresse illisible : trois points seuls, jamais l'adresse.
+ */
+export function masquerAdresse(email: string): string {
+  if (sabotage("adresse_parent_en_clair")) return email
+  const a = email.lastIndexOf("@")
+  if (a < 1 || a === email.length - 1) return "•••"
+  return `${Array.from(email.slice(0, a))[0]}•••@${email.slice(a + 1)}`
+}
+
+/**
+ * Annule les liens encore en attente d'un compte (ordre 2026-11-11-2130, casse 1 bis ; go de Matteo 15142) : « Annuler la demande », et
+ * l'ancien lien quand un nouveau part (« Renvoyer », « Changer d'adresse »). Un seul lien en attente à la fois. Sa date de fin ne bouge
+ * pas : la purge part 30 jours après elle, comme pour un lien expiré (D7). Seul l'état le ferme : le levier `lien_annule_ouvert` le rouvre
+ * (une fin ramenée à maintenant le fermait une seconde fois, et laissait ce levier vert, mesuré le 11/11). Un parent déjà sur la page de paiement peut encore payer (Q3, laisser faire) ;
+ * une nouvelle session sur ce lien est refusée (`etatDuLien`). Rend le nombre de liens annulés.
+ */
+export async function annulerLiensEnAttente(client: PoolClient, compteId: string): Promise<number> {
+  if (sabotage("annulation_inerte")) return 0
+  const { rowCount } = await client.query("UPDATE liens_parent SET etat = 'annule' WHERE compte_id = $1 AND etat = 'envoye'", [compteId])
+  return rowCount ?? 0
+}
 
 export type LienParent = { id: string; compte_id: string; email_parent: string; offre: string; etat: string; expire_le: Date }
 
@@ -274,6 +300,7 @@ export async function lireLien(jeton: string): Promise<LienParent | null> {
 export const etatDuLien = (l: LienParent, maintenant = new Date()) => {
   if (l.etat === "paye") return "utilise"
   if (l.etat === "refuse") return "refuse"
+  if (l.etat === "annule" && !sabotage("lien_annule_ouvert")) return "annule"
   if (l.etat === "expire" || l.expire_le <= maintenant) return "expire"
   return "ouvert"
 }

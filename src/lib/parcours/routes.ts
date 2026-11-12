@@ -2,6 +2,9 @@
  * Adresses du parcours. La machine vient de l'atelier et pense en étapes ; le site, en adresses : ce fichier est le seul
  * à connaître les deux. Pas de `/onboarding` : next.config.ts le redirige vers l'accueil (étude v2, section 3.2).
  */
+/** L'offre choisie avant le paiement ou la demande au parent (sessionStorage) : lue par ParcoursRoute, posée aussi par « Changer d'adresse » de Mon compte. */
+export const CLE_CHOIX_OFFRE = "clairiere_choix_offre"
+
 export const CHEMINS: Record<string, string> = {
   courriel: "/inscription",
   code: "/inscription/code",

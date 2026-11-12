@@ -7,7 +7,7 @@ import { randomUUID } from "node:crypto"
 import { Hono } from "hono"
 import type Stripe from "stripe"
 
-import { base } from "./base"
+import { base, transaction } from "./base"
 import { VERSION_CGV } from "@/lib/legal/document"
 
 import { dateEtHeure, VERSION_CASE } from "./demarrage"
@@ -178,8 +178,9 @@ paiement.get("/v1/paiement/etat", async (c) => {
   }
   if (d?.payeur === "parent" && Date.now() - new Date(d.debut_le).getTime() < 7 * 24 * 3600 * 1000) return c.json({ etat: "parentok" })
   if (d) return c.json({ etat: "" })
-  const { rows: liens } = await base().query<{ etat: string; expire_le: Date }>("SELECT etat, expire_le FROM liens_parent WHERE compte_id = $1 ORDER BY cree_le DESC LIMIT 1", [compte.id])
-  if (liens[0]?.etat === "envoye" && liens[0].expire_le > new Date()) return c.json({ etat: "attente" })
+  const { rows: liens } = await base().query<{ etat: string; expire_le: Date; email_parent: string; offre: string }>("SELECT etat, expire_le, email_parent, offre FROM liens_parent WHERE compte_id = $1 ORDER BY cree_le DESC LIMIT 1", [compte.id])
+  // L'adresse ne sort que masquée (p.masquerAdresse), avec la vraie fin du lien : le bandeau disait « parent@exemple.fr » et « 7 jours » à tous (casse 1, break-ui du 11/11).
+  if (liens[0]?.etat === "envoye" && liens[0].expire_le > new Date()) return c.json({ etat: "attente", parent: p.masquerAdresse(liens[0].email_parent), expire_le: liens[0].expire_le.toISOString(), offre: liens[0].offre === "mois" ? "mois" : "pack" })
   const { rows: fins } = await base().query("SELECT 1 FROM droits WHERE compte_id = $1 AND ferme_le > now() - interval '7 days' LIMIT 1", [compte.id])
   return c.json({ etat: fins.length ? "fin" : "" })
 })
@@ -195,6 +196,27 @@ paiement.post("/v1/paiement/portail", async (c) => {
 })
 
 // ---- Le parent, sans compte : tout passe par le jeton de son lien. ----
+const TROP_DE_LIENS = { error: "Trop de liens envoyés.", code: "TROP_DE_LIENS" }
+
+/**
+ * Un lien part au parent : création, « Renvoyer » et « Changer d'adresse » passent tous ici (ordre 2026-11-11-2130). Une transaction
+ * verrouillée sur le compte : deux clics simultanés ne contournent pas la limite de 3 envois par jour (étude v2, section 4 : on écrit à une
+ * adresse saisie par un tiers). L'ancien lien en attente est annulé ; le courriel part avant la validation : s'il échoue, rien ne change et
+ * l'ancien lien reste bon. Rend l'adresse masquée et la fin du nouveau lien, ou null au-delà de la limite.
+ */
+async function envoyerLienParent(compteId: string, email: string, cible: Offre, prenom: string | null, site: string, renvoi: boolean) {
+  return transaction(async (t) => {
+    await t.query("SELECT 1 FROM comptes WHERE id = $1 FOR UPDATE", [compteId])
+    const { rows } = await t.query<{ n: string }>("SELECT count(*) AS n FROM liens_parent WHERE compte_id = $1 AND cree_le > now() - interval '1 day'", [compteId])
+    if (Number(rows[0].n) >= p.ENVOIS_PAR_JOUR && !(renvoi && sabotage("renvoi_sans_limite"))) return null
+    await p.annulerLiensEnAttente(t, compteId)
+    const jeton = p.nouveauJeton()
+    const expire = new Date(Date.now() + p.DUREE_LIEN_MS)
+    await t.query("INSERT INTO liens_parent (id, jeton_hache, compte_id, email_parent, offre, expire_le) VALUES ($1, $2, $3, $4, $5, $6)", [randomUUID(), p.hacherJeton(jeton), compteId, email.toLowerCase(), cible, expire])
+    await envoyerCourriel(courrielLienParent(email, prenom, cible, `${site}/parent/${jeton}`))
+    return { parent: p.masquerAdresse(email.toLowerCase()), expire_le: expire.toISOString() }
+  })
+}
 paiement.post("/v1/parent/lien", async (c) => {
   const compte = await compteDepuisSession(c.req.raw.headers)
   if (!compte) return c.json(REFUS.SESSION_REQUISE, 401)
@@ -202,13 +224,28 @@ paiement.post("/v1/parent/lien", async (c) => {
   if ((offre !== "mois" && offre !== "pack") || typeof email !== "string" || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) return c.json({ error: "Adresse invalide.", code: "VALIDATION_ERROR" }, 400)
   const profil = await lireProfilPourPaiement(compte.id)
   if (profil.mineur !== true) return c.json({ error: "Réservé aux moins de 18 ans.", code: "VALIDATION_ERROR" }, 403)
-  // On écrit à une adresse saisie par un tiers : le nombre d'envois est borné (étude v2, section 4).
-  const { rows } = await base().query<{ n: string }>("SELECT count(*) AS n FROM liens_parent WHERE compte_id = $1 AND cree_le > now() - interval '1 day'", [compte.id])
-  if (Number(rows[0].n) >= p.ENVOIS_PAR_JOUR) return c.json({ error: "Trop de liens envoyés.", code: "TROP_DE_LIENS" }, 429)
-  const cible = p.offreDeLaClasse(offre, profil.classe)
-  const jeton = p.nouveauJeton()
-  await base().query("INSERT INTO liens_parent (id, jeton_hache, compte_id, email_parent, offre, expire_le) VALUES ($1, $2, $3, $4, $5, $6)", [randomUUID(), p.hacherJeton(jeton), compte.id, email.trim().toLowerCase(), cible, new Date(Date.now() + p.DUREE_LIEN_MS)])
-  await envoyerCourriel(courrielLienParent(email.trim(), profil.prenom, cible, `${origine(c.req.url)}/parent/${jeton}`))
+  const envoi = await envoyerLienParent(compte.id, email.trim(), p.offreDeLaClasse(offre, profil.classe), profil.prenom, origine(c.req.url), false)
+  return envoi ? c.json({ ok: true, ...envoi }) : c.json(TROP_DE_LIENS, 429)
+})
+
+/** « Renvoyer » (casse 1 bis, Q2 de Matteo) : un nouveau lien à la même adresse, pour la même offre ; l'ancien est annulé. Le jeton n'est gardé qu'haché : le même lien ne peut pas repartir. */
+paiement.post("/v1/parent/lien/renvoyer", async (c) => {
+  const compte = await compteDepuisSession(c.req.raw.headers)
+  if (!compte) return c.json(REFUS.SESSION_REQUISE, 401)
+  const profil = await lireProfilPourPaiement(compte.id)
+  if (profil.mineur !== true) return c.json({ error: "Réservé aux moins de 18 ans.", code: "VALIDATION_ERROR" }, 403)
+  // L'adresse ne vient jamais du client : seulement du lien en attente de CE compte.
+  const { rows } = await base().query<{ email_parent: string; offre: Offre }>("SELECT email_parent, offre FROM liens_parent WHERE compte_id = $1 AND etat = 'envoye' AND expire_le > now() ORDER BY cree_le DESC LIMIT 1", [compte.id])
+  if (!rows[0]) return c.json({ error: "Aucun lien en attente.", code: "AUCUN_LIEN" }, 404)
+  const envoi = await envoyerLienParent(compte.id, rows[0].email_parent, rows[0].offre, profil.prenom, origine(c.req.url), true)
+  return envoi ? c.json({ ok: true, ...envoi }) : c.json(TROP_DE_LIENS, 429)
+})
+
+/** « Annuler la demande » (casse 1 bis) : le lien en attente ne marche plus ; le parent qui clique voit l'écran du lien périmé. */
+paiement.post("/v1/parent/lien/annuler", async (c) => {
+  const compte = await compteDepuisSession(c.req.raw.headers)
+  if (!compte) return c.json(REFUS.SESSION_REQUISE, 401)
+  await transaction((t) => p.annulerLiensEnAttente(t, compte.id))
   return c.json({ ok: true })
 })
 

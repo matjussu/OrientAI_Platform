@@ -17,6 +17,8 @@ export function CompteReel() {
   const { rafraichir } = useDroits()
   const [moi, setMoi] = useState<api.Moi | null | undefined>(undefined)
   const [etat, setEtat] = useState("")
+  // Le lien parti au parent : adresse masquée par le serveur, fin réelle du lien (casse 1, break-ui du 11/11).
+  const [attente, setAttente] = useState<{ parent: string; expire_le: string; offre?: "mois" | "pack" } | null>(null)
   const [offres, setOffres] = useState<api.Offres | null>(null)
   const [retractation, setRetractation] = useState<api.OffreRetractation | null>(null)
   const [fin, setFin] = useState<FinDeCompte | null>(null)
@@ -39,7 +41,10 @@ export function CompteReel() {
         // L'état se lit avant d'afficher : la machine ne prend ses valeurs de départ qu'une fois.
         void Promise.all([api.lireEtatPaiement(), api.lireOffres(), api.lireRetractation()]).then(([r, o, rt]) => {
           if (!vivant) return
-          if (r.ok) setEtat(r.corps.etat)
+          if (r.ok) {
+            setEtat(r.corps.etat)
+            setAttente(r.corps.parent && r.corps.expire_le ? { parent: r.corps.parent, expire_le: r.corps.expire_le, offre: r.corps.offre } : null)
+          }
           if (o.ok) setOffres(o.corps)
           // Lecture impossible : pas de bouton plutôt qu'un bouton qui échoue. La fonction reste offerte à la visite suivante.
           setRetractation(rt.ok ? rt.corps : null)
@@ -58,6 +63,7 @@ export function CompteReel() {
             api,
             moi,
             etat,
+            attente,
             offres,
             retractation,
             rafraichir,
@@ -82,7 +88,7 @@ export function CompteReel() {
             },
           }
         : null,
-    [moi, etat, offres, retractation, rafraichir, clearAll, conversations],
+    [moi, etat, attente, offres, retractation, rafraichir, clearAll, conversations],
   )
   if (fin) return <PageCompte depart={{ [fin]: true, prenom: "" }} />
   if (moi === undefined) return null

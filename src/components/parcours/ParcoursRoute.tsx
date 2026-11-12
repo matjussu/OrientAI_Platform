@@ -7,7 +7,7 @@ import { useConversations } from "@/contexts/conversations-context"
 import { useDroits } from "@/contexts/droits-context"
 import { sortieDouce } from "@/lib/clairiere/sortie-v3"
 import * as api from "@/lib/parcours/api"
-import { cheminDeLEtape, etapeDuChemin, modeDuChemin, retourSur } from "@/lib/parcours/routes"
+import { CHEMINS, CLE_CHOIX_OFFRE, cheminDeLEtape, etapeDuChemin, modeDuChemin, retourSur } from "@/lib/parcours/routes"
 
 import { coteParcours, Parcours } from "./Parcours"
 import { AnnulerParent } from "./Retractation"
@@ -27,7 +27,7 @@ export const apiAvecRelecture = (relireCompte: () => void) => ({
 const SANS_SESSION = new Set(["courriel", "code", "refus"])
 /** Les étapes de l'onboarding, dans l'ordre : la reprise renvoie à celle que le serveur attend (contrat, section 6). */
 const ETAPES_ONBOARDING = new Set(["naissance", "classe", "filiere", "prenom"])
-const CLE_CHOIX = "clairiere_choix_offre"
+const CLE_CHOIX = CLE_CHOIX_OFFRE
 
 function lireChoix(): { offre: string; accord: boolean } | null {
   try {
@@ -192,7 +192,8 @@ function Dedans() {
   const depart = useMemo(() => {
     const base = { etape, mode: modeDuChemin(chemin), ctx: depuis === "bienvenue" || depuis === "compte" ? (depuis === "compte" ? "compte" : "") : depuis, date: "", phase: "type", prenom: "", classe: "", voie: "", offre: lireChoixSur()?.offre ?? "", sans_compte: false, code: "", q: "", vue: "choix" }
     if (!lien) return base
-    const etat = lien.etat === "expire" || lien.etat === "refuse" ? "lien_perime" : lien.etat === "utilise" ? (q.get("action") === "resilier" || q.get("action") === "annuler" ? "parent_resil" : "lien_utilise") : "parent"
+    // « annule » (casse 1 bis, ordre 2026-11-11-2130) : l'écran du lien périmé, tel quel (option A de TEXTES-A-VALIDER.md, en attente de Matteo).
+    const etat = lien.etat === "expire" || lien.etat === "refuse" || lien.etat === "annule" ? "lien_perime" : lien.etat === "utilise" ? (q.get("action") === "resilier" || q.get("action") === "annuler" ? "parent_resil" : "lien_utilise") : "parent"
     return { ...base, etape: etat, prenom: lien.prenom ?? "", classe: lien.classe ?? "", offre: lien.offre === "mois" ? "mois" : "pack" }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- l'état de départ ne vaut qu'à l'arrivée
   }, [moiLu, lienLu])

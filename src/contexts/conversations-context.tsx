@@ -22,7 +22,7 @@ import {
   type StoredMessage,
 } from "@/lib/storage/conversations"
 import { comptesOuverts } from "@/lib/comptes/interrupteur"
-import { arrivee, effacerSurLeServeur, envoyerChangements } from "@/lib/comptes/synchro"
+import { arrivee, effacerSurLeServeur, envoyerChangements, idsLocales } from "@/lib/comptes/synchro"
 
 type ConversationStatus = "idle" | "loading" | "error"
 
@@ -91,7 +91,7 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
   // window.localStorage (indisponible en SSR). useSyncExternalStore serait plus
   // propre mais nécessiterait un refacto étendu — à traiter dans une PR dédiée.
   useEffect(() => {
-    const loaded = loadHistory()
+    const loaded = loadHistory(idsLocales())
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setHistory(loaded)
     setHydrated(true)
@@ -132,7 +132,7 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
     if (typeof window === "undefined") return
     const handler = (event: StorageEvent) => {
       if (event.key !== "orientai_history_v2") return
-      setHistory(loadHistory())
+      setHistory(loadHistory(idsLocales()))
     }
     window.addEventListener("storage", handler)
     return () => window.removeEventListener("storage", handler)
@@ -223,7 +223,7 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
         setActiveIdState(newConv.id)
         return {
           ...prev,
-          conversations: rotateOldest([newConv, ...prev.conversations]),
+          conversations: rotateOldest([newConv, ...prev.conversations], idsLocales()),
         }
       })
 

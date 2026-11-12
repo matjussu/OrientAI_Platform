@@ -60,6 +60,9 @@ export const resilier = () => appel("/api/v1/abonnement/resilier", { method: "PO
 export const reprendre = () => appel("/api/v1/abonnement/reprendre", { method: "POST", body: "{}" })
 
 export const envoyerLienParent = (offre: "mois" | "pack", email: string) => appel("/api/v1/parent/lien", { method: "POST", body: JSON.stringify({ offre, email }) })
+/** Casse 1 bis (ordre 2026-11-11-2130) : un nouveau lien à la même adresse ; rend l'adresse masquée et la fin du nouveau lien. */
+export const renvoyerLienParent = () => lireJson<{ ok: true; parent: string; expire_le: string }>("/api/v1/parent/lien/renvoyer", { method: "POST", body: "{}" })
+export const annulerLienParent = () => appel("/api/v1/parent/lien/annuler", { method: "POST", body: "{}" })
 
 export type SessionPaiement = { clientSecret: string; clePublique: string; sessionId: string }
 
@@ -77,7 +80,7 @@ export type Offres = { prix: { mois: string | null; pack_parcoursup: string | nu
 export const lireOffres = () => lireJson<Offres>("/api/v1/offres", { cache: "no-store" })
 export const creerSession = (offre: string, accord: boolean) => lireJson<SessionPaiement>("/api/v1/paiement/session", { method: "POST", body: JSON.stringify({ offre, accord }) })
 export const confirmerPaiement = (session: string, jeton?: string) => lireJson<{ actif: boolean }>("/api/v1/paiement/confirmer", { method: "POST", body: JSON.stringify({ session, jeton }) })
-export type LienParent = { etat: "ouvert" | "expire" | "utilise" | "refuse"; prenom: string | null; offre: string; classe: string | null }
+export type LienParent = { etat: "ouvert" | "expire" | "utilise" | "refuse" | "annule"; prenom: string | null; offre: string; classe: string | null }
 export const lireLienParent = (jeton: string) => lireJson<LienParent>(`/api/v1/parent/${encodeURIComponent(jeton)}`, { cache: "no-store" })
 export const creerSessionParent = (jeton: string) => lireJson<SessionPaiement>(`/api/v1/parent/${encodeURIComponent(jeton)}/session`, { method: "POST", body: "{}" })
 export const refuserLienParent = (jeton: string) => appel(`/api/v1/parent/${encodeURIComponent(jeton)}/refus`, { method: "POST", body: "{}" })
@@ -99,7 +102,8 @@ export async function ouvrirPortail(): Promise<string | null> {
   const r = await lireJson<{ url: string }>("/api/v1/paiement/portail", { method: "POST", body: "{}" })
   return r.ok ? r.corps.url : null
 }
-export const lireEtatPaiement = () => lireJson<{ etat: "attente" | "parentok" | "refuse" | "fin" | "" }>("/api/v1/paiement/etat", { cache: "no-store" })
+/** `parent` (adresse masquée), `expire_le` et `offre` : seulement avec « attente ». */
+export const lireEtatPaiement = () => lireJson<{ etat: "attente" | "parentok" | "refuse" | "fin" | ""; parent?: string; expire_le?: string; offre?: "mois" | "pack" }>("/api/v1/paiement/etat", { cache: "no-store" })
 export const lireExport = () => lireJson<unknown>("/api/v1/donnees/export", { cache: "no-store" })
 export const effacerConversationsServeur = () => appel("/api/v1/conversations", { method: "DELETE" })
 export const prevenirRendezVous = () => appel("/api/v1/rendez-vous/prevenir", { method: "POST", body: "{}" })
