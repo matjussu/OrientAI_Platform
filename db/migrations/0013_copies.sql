@@ -16,6 +16,9 @@ CREATE TABLE copies (
   consigne_classement_sha text NOT NULL,
   caviardage_sha text NOT NULL,
   contenu_chiffre text NOT NULL,
+  -- La relecture de Matteo (page Relecture de la console) : sa note libre et son statut pour ce tour. Pas une donnée de l'élève.
+  note text,
+  statut text CHECK (statut IN ('bien', 'a_corriger', 'fausse_information')),
   UNIQUE (cle_conversation, rang)
 );
 CREATE INDEX copies_eleve ON copies (cle_eleve);
