@@ -162,3 +162,62 @@ export async function lireJournal(limite = 200) {
   )
   return { journal: rows }
 }
+
+/**
+ * « Ce qu'ils demandent » (ordre 2026-11-12-1325, page 1 de la console ; conception, section 5). Rien que des agrégats de `comptages` et de
+ * `comptages_signalements` (migration 0012) : aucune ligne n'est rendue une à une, ni dans son ordre d'arrivée (le risque restant de la
+ * migration 0012 porte sur cet ordre). Pas de texte : ces tables n'en ont pas.
+ *
+ * Un tour « en échec » : rien trouvé dans le corpus, reformulé au tour suivant, ou quitté par l'élève (conception, section 5). Les
+ * signalements arrivent à part (contrat, 12.5), par semaine, thème et classe ; ils ne se filtrent pas par version, le moteur ne la rend pas.
+ */
+export async function lireDemandes(o: { semaines?: number; classe?: string | null; version?: string | null }) {
+  const s = Math.min(Math.max(o.semaines ?? 12, 1), 104)
+  const classe = o.classe || null
+  const version = o.version || null
+  const debut = `date_trunc('week', (now() AT TIME ZONE 'Europe/Paris')::date) - ($1::int - 1) * interval '1 week'`
+  const filtre = `jour >= ${debut} AND ($2::text IS NULL OR classe = $2) AND ($3::text IS NULL OR version = $3)`
+  const ECHEC = `(rien_trouve OR reformulation OR fin = 'quitte')`
+  const [semaines, parTheme, parSemaine, parVersion, signalements, filtres] = await Promise.all([
+    base().query<{ semaine: string }>(
+      `SELECT generate_series(${debut}, date_trunc('week', (now() AT TIME ZONE 'Europe/Paris')::date), interval '1 week')::date::text AS semaine`,
+      [s],
+    ),
+    base().query(
+      `SELECT theme, count(*)::int AS volume, count(*) FILTER (WHERE ${ECHEC})::int AS echecs, count(*) FILTER (WHERE rien_trouve)::int AS rien_trouve,
+         count(*) FILTER (WHERE reformulation)::int AS reformulations, count(*) FILTER (WHERE fin = 'quitte')::int AS abandons,
+         count(*) FILTER (WHERE sensible)::int AS sensibles, count(*) FILTER (WHERE sante_ecartee)::int AS sante_ecartee
+       FROM comptages WHERE ${filtre} GROUP BY theme ORDER BY volume DESC, theme`,
+      [s, classe, version],
+    ),
+    base().query(
+      `SELECT date_trunc('week', jour)::date::text AS semaine, theme, count(*)::int AS volume, count(*) FILTER (WHERE ${ECHEC})::int AS echecs,
+         count(*) FILTER (WHERE sante_ecartee)::int AS sante_ecartee
+       FROM comptages WHERE ${filtre} GROUP BY 1, 2 ORDER BY 1, 2`,
+      [s, classe, version],
+    ),
+    base().query(
+      `SELECT coalesce(version, 'inconnue') AS version, theme, count(*)::int AS volume, count(*) FILTER (WHERE ${ECHEC})::int AS echecs
+       FROM comptages WHERE jour >= ${debut} AND ($2::text IS NULL OR classe = $2) GROUP BY 1, 2 ORDER BY 1, 2`,
+      [s, classe],
+    ),
+    base().query(
+      `SELECT semaine::text, theme, sum(nombre)::int AS nombre FROM comptages_signalements
+       WHERE semaine >= ${debut} AND ($2::text IS NULL OR classe = $2) GROUP BY 1, 2 ORDER BY 1, 2`,
+      [s, classe],
+    ),
+    base().query<{ classes: string[] | null; versions: string[] | null }>(
+      `SELECT array_agg(DISTINCT classe ORDER BY classe) AS classes, array_agg(DISTINCT version ORDER BY version) FILTER (WHERE version IS NOT NULL) AS versions
+       FROM comptages WHERE jour >= ${debut}`,
+      [s],
+    ),
+  ])
+  return {
+    semaines: semaines.rows.map((r) => r.semaine),
+    filtres: { classes: filtres.rows[0]?.classes ?? [], versions: filtres.rows[0]?.versions ?? [] },
+    themes: parTheme.rows,
+    par_semaine: parSemaine.rows,
+    par_version: parVersion.rows,
+    signalements: signalements.rows,
+  }
+}
