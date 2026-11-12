@@ -2,6 +2,8 @@
 
 Cette page explique quelles données Clairière garde sur vous, pourquoi, combien de temps, et qui les voit.
 
+Mise à jour le 12 novembre 2026.
+
 ## 1. Qui est responsable
 
 Matteo Lepietre, éditeur de Clairière, 153 rue Lamarck, 75018 Paris. Pour toute question sur vos données : contact@clairiere.eu.
@@ -26,6 +28,8 @@ Matteo Lepietre, éditeur de Clairière, 153 rue Lamarck, 75018 Paris. Pour tout
 | L'accord d'un parent, vos choix de notifications | Garder la trace de ce choix | Le contrat | Tant que votre compte existe |
 | Les rappels déjà envoyés | Ne pas vous écrire deux fois | Le contrat | 13 mois |
 | « Me prévenir » pour un rendez-vous | Vous prévenir | Votre accord | 12 mois |
+| Pour chaque question, avec ou sans compte, sans son texte et sans lien avec vous : le sujet, votre classe, ce que Claire a fait (fiches lues, rien trouvé), si la réponse a abouti, la version de Claire et le jour | Savoir où Claire répond mal | Notre intérêt légitime | Sans limite de durée, puisqu'aucune ligne ne mène à vous |
+| Si la case « Aider à améliorer Claire » est cochée : vos échanges avec Claire, dont nos règles retirent ce qu'elles repèrent de ce qui vous identifie (section 4), et ce que Claire a fait pour répondre | Relire les réponses de Claire pour les corriger | 18 ans et plus : notre intérêt légitime, vous pouvez décocher à tout moment. 15 à 17 ans : votre accord, en cochant la case | 12 mois, ou jusqu'à ce que vous décochiez la case ou supprimiez votre compte |
 | Une réponse que vous signalez : la question, la réponse et votre motif | Corriger Claire | Notre intérêt légitime | 12 mois |
 | Un code d'accès offert que vous avez utilisé | Ouvrir l'accès offert | Le contrat | Tant que votre compte existe |
 
@@ -39,6 +43,8 @@ Si un message laisse penser que vous allez mal, la conversation **n'est pas enre
 
 Ce message passe quand même par les services qui rédigent la réponse de Claire (section 4), le temps de vous répondre.
 
+Une conversation où vous dites aller mal, ou où vous parlez de votre santé, n'est jamais gardée pour la relecture, même si la case « Aider à améliorer Claire » est cochée. Si cela arrive plus loin dans une conversation, ce qui en avait été gardé est effacé.
+
 ## 4. Qui reçoit vos données
 
 | Qui | Pour quoi | Où |
@@ -48,7 +54,7 @@ Ce message passe quand même par les services qui rédigent la réponse de Clair
 | Stripe | Le paiement : il reçoit votre carte directement, et votre adresse e-mail | Irlande |
 | Brevo | Envoyer nos e-mails | France et Union européenne |
 | Scaleway | Rédiger les réponses de Claire | France |
-| Mistral AI | Comprendre la question, chercher les fiches, et rédiger la réponse si Scaleway est indisponible | Union européenne |
+| Mistral AI | Comprendre la question, chercher les fiches, classer le sujet de la question, et rédiger la réponse si Scaleway est indisponible | Union européenne |
 
 **Vos questions et les réponses passent par Scaleway et Mistral** le temps de vous répondre. Aucun des deux ne s'en sert pour entraîner un modèle. Scaleway déclare ne pas lire, réutiliser ni analyser leur contenu. Mistral peut garder le texte jusqu'à 30 jours pour détecter les abus, puis l'efface.
 
@@ -58,15 +64,21 @@ Ce message passe quand même par les services qui rédigent la réponse de Clair
 
 **Hors de l'Union européenne.** Vercel, Railway et Stripe sont des groupes américains, et Brevo utilise aussi Cloudflare. Les transferts éventuels vers les États-Unis sont encadrés par les clauses contractuelles types de la Commission européenne.
 
-**Le réglage « Aider à améliorer Claire »,** dans Mon compte, ne déclenche aujourd'hui aucune relecture : aucune question n'est gardée à cette fin. Si cela change, nous vous le dirons ici avant.
+**Le comptage.** Pour chaque question, avec ou sans compte, Mistral classe le sujet (par exemple « Parcoursup » ou « bourses ») et repère si la question parle de votre santé, pour ne jamais la garder. Nous gardons ce sujet sans le texte de la question et sans aucun lien avec votre compte : personne ne peut savoir que la ligne vient de vous.
+
+**« Aider à améliorer Claire ».** Si cette case est cochée dans Mon compte, nous gardons vos échanges avec Claire pour les relire et corriger ses réponses. Avant qu'ils soient gardés, nos règles retirent ce qu'elles repèrent : votre e-mail, votre téléphone, vos numéros (INE, Parcoursup, sécurité sociale), les liens, votre adresse, votre date de naissance, et votre nom, votre prénom, celui de votre établissement ou de votre employeur quand elles les repèrent. Ce retrait automatique peut en laisser passer. Restent la question, les formations et les villes dont vous parlez, votre classe et la réponse de Claire. Ce n'est pas anonyme : une phrase peut encore permettre de deviner qui l'a écrite. C'est pourquoi ces échanges sont chiffrés, rangés sans lien direct avec votre compte, et effacés dès que vous décochez la case. Ils ne servent jamais à entraîner un modèle.
+
+À 18 ans et plus, la case est cochée d'avance et vous pouvez la décocher. De 15 à 17 ans, elle est vide : rien n'est gardé si vous ne la cochez pas vous-même. Le mois qui suit vos 18 ans, elle se coche si vous n'y avez jamais touché. Sans compte, rien n'est gardé.
 
 ## 5. Qui, chez nous, voit vos données
 
-Seul l'éditeur a accès à un outil d'administration, protégé par un code à usage unique. Il y voit, pour chaque compte : l'adresse e-mail, la classe et la voie, si vous êtes mineur ou majeur, votre offre et les dates. Il ne voit **ni votre prénom, ni votre date de naissance, ni jamais vos conversations** : l'outil n'a pas la clé qui les ouvre. Chaque consultation d'un compte est notée dans un journal.
+Seul l'éditeur a accès à un outil d'administration, protégé par un code à usage unique. Il y voit, pour chaque compte : l'adresse e-mail, la classe et la voie, si vous êtes mineur ou majeur, votre offre et les dates. Il ne voit **ni votre prénom, ni votre date de naissance, ni vos conversations** : l'outil n'a pas la clé qui les ouvre. Si la case « Aider à améliorer Claire » est cochée, il lit les échanges gardés pour la relecture (section 4), dont nos règles ont retiré ce qu'elles repèrent, sans pouvoir savoir de quel compte ils viennent : l'outil ne relie jamais un échange gardé à un compte, et chaque lecture est notée dans un journal. Chaque consultation d'un compte est notée dans un journal.
 
 ## 6. Si vous avez moins de 18 ans
 
 Il faut avoir 15 ans pour créer un compte. Si un parent paie pour vous, il ne voit jamais vos conversations.
+
+Avant 18 ans, rien de ce que vous écrivez n'est gardé pour la relecture, sauf si vous cochez vous-même « Aider à améliorer Claire » dans Mon compte.
 
 ## 7. Sur votre appareil
 
