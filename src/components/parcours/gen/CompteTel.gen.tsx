@@ -443,7 +443,7 @@ export default function CompteTel({ v }: { v: any }) {
                     {"VOS DONNÉES"}
                   </h2>
                   <div className="regl-carte">
-                    {v.est_majeur ? (
+                    {v.relecture_case ? (
                       <>
                         <div className="regl-ligne">
                           <span>
@@ -451,14 +451,14 @@ export default function CompteTel({ v }: { v: any }) {
                               {"Aider à améliorer Claire"}
                             </b>
                             <small>
-                              {"Une relecture de questions anonymisées. Jamais pour entraîner un modèle."}
+                              {"Une relecture de vos échanges avec Claire, sans votre nom ni ce qui vous identifie. Jamais pour entraîner un modèle."}
                             </small>
                           </span>
                           <button className="inter-r" type="button" role="switch" aria-checked={v.relecture_txt} onClick={v.bascule_relecture} aria-label="Aider à améliorer Claire" />
                         </div>
                       </>
                     ) : null}
-                    {v.est_mineur ? (
+                    {v.relecture_fermee ? (
                       <>
                         <div className="regl-ligne">
                           <span>

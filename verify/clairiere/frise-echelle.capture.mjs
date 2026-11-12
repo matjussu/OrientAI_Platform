@@ -24,7 +24,7 @@ const SABOTAGE = process.env.SABOTAGE
 /** Air minimal entre le bas de l'en-tête et le haut du premier texte (point 3 de l'ordre). */
 const AIR_MIN = 12
 
-const MOI = { connecte: true, offre: "gratuit", reste: 5, retour_le: null, pause: null, mineur: false, payeur: null, resiliation_le: null, fin_le: null, onboarding: null, email: "camille.martin@exemple.fr", prenom: "camille", classe: "terminale", voie: "generale", notifications: false, appareil_marque: null }
+const MOI = { connecte: true, offre: "gratuit", reste: 5, retour_le: null, pause: null, mineur: false, payeur: null, resiliation_le: null, fin_le: null, onboarding: null, email: "camille.martin@exemple.fr", prenom: "camille", classe: "terminale", voie: "generale", notifications: false, appareil_marque: null, relecture: true, relecture_montree: true }
 const PROFIL = JSON.stringify({ version: 1, profile: { firstName: "Camille", audience: "lyceen" } })
 const RDV = JSON.stringify({ date: "2027-02-18", libelle: "18 févr.", quoi: "Visio avec Ella", heure: "18:00", avec: "Ella" })
 const OFFRES = { prix: { mois: null, pack_parcoursup: null, pack_monmaster: null }, fin: { pack_parcoursup: "2027-09-09", pack_monmaster: null } }

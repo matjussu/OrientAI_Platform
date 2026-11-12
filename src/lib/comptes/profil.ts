@@ -12,6 +12,7 @@ import { base, transaction } from "./base"
 import { chiffrer, cleDuCompte, dechiffrer } from "./chiffre"
 import { CLASSES, voiesDe } from "./listes"
 import { oublierChezLeTransport } from "./courriel"
+import { etatRelecture, noterRelecture } from "./relecture"
 import { sabotage } from "./sabotage"
 
 export type Etape = "naissance" | "classe" | "filiere" | "prenom" | null
@@ -40,6 +41,7 @@ export const PatchProfilSchema = z
     voie: z.string().max(60).optional(),
     prenom: z.string().trim().max(40).optional(),
     notifications: z.boolean().optional(),
+    relecture: z.boolean().optional(),
     fini: z.literal(true).optional(),
   })
   .strict()
@@ -115,6 +117,11 @@ export async function modifierProfil(compteId: string, email: string, p: PatchPr
     if (p.notifications !== undefined) {
       poser("notifications", p.notifications)
       await client.query("INSERT INTO consentements (compte_id, sujet, version_texte, valeur) VALUES ($1, 'notifications', 'v1', $2)", [compteId, p.notifications])
+    }
+    if (p.relecture !== undefined) {
+      // La case n'est pas montrée à ce compte (âge inconnu, ou mineur sans CLAIRIERE_RELECTURE) : un appel direct ne l'écrit pas non plus.
+      if (!(await etatRelecture(compteId, client)).montree && !sabotage("relecture_fermee_ecrite")) return { ok: false as const, statut: 400 as const, code: "VALIDATION_ERROR" as const, message: "Réglage indisponible." }
+      await noterRelecture(client, compteId, p.relecture)
     }
     if (p.fini) {
       const apres = { ...actuel, naissance_chiffree: actuel.naissance_chiffree ?? (p.naissance ? "x" : null), classe, voie: p.voie ?? actuel.voie }

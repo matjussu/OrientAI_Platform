@@ -230,9 +230,16 @@ Réponse `{ "texte": "...", "modele": "...", "cout_usd": ... }`.
   classe: Classe | null,
   voie: Voie | null,
   notifications: boolean,
+  relecture: boolean,          // case « Aider à améliorer Claire » telle qu'elle vaut (src/lib/comptes/relecture.ts)
+  relecture_montree: boolean,  // la case est montrée : majeur selon `majeur_le`, ou 15-17 ans si CLAIRIERE_RELECTURE=on
   appareil_marque: string | null  // sujet du compte, pour « un autre compte a servi sur l'appareil »
 }
 ```
+
+**Case de relecture (ordre 2026-11-12-1325, lot 0 ; décisions de Matteo 15193 à 15200).** Majeur : cochée d'avance, sans ligne écrite ;
+15-17 ans : vide. La dernière ligne de `consentements` au sujet `relecture` fait foi, chaque geste y est écrit avec sa version
+(`relecture-v1`). L'âge est celui de `majeur_le` (1er du mois suivant les 18 ans) : jamais majeur trop tôt. Sans compte ou âge inconnu :
+`false`, `false`. Un mineur dont la case n'est pas montrée vaut `false`, même avec une ligne.
 
 **Lue au montage, au retour sur l'onglet, à chaque `done` et à chaque `mur`, après un paiement. Inconnue ou en panne : la barre reste ouverte, le serveur tranche.** Dernière valeur gardée dans une nouvelle clé de `CLES_STOCKAGE`.
 
@@ -248,7 +255,7 @@ Toutes sous `/api`, Hono, `basePath` existant. **C1** = Claudette 1, **C2** = Cl
 |---|---|---|
 | `/api/auth/*` | C1 | Better Auth 1.7.17. `POST /api/auth/email-otp/send-verification-otp` `{email, type:"sign-in"}`, `POST /api/auth/sign-in/email-otp` `{email, otp}`, `POST /api/auth/sign-out`. **Joué sur PostgreSQL le 05/11.** Codes d'échec : section 8 |
 | `GET /v1/moi` | C1 | Section 6 |
-| `PATCH /v1/profil` | C1 | `{naissance?, classe?, voie?, prenom?, notifications?, fini?}`, `naissance` au format `AAAA-MM-JJ`, `fini: true` clôt l'étape du prénom, qui reste facultatif. Rend le même corps que `/moi`. Plusieurs champs à la fois sont acceptés. Moins de 15 ans : **compte supprimé dans la transaction**, session révoquée, 403 `AGE_REFUSE`. Date déjà posée : 409 |
+| `PATCH /v1/profil` | C1 | `{naissance?, classe?, voie?, prenom?, notifications?, relecture?, fini?}`, `relecture` refusé en 400 `VALIDATION_ERROR` si la case n'est pas montrée à ce compte (section 6), `naissance` au format `AAAA-MM-JJ`, `fini: true` clôt l'étape du prénom, qui reste facultatif. Rend le même corps que `/moi`. Plusieurs champs à la fois sont acceptés. Moins de 15 ans : **compte supprimé dans la transaction**, session révoquée, 403 `AGE_REFUSE`. Date déjà posée : 409 |
 | `POST /v1/compte/email` `{email}`, `/v1/compte/email/confirmer` `{email, code}` | C1 | Code à la nouvelle adresse par le greffon (`changeEmail`, présent en 1.7.17, contrairement à l'étude v2), avis à l'ancienne. Une adresse déjà prise reçoit la même réponse, sans code. Stripe suit par événement (C2 s'y branche) |
 | `POST /v1/session/deconnexion` | C1 | `/api/auth/sign-out` suffit, le site efface l'appareil |
 | `DELETE /v1/compte` | C1 | Résiliation par `resilierPourSuppression()`, écrite par C2. Parent prévenu |

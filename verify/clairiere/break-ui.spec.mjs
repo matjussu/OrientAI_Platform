@@ -20,7 +20,7 @@ import { settle } from "/home/matteo_linux/projets/.claude/verify-kit/harness.mj
 const TOLERANCE = { maxDiffPixelRatio: 0.002 }
 const PRENOM_30 = "Marie-Clémentine-Bernadette-Louna"
 const MAIL_60 = "mariaclementinebernadettelouisedelacroixdupon2009@outlook.fr"
-const moiDe = (o = {}) => ({ connecte: true, offre: "gratuit", reste: 5, retour_le: null, pause: null, mineur: false, payeur: null, resiliation_le: null, fin_le: null, onboarding: null, email: "lea.martin@gmail.com", prenom: "Léa", classe: "Terminale", voie: "Générale", notifications: true, appareil_marque: null, ...o })
+const moiDe = (o = {}) => ({ connecte: true, offre: "gratuit", reste: 5, retour_le: null, pause: null, mineur: false, payeur: null, resiliation_le: null, fin_le: null, onboarding: null, email: "lea.martin@gmail.com", prenom: "Léa", classe: "Terminale", voie: "Générale", notifications: true, appareil_marque: null, relecture: !o?.mineur, relecture_montree: !o?.mineur, ...o })
 const conv = (id, question, quand) => ({ id, title: question.length <= 60 ? question : `${question.slice(0, 57)}…`, messages: [{ id: `${id}-q`, role: "user", content: question, createdAt: quand }, { id: `${id}-r`, role: "assistant", content: "Réponse.", createdAt: quand }], createdAt: quand, updatedAt: quand })
 const ETAPES = ["parcoursup-voeux-2027", "parcoursup-confirmation-2027", "dse-2027", "parcoursup-phase-principale-2027", "parcoursup-classement-attente-2027", "parcoursup-apprentissage-2027", "crous-logement-2027", "parcoursup-phase-complementaire-2027", "cvec-2027", "inscription-admin-2027", "aide-mobilite-parcoursup-2027"]
 

@@ -21,7 +21,7 @@ const BASE = process.env.BASE || "http://localhost:4460"
 const TEMOIN = process.env.VK_TEMOIN || ""
 const { check, done } = makeCheck()
 
-const moiDe = (o) => ({ connecte: true, offre: "gratuit", reste: 5, retour_le: null, pause: null, mineur: false, payeur: null, resiliation_le: null, fin_le: null, onboarding: null, email: "eleve@exemple.fr", prenom: "léa", classe: "terminale", voie: "generale", notifications: false, appareil_marque: null, ...o })
+const moiDe = (o) => ({ connecte: true, offre: "gratuit", reste: 5, retour_le: null, pause: null, mineur: false, payeur: null, resiliation_le: null, fin_le: null, onboarding: null, email: "eleve@exemple.fr", prenom: "léa", classe: "terminale", voie: "generale", notifications: false, appareil_marque: null, relecture: !o?.mineur, relecture_montree: !o?.mineur, ...o })
 const VISITEUR = { ...moiDe({}), connecte: false, prenom: null, email: null }
 const conv = (id, titre, quand) => ({ id, title: titre, createdAt: quand, updatedAt: quand, messages: [{ id: `${id}u`, role: "user", content: titre, createdAt: quand }, { id: `${id}a`, role: "assistant", content: "Réponse.", createdAt: quand }] })
 const HISTORIQUE = JSON.stringify({ version: 2, conversations: [

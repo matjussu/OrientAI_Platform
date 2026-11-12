@@ -23,7 +23,7 @@ import { writeFileSync } from "node:fs"
 const [BASE, SORTIE] = process.argv.slice(2)
 if (!BASE) throw new Error("usage : v3-tel-accueil.verif.mjs <BASE> [sortie.json]")
 const SABOTAGE = process.env.SABOTAGE
-const VISITEUR = { connecte: false, offre: "gratuit", reste: 1, retour_le: null, pause: null, mineur: null, payeur: null, resiliation_le: null, fin_le: null, onboarding: null, email: null, prenom: null, classe: null, voie: null, notifications: false, appareil_marque: null }
+const VISITEUR = { connecte: false, offre: "gratuit", reste: 1, retour_le: null, pause: null, mineur: null, payeur: null, resiliation_le: null, fin_le: null, onboarding: null, email: null, prenom: null, classe: null, voie: null, notifications: false, appareil_marque: null, relecture: false, relecture_montree: false }
 const TAILLES = [[375, 812], [390, 844], [430, 932]]
 const RANGEE = ".cq-tel #main-tel .puces"
 

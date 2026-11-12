@@ -22,6 +22,8 @@ export class MachineCompte extends Component {
         mineur: moi.mineur === true, resilie: !!moi.resiliation_le, payeur: moi.payeur === 'eleve' ? 'seul' : '',
         resiliation_le: moi.resiliation_le ?? null, fin_le: moi.fin_le ?? null,
         prenom: moi.prenom ?? '', mail: moi.email ?? '', classe: moi.classe ?? '', voie: moi.voie ?? '', notif: !!moi.notifications,
+        /* La case lue au serveur (`relecture.ts`) : majeur cochée d'avance, 15-17 ans vide, montrée aux mineurs par CLAIRIERE_RELECTURE. */
+        relecture: moi.relecture === true, relecture_montree: moi.relecture_montree === true,
       });
     }
     this.state.mail_code = ''; this.state.mail_err = '';
@@ -136,6 +138,8 @@ export class MachineCompte extends Component {
       this.props.reel?.rafraichir();
     };
     v.est_majeur = !s.mineur; v.est_mineur = s.mineur;
+    /* Au réel, le serveur dit si la case est montrée (son âge à lui, `relecture.ts`) ; sans réel (atelier), à tous, comme la conception du 12/11. */
+    v.relecture_case = this.props.reel ? s.relecture_montree === true : true; v.relecture_fermee = !v.relecture_case;
     v.notif = s.notif; v.relecture = s.relecture; v.relecture_txt = s.relecture ? 'true' : 'false'; v.notif_txt = s.notif ? 'true' : 'false';
     v.prenom = s.prenom; v.mail = s.mail; v.mail_edit = s.mail_edit; v.mail_fixe = !s.mail_edit; v.mail_neuf = s.mail_neuf;
     v.classe = s.classe; v.voie = s.voie; v.note = s.note; v.hors_ligne = s.hors_ligne; v.efface = s.efface; v.compte_la = !s.hors_ligne && !s.efface;
@@ -210,7 +214,12 @@ export class MachineCompte extends Component {
       });
     };
     v.bascule_notif = () => { const notif = !this.state.notif; this.setState({ notif }); reel?.api.modifierProfil({ notifications: notif }); };
-    v.bascule_relecture = () => this.setState({ relecture: !s.relecture });
+    /* Le serveur garde le dernier mot : refusé, la case revient où elle était, et l'élève le lit. */
+    v.bascule_relecture = () => {
+      const relecture = !this.state.relecture;
+      this.setState({ relecture });
+      reel?.api.modifierProfil({ relecture }).then((r) => { if (!r.ok) { this.setState({ relecture: !relecture }); this.noter("Cela n'a pas marché. Réessayez."); } });
+    };
     v.s_prenom = (e) => this.setState({ prenom: e.target.value.slice(0, 40) });
     v.b_prenom = () => {
       if (!reel) { this.noter('Enregistré'); return; }

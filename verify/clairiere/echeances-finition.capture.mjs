@@ -41,7 +41,7 @@ const tel = w < 768
 mkdirSync(OUT, { recursive: true })
 const SABOTAGE = process.env.SABOTAGE
 
-const moi = (classe) => ({ connecte: true, offre: "gratuit", reste: 5, retour_le: null, pause: null, mineur: false, payeur: null, resiliation_le: null, fin_le: null, onboarding: null, email: "camille.martin@exemple.fr", prenom: "camille", classe, voie: "generale", notifications: false, appareil_marque: null })
+const moi = (classe) => ({ connecte: true, offre: "gratuit", reste: 5, retour_le: null, pause: null, mineur: false, payeur: null, resiliation_le: null, fin_le: null, onboarding: null, email: "camille.martin@exemple.fr", prenom: "camille", classe, voie: "generale", notifications: false, appareil_marque: null, relecture: true, relecture_montree: true })
 const PROFIL = JSON.stringify({ version: 1, profile: { firstName: "Camille", audience: "lyceen" } })
 const OFFRES = { prix: { mois: null, pack_parcoursup: null, pack_monmaster: null }, fin: { pack_parcoursup: "2027-09-09", pack_monmaster: null } }
 const COCHEES = JSON.stringify({ version: 1, completions: { "parcoursup-voeux-2027": { completedAt: "2027-02-10T18:20:00.000Z" }, "dse-2027": { completedAt: "2027-03-02T17:05:00.000Z" } } })

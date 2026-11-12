@@ -48,7 +48,7 @@ const ACTIF = process.env.ACTIF === "1"
 const mise = ORDI ? ".cq-ordi" : ".cq-tel"
 
 // Doublure du serveur de comptes, celle du témoin commun (v3-telephone.capture.mjs) : élève connectée, offre gratuite.
-const MOI = { connecte: true, offre: "gratuit", reste: 5, retour_le: null, pause: null, mineur: false, payeur: null, resiliation_le: null, fin_le: null, onboarding: null, email: "camille.martin@exemple.fr", prenom: "camille", classe: "terminale", voie: "generale", notifications: false, appareil_marque: null }
+const MOI = { connecte: true, offre: "gratuit", reste: 5, retour_le: null, pause: null, mineur: false, payeur: null, resiliation_le: null, fin_le: null, onboarding: null, email: "camille.martin@exemple.fr", prenom: "camille", classe: "terminale", voie: "generale", notifications: false, appareil_marque: null, relecture: true, relecture_montree: true }
 const OFFRES = { prix: { mois: null, pack_parcoursup: null, pack_monmaster: null }, fin: { pack_parcoursup: "2027-09-09", pack_monmaster: null } }
 
 const noms = demandes.length ? demandes : Object.keys(LISTE)
