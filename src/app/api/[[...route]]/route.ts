@@ -6,6 +6,10 @@ import { z } from "zod"
 import { QuestionInputSchema } from "@/lib/api/schemas"
 import { billetDuTour, entreeAdresse } from "@/lib/comptes/billet"
 import { alerterMatteo } from "@/lib/comptes/alertes"
+import { lireThemeSignalement } from "@/lib/comptes/avis"
+import { base } from "@/lib/comptes/base"
+import { comptageActif, compterSignalement } from "@/lib/comptes/comptage"
+import { compteDepuisSession } from "@/lib/comptes/session"
 import { marquerLance, rendreTour, reserverTour } from "@/lib/comptes/compteur"
 import { identiteDe } from "@/lib/comptes/identite"
 import { compteurActif, comptesOuverts } from "@/lib/comptes/interrupteur"
@@ -708,6 +712,17 @@ app.post(
       })
       const corps = await upstream.text()
       console.info(JSON.stringify({ level: "info", route: "/api/v1/signalements", request_id: requestId, status: upstream.status, latency_ms: Date.now() - debut }))
+      // Le comptage des signalements (contrat, 12.5) : par thème rendu par le moteur, jamais relié à un compte. Une panne ici ne touche
+      // jamais au signalement de l'élève.
+      if (comptageActif() && compteurActif()) {
+        try {
+          const theme = lireThemeSignalement(JSON.parse(corps))
+          const compte = theme ? await compteDepuisSession(c.req.raw.headers) : null
+          await compterSignalement(base(), upstream.status, theme, compte?.id ?? null)
+        } catch (e) {
+          console.error(JSON.stringify({ level: "error", route: "/api/v1/signalements", request_id: requestId, comptage: (e as Error).message }))
+        }
+      }
       return new Response(corps, {
         status: upstream.status,
         headers: { "content-type": upstream.headers.get("content-type") ?? "application/json", "cache-control": "no-store" },

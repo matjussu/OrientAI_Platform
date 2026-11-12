@@ -373,7 +373,9 @@ l'empreinte : une version changée se revalide. Validation croisée : 12/11, 56 
   v1, aucune ligne de comptage (AV-R1 à AV-R6). Une faute sur un thème ne touche jamais à la facturation.
 - **Ordre de mise en prod imposé** : le site qui accepte v2 d'abord, le moteur ensuite. Variable du moteur `ORIENTIA_RELECTURE` :
   `off` (défaut, avis v1), `comptage` (avis v2), `copie` (avis v2 et copies) ; une valeur inconnue vaut `off`.
-- Ligne de comptage (site) : thème, santé écartée, classe ou « sans compte », outils, fiches lues, rien trouvé, fin, court-circuit,
+- Ligne de comptage (site, migration 0012, écrite au premier solde seulement, sous un point de sauvegarde : un échec du comptage ne
+  touche pas au solde) : thème, santé écartée, classe scolaire du profil (`profils.classe`, lue à l'avis ; **pas** `tours.classe`, qui est
+  la classe du billet) ou « sans_compte », outils, fiches lues, rien trouvé, fin, court-circuit,
   sensible, reformulation, version, jour. Ni texte, ni id de compte, ni `tour_id`, ni clé de conversation. Gardée sans limite (décision
   de Matteo 15229 ; supposé : une ligne sans lien n'est pas une donnée personnelle, à confirmer par l'avis juridique).
 

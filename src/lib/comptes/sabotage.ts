@@ -62,6 +62,9 @@ export type Sabotage =
   | "renvoi_sans_limite" // « Renvoyer » échappe à la limite de 3 envois par jour
   | "relecture_mineur_cochee" // un 15-17 ans a la case « Aider à améliorer Claire » cochée d'avance
   | "relecture_fermee_ecrite" // la case s'écrit pour un compte à qui elle n'est pas montrée
+  | "comptage_double" // un avis rejoué écrit une seconde ligne de comptage pour le même tour
+  | "comptage_sans_variable" // le comptage s'écrit sans CLAIRIERE_COMPTAGE
+  | "signalement_double" // un signalement déjà reçu (200 du moteur) est compté une seconde fois
 
 /** Posé par erreur en production, un levier n'y fait rien : l'âge ou l'effacement ne tiennent pas à l'absence d'une variable. Sous vitest, le test du refus en production a besoin de `courriel_prod_affiche`. */
 export const sabotage = (s: Sabotage) => process.env.CLAIRIERE_SABOTAGE_COMPTES === s && (process.env.VERCEL_ENV !== "production" || Boolean(process.env.VITEST))

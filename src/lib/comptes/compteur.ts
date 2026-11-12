@@ -72,7 +72,7 @@ async function prendrePlafond(c: Client, cle: string, jour: string, limite: numb
 }
 const rendrePlafond = (c: Client, cle: string, jour: string) => c.query("UPDATE plafonds_visiteurs SET tours = tours - 1 WHERE cle = $1 AND jour = $2 AND tours > 0", [cle, jour])
 
-interface LigneTour {
+export interface LigneTour {
   tour_id: string
   sujet: string
   compte_id: string | null
@@ -300,7 +300,11 @@ const anonymiser = (c: Client, tourId: string) =>
   c.query("UPDATE tours SET compte_id = NULL, sujet = 'anonyme:' || tour_id, tour_cle = tour_id, conversation_hache = NULL, adresse_hachee = NULL WHERE tour_id = $1", [tourId])
 
 /** Idempotent : le premier avis solde, les suivants ne changent rien. Un avis après le solde de panne met à jour le coût, jamais le compteur commercial. */
-export async function solderAvis(a: Avis, apres?: (c: PoolClient, t: LigneTour) => Promise<void>): Promise<ResultatAvis> {
+/**
+ * `premier` : joué au premier solde seulement, dans la même transaction, avant l'anonymisation d'un tour sensible (le comptage lit le profil
+ * à ce moment-là, puis le lien se coupe). Un avis rejoué rend « deja » et ne le rejoue pas : un tour ne compte qu'une fois.
+ */
+export async function solderAvis(a: Avis, apres?: (c: PoolClient, t: LigneTour) => Promise<void>, premier?: (c: PoolClient, t: LigneTour) => Promise<void>): Promise<ResultatAvis> {
   return transaction(async (c) => {
     const s = solde(a)
     const { rows: avant } = await c.query<{ etat: string }>("SELECT etat FROM tours WHERE tour_id = $1 FOR UPDATE", [a.tour_id])
@@ -313,6 +317,10 @@ export async function solderAvis(a: Avis, apres?: (c: PoolClient, t: LigneTour) 
     if (!t) {
       const { rowCount } = await c.query("UPDATE tours SET cout_usd = COALESCE($2, cout_usd), sensible = COALESCE(sensible, false) OR $3 WHERE tour_id = $1", [a.tour_id, a.cout_usd, a.sensible])
       if (rowCount === 0) return "inconnu"
+      if (premier && sabotage("comptage_double")) {
+        const { rows: l } = await c.query<LigneTour>("SELECT * FROM tours WHERE tour_id = $1", [a.tour_id])
+        await premier(c, l[0])
+      }
       if (a.sensible) {
         const { rows: l } = await c.query<LigneTour>("SELECT * FROM tours WHERE tour_id = $1", [a.tour_id])
         if (apres) await apres(c, l[0])
@@ -324,6 +332,7 @@ export async function solderAvis(a: Avis, apres?: (c: PoolClient, t: LigneTour) 
     // Le plafond des visiteurs borne la dépense, pas la question de l'élève : il suit le coût. Avant la revue du 05/11, il suivait le compteur commercial : quitter le flux le rendait.
     else await rendreReservations(c, t, { commercial: s.commercial === 0, cout: s.cout === 0, plafond: s.cout === 0 })
     if (apres) await apres(c, t)
+    if (premier) await premier(c, t)
     if (a.sensible) await anonymiser(c, a.tour_id)
     return "solde"
   })
