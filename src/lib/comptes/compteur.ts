@@ -121,7 +121,9 @@ async function solderPannes(c: Client, sujet: string | null, minutes: number): P
 }
 
 /** Pour une tâche planifiée : les sujets qui ne reviennent pas gardent sinon leurs réservations. */
-export const solderToutesPannes = () => solderPannes(base(), null, reglages().soldePanneMinutes)
+// Dans une transaction : l'effacement des copies d'une conversation se fait sous un point de sauvegarde (copies.ts, `ecarterSansCasser`), qui
+// n'existe qu'en transaction ; et le solde des pannes devient atomique.
+export const solderToutesPannes = () => transaction((c) => solderPannes(c, null, reglages().soldePanneMinutes))
 
 export async function pauseActive(c: Client, sujet: string): Promise<{ motif: "quarante" | "blocage"; leve_le: Date | null } | null> {
   const { rows } = await c.query(`SELECT motif, leve_le FROM pauses WHERE sujet = $1 AND (leve_le IS NULL OR leve_le > now()) ORDER BY id DESC LIMIT 1`, [sujet])
@@ -356,7 +358,8 @@ export async function lireCompteur(entetes: Headers, compteId: string | null, pr
     return { reste: Math.max(0, R.questionsSansCompte - (rows[0]?.utilises ?? 0)), retour_le: null, pause: null }
   }
   const sujet = sujetDe(`compte:${compteId}`, secret)
-  await solderPannes(base(), sujet, R.soldePanneMinutes)
+  // En transaction, comme `solderToutesPannes` : l'effacement des copies se fait sous un point de sauvegarde.
+  await transaction((c) => solderPannes(c, sujet, R.soldePanneMinutes))
   const pause = await pauseActive(base(), sujet)
   const etatPause = pause ? { motif: pause.motif, leve_le: pause.leve_le ? new Date(pause.leve_le).toISOString() : null } : null
   if (premium) return { reste: null, retour_le: null, pause: etatPause }

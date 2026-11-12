@@ -101,11 +101,18 @@ export async function recevoirCopie(corps: string, entete: string | null | undef
   })
 }
 
+/** La table existe (migration 0013 jouée). Mesuré le 12/11 : sans ce test, une requête sur une table absente annulait la transaction du geste. */
+async function tableCopies(c: Client): Promise<boolean> {
+  const { rows } = await c.query<{ la: boolean }>("SELECT to_regclass('copies') IS NOT NULL AS la")
+  return rows[0].la
+}
+
 /**
- * Sans le secret, les clés ne se calculent pas, donc rien ne s'effacerait. Tant qu'aucune copie n'existe, ce n'est pas grave (rien n'a pu
- * s'écrire sans lui) ; s'il en existe, on échoue fort, et la transaction de l'effacement du compte avec : jamais un effacement silencieux.
+ * Peut-on effacer ? Migration 0013 pas jouée : rien n'a pu être copié, rien à effacer. Sans le secret, les clés ne se calculent pas : tant
+ * qu'aucune copie n'existe, ce n'est pas grave (rien n'a pu s'écrire sans lui) ; s'il en existe, on échoue fort : jamais un effacement silencieux.
  */
 async function avecSecret(c: Client): Promise<boolean> {
+  if (!(await tableCopies(c))) return false
   if (process.env.CLAIRIERE_RELECTURE_SECRET) return true
   const { rows } = await c.query("SELECT 1 FROM copies LIMIT 1")
   if (rows.length) throw new Error("CLAIRIERE_RELECTURE_SECRET absente alors que des copies existent : effacement impossible")
@@ -136,9 +143,14 @@ export async function ecarterConversation(c: Client, conversationHache: string):
  * casser le solde ni la réservation. Il est journalisé et Matteo est prévenu ; la suppression d'un compte, elle, échoue fort.
  */
 export async function ecarterSansCasser(c: Client, conversationHache: string): Promise<void> {
+  // Sous un point de sauvegarde : une erreur SQL annule toute la transaction PostgreSQL, et le COMMIT qui suit devient un ROLLBACK sans
+  // erreur. Mesuré le 12/11 (base sans 0013) : un avis santé rendait 200 et le tour n'était pas soldé. Le try seul ne suffisait pas.
+  await c.query("SAVEPOINT ecarter")
   try {
     await ecarterConversation(c, conversationHache)
+    await c.query("RELEASE SAVEPOINT ecarter")
   } catch (e) {
+    await c.query("ROLLBACK TO SAVEPOINT ecarter")
     console.error(JSON.stringify({ route: "copies", erreur: (e as Error).message.slice(0, 200) }))
     await alerterMatteo("relecture-effacement", `Copies d'une conversation non effacées : ${(e as Error).message.slice(0, 200)}`).catch(() => {})
   }
@@ -146,6 +158,7 @@ export async function ecarterSansCasser(c: Client, conversationHache: string): P
 
 /** 12 mois après la copie (tâche quotidienne). */
 export async function purgerCopies(): Promise<{ effacees: number }> {
+  if (!(await tableCopies(base()))) return { effacees: 0 }
   const { rowCount } = await base().query("DELETE FROM copies WHERE recue_le < (now() AT TIME ZONE 'Europe/Paris')::date - interval '12 months'")
   return { effacees: rowCount ?? 0 }
 }

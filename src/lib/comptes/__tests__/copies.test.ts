@@ -241,6 +241,21 @@ describe("secret des clés absent alors que des copies existent", () => {
   })
 })
 
+describe("une erreur SQL pendant l'effacement ne perd jamais le solde", () => {
+  it("table des marques absente : l'avis sensible est soldé quand même (point de sauvegarde), et la copie reste", async () => {
+    const c = await inscrire(MAJEUR, "Licence 3", "Droit")
+    await tourCopie(c.cookie)
+    const { tour_id: detresse } = await poserQuestion(c.cookie)
+    await base().query("ALTER TABLE conversations_ecartees RENAME TO conversations_ecartees_cachee")
+    try {
+      expect(await avis(detresse, { sensible: true, theme: "hors_sujet" })).toBe(200)
+      expect((await base().query("SELECT etat FROM tours WHERE tour_id = $1", [detresse])).rows[0].etat).toBe("solde")
+    } finally {
+      await base().query("ALTER TABLE conversations_ecartees_cachee RENAME TO conversations_ecartees")
+    }
+  })
+})
+
 describe("le bit du billet (12.1)", () => {
   it("variable posée : vrai pour un majeur, faux après décoche, absent pour un visiteur ; variable absente : absent", async () => {
     const c = await inscrire(MAJEUR, "Licence 3", "Droit")
