@@ -5,6 +5,8 @@
  * `CLAIRIERE_COMPTAGE=on` ouvre l'écriture. Absente ou autre valeur : rien n'est écrit, l'avis v2 est soldé comme un v1. À poser après la
  * migration 0012 jouée en prod et la politique qui le dit (conception, section 6).
  */
+import { randomUUID } from "node:crypto"
+
 import type { PoolClient } from "pg"
 
 import type { Comptage } from "./avis"
@@ -42,9 +44,10 @@ export async function ecrireComptage(c: Client, t: Pick<LigneTour, "compte_id">,
 
 async function insererComptage(c: Client, t: Pick<LigneTour, "compte_id">, a: Avis & { version?: string | null }, k: Comptage): Promise<void> {
   await c.query(
-    `INSERT INTO comptages (jour, version, classe, theme, sante_ecartee, outils, fiches_lues, rien_trouve, reformulation, fin, court_circuit, sensible)
-     VALUES ((now() AT TIME ZONE 'Europe/Paris')::date, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
-    [a.version ?? null, await classeDe(c, t.compte_id), k.theme, k.sante_ecartee, k.outils, k.fiches_lues, k.rien_trouve, k.reformulation, a.fin, a.court_circuit, a.sensible],
+    `INSERT INTO comptages (id, jour, version, classe, theme, sante_ecartee, outils, fiches_lues, rien_trouve, reformulation, fin, court_circuit, sensible)
+     VALUES ($12, (now() AT TIME ZONE 'Europe/Paris')::date, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+    // Une clé aléatoire, sans ordre (migration 0012) : jamais un compteur qui suivrait l'ordre des soldes.
+    [a.version ?? null, await classeDe(c, t.compte_id), k.theme, k.sante_ecartee, k.outils, k.fiches_lues, k.rien_trouve, k.reformulation, a.fin, a.court_circuit, a.sensible, randomUUID()],
   )
 }
 

@@ -103,6 +103,38 @@ describe("comptage des tours", () => {
     expect(rows.map((r) => r.column_name)).toEqual(["classe", "court_circuit", "fiches_lues", "fin", "id", "jour", "outils", "reformulation", "rien_trouve", "sante_ecartee", "sensible", "theme", "version"])
   })
 
+  /** Les colonnes qui portent un ordre d'arrivée : séquence, identité, horodatage, ou entier en clé (relecture de Jarvis, 12/11). */
+  const colonnesOrdonnees = async (table: string) =>
+    (await base().query(
+      `SELECT c.column_name FROM information_schema.columns c
+       WHERE c.table_name = $1 AND (c.column_default LIKE 'nextval%' OR c.is_identity = 'YES' OR c.data_type LIKE 'timestamp%' OR c.data_type = 'time without time zone'
+         OR (c.data_type IN ('integer', 'bigint', 'smallint') AND EXISTS (SELECT 1 FROM information_schema.key_column_usage k WHERE k.table_name = c.table_name AND k.column_name = c.column_name)))
+       ORDER BY 1`,
+      [table],
+    )).rows.map((r) => r.column_name)
+
+  it("structurel : aucune colonne ordonnée, ni dans comptages ni dans comptages_signalements ; témoin positif sur une table à bigserial", async () => {
+    expect(await colonnesOrdonnees("comptages")).toEqual([])
+    expect(await colonnesOrdonnees("comptages_signalements")).toEqual([])
+    // Le témoin, dans le même passage : la forme d'avant la relecture (id bigserial) et une heure doivent être vues.
+    await base().query("CREATE TEMP TABLE temoin_ordonne (id bigserial PRIMARY KEY, le timestamptz, theme text)")
+    try {
+      expect(await colonnesOrdonnees("temoin_ordonne")).toEqual(["id", "le"])
+    } finally {
+      await base().query("DROP TABLE temoin_ordonne")
+    }
+  })
+
+  it("la clé d'une ligne est un uuid aléatoire, pas un compteur", async () => {
+    ouvrir()
+    const c = await inscrire()
+    await avis({ v: 2, tour_id: await poserQuestion(c.cookie), ...COMPTAGE })
+    await avis({ v: 2, tour_id: await poserQuestion(c.cookie), ...COMPTAGE })
+    const ids = (await lignes()).map((l) => l.id as string)
+    expect(ids).toHaveLength(2)
+    for (const id of ids) expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
+  })
+
   it("un visiteur est compté « sans_compte »", async () => {
     ouvrir()
     const tour = await poserQuestion(null)
