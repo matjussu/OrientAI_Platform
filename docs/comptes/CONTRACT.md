@@ -1,11 +1,12 @@
-# Contrat commun, comptes et abonnements de Clairière (v1, 05/11/2026)
+# Contrat commun, comptes et abonnements de Clairière (v1, 05/11/2026 ; v2, 12/11/2026)
 
 Écrit par Claudette 1, à relire par Claudette 2 et Jarvis. Il fixe ce que le site et le moteur, et ce que les deux Claudette, se
 promettent. Code lu : site `origin/main` 3c78744, moteur `origin/main` fd17205a, le 05/11. Ce qui n'a pas de mesure est marqué
 « supposé ». Vecteurs : `CONTRACT-vecteurs.json`, généré par `gen_vecteurs_contrat.py`, copié à l'octet dans les deux dépôts sous
 `docs/comptes/`, rejoué par leurs tests. **Un écart entre ce texte et les vecteurs est un défaut du texte.**
 
-Ce qui bouge par rapport à l'étude v2 est listé en section 10.
+Ce qui bouge par rapport à l'étude v2 est listé en section 10. **La v2 (comptage et conversations gardées, 12/11) est en section 12** : elle
+ajoute un champ au billet, des champs à l'avis et une route ; elle ne retire rien de la v1.
 
 ## 1. Qui parle à qui
 
@@ -21,6 +22,8 @@ Navigateur <---------- flux SSE relayé ----------- Site <--------- flux SSE ---
   filtre se pose depuis `src/api`, autour du classifieur (section 3.3).
 
 ## 2. Le billet (site vers moteur)
+
+v2 : un champ facultatif de plus, `relecture` (section 12.1). Le billet reste en `v: 1`.
 
 En-tête sur `POST /v2/answer/stream` et `POST /v2/court` : `X-Clairiere-Billet: v1.<corps>.<sig>`.
 
@@ -149,6 +152,8 @@ façon atomique, avec le quota du moment. Elle ne consomme jamais deux fois. Un 
 **Ce qui ne rend jamais la réservation (revue du 05/11) :** le 409 `BILLET_DEJA_UTILISE` du moteur, car ce même tour est lancé par un envoi parti en même temps ; et l'élève qui coupe pendant que le relais attend le moteur, qui a pu lancer le tour. Un avis reçu sur un tour `rendu` fait foi : ce que le tour a coûté se recompte, sans condition de plafond.
 
 ## 4. L'avis de fin de tour (moteur vers site)
+
+v2 : le site accepte `v: 1` et `v: 2` ; les champs v2 ne décident jamais du solde (section 12.2).
 
 `POST {CLAIRIERE_SITE_URL}/api/v1/moteur/avis`, en-tête `X-Clairiere-Avis: t=<unix>,v1=<hex>`.
 
@@ -337,3 +342,72 @@ C'est C1 qui les ajoute dans `src/lib/api/schemas.ts`, premier commit sur le sit
 - **Rappels de dates :** aucun envoi réel, et rien n'est lu chez Brevo sur `List-Unsubscribe` ni sur la réécriture du lien.
 - **Stripe :** rien ne dépend de lui dans ce contrat, hormis les signatures de `droits.ts`.
 - **Mémoire du moteur après un effacement :** l'état d'une conversation reste en mémoire jusqu'à 2 h après le dernier tour. Depuis la revue du 05/11 il n'est plus lisible que par son sujet (clé `sujet:cid`), mais rien ne l'efface plus tôt. Le site n'appelle pas le moteur à l'effacement.
+
+## 12. v2 : comptage et conversations gardées (12/11/2026)
+
+Ordre 2026-11-12-1325 (site, Claudette 1) et 2026-11-12-1319 (moteur, Claudette 2), via Jarvis. Conception et amendement de travail :
+`_orientai-ref/recuperation-conversations-2026-11-12/` (`CONCEPTION.md`, `CONTRACT.md` sections A à G). Ce texte en est le report : il suit
+les sections A à E **telles qu'amendées** par F et G. Vecteurs : `CONTRACT-vecteurs-relecture.json` (sha256 `86e535325d21`), générés par
+`gen_vecteurs_relecture.py` côté moteur, copiés à l'octet ici, rejoués par `src/lib/comptes/relecture-vecteurs.test.ts`, qui épingle
+l'empreinte : une version changée se revalide. Validation croisée : 12/11, 56 tests sur la version 81f9e59b9ceb, puis la version
+86e535325d21 (copie sans `outils`, réponses aux signalements).
+
+### 12.1 Billet : `relecture`
+
+- Le billet reste en `v: 1` : le vérificateur du moteur (758e27c7) refuse un billet `v: 2` (vecteur BR11). `relecture` est facultatif,
+  absent = faux (BR4) ; présent, il est booléen, sinon le billet est refusé en `forme` (BR8 à BR10).
+- Le site le lève si et seulement si, à l'émission : compte, âge >= 15, case « Aider à améliorer Claire » effective (`relecture.ts` :
+  majeur sans refus, 15-17 ans avec accord, `CLAIRIERE_RELECTURE=on` pour eux). Jamais pour un visiteur ni un témoin (`billet.ts`, BR5,
+  BR6) ; le moteur sert un tel tour sans jamais le copier, avec une anomalie au journal.
+- Le bit n'est qu'une première barrière : le site revérifie tout à la réception d'une copie (12.3).
+
+### 12.2 Avis de fin de tour v2 (route existante `/api/v1/moteur/avis`)
+
+- `v: 2` : tous les champs v1, plus `theme`, `sante_ecartee`, `outils`, `fiches_lues`, `rien_trouve`, `reformulation`.
+- `theme` : `claire`, `parcoursup`, `monmaster`, `admission`, `etudes_sante`, `diplomes`, `reorientation`, `bourses`, `cesure`,
+  `alternance`, `international`, `choisir`, `chances`, `comparer`, `vie_etudiante`, `hors_sujet`. Une crise court-circuitée et une aide
+  seule portent `hors_sujet`, sans appel de classement (E3) ; une détresse avec question est classée.
+- `outils` : noms dans l'ordre, doublons gardés, forme `^[a-z_]{1,40}$`, 40 au plus ; un nom hors catalogue arrive en `inconnu`.
+  `rien_trouve` : le tour a fait au moins une recherche et aucune n'a rendu de résultat (O4).
+- **Le solde ne dépend que des champs v1.** Faux : 400, comme en v1 (AV-R7, AV-R8). Champs v2 illisibles : le tour est soldé comme en
+  v1, aucune ligne de comptage (AV-R1 à AV-R6). Une faute sur un thème ne touche jamais à la facturation.
+- **Ordre de mise en prod imposé** : le site qui accepte v2 d'abord, le moteur ensuite. Variable du moteur `ORIENTIA_RELECTURE` :
+  `off` (défaut, avis v1), `comptage` (avis v2), `copie` (avis v2 et copies) ; une valeur inconnue vaut `off`.
+- Ligne de comptage (site) : thème, santé écartée, classe ou « sans compte », outils, fiches lues, rien trouvé, fin, court-circuit,
+  sensible, reformulation, version, jour. Ni texte, ni id de compte, ni `tour_id`, ni clé de conversation. Gardée sans limite (décision
+  de Matteo 15229 ; supposé : une ligne sans lien n'est pas une donnée personnelle, à confirmer par l'avis juridique).
+
+### 12.3 Copie d'un tour (`POST /api/v1/moteur/copie`)
+
+- Signature comme l'avis, en-tête `x-clairiere-copie`, **secret dédié** `CLAIRIERE_COPIE_SECRET` (CP-R1 : signée avec le secret des avis,
+  401). Corps de 64 Kio au plus (413, CP-R6) ; le moteur ne l'envoie jamais au-delà.
+- Envoyée après un avis rendu 200 du même tour, seulement si : variable `copie`, secret posé, bit levé, classe d'un compte, `fin =
+  normale` (ou hors sujet court-circuité), ni `sensible`, ni santé dans ce tour, ni santé ou détresse plus tôt dans la conversation
+  (table `envois` des vecteurs, 21 cas). Préparée en mémoire, un essai et un second à 5 s, puis oubliée ; rien sur disque chez le moteur.
+- Forme stricte, aucune clé inconnue (CP-R3) : `v: 1`, `tour_id`, `question`, `reponse` (caviardées, la réponse suit la question),
+  `retraits` (les dix étiquettes, toujours toutes, à zéro si rien : `prenom`, `nom`, `email`, `telephone`, `numero`, `etablissement`,
+  `adresse`, `date_naissance`, `employeur`, `lien` ; CP-R4), `theme`, `etapes` (`{outil, args caviardés, n}`, seule source des outils de
+  la copie), `fiches`, `rien_trouve`, `reformulation`, `cout_usd`, `latence_s`, `version`. **Ni `conversation` ni `rang`** : le site les
+  tire du tour (`tours.conversation_hache`, écrite à chaque réservation, `compteur.ts:238` ; l'ordre par l'heure de réception).
+- Côté site, à la réception : revérifier contre la base (compte, âge, case, tour soldé avec cet avis, conversation non marquée), puis
+  écrire chiffré (`CLAIRIERE_CLE_RELECTURE`) avec `cle_eleve` = HMAC(id du compte) et `cle_conversation` = HMAC(`conversation_hache`),
+  secret hors base, jamais le `tour_id`. **Filet** : une adresse e-mail ou un téléphone encore lisibles dans la question, la réponse ou les
+  arguments, et rien n'est écrit (CP-R7, CP-R8) ; compté en « refus du filet » (un contact public d'établissement cité par Claire y tombe
+  aussi : une copie perdue, pas une fuite). Réponse 204 écrite ou refusée par une condition, 400 forme, 401 signature, 413 taille.
+
+### 12.4 Effacements (site)
+
+- Avis `sensible` ou `sante_ecartee` : les copies de la conversation sont effacées **et** la conversation est marquée ; ses copies
+  suivantes sont refusées (la détresse dans `conversations_sensibles`, la santé dans une marque à elle, posée à la réception de l'avis).
+- Tour soldé en panne sans avis (10 minutes) : copies de la conversation effacées et conversation marquée (on ne sait pas s'il était
+  sensible).
+- L'élève décoche, supprime son compte ou est effacé pour inactivité : ses copies (`cle_eleve`), dans la même transaction.
+- 12 mois après la copie : tâche quotidienne.
+
+### 12.5 Signalements (point E1)
+
+- L'abandon est dans l'avis (`fin = quitte`), donc dans la ligne de comptage, sans lien.
+- Le signalement arrive plus tard. Le moteur rend le thème du tour dans sa réponse (`{id, theme}`) ; `inconnu`, 17e valeur, **seulement
+  là** : tour sorti de sa mémoire de 2 h, tour jamais vu, ou moteur en `off` (vecteurs `signalements`). Le site compte les signalements
+  par thème dans un compteur à part, jamais relié à une ligne de comptage ni à un compte.
+
