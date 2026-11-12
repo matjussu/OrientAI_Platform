@@ -38,6 +38,11 @@ export interface DemandeBillet {
   motifPause?: MotifPause
   /** Mode `quota` : une détresse reçoit l'aide seule, sans cerveau (contrat, 2). Un moteur qui ne connaît pas ce champ l'ignore. */
   sansCerveau?: boolean
+  /**
+   * La case « Aider à améliorer Claire » telle qu'elle vaut à l'émission (amendement F, O1) : le billet reste en `v: 1`, le champ est
+   * facultatif, absent = faux, et le moteur ne copie jamais sans lui. Jamais levé pour un visiteur ni un témoin (vecteurs BR5, BR6).
+   */
+  relecture?: boolean
   maintenant?: number
 }
 
@@ -61,6 +66,7 @@ export function billetDuTour(d: DemandeBillet): BilletSigne {
     v: 1, tour_id: tourId, sujet, cid: d.cid, classe: d.classe, mode: d.mode, iat, exp: iat + DUREE_BILLET_S,
     ...(d.motifPause ? { motif_pause: d.motifPause } : {}),
     ...(d.sansCerveau ? { sans_cerveau: true } : {}),
+    ...(d.relecture !== undefined ? { relecture: d.relecture && d.classe !== "sans_compte" && d.classe !== "temoin" } : {}),
   }
   return { billet: signerBillet(charge, secret), tourId, sujet }
 }
