@@ -1,5 +1,8 @@
 # Textes à valider : mineur en attente du parent (ordre 2026-11-11-2130)
 
+**Validé par Matteo le 12/11 (15153) : masquage A (domaine entier), écran du parent A (« Ce lien a expiré », inchangé) ; phrases du bandeau et
+notes validées.** Les options B restent décrites ci-dessous pour mémoire ; l'écran du parent B est porté au BACKLOG.
+
 Pour Matteo, avant toute fusion de la PR #176. Chaque phrase nouvelle ou modifiée est écrite mot pour mot, avec la phrase d'avant en regard. Les exemples
 d'adresse et de date sont ceux d'un vrai cas : `parent@gmail.com`, lien envoyé le 11 novembre 2026 à 21 h 30.
 
@@ -51,4 +54,4 @@ Deux options :
 - **A, sans changement de texte** : l'écran existant, tel quel. « A expiré » n'est pas exact pour un lien annulé, mais la conduite à tenir est la bonne, et l'écran ne dit pas au parent que son enfant a annulé.
 - **B, titre neutre** : « Ce lien n'est plus valable », même phrase dessous. Vrai dans les trois cas (expiré, refusé, annulé). Touche l'écran du parent pour les liens expirés aussi.
 
-Je pars sur A tant que tu n'as pas choisi.
+Choix de Matteo : A.
