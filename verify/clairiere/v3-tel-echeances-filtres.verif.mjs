@@ -13,7 +13,7 @@ import { chromium } from "/home/matteo_linux/projets/.claude/verify-kit/node_mod
 import { writeFileSync } from "node:fs"
 
 const [BASE, SORTIE] = process.argv.slice(2)
-const MOI = { connecte: true, offre: "gratuit", reste: 5, retour_le: null, pause: null, mineur: false, payeur: null, resiliation_le: null, fin_le: null, onboarding: null, email: "camille.martin@exemple.fr", prenom: "camille", classe: "terminale", voie: "generale", notifications: false, appareil_marque: null }
+const MOI = { connecte: true, offre: "gratuit", reste: 5, retour_le: null, pause: null, mineur: false, payeur: null, resiliation_le: null, fin_le: null, onboarding: null, email: "camille.martin@exemple.fr", prenom: "camille", classe: "terminale", voie: "generale", notifications: false, appareil_marque: null, relecture: true, relecture_montree: true }
 const RANGEE = ".cq-tel .filtres"
 const etat = (page) => page.evaluate((sel) => {
   const r = document.querySelector(sel)

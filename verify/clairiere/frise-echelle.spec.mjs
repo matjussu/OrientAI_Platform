@@ -18,7 +18,7 @@
 import { test, expect } from "/home/matteo_linux/projets/.claude/verify-kit/test.mjs"
 import { settle } from "/home/matteo_linux/projets/.claude/verify-kit/harness.mjs"
 
-const MOI = { connecte: true, offre: "gratuit", reste: 5, retour_le: null, pause: null, mineur: false, payeur: null, resiliation_le: null, fin_le: null, onboarding: null, email: "camille.martin@exemple.fr", prenom: "camille", classe: "terminale", voie: "generale", notifications: false, appareil_marque: null }
+const MOI = { connecte: true, offre: "gratuit", reste: 5, retour_le: null, pause: null, mineur: false, payeur: null, resiliation_le: null, fin_le: null, onboarding: null, email: "camille.martin@exemple.fr", prenom: "camille", classe: "terminale", voie: "generale", notifications: false, appareil_marque: null, relecture: true, relecture_montree: true }
 const PROFIL = JSON.stringify({ version: 1, profile: { firstName: "Camille", audience: "lyceen" } })
 
 /** Part de pixels différents admise : 0,2 %, plus serré que le kit (1 %), voir l'en-tête. */

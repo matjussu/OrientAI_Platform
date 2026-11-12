@@ -33,7 +33,7 @@ const lire = (f) => JSON.parse(readFileSync(new URL(f, import.meta.url), "utf8")
 const ECRANS = Object.keys(lire("../../src/components/parcours/gen/etats-ecrans.gen.json"))
 const EXCEPTIONS = lire("./v3-a11y-exceptions.json").exceptions
 const cle = (format, ecran, regle, cible) => `${format}|${ecran}|${regle}|${cible}`
-const MOI = { connecte: true, offre: "gratuit", reste: 5, retour_le: null, pause: null, mineur: false, payeur: null, resiliation_le: null, fin_le: null, onboarding: null, email: "lea@exemple.fr", prenom: "Léa", classe: "terminale", voie: "generale", notifications: false, appareil_marque: null }
+const MOI = { connecte: true, offre: "gratuit", reste: 5, retour_le: null, pause: null, mineur: false, payeur: null, resiliation_le: null, fin_le: null, onboarding: null, email: "lea@exemple.fr", prenom: "Léa", classe: "terminale", voie: "generale", notifications: false, appareil_marque: null, relecture: true, relecture_montree: true }
 const t = "2026-11-07T09:00:00.000Z"
 const CONV = JSON.stringify({ version: 2, conversations: [{ id: "c1", title: "Licence ou BUT en informatique ?", createdAt: t, updatedAt: t, messages: [{ id: "m1", role: "user", content: "Licence ou BUT en informatique ?", createdAt: t }, { id: "m2", role: "assistant", content: "Les deux mènent à l'informatique.", createdAt: t }] }] })
 const PAGES = ["/", "/echeances", "/mes-possibilites", "/reglages", "/rendez-vous", "/compte", "/conversation/c1"]

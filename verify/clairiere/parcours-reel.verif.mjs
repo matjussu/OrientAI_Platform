@@ -31,7 +31,7 @@ async function launchPage({ device }) {
 
 const BASE = process.env.BASE || "http://localhost:4421"
 
-const moiDe = (o) => ({ connecte: true, offre: "gratuit", reste: 5, retour_le: null, pause: null, mineur: false, payeur: null, resiliation_le: null, fin_le: null, onboarding: null, email: "lea@exemple.fr", prenom: "Léa", classe: "Terminale", voie: "Générale", notifications: false, appareil_marque: null, ...o })
+const moiDe = (o) => ({ connecte: true, offre: "gratuit", reste: 5, retour_le: null, pause: null, mineur: false, payeur: null, resiliation_le: null, fin_le: null, onboarding: null, email: "lea@exemple.fr", prenom: "Léa", classe: "Terminale", voie: "Générale", notifications: false, appareil_marque: null, relecture: !o?.mineur, relecture_montree: !o?.mineur, ...o })
 
 async function session(reponses = {}, device = { width: 390, height: 844 }) {
   const s = await launchPage({ device })

@@ -18,6 +18,8 @@ export type Moi = {
   classe: string | null
   voie: string | null
   notifications: boolean
+  relecture: boolean
+  relecture_montree: boolean
   appareil_marque: string | null
 }
 
@@ -39,7 +41,7 @@ export const envoyerCode = (email: string) => appel("/api/auth/email-otp/send-ve
 
 export const verifierCode = (email: string, otp: string) => appel("/api/auth/sign-in/email-otp", { method: "POST", body: JSON.stringify({ email, otp }) })
 
-export const modifierProfil = (champs: Partial<{ naissance: string; classe: string; voie: string; prenom: string; notifications: boolean; fini: boolean }>) =>
+export const modifierProfil = (champs: Partial<{ naissance: string; classe: string; voie: string; prenom: string; notifications: boolean; relecture: boolean; fini: boolean }>) =>
   appel("/api/v1/profil", { method: "PATCH", body: JSON.stringify(champs) })
 
 export async function lireMoi(): Promise<Moi | null> {

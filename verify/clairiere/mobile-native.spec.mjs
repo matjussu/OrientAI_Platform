@@ -17,7 +17,7 @@
 import { test, expect } from "/home/matteo_linux/projets/.claude/verify-kit/test.mjs"
 import { settle } from "/home/matteo_linux/projets/.claude/verify-kit/harness.mjs"
 
-const moiDe = (o = {}) => ({ connecte: true, offre: "gratuit", reste: 5, retour_le: null, pause: null, mineur: false, payeur: null, resiliation_le: null, fin_le: null, onboarding: null, email: "camille.martin@exemple.fr", prenom: "Camille", classe: "terminale", voie: "generale", notifications: false, appareil_marque: null, ...o })
+const moiDe = (o = {}) => ({ connecte: true, offre: "gratuit", reste: 5, retour_le: null, pause: null, mineur: false, payeur: null, resiliation_le: null, fin_le: null, onboarding: null, email: "camille.martin@exemple.fr", prenom: "Camille", classe: "terminale", voie: "generale", notifications: false, appareil_marque: null, relecture: !o?.mineur, relecture_montree: !o?.mineur, ...o })
 const CONTRAT = { reference: "CL-TEST-1", offre: "mois", libelle: "Clairière Premium", achete_le: "2026-11-05", jusqu_au: "2026-11-19", demarrage_immediat: true, fin_mois_paye: "2026-12-05" }
 const RETRACTATION = { possible: true, contrat: CONTRAT, prenom: "Camille", email: "camille.martin@exemple.fr" }
 const TOLERANCE = { maxDiffPixels: 0 }

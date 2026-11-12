@@ -15,7 +15,7 @@ const [BASE, OUT, PHASE] = process.argv.slice(2)
 if (!["avant", "apres"].includes(PHASE)) throw new Error("phase : avant ou apres")
 mkdirSync(OUT, { recursive: true })
 
-const MOI = { connecte: true, offre: "gratuit", reste: 5, retour_le: null, pause: null, mineur: false, payeur: null, resiliation_le: null, fin_le: null, onboarding: null, email: "eleve@exemple.fr", prenom: "léa", classe: "terminale", voie: "generale", notifications: false, appareil_marque: null }
+const MOI = { connecte: true, offre: "gratuit", reste: 5, retour_le: null, pause: null, mineur: false, payeur: null, resiliation_le: null, fin_le: null, onboarding: null, email: "eleve@exemple.fr", prenom: "léa", classe: "terminale", voie: "generale", notifications: false, appareil_marque: null, relecture: true, relecture_montree: true }
 const VISITEUR = { ...MOI, connecte: false, prenom: null, email: null }
 const conv = (id, titre, quand) => ({ id, title: titre, createdAt: quand, updatedAt: quand, messages: [{ id: `${id}u`, role: "user", content: titre, createdAt: quand }, { id: `${id}a`, role: "assistant", content: "Réponse.", createdAt: quand }] })
 const HISTORIQUE = JSON.stringify({ version: 2, conversations: [

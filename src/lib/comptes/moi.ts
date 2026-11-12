@@ -7,6 +7,7 @@ import { base } from "./base"
 import { cleDuCompte, dechiffrer } from "./chiffre"
 import { droitOuvert } from "./droits"
 import { etapeDe, lireProfil, prenomDe } from "./profil"
+import { etatRelecture } from "./relecture"
 import { compteDepuisSession } from "./session"
 
 export interface EtatCompteur {
@@ -28,6 +29,9 @@ export interface Moi extends EtatCompteur {
   classe: string | null
   voie: string | null
   notifications: boolean
+  /** La case « Aider à améliorer Claire » telle qu'elle vaut, et si elle est montrée à ce compte (`relecture.ts`). */
+  relecture: boolean
+  relecture_montree: boolean
   appareil_marque: string | null
 }
 
@@ -35,7 +39,7 @@ const iso = (d: Date | null | undefined) => (d ? new Date(d).toISOString() : nul
 
 export const MOI_SANS_COMPTE: Moi = {
   connecte: false, offre: "gratuit", reste: 1, retour_le: null, pause: null, mineur: null, payeur: null, resiliation_le: null, fin_le: null,
-  onboarding: null, email: null, prenom: null, classe: null, voie: null, notifications: false, appareil_marque: null,
+  onboarding: null, email: null, prenom: null, classe: null, voie: null, notifications: false, relecture: false, relecture_montree: false, appareil_marque: null,
 }
 
 export async function lireMoi(
@@ -45,7 +49,7 @@ export async function lireMoi(
 ): Promise<Moi> {
   const compte = await compteDepuisSession(entetes)
   if (!compte) return { ...MOI_SANS_COMPTE, ...(await compteur({ compteId: null, premium: false })) }
-  const [profil, droit] = await Promise.all([lireProfil(compte.id), droitOuvert(compte.id)])
+  const [profil, droit, relecture] = await Promise.all([lireProfil(compte.id), droitOuvert(compte.id), etatRelecture(compte.id)])
   // Une seule écriture par jour de Paris au plus : sert à l'effacement après 12 mois sans connexion, et au nombre d'actifs du jour de la console
   // (`activite_jours`, migration 0007), compté dans la même requête : un compte compte une fois par jour, et aucune ligne par élève ne garde ses jours.
   await base().query(
@@ -72,6 +76,8 @@ export async function lireMoi(
     classe: profil?.classe ?? null,
     voie: profil?.voie ?? null,
     notifications: profil?.notifications ?? false,
+    relecture: relecture.relecture,
+    relecture_montree: relecture.montree,
     appareil_marque: marque(compte.id),
   }
 }

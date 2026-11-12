@@ -37,7 +37,7 @@ const seulement = process.env.SEULEMENT ? new RegExp(process.env.SEULEMENT) : nu
 const lire = (f) => JSON.parse(readFileSync(new URL(f, import.meta.url), "utf8"))
 const ECRANS = Object.keys(lire("../../src/components/parcours/gen/etats-ecrans.gen.json")).filter((e) => (ORDI ? !e.endsWith("-tel") : e.endsWith("-tel")))
 
-const moiDe = (o = {}) => ({ connecte: true, offre: "gratuit", reste: 5, retour_le: null, pause: null, mineur: false, payeur: null, resiliation_le: null, fin_le: null, onboarding: null, email: "camille.martin@exemple.fr", prenom: "Camille", classe: "terminale", voie: "generale", notifications: false, appareil_marque: null, ...o })
+const moiDe = (o = {}) => ({ connecte: true, offre: "gratuit", reste: 5, retour_le: null, pause: null, mineur: false, payeur: null, resiliation_le: null, fin_le: null, onboarding: null, email: "camille.martin@exemple.fr", prenom: "Camille", classe: "terminale", voie: "generale", notifications: false, appareil_marque: null, relecture: !o?.mineur, relecture_montree: !o?.mineur, ...o })
 const t = "2026-11-07T09:00:00.000Z"
 const CONV = JSON.stringify({ version: 2, conversations: [{ id: "c1", title: "Licence ou BUT en informatique ?", createdAt: t, updatedAt: t, messages: [{ id: "m1", role: "user", content: "Licence ou BUT en informatique ?", createdAt: t }, { id: "m2", role: "assistant", content: "Les deux mènent à l'informatique.", createdAt: t }] }] })
 const PROFIL = JSON.stringify({ version: 1, profile: { firstName: "Camille", audience: "lyceen" } })

@@ -32,7 +32,7 @@ const dire = (ok, nom, detail = "") => {
   if (!ok) rouges++
   if (!ok) console.log(`FAIL ${nom}${detail ? " : " + detail : ""}`)
 }
-const MOI = { connecte: true, offre: "gratuit", reste: 5, retour_le: null, pause: null, mineur: false, payeur: null, resiliation_le: null, fin_le: null, onboarding: null, email: "lea@exemple.fr", prenom: "Léa", classe: "Terminale", voie: "Générale", notifications: false, appareil_marque: null }
+const MOI = { connecte: true, offre: "gratuit", reste: 5, retour_le: null, pause: null, mineur: false, payeur: null, resiliation_le: null, fin_le: null, onboarding: null, email: "lea@exemple.fr", prenom: "Léa", classe: "Terminale", voie: "Générale", notifications: false, appareil_marque: null, relecture: true, relecture_montree: true }
 const nav = await chromium.launch()
 for (const [w, h] of TAILLES) {
   const ctx = await nav.newContext({ viewport: { width: w, height: h }, reducedMotion: "reduce" })
