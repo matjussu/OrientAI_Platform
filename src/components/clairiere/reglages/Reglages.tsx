@@ -192,6 +192,8 @@ const FONDU_BAS = { position: "absolute", left: "0", right: "0", bottom: "0", he
 // ---------- Blocs ----------
 
 function Vous({ page, tel }: { page: Page; tel: boolean }) {
+  // « Retirer » masqué quand le champ est vide : rien à retirer (décision D7, Matteo 15138).
+  const avecPrenom = page.prenom.trim() !== ""
   const champ = <input className="prenom-r" type="text" value={page.prenom} onChange={(e) => page.changerPrenom(e.target.value)} onBlur={page.quitterPrenom} aria-label="Prénom" style={tel ? { flex: "1", width: "auto" } : undefined} />
   return (
     <section className="regl-bloc" aria-labelledby={tel ? "g-vous-tel" : "g-vous"}>
@@ -204,9 +206,11 @@ function Vous({ page, tel }: { page: Page; tel: boolean }) {
             </span>
             <div style={{ display: "flex", alignItems: "center", gap: "8px", alignSelf: "stretch" }}>
               {champ}
-              <button className="btn-lien" type="button" onClick={page.retirerPrenom}>
-                Retirer
-              </button>
+              {avecPrenom && (
+                <button className="btn-lien" type="button" onClick={page.retirerPrenom}>
+                  Retirer
+                </button>
+              )}
             </div>
           </div>
         ) : (
@@ -215,9 +219,11 @@ function Vous({ page, tel }: { page: Page; tel: boolean }) {
               <b>Prénom</b>
             </span>
             {champ}
-            <button className="btn-lien" type="button" style={{ marginLeft: "-10px" }} onClick={page.retirerPrenom}>
-              Retirer
-            </button>
+            {avecPrenom && (
+              <button className="btn-lien" type="button" style={{ marginLeft: "-10px" }} onClick={page.retirerPrenom}>
+                Retirer
+              </button>
+            )}
           </div>
         )}
       </div>

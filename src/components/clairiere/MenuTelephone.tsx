@@ -205,7 +205,9 @@ export function MenuTelephone() {
                   style={CARTE_QUESTION}
                 >
                   <span className="mt-q-jour" style={{ fontSize: "12px", fontWeight: "700", letterSpacing: ".03em", color: "#9DB497" }}>{libelleJour(c.updatedAt, aujourdhui)}</span>
-                  <span style={{ fontSize: "15.5px", fontWeight: "700", lineHeight: "1.3" }}>{c.title}</span>
+                  {/* Un lien collé n'a aucune espace : il passe à la ligne n'importe où au lieu de sortir de sa carte (casse 12 du
+                      rapport break-ui, ordre 2026-11-11-2131). */}
+                  <span style={{ fontSize: "15.5px", fontWeight: "700", lineHeight: "1.3", overflowWrap: "anywhere" }}>{c.title}</span>
                   <span className="mt-q-suite" style={{ marginTop: "auto", display: "inline-flex", alignItems: "center", gap: "5px", fontSize: "13px", color: "#CFDCC6" }}>
                     Reprendre
                     <IcoFlecheDroite taille={14} />

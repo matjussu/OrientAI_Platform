@@ -4,6 +4,51 @@ Créé le 15/10/2026 (phase A de l'ordre 2026-10-15-1634) : le dépôt n'en avai
 (`git ls-tree -r --name-only origin/main | grep -i backlog` vide). Chaque item cite la mesure qui l'ouvre. Un item se
 ferme avec la mesure qui le ferme.
 
+## Pires cas break-ui, casses 3 à 14 et décisions D1 à D7 (ordre 2026-11-11-2131)
+
+Rapport de Claudette 1 (`_orientai-ref/retouches-ecrans-2026-11-10/break-ui/RAPPORT.md`) ; go de Matteo (15138) : lot 1 A
+(casses 3 à 14), recommandations D1 à D7 acceptées, D6 mot pour mot. Mesure : les 212 cas de la bascule (branche locale
+`maquette/break-ui`, jamais poussée) rejoués sur main (ca29295) puis sur cette branche, relevés comparés par
+`verify/clairiere/break-ui.compare.py` ; planches avant / après, relevés et comparaison :
+`.../break-ui/correctifs/`. Défilement de côté 0 avant, 0 après ; textes hors de la fenêtre 603 puis 568 ; coupés
+538 puis 494 ; chevauchements 707 puis 603 (signaux, relus sur l'image : les hausses restantes sont des titres de la
+barre comptés avec leur partie rognée par le défilement de la liste ou la coupe à deux lignes, aucune à l'écran).
+Régression visuelle des cas corrigés : `verify/clairiere/break-ui.spec.mjs` (levier `SABOTAGE=avant`).
+
+- **Fermé, casse 3** (Mon compte à 1024 px, libellés lettre par lettre) : libellé à la largeur de son plus long mot, la
+  ligne passe à la ligne (`compte.css`). Relu sur la capture du rejeu, planche `03-compte-1024`.
+- **Fermé, casse 4** (« Changer » hors écran, adresse longue) : « Changer » passe sous l'adresse quand les deux ne tiennent
+  pas, l'adresse ne se coupe que si elle dépasse seule la ligne. Planches `04-*` (390, 1024, capitales à 320).
+- **Fermé, casses 5, 8, 9** (Réglages) : champ du prénom qui cède sa place, sélecteur et boutons d'effacement qui passent
+  à la ligne, tuile « Très grand » sur deux lignes (`v3-compte.css`). Planches `05-*`, `08-*`, `09-*`.
+- **Fermé, casse 6** (Envoyer hors écran à 320 px) : la zone du milieu de l'accueil se coupe, jamais le champ. Planche
+  `06-accueil-320`.
+- **Fermé, casse 7** (deux dates aujourd'hui sur la frise) : un seul drapeau par jour, « Échange en visio avec Matteo ·
+  Ouverture des vœux » (`grouperParJour`, test `CLAIRIERE_SABOTAGE=jour` rouge). Planches `07-*`.
+- **Fermé, casses 10 à 13** : points de suspension et nom au survol sur les barres d'Échéances ; « ? » insécable ; lien
+  collé qui passe à la ligne dans sa carte ; tuiles du menu en corps réduit sous 360 px. Planches `10-*` à `13-*`.
+- **Fermé, casse 14 et D5** : prénom de plus de 20 caractères, salut à 75 % de sa taille, et 720 px au plus à
+  l'ordinateur (deux lignes à 1536 px, loin du vol d'oiseaux) ; prénom jamais raccourci. Planches `14-D5-*`.
+- **Fermé, D1** : même jour, le rendez-vous d'abord (`prochainesDates`, test `CLAIRIERE_SABOTAGE=d1` : 2 rouges).
+- **Fermé, D2** : rendez-vous retiré à sa fin (début + durée, 20 min sans durée), plus à minuit (`d2` : 4 rouges).
+- **Fermé, D3** : étape fermée sans être cochée gardée 7 jours, « FERMÉ LE 11 mars » / « Fermé le 11 mars », à l'encre
+  secondaire (`etapesDeLaListe`, `d3` : 2 rouges).
+- **Fermé, D4** : titres de la barre sur deux lignes au plus, coupe posée sur le texte (`.hist-t`) : sur le lien, sa marge
+  laissait voir la troisième ligne. Baselines `barre-calme-*-historique` et `*-reglages` reprises (seule la barre change).
+- **Fermé, D6** : « Bravo ! Tout est fait pour cette année. » en tête quand toutes les étapes sont cochées (`d6` : 1 rouge).
+- **Fermé, D7** : « Retirer » masqué quand le champ du prénom est vide (test du composant).
+- **Fermé, I1 et I2** (inatteignables) : étiquette de démarche qui passe à la ligne dans sa colonne. **I3, en partie** :
+  à 1536 px, plus aucun texte hors du cadre (dates du même jour réunies) ; à 1024 px, plus de défilement de côté (drapeau
+  borné au plus grand côté de son soleil), mais « 2 juin » et « 4 juin » se chevauchent encore, comme sur main : trois
+  dates en 3 jours n'ont pas de place au corps réduit. Ouvert, inatteignable avec le calendrier livré.
+- **Ouvert, I4** (inatteignable) : classe inconnue, « Niveau d'étude » affiche « Seconde ». Même cause que la classe en
+  minuscules (entrée « Classe en minuscules » plus bas) ; non traité dans ce lot. La doublure de `break-ui.spec.mjs`
+  écrit « Terminale » pour ne pas figer ce défaut dans ses baselines.
+- **Ouvert, fragile** : Réglages à 1024 px en Très grand + dyslexie, « grand » dépasse de sa tuile (déjà coupé sur main ;
+  hors des 14 casses). Corps des tuiles à régler sur leur largeur, à décider.
+- **Ouvert, vu au rejeu** : carte de compte de la barre, prénom de 30 lettres sur 4 lignes (« Marie- / Clémentine- /
+  Bernadette- / Louna »), déjà sur main ; hors des 14 casses.
+
 ## Téléphone, audit mobile-native et défauts 1 et 2 (ordres 2026-11-11-1836 et 1856)
 
 Audit en lecture du 11/11 (`_orientai-ref/retouches-ecrans-2026-11-10/mobile-native/RAPPORT.md`) ; go de Matteo (15120)
@@ -23,12 +68,14 @@ sur 1 et 2. Mesures au rendu : `verify/clairiere/mobile-native.verif.mjs` (75 é
   police seule), et toutes les scènes du parcours : écrans légaux (paiement, accord du parent, conditions), mais aussi le
   Mur après inscription (visite, épuisé, premium) et les étapes de l'inscription. Liste mesurée :
   `correctifs/tableau.md`. L'étendre au Mur et à l'inscription : correctif court, à décider.
-- **Ouvert, 3 (survols collés après un toucher) :** 6 effets, 31 règles sans garde dans des feuilles générées
-  (`parcours.css`, `compte.css`, `rdv.css`) et les dessins de filière (`v3-inscription.css:159-185`) ; liste et méthode :
-  `mobile-native/SURVOLS.md`. Attend les gestes 5 et 13 de Matteo.
+- **Non gênant, non corrigé, 3 (survols collés après un toucher) :** 6 effets, 31 règles sans garde dans des feuilles
+  générées (`parcours.css`, `compte.css`, `rdv.css`) et les dessins de filière (`v3-inscription.css:159-185`) ; liste et
+  méthode : `mobile-native/SURVOLS.md`. Reclassé le 11/11 sur les gestes de Matteo sur son iPhone (13 sur 13, Telegram
+  15136) : non visibles chez lui, il ne les fait pas corriger. À rouvrir si un élève les voit.
 - **Ouvert, 4 (touche du clavier) :** 0 `enterKeyHint` (`grep -rn enterKeyHint src`) ; la touche « retour » envoie la
   question. Proposé : `send` sur les champs de question, `search` sur Vos questions.
-- **Ouvert, aperçu de lien à l'appui long** sur les cartes et tuiles : à décider (geste 8).
+- **Fermé, gardé : aperçu de lien à l'appui long** sur les cartes et tuiles. Décision de Matteo sur son iPhone (geste 8,
+  Telegram 15136, 11/11) : l'aperçu reste, rien à changer.
 - **Non rejoué :** le champ de Signaler (déjà à 16 px depuis le 16/10, `coquille.css`) : la réponse de démonstration
   n'a pas de bouton Signaler. L'appui à 0,97 au téléphone (ligne « à décider » plus bas) reste ouvert : les retours
   ajoutés sont des couleurs, sans échelle.
