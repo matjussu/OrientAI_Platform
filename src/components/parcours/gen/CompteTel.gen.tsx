@@ -451,7 +451,9 @@ export default function CompteTel({ v }: { v: any }) {
                               {"Aider à améliorer Claire"}
                             </b>
                             <small>
-                              {"Une relecture de vos échanges avec Claire, sans votre nom ni ce qui vous identifie. Jamais pour entraîner un modèle."}
+                              <a href="/confidentialite#section-4" style={{ color: "inherit", textDecoration: "underline" }}>
+                                {"En savoir plus"}
+                              </a>
                             </small>
                           </span>
                           <button className="inter-r" type="button" role="switch" aria-checked={v.relecture_txt} onClick={v.bascule_relecture} aria-label="Aider à améliorer Claire" />

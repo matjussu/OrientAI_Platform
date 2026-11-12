@@ -43,7 +43,7 @@ for (const [largeur, hauteur] of [[1536, 695], [390, 844]]) {
         await expect(bloc).toContainText("Vos questions ne sont jamais relues")
       } else {
         await expect(interrupteur).toHaveAttribute("aria-checked", nom === "majeur" ? "true" : "false")
-        await expect(bloc).toContainText("sans votre nom ni ce qui vous identifie")
+        await expect(bloc.getByRole("link", { name: "En savoir plus" })).toHaveAttribute("href", "/confidentialite#section-4")
       }
       await expect(bloc).not.toContainText("anonymis")
       await expect(bloc).toHaveScreenshot(`relecture-${largeur}-${nom}.png`, { threshold: SEUIL })

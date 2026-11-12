@@ -29,7 +29,12 @@ export function markdownVersHtml(md: string): string {
     }
     const titre = l.match(/^(#{1,3})\s+(.*)$/)
     if (titre) {
-      sortie.push(`<h${titre[1].length}>${enLigne(titre[2])}</h${titre[1].length}>`)
+      // Une section numérotée (« ## 4. Qui reçoit vos données ») porte une ancre stable, `section-4` : Mon compte y renvoie depuis la case
+      // « Aider à améliorer Claire » (décision de Matteo 15229). Le numéro, pas le titre : reformuler un titre ne casse aucun lien.
+      // `data-ancre`, pas `id` : la page rend le texte deux fois (ordinateur et téléphone), un `id` y serait en double et le navigateur
+      // viserait la copie cachée (mesuré le 12/11 : au téléphone, rien ne défilait). `PageLegale` fait défiler jusqu'à la copie visible.
+      const num = titre[1].length === 2 ? /^(\d+)\.\s/.exec(titre[2]) : null
+      sortie.push(`<h${titre[1].length}${num ? ` data-ancre="section-${num[1]}"` : ""}>${enLigne(titre[2])}</h${titre[1].length}>`)
       i++
       continue
     }
