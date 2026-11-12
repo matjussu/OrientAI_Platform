@@ -16,7 +16,7 @@ import type { PoolClient } from "pg"
 import { alerterMatteo } from "./alertes"
 import { signatureValide } from "./avis"
 import { base, transaction } from "./base"
-import { chiffrer } from "./chiffre"
+import { chiffrer, dechiffrer } from "./chiffre"
 import { lireCopie } from "./copie"
 import { conversationSensible } from "./conversations"
 import { etatRelecture, relectureOuverte } from "./relecture"
@@ -43,6 +43,12 @@ function cleTexte(): Buffer {
 }
 /** Le contexte lie le texte à sa place : recopié sur une autre ligne, il ne se déchiffre plus. */
 export const contexteCopie = (cleConv: string, rang: number) => `copie:${cleConv}:${rang}`
+
+/** Le texte d'une copie, pour la page Relecture (console/relecture.ts) : côté site seulement, la console n'a jamais cette clé. */
+export const dechiffrerCopie = (contenu: string, cleConv: string, rang: number) => JSON.parse(dechiffrer(contenu, cleTexte(), contexteCopie(cleConv, rang)))
+
+/** Exporté pour la page Relecture (le refus « fuite »). */
+export const compterRefusRelecture = (c: Client, motif: string) => compterRefus(c, motif)
 
 async function compterRefus(c: Client, motif: string): Promise<void> {
   await c.query(

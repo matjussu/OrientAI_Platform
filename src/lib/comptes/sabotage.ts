@@ -69,6 +69,8 @@ export type Sabotage =
   | "copie_apres_detresse" // une copie s'écrit dans une conversation marquée (détresse, santé, panne)
   | "decocher_sans_effacer" // décocher la case laisse les copies
   | "copie_en_clair" // le texte d'une copie est écrit sans chiffrement
+  | "relecture_lecture_sans_journal" // lire une conversation gardée ne laisse pas de ligne au journal
+  | "relecture_fuite_partielle" // « fuite » ne retire qu'un tour de la conversation
 
 /** Posé par erreur en production, un levier n'y fait rien : l'âge ou l'effacement ne tiennent pas à l'absence d'une variable. Sous vitest, le test du refus en production a besoin de `courriel_prod_affiche`. */
 export const sabotage = (s: Sabotage) => process.env.CLAIRIERE_SABOTAGE_COMPTES === s && (process.env.VERCEL_ENV !== "production" || Boolean(process.env.VITEST))

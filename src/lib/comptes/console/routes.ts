@@ -20,6 +20,7 @@ import { etatTacheQuotidienne } from "../taches"
 import { etatBase, sujetDuCompte } from "../outil"
 import { lireCodes, lireCompte, lireComptes, lireCourbes, lireDemandes, lireJournal, lireTableau, estOffre } from "./lectures"
 import { demanderCode, exigerSecret, exigerSession, fermerSession, journaliser, verifierCode } from "./porte"
+import { annoterTour, estCle, lireGardee, listerGardees, retirerPourFuite, STATUTS } from "./relecture"
 
 export const consoleAdmin = new Hono()
 
@@ -84,6 +85,51 @@ consoleAdmin.get("/demandes", async (c) =>
   c.json(await lireDemandes({ semaines: Number(c.req.query("semaines") ?? 12) || 12, classe: c.req.query("classe")?.slice(0, 40) ?? null, version: c.req.query("version")?.slice(0, 64) ?? null })),
 )
 consoleAdmin.get("/journal", async (c) => c.json(await lireJournal(Number(c.req.query("limite") ?? 200) || 200)))
+
+// Relecture (ordre 2026-11-12-1325) : les conversations GARDÉES, jamais celles des comptes. La liste n'a pas de texte, comme /comptes ; lire
+// une conversation, l'annoter ou la retirer pour fuite s'écrit au journal, sans compte (rien ici ne mène à un compte).
+consoleAdmin.get("/relecture", async (c) =>
+  c.json(await listerGardees({ theme: c.req.query("theme")?.slice(0, 40) ?? null, classe: c.req.query("classe")?.slice(0, 40) ?? null, version: c.req.query("version")?.slice(0, 64) ?? null, page: Number(c.req.query("page") ?? 1) || 1 })),
+)
+consoleAdmin.get("/relecture/:cle", async (c) => {
+  const cle = c.req.param("cle")
+  if (!estCle(cle)) return c.json(INCONNU, 404)
+  return repondre(
+    () => (sabotage("relecture_lecture_sans_journal") ? transaction : (t: Parameters<typeof transaction>[0]) => geste({ action: "lecture_relecture", details: { conversation: cle.slice(0, 12) } }, t))(async (t) => {
+      const conv = await lireGardee(t, cle)
+      if (!conv) throw new Introuvable()
+      return conv
+    }),
+    (conv) => Response.json(conv),
+  )
+})
+const AnnotationSchema = z.object({ rang: z.number().int().min(1), note: z.string().max(2000).nullable().optional(), statut: z.enum(STATUTS).nullable().optional() }).strict()
+consoleAdmin.post("/relecture/:cle/annoter", async (c) => {
+  const cle = c.req.param("cle")
+  const lu = AnnotationSchema.safeParse(await c.req.json().catch(() => null))
+  if (!estCle(cle)) return c.json(INCONNU, 404)
+  if (!lu.success || (lu.data.note === undefined && lu.data.statut === undefined)) return c.json(INVALIDE, 400)
+  const { rang, ...a } = lu.data
+  return repondre(
+    () => geste({ action: "annotation_relecture", details: { conversation: cle.slice(0, 12), rang, ...(a.statut !== undefined ? { statut: a.statut } : {}), ...(a.note !== undefined ? { note: a.note === null ? "effacée" : "écrite" } : {}) } }, async (t) => {
+      if (!(await annoterTour(t, cle, rang, a))) throw new Introuvable()
+      return true
+    }),
+    () => Response.json({ ok: true }),
+  )
+})
+consoleAdmin.post("/relecture/:cle/fuite", async (c) => {
+  const cle = c.req.param("cle")
+  if (!estCle(cle)) return c.json(INCONNU, 404)
+  return repondre(
+    () => geste({ action: "fuite_relecture", details: { conversation: cle.slice(0, 12) } }, async (t) => {
+      const n = await retirerPourFuite(t, cle)
+      if (!n) throw new Introuvable()
+      return n
+    }),
+    (n) => Response.json({ ok: true, tours_effaces: n }),
+  )
+})
 
 /** Une écriture et sa ligne de journal ensemble. Sous le levier, le journal part avant, hors de la transaction : un geste raté en laisserait une. */
 async function geste<T>(entree: Parameters<typeof journaliser>[1], travail: (c: Parameters<Parameters<typeof transaction>[0]>[0]) => Promise<T>): Promise<T> {
