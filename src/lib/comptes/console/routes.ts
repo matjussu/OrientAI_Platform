@@ -18,7 +18,7 @@ import { offreDuCompte } from "../offres"
 import { sabotage } from "../sabotage"
 import { etatTacheQuotidienne } from "../taches"
 import { etatBase, sujetDuCompte } from "../outil"
-import { lireCodes, lireCompte, lireComptes, lireCourbes, lireJournal, lireTableau, estOffre } from "./lectures"
+import { lireCodes, lireCompte, lireComptes, lireCourbes, lireDemandes, lireJournal, lireTableau, estOffre } from "./lectures"
 import { demanderCode, exigerSecret, exigerSession, fermerSession, journaliser, verifierCode } from "./porte"
 
 export const consoleAdmin = new Hono()
@@ -79,6 +79,10 @@ consoleAdmin.get("/comptes/:id", async (c) => {
   return c.json(fiche)
 })
 consoleAdmin.get("/codes", async (c) => c.json(await lireCodes()))
+// « Ce qu'ils demandent » : des agrégats du comptage, jamais une ligne ni un texte. Une lecture d'agrégats, comme /tableau : pas de journal.
+consoleAdmin.get("/demandes", async (c) =>
+  c.json(await lireDemandes({ semaines: Number(c.req.query("semaines") ?? 12) || 12, classe: c.req.query("classe")?.slice(0, 40) ?? null, version: c.req.query("version")?.slice(0, 64) ?? null })),
+)
 consoleAdmin.get("/journal", async (c) => c.json(await lireJournal(Number(c.req.query("limite") ?? 200) || 200)))
 
 /** Une écriture et sa ligne de journal ensemble. Sous le levier, le journal part avant, hors de la transaction : un geste raté en laisserait une. */
