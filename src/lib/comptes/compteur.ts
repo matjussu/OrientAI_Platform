@@ -20,6 +20,8 @@ import { lireProfil } from "./profil"
 import { reglages } from "./reglages"
 import { sabotage } from "./sabotage"
 import { compteurActif } from "./interrupteur"
+import { ecarterSansCasser } from "./copies"
+import { etatRelecture, relectureOuverte } from "./relecture"
 
 type Client = Pick<PoolClient, "query">
 
@@ -113,11 +115,15 @@ async function solderPannes(c: Client, sujet: string | null, minutes: number): P
   )
   // Le coût réel n'est pas connu : l'élève ne paie rien, mais un tour lancé a pu coûter. Il reste au compteur de coût et au plafond des visiteurs.
   for (const t of rows) await rendreReservations(c, t, { commercial: true, cout: t.etat_avant !== "lance", plafond: t.etat_avant !== "lance" })
+  // Soldé en panne, sans avis : on ne sait pas s'il était sensible. Les copies de sa conversation partent (contrat, 12.4).
+  for (const t of rows) if (t.conversation_hache) await ecarterSansCasser(c, t.conversation_hache)
   return rows.length
 }
 
 /** Pour une tâche planifiée : les sujets qui ne reviennent pas gardent sinon leurs réservations. */
-export const solderToutesPannes = () => solderPannes(base(), null, reglages().soldePanneMinutes)
+// Dans une transaction : l'effacement des copies d'une conversation se fait sous un point de sauvegarde (copies.ts, `ecarterSansCasser`), qui
+// n'existe qu'en transaction ; et le solde des pannes devient atomique.
+export const solderToutesPannes = () => transaction((c) => solderPannes(c, null, reglages().soldePanneMinutes))
 
 export async function pauseActive(c: Client, sujet: string): Promise<{ motif: "quarante" | "blocage"; leve_le: Date | null } | null> {
   const { rows } = await c.query(`SELECT motif, leve_le FROM pauses WHERE sujet = $1 AND (leve_le IS NULL OR leve_le > now()) ORDER BY id DESC LIMIT 1`, [sujet])
@@ -133,8 +139,8 @@ export type Reservation =
   /** Rafale d'une adresse sans compte : le relais répond sans appeler le moteur, avec l'encart d'aide (contrat, 3.4). */
   | { refus: false; murLocal: true; identite: Identite | null }
 
-function billetDe(entree: string, classe: ClasseBillet, mode: ModeBillet, motif: MotifPause | null, tourCle: string, cid: string, sansCerveau = false) {
-  return billetDuTour({ entreeSujet: entree, classe, mode, tourCle, cid, ...(motif ? { motifPause: motif } : {}), ...(sansCerveau ? { sansCerveau } : {}) })
+function billetDe(entree: string, classe: ClasseBillet, mode: ModeBillet, motif: MotifPause | null, tourCle: string, cid: string, sansCerveau = false, relecture?: boolean) {
+  return billetDuTour({ entreeSujet: entree, classe, mode, tourCle, cid, ...(motif ? { motifPause: motif } : {}), ...(sansCerveau ? { sansCerveau } : {}), ...(relecture !== undefined ? { relecture } : {}) })
 }
 
 /**
@@ -240,7 +246,9 @@ async function reserverAvecBase(identite: Identite, entetes: Headers, tourCle: s
        ON CONFLICT (tour_id) DO UPDATE SET etat = 'reserve', conversation_hache = $5, classe = $6, mode = $7, reserve_commercial = $8, reserve_cout = $9, reserve_plafond = $10, fenetre = $11, jour = $12, adresse_hachee = $13, cree_le = now()`,
       [tourId, sujet, compteId, tourCle, hacher(cid), classe, mode, reserveCommercial, reserveCout, reservePlafond, fenetre, jour, adresse],
     )
-    const b = billetDe(identite.entree, classe, mode, motif, tourCle, cid, sansCerveau)
+    // Le bit de relecture (contrat, 12.1) : seulement avec CLAIRIERE_RELECTURE, seulement pour un compte, tel que la case vaut à cet instant.
+    const relecture = relectureOuverte() && compteId ? (await etatRelecture(compteId, c)).relecture : undefined
+    const b = billetDe(identite.entree, classe, mode, motif, tourCle, cid, sansCerveau, relecture)
     return { refus: false as const, billet: b.billet, tourId, classe, mode, motif, identite, suivi: true, alerte }
   })
 }
@@ -350,7 +358,8 @@ export async function lireCompteur(entetes: Headers, compteId: string | null, pr
     return { reste: Math.max(0, R.questionsSansCompte - (rows[0]?.utilises ?? 0)), retour_le: null, pause: null }
   }
   const sujet = sujetDe(`compte:${compteId}`, secret)
-  await solderPannes(base(), sujet, R.soldePanneMinutes)
+  // En transaction, comme `solderToutesPannes` : l'effacement des copies se fait sous un point de sauvegarde.
+  await transaction((c) => solderPannes(c, sujet, R.soldePanneMinutes))
   const pause = await pauseActive(base(), sujet)
   const etatPause = pause ? { motif: pause.motif, leve_le: pause.leve_le ? new Date(pause.leve_le).toISOString() : null } : null
   if (premium) return { reste: null, retour_le: null, pause: etatPause }

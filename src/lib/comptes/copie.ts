@@ -39,6 +39,10 @@ export const CopieSchema = z.strictObject({
   cout_usd: z.number().nonnegative().nullable(),
   latence_s: z.number().nonnegative().nullable(),
   version: z.string().max(64).nullable(),
+  // Amendement H : ce qui a filtré cette copie, pour toujours savoir quelle consigne a dit « pas de santé » et quel caviardage a retiré
+  // les identifiants (vecteurs CP-R9, CP-R10 : requis, 12 caractères hexadécimaux).
+  consigne_classement_sha: z.string().regex(/^[0-9a-f]{12}$/),
+  caviardage_sha: z.string().regex(/^[0-9a-f]{12}$/),
 })
 export type Copie = z.infer<typeof CopieSchema>
 
