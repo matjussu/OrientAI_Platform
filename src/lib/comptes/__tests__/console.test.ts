@@ -172,7 +172,7 @@ describe("G1 : aucune route de la console ne rend une conversation ni un prénom
 })
 
 describe("G2 : la porte", () => {
-  const LECTURES = ["/tableau", "/comptes", "/codes", "/journal", "/courbes", "/sante", "/demandes"]
+  const LECTURES = ["/tableau", "/comptes", "/codes", "/journal", "/courbes", "/sante", "/demandes", "/relecture"]
 
   it.each(LECTURES)("%s : refusée sans le secret, et avec le secret seul", async (r) => {
     expect((await appeler("GET", C(r))).statut).toBe(401)
