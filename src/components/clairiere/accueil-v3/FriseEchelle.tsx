@@ -4,7 +4,7 @@ import Link from "next/link"
 import { useLayoutEffect, useMemo, useRef, useState } from "react"
 
 import { jourIso, type DateClairiere } from "@/lib/clairiere/dates"
-import { cransDegages, echelle, placerDrapeaux, soleilLeve, type Drapeau } from "@/lib/clairiere/echelle"
+import { cransDegages, echelle, grouperParJour, placerDrapeaux, soleilLeve, type Drapeau } from "@/lib/clairiere/echelle"
 
 /**
  * Frise « Vos dates » de l'accueil de l'ordinateur, dessin Échelle (choix de Matteo 15040, ordre 2026-11-10-2210 ;
@@ -14,12 +14,15 @@ import { cransDegages, echelle, placerDrapeaux, soleilLeve, type Drapeau } from 
  * en dessous du trait, vers la droite ou la gauche : placerDrapeaux (echelle.ts) choisit, sur les largeurs mesurées,
  * une place où aucun texte n'en touche un autre. Mêmes données et même lien que la frise de main ; seul ajout de
  * contenu, le mot « aujourd'hui » (ordre 2210, point 2). Géométrie : accueil-v3.css, section « Frise Échelle ».
+ * Les dates d'un même jour (un rendez-vous le jour d'une date Parcoursup) forment un seul drapeau (grouperParJour,
+ * ordre 2026-11-11-2131, casse 7 du rapport break-ui).
  */
 export function FriseEchelle({ id, dates, aujourdhui, heureRdv }: { id: string; dates: DateClairiere[]; aujourdhui: Date; heureRdv: string | null }) {
   const jour = jourIso(aujourdhui)
-  const cle = dates.map((d) => d.date).join(",")
+  const cle = dates.map((d) => d.date + d.quoi).join(",")
   // eslint-disable-next-line react-hooks/exhaustive-deps -- la clé résume les dates
-  const { x, crans } = useMemo(() => echelle(jour, dates.map((d) => d.date)), [jour, cle])
+  const jalons = useMemo(() => grouperParJour(dates), [cle])
+  const { x, crans } = useMemo(() => echelle(jour, jalons.map((d) => d.date)), [jour, jalons])
   const zone = useRef<HTMLDivElement>(null)
   const [plan, setPlan] = useState<{ drapeaux: Drapeau[]; serre: boolean; largeur: number } | null>(null)
 
@@ -32,6 +35,13 @@ export function FriseEchelle({ id, dates, aujourdhui, heureRdv }: { id: string; 
       const mesurer = () => {
         const w = el.clientWidth
         const textes = [...el.querySelectorAll<HTMLElement>(".ech-texte")]
+        // Un texte ne dépasse jamais le plus grand côté de son soleil : plus large, il ne tiendrait d'aucun côté et
+        // sortait de la fenêtre (rejeu break-ui du 11/11, jeu « Contenu » à 1024 px : deux dates du 1er juin réunies,
+        // défilement de côté). Borné, il finit en points de suspension (accueil-v3.css). Sans effet sur un texte qui tient.
+        textes.forEach((t, i) => {
+          const px = (x[i] ?? 0) * w
+          t.style.maxWidth = `${Math.max(px, w - px)}px`
+        })
         const auj = el.querySelector<HTMLElement>(".ech-auj")
         return placerDrapeaux(
           x.map((v, i) => ({ px: v * w, largeur: textes[i]?.offsetWidth ?? 0 })),
@@ -71,12 +81,12 @@ export function FriseEchelle({ id, dates, aujourdhui, heureRdv }: { id: string; 
         </div>
         <span className="ech-auj" aria-hidden="true">aujourd&apos;hui</span>
         <ol className="ech-dates">
-          {dates.map((d, i) => {
+          {jalons.map((d, i) => {
             const p = plan?.drapeaux[i] ?? { cote: i % 2 ? "bas" : "haut", ancre: "debut" }
             const prochaine = i === 0
             return (
               <li
-                key={d.date + d.quoi}
+                key={d.date}
                 className="ech-date"
                 data-cote={p.cote}
                 data-ancre={p.ancre}
@@ -87,7 +97,7 @@ export function FriseEchelle({ id, dates, aujourdhui, heureRdv }: { id: string; 
                 <span className="ech-texte">
                   <span className="ech-jour">
                     {d.libelle}
-                    {d.demarche === "rendez-vous" && heureRdv && <span className="ech-heure">{` ${heureRdv}`}</span>}
+                    {d.rdv && heureRdv && <span className="ech-heure">{` ${heureRdv}`}</span>}
                   </span>
                   <span className="ech-quoi">{d.quoi}</span>
                 </span>

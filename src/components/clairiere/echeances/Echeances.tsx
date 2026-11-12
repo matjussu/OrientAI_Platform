@@ -19,10 +19,13 @@ import {
   dateTelephone,
   etatMois,
   faites as listeFaites,
+  etapesDeLaListe,
   parMois,
+  PHRASE_TOUT_FAIT,
   positionAujourdhui,
   positionFrise,
   prochaineEtape,
+  toutEstFait,
   type Demarche,
   type Etape,
   type Tete,
@@ -108,7 +111,8 @@ function usePage() {
   // Une étape qui quitte la liste (cochée, filtrée, devenue la prochaine étape) y reste le temps de sa sortie
   // (use-sortie.ts) : la case se remplit, la ligne s'apaise puis se replie, sans saut de mise en page.
   const duree = dureeSortie()
-  const liste = useSortie(aFaire.filter((e) => e.id !== tete?.etape.id && e.fin >= jour), (e) => e.id, (e) => ETAPES.indexOf(e), duree)
+  // Fermées depuis 7 jours au plus sans être cochées : gardées en ligne calme (décision D3, etapesDeLaListe).
+  const liste = useSortie(etapesDeLaListe(aFaire, jour, tete?.etape.id), (e) => e.id, (e) => ETAPES.findIndex((x) => x.id === e.id), duree)
   const sortants = new Set(liste.filter((p) => p.sortant).map((p) => p.item.id))
   const mois = parMois(liste.map((p) => p.item))
   const faites = useSortie(listeFaites(visibles, completions), (f) => f.etape.id, (f) => -Date.parse(f.le), duree)
@@ -141,6 +145,8 @@ function usePage() {
     filtres,
     basculer: (d: Demarche) => setFiltres((f) => ({ ...f, [d]: !f[d] })),
     tete,
+    // Toutes les étapes cochées, filtres ignorés (décision D6) : la phrase de tête remplace la prochaine étape.
+    toutFait: hydrated && toutEstFait(ETAPES, completions),
     mois,
     faites,
     vivant,
@@ -330,15 +336,15 @@ function Frise({ page }: { page: Page }) {
                 const contenu = (
                   <>
                     {fait && <IcoCoche style={{ width: "13px", height: "13px", marginRight: "4px", flex: "none" }} />}
-                    {b.texte}
+                    <span className="fe-barre-t">{b.texte}</span>
                   </>
                 )
                 return b.etapes.length ? (
-                  <a key={b.texte} className={cls} href={`#o-etape-${b.etapes[0]}`} style={style} onClick={(e) => allerA(b.etapes[0], e)}>
+                  <a key={b.texte} className={cls} href={`#o-etape-${b.etapes[0]}`} style={style} title={b.texte} onClick={(e) => allerA(b.etapes[0], e)}>
                     {contenu}
                   </a>
                 ) : (
-                  <span key={b.texte} className={cls} style={style}>
+                  <span key={b.texte} className={cls} style={style} title={b.texte}>
                     {contenu}
                   </span>
                 )
@@ -379,7 +385,7 @@ function Item({ id, sortant, children }: { id: string; sortant: boolean; childre
 function LigneOrdi({ page, etape }: { page: Page; etape: Etape }) {
   return (
     <Item id={`o-etape-${etape.id}`} sortant={page.sortant(etape.id)}>
-      <div className="ech-ligne">
+      <div className="ech-ligne" data-fermee={etape.fermee || undefined}>
         <span className="ech-quand">
           <small>{etape.lib}</small>
           <b>{dateCourte(etape.jour)}</b>
@@ -427,6 +433,19 @@ function SansDates({ id = "ech-vide-titre" }: { id?: string }) {
   )
 }
 
+/** Toutes les étapes cochées (décision D6, Matteo 15138) : la phrase en tête, dans le bloc calme de la base (.v3-vide). */
+function ToutFait({ id }: { id: string }) {
+  return (
+    <section className="v3-bloc v3-vide ech-bravo" aria-labelledby={id}>
+      <PastilleV3 ton="soleil">{ICONES_V3.echeances}</PastilleV3>
+      <h2 id={id} className="v3-titre-bloc">
+        {PHRASE_TOUT_FAIT}
+      </h2>
+      <Motif>{MOTIFS_ARBRES.echeances}</Motif>
+    </section>
+  )
+}
+
 function PageOrdi({ page, campagne }: { page: Page; campagne: Campagne | null }) {
   const ref = useRef<HTMLDivElement>(null)
   const fondus = useFondus(ref)
@@ -452,6 +471,7 @@ function PageOrdi({ page, campagne }: { page: Page; campagne: Campagne | null })
             <TitrePage id="ech-titre">Échéances</TitrePage>
             <Filtres page={page} tel={false} />
           </div>
+          {page.toutFait && <ToutFait id="ech-bravo-titre" />}
           {t && (
             // data-etape : cible d'une barre du calendrier quand son étape est la prochaine (allerA). Les deux blocs de
             // texte changent avec l'étape (key) : la suivante entre en fondu (v3-echeances.css, « Prochaine étape »).
@@ -520,7 +540,7 @@ function PageOrdi({ page, campagne }: { page: Page; campagne: Campagne | null })
 function LigneTel({ page, etape }: { page: Page; etape: Etape }) {
   return (
     <Item id={`t-etape-${etape.id}`} sortant={page.sortant(etape.id)}>
-      <div className="ech-ligne mob">
+      <div className="ech-ligne mob" data-fermee={etape.fermee || undefined}>
         <div className="ech-quoi">
           <span className="ech-date">{dateTelephone(etape)}</span>
           <TitreLien etape={etape} />
@@ -556,6 +576,7 @@ function PageTel({ page, campagne }: { page: Page; campagne: Campagne | null }) 
         <div ref={ref} className="ech-page ech-defile" data-vivant={page.vivant || undefined} style={{ position: "absolute", inset: "0", overflowY: "auto", scrollbarWidth: "none", padding: "16px 16px 20px", display: "flex", flexDirection: "column", gap: "16px" }}>
           {sansDates && page.pret && <SansDates id="ech-vide-titre-tel" />}
           {!sansDates && <Filtres page={page} tel />}
+          {!sansDates && page.toutFait && <ToutFait id="ech-bravo-titre-tel" />}
           {!sansDates && t && (
             <section className="prochaine" aria-labelledby="pe-titre-tel" style={{ gridTemplateColumns: "1fr", gap: "12px", padding: "20px 18px 18px", borderRadius: "22px" }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
