@@ -8,7 +8,8 @@ import { z } from "zod"
 
 import { alerterMatteo } from "./alertes"
 import { auth, CODES_AUTH } from "./auth"
-import { AvisSchema, avisSigneValide } from "./avis"
+import { AvisSchema, avisSigneValide, lireComptage } from "./avis"
+import { comptageActif, ecrireComptage } from "./comptage"
 import { base, transaction } from "./base"
 import { utiliserCode } from "./codes"
 import { lireCompteur, solderAvis } from "./compteur"
@@ -127,7 +128,9 @@ comptes.post("/v1/moteur/avis", async (c) => {
   }
   const lu = AvisSchema.safeParse(brut)
   if (!lu.success) return c.json({ error: "Avis illisible.", code: "VALIDATION_ERROR" }, 400)
-  const r = await solderAvis(lu.data, retirerSiSensible)
+  // Le comptage (contrat, 12.2) : lu à part, écrit au premier solde seulement, jamais une condition du solde.
+  const comptage = comptageActif() ? lireComptage(brut) : null
+  const r = await solderAvis(lu.data, retirerSiSensible, comptage ? async (cl, t) => void (await ecrireComptage(cl, t, lu.data, comptage)) : undefined)
   await signalerTacheEnRetard()
   return r === "inconnu" ? c.json({ error: "Tour inconnu.", code: "TOUR_INCONNU" }, 404) : c.json({ ok: true, etat: r })
 })
