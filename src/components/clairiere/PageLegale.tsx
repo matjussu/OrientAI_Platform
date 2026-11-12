@@ -2,6 +2,8 @@
 
 import "@/styles/clairiere/legal.css"
 
+import { useEffect } from "react"
+
 import { Coquille, useCoquille } from "./Coquille"
 import { IcoMenu } from "./icones"
 import { TitrePage } from "./TitrePage"
@@ -11,7 +13,36 @@ import { TitrePage } from "./TitrePage"
  * mentions légales. Le gabarit de Réglages (coquille V3, titre de page, défilement dans le cadre ; au téléphone, l'en-tête avec le menu).
  * Le texte arrive déjà rendu par le serveur (src/lib/legal/markdown.ts, qui échappe tout) : aucun HTML venu d'ailleurs.
  */
+/**
+ * `/confidentialite#section-4` (« En savoir plus » de Mon compte, décision de Matteo 15229) : le texte est rendu deux fois, l'ancre est donc
+ * un `data-ancre` (markdown.ts) et non un `id`. On défile jusqu'à la copie visible, dans son cadre de défilement. Sans JavaScript, la page
+ * s'ouvre en haut : rien n'est caché.
+ */
+export function allerALAncre(): boolean {
+  const ancre = decodeURIComponent(window.location.hash.slice(1))
+  if (!/^section-\d+$/.test(ancre)) return false
+  const cible = [...document.querySelectorAll<HTMLElement>(`[data-ancre="${ancre}"]`)].find((e) => e.getClientRects().length > 0)
+  cible?.scrollIntoView({ block: "start" })
+  return Boolean(cible)
+}
+
 export function PageLegale({ titre, html, version, ecran }: { titre: string; html: string; version: string; ecran: string }) {
+  useEffect(() => {
+    // La coquille peut monter sa mise en page après le premier rendu : un essai par image, une seconde au plus.
+    if (!/^#section-\d+$/.test(window.location.hash)) return
+    let essais = 0
+    let image = 0
+    const essayer = () => {
+      if (!allerALAncre() && ++essais < 60) image = requestAnimationFrame(essayer)
+    }
+    essayer()
+    const auChangement = () => allerALAncre()
+    window.addEventListener("hashchange", auChangement)
+    return () => {
+      cancelAnimationFrame(image)
+      window.removeEventListener("hashchange", auChangement)
+    }
+  }, [])
   return (
     <Coquille
       ecran={ecran}

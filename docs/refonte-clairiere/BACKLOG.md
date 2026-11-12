@@ -8,15 +8,15 @@ ferme avec la mesure qui le ferme.
 
 Conception du 12/11 : `_orientai-ref/recuperation-conversations-2026-11-12/` (`CONCEPTION.md`, `CONTRACT.md`). Lot 0, branche
 `feat/relecture-case` depuis main ac61880 : la case écrite dans `consentements`, majeur coché d'avance, 15-17 ans vide (montrée
-seulement avec `CLAIRIERE_RELECTURE=on`), texte sans « anonymisées ». Tests : `relecture-case.test.ts` (PostgreSQL, 11) et
+seulement avec `CLAIRIERE_RELECTURE=on`), plus de texte « anonymisées » (Matteo 15229 : libellé seul et « En savoir plus »). Tests : `relecture-case.test.ts` (PostgreSQL, 11) et
 `relecture-ecran.test.tsx` (8, dont 6 rouges rejoués sur main ac61880).
 
 | Item | Lot | Mesure qui l'ouvre |
 |---|---|---|
 | **« Décocher efface » n'a encore rien à effacer** | lot 3 | aucune table de copies au lot 0 : décocher écrit la ligne `false` (`noterRelecture`, dans la transaction de `modifierProfil`). Le `DELETE` des copies de `cle_eleve` rejoint cette transaction quand la table existe (CONTRACT de l'amendement, section D) |
-| **À 18 ans, la case d'un élève qui n'y a jamais touché se coche seule** | textes, RGPD | décision 3 de Matteo (15200) : à 18 ans, la règle des majeurs. Mesuré par `relecture-case.test.ts` (« à 18 ans, la règle des majeurs »). Rien ne le lui dit à ce moment : à écrire dans la politique (section 6) ou dans un e-mail à ses 18 ans, à trancher |
+| **À 18 ans, la case d'un élève qui n'y a jamais touché se coche seule** | textes, RGPD | décision 3 de Matteo (15200) : à 18 ans, la règle des majeurs. Mesuré par `relecture-case.test.ts` (« à 18 ans, la règle des majeurs »). Tranché par Matteo (15229, choix B) : une phrase dans la politique seulement, pas d'e-mail. À porter dans la nouvelle politique (brouillon du 12/11, section 4) |
 | **Le générateur des écrans écrase des éditions faites à la main sur main** | outillage | `node scripts/refonte-clairiere/parcours-vers-jsx.mjs` sur main ac61880 réécrit aussi `RdvOrdi.gen.tsx`, `RdvTel.gen.tsx` (« Édité à la main, ordre 2026-11-07-1603, décision 16 » : l'adresse du compte redevient « lea@exemple.fr »), `SceneOrdi.gen.tsx` (note `master_manque` retirée) et `compte.css` (17 lignes des casses 3 et 4 du break-ui retirées). Mesuré le 12/11 ; les quatre fichiers rendus à main avant le commit du lot 0. Toute régénération doit relire son diff, ou ces éditions passer dans le générateur |
-| Texte de la case à valider | textes | « Une relecture de vos échanges avec Claire, sans votre nom ni ce qui vous identifie. Jamais pour entraîner un modèle. » (conception, section 6). Même texte pour les 15-17 ans. Version `relecture-v1` : un texte changé change la version |
+| Texte de la case : tranché | textes | Matteo 15229 : « beaucoup trop lourd ». Aucun texte sous la case : le libellé « Aider à améliorer Claire » et un lien discret « En savoir plus » vers `/confidentialite#section-4` (ancre posée sur chaque section numérotée des pages légales, `markdown.ts`). `pages.test.ts` rougit si la section 4 ne parle plus du réglage : la nouvelle politique doit le garder en section 4, ou le lien suivre. Même chose pour les 15-17 ans ; la phrase « Vos questions ne sont jamais relues » de la case fermée reste. Version `relecture-v1` inchangée : le geste reste le même |
 
 ## Mineur en attente du parent et historique au-delà de 50 (ordre 2026-11-11-2130)
 

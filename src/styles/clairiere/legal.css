@@ -26,3 +26,6 @@
 .cq-tel .legal-texte td:first-child { margin-bottom: 8px; font-size: 16px; font-weight: 700; color: #14352A; }
 .cq-tel .legal-texte td + td::before { content: attr(data-label); display: block; font-size: 12.5px; font-weight: 700; letter-spacing: .01em; color: #4A5C50; }
 .legal-texte code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92em; }
+
+/* Arrivée par une ancre (« En savoir plus » de Mon compte vers /confidentialite#section-4, Matteo 15229) : le titre ne colle pas au bord. */
+.legal-texte [data-ancre] { scroll-margin-top: 16px }

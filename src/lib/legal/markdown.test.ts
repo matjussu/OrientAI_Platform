@@ -6,6 +6,9 @@ describe("markdown des textes légaux", () => {
   it("titres, paragraphes, gras, italique", () => {
     expect(markdownVersHtml("# Titre\n\n## Sous-titre\n\nUn **mot** et un *autre*.")).toBe("<h1>Titre</h1>\n<h2>Sous-titre</h2>\n<p>Un <strong>mot</strong> et un <em>autre</em>.</p>")
   })
+  it("une section numérotée porte une ancre par son numéro, pas par son titre", () => {
+    expect(markdownVersHtml("## 4. Qui reçoit vos données\n\n### 4.1 Détail\n\n## Annexe")).toBe('<h2 data-ancre="section-4">4. Qui reçoit vos données</h2>\n<h3>4.1 Détail</h3>\n<h2>Annexe</h2>')
+  })
   it("listes, citations, tableaux", () => {
     expect(markdownVersHtml("- un\n- deux")).toBe("<ul><li>un</li><li>deux</li></ul>")
     expect(markdownVersHtml("> ligne\n>\n> suite")).toBe("<blockquote><p>ligne</p>\n<p>suite</p></blockquote>")

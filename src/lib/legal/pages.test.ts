@@ -18,4 +18,12 @@ describe("pages légales (pièce D)", () => {
   it("les conditions de vente portent le formulaire type, astérisques intacts", () => {
     expect(pageLegale("conditions-vente").html).toContain("Je/nous (*) vous notifie/notifions (*)")
   })
+
+  it("Mon compte renvoie vers /confidentialite#section-4 : la section existe et parle du réglage « Aider à améliorer Claire »", () => {
+    const { html } = pageLegale("politique-confidentialite")
+    const debut = html.indexOf('data-ancre="section-4"')
+    expect(debut).toBeGreaterThan(-1)
+    const section = html.slice(debut, html.indexOf('data-ancre="section-5"'))
+    expect(section).toContain("Aider à améliorer Claire")
+  })
 })

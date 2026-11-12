@@ -22,7 +22,8 @@ const reel = (moi: Record<string, unknown>, api: Record<string, unknown> = {}) =
   api,
   entrer: vi.fn(),
 })
-const TEXTE = "Une relecture de vos échanges avec Claire, sans votre nom ni ce qui vous identifie. Jamais pour entraîner un modèle."
+/** Décision de Matteo 15229 : aucun texte sous la case, un lien discret vers la section de la politique qui décrit la relecture. */
+const lien = () => screen.getByRole("link", { name: "En savoir plus" })
 
 describe.each([
   ["ordinateur", CompteOrdi],
@@ -32,11 +33,12 @@ describe.each([
     render(createElement(MachineCompte as never, { reel: reel(moi, api), Vue } as never))
   const interrupteur = () => screen.getByRole("switch", { name: "Aider à améliorer Claire" })
 
-  it("majeur : cochée d'avance, le texte ne dit plus « anonymisées »", () => {
+  it("majeur : cochée d'avance, le libellé seul et « En savoir plus » vers la politique, plus jamais « anonymisées »", () => {
     const { container } = monter({ mineur: false, relecture: true, relecture_montree: true })
     expect(interrupteur().getAttribute("aria-checked")).toBe("true")
-    expect(screen.getByText(TEXTE)).toBeTruthy()
+    expect(lien().getAttribute("href")).toBe("/confidentialite#section-4")
     expect(container.textContent).not.toContain("anonymis")
+    expect(container.textContent).not.toContain("Une relecture de")
   })
 
   it("15-17 ans, case fermée par le serveur : la phrase « jamais relues », pas d'interrupteur", () => {
@@ -49,6 +51,7 @@ describe.each([
     const api = { modifierProfil: vi.fn(async () => ({ ok: true })) }
     const { container } = monter({ mineur: true, relecture: false, relecture_montree: true }, api)
     expect(interrupteur().getAttribute("aria-checked")).toBe("false")
+    expect(lien().getAttribute("href")).toBe("/confidentialite#section-4")
     expect(container.textContent).not.toContain("Vos questions ne sont jamais relues")
     fireEvent.click(interrupteur())
     expect(api.modifierProfil).toHaveBeenCalledWith({ relecture: true })
