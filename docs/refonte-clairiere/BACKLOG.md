@@ -4,6 +4,32 @@ Créé le 15/10/2026 (phase A de l'ordre 2026-10-15-1634) : le dépôt n'en avai
 (`git ls-tree -r --name-only origin/main | grep -i backlog` vide). Chaque item cite la mesure qui l'ouvre. Un item se
 ferme avec la mesure qui le ferme.
 
+## Mémoire de l'élève et Ma liste (ordres 2026-11-14-1650 et 2026-11-14-1855)
+
+Conception du 14/11 : `_orientai-ref/memoire-eleve-2026-11-14/` (`PLAN-SITE.md` v4, `RELANCES.md`, `QUESTIONS-SITE.md`, `LEGAL-SITE.md`,
+`TEXTES-ELEVE-SITE.md`), contrat avec le moteur `CONTRAT.md` v1.7 figé (Claudette 2), vecteurs copiés à l'octet dans
+`docs/memoire/CONTRAT-memoire-vecteurs.json` (sha `f52ad939384e`, OrientIA 8e22c0fd). Implémentation : ordre 2026-11-14-1855, branche
+d'intégration `feat/memoire-eleve` (PR #186, brouillon), une branche par lot. Tout reste fermé tant que `CLAIRIERE_MEMOIRE` ne vaut pas `on`,
+et c'est Matteo qui l'allume, après l'avis de l'avocat. Reporté de `BACKLOG-AJOUT.md` par la PR du lot 1.
+
+| Item | Lot | Mesure qui l'ouvre |
+|---|---|---|
+| **Fermé par le lot 1** : « Télécharger mes données » ouvrait le portail Stripe au lieu de l'export | lot 1 | `CompteOrdi.gen.tsx:533` et `CompteTel.gen.tsx:514` sur main 3e24542 : `onClick={v.portail}`. Cause : la règle du générateur (`parcours-vers-jsx.mjs`) comparait le texte du bouton (« Télécharger ») au libellé de la ligne. Fermé : la règle lit le libellé de la ligne ; `telecharger-ecran.test.tsx`, 2 verts, 2 rouges rejoués sur les écrans de 3e24542 |
+| **La liste d'un élève connecté se perd à la déconnexion** | lot 2 | `effacement.ts:65-69` : « seront effacés de cet appareil. Vous ne pourrez pas les retrouver » ; la liste ne vit que dans `orientai_possibilites_v1` (`possibilites.ts:1-3`) |
+| **La marque santé ne vaut que si la relecture est configurée** | lot 3 | `ecarterConversation` sort sans écrire sans `CLAIRIERE_RELECTURE_SECRET` (`copies.ts:120-125`, l.139-141). Sans gravité pour les copies (rien n'a pu s'écrire sans le secret), mais toute autre garantie qui lirait `conversations_ecartees` hériterait de la condition. La mémoire a sa table à elle (0014) |
+| **Fermé par les lots 0 et 1** : `profils.modifie_le` ne datait pas la classe | 0014, lot 1 | il bouge aux notifications et à la désinscription (`profil.ts:137`, `rappels.ts:56`). Colonne `classe_le` (0014), posée par `modifierProfil` quand la classe change (lot 1, `memoire.test.ts`, « la date de la classe ») |
+| **Une classe de juin reste la classe de novembre** | hors lot, à décider | `profils.classe` ne change que si l'élève la change ; une Terminale de juin recevrait en janvier les rappels Parcoursup de la Terminale (`rappels-dates.ts:23-24`). Proposé : demander la classe à la rentrée |
+| **Fermé par le lot 0** : migration 0014 (mémoire, liste, reprises, marque santé, interrupteur, `classe_le`, `oubli_le`, `tours.memoire`, `tours.avis_sur`) | lot 0 | jouée en prod le 14/11 à 19:53 sur la phrase de Matteo (`base-prod.mjs`, relevés avant et après dans `_orientai-ref/memoire-eleve-2026-11-14/prod/`) ; `migration-0014.test.ts` |
+| Textes à publier avant `CLAIRIERE_MEMOIRE=on` | lot 8 | `LEGAL-SITE.md` : politique (sections 2 à 10), conditions (section 3), phrase de déconnexion, fiche « Comment je fonctionne » du moteur |
+| Le commentaire « le serveur ne cherche ni ne lit dedans » deviendra faux | lot 4 | `conversations.ts:2` ; les résumés lisent les conversations gardées (`PLAN-SITE.md` section 8). À réécrire avec le code, pas après |
+| **`done` est rangé tel quel dans le navigateur** | lot 6 | `DoneClairiereSchema` en `.passthrough()` (`src/lib/clairiere/reponse.ts:52-73`), rangé entier dans le message (`use-tour.ts:166-172`), donc dans `orientai_history_v2` et la conversation gardée. Toute clé neuve de `done` y entre : `memoire` doit être retirée avant de ranger (M-PR15, levier `memoire_dans_historique`) |
+| **La table des tours ne sait pas si un avis était v2 et sûr** | 0014, lot 3 | `tours` porte `etat`, `fin`, `sensible`, ni version ni santé (`0001_comptes.sql:157-181`, `0013_copies.sql:29`). Colonne `tours.avis_sur`, posée dans le crochet de l'avis (`routes.ts:135-139`) |
+| Bouton « Demander à Claire » de l'e-mail de rappel : devient « Faire le point avec Claire », avec une question écrite d'avance | lot 7 | Matteo 15376 ; `gabarits.ts:89-94` ; aucune page de conversation ne lit un paramètre d'adresse aujourd'hui (`useSearchParams` seulement dans `essai-scene`) |
+| **La page Calendrier affiche la campagne 2025-2026** | hors chantier, sans urgence (Matteo 15376) | relevé par Jarvis le 14/11 : `src/lib/calendar/timeline.ts`, vœux Parcoursup jusqu'au 2026-03-12, dernier commit 86ca3e9 du 10/05/2026. À remettre aux dates 2027 avant le 18/01/2027 : Parcoursup 2027 est déjà vérifié dans `rappels-dates.ts:29-101` ; MonMaster, DSE, CVEC 2027 à vérifier |
+| « Supprimer cette conversation » : geste absent, seul « Effacer l'historique » existe | hors chantier, sans urgence (Jarvis, A, 14/11 19h25), environ 0,25 j | route serveur `routes.ts:183` (`supprimerConversation`) et fonction navigateur `conversations-context.tsx:283` (`deleteConversation`), mais `grep -rn deleteConversation src/components` ne rend rien. QS-4 A s'applique donc à « Effacer l'historique » ; la fiche « Comment je fonctionne » ne promet pas ce geste |
+| L'élève ne peut pas écrire un lieu visé (« Jusqu'où vous pouvez aller ») | lot 5, à décider | un lieu ne se résout que par l'outil du moteur (région, département, commune avec son code INSEE, `src/v2/profil.py`) ; `memoire.ts` refuse donc `ajouter` et `modifier` sur `zone_visee`, `retirer` reste. Une ville corrigée par l'élève perd son code INSEE (supposé sans effet : le bloc envoyé au moteur ne porte que `valeur` et `maj_le`, CONTRAT 3) |
+| Le nombre de lignes de la trace est borné à 200 (supposé) | lot 1 | `memoire.ts`, `TRACE_MAX` : la ligne part aussi à 13 mois. Taille de la mémoire « sous 10 Kio » toujours supposée (PLAN-SITE 2), à mesurer sur le scénario de Matteo |
+
 ## Récupération des questions et des réponses (ordre 2026-11-12-1325)
 
 Conception du 12/11 : `_orientai-ref/recuperation-conversations-2026-11-12/` (`CONCEPTION.md`, `CONTRACT.md`). Lot 0, branche
