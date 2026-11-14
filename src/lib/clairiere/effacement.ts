@@ -63,7 +63,9 @@ export function lireAuRevoir(): FinDeCompte | null {
 
 /** « Vos 9 questions, vos 4 possibilités sauvegardées, votre prénom et vos réglages seront effacés. » (écran 9.2) */
 /** Connecté : les questions et le prénom sont sur le compte, ils reviennent au chargement suivant. Seul ce qui ne vit que sur l'appareil se perd. */
-export function phraseEffacementCompte(possibilites: number): string {
+export function phraseEffacementCompte(possibilites: number, listeSurLeCompte = false): string {
+  // Ma liste sur le compte (lot 2 de la mémoire) : elle revient à la connexion suivante, comme les questions. Seuls les réglages se perdent.
+  if (listeSurLeCompte) return "Vos réglages seront effacés de cet appareil. Vos questions, votre prénom et votre liste restent sur votre compte."
   const avant = possibilites > 0 ? `${possibilites === 1 ? "Votre possibilité sauvegardée" : `Vos ${possibilites} possibilités sauvegardées`} et vos réglages` : "Vos réglages"
   return `${avant} seront effacés de cet appareil. Vous ne pourrez pas les retrouver. Vos questions et votre prénom restent sur votre compte.`
 }

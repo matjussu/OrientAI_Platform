@@ -13,6 +13,8 @@ import { useRouter } from "next/navigation"
 
 import { annoncer, AvisClairiere } from "@/components/clairiere/avis"
 import { chargerFiches } from "@/lib/api/fiches"
+import { envoyerGesteListe, importerListe, lireListeCompte, type GesteNavigateur, type ReponseListe } from "@/lib/comptes/liste-navigateur"
+import { CLE_LISTE_A_REPRENDRE, ecouterListe, listeReprise, type EtatListe } from "@/lib/comptes/synchro"
 import type { Fiche } from "@/lib/api/fiches-schemas"
 import {
   basculer as basculerItem,
@@ -57,6 +59,11 @@ interface PossibilitesContexte {
   fiche: (id: string) => EtatFiche
   /** Rafraîchit par la route tous les enregistrements (contrat 5.5, à chaque ouverture de « Mes possibilités »). */
   rafraichirEnregistrees: () => Promise<void>
+  /** Ma liste vit sur le compte (lot 2 de la mémoire) : elle suit l'élève d'un appareil à l'autre et reste à la déconnexion. */
+  listeCompte: boolean
+  /** Formations que cet appareil avait sans compte, en attente du oui de l'élève (QS-8) ; 0 : aucune question. */
+  aReprendre: number
+  repondreReprise: (oui: boolean) => Promise<void>
 }
 
 const Contexte = createContext<PossibilitesContexte | null>(null)
@@ -77,6 +84,9 @@ export function PossibilitesProvider({ children }: { children: ReactNode }) {
   const bloqueSignale = useRef(false)
   const [fiches, setFiches] = useState<Map<string, EtatFiche>>(new Map())
   const fichesRef = useRef(fiches)
+  const [listeCompte, setListeCompte] = useState(false)
+  const listeCompteRef = useRef(false)
+  const [aReprendre, setAReprendre] = useState(0)
   const [panneau, setPanneau] = useState<{
     contexte: EntreePanneau[]; position: number; ouvert: boolean; declencheur: HTMLElement | null
   }>({ contexte: [], position: 0, ouvert: false, declencheur: null })
@@ -112,6 +122,83 @@ export function PossibilitesProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  /** Le serveur fait foi pour un compte : sa réponse remplace la copie de l'appareil. Une panne laisse la copie telle quelle. */
+  const appliquerReponse = useCallback(
+    (r: ReponseListe) => {
+      if (!r) return
+      enregistrer(r.liste)
+      if (r.pleine) annoncer({ ton: "info", texte: `Votre liste est pleine (${PLAFOND} formations) : retirez-en une pour en ajouter une autre.` })
+    },
+    [enregistrer],
+  )
+  const envoyer = useCallback(
+    (g: GesteNavigateur) => {
+      if (listeCompteRef.current) void envoyerGesteListe(g).then(appliquerReponse)
+    },
+    [appliquerReponse],
+  )
+
+  // Ma liste sur le compte (synchro.ts, `ecouterListe`) : lue au serveur, la liste de l'appareil reprise en silence ou après la question.
+  useEffect(() => {
+    const lirePendante = (marque: string): Item[] => {
+      try {
+        const p = JSON.parse(window.localStorage.getItem(CLE_LISTE_A_REPRENDRE) ?? "null") as { marque?: string; items?: Item[] } | null
+        return p?.marque === marque && Array.isArray(p.items) ? p.items : []
+      } catch {
+        return []
+      }
+    }
+    const suivre = async (e: EtatListe) => {
+      if (!e.liste_compte || !e.marque) return
+      const serveur = await lireListeCompte()
+      if (!serveur) return
+      const marque = e.marque
+      const local = lire(stockageNavigateur()).donnees.items
+      let r: ReponseListe = serveur
+      if (e.reprise === "silencieuse" && local.length) r = (await importerListe(local)) ?? serveur
+      if (e.reprise === "question") {
+        const sur = new Set(serveur.liste.items.map((i) => i.id))
+        const absents = local.filter((i) => !sur.has(i.id))
+        if (absents.length) {
+          try {
+            window.localStorage.setItem(CLE_LISTE_A_REPRENDRE, JSON.stringify({ marque, items: absents }))
+          } catch {}
+        }
+      }
+      if (e.reprise) listeReprise(marque)
+      listeCompteRef.current = true
+      setListeCompte(true)
+      appliquerReponse(r)
+      const pendante = lirePendante(marque)
+      setAReprendre(pendante.length)
+      if (pendante.length && e.reprise === "question") {
+        annoncer({
+          texte: `Cet appareil a ${pendante.length === 1 ? "1 formation enregistrée" : `${pendante.length} formations enregistrées`} sans compte. Les ajouter à votre liste ?`,
+          action: { libelle: "Les ajouter", faire: () => void repondre(true) },
+        })
+      }
+    }
+    const repondre = async (oui: boolean) => {
+      let pendante: Item[] = []
+      try {
+        pendante = (JSON.parse(window.localStorage.getItem(CLE_LISTE_A_REPRENDRE) ?? "null") as { items?: Item[] } | null)?.items ?? []
+      } catch {}
+      if (oui && pendante.length) {
+        const r = await importerListe(pendante)
+        if (!r) return annoncer({ ton: "info", texte: "Cela n'a pas marché. Réessayez." })
+        appliquerReponse(r)
+      }
+      try {
+        window.localStorage.removeItem(CLE_LISTE_A_REPRENDRE)
+      } catch {}
+      setAReprendre(0)
+    }
+    repondreRef.current = repondre
+    return ecouterListe((e) => void suivre(e))
+  }, [appliquerReponse])
+  const repondreRef = useRef<(oui: boolean) => Promise<void>>(async () => {})
+  const repondreReprise = useCallback((oui: boolean) => repondreRef.current(oui), [])
+
   const estEnregistree = useCallback((id: string) => contient(donnees, id), [donnees])
 
   const basculer = useCallback(
@@ -126,12 +213,23 @@ export function PossibilitesProvider({ children }: { children: ReactNode }) {
       enregistrer(suivantes)
       if (rang >= 0) {
         const retire = avant.items[rang]
-        annoncer({ texte: "Retirée de Mes possibilités.", action: { libelle: "Annuler", faire: () => enregistrer(remettre(donneesRef.current, retire, rang)) } })
+        envoyer({ geste: "retirer", id })
+        annoncer({
+          texte: "Retirée de Mes possibilités.",
+          action: {
+            libelle: "Annuler",
+            faire: () => {
+              enregistrer(remettre(donneesRef.current, retire, rang))
+              envoyer({ geste: "remettre", item: retire, rang })
+            },
+          },
+        })
       } else {
+        envoyer({ geste: "ajouter", id, instantane })
         annoncer({ texte: "Ajoutée à Mes possibilités.", action: { libelle: "Voir", faire: () => router.push("/mes-possibilites") } })
       }
     },
-    [enregistrer, router],
+    [enregistrer, envoyer, router],
   )
 
   const majFiches = useCallback((maj: (m: Map<string, EtatFiche>) => void) => {
@@ -158,10 +256,13 @@ export function PossibilitesProvider({ children }: { children: ReactNode }) {
         }
       })
       if (r && donneesRef.current.items.some((i) => r.fiches.has(i.id) || r.inconnus.has(i.id))) {
-        enregistrer(rafraichirItems(donneesRef.current, r.fiches, r.inconnus, new Date().toISOString()))
+        const suivantes = rafraichirItems(donneesRef.current, r.fiches, r.inconnus, new Date().toISOString())
+        enregistrer(suivantes)
+        const touches = suivantes.items.filter((i) => r.fiches.has(i.id) || r.inconnus.has(i.id))
+        envoyer({ geste: "rafraichir", items: touches.map((i) => ({ id: i.id, instantane: i.instantane, maj_le: i.maj_le, ...(i.disparue_le ? { disparue_le: i.disparue_le } : {}) })) })
       }
     },
-    [enregistrer, majFiches],
+    [enregistrer, envoyer, majFiches],
   )
 
   const ouvrir = useCallback(
@@ -186,12 +287,19 @@ export function PossibilitesProvider({ children }: { children: ReactNode }) {
       const rang = avant.items.findIndex((i) => i.id === id)
       if (rang < 0) return null
       enregistrer({ ...avant, items: avant.items.filter((i) => i.id !== id) })
+      envoyer({ geste: "retirer", id })
       return { item: avant.items[rang], rang }
     },
-    [enregistrer],
+    [enregistrer, envoyer],
   )
 
-  const remettreItem = useCallback((item: Item, rang: number) => enregistrer(remettre(donneesRef.current, item, rang)), [enregistrer])
+  const remettreItem = useCallback(
+    (item: Item, rang: number) => {
+      enregistrer(remettre(donneesRef.current, item, rang))
+      envoyer({ geste: "remettre", item, rang })
+    },
+    [enregistrer, envoyer],
+  )
 
   const fiche = useCallback((id: string): EtatFiche => fiches.get(id) ?? { statut: "chargement" }, [fiches])
 
@@ -208,8 +316,8 @@ export function PossibilitesProvider({ children }: { children: ReactNode }) {
   }, [panneau.declencheur])
 
   const valeur = useMemo(
-    () => ({ donnees, etat, pret, estEnregistree, basculer, retirer, remettre: remettreItem, ouvrir, fiche, rafraichirEnregistrees, ficheOuverte, fermerFiche }),
-    [donnees, etat, pret, estEnregistree, basculer, retirer, remettreItem, ouvrir, fiche, rafraichirEnregistrees, ficheOuverte, fermerFiche],
+    () => ({ donnees, etat, pret, estEnregistree, basculer, retirer, remettre: remettreItem, ouvrir, fiche, rafraichirEnregistrees, ficheOuverte, fermerFiche, listeCompte, aReprendre, repondreReprise }),
+    [donnees, etat, pret, estEnregistree, basculer, retirer, remettreItem, ouvrir, fiche, rafraichirEnregistrees, ficheOuverte, fermerFiche, listeCompte, aReprendre, repondreReprise],
   )
 
   // La fiche est posée par la vue qui l'accueille (HoteFiche), à l'ordinateur comme au téléphone.

@@ -109,6 +109,9 @@ interface Page {
   /** Confirmation du dernier retrait (8 s, Annuler), celle d'Échéances (Matteo 12823). */
   retiree: boolean
   annulerRetrait: () => void
+  /** Formations de cet appareil d'avant le compte, en attente du oui (lot 2 de la mémoire, QS-8). */
+  aReprendre: number
+  repondreReprise: (oui: boolean) => void
 }
 
 function usePage(): Page {
@@ -147,8 +150,34 @@ function usePage(): Page {
       if (retrait) possibilites?.remettre(retrait.item, retrait.rang)
       setRetrait(null)
     },
+    aReprendre: possibilites?.aReprendre ?? 0,
+    repondreReprise: (oui) => void possibilites?.repondreReprise(oui),
   }
 }
+
+/** La question de la reprise (QS-8, tranchée par Jarvis) : une fois, tant que l'élève n'a pas répondu. Au style de l'astuce. */
+function Reprise({ page, tel }: { page: Page; tel: boolean }) {
+  if (!page.aReprendre) return null
+  const n = page.aReprendre
+  return (
+    <div className="astuce" role="group" aria-label="Formations de cet appareil" style={tel ? { flexDirection: "column", alignItems: "flex-start" } : undefined}>
+      <p style={{ margin: "0" }}>
+        Cet appareil a {n === 1 ? "1 formation enregistrée" : `${n} formations enregistrées`} sans compte. Les ajouter à votre liste ?
+      </p>
+      <span style={{ display: "flex", gap: "12px", alignItems: "center", flexWrap: "wrap" }}>
+        <button className="btn-claire" type="button" onClick={() => page.repondreReprise(true)}>
+          Les ajouter
+        </button>
+        <button type="button" style={{ ...BOUTON_COMME_LIEN, color: "#1F3D2B", textDecoration: "underline" }} onClick={() => page.repondreReprise(false)}>
+          Non merci
+        </button>
+      </span>
+    </div>
+  )
+}
+
+/** Ma liste sur le compte : ce que Claire a ajouté se dit sur la carte (PLAN-SITE 3). Retirer reste le même bouton. */
+const AJOUTEE_PAR_CLAIRE = "Ajoutée par Claire"
 
 // ---------- Blocs communs ----------
 
@@ -274,6 +303,7 @@ function Barre({ f, ligne, page }: { f: Formation; ligne: number; page: Page }) 
         onClick={(e) => page.ouvrir(f, e.currentTarget)}
       >
         <b>{nom(f.i)}</b>
+        {f.item.origine === "claire" && <span>{AJOUTEE_PAR_CLAIRE}</span>}
         {!unAn(f) && <span>{lieu(f.i)}</span>}
         {!unAn(f) && <span>{chiffres(f.i)}</span>}
         {!f.placement && <span>{SANS_DUREE}</span>}
@@ -334,6 +364,7 @@ function PageOrdi({ page }: { page: Page }) {
               <TitrePage id="poss-titre">Mes possibilités</TitrePage>
             </div>
           </div>
+          <Reprise page={page} tel={false} />
           {!page.pret ? null : n === 0 ? (
             <Vide tel={false} />
           ) : (
@@ -361,6 +392,7 @@ function Ligne({ f, page }: { f: Formation; page: Page }) {
     <li className="ligne-p">
       <button type="button" style={{ ...BOUTON_COMME_LIEN, display: "flex", flexDirection: "column", gap: "8px", color: "inherit", background: "transparent", padding: "0" }} onClick={(e) => page.ouvrir(f, e.currentTarget)}>
         <b>{nom(f.i)}</b>
+        {f.item.origine === "claire" && <span className="lieu-p">{AJOUTEE_PAR_CLAIRE}</span>}
         <span className="lieu-p">{lieu(f.i)}</span>
         <span className="lieu-p">{chiffres(f.i)}</span>
         {f.placement ? (
@@ -400,6 +432,7 @@ function PageTel({ page }: { page: Page }) {
         </div>
         <div style={{ flex: "1", minHeight: "0", overflow: "hidden", position: "relative" }}>
           <div ref={ref} className="ech-page poss-defile" style={{ position: "absolute", inset: "0", overflowY: "auto", scrollbarWidth: "none", padding: "18px 16px 20px", display: "flex", flexDirection: "column", gap: "14px" }}>
+            <Reprise page={page} tel />
             {!page.pret ? null : n === 0 ? (
               <Vide tel />
             ) : (

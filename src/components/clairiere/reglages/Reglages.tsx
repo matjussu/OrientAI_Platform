@@ -149,7 +149,7 @@ function usePage() {
       setAvantEffacement(null)
     },
     phrase: connecte
-      ? phraseEffacementCompte(possibilites?.pret ? possibilites.donnees.items.length : 0)
+      ? phraseEffacementCompte(possibilites?.pret ? possibilites.donnees.items.length : 0, possibilites?.listeCompte ?? false)
       : phraseEffacement(conversations.length, possibilites?.pret ? possibilites.donnees.items.length : 0),
     confirmer,
     ouvrirConfirmation: () => setConfirmer(true),
