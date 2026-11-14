@@ -452,8 +452,11 @@ function compte(cote) {
   for (const b of [...rac.querySelectorAll("button")]) {
     const t = b.textContent.trim()
     if (b.hasAttribute("onclick") || b.getAttribute("onClick")) continue
-    if (t === "Modifier" || t === "Télécharger") b.setAttribute("onclick", "{{ portail }}")
-    if (t === "Télécharger mes données") b.setAttribute("onclick", "{{ telecharger }}")
+    // Le bouton porte « Télécharger », son libellé de ligne « Télécharger mes données » : la règle d'avant comparait le texte du bouton au
+    // libellé, ne prenait jamais, et le bouton partait au portail de Stripe (CompteOrdi.gen.tsx:533, CompteTel.gen.tsx:514 sur main 3e24542).
+    const ligne = b.closest(".regl-ligne")?.querySelector("b")?.textContent.trim()
+    if (t === "Télécharger" && ligne === "Télécharger mes données") b.setAttribute("onclick", "{{ telecharger }}")
+    else if (t === "Modifier" || t === "Télécharger") b.setAttribute("onclick", "{{ portail }}")
   }
   let dedans = brancher([lecture, ...feuilles].map((c) => noeud(c, 3)).join("\n"), MARQUES_COMPTE, cote)
   if (cote === "ordi") {

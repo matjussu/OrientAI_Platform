@@ -511,7 +511,7 @@ export default function CompteTel({ v }: { v: any }) {
                           {"Télécharger mes données"}
                         </b>
                       </span>
-                      <button type="button" className="co-l" style={{ fontSize: "15px" }} onClick={v.portail}>
+                      <button type="button" className="co-l" style={{ fontSize: "15px" }} onClick={v.telecharger}>
                         {"Télécharger"}
                       </button>
                     </div>
