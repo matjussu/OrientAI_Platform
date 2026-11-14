@@ -17,6 +17,7 @@ import { lireCompteur, solderAvis } from "./compteur"
 import { EcritureSchema, ecrireConversation, exporterDonnees, importerConversations, ImportSchema, lireConversations, retirerSiSensible, supprimerConversation, supprimerConversations } from "./conversations"
 import { envoyerCourriel, enProduction, lireCourriels } from "./courriel"
 import { courrielAncienneAdresse, courrielParentSuppression, courrielSuppression } from "./gabarits"
+import { listeRoutes } from "./routes-liste"
 import { memoireRoutes } from "./routes-memoire"
 import { lireMoi } from "./moi"
 import { outil } from "./outil"
@@ -36,6 +37,7 @@ comptes.route("/v1/outil", outil)
 comptes.route("/v1/console", consoleAdmin)
 // Ce que Claire sait de l'élève (ordre 2026-11-14-1855) : fermé sans CLAIRIERE_MEMOIRE=on, `routes-memoire.ts`.
 comptes.route("/v1/memoire", memoireRoutes)
+comptes.route("/v1/liste", listeRoutes)
 
 const moi = (entetes: Headers) => lireMoi(entetes, ({ compteId, premium }) => lireCompteur(entetes, compteId, premium), (id) => hacherMarque(id))
 const hacherMarque = (id: string) => sujetDe(`compte:${id}`, process.env.CLAIRIERE_SUJET_SECRET ?? "")

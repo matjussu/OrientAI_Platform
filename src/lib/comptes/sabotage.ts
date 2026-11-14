@@ -80,6 +80,9 @@ export type Sabotage =
   | "oubli_garde_reprises" // Éteindre ou « Tout oublier » laisse les reprises des conversations
   | "historique_garde_memoire" // effacer l'historique ou une conversation laisse ses résumés et ses reprises
   | "export_sans_memoire" // « Télécharger mes données » ne rend ni la mémoire, ni Ma liste, ni les reprises
+  | "liste_en_clair" // Ma liste est écrite sans chiffrement
+  | "liste_sans_version" // une écriture de Ma liste écrase celle passée entre sa lecture et la sienne
+  | "liste_sans_plafond" // Ma liste dépasse 200 formations
 
 /** Posé par erreur en production, un levier n'y fait rien : l'âge ou l'effacement ne tiennent pas à l'absence d'une variable. Sous vitest, le test du refus en production a besoin de `courriel_prod_affiche`. */
 export const sabotage = (s: Sabotage) => process.env.CLAIRIERE_SABOTAGE_COMPTES === s && (process.env.VERCEL_ENV !== "production" || Boolean(process.env.VITEST))
