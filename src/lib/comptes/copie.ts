@@ -50,13 +50,18 @@ const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}
 /** Un numéro français, avec ou sans séparateurs, ou en +33. Ne prend ni une note (« 12 de moyenne ») ni une année. */
 const TELEPHONE = /(?:\+33\s?|\b0)[1-9](?:[\s.-]?\d{2}){4}\b/
 
+/** Ce que le filet trouve dans un texte. Le même filet garde la mémoire de l'élève (memoire.ts, vecteur M-E5). */
+export function contactsDans(t: string): ("email" | "telephone")[] {
+  const trouve: ("email" | "telephone")[] = []
+  if (EMAIL.test(t)) trouve.push("email")
+  if (TELEPHONE.test(t)) trouve.push("telephone")
+  return trouve
+}
+
 /** Ce que le filet trouve encore dans la question, la réponse ou les arguments des outils. Vide : rien. */
 export function filetCopie(c: Pick<Copie, "question" | "reponse" | "etapes">): ("email" | "telephone")[] {
-  const textes = [c.question, c.reponse, JSON.stringify(c.etapes.map((e) => e.args))]
-  const trouve: ("email" | "telephone")[] = []
-  if (textes.some((t) => EMAIL.test(t))) trouve.push("email")
-  if (textes.some((t) => TELEPHONE.test(t))) trouve.push("telephone")
-  return trouve
+  const trouve = new Set([c.question, c.reponse, JSON.stringify(c.etapes.map((e) => e.args))].flatMap(contactsDans))
+  return (["email", "telephone"] as const).filter((k) => trouve.has(k))
 }
 
 export type LectureCopie = { statut: 413 } | { statut: 400 } | { statut: 204; copie: Copie; filet: ("email" | "telephone")[] }

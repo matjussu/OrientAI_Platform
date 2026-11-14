@@ -17,6 +17,7 @@ import { lireCompteur, solderAvis } from "./compteur"
 import { EcritureSchema, ecrireConversation, exporterDonnees, importerConversations, ImportSchema, lireConversations, retirerSiSensible, supprimerConversation, supprimerConversations } from "./conversations"
 import { envoyerCourriel, enProduction, lireCourriels } from "./courriel"
 import { courrielAncienneAdresse, courrielParentSuppression, courrielSuppression } from "./gabarits"
+import { memoireRoutes } from "./routes-memoire"
 import { lireMoi } from "./moi"
 import { outil } from "./outil"
 import { consoleAdmin } from "./console/routes"
@@ -33,6 +34,8 @@ export const comptes = new Hono()
 comptes.route("/v1/outil", outil)
 // Console d'administration (ordre 2026-11-08-1238) : son secret et une session de Matteo, `console/porte.ts`.
 comptes.route("/v1/console", consoleAdmin)
+// Ce que Claire sait de l'élève (ordre 2026-11-14-1855) : fermé sans CLAIRIERE_MEMOIRE=on, `routes-memoire.ts`.
+comptes.route("/v1/memoire", memoireRoutes)
 
 const moi = (entetes: Headers) => lireMoi(entetes, ({ compteId, premium }) => lireCompteur(entetes, compteId, premium), (id) => hacherMarque(id))
 const hacherMarque = (id: string) => sujetDe(`compte:${id}`, process.env.CLAIRIERE_SUJET_SECRET ?? "")
