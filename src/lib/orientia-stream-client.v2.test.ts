@@ -14,10 +14,11 @@ import { askOrientiaStream } from "./orientia-stream-client"
 import { BlocSchema, FormationBlocSchema, type Formations } from "@/lib/api/forme-schemas"
 import { StreamEventSchema, type StreamEvent } from "@/lib/api/schemas"
 
-// sha256 de docs/prod/vecteurs_sse_v2.json dans OrientIA (branche feat/domaines-m2, 03/10 : contrat d'interface v1.3,
-// V17 ajouté, bloc domaines ; avant, feat/panneau-p1-back du 02/10, v1.2 et V16). Si le back change ses vecteurs,
-// recopier le fichier ET mettre à jour cette valeur : une copie qui diverge fait rougir ce test.
-const SHA_VECTEURS_BACK = "44778a052afc8725986b4a320920d065fdcc136e9547366f29c32cd940ed8b0e"
+// sha256 de docs/prod/vecteurs_sse_v2.json dans OrientIA (branche feat/memoire-eleve, dfb258ef du 14/11 : version v2w, champ
+// `aide` dans `done` ; avant, feat/domaines-m2 du 03/10, contrat d'interface v1.3, V17). La copie avait 5 changements de
+// retard (v2r, v2s, v2t, v2v, v2w). Si le back change ses vecteurs, recopier le fichier ET mettre à jour cette valeur :
+// une copie qui diverge fait rougir ce test (vu rougir le 14/11 sur l'ancienne valeur).
+const SHA_VECTEURS_BACK = "e558fc2c93e0bf08e8166288b6c5d796c841e4e41d69e6f225898fa8cec83781"
 const CHEMIN = join(__dirname, "api/__fixtures__/vecteurs_sse_v2.json")
 const BRUT = readFileSync(CHEMIN)
 
