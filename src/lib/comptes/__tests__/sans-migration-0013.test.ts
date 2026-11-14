@@ -13,7 +13,7 @@ import { oublierAuth } from "../auth"
 import { base } from "../base"
 import { solderToutesPannes } from "../compteur"
 import { passerTacheQuotidienne } from "../taches"
-import { creerBaseDeTest, monterEnv } from "./base-test"
+import { creerBaseDeTest, DEFAIRE_0014, monterEnv } from "./base-test"
 import { appeler, inscrire } from "./parcours"
 
 let supprimer: () => Promise<void>
@@ -23,6 +23,8 @@ beforeAll(async () => {
   const b = await creerBaseDeTest()
   supprimer = b.supprimer
   monterEnv(b.url)
+  // 0014 (mémoire) vient après 0013 et ne dépend d'aucun de ses objets : elle se défait d'abord, pour rester sur la base de la prod au 12/11.
+  await base().query(DEFAIRE_0014)
   await base().query("DROP TABLE copies, conversations_ecartees, relecture_refus; ALTER TABLE tours DROP COLUMN copie; DELETE FROM _migrations WHERE nom = '0013_copies.sql'")
   for (const v of ["CLAIRIERE_RELECTURE", "CLAIRIERE_COPIE_SECRET", "CLAIRIERE_CLE_RELECTURE", "CLAIRIERE_RELECTURE_SECRET"]) delete process.env[v]
   process.env.ORIENTIA_API_URL = "http://moteur.test"
