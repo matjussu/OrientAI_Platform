@@ -51,7 +51,7 @@ async function ouvrir(page, viewport) {
   await page.goto("/compte")
   await page.waitForSelector('html[data-coquille="prete"]')
   const cote = viewport.width < 768 ? ".cq-tel" : ".cq-ordi"
-  await page.locator(cote).getByRole("button", { name: "Voir et corriger" }).first().click()
+  await page.locator(cote).getByRole("button", { name: "Consulter et modifier" }).first().click()
   const f = page.locator(`${cote} [role=dialog]`).filter({ hasText: "Ce que Claire sait de vous" })
   await f.waitFor()
   return f

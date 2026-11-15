@@ -60,14 +60,14 @@ const rubriqueEnPhrase = (champ: string) => {
 }
 
 /**
- * La question d'une proposition (TEXTES-ELEVE-SITE 1) : « Mettre à jour : {avant} devient {valeur} ? », « Oublier : « {valeur} » dans
- * {rubrique} ? », ou, pour une case entière, « Oublier : {rubrique} ({avant}) ? ». Valeurs par la table `libelles` des vecteurs.
+ * La question d'une proposition (TEXTES-ELEVE-SITE 1, réécrits au ton d'entreprise : ordre 2026-11-15-1330, Matteo 15470) :
+ * « Remplacer {avant} par {valeur} dans votre profil ? », « Retirer « {valeur} » de votre profil ? », ou, pour une case entière,
+ * « Retirer {rubrique} de votre profil ? ». Valeurs par la table `libelles` des vecteurs.
  */
 export function texteProposition(p: Proposition): string {
-  if (p.type === "modif") return `Mettre à jour : ${affiche(p.champ, p.avant)} devient ${affiche(p.champ, p.valeur)} ?`
-  if (p.valeur !== null) return `Oublier : « ${affiche(p.champ, p.valeur)} » dans ${rubriqueEnPhrase(p.champ)} ?`
-  const avant = affiche(p.champ, p.avant)
-  return `Oublier : ${rubriqueEnPhrase(p.champ)}${avant ? ` (${avant})` : ""} ?`
+  if (p.type === "modif") return `Remplacer ${affiche(p.champ, p.avant)} par ${affiche(p.champ, p.valeur)} dans votre profil ?`
+  if (p.valeur !== null) return `Retirer « ${affiche(p.champ, p.valeur)} » de votre profil ?`
+  return `Retirer ${rubriqueEnPhrase(p.champ)} de votre profil ?`
 }
 
 export const ANNEE: ReadonlySet<string> = new Set(["niveau_actuel", "statut"])

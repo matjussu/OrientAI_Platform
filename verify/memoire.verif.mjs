@@ -1,9 +1,10 @@
 /**
  * La mémoire de l'élève à l'écran (ordre 2026-11-14-1855, lots 2, 5 et 6), jouée dans Chromium sur un build, à l'ordinateur et au téléphone :
- * - Mon compte : les deux lignes entre VOUS et la suite, la feuille « Ce que Claire sait de vous » (changements, profil, Retirer et son
- *   Annuler, Modifier, + Ajouter et l'avertissement santé, Tout oublier confirmé), Éteindre confirmé puis rallumé ;
- * - sous la réponse de Claire : propositions Oui et Non (le Oui attend l'envoi signé : 409, « Un instant... », puis écrit), « Claire a mis à
- *   jour », « Claire a ajouté » ; rien de `memoire` dans l'historique rangé, et plus rien après un rechargement (M-PR15) ;
+ * Textes au ton d'entreprise (ordre 2026-11-15-1330, validés par Matteo, 15470).
+ * - Mon compte : les deux lignes entre VOUS et la suite, la feuille « Ce que Claire sait de vous » (changements, profil, Supprimer et son
+ *   Annuler, Modifier, Ajouter, aucune phrase santé sous les champs, « Effacer la mémoire de Claire ? » confirmé), Désactiver confirmé ;
+ * - sous la réponse de Claire : propositions Confirmer et Ignorer (Confirmer attend l'envoi signé : 409, « Enregistrement… », puis écrit),
+ *   « Votre profil a été mis à jour », « Ajouté à votre liste » ; rien de `memoire` dans l'historique rangé, plus rien après un rechargement (M-PR15) ;
  * - Ma liste (lot 2) : « Ajoutée par Claire » dans Mes possibilités, et la question de reprise d'un appareil sans marque ;
  * - break-ui : la feuille et les lignes sous la réponse au pire (valeurs de 120 caractères sans espace, 20 intérêts par lecture interceptée,
  *   une rubrique vide, une ligne ouverte, 10 vœux, 20 changements,
@@ -173,23 +174,25 @@ try {
     const z = p.locator(zone)
     const bloc = z.locator('section[aria-labelledby="g-mem"]')
     await bloc.waitFor({ timeout: 30_000 })
-    check(await bloc.getByText("6 choses retenues, 2 changements récents").isVisible(), `${cote} : ligne 2, « 6 choses retenues, 2 changements récents »`)
+    check(await bloc.getByText("6 informations enregistrées").isVisible(), `${cote} : ligne 2, « 6 informations enregistrées »`)
+    check(await bloc.getByRole("switch", { name: "Mémoire de Claire" }).isVisible(), `${cote} : ligne 1, « Mémoire de Claire » et son interrupteur`)
     const titres = await z.locator("h2").allTextContents()
     const i = titres.findIndex((t) => t.trim().startsWith("CE QUE CLAIRE"))
     check(i > 0 && titres[i - 1].trim().startsWith("VOUS"), `${cote} : le bloc suit VOUS (${titres.map((t) => t.trim().split(" ")[0]).join(", ")})`)
     await capture(p, `${cote}-1-mon-compte`, bloc)
 
     // ─── La feuille. ───
-    await bloc.getByRole("button", { name: "Voir et corriger" }).click()
+    await bloc.getByRole("button", { name: "Consulter et modifier" }).click()
     const f = p.getByRole("dialog", { name: "Ce que Claire sait de vous" }).filter({ visible: true })
     await f.waitFor()
     // Version A (ordre 2026-11-15-1137) : au repos, aucun lien sur les lignes, les changements repliés.
-    check((await f.getByRole("button", { name: /^(Modifier|Retirer)$/ }).count()) === 0, `${cote} : aucun lien « Modifier » ou « Retirer » nu sur les lignes`)
+    check((await f.getByRole("button", { name: /^(Modifier|Retirer|Supprimer)$/ }).count()) === 0, `${cote} : aucun lien « Modifier » ou « Supprimer » nu sur les lignes`)
+    check((await f.textContent()).includes("N'indiquez pas de données de santé."), `${cote} : l'introduction porte la phrase santé`)
     check((await f.getByRole("button", { name: "Modifier robotique" }).count()) === 1, `${cote} : la ligne est un bouton nommé « Modifier robotique »`)
     check(!(await f.textContent()).includes("Votre année, selon Claire"), `${cote} : pas de « Votre année, selon Claire » (rien ne diffère)`)
     check((await f.getByRole("region", { name: "Ce que vous voulez éviter" }).textContent()).includes("Rien pour l'instant."), `${cote} : la rubrique vidée se montre, « Rien pour l'instant. »`)
     await capture(p, `${cote}-2-feuille`, f)
-    const replie = f.getByRole("button", { name: /^Changements récents/ })
+    const replie = f.getByRole("button", { name: /^Modifications récentes/ })
     check((await replie.getAttribute("aria-expanded")) === "false", `${cote} : changements repliés à l'ouverture`)
     await replie.click()
     for (const t of ["Ville : Lyon devient Paris (modifié par vous)", "Ce que vous voulez éviter : « la chimie » retiré", "Terminale, voie générale", "BUT Informatique à Nantes"]) check((await f.textContent()).includes(t), `${cote} : feuille, « ${t} »`)
@@ -197,15 +200,15 @@ try {
     await f.getByRole("button", { name: "Modifier robotique" }).click()
     const ouverte = f.getByRole("textbox", { name: "Ce qui vous intéresse : robotique" })
     await ouverte.waitFor()
-    check(await f.getByText("N'écrivez pas ici d'informations sur votre santé.").isVisible(), `${cote} : la ligne ouverte porte l'avertissement santé`)
+    check((await f.getByText("N'écrivez pas ici").count()) === 0, `${cote} : aucune phrase santé sous le champ de la ligne ouverte`)
     await capture(p, `${cote}-2b-ligne-ouverte`, f)
-    await f.getByRole("button", { name: "Retirer robotique" }).click()
-    const toast = f.getByRole("status").filter({ hasText: "Retiré" })
+    await f.getByRole("button", { name: "Supprimer robotique" }).click()
+    const toast = f.getByRole("status").filter({ hasText: "Supprimé" })
     await toast.waitFor()
     await capture(p, `${cote}-3-retire-toast`, f)
     await toast.getByRole("button", { name: "Annuler" }).click()
     await f.getByText("robotique", { exact: true }).waitFor()
-    check(true, `${cote} : Retirer en deux gestes, puis Annuler, « robotique » revenu`)
+    check(true, `${cote} : Supprimer en deux gestes, puis Annuler, « robotique » revenu`)
     await f.getByRole("button", { name: "Modifier développeur web" }).click()
     const champ = f.getByRole("textbox", { name: "Votre projet : développeur web" })
     await champ.fill("développeur de jeux")
@@ -213,19 +216,19 @@ try {
     await f.getByText("développeur de jeux", { exact: true }).waitFor()
     check(true, `${cote} : Modifier, enregistré à Entrée`)
     await f.getByRole("button", { name: "Ajouter dans Ce que vous voulez éviter" }).click()
-    check(await f.getByText("N'écrivez pas ici d'informations sur votre santé.").isVisible(), `${cote} : l'avertissement santé sous le champ d'ajout`)
+    check((await f.getByText("N'écrivez pas ici").count()) === 0, `${cote} : aucune phrase santé sous le champ d'ajout`)
     await capture(p, `${cote}-4-ajouter`, f)
     await f.getByRole("button", { name: "Annuler l'ajout" }).click()
     await f.getByRole("button", { name: "Tout oublier" }).click()
-    const oubli = p.getByRole("dialog", { name: "Tout oublier" }).filter({ visible: true })
+    const oubli = p.getByRole("dialog", { name: "Effacer la mémoire de Claire ?" }).filter({ visible: true })
     await oubli.waitFor()
     await capture(p, `${cote}-5-tout-oublier`, oubli)
     await oubli.getByRole("button", { name: "Annuler" }).click()
     await f.getByRole("button", { name: "Fermer" }).click()
 
     // ─── Éteindre, puis rallumer. ───
-    await bloc.getByRole("switch", { name: "Claire se souvient de vous" }).click()
-    const eteindre = p.getByRole("dialog", { name: "Éteindre la mémoire ?" }).filter({ visible: true })
+    await bloc.getByRole("switch", { name: "Mémoire de Claire" }).click()
+    const eteindre = p.getByRole("dialog", { name: "Désactiver la mémoire ?" }).filter({ visible: true })
     await eteindre.waitFor()
     await capture(p, `${cote}-6-eteindre`, eteindre)
     await eteindre.getByRole("button", { name: "Annuler" }).click()
@@ -242,14 +245,16 @@ try {
     await sous.waitFor({ timeout: 30_000 })
     const tour = tours.at(-1)
     await capture(p, `${cote}-7-sous-la-reponse`, sous)
-    await sous.getByRole("button", { name: "Oui" }).first().click()
-    await sous.getByText("Un instant...").waitFor()
-    check(true, `${cote} : Oui avant l'envoi : « Un instant... »`)
+    check(await sous.getByText("Remplacer Paris par Bordeaux dans votre profil ?").isVisible(), `${cote} : « Remplacer Paris par Bordeaux dans votre profil ? »`)
+    await sous.getByRole("button", { name: "Confirmer" }).first().click()
+    await sous.getByText("Enregistrement…").waitFor()
+    check(true, `${cote} : Confirmer avant l'envoi : « Enregistrement… »`)
     check((await avisSur(tour)) === 200, `${cote} : avis du tour, 200`)
     check((await envoi(tour, { propositions: prochaineMemoire.propositions.map((x) => ({ n: x.n, champ: x.champ, type: x.type, valeur: x.valeur })), liste: { ajouts: [FICHE.id], retraits: [] }, changements: [] })) === 204, `${cote} : envoi signé, 204`)
-    await sous.getByText(/C'est noté\./).waitFor({ timeout: 15_000 })
-    await sous.getByRole("button", { name: "Non" }).click()
-    await sous.getByText("D'accord, rien ne change.").waitFor()
+    await sous.getByText(/Profil mis à jour\./).waitFor({ timeout: 15_000 })
+    await sous.getByRole("button", { name: "Ignorer" }).click()
+    await sous.getByText("Aucune modification.").waitFor()
+    check(!/C'est noté|D'accord|Un instant|Claire a ajouté|Claire a mis à jour/.test(await sous.textContent()), `${cote} : sous la réponse, aucun texte au ton de conversation`)
     await capture(p, `${cote}-8-oui-non`, sous)
     const vue = (await api(p, "/v1/memoire")).corps
     check(JSON.stringify(vue.rubriques).includes("Bordeaux"), `${cote} : le Oui a écrit Bordeaux dans la mémoire`)
@@ -284,7 +289,7 @@ try {
       await route.fulfill({ response: r, json: vue })
     })
     await p.goto(`${BASE}/compte`)
-    await bloc.getByRole("button", { name: "Voir et corriger" }).click()
+    await bloc.getByRole("button", { name: "Consulter et modifier" }).click()
     await f.waitFor()
     // 59 « é » : les intérêts seuls (les vœux du pire en ont 119).
     check((await f.getByRole("button", { name: /^Modifier \d+é{59}$/ }).count()) === 20, `${cote} : break-ui, 20 intérêts affichés`)
@@ -292,7 +297,7 @@ try {
     const bad = await deborde(f)
     check(bad.length === 0, `${cote} : break-ui, feuille au pire sans débordement${bad.length ? ` (${bad.slice(0, 4).join(", ")})` : ""}`)
     await capture(p, `${cote}-10-feuille-pire`, f)
-    await f.getByRole("button", { name: /^Changements récents/ }).click()
+    await f.getByRole("button", { name: /^Modifications récentes/ }).click()
     await f.getByRole("button", { name: /^Modifier 0é{59}$/ }).click()
     const champPire = f.getByRole("textbox", { name: /^Ce qui vous intéresse : 0é/ })
     await champPire.scrollIntoViewIfNeeded()
@@ -330,11 +335,11 @@ try {
   pages.push(s)
   await eleve(s.page, `memoire-reprise-${process.pid}@exemple.test`)
   await s.page.goto(`${BASE}/mes-possibilites`)
-  const question = s.page.getByText(/Cet appareil a 1 formation enregistrée sans compte\. Les ajouter à votre liste \?/).filter({ visible: true }).first()
+  const question = s.page.getByText("1 formation est enregistrée sur cet appareil. L'ajouter à votre liste ?", { exact: true }).filter({ visible: true }).first()
   await question.waitFor({ timeout: 30_000 })
   await capture(s.page, "tel-12-question-de-reprise")
   // Une seule fois à l'écran : le bloc de la page, pas un toast en plus (défaut trouvé à la lecture des captures du 15/11).
-  check((await s.page.getByText(/Cet appareil a 1 formation enregistrée sans compte/).filter({ visible: true }).count()) === 1, "lot 2 : la question n'apparaît qu'une fois sur Mes possibilités")
+  check((await s.page.getByText("1 formation est enregistrée sur cet appareil. L'ajouter à votre liste ?", { exact: true }).filter({ visible: true }).count()) === 1, "lot 2 : la question n'apparaît qu'une fois sur Mes possibilités")
   check(true, "lot 2 : la question de reprise s'affiche sur un appareil sans marque")
   code = 0
 } catch (e) {

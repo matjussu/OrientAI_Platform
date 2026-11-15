@@ -14,11 +14,12 @@ import { instantaneDuBloc } from "@/lib/storage/possibilites"
  * Sous la dernière réponse de Claire (ordre 2026-11-14-1855, lot 6 ; PLAN-SITE v4, 7 ; CONTRAT v1.8, 5.3 et 5.5.4 ; textes :
  * TEXTES-ELEVE-SITE 1). Rien n'est rangé : ces lignes vivent dans l'écran et disparaissent à la question suivante ou au rechargement.
  *
- * - une ligne par proposition, Oui et Non (`POST /api/v1/memoire/reponse`, reponses-memoire.ts) ; 409 `AVIS_ATTENDU` : « Un instant... »
+ * Textes au ton d'entreprise (ordre 2026-11-15-1330, validés par Matteo, 15470).
+ * - une ligne par proposition, Confirmer et Ignorer (`POST /api/v1/memoire/reponse`, reponses-memoire.ts) ; 409 `AVIS_ATTENDU` : « Enregistrement… »
  *   et 5 essais à 2 s (CONTRAT 5.5.4 v1.7, supposés ; l'essai du 15/11 a mesuré 65 à 493 ms entre l'avis et l'envoi) ; 410 : la phrase de
  *   Mon compte ;
- * - « Claire a mis à jour ce qu'elle sait de vous. Voir », mémoire allumée seulement (`a_change`) ;
- * - « Claire a ajouté {formation} à votre liste. Retirer », « Claire a retiré {formation} de votre liste. Remettre » (`liste_ajouts`,
+ * - « Votre profil a été mis à jour. Voir », mémoire allumée seulement (`a_change`) ;
+ * - « Ajouté à votre liste : {formation}. Retirer », « Retiré de votre liste : {formation}. Annuler » (`liste_ajouts`,
  *   `liste_retraits`, M-L7). Ma liste est relue au compte un instant après : l'envoi signé arrive après la réponse.
  */
 export const ESSAIS_AVIS = 5
@@ -71,20 +72,20 @@ function LigneProposition({ p, conversationId, tourId, ecart }: { p: Proposition
         <p style={styleLigne} role="status">
           {allumee ? (
             <>
-              C&apos;est noté.{" "}
+              Profil mis à jour.{" "}
               <Link href="/compte" style={styleLien}>
                 Voir
               </Link>
             </>
           ) : (
-            "C'est noté pour cette conversation."
+            "Pris en compte pour cette conversation."
           )}
         </p>
         {ANNEE.has(p.champ) && moi?.classe ? (
           <p style={styleLigne}>
             Votre classe dans Mon compte reste {moi.classe}.{" "}
             <Link href="/compte" style={styleLien}>
-              La changer
+              Modifier
             </Link>
           </p>
         ) : null}
@@ -93,27 +94,27 @@ function LigneProposition({ p, conversationId, tourId, ecart }: { p: Proposition
   if (etat === "non")
     return (
       <p style={styleLigne} role="status">
-        D&apos;accord, rien ne change.
+        Aucune modification.
       </p>
     )
   if (etat === "pas_encore" || etat === "expiree" || etat === "echec")
     return (
       <p style={styleLigne} role="status">
-        {etat === "expiree" ? "Ce changement n'est plus possible ici. Vous pouvez le faire dans Mon compte." : etat === "pas_encore" ? "Ce n'est pas encore possible. Vous pouvez le faire dans Mon compte." : "Cela n'a pas marché. Vous pouvez le faire dans Mon compte."}
+        {etat === "expiree" ? "Cette modification n'est plus disponible. Vous pouvez la faire depuis Mon compte." : "Modification impossible pour le moment. Vous pouvez la faire depuis Mon compte."}
       </p>
     )
   return (
     <p style={styleLigne}>
       <span style={{ minWidth: 0, maxWidth: "100%" }}>{texteProposition(p)}</span>
       {etat === "attente" ? (
-        <span aria-live="polite">Un instant...</span>
+        <span aria-live="polite">Enregistrement…</span>
       ) : (
         <span style={{ display: "inline-flex", gap: "12px" }}>
           <button type="button" style={styleLien} onClick={() => void repondre("oui")}>
-            Oui
+            Confirmer
           </button>
           <button type="button" style={styleLien} onClick={() => void repondre("non")}>
-            Non
+            Ignorer
           </button>
         </span>
       )}
@@ -150,7 +151,7 @@ export function SousLaReponse({ conversationId, tourId, memoire, formations, eca
     ...(memoire.a_change && moi?.memoire_allumee
       ? [
           <p key="maj" style={styleLigne}>
-            Claire a mis à jour ce qu&apos;elle sait de vous.{" "}
+            Votre profil a été mis à jour.{" "}
             <Link href="/compte" style={styleLien}>
               Voir
             </Link>
@@ -160,10 +161,10 @@ export function SousLaReponse({ conversationId, tourId, memoire, formations, eca
     ...memoire.liste_ajouts.map((id) => (
       <p key={`a${id}`} style={styleLigne}>
         {retirees.has(id) ? (
-          "Retirée de votre liste."
+          `Retiré de votre liste : ${nomDe(id, formations, possibilites?.donnees.items ?? [])}.`
         ) : (
           <>
-            Claire a ajouté {nomDe(id, formations, possibilites?.donnees.items ?? [])} à votre liste.{" "}
+            Ajouté à votre liste : {nomDe(id, formations, possibilites?.donnees.items ?? [])}.{" "}
             <button
               type="button"
               style={styleLien}
@@ -183,10 +184,10 @@ export function SousLaReponse({ conversationId, tourId, memoire, formations, eca
       return (
         <p key={`r${id}`} style={styleLigne}>
           {remises.has(id) ? (
-            "Remise dans votre liste."
+            `Ajouté à votre liste : ${noms.get(id)}.`
           ) : (
             <>
-              Claire a retiré {noms.get(id)} de votre liste.{" "}
+              Retiré de votre liste : {noms.get(id)}.{" "}
               {inst ? (
                 <button
                   type="button"
@@ -199,7 +200,7 @@ export function SousLaReponse({ conversationId, tourId, memoire, formations, eca
                     await relire?.()
                   }}
                 >
-                  Remettre
+                  Annuler
                 </button>
               ) : null}
             </>

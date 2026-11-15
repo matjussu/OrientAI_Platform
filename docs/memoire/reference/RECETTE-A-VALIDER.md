@@ -12,3 +12,8 @@ Matteo tranche sur le rendu, en local. Chaque point : où il est, ce qui est à 
 8. Découpage de la source officielle parcoursup-calendrier-2027 (B405) : à montrer avec la fiche B404.
 9. Scénario de fin (SCENARIO-MATTEO.md) : **validé par Matteo (15416, 14/11 21h06)**. Le jeu réel (vers 1,8 USD) attend encore son go de dépense (point 6).
 10. Deux textes du moteur après le scénario réel (14/11 23h, 0,25 USD) : **tranchés A par Matteo (15426, 15/11 01h20)**. Résumé : « l'utilisateur » ou le prénom (si le moteur le reçoit déjà), jamais il ou elle, et un résumé dont une phrase commence par Il ou Elle retombe sur la ligne simple. Échéance : « Si ta réponse donne déjà cette date, ne la répète pas. » ajoutée au texte validé en 15410.
+
+## Recette du 15/11 (Matteo 15467)
+- R4 (libellé bac+5) : **A, « 5e année après le bac »** (déjà dans `LIBELLES`, src/api/memoire.py:62, aucun changement).
+- R5 (découpage psup-calendrier-2027, 3 sections) : **ok**.
+- Textes du site (R1 à R3) : refusés sur le ton (« comme si tu me parlais », « pas assez pro ») ; confirmation de Tout oublier trop détaillée ; phrase santé sous les champs à supprimer. Réécriture proposée par Jarvis (Telegram 15469) en ton d'entreprise, santé déplacée en une ligne de l'introduction (seule protection : rien ne filtre ce que l'élève tape). En attente de sa validation.

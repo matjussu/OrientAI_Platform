@@ -54,6 +54,25 @@ Oracle de la version A :
 }
 ```
 
+## Textes au ton d'entreprise (15/11, 14h)
+
+Ordre 2026-11-15-1330 (réécriture de Jarvis validée par Matteo, 15470), branche `feat/memoire-lot-5c` : toutes les captures régénérées,
+`verify/memoire.verif.mjs` vert (contrôles de texte réécrits, dont « aucun texte au ton de conversation sous la réponse » et « aucune
+phrase santé sous les champs »).
+
+```json
+{
+  "captures": ["tel-1-mon-compte.png", "tel-2-feuille.png", "tel-5-tout-oublier.png", "tel-6-eteindre.png", "tel-7-sous-la-reponse.png", "tel-8-oui-non.png"],
+  "reference": "textes validés de l'ordre 2026-11-15-1330, docs/memoire/reference/TEXTES-ELEVE-SITE.md sections 1 à 5",
+  "score": 0.9,
+  "verdict": "pass",
+  "differences": [
+    { "zone": "tel-8, sous la réponse", "attendu": "une ligne par fait", "constate": "« Profil mis à jour. Voir » (le Confirmer) et « Votre profil a été mis à jour. Voir » (`a_change`) se suivent et se lisent comme une redite", "gravite": "mineur" },
+    { "zone": "tel-1, titre du bloc", "attendu": "ton d'entreprise", "constate": "« CE QUE CLAIRE SAIT DE VOUS » gardé : hors de la réécriture validée", "gravite": "mineur" }
+  ]
+}
+```
+
 ## Oracle vision (lecture des captures, verify-kit étape 4)
 
 ```json

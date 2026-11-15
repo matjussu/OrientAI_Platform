@@ -124,9 +124,11 @@ export class MachineCompte extends Component {
     v.memoire_la = !!mem;
     v.memoire_txt = allumee ? 'true' : 'false';
     v.memoire_voir = allumee;
-    const n = mem?.retenus ?? 0, r = mem?.recents ?? 0;
-    v.memoire_resume = !allumee ? 'Claire ne retient rien en ce moment' : n === 0 ? "Rien pour l'instant"
-      : `${n} ${n > 1 ? 'choses retenues' : 'chose retenue'}` + (r ? `, ${r} ${r > 1 ? 'changements récents' : 'changement récent'}` : '');
+    // Ton d'entreprise (ordre 2026-11-15-1330, validé par Matteo, 15470) : « {n} informations enregistrées », « Aucune information
+    // enregistrée », « Mémoire désactivée ». Le nombre de changements récents n'est plus dit ici (il est dans la feuille).
+    const n = mem?.retenus ?? 0;
+    v.memoire_resume = !allumee ? 'Mémoire désactivée' : n === 0 ? 'Aucune information enregistrée'
+      : `${n} ${n > 1 ? 'informations enregistrées' : 'information enregistrée'}`;
     v.feuille_memoire = s.feuille === 'memoire' && !!mem;
     v.feuille_eteindre = s.feuille === 'eteindre';
     v.memoire_vue = mem;

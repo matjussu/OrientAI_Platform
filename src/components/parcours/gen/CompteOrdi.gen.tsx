@@ -349,10 +349,10 @@ export default function CompteOrdi({ v }: { v: any }) {
                           <div className="regl-ligne">
                             <span>
                               <b>
-                                {"Claire se souvient de vous"}
+                                {"Mémoire de Claire"}
                               </b>
                             </span>
-                            <button className="inter-r" type="button" role="switch" aria-checked={v.memoire_txt} onClick={v.bascule_memoire} aria-label="Claire se souvient de vous" />
+                            <button className="inter-r" type="button" role="switch" aria-checked={v.memoire_txt} onClick={v.bascule_memoire} aria-label="Mémoire de Claire" />
                           </div>
                           <div className="regl-ligne">
                             <span>
@@ -361,7 +361,7 @@ export default function CompteOrdi({ v }: { v: any }) {
                             {v.memoire_voir ? (
                               <>
                                 <button type="button" className="co-l" onClick={v.ouvre_memoire} style={{ fontSize: "15px" }}>
-                                  {"Voir et corriger"}
+                                  {"Consulter et modifier"}
                                 </button>
                               </>
                             ) : null}

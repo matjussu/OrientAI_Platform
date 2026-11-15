@@ -10,7 +10,7 @@ import { act, render } from "@testing-library/react"
 import { createElement, useEffect } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { PossibilitesProvider, usePossibilites } from "@/contexts/possibilites-context"
+import { PossibilitesProvider, questionReprise, usePossibilites } from "@/contexts/possibilites-context"
 import { phraseEffacementCompte } from "@/lib/clairiere/effacement"
 import { CLE as CLE_POSSIBILITES, type Item } from "@/lib/storage/possibilites"
 
@@ -25,7 +25,7 @@ const rep = (statut: number, corps: unknown = {}) => new Response(JSON.stringify
 const poserLocal = (items: Item[]) => window.localStorage.setItem(CLE_POSSIBILITES, JSON.stringify({ version: 1, items }))
 
 /** Le serveur simulé : `/moi`, conversations, et Ma liste dont on garde l'état et les appels. */
-function serveur(moi: Record<string, unknown>, liste: Item[] = []) {
+function serveur(moi: Record<string, unknown>, liste: Item[] = [], o: { pleine?: boolean } = {}) {
   let items = liste.map((i) => ({ ...i, origine: i.origine ?? "eleve" }))
   const corpsRecus: { url: string; corps: unknown }[] = []
   const f = vi.fn(async (u: string, init?: RequestInit) => {
@@ -41,6 +41,7 @@ function serveur(moi: Record<string, unknown>, liste: Item[] = []) {
       return rep(200, { version: 1, items, ajoutees: 0, refusees: 0 })
     }
     if (u === "/api/v1/liste/gestes") {
+      if (corps.geste === "ajouter" && o.pleine) return rep(409, { code: "LISTE_PLEINE", version: 1, items })
       if (corps.geste === "ajouter") items = [...items, { ...item(corps.id), instantane: corps.instantane, origine: "eleve" as const }]
       if (corps.geste === "retirer") items = items.filter((i) => i.id !== corps.id)
       return rep(200, { version: 1, items })
@@ -119,7 +120,7 @@ describe("le fournisseur de Mes possibilités, liste sur le compte", () => {
     expect(ctx!.listeCompte).toBe(true)
   })
 
-  it("« Non merci » : rien n'est repris, la question ne revient pas", async () => {
+  it("« Ignorer » : rien n'est repris, la question ne revient pas", async () => {
     poserLocal([item("psup:2")])
     const s = serveur({ connecte: true, appareil_marque: "compte-a", liste_compte: true })
     await monter(s)
@@ -149,6 +150,20 @@ describe("le fournisseur de Mes possibilités, liste sur le compte", () => {
     await act(async () => {})
     expect(s.items().map((i) => i.id)).toEqual(["psup:3"])
     expect(idsVus()).toEqual(["psup:3"])
+  })
+
+  it("liste pleine (409 LISTE_PLEINE) : « Votre liste a atteint 200 formations. Impossible d'ajouter {formation}. » (ordre 2026-11-15-1330)", async () => {
+    const s = serveur({ connecte: true, appareil_marque: "compte-a", liste_compte: true }, [], { pleine: true })
+    await monter(s)
+    await act(async () => ctx!.basculer("psup:3", { nom: "BTS SIO", espace: "parcoursup" }))
+    await act(async () => {})
+    expect(document.body.textContent).toContain("Votre liste a atteint 200 formations. Impossible d'ajouter BTS SIO.")
+    expect(document.body.textContent).not.toContain("est pleine")
+  })
+
+  it("la question de la reprise (QS-8) : pluriel, et l'accord au singulier", () => {
+    expect(questionReprise(3)).toBe("3 formations sont enregistrées sur cet appareil. Les ajouter à votre liste ?")
+    expect(questionReprise(1)).toBe("1 formation est enregistrée sur cet appareil. L'ajouter à votre liste ?")
   })
 
   it("liste locale (variable absente) : aucun appel à Ma liste", async () => {

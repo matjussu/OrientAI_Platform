@@ -9,12 +9,15 @@ import type { ChangementVu, ElementVu, GesteMemoire, RubriqueVue, VueMemoire } f
 
 /**
  * « Ce que Claire sait de vous » (ordre 2026-11-14-1855, lot 5 ; PLAN-SITE v4, section 5 ; textes : TEXTES-ELEVE-SITE, sections 3 et 4).
- * La feuille ouverte par « Voir et corriger » dans Mon compte, et la confirmation d'« Éteindre ». Écrite à la main, hors de l'atelier, avec
+ * La feuille ouverte par « Consulter et modifier » dans Mon compte, et la confirmation d'« Éteindre ». Écrite à la main, hors de l'atelier, avec
  * les classes des feuilles de Mon compte (`co-boite`, `co-f`, `co-b`, `co-l`), montée comme `FeuilleRetractation` (PageCompte.tsx).
  *
  * Mise en page « une liste à lire » (ordre 2026-11-15-1137, version A choisie par Matteo, Telegram 15452, sur les planches de
- * docs/memoire/planches-feuille/) : la ligne ne porte aucun lien ; on la touche pour l'ouvrir (le champ, Enregistrer, Retirer, Annuler),
- * Retirer reste à deux gestes. « Ajouter » à côté du titre de sa rubrique, les changements repliés en bas.
+ * docs/memoire/planches-feuille/) : la ligne ne porte aucun lien ; on la touche pour l'ouvrir (le champ, Enregistrer, Supprimer, Annuler),
+ * Supprimer reste à deux gestes. « Ajouter » à côté du titre de sa rubrique, les changements repliés en bas.
+ *
+ * Textes au ton d'entreprise (ordre 2026-11-15-1330, validés par Matteo, 15470) : l'avertissement santé n'est plus sous les champs, il est
+ * dans l'introduction ; Supprimer remplace Retirer.
  *
  * Le navigateur ne décide de rien : chaque geste part au serveur (`routes-memoire.ts`) et la feuille affiche la vue qu'il rend.
  */
@@ -26,13 +29,12 @@ export type ActionsMemoire = {
   fermer: () => void
 }
 
-const SANTE = "N'écrivez pas ici d'informations sur votre santé."
 const ERREURS: Record<string, string> = {
   VALIDATION_ERROR: "Cette valeur n'est pas acceptée. Vérifiez-la.",
   LISTE_PLEINE: "Cette rubrique est pleine : retirez d'abord un élément.",
   NON_ANNULABLE: "Ce changement ne peut plus être annulé.",
   INTROUVABLE: "Cela a déjà changé ailleurs. La feuille est à jour.",
-  MEMOIRE_ETEINTE: "Claire ne retient rien en ce moment.",
+  MEMOIRE_ETEINTE: "Mémoire désactivée.",
 }
 const erreurDe = (code: string) => ERREURS[code] ?? "Cela n'a pas marché. Réessayez."
 
@@ -156,10 +158,7 @@ function Saisie({ champ, texte, changer, valider, annuler, st, etiquette }: { ch
     return <input ref={ref} className="co-f" style={st.champ} type="number" inputMode="decimal" min={g.min} max={g.max} step={g.pas} aria-label={etiquette} value={texte} onChange={(e) => changer(e.target.value)} onKeyDown={touche} />
   }
   return (
-    <>
-      <input ref={ref} className="co-f" style={st.champ} type="text" maxLength={g.genre === "texte" ? g.max : undefined} aria-label={etiquette} value={texte} onChange={(e) => changer(e.target.value)} onKeyDown={touche} autoComplete="off" />
-      <small style={st.sous}>{SANTE}</small>
-    </>
+<input ref={ref} className="co-f" style={st.champ} type="text" maxLength={g.genre === "texte" ? g.max : undefined} aria-label={etiquette} value={texte} onChange={(e) => changer(e.target.value)} onKeyDown={touche} autoComplete="off" />
   )
 }
 
@@ -229,7 +228,7 @@ export function FeuilleMemoire({ vue: depart, classe, voie, actions, cote = "tel
   const retirer = (g: GesteMemoire) =>
     void jouer(g, (v) => {
       const ligne = v.changements[0]
-      setToast({ texte: "Retiré", trace: ligne && ligne.type === "retrait" && ligne.annulable ? ligne.id : undefined })
+      setToast({ texte: "Supprimé", trace: ligne && ligne.type === "retrait" && ligne.annulable ? ligne.id : undefined })
     })
   const refermer = () => {
     if (ouverte) retour.current = ouverte.cle
@@ -261,9 +260,9 @@ export function FeuilleMemoire({ vue: depart, classe, voie, actions, cote = "tel
     return (
       <div className="co-boite" role="dialog" aria-modal="true" aria-labelledby={titre} style={{ ...st.boite, width: cote === "ordi" ? "460px" : st.boite.width }}>
         <h2 id={titre} style={st.h2}>
-          Tout oublier
+          Effacer la mémoire de Claire ?
         </h2>
-        <p style={st.texte}>Claire oublie tout ce qu&apos;elle sait de vous. Votre liste, vos conversations, votre classe et votre voie dans Mon compte restent. Si une conversation est en cours, Claire peut encore s&apos;en servir jusqu&apos;à la fin de celle-ci.</p>
+        <p style={st.texte}>Toutes les informations retenues seront supprimées. Votre liste, vos conversations et votre profil sont conservés.</p>
         <button
           type="button"
           className="co-b"
@@ -278,7 +277,7 @@ export function FeuilleMemoire({ vue: depart, classe, voie, actions, cote = "tel
             else setErreur(erreurDe(r.code))
           }}
         >
-          Tout oublier
+          Effacer
         </button>
         <button type="button" className="co-b" style={st.nu} onClick={() => setConfirmer(false)}>
           Annuler
@@ -287,7 +286,7 @@ export function FeuilleMemoire({ vue: depart, classe, voie, actions, cote = "tel
     )
   }
 
-  /** Le panneau d'un ajout : le champ, l'avertissement santé, Ajouter et Annuler ; la rubrique se choisit seulement hors d'une rubrique. */
+  /** Le panneau d'un ajout : le champ, Ajouter et Annuler ; la rubrique se choisit seulement hors d'une rubrique. */
   const panneauAjout = (choix: ChampMemoire[]) =>
     ajout ? (
       <div style={st.ouverte}>
@@ -326,7 +325,6 @@ export function FeuilleMemoire({ vue: depart, classe, voie, actions, cote = "tel
           }}
           autoComplete="off"
         />
-        <small style={st.sous}>{SANTE}</small>
         <div style={st.gestes}>
           <button type="button" className="co-b" style={st.enregistrer} disabled={!ajout.champ || !ajout.texte.trim() || occupe} onClick={validerAjout}>
             Ajouter
@@ -340,7 +338,7 @@ export function FeuilleMemoire({ vue: depart, classe, voie, actions, cote = "tel
 
   const corps = () => {
     if (!vue.allumee)
-      return <p style={st.texte}>Claire ne retient rien en ce moment. Rallumez « Claire se souvient de vous » pour qu&apos;elle retienne ce que vous lui dites.</p>
+      return <p style={st.texte}>Mémoire désactivée. Activez-la dans Mon compte pour que Claire retienne vos informations.</p>
     const annee = new Set(["statut", "niveau_actuel"])
     const profil = vue.rubriques.filter((r) => !annee.has(r.champ))
     const selonClaire = vue.annee_differe ? vue.rubriques.filter((r) => annee.has(r.champ)) : []
@@ -376,7 +374,7 @@ export function FeuilleMemoire({ vue: depart, classe, voie, actions, cote = "tel
                   className="co-l"
                   style={{ ...st.lien, color: ROUGE }}
                   disabled={occupe}
-                  aria-label={`Retirer ${el.libelle}`}
+                  aria-label={`Supprimer ${el.libelle}`}
                   ref={(b) => {
                     if (b && !modifiable && !b.dataset.vu) {
                       b.dataset.vu = "1"
@@ -385,7 +383,7 @@ export function FeuilleMemoire({ vue: depart, classe, voie, actions, cote = "tel
                   }}
                   onClick={retirerOuverte}
                 >
-                  Retirer
+                  Supprimer
                 </button>
                 <button type="button" className="co-l" style={{ ...st.lien, color: ENCRE }} aria-label="Annuler la correction" onClick={refermer}>
                   Annuler
@@ -402,7 +400,7 @@ export function FeuilleMemoire({ vue: depart, classe, voie, actions, cote = "tel
             data-cle={cle}
             style={st.ligne}
             disabled={occupe}
-            aria-label={`${modifiable ? "Modifier" : "Retirer"} ${el.libelle}`}
+            aria-label={`${modifiable ? "Modifier" : "Supprimer"} ${el.libelle}`}
             onClick={() => {
               setAjout(null)
               setOuverte({ cle, champ, liste: r.liste, ancienne: el.valeur, libelle: el.libelle, texte: String(el.valeur) })
@@ -457,7 +455,7 @@ export function FeuilleMemoire({ vue: depart, classe, voie, actions, cote = "tel
     }
     return (
       <>
-        {vide ? <p style={st.texte}>Rien pour l&apos;instant. Claire retient ce que vous lui dites en parlant.</p> : null}
+        {vide ? <p style={st.texte}>Aucune information enregistrée.</p> : null}
         <section aria-label="Classe et voie">
           <h3 style={st.rubrique}>Classe et voie</h3>
           <p style={{ margin: "2px 0 0", fontSize: "15.5px", lineHeight: 1.4 }}>{classeEtVoie(classe, voie)}</p>
@@ -491,7 +489,7 @@ export function FeuilleMemoire({ vue: depart, classe, voie, actions, cote = "tel
             {vue.resumes.map((r) => (
               <div key={r.id} style={st.fixe}>
                 <span style={{ ...st.valeur, fontSize: "15px" }}>{`${jourCourt(r.le)} ${r.texte}`}</span>
-                <button type="button" className="co-l" style={st.icone} disabled={occupe} aria-label={`Retirer le résumé du ${jourLong(r.le)}`} onClick={() => retirer({ geste: "retirer_resume", resume: r.id })}>
+                <button type="button" className="co-l" style={st.icone} disabled={occupe} aria-label={`Supprimer le résumé du ${jourLong(r.le)}`} onClick={() => retirer({ geste: "retirer_resume", resume: r.id })}>
                   <Croix />
                 </button>
               </div>
@@ -499,12 +497,12 @@ export function FeuilleMemoire({ vue: depart, classe, voie, actions, cote = "tel
           </section>
         ) : null}
         {changements.length ? (
-          <section aria-label="Changements récents">
+          <section aria-label="Modifications récentes">
             <button type="button" className="co-l" aria-expanded={changementsOuverts} aria-controls={idChangements} style={{ ...st.lien, gap: "8px", fontSize: "15px", color: ENCRE, textDecoration: "none" }} onClick={() => setChangementsOuverts(!changementsOuverts)}>
               <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style={{ transform: changementsOuverts ? "rotate(90deg)" : "none" }}>
                 <path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
-              {`Changements récents (${changements.length})`}
+              {`Modifications récentes (${changements.length})`}
             </button>
             <div id={idChangements} hidden={!changementsOuverts}>
               {changements.map((c) => (
@@ -540,7 +538,7 @@ export function FeuilleMemoire({ vue: depart, classe, voie, actions, cote = "tel
           Fermer
         </button>
       </div>
-      <p style={st.texte}>{`Claire s'en sert pour vous répondre. ${cote === "ordi" ? "Cliquez sur" : "Touchez"} une ligne pour la corriger ou la retirer.`}</p>
+      <p style={st.texte}>{`Claire utilise ces informations pour personnaliser ses réponses. ${cote === "ordi" ? "Cliquez sur" : "Touchez"} une ligne pour la modifier ou la supprimer. N'indiquez pas de données de santé.`}</p>
       {corps()}
       <p role="status" style={st.erreur}>
         {erreur}
@@ -568,7 +566,7 @@ export function FeuilleMemoire({ vue: depart, classe, voie, actions, cote = "tel
   )
 }
 
-/** La confirmation d'« Éteindre » (TEXTES-ELEVE-SITE 4) : Claire oublie tout et ne retiendra plus rien. */
+/** La confirmation d'« Éteindre » (TEXTES-ELEVE-SITE 4, ton d'entreprise : ordre 2026-11-15-1330) : la mémoire est effacée et ne se remplit plus. */
 export function ConfirmerEteindre({ eteindre, annuler, cote = "tel" }: { eteindre: () => void; annuler: () => void; cote?: Cote }) {
   const st = styles(cote)
   const titre = useId()
@@ -576,11 +574,11 @@ export function ConfirmerEteindre({ eteindre, annuler, cote = "tel" }: { eteindr
   return (
     <div className="co-boite" role="dialog" aria-modal="true" aria-labelledby={titre} style={{ ...st.boite, width: cote === "ordi" ? "460px" : st.boite.width }}>
       <h2 id={titre} style={st.h2}>
-        Éteindre la mémoire ?
+        Désactiver la mémoire ?
       </h2>
-      <p style={st.texte}>Claire oublie tout ce qu&apos;elle sait de vous et ne retiendra plus rien. Votre liste, vos conversations, votre classe et votre voie dans Mon compte restent. Si une conversation est en cours, Claire peut encore s&apos;en servir jusqu&apos;à la fin de celle-ci.</p>
+      <p style={st.texte}>Claire ne retiendra plus d&apos;informations et celles déjà enregistrées seront supprimées. Votre liste, vos conversations et votre profil sont conservés.</p>
       <button type="button" className="co-b" style={{ ...st.danger, marginTop: "8px" }} onClick={eteindre}>
-        Éteindre et oublier
+        Désactiver
       </button>
       <button type="button" className="co-b" style={st.nu} onClick={annuler}>
         Annuler

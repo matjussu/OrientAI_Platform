@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react"
 
-import { usePossibilites } from "@/contexts/possibilites-context"
+import { questionReprise, usePossibilites } from "@/contexts/possibilites-context"
 import { typographie } from "@/lib/clairiere/corps"
 import {
   SANS_DUREE, TEINTE_LEGENDE, cases, chiffres, colonnes, couloirs, legende, libellePiste, libelleRetirer, lieu, nom,
@@ -155,21 +155,21 @@ function usePage(): Page {
   }
 }
 
-/** La question de la reprise (QS-8, tranchée par Jarvis) : une fois, tant que l'élève n'a pas répondu. Au style de l'astuce. */
+/** La question de la reprise (QS-8, tranchée par Jarvis ; textes de l'ordre 2026-11-15-1330) : une fois, tant que l'élève n'a pas répondu. Au style de l'astuce. */
 function Reprise({ page, tel }: { page: Page; tel: boolean }) {
   if (!page.aReprendre) return null
   const n = page.aReprendre
   return (
     <div className="astuce" role="group" aria-label="Formations de cet appareil" style={tel ? { flexDirection: "column", alignItems: "flex-start" } : undefined}>
       <p style={{ margin: "0" }}>
-        Cet appareil a {n === 1 ? "1 formation enregistrée" : `${n} formations enregistrées`} sans compte. Les ajouter à votre liste ?
+        {questionReprise(n)}
       </p>
       <span style={{ display: "flex", gap: "12px", alignItems: "center", flexWrap: "wrap" }}>
         <button className="btn-claire" type="button" onClick={() => page.repondreReprise(true)}>
-          Les ajouter
+          Ajouter
         </button>
         <button type="button" style={{ ...BOUTON_COMME_LIEN, color: "#1F3D2B", textDecoration: "underline" }} onClick={() => page.repondreReprise(false)}>
-          Non merci
+          Ignorer
         </button>
       </span>
     </div>

@@ -71,6 +71,13 @@ interface PossibilitesContexte {
 const Contexte = createContext<PossibilitesContexte | null>(null)
 
 /** `null` hors du fournisseur : les blocs du lot B restent alors tels quels (nom en lien officiel, sans signet). */
+/**
+ * La question de la reprise (QS-8), ton d'entreprise (ordre 2026-11-15-1330, Matteo 15470) : « {n} formations sont enregistrées sur cet
+ * appareil. Les ajouter à votre liste ? » ; au singulier, l'accord suit (« 1 formation est enregistrée… L'ajouter… »).
+ */
+export const questionReprise = (n: number) =>
+  n === 1 ? "1 formation est enregistrée sur cet appareil. L'ajouter à votre liste ?" : `${n} formations sont enregistrées sur cet appareil. Les ajouter à votre liste ?`
+
 export function usePossibilites(): PossibilitesContexte | null {
   return useContext(Contexte)
 }
@@ -125,17 +132,18 @@ export function PossibilitesProvider({ children }: { children: ReactNode }) {
   }, [])
 
   /** Le serveur fait foi pour un compte : sa réponse remplace la copie de l'appareil. Une panne laisse la copie telle quelle. */
+  // Liste pleine, ton d'entreprise (ordre 2026-11-15-1330, Matteo 15470) : la formation refusée nommée quand le geste la porte.
   const appliquerReponse = useCallback(
-    (r: ReponseListe) => {
+    (r: ReponseListe, nom?: string) => {
       if (!r) return
       enregistrer(r.liste)
-      if (r.pleine) annoncer({ ton: "info", texte: `Votre liste est pleine (${PLAFOND} formations) : retirez-en une pour en ajouter une autre.` })
+      if (r.pleine) annoncer({ ton: "info", texte: `Votre liste a atteint ${PLAFOND} formations.${nom ? ` Impossible d'ajouter ${nom}.` : ""}` })
     },
     [enregistrer],
   )
   const envoyer = useCallback(
     (g: GesteNavigateur) => {
-      if (listeCompteRef.current) void envoyerGesteListe(g).then(appliquerReponse)
+      if (listeCompteRef.current) void envoyerGesteListe(g).then((r) => appliquerReponse(r, g.geste === "ajouter" ? g.instantane.nom : undefined))
     },
     [appliquerReponse],
   )
@@ -173,11 +181,11 @@ export function PossibilitesProvider({ children }: { children: ReactNode }) {
       appliquerReponse(r)
       const pendante = lirePendante(marque)
       setAReprendre(pendante.length)
-      // Sur Mes possibilités, la question est déjà dans la page (bloc « Reprise », avec « Non merci ») : pas de toast en double (vérif du 15/11).
+      // Sur Mes possibilités, la question est déjà dans la page (bloc « Reprise », avec « Ignorer ») : pas de toast en double (vérif du 15/11).
       if (pendante.length && e.reprise === "question" && !window.location.pathname.startsWith("/mes-possibilites")) {
         annoncer({
-          texte: `Cet appareil a ${pendante.length === 1 ? "1 formation enregistrée" : `${pendante.length} formations enregistrées`} sans compte. Les ajouter à votre liste ?`,
-          action: { libelle: "Les ajouter", faire: () => void repondre(true) },
+          texte: questionReprise(pendante.length),
+          action: { libelle: "Ajouter", faire: () => void repondre(true) },
         })
       }
     }

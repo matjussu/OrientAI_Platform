@@ -40,13 +40,13 @@ describe("S1 : `memoire` n'est jamais rangé (M-PR15)", () => {
 })
 
 describe("les mots des propositions (TEXTES-ELEVE-SITE 1)", () => {
-  it("modification, retrait d'un élément, retrait d'une case entière ; valeurs par la table des libellés", () => {
+  it("modification, retrait d'un élément, retrait d'une case entière (ton d'entreprise, ordre 2026-11-15-1330) ; valeurs par la table des libellés", () => {
     const L = VALEURS.niveau_actuel
     expect(L["bac+5"]).not.toBe("bac+5")
-    expect(texteProposition({ n: 1, champ: "niveau_actuel", type: "modif", valeur: "terminale", avant: "bac+5" })).toBe(`Mettre à jour : ${L["bac+5"]} devient ${L.terminale} ?`)
-    expect(texteProposition({ n: 1, champ: "commune", type: "modif", valeur: "Bordeaux", avant: "Lyon" })).toBe("Mettre à jour : Lyon devient Bordeaux ?")
-    expect(texteProposition({ n: 2, champ: "interets", type: "retrait", valeur: "médecine" })).toBe("Oublier : « médecine » dans ce qui vous intéresse ?")
-    expect(texteProposition({ n: 3, champ: "commune", type: "retrait", valeur: null, avant: "Lyon" })).toBe("Oublier : ville (Lyon) ?")
+    expect(texteProposition({ n: 1, champ: "niveau_actuel", type: "modif", valeur: "terminale", avant: "bac+5" })).toBe(`Remplacer ${L["bac+5"]} par ${L.terminale} dans votre profil ?`)
+    expect(texteProposition({ n: 1, champ: "commune", type: "modif", valeur: "Bordeaux", avant: "Lyon" })).toBe("Remplacer Lyon par Bordeaux dans votre profil ?")
+    expect(texteProposition({ n: 2, champ: "interets", type: "retrait", valeur: "médecine" })).toBe("Retirer « médecine » de votre profil ?")
+    expect(texteProposition({ n: 3, champ: "commune", type: "retrait", valeur: null, avant: "Lyon" })).toBe("Retirer ville de votre profil ?")
   })
   it("une forme illisible ne casse rien : pas de ligne", () => {
     expect(lireMemoireDuTour({ memoire: { propositions: "x" } })).toBeNull()
@@ -63,40 +63,52 @@ describe("le Oui et le Non", () => {
   }
   const json = (statut: number, corps: unknown) => new Response(JSON.stringify(corps), { status: statut })
 
-  it("409 puis 200 : « Un instant... », réessayé, puis « C'est noté. Voir » et, sur l'année, la classe du compte qui reste", async () => {
+  it("409 puis 200 : « Enregistrement… », réessayé, puis « Profil mis à jour. Voir » et, sur l'année, la classe du compte qui reste", async () => {
     const f = monter([json(409, { code: "AVIS_ATTENDU" }), json(409, { code: "AVIS_ATTENDU" }), json(200, { reponse: "oui", allumee: true, deja: false })])
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Oui" })))
-    await waitFor(() => expect(screen.queryByText(/C'est noté\./)).toBeTruthy())
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Confirmer" })))
+    await waitFor(() => expect(screen.queryByText(/Profil mis à jour\./)).toBeTruthy())
     expect(f).toHaveBeenCalledTimes(3)
     expect(JSON.parse(String((f.mock.calls[0] as unknown as [string, RequestInit])[1].body))).toEqual({ conversation_id: "conversation-a-0001", tour_id: "tour-abcdefgh", n: 1, reponse: "oui", champ: "niveau_actuel", type: "modif", valeur: "terminale" })
-    expect(screen.getByText(/C'est noté\./)).toBeTruthy()
+    expect(screen.getByText(/Profil mis à jour\./)).toBeTruthy()
     expect(screen.getByText(/Votre classe dans Mon compte reste Master 2\./)).toBeTruthy()
   })
 
-  it("409 jusqu'au bout (5 essais) : la phrase de Mon compte ; 410 : la proposition n'est plus possible", async () => {
+  it("409 jusqu'au bout (5 essais) : « Modification impossible pour le moment » ; pendant l'attente, « Enregistrement… »", async () => {
     const f = monter(Array.from({ length: 5 }, () => json(409, { code: "AVIS_ATTENDU" })))
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Oui" })))
-    await waitFor(() => expect(screen.queryByText("Ce n'est pas encore possible. Vous pouvez le faire dans Mon compte.")).toBeTruthy())
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Confirmer" })))
+    expect(screen.getByText("Enregistrement…")).toBeTruthy()
+    await waitFor(() => expect(screen.queryByText("Modification impossible pour le moment. Vous pouvez la faire depuis Mon compte.")).toBeTruthy())
     expect(f).toHaveBeenCalledTimes(5)
-    expect(screen.getByText("Ce n'est pas encore possible. Vous pouvez le faire dans Mon compte.")).toBeTruthy()
   })
 
-  it("410 : « Ce changement n'est plus possible ici » ; Non : « D'accord, rien ne change. »", async () => {
+  it("410 : « Cette modification n'est plus disponible » ; l'année : « Modifier » mène à Mon compte", async () => {
     monter([json(410, { code: "PROPOSITION_EXPIREE" })])
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Oui" })))
-    expect(screen.getByText("Ce changement n'est plus possible ici. Vous pouvez le faire dans Mon compte.")).toBeTruthy()
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Confirmer" })))
+    expect(screen.getByText("Cette modification n'est plus disponible. Vous pouvez la faire depuis Mon compte.")).toBeTruthy()
   })
 
-  it("Non : rangé, rien ne change ; mémoire éteinte : « C'est noté pour cette conversation. »", async () => {
+  it("Ignorer : « Aucune modification. » ; Confirmer mémoire éteinte : « Pris en compte pour cette conversation. »", async () => {
     monter([json(200, { reponse: "non", allumee: true, deja: false })])
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Non" })))
-    expect(screen.getByText("D'accord, rien ne change.")).toBeTruthy()
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Ignorer" })))
+    expect(screen.getByText("Aucune modification.")).toBeTruthy()
   })
 
-  it("les lignes de la mémoire et de Ma liste : mise à jour (mémoire allumée), ajout nommé par la trame `formations`", () => {
+  it("Confirmer, mémoire éteinte : « Pris en compte pour cette conversation. », sans lien Voir ; la classe : lien « Modifier »", async () => {
+    monter([json(200, { reponse: "oui", allumee: false, deja: false })])
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Confirmer" })))
+    await waitFor(() => expect(screen.queryByText("Pris en compte pour cette conversation.")).toBeTruthy())
+    expect(screen.getByText("Pris en compte pour cette conversation.").querySelector("a")).toBeNull()
+    expect(screen.getByRole("link", { name: "Modifier" }).getAttribute("href")).toBe("/compte")
+  })
+
+  it("les lignes de la mémoire et de Ma liste : mise à jour (mémoire allumée), ajout nommé par la trame `formations`, Retirer puis la ligne du retrait", async () => {
     monter([])
-    expect(screen.getByText(/Claire a mis à jour ce qu'elle sait de vous\./)).toBeTruthy()
-    expect(screen.getByText(/Claire a ajouté BUT Informatique à votre liste\./)).toBeTruthy()
-    expect(screen.getByText(`Mettre à jour : ${VALEURS.niveau_actuel["bac+5"]} devient ${VALEURS.niveau_actuel.terminale} ?`)).toBeTruthy()
+    expect(screen.getByText(/Votre profil a été mis à jour\./)).toBeTruthy()
+    expect(screen.getByText(/Ajouté à votre liste : BUT Informatique\./)).toBeTruthy()
+    expect(screen.getByText(`Remplacer ${VALEURS.niveau_actuel["bac+5"]} par ${VALEURS.niveau_actuel.terminale} dans votre profil ?`)).toBeTruthy()
+    // Aucun texte au ton de conversation ne reste (Matteo 15467).
+    expect(document.body.textContent).not.toMatch(/C'est noté|D'accord|Un instant|Claire a ajouté|Claire a mis à jour/)
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Retirer" })))
+    expect(screen.getByText("Retiré de votre liste : BUT Informatique.")).toBeTruthy()
   })
 })
