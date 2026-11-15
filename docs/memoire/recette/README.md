@@ -98,3 +98,14 @@ avant ces lots, et non repeintes ici. Les specs qui couvrent Mon compte et Ma li
 relecture-case 6) sont vertes.
 
 Commande : `flock -o /tmp/clairiere-lourd.lock sh -c 'CLAIRIERE_COMPTES=on ./node_modules/.bin/next build && CAPTURES=docs/memoire/recette node verify/memoire.verif.mjs'`.
+
+## Mémoire éteinte, préparation de la mise en prod (15/11, 15h)
+
+Ordre 2026-11-14-1855 (déblocage de Jarvis, Matteo 15477) : ce que l'élève voit en prod après la fusion de #186, `CLAIRIERE_MEMOIRE` et
+`CLAIRIERE_MEMOIRE_SECRET` absentes (relevé des noms de Vercel Production le 15/11), migration 0014 jouée (`docs/memoire/reference/prod/`).
+`verify/memoire-eteinte.verif.mjs`, sur un build sans la variable, vraie base avec la 0014, moteur doublé.
+
+| Défaut trouvé | Témoin | Correctif |
+|---|---|---|
+| Sous la réponse, aucune garde du site : un `done.memoire` du moteur faisait paraître Confirmer et Ignorer, et Confirmer finissait sur « Modification impossible » (404). L'absence tenait au seul moteur (CONTRAT M-F1) | `memoire-tour.test.tsx`, « `memoire_allumee` null : rien sous la réponse », rouge sur ed8f337 ; contre-épreuve (éteinte par l'élève : boutons) verte sur les deux ; vérif, témoin `/moi` intercepté | `SousLaReponse` ne rend rien si `/moi` dit `memoire_allumee: null` |
+| « Télécharger mes données » portait `memoire: { allumee: true, ... }`, `ma_liste: null`, `reprises: []` pour chaque compte : `allumee` vient du DEFAULT de la 0014, pas d'un choix de l'élève | `memoire.test.ts`, deux tests « export » du bloc fermé, rouges sur ed8f337 | fermée : rien de vide ni d'interrupteur ; ce qui est gardé sort toujours |

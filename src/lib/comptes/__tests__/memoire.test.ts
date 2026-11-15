@@ -81,6 +81,29 @@ describe("fermée sans CLAIRIERE_MEMOIRE=on", () => {
     saboter("memoire_sans_variable")
     expect((await appeler("GET", "/v1/memoire", undefined, e.cookie)).statut).toBe(200)
   })
+
+  // La prod du 15/11 : 0014 jouée, variable absente. Mesuré ce jour-là sur un build : chaque export disait `memoire: { allumee: true, ... }`.
+  it("export d'un compte sans rien : aucune clé de la mémoire, ni interrupteur", async () => {
+    const e = await inscrire()
+    delete process.env.CLAIRIERE_MEMOIRE
+    const corps = (await appeler("GET", "/v1/donnees/export", undefined, e.cookie)).corps
+    expect(corps).toHaveProperty("conversations")
+    expect(corps).not.toHaveProperty("memoire")
+    expect(corps).not.toHaveProperty("ma_liste")
+    expect(corps).not.toHaveProperty("reprises")
+  })
+
+  it("export d'un compte qui garde des données : elles sortent toujours, sans `allumee`", async () => {
+    const e = await inscrire()
+    await geste(e, { geste: "ajouter", champ: "commune", valeur: "Lyon" })
+    await poserListeEtReprises(e, ["c1"])
+    delete process.env.CLAIRIERE_MEMOIRE
+    const corps = (await appeler("GET", "/v1/donnees/export", undefined, e.cookie)).corps
+    expect(corps.memoire.profil).toMatchObject({ commune: { valeur: "Lyon" } })
+    expect(corps.memoire).not.toHaveProperty("allumee")
+    expect(corps.ma_liste).toEqual({ v: 1, formations: [{ id: "psup:8343" }] })
+    expect(corps.reprises).toHaveLength(1)
+  })
 })
 
 describe("Voir et corriger : les gestes de l'élève", () => {

@@ -16,7 +16,9 @@ import { DoneMemoireSchema, lireMemoireDuTour, texteProposition } from "@/lib/cl
 import { VALEURS } from "@/lib/comptes/memoire-libelles"
 import { StoredConversationSchema } from "@/lib/storage/conversations"
 
-vi.mock("@/contexts/droits-context", () => ({ useDroits: () => ({ moi: { classe: "Master 2", memoire_allumee: true } }) }))
+// `memoire_allumee` : `null` quand la mémoire est fermée sur le site (`/moi`, moi.ts) ; le test de la garde le change.
+const droits = vi.hoisted(() => ({ moi: { classe: "Master 2", memoire_allumee: true as boolean | null } }))
+vi.mock("@/contexts/droits-context", () => ({ useDroits: () => droits }))
 vi.mock("next/link", () => ({ default: ({ children, href }: { children: unknown; href: string }) => createElement("a", { href }, children as never) }))
 
 const MEMOIRE = { v: 1, lue: true, blocs_ecartes: [], a_change: true, liste_ajouts: ["psup:4345"], liste_retraits: [], propositions: [{ n: 1, champ: "niveau_actuel", type: "modif", valeur: "terminale", avant: "bac+5" }] }
@@ -25,6 +27,24 @@ const DONE = { type: "done", latency_ms: 1, tour_id: "tour-abcdefgh", memoire: M
 afterEach(() => {
   vi.unstubAllGlobals()
   delete process.env.CLAIRIERE_SABOTAGE_COMPTES
+  droits.moi.memoire_allumee = true
+})
+
+describe("mémoire fermée sur le site (prod du 15/11 : CLAIRIERE_MEMOIRE absente)", () => {
+  // Mesuré le 15/11 sur un build sans la variable : un `done.memoire` du moteur faisait paraître Confirmer et Ignorer, et Confirmer finissait
+  // sur « Modification impossible » (404). L'absence ne doit pas tenir au seul moteur (CONTRAT M-F1).
+  const monter = () => render(createElement(SousLaReponse, { conversationId: "conversation-a-0001", tourId: "tour-abcdefgh", memoire: DoneMemoireSchema.parse(MEMOIRE), ecart: 0 }))
+  it("`memoire_allumee` null : rien sous la réponse, même avec des propositions et un ajout à Ma liste", () => {
+    droits.moi.memoire_allumee = null
+    const { container } = monter()
+    expect(container.innerHTML).toBe("")
+    expect(screen.queryByRole("button", { name: "Confirmer" })).toBeNull()
+  })
+  it("contre-épreuve : mémoire ouverte mais éteinte par l'élève (`false`), les boutons paraissent", () => {
+    droits.moi.memoire_allumee = false
+    monter()
+    expect(screen.getByRole("button", { name: "Confirmer" })).toBeTruthy()
+  })
 })
 
 describe("S1 : `memoire` n'est jamais rangé (M-PR15)", () => {

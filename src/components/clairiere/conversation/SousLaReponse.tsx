@@ -212,7 +212,10 @@ export function SousLaReponse({ conversationId, tourId, memoire, formations, eca
       )
     }),
   ]
-  if (!lignes.length) return null
+  // Mémoire fermée sur le site (`/moi` rend `memoire_allumee: null` : variable absente ou 0014 manquante), ou élève sans compte : rien, même si
+  // le moteur rendait `done.memoire`. Sans cette garde, l'absence tenait au seul moteur (CONTRAT M-F1) ; mesuré le 15/11 sur un build sans
+  // CLAIRIERE_MEMOIRE : un `done.memoire` doublé faisait paraître Confirmer et Ignorer, et Confirmer finissait sur un 404.
+  if (!lignes.length || moi?.memoire_allumee == null) return null
   return (
     <div className="sous-reponse" aria-label="Ce que Claire a noté" style={{ display: "flex", flexDirection: "column", gap: "6px", marginTop: "-4px" }}>
       {lignes}

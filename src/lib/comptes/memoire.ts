@@ -571,21 +571,26 @@ export async function exporterMemoire(compteId: string) {
     "SELECT id_hache, donnees_chiffrees, modifie_le FROM reprises WHERE compte_id = $1 ORDER BY modifie_le DESC",
     [compteId],
   )
-  return {
-    memoire: {
-      allumee: p[0]?.memoire ?? true,
-      dernier_oubli: p[0]?.oubli_le ?? null,
-      profil: Object.fromEntries(Object.entries(m.profil).map(([k, v]) => [k, "elements" in v ? v.elements.map((x) => sauf(x, "conversation")) : sauf(v, "conversation")])),
-      resumes: m.resumes.map((x) => ({ texte: x.texte, le: x.le })),
-      changements: m.trace.map((x) => sauf(x, "id", "conversation")),
-    },
-    ma_liste: l.length ? JSON.parse(dechiffrer(l[0].donnees_chiffrees, cle, ctxListe(compteId))) : null,
-    // Ce que Claire savait dans chaque conversation en cours : des données de l'élève, pas seulement un état technique (PLAN-SITE 9, v4).
-    reprises: r.map((x) => {
-      const d = JSON.parse(dechiffrer(x.donnees_chiffrees, cle, ctxReprise(compteId, x.id_hache))) as { moteur?: { profil?: unknown } }
-      return { modifiee_le: x.modifie_le, profil: d.moteur?.profil ?? null }
-    }),
+  const memoire = {
+    allumee: p[0]?.memoire ?? true,
+    dernier_oubli: p[0]?.oubli_le ?? null,
+    profil: Object.fromEntries(Object.entries(m.profil).map(([k, v]) => [k, "elements" in v ? v.elements.map((x) => sauf(x, "conversation")) : sauf(v, "conversation")])),
+    resumes: m.resumes.map((x) => ({ texte: x.texte, le: x.le })),
+    changements: m.trace.map((x) => sauf(x, "id", "conversation")),
   }
+  const ma_liste = l.length ? JSON.parse(dechiffrer(l[0].donnees_chiffrees, cle, ctxListe(compteId))) : null
+  // Ce que Claire savait dans chaque conversation en cours : des données de l'élève, pas seulement un état technique (PLAN-SITE 9, v4).
+  const reprises = r.map((x) => {
+    const d = JSON.parse(dechiffrer(x.donnees_chiffrees, cle, ctxReprise(compteId, x.id_hache))) as { moteur?: { profil?: unknown } }
+    return { modifiee_le: x.modifie_le, profil: d.moteur?.profil ?? null }
+  })
+  if (memoireOuverte()) return { memoire, ma_liste, reprises }
+  // Fermée sur le site (variable absente, 0014 jouée : la prod du 15/11) : ce qui est gardé sort toujours, mais rien de vide ni d'interrupteur.
+  // Avant, l'export de chaque compte disait `memoire: { allumee: true, ... }` pour une fonction que l'élève n'a jamais vue (mesuré le 15/11,
+  // build sans CLAIRIERE_MEMOIRE). `allumee` vient du DEFAULT true de la 0014, pas d'un choix de l'élève.
+  const gardee = { dernier_oubli: memoire.dernier_oubli, profil: memoire.profil, resumes: memoire.resumes, changements: memoire.changements }
+  const vide = !Object.keys(gardee.profil).length && !gardee.resumes.length && !gardee.changements.length && !gardee.dernier_oubli
+  return { ...(vide ? {} : { memoire: gardee }), ...(ma_liste ? { ma_liste } : {}), ...(reprises.length ? { reprises } : {}) }
 }
 /** Ce que l'export ne rend pas : le hachage de la conversation (il ne sort pas du serveur) et l'identifiant interne d'une ligne. */
 function sauf<T extends object>(x: T, ...cles: string[]): Partial<T> {
