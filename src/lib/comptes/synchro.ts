@@ -19,6 +19,10 @@ export const CLE_EFFACEMENTS = "orientai_effacements_en_attente_v1"
 /** Un réglage de l'appareil, pas une donnée du compte : quelqu'un qui lit en police adaptée n'a rien demandé d'autre que de garder son réglage. */
 const CLE_ACCESSIBILITE = "orientai_a11y_prefs_v1"
 const LOT = 10
+/** La liste d'un appareil sans marque, en attente du oui de l'élève (QS-8) : `{ marque, items }`. Partie à la déconnexion comme le reste. */
+export const CLE_LISTE_A_REPRENDRE = "orientai_liste_a_reprendre_v1"
+/** La marque du compte dont cet appareil a déjà repris la liste : la reprise ne se refait pas à chaque page. */
+export const CLE_LISTE_SYNCHRO = "orientai_liste_synchro_v1"
 export const ESSAIS_ATTENTE_MS = [2_000, 5_000, 15_000, 30_000, 60_000]
 
 type Lecture = (c: string) => string | null
@@ -205,7 +209,7 @@ export async function arrivee(
 ): Promise<void> {
   try {
     const reponse = await fetchImpl("/api/v1/moi", { cache: "no-store" })
-    const moi = (await reponse.json()) as { connecte?: boolean; appareil_marque?: string | null; onboarding?: string | null }
+    const moi = (await reponse.json()) as { connecte?: boolean; appareil_marque?: string | null; onboarding?: string | null; liste_compte?: boolean }
     connecte = Boolean(moi.connecte)
     marqueCourante = moi.connecte ? (moi.appareil_marque ?? null) : null
     const marque = lire(CLE_MARQUE)
@@ -218,7 +222,7 @@ export async function arrivee(
       if (lire(CLE_MARQUE) === null) recharger()
       return
     }
-    if (!moi.connecte || !moi.appareil_marque) return
+    if (!moi.connecte || !moi.appareil_marque) return annoncerListe({ liste_compte: false, reprise: null, marque: null })
     // Avant la relecture : un effacement qui n'est pas passé reviendrait par `fusionner`. S'il échoue encore, on ne relit pas. Seulement ceux de ce compte.
     if (!(await viderEffacements(moi.appareil_marque, fetchImpl))) return
     if (marque === null) {
@@ -231,6 +235,8 @@ export async function arrivee(
       }
     }
     poser(CLE_MARQUE, moi.appareil_marque)
+    const reprise = !moi.liste_compte ? null : marque === null ? "question" : lire(CLE_LISTE_SYNCHRO) !== moi.appareil_marque ? "silencieuse" : null
+    annoncerListe({ liste_compte: Boolean(moi.liste_compte), reprise, marque: moi.appareil_marque })
     const { conversations: serveur } = (await (await fetchImpl("/api/v1/conversations", { cache: "no-store" })).json()) as { conversations?: StoredConversation[] }
     if (serveur?.length) {
       for (const c of serveur) envoyes.set(c.id, c.updatedAt)
@@ -241,9 +247,37 @@ export async function arrivee(
   }
 }
 
+/**
+ * Ma liste sur le compte (lot 2 de la mémoire ; PLAN-SITE 3). `/moi` dit si elle y vit (`liste_compte`) ; le fournisseur de Mes possibilités
+ * s'abonne ici, et fait lui-même les appels. La reprise de ce que l'appareil a :
+ * - `question` : premier passage de ce compte sur un appareil sans marque. La liste a été faite sans compte : l'élève dit oui avant (QS-8) ;
+ * - `silencieuse` : appareil déjà marqué par **ce** compte, jamais repris (marqué avant que la liste passe sur le compte). Sa liste a été faite
+ *   connecté, c'est la sienne ; sans elle, la liste vide du serveur l'écraserait ;
+ * - `null` : déjà repris, ou liste locale seulement.
+ * Un appareil marqué par un autre compte ne reprend jamais rien : il est vidé avant (`effacerLAppareil`), témoin dans `liste-navigateur.test.ts`.
+ */
+export type EtatListe = { liste_compte: boolean; reprise: "question" | "silencieuse" | null; marque: string | null }
+let etatListe: EtatListe | null = null
+const abonnesListe = new Set<(e: EtatListe) => void>()
+export function ecouterListe(f: (e: EtatListe) => void): () => void {
+  abonnesListe.add(f)
+  if (etatListe) f(etatListe)
+  return () => abonnesListe.delete(f)
+}
+function annoncerListe(e: EtatListe) {
+  etatListe = e
+  for (const f of abonnesListe) f(e)
+}
+/** Le fournisseur a repris la liste de l'appareil pour ce compte (ou l'élève a répondu) : on ne la reprend plus. */
+export function listeReprise(marque: string): void {
+  poser(CLE_LISTE_SYNCHRO, marque)
+}
+
 /** Pour les tests. */
 export function oublierSynchro(etat = false, marque: string | null = etat ? "compte-a" : null): void {
   connecte = etat
   marqueCourante = marque
   envoyes.clear()
+  etatListe = null
+  abonnesListe.clear()
 }

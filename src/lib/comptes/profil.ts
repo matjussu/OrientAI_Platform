@@ -11,6 +11,7 @@ import { jugerNaissance } from "./age"
 import { base, transaction } from "./base"
 import { chiffrer, cleDuCompte, dechiffrer } from "./chiffre"
 import { CLASSES, voiesDe } from "./listes"
+import { memoireOuverte, poserInterrupteur, tablesMemoire } from "./memoire"
 import { effacerCopiesEleve } from "./copies"
 import { oublierChezLeTransport } from "./courriel"
 import { etatRelecture, noterRelecture } from "./relecture"
@@ -43,6 +44,8 @@ export const PatchProfilSchema = z
     prenom: z.string().trim().max(40).optional(),
     notifications: z.boolean().optional(),
     relecture: z.boolean().optional(),
+    /** L'interrupteur « Claire se souvient de vous » (memoire.ts) : refusé tant que CLAIRIERE_MEMOIRE n'est pas `on`. */
+    memoire: z.boolean().optional(),
     fini: z.literal(true).optional(),
   })
   .strict()
@@ -109,6 +112,8 @@ export async function modifierProfil(compteId: string, email: string, p: PatchPr
     const classe = p.classe ?? actuel.classe
     if (p.classe !== undefined) {
       poser("classe", p.classe)
+      // La date de la classe part au moteur (`compte.classe_le`, CONTRAT 3.1 et 4.3) ; colonne de la 0014, absente des bases d'avant elle.
+      if (p.classe !== actuel.classe && (await tablesMemoire(client))) sets.push("classe_le = now()")
       // Changer de classe peut rendre la voie invalide : elle se redemande.
       if (actuel.voie && !voiesDe(p.classe).includes(actuel.voie)) poser("voie", null)
     }
@@ -127,6 +132,11 @@ export async function modifierProfil(compteId: string, email: string, p: PatchPr
       await noterRelecture(client, compteId, p.relecture)
       // Décocher efface toutes ses copies, dans la même transaction que le geste (contrat, 12.4).
       if (!p.relecture && !sabotage("decocher_sans_effacer")) await effacerCopiesEleve(client, compteId)
+    }
+    if (p.memoire !== undefined) {
+      if (!memoireOuverte() || !(await tablesMemoire(client))) return { ok: false as const, statut: 400 as const, code: "VALIDATION_ERROR" as const, message: "Réglage indisponible." }
+      // Éteindre efface ce que Claire sait et les reprises, dans la même transaction que le geste (QS-2 A, CONTRAT 3.1 bis).
+      await poserInterrupteur(client, compteId, p.memoire)
     }
     if (p.fini) {
       const apres = { ...actuel, naissance_chiffree: actuel.naissance_chiffree ?? (p.naissance ? "x" : null), classe, voie: p.voie ?? actuel.voie }
@@ -190,6 +200,8 @@ export async function purgerTraces(): Promise<void> {
   await base().query("DELETE FROM limites WHERE dernier_appel < $1", [Date.now() - 86_400_000])
   await base().query("DELETE FROM plafonds_visiteurs WHERE jour < (now() AT TIME ZONE 'Europe/Paris')::date - 1")
   await base().query("DELETE FROM conversations_sensibles WHERE depuis < now() - interval '13 months'")
+  // La marque santé de la mémoire (0014), même durée que la marque détresse.
+  if (await tablesMemoire(base())) await base().query("DELETE FROM conversations_sante WHERE depuis < current_date - interval '13 months'")
   // Rétention du 05/11 (ordre 2026-11-05-0535) : ces tables n'avaient aucune purge. Durées supposées, sauf les lignes qui ne servent plus à rien, à relire avec l'avis juridique (QUESTIONS-MATTEO, 12).
   await base().query("DELETE FROM sessions WHERE expire_le < now()") // IP et navigateur d'une session morte
   await base().query("DELETE FROM quotas WHERE fenetre < now() - interval '14 days'") // la fenêtre court du samedi au samedi

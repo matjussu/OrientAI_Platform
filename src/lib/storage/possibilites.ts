@@ -45,6 +45,8 @@ export const ItemSchema = z.object({
   maj_le: z.string(),
   instantane: InstantaneSchema,
   disparue_le: z.string().optional(),
+  /** Liste du compte (lot 2 de la mémoire) : `claire` porte la mention « Ajoutée par Claire ». Absente sur un appareil sans compte. */
+  origine: z.enum(["eleve", "claire"]).optional(),
 })
 
 export const PossibilitesSchema = z.object({ version: z.literal(1), items: z.array(ItemSchema).max(PLAFOND) })

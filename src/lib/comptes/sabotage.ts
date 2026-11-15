@@ -71,6 +71,35 @@ export type Sabotage =
   | "copie_en_clair" // le texte d'une copie est écrit sans chiffrement
   | "relecture_lecture_sans_journal" // lire une conversation gardée ne laisse pas de ligne au journal
   | "relecture_fuite_partielle" // « fuite » ne retire qu'un tour de la conversation
+  | "memoire_sans_variable" // la mémoire s'ouvre sans CLAIRIERE_MEMOIRE=on
+  | "memoire_en_clair" // la mémoire est écrite sans chiffrement
+  | "memoire_sans_version" // une écriture de la mémoire écrase celle passée entre sa lecture et la sienne
+  | "memoire_sans_filet" // une adresse e-mail ou un téléphone entre dans la mémoire
+  | "avant_garde_30j" // l'ancienne valeur d'un changement reste au-delà de 30 jours
+  | "eteindre_garde_memoire" // Éteindre ou « Tout oublier » laisse ce que Claire sait
+  | "oubli_garde_reprises" // Éteindre ou « Tout oublier » laisse les reprises des conversations
+  | "historique_garde_memoire" // effacer l'historique ou une conversation laisse ses résumés et ses reprises
+  | "export_sans_memoire" // « Télécharger mes données » ne rend ni la mémoire, ni Ma liste, ni les reprises
+  | "liste_en_clair" // Ma liste est écrite sans chiffrement
+  | "liste_sans_version" // une écriture de Ma liste écrase celle passée entre sa lecture et la sienne
+  | "liste_sans_plafond" // Ma liste dépasse 200 formations
+  | "reception_sans_avis" // l'envoi de la mémoire s'écrit sans avis sûr (avis v1, santé vue)
+  | "reception_sans_idempotence" // un second envoi du même tour écrit encore
+  | "eteinte_ecrit" // mémoire éteinte : les changements et Ma liste de l'envoi s'écrivent quand même
+  | "reprise_apres_oubli_rangee" // une conversation d'avant l'oubli range encore sa reprise (M-O1)
+  | "changements_apres_oubli" // un tour d'après l'oubli, dans une conversation d'avant, écrit ses changements (M-O4)
+  | "eleve_ecrase" // un changement de Claire remplace une correction de l'élève plus récente que le tour (M-C2)
+  | "sensible_garde_memoire" // une détresse laisse ce que la conversation a appris (M-S3)
+  | "sante_sans_marque" // un avis qui voit la santé ne marque pas la conversation (M-S7)
+  | "avis_sur_toujours" // un avis qui voit la santé vaut quand même « sûr » (M-E2)
+  | "allumee_omise" // mémoire éteinte : le bloc part sans `allumee` (M-F14)
+  | "coupe_ordre_v12" // la coupe à 6 000 suit l'ordre de la v1.2, sans échéances ni `compte`
+  | "livraison_sur_le" // les corrections se livrent « datées après reprise.le » au lieu de `livre_jusqu_a` (M-C3)
+  | "propositions_anciennes" // les propositions d'une reprise qui n'est pas du dernier tour partent quand même (M-PR18)
+  | "reponses_sur_reprise" // `reponses` prises sur le tour de la reprise au lieu du dernier tour (M-PR14)
+  | "resume_conversation_sante" // une conversation marquée santé, détresse ou d'avant l'oubli est résumée quand même (M-O5)
+  | "oui_avant_envoi" // le Oui au bouton s'écrit avant l'envoi signé de son tour (M-PR16, M-S8 bis)
+  | "memoire_dans_historique" // `done.memoire` (valeurs des propositions) est rangé avec le message (M-PR15)
 
 /** Posé par erreur en production, un levier n'y fait rien : l'âge ou l'effacement ne tiennent pas à l'absence d'une variable. Sous vitest, le test du refus en production a besoin de `courriel_prod_affiche`. */
 export const sabotage = (s: Sabotage) => process.env.CLAIRIERE_SABOTAGE_COMPTES === s && (process.env.VERCEL_ENV !== "production" || Boolean(process.env.VITEST))

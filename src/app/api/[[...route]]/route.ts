@@ -1,3 +1,4 @@
+import { waitUntil } from "@vercel/functions"
 import { Hono } from "hono"
 import { handle } from "hono/vercel"
 import { zValidator } from "@hono/zod-validator"
@@ -11,7 +12,9 @@ import { base } from "@/lib/comptes/base"
 import { comptageActif, compterSignalement } from "@/lib/comptes/comptage"
 import { compteDepuisSession } from "@/lib/comptes/session"
 import { marquerLance, rendreTour, reserverTour } from "@/lib/comptes/compteur"
+import { memoireDuTour } from "@/lib/comptes/envoi-memoire"
 import { identiteDe } from "@/lib/comptes/identite"
+import { resumerUneConversation } from "@/lib/comptes/resumes-memoire"
 import { compteurActif, comptesOuverts } from "@/lib/comptes/interrupteur"
 import { comptes } from "@/lib/comptes/routes"
 import { paiement } from "@/lib/comptes/routes-paiement"
@@ -244,7 +247,9 @@ app.post(
     }
 
     try {
-      const corps = { question: input.question, conversation_id: input.conversation_id, history: input.history?.slice(-6) }
+      // La mémoire de l'élève (CONTRAT mémoire 3), serveur à serveur : jamais vue du navigateur. Absente si rien n'y donne droit.
+      const memoire = await memoireDuTour({ compteId: reservation.identite?.compte?.id, classe: reservation.classe, conversationId: input.conversation_id, tourId })
+      const corps = { question: input.question, conversation_id: input.conversation_id, history: input.history?.slice(-6), ...(memoire ? { memoire: memoire.bloc } : {}) }
       const upstream = await fetch(`${apiUrl.replace(/\/$/, "")}/v2/answer/stream`, {
         method: "POST",
         headers: {
@@ -265,6 +270,11 @@ app.post(
       // Mapping des codes upstream (repris de l'ancienne route synchrone /v1/ask).
       // Si upstream renvoie 422 ou 504, on renvoie le code Zod `ApiError` correspondant
       // au format JSON (pas SSE) — le client distinguera content-type pour parser.
+      // Le flux est parti : le résumé d'une conversation passée se fait après, sans rien ajouter à l'attente (PLAN-SITE 8).
+      const compteResume = reservation.identite?.compte?.id
+      if (upstream.ok && memoire?.premiere && memoire.bloc.allumee && compteResume) {
+        waitUntil(resumerUneConversation(compteResume, input.conversation_id).catch((e) => console.error(JSON.stringify({ level: "error", route: "memoire-resume", erreur: (e as Error).name }))))
+      }
       if (!upstream.ok) {
         const upstreamBody = await upstream.text().catch(() => "")
         // Le moteur n'a pas lancé le tour : la réservation revient (contrat, 3.4), la reprise après 409 la reprendra. Sauf `BILLET_DEJA_UTILISE` : ce même tour est lancé, par un envoi

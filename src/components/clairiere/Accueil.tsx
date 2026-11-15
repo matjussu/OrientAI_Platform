@@ -3,6 +3,7 @@
 import { BarreMur, type MurOuvert } from "@/components/parcours/Mur"
 import { useDroits } from "@/contexts/droits-context"
 import { comptesOuverts } from "@/lib/comptes/interrupteur"
+import { questionDuRappel } from "@/lib/comptes/rappels-dates"
 import Link from "next/link"
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent, type ReactNode } from "react"
 
@@ -41,10 +42,20 @@ interface Props {
 // le champ sans recharger.
 const lienSuggestion = (s: string) => `/?question=${encodeURIComponent(s)}`
 
+/**
+ * La question pré-remplie par l'adresse : `?question=` (suggestions, retour d'un mur), ou `?rappel=<id>` venu du bouton « Faire le point
+ * avec Claire » d'un e-mail de rappel (lot 7 de la mémoire) : la question vient de la liste fermée `QUESTIONS_DES_RAPPELS`, jamais de
+ * l'adresse. L'élève l'envoie lui-même : rien ne part tout seul.
+ */
+export function questionDeLAdresse(recherche: string): string {
+  const p = new URLSearchParams(recherche)
+  return p.get("question")?.slice(0, 500) ?? questionDuRappel(p.get("rappel")) ?? ""
+}
+
 function useChamp(onSubmit: (q: string) => void) {
   const [valeur, setValeur] = useState(() => {
     if (typeof window === "undefined") return ""
-    return new URLSearchParams(window.location.search).get("question")?.slice(0, 500) ?? ""
+    return questionDeLAdresse(window.location.search)
   })
   const envoyer = (e?: FormEvent) => {
     e?.preventDefault()
@@ -60,7 +71,7 @@ function useChamp(onSubmit: (q: string) => void) {
   }
   // Retour d'une navigation interne (mur depuis l'accueil, 19.5) : l'adresse n'est pas encore à jour au premier rendu.
   useEffect(() => {
-    const q = new URLSearchParams(window.location.search).get("question")?.slice(0, 500)
+    const q = questionDeLAdresse(window.location.search)
     if (!q || !comptesOuverts()) return
     const t = setTimeout(() => setValeur((v) => v || q), 0)
     return () => clearTimeout(t)

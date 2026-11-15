@@ -81,17 +81,23 @@ export const courrielAvantEffacement = (a: string, le: string) =>
  * Groupe 4 de la passe des textes (Matteo 14770) : sous « Ouvrir Parcoursup », une invitation à demander à Claire, qui mène à l'accueil.
  */
 const AIDE_CLAIRE = "Une question sur vos vœux ? Claire peut vous aider."
+/**
+ * Lot 7 de la mémoire (Matteo 15376, TEXTES-ELEVE-SITE 7) : le bouton ouvre l'accueil avec la question de ce rappel écrite d'avance. Le lien ne
+ * porte que l'identifiant du rappel, jamais un texte ni rien de l'élève : la question vient de la liste fermée du site (rappels-dates.ts).
+ */
+const FAIRE_LE_POINT = "Faire le point avec Claire"
+const lienFaireLePoint = (r: RappelDate) => `${URL_SITE}/?rappel=${encodeURIComponent(r.id)}`
 export const courrielRappel = (a: string, r: RappelDate, lienDesinscription: string) =>
   message(
     a,
     "rappel_date",
     r.sujet,
-    [...r.lignes, `Parcoursup : ${LIEN_PARCOURSUP}`, AIDE_CLAIRE, `Demander à Claire : ${URL_SITE}`, "Vous recevez ce message parce que vous avez accepté les notifications par e-mail.", `Ne plus les recevoir : ${lienDesinscription}`],
+    [...r.lignes, `Parcoursup : ${LIEN_PARCOURSUP}`, AIDE_CLAIRE, `${FAIRE_LE_POINT} : ${lienFaireLePoint(r)}`, "Vous recevez ce message parce que vous avez accepté les notifications par e-mail.", `Ne plus les recevoir : ${lienDesinscription}`],
     [
       ...r.lignes.map((l) => ({ p: echapper(l) })),
       { bouton: "Ouvrir Parcoursup", url: LIEN_PARCOURSUP },
       { p: echapper(AIDE_CLAIRE) },
-      { bouton: "Demander à Claire", url: URL_SITE },
+      { bouton: FAIRE_LE_POINT, url: lienFaireLePoint(r) },
       { mention: `${echapper("Vous recevez ce message parce que vous avez accepté les notifications par e-mail.")} ${lienMention("Ne plus les recevoir", lienDesinscription)}` },
     ],
   )

@@ -18,6 +18,12 @@ const ADMIN = process.env.CLAIRIERE_TEST_BASE ?? "postgres://clairiere:clairiere
 
 export const CLE_MAITRESSE_TEST = Buffer.alloc(32, 7).toString("base64")
 
+/** Défait la migration 0014 (mémoire) sur une base de test, pour jouer le code contre la base de la prod d'avant elle. */
+export const DEFAIRE_0014 = `DROP TABLE memoires, listes, reprises, conversations_sante;
+  ALTER TABLE profils DROP COLUMN memoire, DROP COLUMN classe_le, DROP COLUMN oubli_le;
+  ALTER TABLE tours DROP COLUMN memoire, DROP COLUMN avis_sur;
+  DELETE FROM _migrations WHERE nom = '0014_memoire.sql'`
+
 export function monterEnv(url: string) {
   process.env.DATABASE_URL = url
   process.env.BETTER_AUTH_SECRET = "secret-de-test-better-auth-au-moins-32-octets"

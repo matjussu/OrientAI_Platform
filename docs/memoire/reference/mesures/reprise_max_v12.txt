@@ -1,0 +1,4 @@
+formations_citees=30 propositions=0 : reprise 5167 caracteres ; une proposition 215 ; champ le plus long 'specialite_bac_pro'
+formations_citees=30 propositions=3 : reprise 5814 caracteres ; une proposition 215 ; champ le plus long 'specialite_bac_pro'
+formations_citees=30 propositions=4 : reprise 6030 caracteres ; une proposition 215 ; champ le plus long 'specialite_bac_pro'
+formations_citees=20 propositions=5 : reprise 6056 caracteres ; une proposition 215 ; champ le plus long 'specialite_bac_pro'

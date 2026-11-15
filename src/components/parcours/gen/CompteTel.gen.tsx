@@ -320,6 +320,37 @@ export default function CompteTel({ v }: { v: any }) {
                     </div>
                   </div>
                 </section>
+                {v.memoire_la ? (
+                  <>
+                    <section className="regl-bloc" aria-labelledby="g-mem">
+                      <h2 id="g-mem">
+                        {"CE QUE CLAIRE SAIT DE VOUS"}
+                      </h2>
+                      <div className="regl-carte">
+                        <div className="regl-ligne">
+                          <span>
+                            <b>
+                              {"Mémoire de Claire"}
+                            </b>
+                          </span>
+                          <button className="inter-r" type="button" role="switch" aria-checked={v.memoire_txt} onClick={v.bascule_memoire} aria-label="Mémoire de Claire" />
+                        </div>
+                        <div className="regl-ligne">
+                          <span>
+                            {v.memoire_resume}
+                          </span>
+                          {v.memoire_voir ? (
+                            <>
+                              <button type="button" className="co-l" onClick={v.ouvre_memoire} style={{ fontSize: "15px" }}>
+                                {"Consulter et modifier"}
+                              </button>
+                            </>
+                          ) : null}
+                        </div>
+                      </div>
+                    </section>
+                  </>
+                ) : null}
                 {v.avec_paiement ? (
                   <>
                     <section className="regl-bloc" aria-labelledby="g-paie">
@@ -511,7 +542,7 @@ export default function CompteTel({ v }: { v: any }) {
                           {"Télécharger mes données"}
                         </b>
                       </span>
-                      <button type="button" className="co-l" style={{ fontSize: "15px" }} onClick={v.portail}>
+                      <button type="button" className="co-l" style={{ fontSize: "15px" }} onClick={v.telecharger}>
                         {"Télécharger"}
                       </button>
                     </div>

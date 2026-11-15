@@ -1,6 +1,8 @@
 /**
  * Conversations sur nos serveurs (docs/comptes/CONTRACT.md, 7.2 ; étude du 03/11, 7.1 à 7.4). Un bloc chiffré par conversation, dernier écrit gagnant, plafond de 50. Le serveur
- * ne cherche ni ne lit dedans.
+ * ne cherche pas dedans. Il n'y lit qu'une chose, depuis la mémoire de l'élève (lot 4, `resumes-memoire.ts`, PLAN-SITE 8) : les questions de l'élève et les noms des
+ * formations citées d'une conversation passée, pour en demander le résumé au moteur, mémoire allumée seulement, jamais une conversation marquée détresse, santé ou
+ * d'avant l'oubli. Les réponses de Claire n'en sortent jamais. Sans `CLAIRIERE_MEMOIRE=on`, rien ne les lit.
  *
  * Détresse hors stockage (décision du 03/11, D4 : crise, fort et léger, toute la conversation). Deux barrières indépendantes :
  * - l'avis du moteur marque le tour sensible : la ligne est supprimée, et seul le hachage de l'id reste pour refuser les écritures suivantes ;
@@ -17,6 +19,7 @@ import { StoredConversationSchema, type StoredConversation } from "@/lib/storage
 import { base, transaction } from "./base"
 import { chiffrer, cleDuCompte, dechiffrer } from "./chiffre"
 import { hacher } from "./compteur"
+import { effacerTraceDesConversations, exporterMemoire } from "./memoire"
 import { reglages } from "./reglages"
 import { sabotage } from "./sabotage"
 
@@ -55,6 +58,13 @@ function cleSensible(idHache: string): string {
   const secret = process.env.CLAIRIERE_SUJET_SECRET
   if (!secret) throw new Error("CLAIRIERE_SUJET_SECRET absente")
   return createHmac("sha256", secret).update(`sensible:${idHache}`).digest("base64url")
+}
+
+/** La marque santé d'une conversation (`conversations_sante`, migration 0014 ; CONTRAT mémoire 7, M-S7) : même clé opaque, autre préfixe. */
+export function cleSante(idHache: string): string {
+  const secret = process.env.CLAIRIERE_SUJET_SECRET
+  if (!secret) throw new Error("CLAIRIERE_SUJET_SECRET absente")
+  return createHmac("sha256", secret).update(`sante:${idHache}`).digest("base64url")
 }
 
 /** Une détresse a été vue dans cette conversation (marque posée par `retirerSiSensible`). Lue par la réception des copies (copies.ts). */
@@ -127,6 +137,8 @@ export async function supprimerConversation(compteId: string, id: string): Promi
       `INSERT INTO conversations_effacees (compte_id, id_hache) SELECT $1, $2 WHERE (SELECT count(*) FROM conversations_effacees WHERE compte_id = $1) < $3 ON CONFLICT DO NOTHING`,
       [compteId, hacher(id), MAX_EFFACEES],
     )
+    // Son résumé et sa reprise partent avec elle ; ce que Claire y a appris reste (QS-4 A, PLAN-SITE 9).
+    await effacerTraceDesConversations(c, compteId, id)
   })
 }
 
@@ -137,6 +149,8 @@ export async function supprimerConversations(compteId: string): Promise<number> 
     // La date couvre tout ce qui existait, donc les hachages un par un ne servent plus.
     await c.query("DELETE FROM conversations_effacees WHERE compte_id = $1", [compteId])
     await c.query("INSERT INTO profils (compte_id, conversations_effacees_le) VALUES ($1, now()) ON CONFLICT (compte_id) DO UPDATE SET conversations_effacees_le = now()", [compteId])
+    // Tous les résumés et toutes les reprises (PLAN-SITE 9) ; le profil retenu et Ma liste restent.
+    await effacerTraceDesConversations(c, compteId)
     return rowCount ?? 0
   })
 }
@@ -178,5 +192,7 @@ export async function exporterDonnees(compteId: string, email: string) {
     consentements,
     rappels_envoyes: (await base().query("SELECT rappel, envoye_le FROM rappels_envoyes WHERE compte_id = $1 ORDER BY envoye_le", [compteId])).rows,
     conversations: await lireConversations(compteId),
+    // Ce que Claire sait, Ma liste et les reprises (PLAN-SITE 9), dès que la migration 0014 est jouée.
+    ...(await exporterMemoire(compteId)),
   }
 }

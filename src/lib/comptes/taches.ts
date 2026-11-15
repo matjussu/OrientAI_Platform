@@ -16,6 +16,8 @@ import { envoyerRappels } from "./rappels"
 import { finirRetractations } from "./retractation"
 import { sabotage } from "./sabotage"
 import { purgerCopies } from "./copies"
+import { elaguerMemoires } from "./memoire"
+import { rattraperResumes } from "./resumes-memoire"
 
 /** La fonction tient 280 s en prévisualisation (mesure du 02/11, `route.ts`, `maxDuration` 300). Au-delà de cette marge, ce qui reste attend le lendemain. */
 const ECHEANCE_MS = 240_000
@@ -50,6 +52,10 @@ export async function passerTacheQuotidienne(maintenant = Date.now): Promise<Pas
     ["pannes", () => solderToutesPannes()],
     // Les copies de plus de 12 mois (contrat, 12.4).
     ["copies", () => purgerCopies()],
+    // L'ancienne valeur d'un changement de la mémoire à 30 jours, les lignes de trace à 13 mois (memoire.ts, QS-9).
+    ["memoire", () => elaguerMemoires(reste)],
+    // Les résumés que la première question d'une conversation n'a pas faits (PLAN-SITE 8) : fermé sans CLAIRIERE_MEMOIRE=on.
+    ["resumes", () => rattraperResumes(reste)],
     ["droits_expires", () => fermerDroitsExpires()],
     // Avant les effacements d'inactifs : un remboursement dû passe avant tout.
     ["retractations", () => finirRetractations()],

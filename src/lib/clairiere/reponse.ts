@@ -7,6 +7,8 @@
  */
 import { z } from "zod"
 
+import { sansMemoire } from "./memoire-tour"
+
 import { sansIdentifiants, type Ouverture } from "./corps"
 
 const NumeroSchema = z.object({ libelle: z.string(), numero: z.string(), detail: z.string(), tel: z.string() })
@@ -71,6 +73,8 @@ export const DoneClairiereSchema = z
       .optional(),
   })
   .passthrough()
+  // `memoire` ne se range jamais (S1, M-PR15, memoire-tour.ts) : retiré ici, à l'écriture (use-tour.ts) comme à la relecture (StoredMessageSchema).
+  .transform((d) => sansMemoire(d))
 export type DoneClairiere = z.infer<typeof DoneClairiereSchema>
 export type Numero = z.infer<typeof NumeroSchema>
 

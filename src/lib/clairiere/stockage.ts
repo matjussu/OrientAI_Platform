@@ -17,6 +17,9 @@ export const CLES_STOCKAGE = [
   "clairiere_droits_v1",
   "orientai_compte_marque_v1",
   "orientai_conversations_locales_v1",
+  // Ma liste sur le compte (lot 2 de la mémoire, synchro.ts) : la liste de l'appareil en attente du oui de l'élève, et le compte déjà repris.
+  "orientai_liste_a_reprendre_v1",
+  "orientai_liste_synchro_v1",
 ] as const
 
 /**

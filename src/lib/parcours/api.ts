@@ -21,6 +21,8 @@ export type Moi = {
   relecture: boolean
   relecture_montree: boolean
   appareil_marque: string | null
+  liste_compte?: boolean
+  memoire_allumee?: boolean | null
 }
 
 export type Issue = { ok: true } | { ok: false; code: string }
@@ -41,7 +43,7 @@ export const envoyerCode = (email: string) => appel("/api/auth/email-otp/send-ve
 
 export const verifierCode = (email: string, otp: string) => appel("/api/auth/sign-in/email-otp", { method: "POST", body: JSON.stringify({ email, otp }) })
 
-export const modifierProfil = (champs: Partial<{ naissance: string; classe: string; voie: string; prenom: string; notifications: boolean; relecture: boolean; fini: boolean }>) =>
+export const modifierProfil = (champs: Partial<{ naissance: string; classe: string; voie: string; prenom: string; notifications: boolean; relecture: boolean; memoire: boolean; fini: boolean }>) =>
   appel("/api/v1/profil", { method: "PATCH", body: JSON.stringify(champs) })
 
 export async function lireMoi(): Promise<Moi | null> {
@@ -109,3 +111,28 @@ export const lireEtatPaiement = () => lireJson<{ etat: "attente" | "parentok" | 
 export const lireExport = () => lireJson<unknown>("/api/v1/donnees/export", { cache: "no-store" })
 export const effacerConversationsServeur = () => appel("/api/v1/conversations", { method: "DELETE" })
 export const prevenirRendezVous = () => appel("/api/v1/rendez-vous/prevenir", { method: "POST", body: "{}" })
+
+/**
+ * « Ce que Claire sait de vous » (ordre 2026-11-14-1855, lot 5 ; routes-memoire.ts). Fermée (variable absente ou 0014 manquante) : 404, et
+ * `lireMemoire` rend `null` : le bloc de Mon compte ne s'affiche pas. La vue a la forme de `vueMemoire` (memoire.ts), plus `annee_differe`.
+ */
+export type ElementVu = { valeur: string | number | boolean | Record<string, string>; libelle: string; origine: "claire" | "eleve"; le: string }
+export type RubriqueVue = { champ: string; rubrique: string; liste: boolean; elements: ElementVu[] }
+export type ChangementVu = { id: string; le: string; champ: string; rubrique: string; type: "ajout" | "modif" | "retrait"; valeur: string | null; avant: string | null; par: "compte" | "bouton" | "ecrit" | "envoi"; annulable: boolean }
+export type VueMemoire =
+  | { allumee: false }
+  | { allumee: true; rubriques: RubriqueVue[]; resumes: { id: string; texte: string; le: string }[]; changements: ChangementVu[]; retenus: number; recents: number; annee_differe: boolean }
+export type GesteMemoire =
+  | { geste: "modifier"; champ: string; valeur: unknown; ancienne?: unknown }
+  | { geste: "ajouter"; champ: string; valeur: unknown }
+  | { geste: "retirer"; champ: string; valeur?: unknown }
+  | { geste: "annuler"; trace: string }
+  | { geste: "retirer_resume"; resume: string }
+
+/** Un corps sans `allumee` booléen n'est pas une vue (doublure, page d'erreur d'un intermédiaire) : `null`, pas de bloc plutôt qu'un bloc faux. */
+export async function lireMemoire(): Promise<VueMemoire | null> {
+  const r = await lireJson<VueMemoire>("/api/v1/memoire", { cache: "no-store" })
+  return r.ok && typeof (r.corps as { allumee?: unknown } | null)?.allumee === "boolean" ? r.corps : null
+}
+export const gesteMemoire = (g: GesteMemoire) => lireJson<VueMemoire>("/api/v1/memoire/gestes", { method: "POST", body: JSON.stringify(g) })
+export const oublierMemoire = () => lireJson<VueMemoire>("/api/v1/memoire/oublier", { method: "POST", body: "{}" })

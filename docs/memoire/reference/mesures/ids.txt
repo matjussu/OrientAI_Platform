@@ -1,0 +1,9 @@
+sha256 fichier 2e86c1b31161
+n 33677 distincts 33677 hors motif 0
+longueur max 16 min 6
+prefixes {'mm': 8167, 'psup': 13859, 'psup_app': 11521, 'univ': 130}
+caracteres 0123456789:ABCDEFGHIJKLMNPQRSTUVWXYZ_abcdefimnpsuv
+mm max 15 ex mm:0900816N1CXR mm:0900816N1CXR
+psup max 10 ex psup:10 psup:10001
+psup_app max 14 ex psup_app:10010 psup_app:10010
+univ max 16 ex univ:d00d02afede univ:d00d02afede

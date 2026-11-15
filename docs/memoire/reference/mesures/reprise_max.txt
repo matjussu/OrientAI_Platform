@@ -1,0 +1,5 @@
+formations_citees=0 : reprise 4503 caracteres ; dont zone_visee 1161, voeux 1231, citees 2
+formations_citees=20 : reprise 4882 caracteres ; dont zone_visee 1161, voeux 1231, citees 381
+formations_citees=30 : reprise 5072 caracteres ; dont zone_visee 1161, voeux 1231, citees 571
+formations_citees=50 : reprise 5452 caracteres ; dont zone_visee 1161, voeux 1231, citees 951
+formations_citees=100 : reprise 6402 caracteres ; dont zone_visee 1161, voeux 1231, citees 1901
