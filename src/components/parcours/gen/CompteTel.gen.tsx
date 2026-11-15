@@ -320,6 +320,37 @@ export default function CompteTel({ v }: { v: any }) {
                     </div>
                   </div>
                 </section>
+                {v.memoire_la ? (
+                  <>
+                    <section className="regl-bloc" aria-labelledby="g-mem">
+                      <h2 id="g-mem">
+                        {"CE QUE CLAIRE SAIT DE VOUS"}
+                      </h2>
+                      <div className="regl-carte">
+                        <div className="regl-ligne">
+                          <span>
+                            <b>
+                              {"Claire se souvient de vous"}
+                            </b>
+                          </span>
+                          <button className="inter-r" type="button" role="switch" aria-checked={v.memoire_txt} onClick={v.bascule_memoire} aria-label="Claire se souvient de vous" />
+                        </div>
+                        <div className="regl-ligne">
+                          <span>
+                            {v.memoire_resume}
+                          </span>
+                          {v.memoire_voir ? (
+                            <>
+                              <button type="button" className="co-l" onClick={v.ouvre_memoire} style={{ fontSize: "15px" }}>
+                                {"Voir et corriger"}
+                              </button>
+                            </>
+                          ) : null}
+                        </div>
+                      </div>
+                    </section>
+                  </>
+                ) : null}
                 {v.avec_paiement ? (
                   <>
                     <section className="regl-bloc" aria-labelledby="g-paie">

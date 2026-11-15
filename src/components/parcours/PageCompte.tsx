@@ -9,7 +9,9 @@ import { Coquille, useCoquille } from "@/components/clairiere/Coquille"
 import CompteOrdi from "./gen/CompteOrdi.gen"
 import CompteTel from "./gen/CompteTel.gen"
 import { MachineCompte as MachineBrute } from "./MachineCompte"
+import { ConfirmerEteindre, FeuilleMemoire, type ActionsMemoire } from "./FeuilleMemoire"
 import { ChoixAnnulation, FormulaireRetractation } from "./Retractation"
+import type { VueMemoire } from "@/lib/parcours/api"
 
 // La machine vient de l'atelier, sans types, jusqu'à son branchement au réel (LD).
 const Machine = MachineBrute as unknown as React.ComponentType<Record<string, unknown>>
@@ -52,6 +54,22 @@ function FeuilleRetractation({ v, cote }: { v: Vals; cote: "ordi" | "tel" }) {
   )
 }
 
+/** « Ce que Claire sait de vous » et la confirmation d'« Éteindre » (lot 5 de la mémoire), dans le même voile que les autres feuilles. */
+export function FeuillesMemoire({ v, cote }: { v: Vals; cote: "ordi" | "tel" }) {
+  if (v.feuille_eteindre)
+    return (
+      <div className="co-feuille">
+        <ConfirmerEteindre eteindre={v.eteindre_memoire as () => void} annuler={v.ferme as () => void} cote={cote} />
+      </div>
+    )
+  if (!v.feuille_memoire || !v.memoire_vue) return null
+  return (
+    <div className="co-feuille">
+      <FeuilleMemoire vue={v.memoire_vue as VueMemoire} classe={(v.classe as string) || null} voie={(v.voie as string) || null} actions={v.memoire_actions as ActionsMemoire} cote={cote} />
+    </div>
+  )
+}
+
 function Vue({ v }: { v: Vals }) {
   return (
     <Coquille
@@ -60,12 +78,14 @@ function Vue({ v }: { v: Vals }) {
         <main data-compte="ordi" style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
           <CompteOrdi v={v} />
           <FeuilleRetractation v={v} cote="ordi" />
+          <FeuillesMemoire v={v} cote="ordi" />
         </main>
       }
       tel={
         <div data-compte="tel" style={{ display: "contents" }}>
           <Tel v={v} />
           <FeuilleRetractation v={v} cote="tel" />
+          <FeuillesMemoire v={v} cote="tel" />
         </div>
       }
       styleTel={{ position: "relative", overflow: "hidden", background: "#F4F1E8", padding: "8px", display: "flex", flexDirection: "column", color: "#1F3D2B" }}

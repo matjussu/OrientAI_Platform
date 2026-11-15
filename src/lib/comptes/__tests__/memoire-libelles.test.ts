@@ -12,7 +12,7 @@ import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 
 import { CHAMPS_LISTES, CHAMPS_SIMPLES, valeurValide } from "../memoire"
-import { RUBRIQUES, VALEURS } from "../memoire-libelles"
+import { CLASSE_VERS_PROFIL, GENRES, RUBRIQUES, VALEURS } from "../memoire-libelles"
 
 const CHEMIN = join(process.cwd(), "docs/memoire/CONTRAT-memoire-vecteurs.json")
 const brut = readFileSync(CHEMIN)
@@ -78,5 +78,29 @@ describe("rubriques (table 5.1) et libellés (table 8.6)", () => {
 
   it("les rubriques sont au vous (le site vouvoie) ; aucun tutoiement", () => {
     for (const r of Object.values(RUBRIQUES)) expect(r).not.toMatch(/(?<!\p{L})(tu|ton|ta|tes|toi)(?!\p{L})/iu)
+  })
+})
+
+describe("ce que la feuille sait de chaque rubrique (lot 5)", () => {
+  it("la classe du compte vue par le moteur : la table `correspondance.classes` des vecteurs, à l'identique", () => {
+    const V = JSON.parse(readFileSync("docs/memoire/CONTRAT-memoire-vecteurs.json", "utf8"))
+    expect(CLASSE_VERS_PROFIL).toEqual(Object.fromEntries(V.correspondance.classes.map((x: { classe: string; niveau_actuel: string | null; statut: string | null }) => [x.classe, { niveau_actuel: x.niveau_actuel, statut: x.statut }])))
+  })
+
+  it("chaque rubrique a son genre, et le genre dit vrai face aux schémas de memoire.ts (bornes comprises)", () => {
+    expect(Object.keys(GENRES).sort()).toEqual(Object.keys(RUBRIQUES).sort())
+    for (const [champ, g] of Object.entries(GENRES)) {
+      if (g.genre === "texte") {
+        expect([champ, valeurValide(champ, "é".repeat(g.max)).ok, valeurValide(champ, "é".repeat(g.max + 1)).ok]).toEqual([champ, true, false])
+      } else if (g.genre === "fermee") {
+        expect([champ, champ in VALEURS]).toEqual([champ, true])
+      } else if (g.genre === "nombre") {
+        expect([champ, valeurValide(champ, g.min).ok, valeurValide(champ, g.max).ok, valeurValide(champ, g.max + g.pas).ok]).toEqual([champ, true, true, false])
+      } else if (g.genre === "booleen") {
+        expect([champ, valeurValide(champ, true).ok, valeurValide(champ, "oui").ok]).toEqual([champ, true, false])
+      } else {
+        expect([champ, valeurValide(champ, { region: "Bretagne" }).ok]).toEqual([champ, true])
+      }
+    }
   })
 })

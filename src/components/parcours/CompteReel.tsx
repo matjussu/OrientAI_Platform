@@ -21,6 +21,7 @@ export function CompteReel() {
   const [attente, setAttente] = useState<{ parent: string; expire_le: string; offre?: "mois" | "pack" } | null>(null)
   const [offres, setOffres] = useState<api.Offres | null>(null)
   const [retractation, setRetractation] = useState<api.OffreRetractation | null>(null)
+  const [memoire, setMemoire] = useState<api.VueMemoire | null>(null)
   const [fin, setFin] = useState<FinDeCompte | null>(null)
   const finLue = useRef<FinDeCompte | null>(null)
   const { conversations, clearAll } = useConversations()
@@ -39,7 +40,7 @@ export function CompteReel() {
       else if (m?.onboarding) router.replace(`/bienvenue/${m.onboarding}`)
       else {
         // L'état se lit avant d'afficher : la machine ne prend ses valeurs de départ qu'une fois.
-        void Promise.all([api.lireEtatPaiement(), api.lireOffres(), api.lireRetractation()]).then(([r, o, rt]) => {
+        void Promise.all([api.lireEtatPaiement(), api.lireOffres(), api.lireRetractation(), api.lireMemoire()]).then(([r, o, rt, mem]) => {
           if (!vivant) return
           if (r.ok) {
             setEtat(r.corps.etat)
@@ -48,6 +49,8 @@ export function CompteReel() {
           if (o.ok) setOffres(o.corps)
           // Lecture impossible : pas de bouton plutôt qu'un bouton qui échoue. La fonction reste offerte à la visite suivante.
           setRetractation(rt.ok ? rt.corps : null)
+          // Mémoire fermée (variable absente, 0014 manquante) ou illisible : `null`, le bloc ne s'affiche pas.
+          setMemoire(mem)
           setMoi(m)
         })
       }
@@ -66,6 +69,7 @@ export function CompteReel() {
             attente,
             offres,
             retractation,
+            memoire,
             rafraichir,
             quitterAppareil,
             viderEffacements: viderAvantDeconnexion,
@@ -88,7 +92,7 @@ export function CompteReel() {
             },
           }
         : null,
-    [moi, etat, attente, offres, retractation, rafraichir, clearAll, conversations],
+    [moi, etat, attente, offres, retractation, memoire, rafraichir, clearAll, conversations],
   )
   if (fin) return <PageCompte depart={{ [fin]: true, prenom: "" }} />
   if (moi === undefined) return null

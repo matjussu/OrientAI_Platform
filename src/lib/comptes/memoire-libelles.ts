@@ -99,3 +99,83 @@ export function libelleValeur(champ: ChampMemoire, valeur: unknown): string {
   if (table && String(valeur) in table) return table[String(valeur)]
   return typeof valeur === "string" ? valeur : String(valeur)
 }
+
+/**
+ * La classe du compte vue comme le moteur la lit (CONTRAT 4.4) : table `correspondance.classes` des vecteurs, extraite par script le 15/11.
+ * Sert à « Votre année, selon Claire » : ne s'affiche que si la mémoire dit autre chose que la classe du compte (PLAN-SITE 5).
+ */
+export const CLASSE_VERS_PROFIL: Record<string, { niveau_actuel: string | null; statut: string | null }> = {
+  "Seconde": {
+    "niveau_actuel": "seconde",
+    "statut": "lyceen"
+  },
+  "Première": {
+    "niveau_actuel": "premiere",
+    "statut": "lyceen"
+  },
+  "Terminale": {
+    "niveau_actuel": "terminale",
+    "statut": "lyceen"
+  },
+  "BTS": {
+    "niveau_actuel": null,
+    "statut": "etudiant"
+  },
+  "BUT": {
+    "niveau_actuel": null,
+    "statut": "etudiant"
+  },
+  "Prépa": {
+    "niveau_actuel": null,
+    "statut": "etudiant"
+  },
+  "Licence 1": {
+    "niveau_actuel": "bac+1",
+    "statut": "etudiant"
+  },
+  "Licence 2": {
+    "niveau_actuel": "bac+2",
+    "statut": "etudiant"
+  },
+  "Licence 3": {
+    "niveau_actuel": "bac+3",
+    "statut": "etudiant"
+  },
+  "Master 1": {
+    "niveau_actuel": "bac+4",
+    "statut": "etudiant"
+  },
+  "Master 2": {
+    "niveau_actuel": "bac+5",
+    "statut": "etudiant"
+  },
+  "Autre": {
+    "niveau_actuel": null,
+    "statut": null
+  }
+}
+
+/**
+ * Comment l'élève écrit chaque rubrique dans la feuille : texte (et sa borne), liste fermée, nombre, oui ou non, lieu (retirable seulement,
+ * PLAN-SITE 5). Les bornes sont celles de `memoire.ts` (schémas `SIMPLES` et `LISTES`) ; `memoire-libelles.test.ts` les confronte.
+ */
+export type Genre = { genre: "texte"; max: number } | { genre: "fermee" } | { genre: "nombre"; min: number; max: number; pas: number } | { genre: "booleen" } | { genre: "lieu" }
+export const GENRES: Record<ChampMemoire, Genre> = {
+  statut: { genre: "fermee" },
+  niveau_actuel: { genre: "fermee" },
+  voie_bac: { genre: "fermee" },
+  specialite_bac_pro: { genre: "texte", max: 80 },
+  specialites: { genre: "fermee" },
+  moyenne: { genre: "nombre", min: 0, max: 20, pas: 0.25 },
+  moyenne_detail: { genre: "texte", max: 80 },
+  commune: { genre: "texte", max: 80 },
+  mobilite_km: { genre: "nombre", min: 0, max: 300, pas: 1 },
+  pret_a_partir: { genre: "booleen" },
+  zone_visee: { genre: "lieu" },
+  budget: { genre: "fermee" },
+  alternance: { genre: "fermee" },
+  interets: { genre: "texte", max: 60 },
+  a_eviter: { genre: "texte", max: 60 },
+  projet: { genre: "texte", max: 120 },
+  voeux: { genre: "texte", max: 120 },
+}

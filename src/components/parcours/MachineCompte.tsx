@@ -30,6 +30,9 @@ export class MachineCompte extends Component {
     if (props.reel?.etat) this.state.etat = props.reel.etat;
     /* Rétractation (pièce A) : lue par CompteReel avant d'afficher, comme l'état du paiement. */
     this.state.retractation = props.reel?.retractation ?? null;
+    /* « Ce que Claire sait de vous » (lot 5 de la mémoire) : la vue lue par CompteReel (`null` : mémoire fermée, le bloc ne s'affiche pas).
+       Sans réel (atelier), une mémoire de démonstration, pour voir le bloc. */
+    this.state.memoire = props.reel ? (props.reel.memoire ?? null) : (props.depart?.memoire ?? { allumee: true, rubriques: [], resumes: [], changements: [], retenus: 9, recents: 1, annee_differe: false });
   }
   componentWillUnmount() { this.minuteries.forEach(clearTimeout); }
   noter(note) {
@@ -113,7 +116,42 @@ export class MachineCompte extends Component {
     /* Annuler (pièce A, décision de Matteo 14859) : un seul bouton à la place des lignes « Résilier Premium » de l'atelier. Pendant le délai
        de rétractation, il ouvre le choix (rembourser ou garder jusqu'à la fin du mois payé) ; hors délai, Premium va droit à la résiliation
        et un pack n'a plus de bouton. Le choix et la déclaration ne sont pas dans l'atelier : PageCompte les pose, avec leur voile. */
-    v.avec_feuille = !!s.feuille && s.feuille !== 'annuler' && s.feuille !== 'renoncer';
+    v.avec_feuille = !!s.feuille && !['annuler', 'renoncer', 'memoire', 'eteindre'].includes(s.feuille);
+    /* La mémoire (PLAN-SITE 5, TEXTES-ELEVE-SITE 2) : deux lignes entre VOUS et PAIEMENT ; la feuille et la confirmation d'Éteindre sont posées
+       par PageCompte (FeuilleMemoire.tsx), avec leur voile, comme la rétractation. */
+    const mem = s.memoire;
+    const allumee = !!mem?.allumee;
+    v.memoire_la = !!mem;
+    v.memoire_txt = allumee ? 'true' : 'false';
+    v.memoire_voir = allumee;
+    const n = mem?.retenus ?? 0, r = mem?.recents ?? 0;
+    v.memoire_resume = !allumee ? 'Claire ne retient rien en ce moment' : n === 0 ? "Rien pour l'instant"
+      : `${n} ${n > 1 ? 'choses retenues' : 'chose retenue'}` + (r ? `, ${r} ${r > 1 ? 'changements récents' : 'changement récent'}` : '');
+    v.feuille_memoire = s.feuille === 'memoire' && !!mem;
+    v.feuille_eteindre = s.feuille === 'eteindre';
+    v.memoire_vue = mem;
+    v.ouvre_memoire = () => this.setState({ feuille: 'memoire' });
+    const garderVue = (rep) => { if (rep.ok) this.setState({ memoire: rep.corps }); return rep; };
+    v.memoire_actions = {
+      geste: (g) => (this.props.reel ? this.props.reel.api.gesteMemoire(g) : Promise.resolve({ ok: false, code: 'RESEAU' })).then(garderVue),
+      oublier: () => (this.props.reel ? this.props.reel.api.oublierMemoire() : Promise.resolve({ ok: false, code: 'RESEAU' })).then(garderVue),
+      fermer: () => this.setState({ feuille: '' }),
+    };
+    /* Éteindre passe par la confirmation (elle efface tout) ; rallumer est immédiat. Le serveur garde le dernier mot. */
+    v.bascule_memoire = () => {
+      if (allumee) { this.setState({ feuille: 'eteindre' }); return; }
+      const reel = this.props.reel;
+      if (!reel) { this.setState({ memoire: { ...mem, allumee: true, rubriques: [], resumes: [], changements: [], retenus: 0, recents: 0, annee_differe: false } }); return; }
+      reel.api.modifierProfil({ memoire: true }).then((rep) => rep.ok ? reel.api.lireMemoire().then((vue) => this.setState({ memoire: vue })) : this.noter("Cela n'a pas marché. Réessayez."));
+    };
+    v.eteindre_memoire = () => {
+      const reel = this.props.reel;
+      if (!reel) { this.setState({ feuille: '', memoire: { allumee: false } }); return; }
+      reel.api.modifierProfil({ memoire: false }).then((rep) => {
+        if (rep.ok) this.setState({ feuille: '', memoire: { allumee: false } });
+        else { this.setState({ feuille: '' }); this.noter("Cela n'a pas marché. Réessayez."); }
+      });
+    };
     const ret = s.retractation;
     const rembourse_possible = !!ret?.possible;
     const mois_actif = s.plan === 'mois' && !s.resilie && !s.offert;

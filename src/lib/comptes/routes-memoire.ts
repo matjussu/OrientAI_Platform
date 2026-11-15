@@ -11,6 +11,7 @@ import { Hono } from "hono"
 
 import { base } from "./base"
 import { appliquerGeste, changerMemoire, estRefus, GesteSchema, lireMemoire, memoireOuverte, tablesMemoire, toutOublier, vueMemoire } from "./memoire"
+import { CLASSE_VERS_PROFIL } from "./memoire-libelles"
 import { compteDepuisSession } from "./session"
 
 export const memoireRoutes = new Hono()
@@ -25,14 +26,26 @@ memoireRoutes.use("*", async (c, suite) => {
   await suite()
 })
 
-async function allumee(compteId: string): Promise<boolean> {
-  const { rows } = await base().query<{ memoire: boolean }>("SELECT memoire FROM profils WHERE compte_id = $1", [compteId])
-  return rows[0]?.memoire ?? true
+async function profil(compteId: string): Promise<{ memoire: boolean; classe: string | null }> {
+  const { rows } = await base().query<{ memoire: boolean; classe: string | null }>("SELECT memoire, classe FROM profils WHERE compte_id = $1", [compteId])
+  return { memoire: rows[0]?.memoire ?? true, classe: rows[0]?.classe ?? null }
 }
+const allumee = async (compteId: string) => (await profil(compteId)).memoire
 
+/**
+ * `annee_differe` : la mémoire dit une autre année ou un autre statut que la classe du compte (lue comme le moteur la lit, CONTRAT 4.4).
+ * La feuille ne montre « Votre année, selon Claire » que dans ce cas : sinon une seule classe à l'écran (PLAN-SITE 5).
+ */
 async function vue(compteId: string) {
-  if (!(await allumee(compteId))) return { allumee: false as const }
-  return { allumee: true as const, ...vueMemoire(await lireMemoire(compteId), new Date()) }
+  const p = await profil(compteId)
+  if (!p.memoire) return { allumee: false as const }
+  const v = vueMemoire(await lireMemoire(compteId), new Date())
+  const attendu = CLASSE_VERS_PROFIL[p.classe ?? ""] ?? { niveau_actuel: null, statut: null }
+  const differe = (champ: "niveau_actuel" | "statut") => {
+    const r = v.rubriques.find((x) => x.champ === champ)
+    return Boolean(r && r.elements[0]?.valeur !== attendu[champ])
+  }
+  return { allumee: true as const, ...v, annee_differe: differe("niveau_actuel") || differe("statut") }
 }
 
 memoireRoutes.get("/", async (c) => {

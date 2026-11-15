@@ -335,3 +335,15 @@ describe("la date de la classe (`classe_le`, CONTRAT 3.1)", () => {
     expect((await lire())!.getTime()).toBeGreaterThan(vieille!.getTime())
   })
 })
+
+describe("la vue de la feuille (lot 5)", () => {
+  it("`annee_differe` : vrai seulement si la mémoire dit une autre année ou un autre statut que la classe du compte (CONTRAT 4.4)", async () => {
+    const e = await inscrire("1990-05-14", "Terminale", "Générale")
+    expect((await voir(e)).annee_differe).toBe(false)
+    await geste(e, { geste: "ajouter", champ: "niveau_actuel", valeur: "terminale" })
+    await geste(e, { geste: "ajouter", champ: "statut", valeur: "lyceen" })
+    expect((await voir(e)).annee_differe).toBe(false)
+    await geste(e, { geste: "modifier", champ: "niveau_actuel", valeur: "bac+5" })
+    expect((await voir(e)).annee_differe).toBe(true)
+  })
+})
