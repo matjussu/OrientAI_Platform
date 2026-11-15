@@ -92,6 +92,12 @@ export type Sabotage =
   | "sensible_garde_memoire" // une détresse laisse ce que la conversation a appris (M-S3)
   | "sante_sans_marque" // un avis qui voit la santé ne marque pas la conversation (M-S7)
   | "avis_sur_toujours" // un avis qui voit la santé vaut quand même « sûr » (M-E2)
+  | "allumee_omise" // mémoire éteinte : le bloc part sans `allumee` (M-F14)
+  | "coupe_ordre_v12" // la coupe à 6 000 suit l'ordre de la v1.2, sans échéances ni `compte`
+  | "livraison_sur_le" // les corrections se livrent « datées après reprise.le » au lieu de `livre_jusqu_a` (M-C3)
+  | "propositions_anciennes" // les propositions d'une reprise qui n'est pas du dernier tour partent quand même (M-PR18)
+  | "reponses_sur_reprise" // `reponses` prises sur le tour de la reprise au lieu du dernier tour (M-PR14)
+  | "resume_conversation_sante" // une conversation marquée santé, détresse ou d'avant l'oubli est résumée quand même (M-O5)
 
 /** Posé par erreur en production, un levier n'y fait rien : l'âge ou l'effacement ne tiennent pas à l'absence d'une variable. Sous vitest, le test du refus en production a besoin de `courriel_prod_affiche`. */
 export const sabotage = (s: Sabotage) => process.env.CLAIRIERE_SABOTAGE_COMPTES === s && (process.env.VERCEL_ENV !== "production" || Boolean(process.env.VITEST))
