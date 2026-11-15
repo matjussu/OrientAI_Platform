@@ -6,12 +6,14 @@
  * GET  /            ce que Claire sait, pour la feuille ; mémoire éteinte : `{ allumee: false }` et rien d'autre
  * POST /gestes      modifier, ajouter, retirer, annuler, retirer un résumé ; 409 `MEMOIRE_ETEINTE` si l'interrupteur est éteint
  * POST /oublier     « Tout oublier » : la mémoire et les reprises partent, l'interrupteur reste allumé
+ * POST /reponse     le Oui ou le Non d'un bouton sous la réponse (lot 6, reponses-memoire.ts) ; mémoire éteinte comprise
  */
 import { Hono } from "hono"
 
 import { base } from "./base"
 import { appliquerGeste, changerMemoire, estRefus, GesteSchema, lireMemoire, memoireOuverte, tablesMemoire, toutOublier, vueMemoire } from "./memoire"
 import { CLASSE_VERS_PROFIL } from "./memoire-libelles"
+import { repondreProposition } from "./reponses-memoire"
 import { compteDepuisSession } from "./session"
 
 export const memoireRoutes = new Hono()
@@ -70,4 +72,12 @@ memoireRoutes.post("/oublier", async (c) => {
   if (!compte) return c.json(SESSION_REQUISE, 401)
   await toutOublier(compte.id)
   return c.json(await vue(compte.id))
+})
+
+memoireRoutes.post("/reponse", async (c) => {
+  const compte = await compteDepuisSession(c.req.raw.headers)
+  if (!compte) return c.json(SESSION_REQUISE, 401)
+  const r = await repondreProposition(compte.id, await c.req.json().catch(() => null))
+  if (r.statut === 200) return c.json({ reponse: r.reponse, allumee: r.allumee, deja: r.deja })
+  return c.json({ error: r.code === "AVIS_ATTENDU" ? "Un instant." : r.code === "PROPOSITION_EXPIREE" ? "Ce changement n'est plus possible ici." : "Refusé.", code: r.code }, r.statut)
 })

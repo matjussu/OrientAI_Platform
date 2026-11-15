@@ -36,6 +36,8 @@ export interface Moi extends EtatCompteur {
   appareil_marque: string | null
   /** Ma liste vit sur le compte (lot 2 de la mémoire, `routes-liste.ts`) : le navigateur lit et écrit par `/v1/liste`. Faux : liste locale, comme avant. */
   liste_compte: boolean
+  /** L'interrupteur « Claire se souvient de vous » (lot 6 : la ligne « Claire a mis à jour… » ne paraît que mémoire allumée). `null` : mémoire fermée. */
+  memoire_allumee: boolean | null
 }
 
 const iso = (d: Date | null | undefined) => (d ? new Date(d).toISOString() : null)
@@ -44,6 +46,7 @@ export const MOI_SANS_COMPTE: Moi = {
   connecte: false, offre: "gratuit", reste: 1, retour_le: null, pause: null, mineur: null, payeur: null, resiliation_le: null, fin_le: null,
   onboarding: null, email: null, prenom: null, classe: null, voie: null, notifications: false, relecture: false, relecture_montree: false, appareil_marque: null,
   liste_compte: false,
+  memoire_allumee: null,
 }
 
 export async function lireMoi(
@@ -83,6 +86,10 @@ export async function lireMoi(
     relecture: relecture.relecture,
     relecture_montree: relecture.montree,
     appareil_marque: marque(compte.id),
-    liste_compte: await listeSurLeCompte(),
+    ...(await (async () => {
+      const ouverte = await listeSurLeCompte()
+      // `SELECT *` (lireProfil) : la colonne `memoire` n'existe qu'avec la 0014, que `listeSurLeCompte` vérifie.
+      return { liste_compte: ouverte, memoire_allumee: ouverte ? ((profil as { memoire?: boolean } | null)?.memoire ?? true) : null }
+    })()),
   }
 }

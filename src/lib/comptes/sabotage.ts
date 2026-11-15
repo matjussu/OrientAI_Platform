@@ -98,6 +98,8 @@ export type Sabotage =
   | "propositions_anciennes" // les propositions d'une reprise qui n'est pas du dernier tour partent quand même (M-PR18)
   | "reponses_sur_reprise" // `reponses` prises sur le tour de la reprise au lieu du dernier tour (M-PR14)
   | "resume_conversation_sante" // une conversation marquée santé, détresse ou d'avant l'oubli est résumée quand même (M-O5)
+  | "oui_avant_envoi" // le Oui au bouton s'écrit avant l'envoi signé de son tour (M-PR16, M-S8 bis)
+  | "memoire_dans_historique" // `done.memoire` (valeurs des propositions) est rangé avec le message (M-PR15)
 
 /** Posé par erreur en production, un levier n'y fait rien : l'âge ou l'effacement ne tiennent pas à l'absence d'une variable. Sous vitest, le test du refus en production a besoin de `courriel_prod_affiche`. */
 export const sabotage = (s: Sabotage) => process.env.CLAIRIERE_SABOTAGE_COMPTES === s && (process.env.VERCEL_ENV !== "production" || Boolean(process.env.VITEST))

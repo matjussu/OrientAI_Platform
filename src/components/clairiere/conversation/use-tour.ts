@@ -12,6 +12,7 @@ import type { Formations } from "@/lib/api/forme-schemas"
 import type { ApiError, Source } from "@/lib/api/schemas"
 import { fluxAvecReprise } from "@/lib/clairiere/attente-tour"
 import { lent, RYTHME } from "@/lib/clairiere/mouvement"
+import { lireMemoireDuTour, type DoneMemoire } from "@/lib/clairiere/memoire-tour"
 import { DoneClairiereSchema, modeleReponse } from "@/lib/clairiere/reponse"
 import { RythmeEtapes } from "@/lib/clairiere/rythme-etapes"
 import { deriveTitle, generateId } from "@/lib/storage/conversations"
@@ -85,6 +86,8 @@ export function useTour(conversationId: string) {
   const droits = useDroits()
   const router = useRouter()
   const [arrivee, setArrivee] = useState<Arrivee>(null)
+  // Ce que la dernière réponse dit de la mémoire (lot 6) : dans l'écran seulement, jamais rangé (S1, memoire-tour.ts). Effacé à la question suivante.
+  const [memoireTour, setMemoireTour] = useState<{ tourId: string; memoire: DoneMemoire } | null>(null)
   // Le tour abandonné finit côté moteur, le nouveau attend le verrou (B365, attente-tour.ts).
   const [reprise, setReprise] = useState(false)
   const phrase = usePhraseAttente(enCours, etapes, reprise)
@@ -117,6 +120,7 @@ export function useTour(conversationId: string) {
       if (!dejaAjoutee) appendUserMessage(question)
       setEnCours(true)
       setPanne(null)
+      setMemoireTour(null)
       setMur(null)
       setEtapes([])
       setArrivee(null)
@@ -164,6 +168,8 @@ export function useTour(conversationId: string) {
             // Les étapes encore en file passent au pas pressé, et la dernière est vue avant la réponse.
             await r.vider()
             const lu = DoneClairiereSchema.safeParse(e)
+            const memoire = lireMemoireDuTour(e)
+            if (memoire && lu.success && lu.data.tour_id) setMemoireTour({ tourId: lu.data.tour_id, memoire })
             appendAssistantMessage({
               content: contenu,
               sources: sources.length ? sources : undefined,
@@ -240,5 +246,5 @@ export function useTour(conversationId: string) {
   const arreter = useCallback(() => abort.current?.abort(), [])
   /** Réessayer, Relancer (4.2 à 4.4) : la question en panne, déjà dans la conversation, sans nouvelle bulle. */
   const reessayer = useCallback((question: string) => void lancer(question, true), [lancer])
-  return { lancer, arreter, reessayer, enCours, etapes, panne, mur, fermerMur: () => setMur(null), titreEnAttente, arrivee, reprise, phrase }
+  return { lancer, arreter, reessayer, enCours, etapes, panne, mur, fermerMur: () => setMur(null), titreEnAttente, arrivee, reprise, phrase, memoireTour }
 }

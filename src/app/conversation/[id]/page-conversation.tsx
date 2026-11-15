@@ -9,6 +9,7 @@ import { ReponseClaire, type Variante } from "@/components/clairiere/conversatio
 import { ConfirmationSignalement, FenetreSignaler, type EtatEnvoi } from "@/components/clairiere/conversation/Signaler"
 import { SymboleVoyageur } from "@/components/clairiere/conversation/SymboleVoyageur"
 import { ChampConversation, Etapes, VueConversationOrdi, VueConversationTel, type EtapeAffichee } from "@/components/clairiere/conversation/VueConversation"
+import { SousLaReponse } from "@/components/clairiere/conversation/SousLaReponse"
 import { prendreEnAttente, useTour } from "@/components/clairiere/conversation/use-tour"
 import { useConversations } from "@/contexts/conversations-context"
 import { useDroits } from "@/contexts/droits-context"
@@ -231,6 +232,10 @@ export function PageConversation() {
                 if (q && !tour.enCours) void tour.lancer(q)
               }}
             />
+            {/* Sous la dernière réponse seulement (lot 6 de la mémoire) : propositions, « Claire a ajouté », jamais rangé (S1). */}
+            {i === messages.length - 1 && tour.memoireTour && donneesDone(m).tour_id === tour.memoireTour.tourId && !reponseCachee ? (
+              <SousLaReponse conversationId={id} tourId={tour.memoireTour.tourId} memoire={tour.memoireTour.memoire} formations={m.formations} />
+            ) : null}
           </Fragment>
         ),
       )}

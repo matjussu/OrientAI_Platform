@@ -21,6 +21,8 @@ export type Moi = {
   relecture: boolean
   relecture_montree: boolean
   appareil_marque: string | null
+  liste_compte?: boolean
+  memoire_allumee?: boolean | null
 }
 
 export type Issue = { ok: true } | { ok: false; code: string }

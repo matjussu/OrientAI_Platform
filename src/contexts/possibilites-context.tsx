@@ -61,6 +61,8 @@ interface PossibilitesContexte {
   rafraichirEnregistrees: () => Promise<void>
   /** Ma liste vit sur le compte (lot 2 de la mémoire) : elle suit l'élève d'un appareil à l'autre et reste à la déconnexion. */
   listeCompte: boolean
+  /** Relit Ma liste sur le compte (après un tour où Claire a ajouté ou retiré une formation, lot 6) ; sans effet si la liste est locale. */
+  relireDuCompte: () => Promise<void>
   /** Formations que cet appareil avait sans compte, en attente du oui de l'élève (QS-8) ; 0 : aucune question. */
   aReprendre: number
   repondreReprise: (oui: boolean) => Promise<void>
@@ -196,6 +198,11 @@ export function PossibilitesProvider({ children }: { children: ReactNode }) {
     repondreRef.current = repondre
     return ecouterListe((e) => void suivre(e))
   }, [appliquerReponse])
+  const relireDuCompte = useCallback(async () => {
+    if (!listeCompteRef.current) return
+    const r = await lireListeCompte()
+    if (r) appliquerReponse(r)
+  }, [appliquerReponse])
   const repondreRef = useRef<(oui: boolean) => Promise<void>>(async () => {})
   const repondreReprise = useCallback((oui: boolean) => repondreRef.current(oui), [])
 
@@ -316,8 +323,8 @@ export function PossibilitesProvider({ children }: { children: ReactNode }) {
   }, [panneau.declencheur])
 
   const valeur = useMemo(
-    () => ({ donnees, etat, pret, estEnregistree, basculer, retirer, remettre: remettreItem, ouvrir, fiche, rafraichirEnregistrees, ficheOuverte, fermerFiche, listeCompte, aReprendre, repondreReprise }),
-    [donnees, etat, pret, estEnregistree, basculer, retirer, remettreItem, ouvrir, fiche, rafraichirEnregistrees, ficheOuverte, fermerFiche, listeCompte, aReprendre, repondreReprise],
+    () => ({ donnees, etat, pret, estEnregistree, basculer, retirer, remettre: remettreItem, ouvrir, fiche, rafraichirEnregistrees, ficheOuverte, fermerFiche, listeCompte, relireDuCompte, aReprendre, repondreReprise }),
+    [donnees, etat, pret, estEnregistree, basculer, retirer, remettreItem, ouvrir, fiche, rafraichirEnregistrees, ficheOuverte, fermerFiche, listeCompte, relireDuCompte, aReprendre, repondreReprise],
   )
 
   // La fiche est posée par la vue qui l'accueille (HoteFiche), à l'ordinateur comme au téléphone.
