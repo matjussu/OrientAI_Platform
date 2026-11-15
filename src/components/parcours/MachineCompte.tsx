@@ -144,14 +144,14 @@ export class MachineCompte extends Component {
       if (allumee) { this.setState({ feuille: 'eteindre' }); return; }
       const reel = this.props.reel;
       if (!reel) { this.setState({ memoire: { ...mem, allumee: true, rubriques: [], resumes: [], changements: [], retenus: 0, recents: 0, annee_differe: false } }); return; }
-      reel.api.modifierProfil({ memoire: true }).then((rep) => rep.ok ? reel.api.lireMemoire().then((vue) => this.setState({ memoire: vue })) : this.noter("Cela n'a pas marché. Réessayez."));
+      reel.api.modifierProfil({ memoire: true }).then((rep) => rep.ok ? reel.api.lireMemoire().then((vue) => this.setState({ memoire: vue })) : this.noter("Une erreur est survenue. Veuillez réessayer."));
     };
     v.eteindre_memoire = () => {
       const reel = this.props.reel;
       if (!reel) { this.setState({ feuille: '', memoire: { allumee: false } }); return; }
       reel.api.modifierProfil({ memoire: false }).then((rep) => {
         if (rep.ok) this.setState({ feuille: '', memoire: { allumee: false } });
-        else { this.setState({ feuille: '' }); this.noter("Cela n'a pas marché. Réessayez."); }
+        else { this.setState({ feuille: '' }); this.noter("Une erreur est survenue. Veuillez réessayer."); }
       });
     };
     const ret = s.retractation;

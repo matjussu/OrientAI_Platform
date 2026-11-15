@@ -18,7 +18,7 @@ import { instantaneDuBloc } from "@/lib/storage/possibilites"
  * - une ligne par proposition, Confirmer et Ignorer (`POST /api/v1/memoire/reponse`, reponses-memoire.ts) ; 409 `AVIS_ATTENDU` : « Enregistrement… »
  *   et 5 essais à 2 s (CONTRAT 5.5.4 v1.7, supposés ; l'essai du 15/11 a mesuré 65 à 493 ms entre l'avis et l'envoi) ; 410 : la phrase de
  *   Mon compte ;
- * - « Votre profil a été mis à jour. Voir », mémoire allumée seulement (`a_change`) ;
+ * - « Votre profil a été mis à jour. Voir », mémoire allumée seulement (`a_change`), tue après un Confirmer réussi du même tour ;
  * - « Ajouté à votre liste : {formation}. Retirer », « Retiré de votre liste : {formation}. Annuler » (`liste_ajouts`,
  *   `liste_retraits`, M-L7). Ma liste est relue au compte un instant après : l'envoi signé arrive après la réponse.
  */
@@ -34,7 +34,7 @@ const styleLien = { padding: "0", border: "0", background: "none", font: "inheri
 
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-function LigneProposition({ p, conversationId, tourId, ecart }: { p: Proposition; conversationId: string; tourId: string; ecart: number }) {
+function LigneProposition({ p, conversationId, tourId, ecart, confirme }: { p: Proposition; conversationId: string; tourId: string; ecart: number; confirme: () => void }) {
   const { moi } = useDroits()
   const [etat, setEtat] = useState<Etat>("question")
   const [allumee, setAllumee] = useState(true)
@@ -58,6 +58,7 @@ function LigneProposition({ p, conversationId, tourId, ecart }: { p: Proposition
         const corps = (await r.json().catch(() => null)) as { reponse?: "oui" | "non"; allumee?: boolean } | null
         setAllumee(corps?.allumee !== false)
         setEtat(corps?.reponse === "oui" ? "oui" : "non")
+        if (corps?.reponse === "oui") confirme()
         return
       }
       if (r?.status === 410) return setEtat("expiree")
@@ -133,6 +134,8 @@ export function SousLaReponse({ conversationId, tourId, memoire, formations, eca
   const possibilites = usePossibilites()
   const [retirees, setRetirees] = useState<Set<string>>(new Set())
   const [remises, setRemises] = useState<Set<string>>(new Set())
+  // Un Confirmer de ce tour a réussi : « Profil mis à jour. Voir » le dit déjà, la ligne `a_change` se tait (redite, Jarvis 15/11).
+  const [confirme, setConfirme] = useState(false)
   // Noms des formations retirées par Claire, pris avant que la liste relue ne les perde.
   const [noms] = useState(() => new Map(memoire.liste_retraits.map((id) => [id, nomDe(id, formations, possibilites?.donnees.items ?? [])])))
   const relire = possibilites?.relireDuCompte
@@ -147,8 +150,8 @@ export function SousLaReponse({ conversationId, tourId, memoire, formations, eca
     return null
   }
   const lignes = [
-    ...memoire.propositions.map((p) => <LigneProposition key={`p${p.n}`} p={p} conversationId={conversationId} tourId={tourId} ecart={ecart} />),
-    ...(memoire.a_change && moi?.memoire_allumee
+    ...memoire.propositions.map((p) => <LigneProposition key={`p${p.n}`} p={p} conversationId={conversationId} tourId={tourId} ecart={ecart} confirme={() => setConfirme(true)} />),
+    ...(memoire.a_change && moi?.memoire_allumee && !confirme
       ? [
           <p key="maj" style={styleLigne}>
             Votre profil a été mis à jour.{" "}

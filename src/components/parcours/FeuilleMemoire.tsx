@@ -36,7 +36,7 @@ const ERREURS: Record<string, string> = {
   INTROUVABLE: "Cela a déjà changé ailleurs. La feuille est à jour.",
   MEMOIRE_ETEINTE: "Mémoire désactivée.",
 }
-const erreurDe = (code: string) => ERREURS[code] ?? "Cela n'a pas marché. Réessayez."
+const erreurDe = (code: string) => ERREURS[code] ?? "Une erreur est survenue. Veuillez réessayer."
 
 /** « 15 nov. », « 12 mai. » : la date suivie de son point, sans le doubler (le mois abrégé en porte déjà un). */
 const jourCourt = (iso: string) => {
@@ -102,12 +102,12 @@ function useEchap(fermer: () => void, actif: boolean) {
   }, [fermer, actif])
 }
 
-/** La ligne d'un changement (TEXTES-ELEVE-SITE 3). Après 30 jours l'ancienne valeur n'est plus gardée : « {rubrique} modifiée », sans lien. */
+/** La ligne d'un changement (TEXTES-ELEVE-SITE 3, ton d'entreprise tranché par Jarvis le 15/11). Après 30 jours l'ancienne valeur n'est plus gardée : « {rubrique} modifiée », sans lien. */
 export function texteChangement(c: ChangementVu): string {
   const d = jourCourt(c.le)
   if (c.avant === null) return `${d} ${c.rubrique} modifiée`
-  if (c.type === "retrait") return `${d} ${c.rubrique} : « ${c.avant} » retiré`
-  return `${d} ${c.rubrique} : ${c.avant} devient ${c.valeur} (${c.par === "compte" ? "modifié par vous" : "vous avez dit oui"})`
+  if (c.type === "retrait") return `${d} ${c.rubrique} : « ${c.avant} » supprimé`
+  return `${d} ${c.rubrique} : ${c.avant} remplacé par ${c.valeur} (${c.par === "compte" ? "modifié" : "confirmé"})`
 }
 
 /** « Terminale, voie générale » ; dans le supérieur, la voie est un domaine : « Licence 3, Droit ». */
@@ -178,7 +178,7 @@ const ajoutables = (vue: Extract<VueMemoire, { allumee: true }>): ChampMemoire[]
     const r = vue.rubriques.find((x) => x.champ === champ)
     return !r || r.liste
   })
-/** Les rubriques en liste montrées même vides (« Rien pour l'instant. » et leur Ajouter) : elles disent où l'on ajoute. */
+/** Les rubriques en liste montrées même vides (« Aucune information. » et leur Ajouter) : elles disent où l'on ajoute. */
 const LISTES_MONTREES: ChampMemoire[] = ["interets", "a_eviter", "voeux"]
 
 export function FeuilleMemoire({ vue: depart, classe, voie, actions, cote = "tel" }: { vue: VueMemoire; classe: string | null; voie: string | null; actions: ActionsMemoire; cote?: Cote }) {
@@ -438,7 +438,7 @@ export function FeuilleMemoire({ vue: depart, classe, voie, actions, cote = "tel
           {rs.map((r) => (
             <Fragment key={r.champ}>{lignesDe(r)}</Fragment>
           ))}
-          {rs.every((r) => !r.elements.length) && !ajoutIci ? <p style={{ ...st.sous, padding: "6px 0 10px", borderBottom: TRAIT }}>Rien pour l&apos;instant.</p> : null}
+          {rs.every((r) => !r.elements.length) && !ajoutIci ? <p style={{ ...st.sous, padding: "6px 0 10px", borderBottom: TRAIT }}>Aucune information.</p> : null}
           {ajoutIci ? panneauAjout([]) : null}
         </section>
       )
@@ -520,7 +520,7 @@ export function FeuilleMemoire({ vue: depart, classe, voie, actions, cote = "tel
         ) : null}
         {vide ? null : (
           <button type="button" className="co-b" style={{ ...st.nu, marginTop: "6px", boxShadow: "inset 0 0 0 1.5px #A92409", color: ROUGE }} onClick={() => setConfirmer(true)}>
-            Tout oublier
+            Effacer la mémoire
           </button>
         )}
       </>

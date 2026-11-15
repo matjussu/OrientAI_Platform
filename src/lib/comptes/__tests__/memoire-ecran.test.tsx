@@ -120,9 +120,9 @@ describe("la feuille, « une liste à lire » (ordre 2026-11-15-1137, version A)
     expect(within(f).queryAllByRole("button", { name: "Annuler" })).toHaveLength(0)
     fireEvent.click(replie)
     expect(replie.getAttribute("aria-expanded")).toBe("true")
-    expect(f.textContent).toContain("15 nov. Ville : Lyon devient Paris (vous avez dit oui)")
+    expect(f.textContent).toContain("15 nov. Ville : Lyon remplacé par Paris (confirmé)")
     expect(f.textContent).not.toContain("..")
-    expect(f.textContent).toContain("Ce qui vous intéresse : « médecine » retiré")
+    expect(f.textContent).toContain("Ce qui vous intéresse : « médecine » supprimé")
     expect(f.textContent).toContain("Votre projet modifiée")
     // Deux « Annuler » de changement : les deux annulables, pas celui d'après 30 jours.
     expect(within(f).getAllByRole("button", { name: "Annuler" })).toHaveLength(2)
@@ -198,11 +198,11 @@ describe("la feuille, « une liste à lire » (ordre 2026-11-15-1137, version A)
     expect(api.gesteMemoire).toHaveBeenCalledWith({ geste: "retirer", champ: "zone_visee", valeur: { code_insee: "44109", nom: "Nantes" } })
   })
 
-  it("Ajouter dans sa rubrique ; une rubrique en liste vide se montre (« Rien pour l'instant. ») avec son Ajouter", async () => {
+  it("Ajouter dans sa rubrique ; une rubrique en liste vide se montre (« Aucune information. ») avec son Ajouter", async () => {
     const api = monter()
     ouvrir()
     const voeux = within(feuille()).getByRole("region", { name: "Vos vœux" })
-    expect(voeux.textContent).toContain("Rien pour l'instant.")
+    expect(voeux.textContent).toContain("Aucune information.")
     fireEvent.click(within(voeux).getByRole("button", { name: "Ajouter dans Vos vœux" }))
     expect(within(feuille()).queryByRole("combobox", { name: "Rubrique" })).toBeNull()
     expect(feuille().textContent).not.toContain("N'écrivez pas ici")
@@ -245,10 +245,19 @@ describe("la feuille, « une liste à lire » (ordre 2026-11-15-1137, version A)
     expect(feuille().textContent).toContain("Paris")
   })
 
-  it("« Tout oublier » demande d'abord, puis vide ; mémoire vide : la phrase de la feuille", async () => {
+  it("une erreur sans texte propre : « Une erreur est survenue. Veuillez réessayer. »", async () => {
+    const api = monter()
+    api.gesteMemoire.mockResolvedValueOnce({ ok: false, code: "PANNE" } as never)
+    ouvrir()
+    fireEvent.click(within(feuille()).getByRole("button", { name: "Modifier Paris" }))
+    await act(async () => fireEvent.click(within(feuille()).getByRole("button", { name: "Supprimer Paris" })))
+    expect(feuille().textContent).toContain("Une erreur est survenue. Veuillez réessayer.")
+  })
+
+  it("« Effacer la mémoire » demande d'abord, puis vide ; mémoire vide : la phrase de la feuille", async () => {
     const api = monter()
     ouvrir()
-    fireEvent.click(within(feuille()).getByRole("button", { name: "Tout oublier" }))
+    fireEvent.click(within(feuille()).getByRole("button", { name: "Effacer la mémoire" }))
     expect(api.oublierMemoire).not.toHaveBeenCalled()
     const boite = screen.getByRole("dialog", { name: "Effacer la mémoire de Claire ?" })
     expect(boite.textContent).toBe("Effacer la mémoire de Claire ?Toutes les informations retenues seront supprimées. Votre liste, vos conversations et votre profil sont conservés.EffacerAnnuler")

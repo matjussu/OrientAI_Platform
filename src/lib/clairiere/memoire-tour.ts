@@ -54,20 +54,18 @@ const affiche = (champ: string, v: unknown): string => {
   }
   return libelleValeur(champ as ChampMemoire, v)
 }
-const rubriqueEnPhrase = (champ: string) => {
-  const r: string = RUBRIQUES[champ as ChampMemoire] ?? champ
-  return r.charAt(0).toLocaleLowerCase("fr") + r.slice(1)
-}
-
 /**
  * La question d'une proposition (TEXTES-ELEVE-SITE 1, réécrits au ton d'entreprise : ordre 2026-11-15-1330, Matteo 15470) :
  * « Remplacer {avant} par {valeur} dans votre profil ? », « Retirer « {valeur} » de votre profil ? », ou, pour une case entière,
- * « Retirer {rubrique} de votre profil ? ». Valeurs par la table `libelles` des vecteurs.
+ * « Retirer « {avant} » de votre profil ? » (sans valeur lisible : « Retirer {Rubrique} de votre profil ? »). Valeurs par la table `libelles` des vecteurs.
  */
 export function texteProposition(p: Proposition): string {
   if (p.type === "modif") return `Remplacer ${affiche(p.champ, p.avant)} par ${affiche(p.champ, p.valeur)} dans votre profil ?`
   if (p.valeur !== null) return `Retirer « ${affiche(p.champ, p.valeur)} » de votre profil ?`
-  return `Retirer ${rubriqueEnPhrase(p.champ)} de votre profil ?`
+  // Case entière (Jarvis, 15/11) : sur le modèle de l'élément, « Retirer « Lyon » de votre profil ? » ; sans valeur lisible, la rubrique en
+  // libellé complet, avec la majuscule de la table : « Retirer Ville de votre profil ? ».
+  const avant = affiche(p.champ, p.avant)
+  return avant ? `Retirer « ${avant} » de votre profil ?` : `Retirer ${RUBRIQUES[p.champ as ChampMemoire] ?? p.champ} de votre profil ?`
 }
 
 export const ANNEE: ReadonlySet<string> = new Set(["niveau_actuel", "statut"])

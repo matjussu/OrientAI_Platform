@@ -10,7 +10,7 @@ d'allumer `CLAIRIERE_MEMOIRE`.
 |---|---|
 | 2, tableau | Trois lignes neuves : « Ce que Claire sait de vous (chiffré) : ce que vous lui dites en parlant (ville, spécialités, notes, projet, vœux...), ce que vous corrigez, les changements récents et un court résumé de vos 5 dernières conversations » ; « Votre liste de formations (chiffrée) » ; « La conversation en cours, pour la reprendre après une coupure ». Pourquoi, base (le contrat ? QS avocat 1), durée (tant que le compte existe, ou jusqu'à l'effacement ; ancienne valeur d'un changement : QS-9) |
 | 2, ligne des conversations | « Les retrouver sur vos appareils » ne suffit plus : le serveur en tire les résumés (PLAN-SITE 8). À dire |
-| 2, Effacement | Ajouter : éteindre la mémoire efface tout ce que Claire sait (QS-2 A, Matteo 15372), tout oublier, retirer une ligne, depuis Mon compte ; supprimer une conversation efface son résumé, pas ce que Claire y a appris (QS-4 A, Matteo 15372) |
+| 2, Effacement | Ajouter : éteindre la mémoire efface tout ce que Claire sait (QS-2 A, Matteo 15372), tout oublier, retirer une ligne, depuis Mon compte ; supprimer une conversation efface son résumé, pas ce que Claire y a appris (QS-4 A, Matteo 15372). **À dire aussi (15/11)** : si une conversation est en cours, Claire peut encore se servir de ce qu'elle avait reçu jusqu'à la fin de celle-ci (2 h d'inactivité au plus) ; la confirmation ne le dit plus (point 9 ci-dessous) |
 | 3, Si vous allez mal | Ajouter : rien n'est retenu dans la mémoire, et ce que Claire avait retenu de cette conversation est effacé. Idem pour la santé |
 | 4, Qui reçoit | Ce que Claire sait de vous part avec chaque question vers Scaleway et Mistral, le temps de répondre. La phrase « une conversation reste en mémoire 2 heures après votre dernier message, puis disparaît » devient fausse pour un compte : la conversation en cours est gardée sur nos serveurs avec la conversation |
 | 5, Qui voit | La console ne voit ni la mémoire ni la liste |
@@ -46,5 +46,8 @@ d'allumer `CLAIRIERE_MEMOIRE`.
 8. **Relance personnalisée** (RELANCES, forme C, écartée par Matteo 15376) : si un jour la mémoire sert à cibler ou écrire un e-mail, est-ce un nouvel usage ?
 9. **Ce qui survit à « Éteindre » et à « Tout oublier »** (ajout du 14/11 soir, PLAN-SITE v4, 4.1) : le site efface tout, état
    gardé des conversations compris ; seul le moteur garde en mémoire vive, pour une conversation en cours, ce qu'il avait reçu,
-   jusqu'à 2 h d'inactivité. L'élève en est prévenu à la confirmation. Suffit-il pour un geste présenté comme « tout oublier » ?
+   jusqu'à 2 h d'inactivité. **Corrigé le 15/11** : l'élève n'en est plus prévenu à la confirmation. La phrase « Si une conversation est
+   en cours, Claire peut encore s'en servir jusqu'à la fin de celle-ci » a été retirée des deux confirmations par la réécriture au ton
+   d'entreprise (Matteo 15470 ; décision de Jarvis du 15/11 : elle sera dite dans la politique, au lot 8, section 2, Effacement).
+   Question pour l'avocat : la politique suffit-elle pour un geste présenté comme « Effacer la mémoire » ?
    Et l'état gardé de chaque conversation (sa « reprise ») est une donnée de l'élève : il entre dans « Télécharger mes données ».

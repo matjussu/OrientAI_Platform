@@ -58,7 +58,8 @@ Oracle de la version A :
 
 Ordre 2026-11-15-1330 (réécriture de Jarvis validée par Matteo, 15470), branche `feat/memoire-lot-5c` : toutes les captures régénérées,
 `verify/memoire.verif.mjs` vert (contrôles de texte réécrits, dont « aucun texte au ton de conversation sous la réponse » et « aucune
-phrase santé sous les champs »).
+phrase santé sous les champs »). Second passage le même jour après les arbitrages de Jarvis (« Effacer la mémoire »,
+« Aucune information. », lignes « remplacé par », redite tue) : 95 contrôles verts.
 
 ```json
 {
@@ -67,7 +68,7 @@ phrase santé sous les champs »).
   "score": 0.9,
   "verdict": "pass",
   "differences": [
-    { "zone": "tel-8, sous la réponse", "attendu": "une ligne par fait", "constate": "« Profil mis à jour. Voir » (le Confirmer) et « Votre profil a été mis à jour. Voir » (`a_change`) se suivent et se lisent comme une redite", "gravite": "mineur" },
+    { "zone": "tel-8, sous la réponse", "attendu": "une ligne par fait", "constate": "redite vue au premier passage (« Profil mis à jour. Voir » puis « Votre profil a été mis à jour. Voir ») ; corrigée le 15/11 à 14h (Jarvis) : la seconde se tait après un Confirmer réussi, vérifié sur la capture régénérée", "gravite": "mineur" },
     { "zone": "tel-1, titre du bloc", "attendu": "ton d'entreprise", "constate": "« CE QUE CLAIRE SAIT DE VOUS » gardé : hors de la réécriture validée", "gravite": "mineur" }
   ]
 }

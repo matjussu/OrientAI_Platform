@@ -46,7 +46,9 @@ describe("les mots des propositions (TEXTES-ELEVE-SITE 1)", () => {
     expect(texteProposition({ n: 1, champ: "niveau_actuel", type: "modif", valeur: "terminale", avant: "bac+5" })).toBe(`Remplacer ${L["bac+5"]} par ${L.terminale} dans votre profil ?`)
     expect(texteProposition({ n: 1, champ: "commune", type: "modif", valeur: "Bordeaux", avant: "Lyon" })).toBe("Remplacer Lyon par Bordeaux dans votre profil ?")
     expect(texteProposition({ n: 2, champ: "interets", type: "retrait", valeur: "médecine" })).toBe("Retirer « médecine » de votre profil ?")
-    expect(texteProposition({ n: 3, champ: "commune", type: "retrait", valeur: null, avant: "Lyon" })).toBe("Retirer ville de votre profil ?")
+    expect(texteProposition({ n: 3, champ: "commune", type: "retrait", valeur: null, avant: "Lyon" })).toBe("Retirer « Lyon » de votre profil ?")
+    // Sans valeur lisible : la rubrique en libellé complet, majuscule de la table (Jarvis, 15/11).
+    expect(texteProposition({ n: 3, champ: "commune", type: "retrait", valeur: null })).toBe("Retirer Ville de votre profil ?")
   })
   it("une forme illisible ne casse rien : pas de ligne", () => {
     expect(lireMemoireDuTour({ memoire: { propositions: "x" } })).toBeNull()
@@ -91,6 +93,21 @@ describe("le Oui et le Non", () => {
     monter([json(200, { reponse: "non", allumee: true, deja: false })])
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Ignorer" })))
     expect(screen.getByText("Aucune modification.")).toBeTruthy()
+  })
+
+  it("redite : un Confirmer réussi tait « Votre profil a été mis à jour. » ; un Ignorer la laisse", async () => {
+    monter([json(200, { reponse: "oui", allumee: true, deja: false })])
+    expect(screen.getByText(/Votre profil a été mis à jour\./)).toBeTruthy()
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Confirmer" })))
+    await waitFor(() => expect(screen.queryByText(/Profil mis à jour\./)).toBeTruthy())
+    expect(screen.queryByText(/Votre profil a été mis à jour\./)).toBeNull()
+  })
+
+  it("redite, contre-épreuve : Ignorer ne tait rien", async () => {
+    monter([json(200, { reponse: "non", allumee: true, deja: false })])
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Ignorer" })))
+    expect(screen.getByText("Aucune modification.")).toBeTruthy()
+    expect(screen.getByText(/Votre profil a été mis à jour\./)).toBeTruthy()
   })
 
   it("Confirmer, mémoire éteinte : « Pris en compte pour cette conversation. », sans lien Voir ; la classe : lien « Modifier »", async () => {
