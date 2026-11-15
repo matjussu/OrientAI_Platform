@@ -51,3 +51,9 @@ d'allumer `CLAIRIERE_MEMOIRE`.
    d'entreprise (Matteo 15470 ; décision de Jarvis du 15/11 : elle sera dite dans la politique, au lot 8, section 2, Effacement).
    Question pour l'avocat : la politique suffit-elle pour un geste présenté comme « Effacer la mémoire » ?
    Et l'état gardé de chaque conversation (sa « reprise ») est une donnée de l'élève : il entre dans « Télécharger mes données ».
+10. **Marque santé posée mémoire éteinte** (ajout du 15/11, préparation de la mise en prod ; décision de Jarvis : elle reste telle
+   quelle). La 0014 est jouée en prod : dès le déploiement de #186, même sans `CLAIRIERE_MEMOIRE`, chaque avis du moteur qui voit de la
+   santé dans un tour pose une ligne `conversations_sante` (`reception-memoire.ts`, `apresAvisMemoire`). Une clé HMAC opaque de la
+   conversation, sans compte ni texte, gardée 13 mois (`profil.ts`, `purgerTraces`), comme `conversations_sensibles` pour la détresse.
+   Elle sert à ne jamais rien retenir d'une conversation de santé, y compris après l'allumage. Question pour l'avocat : ce marquage,
+   fait pour tous les élèves et avant que la mémoire leur soit proposée, doit-il être dit dans la politique (section 1), et sous quelle base ?
