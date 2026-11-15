@@ -5,7 +5,8 @@
  * - sous la réponse de Claire : propositions Oui et Non (le Oui attend l'envoi signé : 409, « Un instant... », puis écrit), « Claire a mis à
  *   jour », « Claire a ajouté » ; rien de `memoire` dans l'historique rangé, et plus rien après un rechargement (M-PR15) ;
  * - Ma liste (lot 2) : « Ajoutée par Claire » dans Mes possibilités, et la question de reprise d'un appareil sans marque ;
- * - break-ui : la feuille et les lignes sous la réponse au pire (valeurs de 120 caractères sans espace, 10 intérêts, 10 vœux, 20 changements,
+ * - break-ui : la feuille et les lignes sous la réponse au pire (valeurs de 120 caractères sans espace, 20 intérêts par lecture interceptée,
+ *   une rubrique vide, une ligne ouverte, 10 vœux, 20 changements,
  *   3 propositions au plus long) à 320 px et à 1024 px : rien ne déborde.
  * Vrai PostgreSQL, vraie session, routes réelles. Le moteur est doublé par un petit serveur local (flux, fiches) ; l'avis et l'envoi signé
  * sont postés par ce script avec les secrets de la vérif. Aucun appel payant.
@@ -116,7 +117,17 @@ async function capture(p, nom, cible) {
 /** Débordement horizontal : un élément plus large que sa boîte, ou la page plus large que la fenêtre. */
 const deborde = (loc) => loc.evaluate((el) => {
   const bad = []
-  for (const x of [el, ...el.querySelectorAll("*")]) if (x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).overflowX !== "auto" && getComputedStyle(x).overflowX !== "scroll") bad.push(`${x.tagName}.${x.className} ${x.scrollWidth}>${x.clientWidth} « ${(x.textContent ?? "").slice(0, 24)} »`.slice(0, 90))
+  for (const x of [el, ...el.querySelectorAll("*")]) {
+    // Un champ fait défiler sa valeur en lui-même (scrollWidth y est la largeur du texte saisi, mesuré le 15/11 : 565>232 sur un champ qui
+    // tenait dans sa boîte) : pour lui, c'est sa boîte contre celle de son parent qui compte. Témoin positif plus bas (champ forcé à 2000 px).
+    if (["INPUT", "SELECT", "TEXTAREA"].includes(x.tagName)) {
+      const r = x.getBoundingClientRect()
+      const q = x.parentElement.getBoundingClientRect()
+      if (r.left < q.left - 1 || r.right > q.right + 1) bad.push(`${x.tagName}.${x.className} boîte ${Math.round(r.width)} hors de son parent ${Math.round(q.width)}`)
+      continue
+    }
+    if (x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).overflowX !== "auto" && getComputedStyle(x).overflowX !== "scroll") bad.push(`${x.tagName}.${x.className} ${x.scrollWidth}>${x.clientWidth} « ${(x.textContent ?? "").slice(0, 24)} »`.slice(0, 90))
+  }
   if (document.documentElement.scrollWidth > window.innerWidth + 1) bad.push("page")
   return bad
 })
@@ -172,27 +183,39 @@ try {
     await bloc.getByRole("button", { name: "Voir et corriger" }).click()
     const f = p.getByRole("dialog", { name: "Ce que Claire sait de vous" }).filter({ visible: true })
     await f.waitFor()
-    for (const t of ["Ville : Lyon devient Paris (modifié par vous)", "Ce que vous voulez éviter : « la chimie » retiré", "Terminale, voie générale", "BUT Informatique à Nantes"]) check((await f.textContent()).includes(t), `${cote} : feuille, « ${t} »`)
-    check(!(await f.textContent()).includes("VOTRE ANNÉE, SELON CLAIRE"), `${cote} : pas de « Votre année, selon Claire » (rien ne diffère)`)
+    // Version A (ordre 2026-11-15-1137) : au repos, aucun lien sur les lignes, les changements repliés.
+    check((await f.getByRole("button", { name: /^(Modifier|Retirer)$/ }).count()) === 0, `${cote} : aucun lien « Modifier » ou « Retirer » nu sur les lignes`)
+    check((await f.getByRole("button", { name: "Modifier robotique" }).count()) === 1, `${cote} : la ligne est un bouton nommé « Modifier robotique »`)
+    check(!(await f.textContent()).includes("Votre année, selon Claire"), `${cote} : pas de « Votre année, selon Claire » (rien ne diffère)`)
+    check((await f.getByRole("region", { name: "Ce que vous voulez éviter" }).textContent()).includes("Rien pour l'instant."), `${cote} : la rubrique vidée se montre, « Rien pour l'instant. »`)
     await capture(p, `${cote}-2-feuille`, f)
-    await f.getByRole("button", { name: "Retirer Ce qui vous intéresse : robotique" }).click()
+    const replie = f.getByRole("button", { name: /^Changements récents/ })
+    check((await replie.getAttribute("aria-expanded")) === "false", `${cote} : changements repliés à l'ouverture`)
+    await replie.click()
+    for (const t of ["Ville : Lyon devient Paris (modifié par vous)", "Ce que vous voulez éviter : « la chimie » retiré", "Terminale, voie générale", "BUT Informatique à Nantes"]) check((await f.textContent()).includes(t), `${cote} : feuille, « ${t} »`)
+    await replie.click()
+    await f.getByRole("button", { name: "Modifier robotique" }).click()
+    const ouverte = f.getByRole("textbox", { name: "Ce qui vous intéresse : robotique" })
+    await ouverte.waitFor()
+    check(await f.getByText("N'écrivez pas ici d'informations sur votre santé.").isVisible(), `${cote} : la ligne ouverte porte l'avertissement santé`)
+    await capture(p, `${cote}-2b-ligne-ouverte`, f)
+    await f.getByRole("button", { name: "Retirer robotique" }).click()
     const toast = f.getByRole("status").filter({ hasText: "Retiré" })
     await toast.waitFor()
     await capture(p, `${cote}-3-retire-toast`, f)
     await toast.getByRole("button", { name: "Annuler" }).click()
     await f.getByText("robotique", { exact: true }).waitFor()
-    check(true, `${cote} : Retirer puis Annuler, « robotique » revenu`)
-    await f.getByRole("button", { name: "Modifier Votre projet : développeur web" }).click()
+    check(true, `${cote} : Retirer en deux gestes, puis Annuler, « robotique » revenu`)
+    await f.getByRole("button", { name: "Modifier développeur web" }).click()
     const champ = f.getByRole("textbox", { name: "Votre projet : développeur web" })
     await champ.fill("développeur de jeux")
     await champ.press("Enter")
     await f.getByText("développeur de jeux", { exact: true }).waitFor()
     check(true, `${cote} : Modifier, enregistré à Entrée`)
-    await f.getByRole("button", { name: "+ Ajouter" }).click()
-    await f.getByRole("combobox", { name: "Rubrique" }).selectOption("a_eviter")
-    check(await f.getByText("N'écrivez pas ici d'informations sur votre santé.").isVisible(), `${cote} : l'avertissement santé sous le champ`)
+    await f.getByRole("button", { name: "Ajouter dans Ce que vous voulez éviter" }).click()
+    check(await f.getByText("N'écrivez pas ici d'informations sur votre santé.").isVisible(), `${cote} : l'avertissement santé sous le champ d'ajout`)
     await capture(p, `${cote}-4-ajouter`, f)
-    await f.getByRole("button", { name: "Annuler" }).last().click()
+    await f.getByRole("button", { name: "Annuler l'ajout" }).click()
     await f.getByRole("button", { name: "Tout oublier" }).click()
     const oubli = p.getByRole("dialog", { name: "Tout oublier" }).filter({ visible: true })
     await oubli.waitFor()
@@ -250,12 +273,38 @@ try {
     // 3 intérêts déjà là : 7 de plus pour arriver au plafond de 10, sans un refus de trop.
     for (let k = 0; k < 7; k++) await geste(p, { geste: "ajouter", champ: "interets", valeur: `${String(k)}${"é".repeat(59)}` })
     for (let k = 0; k < 6; k++) await geste(p, { geste: "modifier", champ: "commune", valeur: `${k}${"é".repeat(79)}` })
+    // Le serveur plafonne les intérêts à 10 (memoire.ts, LISTES) : les 20 de l'ordre 2026-11-15-1137 passent par une lecture interceptée de la vue,
+    // la seule doublure de ce script ; tout le reste est la vraie base.
+    await p.route("**/api/v1/memoire", async (route) => {
+      const r = await route.fetch()
+      const vue = await r.json()
+      const interets = vue.rubriques.find((x) => x.champ === "interets")
+      if (interets) interets.elements = Array.from({ length: 20 }, (_, k) => ({ valeur: `${k}${"é".repeat(59)}`, libelle: `${k}${"é".repeat(59)}`, origine: "eleve", le: new Date().toISOString() }))
+      vue.rubriques = vue.rubriques.filter((x) => x.champ !== "a_eviter")
+      await route.fulfill({ response: r, json: vue })
+    })
     await p.goto(`${BASE}/compte`)
     await bloc.getByRole("button", { name: "Voir et corriger" }).click()
     await f.waitFor()
+    // 59 « é » : les intérêts seuls (les vœux du pire en ont 119).
+    check((await f.getByRole("button", { name: /^Modifier \d+é{59}$/ }).count()) === 20, `${cote} : break-ui, 20 intérêts affichés`)
+    check((await f.getByRole("region", { name: "Ce que vous voulez éviter" }).textContent()).includes("Rien pour l'instant."), `${cote} : break-ui, rubrique vide montrée`)
     const bad = await deborde(f)
     check(bad.length === 0, `${cote} : break-ui, feuille au pire sans débordement${bad.length ? ` (${bad.slice(0, 4).join(", ")})` : ""}`)
     await capture(p, `${cote}-10-feuille-pire`, f)
+    await f.getByRole("button", { name: /^Changements récents/ }).click()
+    await f.getByRole("button", { name: /^Modifier 0é{59}$/ }).click()
+    const champPire = f.getByRole("textbox", { name: /^Ce qui vous intéresse : 0é/ })
+    await champPire.scrollIntoViewIfNeeded()
+    const bad3 = await deborde(f)
+    check(bad3.length === 0, `${cote} : break-ui, ligne ouverte et changements dépliés au pire sans débordement${bad3.length ? ` (${bad3.slice(0, 4).join(", ")})` : ""}`)
+    // Témoin positif du contrôle des champs : le même champ forcé à 2000 px doit être vu.
+    await champPire.evaluate((x) => { x.style.width = "2000px" })
+    const temoin = await deborde(f)
+    await champPire.evaluate((x) => { x.style.width = "" })
+    check(temoin.some((x) => x.startsWith("INPUT")), `${cote} : témoin, un champ forcé à 2000 px est vu débordant (${temoin.length})`)
+    await capture(p, `${cote}-10b-ligne-ouverte-pire`, champPire.locator(".."))
+    await p.unroute("**/api/v1/memoire")
     await f.getByRole("button", { name: "Fermer" }).click()
     prochaineMemoire = { v: 1, lue: true, blocs_ecartes: [], a_change: true, liste_ajouts: [FICHE.id], liste_retraits: [], propositions: [1, 2, 3].map((n) => ({ n, champ: "voeux", type: "retrait", valeur: `${n}${"é".repeat(119)}` })) }
     await p.goto(`${BASE}/`)

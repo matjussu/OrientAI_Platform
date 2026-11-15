@@ -2,19 +2,22 @@
 
 Ordre 2026-11-14-1855, lots 2, 5 et 6. Captures prises par `verify/memoire.verif.mjs` (verify-kit v2, règle 8) sur un build de la branche
 `feat/memoire-lot-4`, vraie base PostgreSQL, vraie session, moteur doublé par un serveur local (aucun appel payant). 67 contrôles verts.
+Régénérées le 15/11 à midi sur `feat/memoire-lot-5b` pour la feuille en version A « une liste à lire » (ordre 2026-11-15-1137, choix de
+Matteo sur les planches de `docs/memoire/planches-feuille/`) : 85 contrôles verts.
 Ce que Matteo regarde à 10h : ces images, dans l'ordre, puis le même parcours en vrai sur une préversion (variable posée).
 
 | Image | Ce qu'elle montre |
 |---|---|
 | `*-1-mon-compte.png` | les deux lignes « Ce que Claire sait de vous » dans Mon compte, entre VOUS et la suite |
-| `*-2-feuille.png` | la feuille : ce qui a changé, le profil, la classe du compte, Modifier, Retirer, + Ajouter, Tout oublier |
-| `*-3-retire-toast.png` | après Retirer : le toast « Retiré » et son Annuler |
-| `*-4-ajouter.png` | + Ajouter : la rubrique, le champ, « N'écrivez pas ici d'informations sur votre santé. » |
+| `*-2-feuille.png` | la feuille, version A : la classe du compte, une ligne par élément sans lien (le crayon), Ajouter à côté de sa rubrique, une rubrique vide, les changements repliés en bas |
+| `*-2b-ligne-ouverte.png` | une ligne touchée : le champ, l'avertissement santé, Enregistrer, Retirer, Annuler |
+| `*-3-retire-toast.png` | après Retirer (second geste) : le toast « Retiré » et son Annuler |
+| `*-4-ajouter.png` | Ajouter dans « Ce que vous voulez éviter » : le champ dans sa rubrique, « N'écrivez pas ici d'informations sur votre santé. » |
 | `*-5-tout-oublier.png`, `*-6-eteindre.png` | les deux confirmations, textes validés (TEXTES-ELEVE-SITE 4) |
 | `*-7-sous-la-reponse.png` | sous la réponse : deux propositions (Oui, Non), « Claire a mis à jour », « Claire a ajouté » |
 | `*-8-oui-non.png` | après Oui (attendu l'envoi signé : « Un instant... », puis écrit) et Non |
 | `*-9-ajoutee-par-claire.png` | Mes possibilités : « Ajoutée par Claire » sur la carte |
-| `*-10-feuille-pire.png`, `*-11-sous-la-reponse-pire.png` | break-ui : valeurs de 120 caractères sans espace, 10 intérêts, 10 vœux, 3 propositions au plus long, à 320 px et 1024 px |
+| `*-10-feuille-pire.png`, `*-10b-ligne-ouverte-pire.png`, `*-11-sous-la-reponse-pire.png` | break-ui : valeurs de 120 caractères sans espace, 20 intérêts (lecture interceptée : le serveur en plafonne 10), une rubrique vide, une ligne ouverte au pire, 10 vœux, 3 propositions au plus long, à 320 px et 1024 px |
 | `tel-12-question-de-reprise.png` | lot 2 : la question de reprise d'un appareil sans compte, une seule fois |
 
 `*` : `ordi` (1440 px, puis 1024 pour break-ui) et `tel` (téléphone, puis 320 pour break-ui).
@@ -27,6 +30,29 @@ Ce que Matteo regarde à 10h : ces images, dans l'ordre, puis le même parcours 
 | Feuille au téléphone, 320 px : « Fermer » rétréci 2 px sous son texte par le titre | break-ui rouge (`BUTTON.co-l 46>44`) | le bouton ne rétrécit plus (`FeuilleMemoire.tsx`) |
 | Lot 2 : la question de reprise apparaissait deux fois sur Mes possibilités (bloc et toast) | contrôle « une seule fois », rouge sur l'ancien build, vert après | pas de toast sur Mes possibilités, où le bloc la porte déjà (`possibilites-context.tsx`) |
 | Un 200 sans vue (doublure, intermédiaire) aurait affiché un bloc vide dans Mon compte | lu dans `verify/clairiere/panneaux.etats.mjs:43` (la doublure répond `{ ok: true }` à toute route) | `lireMemoire` exige `allumee` booléen, sinon pas de bloc (`api.ts`) ; panneaux, break-ui, mobile-native, relecture-case verts |
+
+## Version A de la feuille (15/11, midi)
+
+| Défaut ou piège | Témoin | Suite |
+|---|---|---|
+| Le contrôle de débordement lisait `scrollWidth` sur un champ : c'est la largeur du texte saisi, pas de la boîte (565>232 sur un champ qui tenait) | lu sur `tel-10b`, champ dans sa boîte | pour un champ, sa boîte contre celle de son parent ; témoin positif dans le même run : le champ forcé à 2000 px est vu (3 éléments) |
+| Sortir du champ enregistrait (ancienne feuille) : avec Retirer dans la ligne ouverte, un appui sur Retirer aurait d'abord écrit | `memoire-ecran.test.tsx`, « sortir du champ n'enregistre rien », rouge sur la feuille d'avant | Enregistrer ou Entrée seulement |
+
+Oracle de la version A :
+
+```json
+{
+  "captures": ["tel-2-feuille.png", "tel-2b-ligne-ouverte.png", "ordi-2-feuille.png", "ordi-4-ajouter.png", "tel-10b-ligne-ouverte-pire.png"],
+  "reference": "docs/memoire/planches-feuille/ (version A retenue), ordre 2026-11-15-1137",
+  "score": 0.9,
+  "verdict": "pass",
+  "differences": [
+    { "zone": "tel-10b, 320 px", "attendu": "Enregistrer, Retirer, Annuler sur une ligne", "constate": "Annuler passe à la ligne suivante (les gestes se replient, rien ne déborde)", "gravite": "mineur" },
+    { "zone": "*-2-feuille, bas", "attendu": "la feuille entière", "constate": "capture d'élément coupée à la hauteur de la fenêtre (la feuille défile en elle-même) ; la feuille entière est dans les baselines `verify/__baselines__/memoire-feuille-*.png`", "gravite": "mineur" },
+    { "zone": "texte d'introduction", "attendu": "« Touchez une ligne » (planche)", "constate": "« Cliquez sur une ligne » à l'ordinateur, « Touchez » au téléphone : écart volontaire, à valider avec le texte « Classe et voie »", "gravite": "mineur" }
+  ]
+}
+```
 
 ## Oracle vision (lecture des captures, verify-kit étape 4)
 

@@ -4,7 +4,8 @@
  * rendu par la vraie machine et les deux écrans générés ; le serveur est doublé (ses réponses ont la forme de `routes-memoire.ts`, tenue
  * sur la vraie base par `memoire.test.ts`). Garanties : le bloc n'existe pas mémoire fermée ; éteindre passe par la confirmation, qui dit ce
  * qui reste ; chaque geste de la feuille part au serveur avec la bonne forme, et la feuille affiche ce qu'il rend ; « Votre année, selon
- * Claire » seulement si elle diffère ; « Tout oublier » confirmé avant de partir.
+ * Claire » seulement si elle diffère ; « Tout oublier » confirmé avant de partir. La feuille suit la version A (ordre 2026-11-15-1137) : un
+ * bouton par ligne, Retirer en deux gestes, Ajouter dans sa rubrique, changements repliés.
  */
 import { act, fireEvent, render, screen, within } from "@testing-library/react"
 import { createElement, Fragment } from "react"
@@ -96,76 +97,150 @@ describe("éteindre et rallumer", () => {
   })
 })
 
-describe("la feuille", () => {
+describe("la feuille, « une liste à lire » (ordre 2026-11-15-1137, version A)", () => {
   const ouvrir = () => fireEvent.click(within(bloc()).getByRole("button", { name: "Voir et corriger" }))
 
-  it("ce qui a changé, le profil, la classe du compte, les conversations, avec les textes validés", () => {
+  it("la classe du compte, les rubriques, les conversations, avec les textes validés ; les changements repliés en bas", () => {
     monter()
     ouvrir()
     const f = feuille()
-    expect(f.textContent).toContain("Claire s'en sert pour vous répondre. Vous pouvez tout corriger.")
+    expect(f.textContent).toContain("Claire s'en sert pour vous répondre. Cliquez sur une ligne pour la corriger ou la retirer.")
+    expect(within(f).getByRole("region", { name: "Classe et voie" }).textContent).toContain("Terminale, voie générale")
+    expect(f.textContent).toContain("Elles se changent dans « Vous », en haut de Mon compte.")
+    expect(f.textContent).toContain("A comparé BUT info et licence info.")
+    // Les titres de rubrique ne sont plus en capitales.
+    expect(within(f).getByRole("heading", { name: "Ce qui vous intéresse" })).toBeTruthy()
+    expect(f.textContent).not.toContain("CE QUI VOUS INTÉRESSE")
+    // L'année que Claire croit, égale à rien de spécial ici (`annee_differe` faux) : jamais affichée.
+    expect(f.textContent).not.toContain("Votre année, selon Claire")
+    expect(f.textContent).not.toContain("bac+5")
+    // Repliés : aucun « Annuler » de changement atteignable avant d'ouvrir.
+    const replie = within(f).getByRole("button", { name: "Changements récents (3)" })
+    expect(replie.getAttribute("aria-expanded")).toBe("false")
+    expect(within(f).queryAllByRole("button", { name: "Annuler" })).toHaveLength(0)
+    fireEvent.click(replie)
+    expect(replie.getAttribute("aria-expanded")).toBe("true")
     expect(f.textContent).toContain("15 nov. Ville : Lyon devient Paris (vous avez dit oui)")
     expect(f.textContent).not.toContain("..")
     expect(f.textContent).toContain("Ce qui vous intéresse : « médecine » retiré")
     expect(f.textContent).toContain("Votre projet modifiée")
-    expect(f.textContent).toContain("Terminale, voie générale")
-    expect(f.textContent).toContain("A comparé BUT info et licence info.")
-    // L'année que Claire croit, égale à rien de spécial ici (`annee_differe` faux) : jamais affichée.
-    expect(f.textContent).not.toContain("VOTRE ANNÉE, SELON CLAIRE")
-    expect(f.textContent).not.toContain("bac+5")
-    // Trois « Annuler » de changement : les deux annulables, pas celui d'après 30 jours.
+    // Deux « Annuler » de changement : les deux annulables, pas celui d'après 30 jours.
     expect(within(f).getAllByRole("button", { name: "Annuler" })).toHaveLength(2)
   })
 
   it("« Votre année, selon Claire » quand elle diffère de la classe du compte", () => {
     monter({ memoire: { ...VUE, annee_differe: true } })
     ouvrir()
-    expect(feuille().textContent).toContain("VOTRE ANNÉE, SELON CLAIRE")
+    expect(within(feuille()).getByRole("heading", { name: "Votre année, selon Claire" })).toBeTruthy()
     expect(feuille().textContent).toContain("bac+5")
   })
 
-  it("Retirer : le geste part, toast « Retiré » ; son « Annuler » rejoue la ligne de trace rendue par le serveur", async () => {
+  it("la ligne ne porte aucun lien : un seul bouton par élément, nommé « Modifier <valeur> »", () => {
+    monter()
+    ouvrir()
+    const f = feuille()
+    for (const v of ["Paris", "informatique", "jeux vidéo"]) expect(within(f).getByRole("button", { name: `Modifier ${v}` })).toBeTruthy()
+    expect(within(f).queryAllByRole("button", { name: /^Retirer (Paris|informatique|jeux vidéo)$/ })).toHaveLength(0)
+  })
+
+  it("Retirer en deux gestes : ouvrir la ligne, puis Retirer ; toast « Retiré », son « Annuler » rejoue la trace rendue par le serveur", async () => {
     const api = monter()
     api.gesteMemoire.mockResolvedValueOnce({ ok: true, corps: { ...VUE, changements: [{ id: "t9", le: "2026-11-15T10:00:00.000Z", champ: "interets", rubrique: "Ce qui vous intéresse", type: "retrait", valeur: null, avant: "jeux vidéo", par: "compte", annulable: true }, ...VUE.changements] } })
     ouvrir()
-    await act(async () => fireEvent.click(within(feuille()).getByRole("button", { name: "Retirer Ce qui vous intéresse : jeux vidéo" })))
+    fireEvent.click(within(feuille()).getByRole("button", { name: "Modifier jeux vidéo" }))
+    expect(api.gesteMemoire).not.toHaveBeenCalled()
+    await act(async () => fireEvent.click(within(feuille()).getByRole("button", { name: "Retirer jeux vidéo" })))
     expect(api.gesteMemoire).toHaveBeenCalledWith({ geste: "retirer", champ: "interets", valeur: "jeux vidéo" })
     const toast = within(feuille()).getAllByRole("status").find((x) => x.textContent?.includes("Retiré"))!
     await act(async () => fireEvent.click(within(toast).getByRole("button", { name: "Annuler" })))
     expect(api.gesteMemoire).toHaveBeenLastCalledWith({ geste: "annuler", trace: "t9" })
   })
 
-  it("Modifier : le champ, l'avertissement santé, enregistré à la sortie du champ ; un élément de liste dit lequel", async () => {
+  it("Modifier : le champ et l'avertissement santé ; sortir du champ n'enregistre rien, Enregistrer ou Entrée oui ; un élément de liste dit lequel", async () => {
     const api = monter()
     ouvrir()
-    fireEvent.click(within(feuille()).getByRole("button", { name: "Modifier Ville : Paris" }))
+    fireEvent.click(within(feuille()).getByRole("button", { name: "Modifier Paris" }))
     const champ = within(feuille()).getByRole("textbox", { name: "Ville : Paris" })
+    expect(document.activeElement).toBe(champ)
     expect(feuille().textContent).toContain("N'écrivez pas ici d'informations sur votre santé.")
     fireEvent.change(champ, { target: { value: "Nantes" } })
     await act(async () => fireEvent.blur(champ))
+    expect(api.gesteMemoire).not.toHaveBeenCalled()
+    await act(async () => fireEvent.click(within(feuille()).getByRole("button", { name: "Enregistrer" })))
     expect(api.gesteMemoire).toHaveBeenCalledWith({ geste: "modifier", champ: "commune", valeur: "Nantes" })
-    fireEvent.click(within(feuille()).getByRole("button", { name: "Modifier Ce qui vous intéresse : informatique" }))
+    fireEvent.click(within(feuille()).getByRole("button", { name: "Modifier informatique" }))
     const champ2 = within(feuille()).getByRole("textbox", { name: "Ce qui vous intéresse : informatique" })
     fireEvent.change(champ2, { target: { value: "robotique" } })
     await act(async () => fireEvent.keyDown(champ2, { key: "Enter" }))
     expect(api.gesteMemoire).toHaveBeenLastCalledWith({ geste: "modifier", champ: "interets", valeur: "robotique", ancienne: "informatique" })
   })
 
-  it("+ Ajouter : une rubrique à texte, puis le texte", async () => {
+  it("Annuler referme sans rien envoyer et rend le focus à la ligne (clavier)", async () => {
     const api = monter()
     ouvrir()
-    fireEvent.click(within(feuille()).getByRole("button", { name: "+ Ajouter" }))
-    fireEvent.change(within(feuille()).getByRole("combobox", { name: "Rubrique" }), { target: { value: "voeux" } })
+    fireEvent.click(within(feuille()).getByRole("button", { name: "Modifier Paris" }))
+    fireEvent.change(within(feuille()).getByRole("textbox", { name: "Ville : Paris" }), { target: { value: "Lille" } })
+    await act(async () => fireEvent.click(within(feuille()).getByRole("button", { name: "Annuler la correction" })))
+    expect(api.gesteMemoire).not.toHaveBeenCalled()
+    expect(within(feuille()).queryByRole("textbox")).toBeNull()
+    expect(document.activeElement).toBe(within(feuille()).getByRole("button", { name: "Modifier Paris" }))
+  })
+
+  it("un lieu ne se corrige pas : sa ligne se nomme « Retirer », s'ouvre sans champ, et Retirer part au second geste", async () => {
+    const lieu = { champ: "zone_visee", rubrique: "Jusqu'où vous pouvez aller", liste: true, elements: [{ valeur: { code_insee: "44109", nom: "Nantes" }, libelle: "Nantes", origine: "eleve" as const, le: "2026-11-15T09:00:00.000Z" }] }
+    const api = monter({ memoire: { ...VUE, rubriques: [...VUE.rubriques, lieu] } })
+    ouvrir()
+    fireEvent.click(within(feuille()).getByRole("button", { name: "Retirer Nantes" }))
+    expect(api.gesteMemoire).not.toHaveBeenCalled()
+    expect(within(feuille()).queryByRole("textbox")).toBeNull()
+    expect(within(feuille()).queryByRole("button", { name: "Enregistrer" })).toBeNull()
+    await act(async () => fireEvent.click(within(feuille()).getByRole("button", { name: "Retirer Nantes" })))
+    expect(api.gesteMemoire).toHaveBeenCalledWith({ geste: "retirer", champ: "zone_visee", valeur: { code_insee: "44109", nom: "Nantes" } })
+  })
+
+  it("Ajouter dans sa rubrique ; une rubrique en liste vide se montre (« Rien pour l'instant. ») avec son Ajouter", async () => {
+    const api = monter()
+    ouvrir()
+    const voeux = within(feuille()).getByRole("region", { name: "Vos vœux" })
+    expect(voeux.textContent).toContain("Rien pour l'instant.")
+    fireEvent.click(within(voeux).getByRole("button", { name: "Ajouter dans Vos vœux" }))
+    expect(within(feuille()).queryByRole("combobox", { name: "Rubrique" })).toBeNull()
+    expect(feuille().textContent).toContain("N'écrivez pas ici d'informations sur votre santé.")
     fireEvent.change(within(feuille()).getByRole("textbox", { name: "Ce que vous voulez ajouter" }), { target: { value: "BUT Informatique à Nantes" } })
     await act(async () => fireEvent.click(within(feuille()).getByRole("button", { name: "Ajouter" })))
     expect(api.gesteMemoire).toHaveBeenCalledWith({ geste: "ajouter", champ: "voeux", valeur: "BUT Informatique à Nantes" })
+    fireEvent.click(within(feuille()).getByRole("button", { name: "Ajouter dans Ce qui vous intéresse" }))
+    fireEvent.change(within(feuille()).getByRole("textbox", { name: "Ce que vous voulez ajouter" }), { target: { value: "robotique" } })
+    await act(async () => fireEvent.keyDown(within(feuille()).getByRole("textbox", { name: "Ce que vous voulez ajouter" }), { key: "Enter" }))
+    expect(api.gesteMemoire).toHaveBeenLastCalledWith({ geste: "ajouter", champ: "interets", valeur: "robotique" })
+  })
+
+  it("« Ajouter une autre information » : les rubriques à texte absentes, hors listes, puis le texte", async () => {
+    const api = monter()
+    ouvrir()
+    fireEvent.click(within(feuille()).getByRole("button", { name: "Ajouter une autre information" }))
+    const rubriques = within(feuille()).getByRole("combobox", { name: "Rubrique" })
+    const options = Array.from(rubriques.querySelectorAll("option")).map((o) => o.getAttribute("value")).filter(Boolean)
+    expect(options.sort()).toEqual(["moyenne_detail", "projet", "specialite_bac_pro"])
+    fireEvent.change(rubriques, { target: { value: "projet" } })
+    fireEvent.change(within(feuille()).getByRole("textbox", { name: "Ce que vous voulez ajouter" }), { target: { value: "pilote" } })
+    await act(async () => fireEvent.click(within(feuille()).getByRole("button", { name: "Ajouter" })))
+    expect(api.gesteMemoire).toHaveBeenCalledWith({ geste: "ajouter", champ: "projet", valeur: "pilote" })
+  })
+
+  it("un résumé porte sa croix : retiré d'un geste", async () => {
+    const api = monter()
+    ouvrir()
+    await act(async () => fireEvent.click(within(feuille()).getByRole("button", { name: "Retirer le résumé du 14 novembre" })))
+    expect(api.gesteMemoire).toHaveBeenCalledWith({ geste: "retirer_resume", resume: "r1" })
   })
 
   it("une erreur du serveur se lit, la feuille reste juste", async () => {
     const api = monter()
     api.gesteMemoire.mockResolvedValueOnce({ ok: false, code: "LISTE_PLEINE" } as never)
     ouvrir()
-    await act(async () => fireEvent.click(within(feuille()).getByRole("button", { name: "Retirer Ville : Paris" })))
+    fireEvent.click(within(feuille()).getByRole("button", { name: "Modifier Paris" }))
+    await act(async () => fireEvent.click(within(feuille()).getByRole("button", { name: "Retirer Paris" })))
     expect(feuille().textContent).toContain("Cette rubrique est pleine : retirez d'abord un élément.")
     expect(feuille().textContent).toContain("Paris")
   })

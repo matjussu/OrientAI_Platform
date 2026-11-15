@@ -1,0 +1,337 @@
+"use client"
+
+/**
+ * Maquette jetable (ordre 2026-11-15-1137) : la feuille actuelle et deux variantes, mêmes données, pour la planche de Matteo.
+ * Vit seulement dans une copie jetable du dépôt ; aucun geste ne part au serveur.
+ */
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react"
+
+import "@/styles/clairiere/compte.css"
+
+import { FeuilleMemoire, classeEtVoie, texteChangement } from "@/components/parcours/FeuilleMemoire"
+import type { RubriqueVue, VueMemoire } from "@/lib/parcours/api"
+
+const LE = "2026-11-15T09:00:00Z"
+const el = (valeur: string | number, libelle = String(valeur)) => ({ valeur, libelle, origine: "eleve" as const, le: LE })
+const VUE: Extract<VueMemoire, { allumee: true }> = {
+  allumee: true,
+  annee_differe: false,
+  retenus: 8,
+  recents: 2,
+  rubriques: [
+    { champ: "commune", rubrique: "Ville", liste: false, elements: [el("Paris")] },
+    { champ: "moyenne", rubrique: "Votre moyenne", liste: false, elements: [el(14, "14 sur 20")] },
+    { champ: "alternance", rubrique: "Alternance", liste: false, elements: [el("souhaitee", "alternance souhaitée")] },
+    { champ: "interets", rubrique: "Ce qui vous intéresse", liste: true, elements: [el("informatique"), el("jeux vidéo"), el("robotique")] },
+    { champ: "voeux", rubrique: "Vos vœux", liste: true, elements: [el("BUT Informatique à Nantes")] },
+    { champ: "projet", rubrique: "Votre projet", liste: false, elements: [el("développeur web")] },
+  ],
+  resumes: [{ id: "r1", le: "2026-11-12T18:00:00Z", texte: "Vous cherchiez un BUT informatique en alternance, à Paris ou à Nantes." }],
+  changements: [
+    { id: "c1", le: LE, champ: "a_eviter", rubrique: "Ce que vous voulez éviter", type: "retrait", valeur: null, avant: "la chimie", par: "compte", annulable: true },
+    { id: "c2", le: LE, champ: "commune", rubrique: "Ville", type: "modif", valeur: "Paris", avant: "Lyon", par: "compte", annulable: true },
+  ],
+}
+/** Rubriques de texte ajoutables mais vides (« rubrique vide »). */
+const VIDES = [{ champ: "a_eviter", rubrique: "Ce que vous voulez éviter" }]
+const LISTES = new Set(["interets", "voeux", "a_eviter"])
+
+const ENCRE = "#1F3D2B"
+const GRIS = "#4A5C50"
+const VERT = "#127A49"
+const ROUGE = "#A92409"
+const TRAIT = "1px solid rgba(20,53,42,.10)"
+const SANTE = "N'écrivez pas ici d'informations sur votre santé."
+
+type Cote = "ordi" | "tel"
+const boite = (cote: Cote): CSSProperties => ({
+  width: cote === "ordi" ? "560px" : "calc(100% - 24px)",
+  padding: cote === "ordi" ? "28px" : "20px",
+  borderRadius: cote === "ordi" ? "26px" : "22px",
+  display: "flex",
+  flexDirection: "column",
+  gap: "12px",
+})
+const h2 = (cote: Cote): CSSProperties => ({ margin: 0, fontSize: cote === "ordi" ? "26px" : "22px", fontWeight: 700, letterSpacing: "-.025em", lineHeight: 1.12, minWidth: 0 })
+const texte: CSSProperties = { margin: 0, fontSize: "15.5px", lineHeight: 1.4, color: GRIS }
+const etiquette: CSSProperties = { margin: 0, fontSize: "14px", fontWeight: 600, color: GRIS, lineHeight: 1.3 }
+const lien: CSSProperties = { fontSize: "14.5px", color: VERT, minHeight: "44px", display: "inline-flex", alignItems: "center", textDecoration: "underline", textUnderlineOffset: "3px" }
+const sous: CSSProperties = { margin: "2px 0 0", fontSize: "13.5px", lineHeight: 1.35, color: GRIS }
+const nu: CSSProperties = { border: 0, background: "none", padding: 0, font: "inherit", color: "inherit", cursor: "pointer", textAlign: "left" }
+
+function Tete({ cote, intro }: { cote: Cote; intro: string }) {
+  return (
+    <>
+      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: "12px" }}>
+        <h2 style={h2(cote)}>Ce que Claire sait de vous</h2>
+        <button type="button" className="co-l" style={{ fontSize: "14.5px", flex: "0 0 auto" }}>
+          Fermer
+        </button>
+      </div>
+      <p style={texte}>{intro}</p>
+    </>
+  )
+}
+
+function Crayon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style={{ flex: "none", color: "#7D8C82" }}>
+      <path d="M10.6 2.6l2.8 2.8-7.9 7.9H2.7v-2.8l7.9-7.9z" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+    </svg>
+  )
+}
+function Croix() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+      <path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function Edition({ valeur, lieu, retirer = true }: { valeur: string; lieu?: boolean; retirer?: boolean }) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: "8px", padding: "12px", margin: "4px 0", borderRadius: "12px", background: "#F4F1E8" }}>
+      {lieu ? <span style={{ fontSize: "15.5px" }}>{valeur}</span> : <input className="co-f" style={{ height: "44px" }} defaultValue={valeur} aria-label={`Modifier ${valeur}`} />}
+      {lieu ? null : <small style={sous}>{SANTE}</small>}
+      <div style={{ display: "flex", alignItems: "center", gap: "16px", flexWrap: "wrap" }}>
+        {lieu ? null : (
+          <button type="button" className="co-b" style={{ width: "auto", height: "44px", padding: "0 18px", background: "#14352A", color: "#FFFEFA", fontSize: "15px" }}>
+            Enregistrer
+          </button>
+        )}
+        {retirer ? (
+          <button type="button" className="co-l" style={{ ...lien, color: ROUGE }}>
+            Retirer
+          </button>
+        ) : null}
+        <button type="button" className="co-l" style={{ ...lien, color: ENCRE }}>
+          Annuler
+        </button>
+      </div>
+    </div>
+  )
+}
+
+function Toast() {
+  return (
+    <div role="status" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", padding: "10px 14px", borderRadius: "14px", background: "#14352A", color: "#FFFEFA", fontSize: "15px" }}>
+      <span>Retiré : robotique</span>
+      <button type="button" className="co-l" style={{ fontSize: "14.5px", color: "#FFFEFA", minHeight: "32px" }}>
+        Annuler
+      </button>
+    </div>
+  )
+}
+
+function ToutOublier() {
+  return (
+    <button type="button" className="co-b" style={{ background: "transparent", marginTop: "6px", boxShadow: "inset 0 0 0 1.5px #A92409", color: ROUGE }}>
+      Tout oublier
+    </button>
+  )
+}
+
+function Profil({ cote }: { cote: Cote }) {
+  return (
+    <section style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+      <h3 style={etiquette}>Classe et voie</h3>
+      <p style={{ margin: 0, fontSize: "15.5px", lineHeight: 1.4 }}>{classeEtVoie("Terminale", "Générale")}</p>
+      <p style={{ ...sous, margin: 0 }}>{cote === "ordi" ? "Elles se changent dans « Vous », en haut de Mon compte." : "Elles se changent dans « Vous », en haut de Mon compte."}</p>
+    </section>
+  )
+}
+
+/* ---------- Variante A : une liste à lire, on touche une ligne pour la changer ---------- */
+
+function LigneA({ texte: t, ouverte, lieu, aria }: { texte: string; ouverte?: boolean; lieu?: boolean; aria: string }) {
+  if (ouverte) return <Edition valeur={t} lieu={lieu} />
+  return (
+    <button type="button" aria-label={aria} style={{ ...nu, display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", width: "100%", minHeight: "48px", padding: "8px 0", borderBottom: TRAIT, fontSize: "15.5px", lineHeight: 1.35 }}>
+      <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{t}</span>
+      <Crayon />
+    </button>
+  )
+}
+
+function RubriqueA({ titre, ajouter, children }: { titre: string; ajouter?: boolean; children: ReactNode }) {
+  return (
+    <section style={{ display: "flex", flexDirection: "column" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", minHeight: "32px" }}>
+        <h3 style={etiquette}>{titre}</h3>
+        {ajouter ? (
+          <button type="button" className="co-l" style={{ ...lien, fontSize: "14px" }} aria-label={`Ajouter dans ${titre}`}>
+            Ajouter
+          </button>
+        ) : null}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+function VarianteA({ cote, geste }: { cote: Cote; geste: boolean }) {
+  return (
+    <div className="co-boite" style={boite(cote)}>
+      <Tete cote={cote} intro="Claire s'en sert pour vous répondre. Touchez une ligne pour la corriger ou la retirer." />
+      <Profil cote={cote} />
+      {VUE.rubriques.map((r: RubriqueVue) => (
+        <RubriqueA key={r.champ} titre={r.rubrique} ajouter={LISTES.has(r.champ)}>
+          {r.elements.map((e) => (
+            <LigneA key={e.libelle} texte={e.libelle} aria={`Modifier ${e.libelle}`} ouverte={geste && e.libelle === "jeux vidéo"} />
+          ))}
+        </RubriqueA>
+      ))}
+      {VIDES.map((r) => (
+        <RubriqueA key={r.champ} titre={r.rubrique} ajouter>
+          <p style={{ ...sous, padding: "6px 0 10px", borderBottom: TRAIT }}>Rien pour l&apos;instant.</p>
+        </RubriqueA>
+      ))}
+      <RubriqueA titre="Vos dernières conversations">
+        {VUE.resumes.map((r) => (
+          <LigneA key={r.id} texte={`12 nov. ${r.texte}`} aria="Retirer le résumé du 12 novembre" />
+        ))}
+      </RubriqueA>
+      <section>
+        <button type="button" aria-expanded={geste} style={{ ...nu, display: "flex", alignItems: "center", gap: "8px", minHeight: "44px", fontSize: "15px", fontWeight: 600, color: ENCRE }}>
+          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style={{ transform: geste ? "rotate(90deg)" : "none" }}>
+            <path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          Changements récents (2)
+        </button>
+        {geste
+          ? VUE.changements.map((c) => (
+              <div key={c.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", borderBottom: TRAIT }}>
+                <span style={{ fontSize: "14.5px", lineHeight: 1.35, color: GRIS, padding: "8px 0" }}>{texteChangement(c)}</span>
+                <button type="button" className="co-l" style={{ ...lien, fontSize: "14px" }}>
+                  Annuler
+                </button>
+              </div>
+            ))
+          : null}
+      </section>
+      <ToutOublier />
+    </div>
+  )
+}
+
+/* ---------- Variante B : des étiquettes, chacune porte sa croix ---------- */
+
+function Etiquette({ texte: t, ouverte }: { texte: string; ouverte?: boolean }) {
+  if (ouverte) return <div style={{ flex: "1 1 100%" }}><Edition valeur={t} retirer={false} /></div>
+  return (
+    <span style={{ display: "inline-flex", alignItems: "stretch", minHeight: "44px", maxWidth: "100%", borderRadius: "10px", boxShadow: "inset 0 0 0 1px #DAD5C6", background: "#FFFEFA" }}>
+      <button type="button" aria-label={`Modifier ${t}`} style={{ ...nu, padding: "8px 2px 8px 14px", fontSize: "15.5px", lineHeight: 1.3, minWidth: 0, overflowWrap: "anywhere" }}>
+        {t}
+      </button>
+      <button type="button" aria-label={`Retirer ${t}`} style={{ ...nu, width: "40px", display: "flex", alignItems: "center", justifyContent: "center", color: "#6A7A6F", flex: "none" }}>
+        <Croix />
+      </button>
+    </span>
+  )
+}
+
+function RubriqueB({ cote, titre, children }: { cote: Cote; titre: string; children: ReactNode }) {
+  const ordi = cote === "ordi"
+  return (
+    <section style={{ display: ordi ? "grid" : "flex", gridTemplateColumns: "150px 1fr", columnGap: "16px", flexDirection: "column", gap: ordi ? undefined : "6px", alignItems: "start", paddingBottom: "12px", borderBottom: TRAIT }}>
+      <h3 style={{ ...etiquette, paddingTop: ordi ? "12px" : 0 }}>{titre}</h3>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center", minWidth: 0 }}>{children}</div>
+    </section>
+  )
+}
+
+function VarianteB({ cote, geste }: { cote: Cote; geste: boolean }) {
+  return (
+    <div className="co-boite" style={boite(cote)}>
+      <Tete cote={cote} intro="Claire s'en sert pour vous répondre. Touchez un élément pour le corriger, la croix pour le retirer." />
+      <Profil cote={cote} />
+      {VUE.rubriques.map((r) => (
+        <RubriqueB key={r.champ} cote={cote} titre={r.rubrique}>
+          {r.elements.map((e) => (
+            <Etiquette key={e.libelle} texte={e.libelle} ouverte={geste && e.libelle === "jeux vidéo"} />
+          ))}
+          {LISTES.has(r.champ) ? (
+            <button type="button" className="co-l" style={{ ...lien, padding: "0 6px" }} aria-label={`Ajouter dans ${r.rubrique}`}>
+              + Ajouter
+            </button>
+          ) : null}
+        </RubriqueB>
+      ))}
+      {VIDES.map((r) => (
+        <RubriqueB key={r.champ} cote={cote} titre={r.rubrique}>
+          <span style={{ ...sous, margin: 0 }}>Rien pour l&apos;instant.</span>
+          <button type="button" className="co-l" style={{ ...lien, padding: "0 6px" }} aria-label={`Ajouter dans ${r.rubrique}`}>
+            + Ajouter
+          </button>
+        </RubriqueB>
+      ))}
+      <RubriqueB cote={cote} titre="Vos dernières conversations">
+        {VUE.resumes.map((r) => (
+          <div key={r.id} style={{ display: "flex", alignItems: "flex-start", gap: "8px", width: "100%" }}>
+            <span style={{ flex: 1, fontSize: "15px", lineHeight: 1.4, padding: "11px 0" }}>12 nov. {r.texte}</span>
+            <button type="button" aria-label="Retirer le résumé du 12 novembre" style={{ ...nu, width: "40px", minHeight: "44px", display: "flex", alignItems: "center", justifyContent: "center", color: "#6A7A6F" }}>
+              <Croix />
+            </button>
+          </div>
+        ))}
+      </RubriqueB>
+      <section style={{ display: "flex", flexDirection: "column" }}>
+        <h3 style={{ ...etiquette, padding: "4px 0" }}>Changements récents</h3>
+        {VUE.changements.map((c) => (
+          <div key={c.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px" }}>
+            <span style={{ fontSize: "14.5px", lineHeight: 1.35, color: GRIS }}>{texteChangement(c)}</span>
+            <button type="button" className="co-l" style={{ ...lien, fontSize: "14px" }}>
+              Annuler
+            </button>
+          </div>
+        ))}
+      </section>
+      {geste ? <Toast /> : null}
+      <ToutOublier />
+    </div>
+  )
+}
+
+/* ---------- La planche ---------- */
+
+const RIEN = async () => ({ ok: true as const, corps: VUE })
+const ACTIONS = { geste: RIEN, oublier: RIEN, fermer: () => {} }
+
+const COLONNES: { cle: string; titre: string; idee: string }[] = [
+  { cle: "actuelle", titre: "Actuelle", idee: "Deux liens par ligne, rubriques en capitales, changements en tête." },
+  { cle: "a", titre: "A : une liste à lire", idee: "Rien à cliquer sur la ligne : on la touche pour la corriger ou la retirer. Ajouter à côté de sa rubrique, changements repliés en bas." },
+  { cle: "b", titre: "B : des étiquettes", idee: "Chaque élément est une étiquette : on la touche pour corriger, sa croix la retire. Ajouter au bout de sa rubrique, changements en bas." },
+]
+
+export default function Page() {
+  const [p, setP] = useState<{ cote: Cote; geste: boolean; seule: string | null } | null>(null)
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search)
+    setP({ cote: q.get("cote") === "ordi" ? "ordi" : "tel", geste: q.get("etat") === "geste", seule: q.get("seule") })
+  }, [])
+  if (!p) return null
+  const { cote, geste } = p
+  const largeur = cote === "ordi" ? 600 : 390
+  const cols = COLONNES.filter((c) => (p.seule ? p.seule.split(",").includes(c.cle) : !(geste && c.cle === "actuelle")))
+  return (
+    <div id="planche" style={{ display: "flex", gap: "28px", padding: "24px", background: "#E9E4D6", width: "max-content", alignItems: "flex-start", color: ENCRE }}>
+      {cols.map((c) => (
+        <div key={c.cle} style={{ width: `${largeur}px`, display: "flex", flexDirection: "column", gap: "10px" }}>
+          <div style={{ minHeight: "86px" }}>
+            <p style={{ margin: 0, fontSize: "21px", fontWeight: 700, letterSpacing: "-.02em" }}>{geste ? `${c.titre}, en geste` : c.titre}</p>
+            <p style={{ margin: "4px 0 0", fontSize: "15px", lineHeight: 1.35, color: GRIS }}>{c.idee}</p>
+          </div>
+          <div data-compte={cote} style={{ display: "flex", justifyContent: "center", padding: cote === "ordi" ? "20px 0" : "12px 0", borderRadius: "18px", background: "rgba(20,53,42,.5)" }}>
+            {c.cle === "actuelle" ? (
+              <FeuilleMemoire vue={VUE} classe="Terminale" voie="Générale" actions={ACTIONS} cote={cote} />
+            ) : c.cle === "a" ? (
+              <VarianteA cote={cote} geste={geste} />
+            ) : (
+              <VarianteB cote={cote} geste={geste} />
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
