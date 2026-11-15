@@ -30,6 +30,16 @@ d'allumer `CLAIRIERE_MEMOIRE`.
   Claudette 2) : à changer le même jour que la politique, pour que les deux disent la même chose.
 - **Texte d'accueil de Mon compte** (« Vos questions ne sont jamais relues ») : pas touché.
 
+## 2 bis. Écrit au lot 8, sans l'avis de l'avocat (15/11)
+
+Matteo (15495, relayé par Jarvis) : « On aura pas du tout l'avis de l'avocat aujourd'hui. Go texte puis on allume. » La prod n'a que
+ses comptes et ceux de test. La politique (mise à jour du 15 novembre 2026) et les conditions d'utilisation, section 3, disent les
+points des sections 1 et 2 ci-dessus, dont la conversation en cours (2 h) et la marque santé (13 mois). Base retenue pour la mémoire,
+la liste et l'état des conversations : « Le contrat », en attente de la question 1. **Les questions de la section 3 restent ouvertes**
+et l'avis est à prendre avant le lancement du 18/01. Le bandeau QS-1 est retiré du lot (Matteo 15497 : aucun utilisateur) ; la
+section 10 de la politique (« nous vous prévenons ») n'a donc été tenue que par la date de mise à jour : à revoir s'il y a des comptes.
+Reste hors de ce dépôt : la fiche « Comment je fonctionne » du moteur (« profil effacé après 2 h »), côté Claudette 2.
+
 ## 3. Points à ajouter à la liste de l'avocat
 
 1. **Base légale** d'une mémoire allumée par défaut : exécution du contrat (c'est le service) ou consentement ? Elle change le
