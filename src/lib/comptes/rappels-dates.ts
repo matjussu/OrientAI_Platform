@@ -103,3 +103,21 @@ export const rappelDuJour = (jour: string, liste: readonly RappelDate[] = RAPPEL
 
 /** Plus aucune date à venir, la carte ne promet plus rien : la liste de 2028 reste à écrire depuis son propre calendrier (BACKLOG). */
 export const resteUnRappel = (jour: string, liste: readonly RappelDate[] = RAPPELS) => liste.some((r) => r.jusquau >= jour)
+
+/**
+ * La question écrite d'avance quand l'élève arrive par le lien d'un rappel (`/?rappel=<id>`, lot 7 de la mémoire ; Matteo 15376 ;
+ * RELANCES.md). Une par rappel, liste fermée : le lien ne porte que l'identifiant, jamais un texte, et rien de la mémoire ne part chez
+ * Brevo. Textes extraits par script de TEXTES-ELEVE-SITE.md, section 7 (15/11) ; `rappels.test.ts` confronte chaque date écrite à `RAPPELS`.
+ */
+export const QUESTIONS_DES_RAPPELS: Readonly<Record<string, string>> = {
+  "parcoursup-voeux-ouverture-2027": "Les vœux Parcoursup sont ouverts : par où je commence ?",
+  "parcoursup-voeux-fin-2027": "Où en sont mes vœux avant le 11 mars ?",
+  "parcoursup-confirmation-fin-2027": "Que dois-je vérifier avant de confirmer mes vœux le 1er avril ?",
+  "parcoursup-admission-debut-2027": "Les réponses Parcoursup arrivent le 1er juin : comment ça se passe ?",
+  "parcoursup-classement-2027": "Comment classer mes vœux en attente avant le 7 juin ?",
+  "parcoursup-complementaire-debut-2027": "La phase complémentaire ouvre le 10 juin : est-ce que ça me concerne ?",
+  "parcoursup-principale-fin-2027": "La phase principale se termine le 10 juillet : que dois-je faire avant ?",
+  "parcoursup-complementaire-fin-2027": "La phase complémentaire se termine le 9 septembre : que puis-je encore faire ?"
+}
+
+export const questionDuRappel = (id: string | null | undefined): string | null => (id && Object.hasOwn(QUESTIONS_DES_RAPPELS, id) ? QUESTIONS_DES_RAPPELS[id] : null)
