@@ -129,9 +129,10 @@ export type GesteMemoire =
   | { geste: "annuler"; trace: string }
   | { geste: "retirer_resume"; resume: string }
 
+/** Un corps sans `allumee` booléen n'est pas une vue (doublure, page d'erreur d'un intermédiaire) : `null`, pas de bloc plutôt qu'un bloc faux. */
 export async function lireMemoire(): Promise<VueMemoire | null> {
   const r = await lireJson<VueMemoire>("/api/v1/memoire", { cache: "no-store" })
-  return r.ok ? r.corps : null
+  return r.ok && typeof (r.corps as { allumee?: unknown } | null)?.allumee === "boolean" ? r.corps : null
 }
 export const gesteMemoire = (g: GesteMemoire) => lireJson<VueMemoire>("/api/v1/memoire/gestes", { method: "POST", body: JSON.stringify(g) })
 export const oublierMemoire = () => lireJson<VueMemoire>("/api/v1/memoire/oublier", { method: "POST", body: "{}" })

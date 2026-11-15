@@ -173,7 +173,8 @@ export function PossibilitesProvider({ children }: { children: ReactNode }) {
       appliquerReponse(r)
       const pendante = lirePendante(marque)
       setAReprendre(pendante.length)
-      if (pendante.length && e.reprise === "question") {
+      // Sur Mes possibilités, la question est déjà dans la page (bloc « Reprise », avec « Non merci ») : pas de toast en double (vérif du 15/11).
+      if (pendante.length && e.reprise === "question" && !window.location.pathname.startsWith("/mes-possibilites")) {
         annoncer({
           texte: `Cet appareil a ${pendante.length === 1 ? "1 formation enregistrée" : `${pendante.length} formations enregistrées`} sans compte. Les ajouter à votre liste ?`,
           action: { libelle: "Les ajouter", faire: () => void repondre(true) },

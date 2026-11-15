@@ -387,7 +387,8 @@ export function FeuilleMemoire({ vue: depart, classe, voie, actions, cote = "tel
         <h2 id={titre} style={st.h2}>
           Ce que Claire sait de vous
         </h2>
-        <button ref={fermerRef} type="button" className="co-l" style={st.lien} onClick={actions.fermer}>
+        {/* Jamais rétréci par le titre : à 320 px, il passait 2 px sous son texte (break-ui du 15/11). */}
+        <button ref={fermerRef} type="button" className="co-l" style={{ ...st.lien, flex: "0 0 auto" }} onClick={actions.fermer}>
           Fermer
         </button>
       </div>

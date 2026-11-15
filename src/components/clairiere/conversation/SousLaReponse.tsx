@@ -27,7 +27,8 @@ const RELIRE_LISTE_MS = 3_000
 
 type Etat = "question" | "attente" | "oui" | "non" | "pas_encore" | "expiree" | "echec"
 
-const styleLigne = { margin: "0", display: "flex", flexWrap: "wrap" as const, alignItems: "baseline", gap: "6px 12px", fontSize: "14.5px", lineHeight: "1.45", color: "#4D5C51" }
+// `overflowWrap: anywhere` : une valeur de 120 caractères sans espace (break-ui du 15/11, 320 px) passe à la ligne au lieu de déborder.
+const styleLigne = { margin: "0", display: "flex", flexWrap: "wrap" as const, alignItems: "baseline", gap: "6px 12px", fontSize: "14.5px", lineHeight: "1.45", color: "#4D5C51", minWidth: 0, maxWidth: "100%", overflowWrap: "anywhere" as const }
 const styleLien = { padding: "0", border: "0", background: "none", font: "inherit", fontWeight: 600, color: "#14352A", textDecoration: "underline", textUnderlineOffset: "3px", cursor: "pointer" }
 
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -103,7 +104,7 @@ function LigneProposition({ p, conversationId, tourId, ecart }: { p: Proposition
     )
   return (
     <p style={styleLigne}>
-      <span>{texteProposition(p)}</span>
+      <span style={{ minWidth: 0, maxWidth: "100%" }}>{texteProposition(p)}</span>
       {etat === "attente" ? (
         <span aria-live="polite">Un instant...</span>
       ) : (
