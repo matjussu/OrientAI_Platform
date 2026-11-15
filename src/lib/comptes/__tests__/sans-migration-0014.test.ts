@@ -3,10 +3,13 @@
  * Le code du lot 1 de la mémoire sur une base SANS la migration 0014 (l'état d'une base d'avant le 14/11), et même avec CLAIRIERE_MEMOIRE=on :
  * rien ne doit casser, et rien de la mémoire ne s'ouvre. Même principe que `sans-migration-0013.test.ts`, qui joue aussi ce code sans la 0014.
  */
-import { afterAll, beforeAll, describe, expect, it } from "vitest"
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 
 import { oublierAuth } from "../auth"
-import { base } from "../base"
+import { base, transaction } from "../base"
+import { createHmac } from "node:crypto"
+
+import { apresAvisMemoire, recevoirMemoire } from "../reception-memoire"
 import { passerTacheQuotidienne } from "../taches"
 import { creerBaseDeTest, DEFAIRE_0014, monterEnv } from "./base-test"
 import { appeler, inscrire } from "./parcours"
@@ -56,5 +59,24 @@ describe("lot 1 de la mémoire sans la migration 0014, variable posée", () => {
     process.env.CRON_SECRET = "x"
     const p = await passerTacheQuotidienne()
     expect("etapes" in p && [p.etapes.memoire, p.etapes.traces.ok]).toEqual([{ ok: true, valeur: { comptes: 0, echecs: 0 } }, true])
+  })
+
+  it("lot 3 : le crochet de l'avis ne casse pas la transaction du solde ; un envoi signé rend 204 sans rien écrire", async () => {
+    const fin = await transaction(async (c) => {
+      for (const a of [{ sur: true, sante: false, sensible: false }, { sur: false, sante: true, sensible: false }, { sur: false, sante: false, sensible: true }]) {
+        await apresAvisMemoire(c, { tour_id: "tour-sans-0014-01", compte_id: null, conversation_hache: "h" }, a)
+      }
+      const { rows } = await c.query("SELECT 1 AS un")
+      return rows[0].un
+    })
+    expect(fin).toBe(1)
+    process.env.CLAIRIERE_MEMOIRE_SECRET = "secret-de-test-memoire"
+    const corps = JSON.stringify({ v: 1, tour_id: "tour-sans-0014-01", le: new Date().toISOString(), depart: "memoire", profil: {}, changements: [], propositions: [], ecartes: [], liste: { ajouts: [], retraits: [] } })
+    const t = Math.floor(Date.now() / 1000)
+    const info = vi.spyOn(console, "info").mockImplementation(() => {})
+    const r = await recevoirMemoire(corps, `t=${t},v1=${createHmac("sha256", "secret-de-test-memoire").update(`${t}.${corps}`).digest("hex")}`)
+    expect(r).toEqual({ statut: 204, ecrite: false, motif: "fermee" })
+    info.mockRestore()
+    delete process.env.CLAIRIERE_MEMOIRE_SECRET
   })
 })

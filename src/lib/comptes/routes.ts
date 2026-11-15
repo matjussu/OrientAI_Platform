@@ -17,6 +17,7 @@ import { lireCompteur, solderAvis } from "./compteur"
 import { EcritureSchema, ecrireConversation, exporterDonnees, importerConversations, ImportSchema, lireConversations, retirerSiSensible, supprimerConversation, supprimerConversations } from "./conversations"
 import { envoyerCourriel, enProduction, lireCourriels } from "./courriel"
 import { courrielAncienneAdresse, courrielParentSuppression, courrielSuppression } from "./gabarits"
+import { apresAvisMemoire, ENTETE_MEMOIRE, recevoirMemoire } from "./reception-memoire"
 import { listeRoutes } from "./routes-liste"
 import { memoireRoutes } from "./routes-memoire"
 import { lireMoi } from "./moi"
@@ -138,14 +139,25 @@ comptes.post("/v1/moteur/avis", async (c) => {
   const comptage = comptageActif() ? lireComptage(brut) : null
   // Santé vue dans ce tour (avis v2) : lue même illisible ailleurs, côté prudent ; un v2 sans `sante_ecartee: false` lisible vaut santé.
   const santeVue = (brut as { v?: unknown }).v === 2 && (brut as { sante_ecartee?: unknown }).sante_ecartee !== false
-  const apres = async (cl: Parameters<typeof retirerSiSensible>[0], t: Parameters<typeof retirerSiSensible>[1]) => {
+  // Avis sûr pour la mémoire (CONTRAT mémoire 5.4) : v2, `sante_ecartee` faux lisible ; `sensible` se lit sur le tour et sur l'avis.
+  const v2SansSante = (brut as { v?: unknown }).v === 2 && (brut as { sante_ecartee?: unknown }).sante_ecartee === false
+  const apres = async (cl: Parameters<typeof retirerSiSensible>[0], t: Parameters<typeof retirerSiSensible>[1] & { tour_id: string }) => {
     await retirerSiSensible(cl, t)
     // Détresse ou santé : les copies de la conversation partent, et les suivantes sont refusées (contrat, 12.4).
     if ((t.sensible || lu.data.sensible || santeVue) && t.conversation_hache) await ecarterSansCasser(cl, t.conversation_hache)
+    // La mémoire de l'élève (reception-memoire.ts) : `avis_sur`, marque santé, effacements de la détresse. Sous son point de sauvegarde.
+    await apresAvisMemoire(cl, t, { sur: v2SansSante, sante: santeVue, sensible: Boolean(t.sensible || lu.data.sensible) })
   }
   const r = await solderAvis(lu.data, apres, comptage ? async (cl, t) => void (await ecrireComptage(cl, t, lu.data, comptage)) : undefined)
   await signalerTacheEnRetard()
   return r === "inconnu" ? c.json({ error: "Tour inconnu.", code: "TOUR_INCONNU" }, 404) : c.json({ ok: true, etat: r })
+})
+
+/** L'envoi signé de la mémoire de l'élève (CONTRAT mémoire v1.8, 5.1 ; reception-memoire.ts). Mêmes statuts que la copie. */
+comptes.post("/v1/moteur/memoire", async (c) => {
+  const r = await recevoirMemoire(await c.req.text(), c.req.header(ENTETE_MEMOIRE))
+  if (r.statut === 204) return c.body(null, 204)
+  return c.json({ error: "Refusé.", code: r.statut === 401 ? "INTERNAL" : "VALIDATION_ERROR" }, r.statut)
 })
 
 /** Copie d'un tour (contrat, 12.3). 204 écrite ou refusée par une condition, 400 forme, 401 signature, 413 taille. */

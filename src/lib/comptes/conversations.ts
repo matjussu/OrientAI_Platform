@@ -58,6 +58,13 @@ function cleSensible(idHache: string): string {
   return createHmac("sha256", secret).update(`sensible:${idHache}`).digest("base64url")
 }
 
+/** La marque santé d'une conversation (`conversations_sante`, migration 0014 ; CONTRAT mémoire 7, M-S7) : même clé opaque, autre préfixe. */
+export function cleSante(idHache: string): string {
+  const secret = process.env.CLAIRIERE_SUJET_SECRET
+  if (!secret) throw new Error("CLAIRIERE_SUJET_SECRET absente")
+  return createHmac("sha256", secret).update(`sante:${idHache}`).digest("base64url")
+}
+
 /** Une détresse a été vue dans cette conversation (marque posée par `retirerSiSensible`). Lue par la réception des copies (copies.ts). */
 export async function conversationSensible(c: Pick<PoolClient, "query">, idHache: string): Promise<boolean> {
   const { rows } = await c.query("SELECT 1 FROM conversations_sensibles WHERE cle = $1", [cleSensible(idHache)])

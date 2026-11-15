@@ -83,6 +83,15 @@ export type Sabotage =
   | "liste_en_clair" // Ma liste est écrite sans chiffrement
   | "liste_sans_version" // une écriture de Ma liste écrase celle passée entre sa lecture et la sienne
   | "liste_sans_plafond" // Ma liste dépasse 200 formations
+  | "reception_sans_avis" // l'envoi de la mémoire s'écrit sans avis sûr (avis v1, santé vue)
+  | "reception_sans_idempotence" // un second envoi du même tour écrit encore
+  | "eteinte_ecrit" // mémoire éteinte : les changements et Ma liste de l'envoi s'écrivent quand même
+  | "reprise_apres_oubli_rangee" // une conversation d'avant l'oubli range encore sa reprise (M-O1)
+  | "changements_apres_oubli" // un tour d'après l'oubli, dans une conversation d'avant, écrit ses changements (M-O4)
+  | "eleve_ecrase" // un changement de Claire remplace une correction de l'élève plus récente que le tour (M-C2)
+  | "sensible_garde_memoire" // une détresse laisse ce que la conversation a appris (M-S3)
+  | "sante_sans_marque" // un avis qui voit la santé ne marque pas la conversation (M-S7)
+  | "avis_sur_toujours" // un avis qui voit la santé vaut quand même « sûr » (M-E2)
 
 /** Posé par erreur en production, un levier n'y fait rien : l'âge ou l'effacement ne tiennent pas à l'absence d'une variable. Sous vitest, le test du refus en production a besoin de `courriel_prod_affiche`. */
 export const sabotage = (s: Sabotage) => process.env.CLAIRIERE_SABOTAGE_COMPTES === s && (process.env.VERCEL_ENV !== "production" || Boolean(process.env.VITEST))

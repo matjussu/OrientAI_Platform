@@ -327,6 +327,136 @@ function annuler(m: Memoire, id: string, le: string): Memoire | Refus {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------
+// Ce que Claire écrit par l'envoi signé (lot 3 ; CONTRAT 5.2 et 5.4, 3.1 bis point 4 ; PLAN-SITE 6.2, « Ce qui s'applique »). Deux sortes de
+// changements seulement : `ajout` (case vide, élément nouveau ; origine `claire`) et `modif` ou `retrait` confirmés par écrit (origine `eleve`,
+// `par: ecrit`). Chaque fait garde la conversation d'où il vient (M-S3). Pure : la lecture et l'écriture sont à `changerMemoire`.
+
+export interface ChangementRecu {
+  champ: string
+  type: "ajout" | "modif" | "retrait"
+  valeur: unknown
+  lies?: { code_insee: string }
+  confirme: "ecrit" | null
+}
+/** Pourquoi un changement reçu n'a rien écrit : compté au journal de la réception, jamais avec sa valeur. */
+export type MotifIgnore = "valeur" | "non_confirme" | "case_remplie" | "liste_pleine" | "eleve_plus_recent" | "forme"
+
+export function appliquerEnvoi(
+  m: Memoire,
+  changements: ChangementRecu[],
+  o: { conversation: string; reserveLe: Date; maintenant: Date },
+): { m: Memoire; ecrits: number; ignores: MotifIgnore[] } {
+  const le = o.maintenant.toISOString()
+  const ignores: MotifIgnore[] = []
+  let ecrits = 0
+  const ligne = (l: Omit<LigneTrace, "id" | "conversation">) => m.trace.push({ id: nouvelId(), conversation: o.conversation, ...l })
+  const fait = (valeur: Valeur, origine: Origine, lies?: { code_insee: string }): Fait => ({ valeur, ...(lies ? { lies } : {}), le, origine, conversation: o.conversation })
+  /** M-C2 : l'élève a corrigé pendant que Claire répondait ; sa correction ne se remplace pas par ce tour. Horloge du site des deux côtés. */
+  const protege = (f: Pick<Fait, "origine" | "le">) => !sabotage("eleve_ecrase") && f.origine === "eleve" && new Date(f.le) > o.reserveLe
+
+  for (const ch of changements) {
+    const { champ } = ch
+    if (!estSimple(champ) && !estListe(champ)) {
+      ignores.push("forme")
+      continue
+    }
+    if (ch.type !== "ajout" && ch.confirme !== "ecrit") {
+      // L'écriture directe d'une case remplie est la proposition (5.5) : sans oui écrit, rien ne s'écrit ici non plus.
+      ignores.push("non_confirme")
+      continue
+    }
+    const lue = ch.type === "retrait" && ch.valeur === null ? null : valeurValide(champ, ch.valeur)
+    if (lue && !lue.ok) {
+      ignores.push("valeur")
+      continue
+    }
+    const valeur = lue?.ok ? lue.valeur : null
+    const lies = champ === "commune" && ch.lies?.code_insee ? { code_insee: ch.lies.code_insee } : undefined
+
+    if (estSimple(champ)) {
+      const actuel = simpleDe(m, champ)
+      if (ch.type === "retrait") {
+        if (!actuel) continue
+        if (valeur !== null && !memeValeur(actuel.valeur, valeur)) continue
+        if (protege(actuel)) {
+          ignores.push("eleve_plus_recent")
+          continue
+        }
+        delete m.profil[champ]
+        ligne({ le, champ, type: "retrait", valeur: null, avant: actuel.valeur, origine: "eleve", par: "ecrit" })
+        ecrits++
+        continue
+      }
+      if (actuel && memeValeur(actuel.valeur, valeur)) continue
+      if (ch.type === "ajout") {
+        // La case s'est remplie ailleurs après le départ du tour : un ajout ne la remplace pas (il aurait fallu une proposition).
+        if (actuel) {
+          ignores.push("case_remplie")
+          continue
+        }
+        m.profil[champ] = fait(valeur as Valeur, "claire", lies)
+        ligne({ le, champ, type: "ajout", valeur, avant: null, origine: "claire", par: "envoi" })
+        ecrits++
+        continue
+      }
+      if (actuel && protege(actuel)) {
+        ignores.push("eleve_plus_recent")
+        continue
+      }
+      m.profil[champ] = fait(valeur as Valeur, "eleve", lies)
+      // 3.1 bis, point 4 : un `modif` sur une case vide (oubliée entre-temps) s'écrit comme un ajout, sans « Annuler » vers la valeur oubliée.
+      ligne(actuel ? { le, champ, type: "modif", valeur, avant: actuel.valeur, origine: "eleve", par: "ecrit" } : { le, champ, type: "ajout", valeur, avant: null, origine: "eleve", par: "ecrit" })
+      ecrits++
+      continue
+    }
+
+    const elements = elementsDe(m, champ)
+    if (ch.type === "ajout") {
+      if (elements.some((e) => memeValeur(e.valeur, valeur))) continue
+      if (elements.length >= LISTES[champ].max) {
+        ignores.push("liste_pleine")
+        continue
+      }
+      poserElements(m, champ, [...elements, fait(valeur as Valeur, "claire")])
+      ligne({ le, champ, type: "ajout", valeur, avant: null, origine: "claire", par: "envoi" })
+      ecrits++
+      continue
+    }
+    if (ch.type === "modif") {
+      // Le moteur ne produit pas de `modif` d'un élément de liste (une liste ajoute, `oublier` retire : CONTRAT 5.5.1).
+      ignores.push("forme")
+      continue
+    }
+    const vises = valeur === null ? elements : elements.filter((e) => memeValeur(e.valeur, valeur))
+    const gardes = vises.filter(protege)
+    if (gardes.length) ignores.push("eleve_plus_recent")
+    const partent = vises.filter((e) => !gardes.includes(e))
+    if (!partent.length) continue
+    poserElements(m, champ, elements.filter((e) => !partent.includes(e)))
+    for (const e of partent) ligne({ le, champ, type: "retrait", valeur: null, avant: e.valeur, origine: "eleve", par: "ecrit" })
+    ecrits++
+  }
+  return { m, ecrits, ignores }
+}
+
+/**
+ * Une détresse vue dans une conversation (M-S3 ; décision D4 du contrat des comptes : toute la conversation) : ce qu'elle a appris part de la
+ * mémoire et de la trace, avec son résumé. Ma liste et la reprise ont leurs fonctions (liste.ts, reprises.ts).
+ */
+export function sansLaConversation(m: Memoire, conversation: string): Memoire {
+  for (const [champ, v] of Object.entries(m.profil)) {
+    if ("elements" in v) {
+      const restent = v.elements.filter((e) => e.conversation !== conversation)
+      if (restent.length) m.profil[champ] = { elements: restent }
+      else delete m.profil[champ]
+    } else if (v.conversation === conversation) delete m.profil[champ]
+  }
+  m.trace = m.trace.filter((l) => l.conversation !== conversation)
+  m.resumes = m.resumes.filter((r) => r.conversation !== conversation)
+  return m
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
 // Ce que voit l'élève (PLAN-SITE 5). Jamais un hachage de conversation : il ne sort pas du serveur.
 
 export const CHANGEMENT_RECENT_JOURS = 7 // supposé : « 1 changement récent » de la ligne de Mon compte
