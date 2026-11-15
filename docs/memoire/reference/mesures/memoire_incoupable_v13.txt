@@ -1,0 +1,8 @@
+citees=30 propositions=3 : incoupable 6039 ; reprise 5814 ; reponses 160 ; reste 225
+citees=29 propositions=3 : incoupable 6020 ; reprise 5795 ; reponses 160 ; reste 225
+citees=28 propositions=3 : incoupable 6001 ; reprise 5776 ; reponses 160 ; reste 225
+citees=27 propositions=3 : incoupable 5982 ; reprise 5757 ; reponses 160 ; reste 225
+citees=25 propositions=3 : incoupable 5944 ; reprise 5719 ; reponses 160 ; reste 225
+avec oubli_le citees=27 propositions=3 : incoupable 6016 ; reprise 5757 ; reponses 160 ; reste 259
+avec oubli_le citees=26 propositions=3 : incoupable 5997 ; reprise 5738 ; reponses 160 ; reste 259
+avec oubli_le citees=25 propositions=3 : incoupable 5978 ; reprise 5719 ; reponses 160 ; reste 259
