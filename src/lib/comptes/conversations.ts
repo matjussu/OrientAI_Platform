@@ -1,6 +1,8 @@
 /**
  * Conversations sur nos serveurs (docs/comptes/CONTRACT.md, 7.2 ; étude du 03/11, 7.1 à 7.4). Un bloc chiffré par conversation, dernier écrit gagnant, plafond de 50. Le serveur
- * ne cherche ni ne lit dedans.
+ * ne cherche pas dedans. Il n'y lit qu'une chose, depuis la mémoire de l'élève (lot 4, `resumes-memoire.ts`, PLAN-SITE 8) : les questions de l'élève et les noms des
+ * formations citées d'une conversation passée, pour en demander le résumé au moteur, mémoire allumée seulement, jamais une conversation marquée détresse, santé ou
+ * d'avant l'oubli. Les réponses de Claire n'en sortent jamais. Sans `CLAIRIERE_MEMOIRE=on`, rien ne les lit.
  *
  * Détresse hors stockage (décision du 03/11, D4 : crise, fort et léger, toute la conversation). Deux barrières indépendantes :
  * - l'avis du moteur marque le tour sensible : la ligne est supprimée, et seul le hachage de l'id reste pour refuser les écritures suivantes ;
