@@ -2,7 +2,7 @@
 
 Cette page explique quelles données Clairière garde sur vous, pourquoi, combien de temps, et qui les voit.
 
-Mise à jour le 12 novembre 2026.
+Mise à jour le 15 novembre 2026.
 
 ## 1. Qui est responsable
 
@@ -15,7 +15,10 @@ Matteo Lepietre, éditeur de Clairière, 153 rue Lamarck, 75018 Paris. Pour tout
 | Votre adresse e-mail | Vous connecter, vous écrire pour le service | Le contrat | Tant que votre compte existe |
 | Votre prénom et votre date de naissance (chiffrés) | Vérifier l'âge minimal, gérer l'achat d'un mineur | Le contrat | Tant que votre compte existe |
 | Votre classe et votre voie | Vous rappeler les dates qui vous concernent | Le contrat | Tant que votre compte existe |
-| Vos conversations avec Claire (chiffrées) | Les retrouver sur vos appareils | Le contrat | Jusqu'à ce que vous les effaciez, ou que le compte soit supprimé |
+| Vos conversations avec Claire (chiffrées) | Les retrouver sur vos appareils ; si la mémoire de Claire est activée, en tirer un court résumé | Le contrat | Jusqu'à ce que vous les effaciez, ou que le compte soit supprimé |
+| La mémoire de Claire (chiffrée) : les informations utiles de vos échanges (situation scolaire, notes, ville, centres d'intérêt, projet, vœux), vos modifications, et un court résumé de vos 5 dernières conversations | Personnaliser les réponses de Claire | Le contrat | Tant que la mémoire est activée et que votre compte existe. L'ancienne valeur d'une information modifiée : 30 jours. L'historique des modifications : 13 mois |
+| Votre liste de formations (chiffrée) | La retrouver sur vos appareils | Le contrat | Tant que votre compte existe |
+| L'état de chaque conversation en cours (chiffré) | Reprendre la conversation où elle s'était arrêtée | Le contrat | Jusqu'à ce que vous effaciez la conversation ou la mémoire, ou que le compte soit supprimé |
 | L'adresse IP et le navigateur d'une connexion | Sécurité | Notre intérêt légitime | Jusqu'à 30 jours après votre dernière visite |
 | Les codes de connexion et les limites d'envoi | Vous connecter, éviter les abus | Notre intérêt légitime | Effacés le lendemain de leur fin |
 | Sans compte : une empreinte de votre adresse IP | Limiter les abus | Notre intérêt légitime | Jusqu'au lendemain |
@@ -35,6 +38,8 @@ Matteo Lepietre, éditeur de Clairière, 153 rue Lamarck, 75018 Paris. Pour tout
 
 **Effacement.** Vous pouvez effacer une conversation, tout votre historique ou votre compte à tout moment, depuis Mon compte. Sans activité pendant 12 mois, votre compte est effacé ; nous vous prévenons par e-mail environ 30 jours avant.
 
+**Mémoire de Claire.** Depuis Mon compte, vous pouvez consulter et modifier ce que Claire a retenu, supprimer une information, effacer la mémoire ou la désactiver. Effacer ou désactiver la mémoire supprime toutes les informations retenues ; votre liste, vos conversations et votre profil sont conservés. Effacer une conversation supprime son résumé, mais pas les informations que Claire en a retenues. Si une conversation est en cours, Claire peut encore utiliser ce qu'elle avait reçu jusqu'à la fin de celle-ci, au plus 2 heures après votre dernier message.
+
 **Sauvegardes.** Une copie de la base est faite chaque jour et gardée 6 jours. Une donnée effacée disparaît donc aussi des sauvegardes en quelques jours.
 
 ## 3. Si vous allez mal
@@ -42,6 +47,8 @@ Matteo Lepietre, éditeur de Clairière, 153 rue Lamarck, 75018 Paris. Pour tout
 Si un message laisse penser que vous allez mal, la conversation **n'est pas enregistrée sur nos serveurs** : elle reste seulement sur votre appareil, et s'efface quand vous vous déconnectez. Nous gardons seulement une empreinte, qui ne permet pas de remonter à vous, pour ne pas l'enregistrer plus tard.
 
 Ce message passe quand même par les services qui rédigent la réponse de Claire (section 4), le temps de vous répondre.
+
+Claire ne retient rien de cette conversation, et ce qu'elle en avait déjà retenu est effacé. Si vous parlez de votre santé, Claire ne retient plus rien de la conversation à partir de ce moment et n'en fait pas de résumé : nous gardons pour cela une empreinte de la conversation, sans son contenu, pendant 13 mois.
 
 Une conversation où vous dites aller mal, ou où vous parlez de votre santé, n'est jamais gardée pour la relecture, même si la case « Aider à améliorer Claire » est cochée. Si cela arrive plus loin dans une conversation, ce qui en avait été gardé est effacé.
 
@@ -54,11 +61,13 @@ Une conversation où vous dites aller mal, ou où vous parlez de votre santé, n
 | Stripe | Le paiement : il reçoit votre carte directement, et votre adresse e-mail | Irlande |
 | Brevo | Envoyer nos e-mails | France et Union européenne |
 | Scaleway | Rédiger les réponses de Claire | France |
-| Mistral AI | Comprendre la question, chercher les fiches, classer le sujet de la question, et rédiger la réponse si Scaleway est indisponible | Union européenne |
+| Mistral AI | Comprendre la question, chercher les fiches, classer le sujet de la question, résumer vos conversations si la mémoire de Claire est activée, et rédiger la réponse si Scaleway est indisponible | Union européenne |
 
 **Vos questions et les réponses passent par Scaleway et Mistral** le temps de vous répondre. Aucun des deux ne s'en sert pour entraîner un modèle. Scaleway déclare ne pas lire, réutiliser ni analyser leur contenu. Mistral peut garder le texte jusqu'à 30 jours pour détecter les abus, puis l'efface.
 
-**Sur le serveur de Claire,** une conversation reste en mémoire 2 heures après votre dernier message, puis disparaît. Nos journaux techniques ne contiennent jamais le texte de vos questions.
+**Ce que Claire a retenu de vous** (section 2) est envoyé avec chaque question à ces mêmes services, le temps de vous répondre, comme la question elle-même. Les résumés de vos conversations sont rédigés par Mistral AI, de la même façon.
+
+**Sur le serveur de Claire,** une conversation reste en mémoire 2 heures après votre dernier message, puis disparaît. Avec un compte, l'état de la conversation en cours est aussi gardé sur nos serveurs (section 2), pour la reprendre plus tard. Nos journaux techniques ne contiennent jamais le texte de vos questions.
 
 **Brevo** garde une copie de nos e-mails, dont les codes de connexion, pendant 1 mois. Il compte les ouvertures de nos e-mails, de façon anonyme, sans les relier à vous. Chaque e-mail contient un lien « Se désabonner » : attention, il bloque alors tous nos e-mails vers votre adresse, y compris les codes de connexion. Si cela vous arrive, écrivez-nous à contact@clairiere.eu.
 
@@ -72,7 +81,7 @@ Une conversation où vous dites aller mal, ou où vous parlez de votre santé, n
 
 ## 5. Qui, chez nous, voit vos données
 
-Seul l'éditeur a accès à un outil d'administration, protégé par un code à usage unique. Il y voit, pour chaque compte : l'adresse e-mail, la classe et la voie, si vous êtes mineur ou majeur, votre offre et les dates. Il ne voit **ni votre prénom, ni votre date de naissance, ni vos conversations** : l'outil n'a pas la clé qui les ouvre. Si la case « Aider à améliorer Claire » est cochée, il lit les échanges gardés pour la relecture (section 4), dont nos règles ont retiré ce qu'elles repèrent, sans pouvoir savoir de quel compte ils viennent : l'outil ne relie jamais un échange gardé à un compte, et chaque lecture est notée dans un journal. Chaque consultation d'un compte est notée dans un journal.
+Seul l'éditeur a accès à un outil d'administration, protégé par un code à usage unique. Il y voit, pour chaque compte : l'adresse e-mail, la classe et la voie, si vous êtes mineur ou majeur, votre offre et les dates. Il ne voit **ni votre prénom, ni votre date de naissance, ni vos conversations, ni la mémoire de Claire, ni votre liste** : l'outil n'a pas la clé qui les ouvre. Si la case « Aider à améliorer Claire » est cochée, il lit les échanges gardés pour la relecture (section 4), dont nos règles ont retiré ce qu'elles repèrent, sans pouvoir savoir de quel compte ils viennent : l'outil ne relie jamais un échange gardé à un compte, et chaque lecture est notée dans un journal. Chaque consultation d'un compte est notée dans un journal.
 
 ## 6. Si vous avez moins de 18 ans
 
@@ -80,9 +89,11 @@ Il faut avoir 15 ans pour créer un compte. Si un parent paie pour vous, il ne v
 
 Avant 18 ans, rien de ce que vous écrivez n'est gardé pour la relecture, sauf si vous cochez vous-même « Aider à améliorer Claire » dans Mon compte.
 
+La mémoire de Claire fonctionne de la même façon à partir de 15 ans : vous pouvez la consulter, la modifier ou la désactiver depuis Mon compte.
+
 ## 7. Sur votre appareil
 
-Le site enregistre sur votre appareil vos questions, vos formations sauvegardées et vos réglages. **Sans compte, rien de cela n'est gardé sur nos serveurs.** Si vous créez un compte ensuite, les conversations de cet appareil y sont ajoutées. Dans Réglages, vous pouvez tout effacer.
+Le site enregistre sur votre appareil vos questions, vos formations sauvegardées et vos réglages. **Sans compte, rien de cela n'est gardé sur nos serveurs, et Claire ne retient rien de vous.** Si vous créez un compte ensuite, les conversations de cet appareil y sont ajoutées ; les formations de cet appareil le sont si vous l'acceptez. Avec un compte, votre liste de formations est gardée sur votre compte. Dans Réglages, vous pouvez tout effacer.
 
 Un cookie garde votre connexion, jusqu'à 30 jours après votre dernière visite. Le site n'utilise aucun outil de mesure d'audience ni aucune publicité. Les seuls cookies sont ceux nécessaires au service, c'est pourquoi il n'y a pas de bandeau à accepter.
 
@@ -90,7 +101,7 @@ Un cookie garde votre connexion, jusqu'à 30 jours après votre dernière visite
 
 Vous pouvez accéder à vos données, les corriger, les effacer, en limiter l'usage, vous opposer à certains usages, les récupérer dans un fichier, et retirer un accord donné.
 
-- **Depuis Mon compte** : corriger votre prénom et votre classe, télécharger vos données, supprimer votre compte.
+- **Depuis Mon compte** : corriger votre prénom et votre classe, consulter et modifier ce que Claire a retenu, désactiver sa mémoire, télécharger vos données, supprimer votre compte.
 - **Par e-mail** : contact@clairiere.eu. Nous répondons sous un mois.
 - **Réclamation** : vous pouvez saisir la CNIL, 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07, ou sur cnil.fr.
 
@@ -98,7 +109,7 @@ Un filtre automatique décide si une question compte dans votre limite, et si el
 
 ## 9. Sécurité
 
-Votre prénom, votre date de naissance et vos conversations sont chiffrés, avec une clé propre à votre compte, elle-même protégée par une clé gardée chez un autre prestataire que la base. Une copie volée de la base seule ne permet donc pas de les lire. Votre adresse e-mail n'est pas chiffrée, pour pouvoir vous écrire.
+Votre prénom, votre date de naissance, vos conversations, la mémoire de Claire et votre liste sont chiffrés, avec une clé propre à votre compte, elle-même protégée par une clé gardée chez un autre prestataire que la base. Une copie volée de la base seule ne permet donc pas de les lire. Votre adresse e-mail n'est pas chiffrée, pour pouvoir vous écrire.
 
 ## 10. Modifications
 

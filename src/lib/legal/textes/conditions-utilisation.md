@@ -17,6 +17,8 @@ Sans compte, vous pouvez essayer Claire, dans une limite de questions par jour.
 
 Le compte se crée avec une adresse e-mail et un code à 6 chiffres, valable 5 minutes. Il n'y a pas de mot de passe. Vous restez connecté jusqu'à 30 jours après votre dernière visite.
 
+Avec un compte, Claire retient les informations utiles de vos échanges pour personnaliser ses réponses, et votre liste de formations vous suit sur vos appareils. Vous pouvez consulter, modifier ou désactiver cette mémoire depuis Mon compte. Sans compte, Claire ne retient rien de vous. Voir la politique de confidentialité.
+
 ## 4. Vos questions
 
 - **Compte gratuit** : 5 questions par semaine. Elles reviennent le samedi à 6 h, heure de Paris.
