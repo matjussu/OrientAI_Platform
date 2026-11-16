@@ -60,7 +60,7 @@ Instants :
    ne s'annule pas (`src/api/v2.py`, `lancer`).
 2. **La réponse est perdue dès que le flux est quitté**, même si l'élève revient avant la fin. Le texte n'existe que dans le
    générateur du flux, qui est refermé (`flux`, trames `sources`, `token`, `done` construites après la fin du fil). Le moteur la
-   garde seulement dans la mémoire de la conversation (2 h), pour le tour suivant.
+   garde seulement dans son état de travail de la conversation (2 h d'inactivité), pour le tour suivant.
 3. **Changer de page dans Clairière coupe le tour** : `useTour` arrête le flux au démontage de la page de conversation
    (`use-tour.ts`, nettoyage de l'effet ; `conversations-context.tsx`, `setActiveId` et `startNewConversation`).
 4. **La question est décomptée à l'envoi (5 → 4), puis rendue quand le flux est quitté avant le texte (→ 5)** : l'élève ne

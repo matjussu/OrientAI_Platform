@@ -1,6 +1,6 @@
 # La réponse ne se perd plus : conception (phase 2, ordre 2026-11-16-1105)
 
-16/11/2026, Claudette 1. **En attente du go de Matteo, relayé par Jarvis : aucun lot n'est commencé.**
+16/11/2026, Claudette 1. **Choix de Matteo le 16/11 (15539) : 1 A, 2 A, 3 A. Go des lots M, S1, S2, S3, relayé par Jarvis.**
 
 | Document | Contenu |
 |---|---|
@@ -33,11 +33,14 @@ Alternatives écartées :
 | Le site seul (pièce 1 sans la pièce 2) | ne couvre ni le rechargement, ni la fermeture, ni l'iPhone, ni le réseau (PHASE1 : 5 cas sur 7) |
 | Annuler le tour côté moteur quand l'élève part | économise le coût, mais la réponse reste perdue : l'inverse de la demande |
 
-La pièce 2 n'ajoute aucune donnée : le moteur garde déjà la réponse 2 h dans la mémoire de la conversation, en mémoire vive, et
-la reprise vit au même endroit et pour la même durée.
+La pièce 2 n'ajoute aucune donnée. Le moteur a déjà la réponse dans son **état de travail** de la conversation (profil déduit,
+derniers messages, chiffres et fiches lus), en mémoire vive, 2 h après le dernier message. La reprise vit au même endroit, 2 h au
+plus après la fin du tour. Cet état de travail n'est pas la conversation de l'élève : la conversation reste dans « Vos questions »
+et, avec un compte, sur nos serveurs, jusqu'à ce qu'il l'efface. Le lendemain, Claire reprend le fil par les 6 derniers messages
+que le site lui renvoie, et, avec un compte, par le profil gardé de la conversation (détail sourcé : message à Jarvis du 16/11, 15539).
 
 **Réserve : un redémarrage du moteur perd les réponses en attente** (relevée par Jarvis le 16/11). Une mise en prod ou une panne
-pendant les 2 h efface la mémoire vive, comme elle efface déjà la mémoire des conversations. C'est rare : une mise en prod du
+pendant les 2 h efface la mémoire vive, comme elle efface déjà l'état de travail du moteur. C'est rare : une mise en prod du
 moteur se fait sur go, quelques fois par semaine au plus (supposé d'après les procédures de prod d'octobre et novembre, non compté). Ce que voit l'élève dans ce cas :
 - jamais « Connexion perdue » ;
 - la ligne « Cette réponse n'a pas pu être retrouvée. Cette question ne compte pas. », et « Reposer la question » ;
