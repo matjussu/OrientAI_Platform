@@ -74,7 +74,10 @@ Instants :
 
 ## 4. Non mesuré
 
-- **Le relais de Vercel** : que la coupure côté élève remonte jusqu'au moteur en prod (en local, `next start` la remonte). La mesure demande un tour réel payant (environ 0,15 USD) et la lecture des journaux Railway, que je n'ai pas en lecture.
+- **Le relais de Vercel** : la coupure côté élève remonte-t-elle jusqu'au moteur en prod ? En local, `next start` la remonte. Un tour réel en visiteur a été joué le 16/11, sur go de Jarvis :
+  - envoi à 11:31:29Z, page fermée à 11:31:37Z, tour `eKHn6Vv7VAv_KKMtUcLIxDA1zRdG9rmV` ;
+  - côté Vercel, le relais a ouvert le flux vers le moteur à 11:31:30.573Z, en 285 ms (journal lu par le connecteur Vercel) ;
+  - côté moteur, la ligne n'a pas été lue : les journaux Railway sont refusés par le garde-fou du poste, à Jarvis comme à moi. **Non mesuré.** La vérification viendra au témoin du lot et au test iPhone.
 - **Safari sur iPhone** : ce que fait réellement une page en arrière-plan (autre appli, verrouillage), à savoir si elle est gelée seulement, si ses connexions sont fermées, ou si l'onglet est rechargé au retour. Seul le proxy a été mesuré ici. Le paquet de test de l'iPhone le mesurera, et la conception ne doit dépendre d'aucune de ces trois issues.
 - **Un vrai onglet en arrière-plan sous Chrome ou Firefox** : supposé sans coupure, car les navigateurs de bureau ne ferment pas les connexions d'un onglet caché. Non mesuré.
 - **La fréquence en prod des tours quittés** : les journaux Railway (`flux_quitte_avant_la_fin_du_tour`) et le compte `abandons` de la console la donneraient. Je n'ai pas accès aux premiers.

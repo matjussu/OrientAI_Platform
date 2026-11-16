@@ -4,6 +4,21 @@ Créé le 15/10/2026 (phase A de l'ordre 2026-10-15-1634) : le dépôt n'en avai
 (`git ls-tree -r --name-only origin/main | grep -i backlog` vide). Chaque item cite la mesure qui l'ouvre. Un item se
 ferme avec la mesure qui le ferme.
 
+## La réponse ne se perd plus (ordre 2026-11-16-1105)
+
+Mesure : `docs/reponse-retrouvee/PHASE1-MESURE.md` (16/11, chaîne locale, 0 USD). Conception et contrat : `docs/reponse-retrouvee/`
+(CONCEPTION.md, CONTRACT.md v0.1, vecteurs). Phase 2 en attente du go de Matteo : rien n'est codé.
+
+| Item | Lot | Mesure qui l'ouvre |
+|---|---|---|
+| Réponse perdue dès que le flux est quitté (autre page de Clairière, rechargement, fermeture, connexion coupée, 2e onglet après fermeture du 1er), alors que le moteur va au bout et que le tour est payé | lots reprise, site et moteur | PHASE1-MESURE.md, section 2 : 7 cas sur 7, `fin_apres_le_flux` et `cout = 1` à chaque fois. Précise la ligne « Question en attente perdue au rechargement » du 15/10 (sous-lot 1c) : la question est sauvegardée, la réponse non |
+| « Connexion perdue » montré après une navigation, un rechargement ou une fermeture, et dans un 2e onglet pendant que le 1er reçoit la réponse | lot reprise, site | PHASE1-MESURE.md, constat 5 ; capture `verify/captures/reponse-retrouvee/phase1/autre_page_clairiere_retour_apres_la_fin.png` |
+| Question décomptée à l'envoi puis rendue quand le flux est quitté avant le texte : l'élève ne paie pas, nous si | décision de Matteo (CONTRACT.md, section 9, question 1) | `reste` 5 / 4 / 5 sur les 7 cas de départ (PHASE1-MESURE.md). Précise « question quittée comptée dès le texte envoyé » (comptes, 05/11) |
+| Le moteur accepte aujourd'hui un billet portant `usage: "reprise"` sur `/v2/answer/stream` (le champ est ignoré) | lot reprise, moteur | vecteur R4 rejoué dans `billets.verifier` de `80bc6c89` : accepté (16/11) ; sans effet tant qu'aucun billet de ce type n'existe |
+| **Non mesuré** : la coupure côté élève remonte-t-elle jusqu'au moteur en prod (relais Vercel), et combien de tours sont quittés par semaine | témoin du lot reprise, test iPhone | tour visiteur réel du 16/11 (`eKHn6Vv7VAv_KKMtUcLIxDA1zRdG9rmV`, quitté à 8 s) : relais Vercel vu (flux ouvert en 285 ms) ; journaux Railway refusés par le garde-fou du poste, à Jarvis comme à moi : ligne du moteur non lue |
+| **Non mesuré** : Safari sur iPhone en arrière-plan (autre appli, verrouillage) : page gelée, connexion fermée ou onglet rechargé | test iPhone de Matteo | seul le proxy Chromium a été mesuré (gel avec et sans coupure TCP) |
+| **Non mesuré** : un vrai onglet en arrière-plan sous Chrome ou Firefox | recette ordinateur | en mode sans écran, l'onglet reste `visible` : instrument non discriminant |
+
 ## Mémoire de l'élève et Ma liste (ordres 2026-11-14-1650 et 2026-11-14-1855)
 
 Conception du 14/11 : `_orientai-ref/memoire-eleve-2026-11-14/` (`PLAN-SITE.md` v4, `RELANCES.md`, `QUESTIONS-SITE.md`, `LEGAL-SITE.md`,
