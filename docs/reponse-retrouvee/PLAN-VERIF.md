@@ -11,7 +11,7 @@ Fichiers prévus : `src/api/v2.py` (`Tour`, `lancer`, producteur, lecteur), `src
 
 | Contrôle | Vecteurs | Rouge sur `main` (80bc6c89) | Levier de sabotage, jamais en prod |
 |---|---|---|---|
-| Règle `usage` sur le flux, la reprise et l'arrêt | R2, R3, R4, A3 | R4 accepté aujourd'hui (B421) ; R2, R3 et A3 n'ont pas de route | `ORIENTIA_SABOTAGE=usage_ignore` : R2 à R4 et A3 repassent |
+| Règle `usage` sur le flux, la reprise et l'arrêt | R2, R3, R4, A3 | R4 accepté aujourd'hui (B439) ; R2, R3 et A3 n'ont pas de route | `ORIENTIA_SABOTAGE=usage_ignore` : R2 à R4 et A3 repassent |
 | Sujet et conversation du tour contrôlés | R5, R7 | pas de route | `reprise_sans_sujet` : R5 rend 200 |
 | États du tour | E1 à E5 | pas de route | `garde_infinie` : E4 rend 200 |
 | Lecture rejouée depuis 0, plusieurs lecteurs | L1 à L4 | `flux` cède, ne range pas | `lecteur_coupe_producteur` : un lecteur fermé arrête le producteur, L2 et L3 rougissent |
