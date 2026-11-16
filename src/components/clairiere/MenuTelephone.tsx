@@ -13,6 +13,7 @@ import { libelleJour } from "@/lib/clairiere/historique"
 import { prenomAffiche } from "@/lib/clairiere/prenom"
 
 import { AvatarPaysage } from "./AvatarPaysage"
+import { LIBELLE_SIGNE, PointSigne, useSigne } from "./SigneReponse"
 import { useCoquille } from "./Coquille"
 import { useGlisser } from "./use-glisser"
 import { useGlisserFeuille, useMouvementFeuille } from "./use-mouvement-menu"
@@ -208,10 +209,7 @@ export function MenuTelephone() {
                   {/* Un lien collé n'a aucune espace : il passe à la ligne n'importe où au lieu de sortir de sa carte (casse 12 du
                       rapport break-ui, ordre 2026-11-11-2131). */}
                   <span style={{ fontSize: "15.5px", fontWeight: "700", lineHeight: "1.3", overflowWrap: "anywhere" }}>{c.title}</span>
-                  <span className="mt-q-suite" style={{ marginTop: "auto", display: "inline-flex", alignItems: "center", gap: "5px", fontSize: "13px", color: "#CFDCC6" }}>
-                    Reprendre
-                    <IcoFlecheDroite taille={14} />
-                  </span>
+                  <SuiteCarte id={c.id} />
                 </Link>
                 </div>
               ))}
@@ -220,5 +218,25 @@ export function MenuTelephone() {
         )}
       </nav>
     </>
+  )
+}
+
+/** Bas d'une carte de « Vos questions récentes » : « Reprendre », ou le signe d'une réponse en cours ou arrivée ailleurs (lot S3). */
+function SuiteCarte({ id }: { id: string }) {
+  const signe = useSigne(id)
+  return (
+    <span className="mt-q-suite" style={{ marginTop: "auto", display: "inline-flex", alignItems: "center", gap: "5px", fontSize: "13px", color: "#CFDCC6" }}>
+      {signe ? (
+        <>
+          <PointSigne signe={signe} />
+          {LIBELLE_SIGNE[signe]}
+        </>
+      ) : (
+        <>
+          Reprendre
+          <IcoFlecheDroite taille={14} />
+        </>
+      )}
+    </span>
   )
 }

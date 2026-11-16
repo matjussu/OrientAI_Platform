@@ -35,7 +35,8 @@ import { PastilleV3 } from "../base/cartes"
 import { ICONES_V3, MOTIFS_ARBRES, Motif } from "../base/motifs"
 import { Coquille, useCoquille } from "../Coquille"
 import { TitrePage } from "../TitrePage"
-import { IcoMenu } from "../icones"
+
+import { IcoMenuSigne } from "../SigneReponse"
 import { useGlisser } from "../use-glisser"
 import { dureeSortie, useSortie } from "./use-sortie"
 
@@ -565,7 +566,7 @@ function PageTel({ page, campagne }: { page: Page; campagne: Campagne | null }) 
     <main id="main-tel" tabIndex={-1} className="lecture" aria-labelledby="ech-titre-tel" style={{ outline: "none", borderRadius: "30px" }}>
       <div style={{ flex: "none", height: "60px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "6px", padding: "0 6px", borderBottom: "1px solid #EDE8DC", position: "relative", zIndex: "3", background: "#FBF9F3" }}>
         <button className="ico" type="button" aria-label="Menu" style={{ width: "44px", height: "44px", color: "#1F3D2B" }} onClick={ouvrirMenu}>
-          <IcoMenu />
+          <IcoMenuSigne />
         </button>
         <h1 id="ech-titre-tel" style={{ margin: "0", flex: "1", minWidth: "0", textAlign: "center", fontSize: "15px", fontWeight: "700" }}>
           Échéances

@@ -459,6 +459,11 @@ export function ToursProvider({ children }: { children: ReactNode }) {
   return <ToursContext value={value}>{children}</ToursContext>
 }
 
+/** Sans fournisseur (un composant rendu seul, dans un test), aucun tour : null au lieu d'une erreur. Pour les signes, lot S3. */
+export function useToursFacultatif() {
+  return useContext(ToursContext)
+}
+
 export function useTours() {
   const ctx = useContext(ToursContext)
   if (!ctx) throw new Error("useTours must be used inside <ToursProvider>")

@@ -69,6 +69,7 @@ const EXCEPTIONS: [string, string, string][] = [
   ["src/styles/clairiere/lot1.css", "animation-delay: calc((var(--d) * .9 - 2) * 1s)", "décalage de l'éclosion, en secondes du cycle de 2 s"],
   ["src/styles/clairiere/lot1.css", "soleil-pulse 2s", "pulsation du soleil, même cycle de 2 s"],
   ["src/styles/clairiere/lot1.css", "reflet 1.8s linear", "reflet de l'étape en cours, recopié du prototype (l. 486-488) : un balayage continu"],
+  ["src/styles/clairiere/signe-reponse.css", "soleil-pulse 2s", "signe « Claire répond » (contrat de reprise, 7.7) : la pulsation du soleil de lot1.css, même cycle de 2 s"],
 ]
 
 const fichiers = (dossier: string, ext: RegExp): string[] =>

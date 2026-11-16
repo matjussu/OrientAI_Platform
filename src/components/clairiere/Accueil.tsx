@@ -19,7 +19,8 @@ import { FondV3, RaccourcisV3, useAppuiTel } from "./accueil-v3/AccueilV3"
 import { FriseEchelle } from "./accueil-v3/FriseEchelle"
 import { useCoquille } from "./Coquille"
 import { Grain, Halo } from "./Decor"
-import { IcoChevron, IcoEnvoyer, IcoMenu, IcoMicro, IcoReplier, IcoVerifie } from "./icones"
+import { IcoChevron, IcoEnvoyer, IcoMicro, IcoReplier, IcoVerifie } from "./icones"
+import { IcoMenuSigne } from "./SigneReponse"
 import { Raccourcis } from "./Raccourcis"
 import { useApresHydratation } from "./use-apres-hydratation"
 import { useClavierCouvrant } from "./use-clavier"
@@ -290,7 +291,7 @@ export function AccueilTel({ onSubmit }: Props) {
 
       <div style={{ position: "relative", height: "60px", flex: "none", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 6px" }}>
         <button className="ico" type="button" aria-label="Menu" style={{ width: "44px", height: "44px", color: "#F4F1E8" }} onClick={ouvrirMenu}>
-          <IcoMenu />
+          <IcoMenuSigne />
         </button>
         <Link href="/" aria-label="Clairière, accueil" style={{ display: "flex" }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- logo officiel servi tel quel, tailles de l'atelier */}

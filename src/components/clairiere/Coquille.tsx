@@ -17,7 +17,8 @@ import "@/styles/clairiere/barre-v3.css"
 import { BarreLaterale } from "./BarreLaterale"
 import { MenuTelephone } from "./MenuTelephone"
 import { PlaceRepli } from "./PlaceRepli"
-import { IcoMenu } from "./icones"
+
+import { IcoMenuSigne } from "./SigneReponse"
 import { ViewTransition } from "./ViewTransition"
 
 /**
@@ -275,7 +276,7 @@ function CoquilleAncienneCorps({ titre, children }: { titre: string; children: R
           </div>
           <div className="cq-u-tete-tel">
             <button className="ico" type="button" aria-label="Menu" style={{ width: "44px", height: "44px", color: "#1F3D2B" }} onClick={ouvrirMenu}>
-              <IcoMenu />
+              <IcoMenuSigne />
             </button>
             <h2>{titre}</h2>
             <span aria-hidden="true" style={{ width: "44px", height: "44px", flex: "none" }} />

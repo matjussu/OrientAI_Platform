@@ -1,0 +1,26 @@
+/* Signe d'une réponse en cours ou arrivée ailleurs (SigneReponse.tsx ; contrat de reprise, 7.7 ; choix 3 A de Matteo, 15539).
+   Le point prend le soleil de la barre (--b-soleil, #F6C445), déjà celui de la conversation active. Un élément non textuel doit tenir
+   3:1 (WCAG 1.4.11) ; axe ne le mesure pas, les rapports ci-dessous sont calculés (formule WCAG, 16/11). */
+.signe-point { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #F6C445; flex: none; }
+/* Claire répond : un anneau, qui pulse comme le soleil de la charte (`soleil-pulse`, lot1.css, cycle de 2 s et sa courbe). Nouvelle
+   réponse : un point plein. Les deux se distinguent à l'arrêt, donc aussi en mouvement réduit (oracle vision du 16/11 : deux points
+   pleins identiques sur la capture de l'ordinateur). */
+/* 10 px pour l'anneau : à 8 px, un trait de 2 px se lit comme un point plein à l'échelle 1 (capture du 16/11, mesurée pixel par pixel). */
+.signe-point[data-signe="repond"] { width: 10px; height: 10px; background: transparent; box-shadow: inset 0 0 0 2px #F6C445; animation: soleil-pulse 2s var(--c-sortie) infinite; }
+@media (prefers-reduced-motion: reduce) { .signe-point[data-signe="repond"] { animation: none; } }
+
+/* Barre latérale de l'ordinateur : le point à droite du titre, le titre se resserre pour ne jamais passer dessous. */
+.side .hist a[data-signe] { position: relative; padding-right: 26px; }
+/* Centré par la marge, pas par `transform` : la pulsation anime `transform` et l'écraserait. */
+.side .hist a[data-signe] > .signe-point { position: absolute; right: 10px; top: 50%; margin-top: -4px; }
+.side .hist a[data-signe] > .signe-point[data-signe="repond"] { right: 9px; margin-top: -5px; }
+
+/* Bouton du menu au téléphone : le point sur le coin de l'icône, de la couleur de l'icône. Mesuré le 16/11 : le soleil sur l'en-tête
+   clair (#F4F1E8) ne fait que 1,44:1, sous les 3:1 d'un élément non textuel ; la couleur de l'icône contraste déjà avec chaque en-tête
+   (#1F3D2B sur les pages claires, #F4F1E8 sur l'accueil sombre). Soleil : 8,2:1 sur la barre (#14352A), 6,7:1 dans le menu (#224331). */
+.signe-menu { position: relative; display: inline-flex; }
+.signe-menu > .signe-point { position: absolute; top: -1px; right: -3px; background: currentColor; }
+.signe-menu > .signe-point[data-signe="repond"] { background: transparent; box-shadow: inset 0 0 0 2px currentColor; }
+
+/* Carte de « Vos questions récentes » au téléphone : le point devant le libellé qui remplace « Reprendre ». */
+.mt-q-suite > .signe-point { margin-right: 2px; }
