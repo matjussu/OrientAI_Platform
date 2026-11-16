@@ -6,6 +6,7 @@ import { ConversationsProvider } from "@/contexts/conversations-context"
 import { DroitsProvider } from "@/contexts/droits-context"
 import { PossibilitesProvider } from "@/contexts/possibilites-context"
 import { ProfileProvider } from "@/contexts/profile-context"
+import { ToursProvider } from "@/contexts/tours-context"
 import { apercu, BASE_APERCU } from "@/lib/apercu"
 
 import "./globals.css"
@@ -42,7 +43,9 @@ export default function RootLayout({
           <CompletionsProvider>
             <ConversationsProvider>
               <PossibilitesProvider>
-                <DroitsProvider>{children}</DroitsProvider>
+                <DroitsProvider>
+                  <ToursProvider>{children}</ToursProvider>
+                </DroitsProvider>
               </PossibilitesProvider>
             </ConversationsProvider>
           </CompletionsProvider>

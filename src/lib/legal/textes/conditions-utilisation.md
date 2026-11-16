@@ -23,7 +23,7 @@ Avec un compte, Claire retient les informations utiles de vos échanges pour per
 
 - **Compte gratuit** : 5 questions par semaine. Elles reviennent le samedi à 6 h, heure de Paris.
 - Une salutation, une question hors du sujet de l'orientation, une panne de notre côté et un message de détresse ne comptent pas.
-- Une question compte dès qu'une partie de la réponse vous a été envoyée, même si vous quittez la page avant la fin.
+- Une question compte quand Claire a fini de vous répondre, même si vous avez quitté la page : sa réponse vous attend 2 heures. Une question arrêtée avant la réponse, ou dont la réponse n'a pas pu être retrouvée, ne compte pas.
 - Claire répond à une question à la fois par compte.
 - **Premium et Pack Parcoursup** : pas de limite de questions par semaine. Voir les conditions de vente.
 

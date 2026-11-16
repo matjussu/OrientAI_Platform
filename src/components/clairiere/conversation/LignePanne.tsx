@@ -11,7 +11,7 @@ import type { ReactNode } from "react"
  * `vide` (réponse vide, trame REPONSE_VIDE ou `done` sans texte) n'a pas d'écran : il prend la ligne de 4.3, le tour n'a
  * rien rendu côté Claire.
  */
-export type GenrePanne = "reseau" | "indisponible" | "arretee" | "vide"
+export type GenrePanne = "reseau" | "indisponible" | "arretee" | "vide" | "attente_reseau" | "introuvable" | "perdue"
 
 const trace = (enfants: ReactNode) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -45,11 +45,17 @@ export const IcoReessayer = () =>
     </>,
   )
 
-const TEXTES: Record<GenrePanne, { icone: ReactNode; phrase: string; bouton: string }> = {
+// Contrat de reprise (docs/reponse-retrouvee/CONTRACT.md, 7.4), textes au ton d'entreprise, au vous (Matteo 15467) :
+// `attente_reseau` sans bouton, la réponse revient seule au retour du réseau ; `introuvable` rejoue la question en tour neuf.
+const TEXTES: Record<GenrePanne, { icone: ReactNode; phrase: string; bouton: string | null }> = {
   reseau: { icone: RESEAU, phrase: "Connexion perdue. Vérifiez votre connexion : votre question est sauvegardée.", bouton: "Réessayer" },
   indisponible: { icone: HORLOGE, phrase: "Claire ne répond pas pour le moment. Réessayez dans un instant.", bouton: "Réessayer" },
   vide: { icone: HORLOGE, phrase: "Claire ne répond pas pour le moment. Réessayez dans un instant.", bouton: "Réessayer" },
   arretee: { icone: ARRET, phrase: "Vous avez arrêté la réponse.", bouton: "Relancer" },
+  attente_reseau: { icone: RESEAU, phrase: "Connexion perdue. La réponse s'affichera au retour du réseau.", bouton: null },
+  introuvable: { icone: HORLOGE, phrase: "Cette réponse n'a pas pu être retrouvée. Cette question ne compte pas.", bouton: "Reposer la question" },
+  // Le site ne sait pas si la question a compté (reprise coupée, comptes fermés) : la ligne n'en dit rien (relecture du 16/11, constat 5).
+  perdue: { icone: HORLOGE, phrase: "Cette réponse n'a pas pu être retrouvée.", bouton: "Reposer la question" },
 }
 
 /** Ligne `.panne` dans le fil ; `onReessayer` rejoue la même question. */
@@ -61,10 +67,12 @@ export function LignePanne({ genre, onReessayer }: { genre: GenrePanne; onReessa
         {t.icone}
         <span>{t.phrase}</span>
       </p>
-      <button className="btn-reessayer" type="button" onClick={onReessayer}>
-        <IcoReessayer />
-        {t.bouton}
-      </button>
+      {t.bouton && (
+        <button className="btn-reessayer" type="button" onClick={onReessayer}>
+          <IcoReessayer />
+          {t.bouton}
+        </button>
+      )}
     </div>
   )
 }

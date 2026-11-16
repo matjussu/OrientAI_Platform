@@ -20,6 +20,7 @@ import { lireProfil } from "./profil"
 import { reglages } from "./reglages"
 import { sabotage } from "./sabotage"
 import { compteurActif } from "./interrupteur"
+import { repriseOuverte } from "@/lib/reprise/interrupteur"
 import { ecarterSansCasser } from "./copies"
 import { etatRelecture, relectureOuverte } from "./relecture"
 
@@ -118,6 +119,62 @@ async function solderPannes(c: Client, sujet: string | null, minutes: number): P
   // Soldé en panne, sans avis : on ne sait pas s'il était sensible. Les copies de sa conversation partent (contrat, 12.4).
   for (const t of rows) if (t.conversation_hache) await ecarterSansCasser(c, t.conversation_hache)
   return rows.length
+}
+
+export type IssueIntrouvable = "rien" | "en_preparation" | "panne" | "rendue"
+
+/**
+ * Contrat de reprise, 6.1 : le moteur ne retrouve pas ce tour. Une question ne reste jamais comptée sans que sa réponse ait pu être
+ * retrouvée, et ne devient jamais gratuite par une reprise (relecture indépendante du 16/11, trois scénarios reproduits) :
+ * - `reserve` : le relais n'a pas encore lancé le tour au moteur ; rien n'est soldé, la reprise est à refaire (`en_preparation`) ;
+ * - `lance` : le moteur a rangé le tour avant que le relais ne le marque lancé (OrientIA `demarrer_production`, appelé avant la réponse
+ *   du flux) ; s'il ne le connaît plus, il a redémarré, et aucun avis ne viendra : panne tout de suite ;
+ * - `solde`, compté, texte jamais parti : la question est rendue ;
+ * et toujours sous LA conversation du tour : une reprise envoyée sous une autre conversation reçoit aussi « inconnu », et ne solde rien.
+ * Un tour arrêté répond `TOUR_ARRETE` au relais, qui n'appelle pas cette fonction. Le plafond des visiteurs suit le coût (revue du 05/11).
+ * `compte` : la question compte-t-elle après coup ; `null` si le site n'en sait rien (comptes fermés, tour inconnu de la base).
+ */
+export async function solderIntrouvable(tourId: string, cid: string): Promise<{ issue: IssueIntrouvable; compte: boolean | null }> {
+  if (!compteurActif() || !repriseOuverte()) return { issue: "rien", compte: null }
+  return transaction(async (c) => {
+    await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [tourId])
+    // `perime` : réservé depuis plus que le délai de panne. Le relais est mort entre la réservation et l'appel au moteur ; sans cette borne,
+    // le client relançait « en préparation » sans fin, et un visiteur n'était soldé qu'à la tâche quotidienne (contre-relecture du 16/11).
+    const { rows } = await c.query<LigneTour & { commercial: number | null; texte_envoye: boolean; rendue_introuvable_le: Date | null; perime: boolean }>(
+      "SELECT *, cree_le < now() - ($2 || ' minutes')::interval AS perime FROM tours WHERE tour_id = $1 FOR UPDATE",
+      [tourId, String(reglages().soldePanneMinutes)],
+    )
+    const t = rows[0]
+    if (!t) return { issue: "rien" as const, compte: null }
+    const compteAvant = t.etat === "solde" ? t.commercial === 1 : t.etat === "panne" || t.etat === "rendu" ? false : null
+    if (t.conversation_hache !== hacher(cid) && !sabotage("introuvable_sans_conversation")) return { issue: "rien" as const, compte: compteAvant }
+    if (t.etat === "reserve" && !t.perime && !sabotage("introuvable_reserve_solde")) return { issue: "en_preparation" as const, compte: null }
+    if (t.etat === "reserve" || t.etat === "lance") {
+      await c.query("UPDATE tours SET etat = 'panne', commercial = 0, solde_le = now() WHERE tour_id = $1", [tourId])
+      await rendreReservations(c, t, { commercial: true, cout: t.etat !== "lance", plafond: t.etat !== "lance" })
+      if (t.conversation_hache) await ecarterSansCasser(c, t.conversation_hache)
+      return { issue: "panne" as const, compte: false }
+    }
+    const aRendre = t.etat === "solde" && t.commercial === 1 && !t.texte_envoye && !t.rendue_introuvable_le
+    if (!aRendre || sabotage("introuvable_sans_rendu")) return { issue: "rien" as const, compte: compteAvant }
+    if (t.fenetre) await rendreQuota(c, t.sujet, t.fenetre)
+    await c.query("UPDATE tours SET commercial = 0, rendue_introuvable_le = now() WHERE tour_id = $1", [tourId])
+    return { issue: "rendue" as const, compte: false }
+  })
+}
+
+/** Ce que la base sait du décompte de ce tour, sans rien écrire (reprise coupée) : vrai, faux, ou `null` si elle n'en sait rien. */
+export async function questionCompte(tourId: string): Promise<boolean | null> {
+  if (!compteurActif() || !repriseOuverte()) return null
+  const { rows } = await base().query<{ etat: string; commercial: number | null }>("SELECT etat, commercial FROM tours WHERE tour_id = $1", [tourId])
+  const t = rows[0]
+  return !t ? null : t.etat === "solde" ? t.commercial === 1 : t.etat === "panne" || t.etat === "rendu" ? false : null
+}
+
+/** Contrat de reprise, 6.1 : une reprise a livré la trame du texte. « Jamais rendue si lue » : la règle introuvable ne la rendra plus. */
+export async function noterTexteLivre(tourId: string): Promise<void> {
+  if (!compteurActif() || !repriseOuverte() || sabotage("texte_jamais_note")) return
+  await base().query("UPDATE tours SET texte_envoye = true, texte_livre_le = COALESCE(texte_livre_le, now()) WHERE tour_id = $1", [tourId])
 }
 
 /** Pour une tâche planifiée : les sujets qui ne reviennent pas gardent sinon leurs réservations. */
@@ -336,6 +393,10 @@ export async function solderAvis(a: Avis, apres?: (c: PoolClient, t: LigneTour) 
       }
       return "deja"
     }
+    // Contrat de reprise, 6.1 : la règle « réponse introuvable » lit si le texte est parti. Colonne de la migration 0015, écrite seulement
+    // reprise ouverte, la migration étant jouée avant l'allumage.
+    // Une reprise qui a déjà livré le texte (`texte_livre_le`) l'emporte sur un avis arrivé après elle (avis relancé).
+    if (repriseOuverte()) await c.query("UPDATE tours SET texte_envoye = ($2 OR texte_livre_le IS NOT NULL) WHERE tour_id = $1", [a.tour_id, a.texte_envoye === true && !sabotage("texte_jamais_note")])
     if (avant[0]?.etat === "rendu") await recompter(c, t, s)
     // Le plafond des visiteurs borne la dépense, pas la question de l'élève : il suit le coût. Avant la revue du 05/11, il suivait le compteur commercial : quitter le flux le rendait.
     else await rendreReservations(c, t, { commercial: s.commercial === 0, cout: s.cout === 0, plafond: s.cout === 0 })

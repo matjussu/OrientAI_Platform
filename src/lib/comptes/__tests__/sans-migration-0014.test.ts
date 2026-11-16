@@ -11,7 +11,7 @@ import { createHmac } from "node:crypto"
 
 import { apresAvisMemoire, recevoirMemoire } from "../reception-memoire"
 import { passerTacheQuotidienne } from "../taches"
-import { creerBaseDeTest, DEFAIRE_0014, monterEnv } from "./base-test"
+import { creerBaseDeTest, DEFAIRE_0014, DEFAIRE_0015, monterEnv } from "./base-test"
 import { appeler, inscrire } from "./parcours"
 
 let supprimer: () => Promise<void>
@@ -19,6 +19,7 @@ beforeAll(async () => {
   const b = await creerBaseDeTest()
   supprimer = b.supprimer
   monterEnv(b.url)
+  await base().query(DEFAIRE_0015)
   await base().query(DEFAIRE_0014)
   process.env.CLAIRIERE_MEMOIRE = "on"
 }, 60_000)

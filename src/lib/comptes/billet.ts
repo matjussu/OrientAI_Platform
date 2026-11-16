@@ -43,6 +43,8 @@ export interface DemandeBillet {
    * facultatif, absent = faux, et le moteur ne copie jamais sans lui. Jamais levé pour un visiteur ni un témoin (vecteurs BR5, BR6).
    */
   relecture?: boolean
+  /** Contrat de reprise, 4.2 et 4.3 : absent pour un envoi ; `reprise` ou `arret` pour ces routes du moteur, qui refusent tout autre billet. */
+  usage?: "reprise" | "arret"
   maintenant?: number
 }
 
@@ -67,6 +69,7 @@ export function billetDuTour(d: DemandeBillet): BilletSigne {
     ...(d.motifPause ? { motif_pause: d.motifPause } : {}),
     ...(d.sansCerveau ? { sans_cerveau: true } : {}),
     ...(d.relecture !== undefined ? { relecture: d.relecture && d.classe !== "sans_compte" && d.classe !== "temoin" } : {}),
+    ...(d.usage ? { usage: d.usage } : {}),
   }
   return { billet: signerBillet(charge, secret), tourId, sujet }
 }

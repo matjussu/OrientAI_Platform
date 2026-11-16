@@ -1,0 +1,449 @@
+{
+  "duree_s": 40,
+  "depart_s": 8,
+  "retour_tard_s": 55,
+  "retour_tot_s": 20,
+  "cas": {
+    "temoin_reste_sur_la_page": {
+      "notes": {},
+      "reste_avant": 5,
+      "reste_pendant": 4,
+      "retour_a_s": 58.7,
+      "au_retour": {
+        "url": "/conversation/df0ad6a8-12cf-4dd0-bce4-1ccd8f45449b",
+        "reponse_visible": true,
+        "attente_visible": false,
+        "sauvegardee_visible": false,
+        "connexion_perdue_visible": false,
+        "panne": [],
+        "messages_ranges": [
+          "user",
+          "assistant"
+        ]
+      },
+      "tours": 1,
+      "solde": {
+        "etat": "solde",
+        "fin": "normale",
+        "commercial": 1,
+        "cout": 1,
+        "cout_usd": 0.021
+      },
+      "moteur": [
+        "ligne_de_tour:RuntimeError",
+        "ligne_de_tour"
+      ],
+      "reste_apres": 4,
+      "erreurs_console": [
+        "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+      ]
+    },
+    "autre_page_clairiere_retour_apres_la_fin": {
+      "notes": {},
+      "reste_avant": 5,
+      "reste_pendant": 4,
+      "retour_a_s": 58.9,
+      "au_retour": {
+        "url": "/conversation/b3764051-03ac-42c6-9f56-d67bceaf1317",
+        "reponse_visible": false,
+        "attente_visible": false,
+        "sauvegardee_visible": true,
+        "connexion_perdue_visible": true,
+        "panne": [
+          "Connexion perdue. Vérifiez votre connexion : votre question est sauvegardée.\n\nRéessayer",
+          "Connexion perdue. Vérifiez votre connexion : votre question est sauvegardée."
+        ],
+        "messages_ranges": [
+          "user"
+        ]
+      },
+      "tours": 1,
+      "solde": {
+        "etat": "solde",
+        "fin": "quitte",
+        "commercial": 0,
+        "cout": 1,
+        "cout_usd": 0.021
+      },
+      "moteur": [
+        "ligne_de_tour:RuntimeError",
+        "flux_quitte_avant_la_fin_du_tour",
+        "fin_apres_le_flux"
+      ],
+      "reste_apres": 5,
+      "erreurs_console": [
+        "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+      ]
+    },
+    "autre_page_clairiere_retour_avant_la_fin": {
+      "notes": {},
+      "reste_avant": 5,
+      "reste_pendant": 4,
+      "retour_a_s": 22,
+      "au_retour": {
+        "url": "/conversation/4ff85bf7-6736-48f8-803a-50e19468d287",
+        "reponse_visible": false,
+        "attente_visible": false,
+        "sauvegardee_visible": true,
+        "connexion_perdue_visible": true,
+        "panne": [
+          "Connexion perdue. Vérifiez votre connexion : votre question est sauvegardée.\n\nRéessayer",
+          "Connexion perdue. Vérifiez votre connexion : votre question est sauvegardée."
+        ],
+        "messages_ranges": [
+          "user"
+        ]
+      },
+      "tours": 1,
+      "solde": {
+        "etat": "solde",
+        "fin": "quitte",
+        "commercial": 0,
+        "cout": 1,
+        "cout_usd": 0.021
+      },
+      "moteur": [
+        "ligne_de_tour:RuntimeError",
+        "flux_quitte_avant_la_fin_du_tour",
+        "fin_apres_le_flux"
+      ],
+      "reste_apres": 5,
+      "erreurs_console": [
+        "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+      ]
+    },
+    "autre_onglet_au_premier_plan": {
+      "notes": {
+        "geste": "visibilité de l'onglet de la conversation pendant le départ : visible"
+      },
+      "reste_avant": 5,
+      "reste_pendant": 4,
+      "retour_a_s": 57,
+      "au_retour": {
+        "url": "/conversation/575854b9-d92d-4f81-905b-a58f02689f95",
+        "reponse_visible": true,
+        "attente_visible": false,
+        "sauvegardee_visible": false,
+        "connexion_perdue_visible": false,
+        "panne": [],
+        "messages_ranges": [
+          "user",
+          "assistant"
+        ]
+      },
+      "tours": 1,
+      "solde": {
+        "etat": "solde",
+        "fin": "normale",
+        "commercial": 1,
+        "cout": 1,
+        "cout_usd": 0.021
+      },
+      "moteur": [
+        "ligne_de_tour:RuntimeError",
+        "ligne_de_tour"
+      ],
+      "reste_apres": 4,
+      "erreurs_console": [
+        "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+      ]
+    },
+    "gel_de_la_page_proxy_ios": {
+      "notes": {},
+      "reste_avant": 5,
+      "reste_pendant": 4,
+      "retour_a_s": 59,
+      "au_retour": {
+        "url": "/conversation/64b081b3-cb2a-4fa8-94ad-285bcf5c1b94",
+        "reponse_visible": true,
+        "attente_visible": false,
+        "sauvegardee_visible": false,
+        "connexion_perdue_visible": false,
+        "panne": [],
+        "messages_ranges": [
+          "user",
+          "assistant"
+        ]
+      },
+      "tours": 1,
+      "solde": {
+        "etat": "solde",
+        "fin": "normale",
+        "commercial": 1,
+        "cout": 1,
+        "cout_usd": 0.021
+      },
+      "moteur": [
+        "ligne_de_tour:RuntimeError",
+        "ligne_de_tour"
+      ],
+      "reste_apres": 4,
+      "erreurs_console": [
+        "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+      ]
+    },
+    "gel_et_reseau_coupe_proxy_ios": {
+      "notes": {},
+      "reste_avant": 5,
+      "reste_pendant": 4,
+      "retour_a_s": 59,
+      "au_retour": {
+        "url": "/conversation/98cda7a6-795c-4e0f-bf95-ed1fa6a7426a",
+        "reponse_visible": true,
+        "attente_visible": false,
+        "sauvegardee_visible": false,
+        "connexion_perdue_visible": false,
+        "panne": [],
+        "messages_ranges": [
+          "user",
+          "assistant"
+        ]
+      },
+      "tours": 1,
+      "solde": {
+        "etat": "solde",
+        "fin": "normale",
+        "commercial": 1,
+        "cout": 1,
+        "cout_usd": 0.021
+      },
+      "moteur": [
+        "ligne_de_tour:RuntimeError",
+        "ligne_de_tour"
+      ],
+      "reste_apres": 4,
+      "erreurs_console": [
+        "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+        "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+        "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+        "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+        "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      ]
+    },
+    "rechargement": {
+      "notes": {},
+      "reste_avant": 5,
+      "reste_pendant": 4,
+      "retour_a_s": 58.7,
+      "au_retour": {
+        "url": "/conversation/fd53ae68-3f67-450b-9c38-d8963e975f97",
+        "reponse_visible": false,
+        "attente_visible": false,
+        "sauvegardee_visible": true,
+        "connexion_perdue_visible": true,
+        "panne": [
+          "Connexion perdue. Vérifiez votre connexion : votre question est sauvegardée.\n\nRéessayer",
+          "Connexion perdue. Vérifiez votre connexion : votre question est sauvegardée."
+        ],
+        "messages_ranges": [
+          "user"
+        ]
+      },
+      "tours": 1,
+      "solde": {
+        "etat": "solde",
+        "fin": "quitte",
+        "commercial": 0,
+        "cout": 1,
+        "cout_usd": 0.021
+      },
+      "moteur": [
+        "ligne_de_tour:RuntimeError",
+        "flux_quitte_avant_la_fin_du_tour",
+        "fin_apres_le_flux"
+      ],
+      "reste_apres": 5,
+      "erreurs_console": [
+        "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+      ]
+    },
+    "fermeture_puis_reouverture": {
+      "notes": {},
+      "reste_avant": 5,
+      "reste_pendant": 4,
+      "retour_a_s": 59.1,
+      "au_retour": {
+        "url": "/conversation/eba35208-7624-4965-8a09-5a36961b9fb9",
+        "reponse_visible": false,
+        "attente_visible": false,
+        "sauvegardee_visible": true,
+        "connexion_perdue_visible": true,
+        "panne": [
+          "Connexion perdue. Vérifiez votre connexion : votre question est sauvegardée.\n\nRéessayer",
+          "Connexion perdue. Vérifiez votre connexion : votre question est sauvegardée."
+        ],
+        "messages_ranges": [
+          "user"
+        ]
+      },
+      "tours": 1,
+      "solde": {
+        "etat": "solde",
+        "fin": "quitte",
+        "commercial": 0,
+        "cout": 1,
+        "cout_usd": 0.021
+      },
+      "moteur": [
+        "ligne_de_tour:RuntimeError",
+        "flux_quitte_avant_la_fin_du_tour",
+        "fin_apres_le_flux"
+      ],
+      "reste_apres": 5,
+      "erreurs_console": [
+        "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+      ]
+    },
+    "reseau_coupe_20s_puis_revenu": {
+      "notes": {},
+      "reste_avant": 5,
+      "reste_pendant": 4,
+      "retour_a_s": 56.8,
+      "au_retour": {
+        "url": "/conversation/d455e1ab-2fbc-4805-a137-4c4bdab877a8",
+        "reponse_visible": true,
+        "attente_visible": false,
+        "sauvegardee_visible": false,
+        "connexion_perdue_visible": false,
+        "panne": [],
+        "messages_ranges": [
+          "user",
+          "assistant"
+        ]
+      },
+      "tours": 1,
+      "solde": {
+        "etat": "solde",
+        "fin": "normale",
+        "commercial": 1,
+        "cout": 1,
+        "cout_usd": 0.021
+      },
+      "moteur": [
+        "ligne_de_tour:RuntimeError",
+        "ligne_de_tour"
+      ],
+      "reste_apres": 4,
+      "erreurs_console": [
+        "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+      ]
+    },
+    "deux_onglets_le_premier_reste": {
+      "notes": {
+        "second_pendant": {
+          "url": "/conversation/586dab44-0da6-4088-b778-35c78900470d",
+          "reponse_visible": false,
+          "attente_visible": false,
+          "sauvegardee_visible": true,
+          "connexion_perdue_visible": true,
+          "panne": [
+            "Connexion perdue. Vérifiez votre connexion : votre question est sauvegardée.\n\nRéessayer",
+            "Connexion perdue. Vérifiez votre connexion : votre question est sauvegardée."
+          ],
+          "messages_ranges": [
+            "user"
+          ]
+        },
+        "premier_apres": {
+          "url": "/conversation/586dab44-0da6-4088-b778-35c78900470d",
+          "reponse_visible": true,
+          "attente_visible": false,
+          "sauvegardee_visible": false,
+          "connexion_perdue_visible": false,
+          "panne": [],
+          "messages_ranges": [
+            "user",
+            "assistant"
+          ]
+        }
+      },
+      "reste_avant": 5,
+      "reste_pendant": 4,
+      "retour_a_s": 56.9,
+      "au_retour": {
+        "url": "/conversation/586dab44-0da6-4088-b778-35c78900470d",
+        "reponse_visible": true,
+        "attente_visible": false,
+        "sauvegardee_visible": false,
+        "connexion_perdue_visible": false,
+        "panne": [],
+        "messages_ranges": [
+          "user",
+          "assistant"
+        ]
+      },
+      "tours": 1,
+      "solde": {
+        "etat": "solde",
+        "fin": "normale",
+        "commercial": 1,
+        "cout": 1,
+        "cout_usd": 0.021
+      },
+      "moteur": [
+        "ligne_de_tour:RuntimeError",
+        "ligne_de_tour"
+      ],
+      "reste_apres": 4,
+      "erreurs_console": [
+        "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+      ]
+    },
+    "deux_onglets_le_premier_ferme": {
+      "notes": {
+        "second_apres_fermeture": {
+          "url": "/conversation/ebf3ca81-b99b-4fa5-89a5-20e7bb9303dc",
+          "reponse_visible": false,
+          "attente_visible": false,
+          "sauvegardee_visible": true,
+          "connexion_perdue_visible": true,
+          "panne": [
+            "Connexion perdue. Vérifiez votre connexion : votre question est sauvegardée.\n\nRéessayer",
+            "Connexion perdue. Vérifiez votre connexion : votre question est sauvegardée."
+          ],
+          "messages_ranges": [
+            "user"
+          ]
+        }
+      },
+      "reste_avant": 5,
+      "reste_pendant": 4,
+      "retour_a_s": 56.9,
+      "au_retour": {
+        "url": "/conversation/ebf3ca81-b99b-4fa5-89a5-20e7bb9303dc",
+        "reponse_visible": false,
+        "attente_visible": false,
+        "sauvegardee_visible": true,
+        "connexion_perdue_visible": true,
+        "panne": [
+          "Connexion perdue. Vérifiez votre connexion : votre question est sauvegardée.\n\nRéessayer",
+          "Connexion perdue. Vérifiez votre connexion : votre question est sauvegardée."
+        ],
+        "messages_ranges": [
+          "user"
+        ]
+      },
+      "tours": 1,
+      "solde": {
+        "etat": "solde",
+        "fin": "quitte",
+        "commercial": 0,
+        "cout": 1,
+        "cout_usd": 0.021
+      },
+      "moteur": [
+        "ligne_de_tour:RuntimeError",
+        "flux_quitte_avant_la_fin_du_tour",
+        "fin_apres_le_flux"
+      ],
+      "reste_apres": 5,
+      "erreurs_console": [
+        "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+      ]
+    }
+  },
+  "commits": {
+    "moteur": "80bc6c89",
+    "site": "0196d66b"
+  }
+}

@@ -27,6 +27,20 @@ export function effacerTout(stockage: Storage = window.localStorage): string[] {
   return restees
 }
 
+/**
+ * Signal émis AVANT de vider l'appareil : les tours en vol se coupent (tours-context.tsx) et le stockage se fige (conversations-context.tsx).
+ * Sans lui, une réponse arrivée entre l'effacement et la navigation réécrivait l'historique sur l'appareil vidé (relecture du 16/11,
+ * constat 6 : depuis le lot S1, un tour survit à la page qui l'a lancé).
+ */
+export const QUITTER_APPAREIL = "clairiere:quitter-appareil"
+const signalerQuitter = () => {
+  try {
+    window.dispatchEvent(new Event(QUITTER_APPAREIL))
+  } catch {
+    // Pas de fenêtre (tests sans DOM) : rien à couper.
+  }
+}
+
 export type FinDeCompte = "hors_ligne" | "efface"
 const CLE_AU_REVOIR = "clairiere_au_revoir"
 
@@ -35,6 +49,7 @@ const CLE_AU_REVOIR = "clairiere_au_revoir"
  * plus rien », et le prochain changement les réécrivait, sans marque, donc importables par le compte suivant (recette du 05/11, mesuré dans `appareil-partage.test.tsx`). L'écran de fin se retrouve par la session de l'onglet.
  */
 export function quitterAppareil(fin: FinDeCompte, aller: (chemin: string) => void = (c) => window.location.assign(c)): void {
+  signalerQuitter()
   effacerTout()
   try {
     window.sessionStorage.setItem(CLE_AU_REVOIR, fin)
@@ -46,6 +61,7 @@ export function quitterAppareil(fin: FinDeCompte, aller: (chemin: string) => voi
 
 /** Depuis Réglages : même raison, même chargement. */
 export function viderCetAppareil(aller: (chemin: string) => void = (c) => window.location.assign(c)): void {
+  signalerQuitter()
   effacerTout()
   aller("/reglages")
 }

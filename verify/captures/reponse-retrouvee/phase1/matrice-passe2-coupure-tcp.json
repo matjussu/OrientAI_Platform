@@ -1,0 +1,127 @@
+{
+  "duree_s": 40,
+  "depart_s": 8,
+  "retour_tard_s": 55,
+  "retour_tot_s": 20,
+  "cas": {
+    "temoin_reste_sur_la_page": {
+      "notes": {},
+      "reste_avant": 5,
+      "reste_pendant": 4,
+      "retour_a_s": 56.9,
+      "au_retour": {
+        "url": "/conversation/71f124fd-cf58-490c-9478-21f40b7d7a4f",
+        "reponse_visible": true,
+        "attente_visible": false,
+        "sauvegardee_visible": false,
+        "connexion_perdue_visible": false,
+        "panne": [],
+        "messages_ranges": [
+          "user",
+          "assistant"
+        ]
+      },
+      "tours": 1,
+      "solde": {
+        "etat": "solde",
+        "fin": "normale",
+        "commercial": 1,
+        "cout": 1,
+        "cout_usd": 0.021
+      },
+      "moteur": [
+        "ligne_de_tour:RuntimeError",
+        "ligne_de_tour"
+      ],
+      "reste_apres": 4,
+      "erreurs_console": [
+        "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+        "Failed to load resource: the server responded with a status of 423 (Locked)"
+      ]
+    },
+    "connexion_tuee_20s_puis_revenue": {
+      "notes": {
+        "connexions_tuees": 2
+      },
+      "reste_avant": 5,
+      "reste_pendant": 4,
+      "retour_a_s": 56.9,
+      "au_retour": {
+        "url": "/conversation/f431fa61-1c6f-4a69-b58c-5dd5e5874628",
+        "reponse_visible": false,
+        "attente_visible": false,
+        "sauvegardee_visible": true,
+        "connexion_perdue_visible": true,
+        "panne": [
+          "Connexion perdue. Vérifiez votre connexion : votre question est sauvegardée.\n\nRéessayer",
+          "Connexion perdue. Vérifiez votre connexion : votre question est sauvegardée."
+        ],
+        "messages_ranges": [
+          "user"
+        ]
+      },
+      "tours": 1,
+      "solde": {
+        "etat": "solde",
+        "fin": "quitte",
+        "commercial": 0,
+        "cout": 1,
+        "cout_usd": 0.021
+      },
+      "moteur": [
+        "ligne_de_tour:RuntimeError",
+        "flux_quitte_avant_la_fin_du_tour",
+        "fin_apres_le_flux"
+      ],
+      "reste_apres": 5,
+      "erreurs_console": [
+        "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+        "Failed to load resource: net::ERR_INCOMPLETE_CHUNKED_ENCODING"
+      ]
+    },
+    "gel_et_connexion_tuee_proxy_ios": {
+      "notes": {
+        "connexions_tuees": 2
+      },
+      "reste_avant": 5,
+      "reste_pendant": 4,
+      "retour_a_s": 58.7,
+      "au_retour": {
+        "url": "/conversation/c2610495-016a-43d2-ad6c-10120f32da99",
+        "reponse_visible": false,
+        "attente_visible": false,
+        "sauvegardee_visible": true,
+        "connexion_perdue_visible": true,
+        "panne": [
+          "Connexion perdue. Vérifiez votre connexion : votre question est sauvegardée.\n\nRéessayer",
+          "Connexion perdue. Vérifiez votre connexion : votre question est sauvegardée."
+        ],
+        "messages_ranges": [
+          "user"
+        ]
+      },
+      "tours": 1,
+      "solde": {
+        "etat": "solde",
+        "fin": "quitte",
+        "commercial": 0,
+        "cout": 1,
+        "cout_usd": 0.021
+      },
+      "moteur": [
+        "ligne_de_tour:RuntimeError",
+        "flux_quitte_avant_la_fin_du_tour",
+        "fin_apres_le_flux"
+      ],
+      "reste_apres": 5,
+      "erreurs_console": [
+        "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+        "Failed to load resource: net::ERR_INCOMPLETE_CHUNKED_ENCODING"
+      ]
+    }
+  },
+  "commits": {
+    "moteur": "80bc6c89",
+    "site": "0196d66b"
+  }
+}

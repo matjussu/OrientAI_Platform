@@ -1,0 +1,12 @@
+base : PRODUCTION
+derniere migration : 0015_reprise.sql
+migrations jouees : 15
+table memoires : memoires
+table listes : listes
+table reprises : reprises
+table conversations_sante : conversations_sante
+colonnes profils : avis_effacement_le,classe,classe_le,compte_id,compte_le,conversations_effacees_le,cree_le,derniere_activite,majeur_le,memoire,modifie_le,naissance_chiffree,notifications,onboarding_fini_le,oubli_le,prenom_chiffre,voie
+colonnes tours : adresse_hachee,avis_sur,classe,commercial,compte_id,conversation_hache,copie,cout,cout_usd,cree_le,etat,fenetre,fin,jour,memoire,mode,rendue_introuvable_le,reserve_commercial,reserve_cout,reserve_plafond,sensible,solde_le,sujet,texte_envoye,texte_livre_le,tour_cle,tour_id
+profils : 6 dont avec classe : 6
+tours : 61
+apres 0014 : 6 profils memoire allumee, 6 avec classe_le, 6 classe_le = fin d inscription ou creation, 1 avec oubli_le ; tours memoire ou avis_sur vrais : 11

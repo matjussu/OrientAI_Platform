@@ -10,7 +10,8 @@ import { Halo } from "../Decor"
 import { HoteFiche, useFicheOuverte } from "../fiche/HoteFiche"
 import { PlaceRepli } from "../PlaceRepli"
 import { useDictee } from "../use-dictee"
-import { IcoMenu } from "../icones"
+
+import { IcoMenuSigne } from "../SigneReponse"
 import { BarreMur, Pastille, type MurOuvert } from "@/components/parcours/Mur"
 import { comptesOuverts } from "@/lib/comptes/interrupteur"
 import { reprendreTexte } from "@/lib/parcours/routes"
@@ -271,7 +272,7 @@ export function VueConversationTel({ titre, fil, champ, symbole, confirmation, c
         <h1 className="vh">Conversation avec Claire</h1>
         <div style={{ flex: "none", height: "60px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "6px", padding: "0 6px", borderBottom: "1px solid #EDE8DC" }}>
           <button className="ico" type="button" aria-label="Menu" style={{ width: "44px", height: "44px", color: "#1F3D2B" }} onClick={ouvrirMenu}>
-            <IcoMenu />
+            <IcoMenuSigne />
           </button>
           <h2 style={{ margin: "0", flex: "1", minWidth: "0", textAlign: "center", fontSize: "15px", fontWeight: "700", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{titre}</h2>
           {comptesOuverts() ? <Pastille variante="tel" /> : <span aria-hidden="true" style={{ width: "44px", height: "44px", flex: "none" }} />}

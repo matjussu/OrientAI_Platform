@@ -23,6 +23,7 @@ import {
 } from "@/lib/storage/conversations"
 import { comptesOuverts } from "@/lib/comptes/interrupteur"
 import { arrivee, effacerSurLeServeur, envoyerChangements, idsLocales } from "@/lib/comptes/synchro"
+import { QUITTER_APPAREIL } from "@/lib/clairiere/effacement"
 
 type ConversationStatus = "idle" | "loading" | "error"
 
@@ -39,6 +40,14 @@ interface ConversationsContextValue {
   appendAssistantMessage: (
     message: Omit<StoredMessage, "id" | "role" | "createdAt">,
   ) => string | null
+  /**
+   * Question et réponse rangées dans LA conversation du tour, pas dans celle qui est ouverte : un tour vit au-dessus des
+   * pages (tours-context.tsx, contrat de reprise) et sa réponse peut arriver pendant que l'élève regarde autre chose.
+   */
+  ajouterQuestion: (conversationId: string, content: string, tourCle?: string) => void
+  /** La dernière question de la conversation : sa clé de tour, ou son issue (`null` l'efface). Contrat de reprise, 7.1. */
+  marquerQuestion: (conversationId: string, patch: { tour_cle?: string; issue?: "arretee" | "introuvable" | "perdue" | "echec" | null }) => void
+  ajouterReponse: (conversationId: string, message: Omit<StoredMessage, "id" | "role" | "createdAt">) => string
   deleteConversation: (id: string) => void
   /** Retire la dernière question d'une conversation : refusée à l'envoi, elle retourne dans la barre (D13 A). */
   retirerDerniereQuestion: (id: string) => void
@@ -49,16 +58,6 @@ interface ConversationsContextValue {
   /** Une connexion vient d'avoir lieu sans chargement de page : `arrivee` ne se joue sinon qu'une fois par page. */
   relireCompte: () => void
   setStatus: (status: ConversationStatus) => void
-  /**
-   * Register/clear l'AbortController du fetch en cours (e.g., stream SSE).
-   * Permet à `startNewConversation()` et `setActiveId(otherId)` d'abort le
-   * fetch en vol AVANT de switch de conversation — sinon la réponse arrive
-   * dans le vide (early return `appendAssistantMessage` si activeIdRef null).
-   *
-   * Pattern cohérent avec le shadow-ref `activeIdRef` (cf décision Jarvis
-   * 2026-05-13 = option 1 ref exposée). `null` désinscrit (post-done/error).
-   */
-  registerInflightAbort: (controller: AbortController | null) => void
 }
 
 const ConversationsContext = createContext<ConversationsContextValue | null>(null)
@@ -79,13 +78,6 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
   // inside `appendUserMessage` so the callback can read the latest id.
   const activeIdRef = useRef<string | null>(null)
 
-  // Shadow ref pour l'AbortController du fetch SSE en cours. Permet à
-  // `startNewConversation()` / `setActiveId(other)` d'annuler le stream
-  // avant de switch de conversation — évite que la réponse arrive dans
-  // le vide (early return `appendAssistantMessage` sur ref null) =
-  // "réponse perdue silencieusement" identifié soir 13/05.
-  const inflightAbortRef = useRef<AbortController | null>(null)
-
   // Hydration depuis localStorage côté client uniquement. setState dans
   // useEffect est intentionnel : on doit attendre le mount pour accéder à
   // window.localStorage (indisponible en SSR). useSyncExternalStore serait plus
@@ -102,9 +94,19 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
     activeIdRef.current = activeId
   }, [activeId])
 
+  // Fin de session : plus rien n'est écrit, ni sur l'appareil ni vers le compte, jusqu'au chargement qui suit (effacement.ts).
+  const fige = useRef(false)
+  useEffect(() => {
+    const figer = () => {
+      if (process.env.NEXT_PUBLIC_CLAIRIERE_SABOTAGE_REPRISE !== "pas_de_gel") fige.current = true
+    }
+    window.addEventListener(QUITTER_APPAREIL, figer)
+    return () => window.removeEventListener(QUITTER_APPAREIL, figer)
+  }, [])
+
   // Persist tout changement après hydration
   useEffect(() => {
-    if (hydrated) saveHistory(history)
+    if (hydrated && !fige.current) saveHistory(history)
   }, [history, hydrated])
 
   // Comptes (docs/comptes/CONTRACT.md, 7.2) : première connexion, puis une écriture par conversation changée. Sans compte, rien ne part.
@@ -116,7 +118,7 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated])
   useEffect(() => {
-    if (hydrated) envoyerChangements(history.conversations)
+    if (hydrated && !fige.current) envoyerChangements(history.conversations)
   }, [history, hydrated])
   const historyRef = useRef(history)
   useEffect(() => {
@@ -145,35 +147,20 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
     [conversations, activeId],
   )
 
+  // Changer de conversation ne coupe plus le tour en cours : il range sa réponse dans sa propre conversation
+  // (`ajouterReponse`). Avant le contrat de reprise, on coupait le flux ici, et la réponse était perdue (phase 1, constat 3).
   const setActiveId = useCallback((id: string | null) => {
-    // Abort fetch en cours AVANT de switch (sinon la réponse arrive dans le
-    // vide via appendAssistantMessage early-return sur ref null).
-    if (inflightAbortRef.current) {
-      inflightAbortRef.current.abort()
-      inflightAbortRef.current = null
-    }
     setActiveIdState(id)
     activeIdRef.current = id
     setStatus("idle")
   }, [])
 
   const startNewConversation = useCallback(() => {
-    // Idem setActiveId : abort le fetch en cours avant le reset.
-    if (inflightAbortRef.current) {
-      inflightAbortRef.current.abort()
-      inflightAbortRef.current = null
-    }
     setActiveIdState(null)
     activeIdRef.current = null
     setStatus("idle")
   }, [])
 
-  const registerInflightAbort = useCallback(
-    (controller: AbortController | null) => {
-      inflightAbortRef.current = controller
-    },
-    [],
-  )
 
   const appendUserMessage = useCallback(
     (content: string): StoredMessage & { conversationId: string } => {
@@ -270,6 +257,46 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
     [],
   )
 
+  const ajouterQuestion = useCallback((conversationId: string, content: string, tourCle?: string) => {
+    const now = new Date().toISOString()
+    const message: StoredMessage = { id: generateId(), role: "user", content, createdAt: now, ...(tourCle ? { tour_cle: tourCle } : {}) }
+    setHistory((prev) => ({
+      ...prev,
+      conversations: prev.conversations.map((c) => (c.id === conversationId ? { ...c, messages: [...c.messages, message], updatedAt: now } : c)),
+    }))
+  }, [])
+
+  const marquerQuestion = useCallback((conversationId: string, patch: { tour_cle?: string; issue?: "arretee" | "introuvable" | "perdue" | "echec" | null }) => {
+    setHistory((prev) => ({
+      ...prev,
+      conversations: prev.conversations.map((c) => {
+        if (c.id !== conversationId) return c
+        const i = c.messages.findLastIndex((m) => m.role === "user")
+        if (i < 0) return c
+        const { issue: _ancienne, ...q } = c.messages[i]
+        const issue = patch.issue === undefined ? _ancienne : patch.issue ?? undefined
+        const marquee: StoredMessage = { ...q, ...(patch.tour_cle ? { tour_cle: patch.tour_cle } : {}), ...(issue ? { issue } : {}) }
+        return { ...c, messages: c.messages.map((m, j) => (j === i ? marquee : m)) }
+      }),
+    }))
+  }, [])
+
+  const ajouterReponse = useCallback((conversationId: string, message: Omit<StoredMessage, "id" | "role" | "createdAt">) => {
+    const now = new Date().toISOString()
+    const id = generateId()
+    const tourId = message.clairiere?.tour_id
+    setHistory((prev) => ({
+      ...prev,
+      conversations: prev.conversations.map((c) => {
+        if (c.id !== conversationId) return c
+        // Contrat de reprise, 7.5 : une réponse se range une fois par tour, même si deux onglets ou une reprise la reçoivent.
+        if (tourId && c.messages.some((m) => m.role === "assistant" && m.clairiere?.tour_id === tourId)) return c
+        return { ...c, updatedAt: now, messages: [...c.messages, { id, role: "assistant", createdAt: now, ...message }] }
+      }),
+    }))
+    return id
+  }, [])
+
   const retirerDerniereQuestion = useCallback((id: string) => {
     setHistory((prev) => ({
       ...prev,
@@ -330,6 +357,9 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
       startNewConversation,
       appendUserMessage,
       appendAssistantMessage,
+      ajouterQuestion,
+      marquerQuestion,
+      ajouterReponse,
       deleteConversation,
       retirerDerniereQuestion,
       renameConversation,
@@ -337,7 +367,6 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
       clearAll,
       relireCompte,
       setStatus,
-      registerInflightAbort,
     }),
     [
       conversations,
@@ -349,13 +378,15 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
       startNewConversation,
       appendUserMessage,
       appendAssistantMessage,
+      ajouterQuestion,
+      marquerQuestion,
+      ajouterReponse,
       deleteConversation,
       retirerDerniereQuestion,
       renameConversation,
       marquerSignale,
       clearAll,
       relireCompte,
-      registerInflightAbort,
     ],
   )
 

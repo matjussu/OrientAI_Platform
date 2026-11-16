@@ -1,0 +1,180 @@
+{
+  "duree_s": 40,
+  "depart_s": 8,
+  "retour_tard_s": 55,
+  "retour_tot_s": 20,
+  "cas": {
+    "fermeture_puis_reouverture": {
+      "notes": {},
+      "reste_avant": 5,
+      "reste_pendant": 4,
+      "retour_a_s": 57.6,
+      "au_retour": {
+        "url": "/conversation/4a11e55a-d609-4a4e-96c9-4038247b2834",
+        "reponse_visible": true,
+        "attente_visible": false,
+        "sauvegardee_visible": false,
+        "connexion_perdue_visible": false,
+        "panne": [],
+        "messages_ranges": [
+          "user",
+          "assistant"
+        ]
+      },
+      "tours": 1,
+      "solde": {
+        "etat": "solde",
+        "fin": "normale",
+        "commercial": 1,
+        "cout": 1,
+        "cout_usd": 0.021,
+        "texte_envoye": false,
+        "rendue_introuvable": false
+      },
+      "moteur": [
+        "ligne_de_tour:RuntimeError",
+        "lecteur_ferme_avant_la_fin",
+        "ligne_de_tour",
+        "reprise_ouverte",
+        "ligne_de_tour"
+      ],
+      "reste_apres": 4,
+      "erreurs_console": [
+        "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+      ]
+    },
+    "arret_a_8s": {
+      "notes": {},
+      "reste_avant": 5,
+      "reste_pendant": 4,
+      "retour_a_s": 57,
+      "au_retour": {
+        "url": "/conversation/6160e9b0-8b8b-4bef-be33-0c31f8beacb3",
+        "reponse_visible": false,
+        "attente_visible": false,
+        "sauvegardee_visible": false,
+        "connexion_perdue_visible": false,
+        "panne": [
+          "Vous avez arrêté la réponse.\n\nRelancer",
+          "Vous avez arrêté la réponse."
+        ],
+        "messages_ranges": [
+          "user"
+        ]
+      },
+      "tours": 1,
+      "solde": {
+        "etat": "solde",
+        "fin": "quitte",
+        "commercial": 0,
+        "cout": 1,
+        "cout_usd": 0.021,
+        "texte_envoye": false,
+        "rendue_introuvable": false
+      },
+      "moteur": [
+        "ligne_de_tour:RuntimeError",
+        "tour_arrete",
+        "ligne_de_tour"
+      ],
+      "reste_apres": 5,
+      "erreurs_console": [
+        "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+      ]
+    },
+    "connexion_tuee_20s_puis_revenue": {
+      "notes": {
+        "connexions_tuees": 2
+      },
+      "reste_avant": 5,
+      "reste_pendant": 4,
+      "retour_a_s": 57.3,
+      "au_retour": {
+        "url": "/conversation/8815ed4c-b54a-470e-84ed-f47230708da8",
+        "reponse_visible": true,
+        "attente_visible": false,
+        "sauvegardee_visible": false,
+        "connexion_perdue_visible": false,
+        "panne": [],
+        "messages_ranges": [
+          "user",
+          "assistant"
+        ]
+      },
+      "tours": 1,
+      "solde": {
+        "etat": "solde",
+        "fin": "normale",
+        "commercial": 1,
+        "cout": 1,
+        "cout_usd": 0.021,
+        "texte_envoye": false,
+        "rendue_introuvable": false
+      },
+      "moteur": [
+        "ligne_de_tour:RuntimeError",
+        "lecteur_ferme_avant_la_fin",
+        "ligne_de_tour",
+        "reprise_ouverte",
+        "ligne_de_tour"
+      ],
+      "reste_apres": 4,
+      "erreurs_console": [
+        "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+        "Failed to load resource: net::ERR_INCOMPLETE_CHUNKED_ENCODING",
+        "Failed to load resource: net::ERR_SOCKET_NOT_CONNECTED",
+        "Failed to load resource: net::ERR_CONNECTION_RESET",
+        "Failed to load resource: net::ERR_SOCKET_NOT_CONNECTED"
+      ]
+    },
+    "gel_et_connexion_tuee_proxy_ios": {
+      "notes": {
+        "connexions_tuees": 14
+      },
+      "reste_avant": 5,
+      "reste_pendant": 4,
+      "retour_a_s": 57.2,
+      "au_retour": {
+        "url": "/conversation/b268f01e-9e0b-4169-870b-6947127e7ad1",
+        "reponse_visible": false,
+        "attente_visible": false,
+        "sauvegardee_visible": false,
+        "connexion_perdue_visible": true,
+        "panne": [
+          "Connexion perdue. La réponse s'affichera au retour du réseau.",
+          "Connexion perdue. La réponse s'affichera au retour du réseau."
+        ],
+        "messages_ranges": [
+          "user"
+        ]
+      },
+      "tours": 1,
+      "solde": {
+        "etat": "solde",
+        "fin": "normale",
+        "commercial": 1,
+        "cout": 1,
+        "cout_usd": 0.021,
+        "texte_envoye": false,
+        "rendue_introuvable": false
+      },
+      "moteur": [
+        "ligne_de_tour:RuntimeError",
+        "lecteur_ferme_avant_la_fin",
+        "ligne_de_tour"
+      ],
+      "reste_apres": 4,
+      "erreurs_console": [
+        "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+        "Failed to load resource: net::ERR_INCOMPLETE_CHUNKED_ENCODING",
+        "Failed to load resource: net::ERR_CONNECTION_RESET",
+        "Failed to load resource: net::ERR_CONNECTION_RESET",
+        "Failed to load resource: net::ERR_CONNECTION_RESET"
+      ]
+    }
+  },
+  "commits": {
+    "moteur": "7f2745a9",
+    "site": "fb03f341"
+  }
+}

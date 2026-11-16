@@ -16,6 +16,7 @@ import { useCoquille } from "./Coquille"
 import { Grain } from "./Decor"
 import { IcoCalendrier, IcoLoupe, IcoPersonne, IcoPlus, IcoReglages, IcoReplier, IcoSignet } from "./icones"
 import { RechercheBarre } from "./RechercheHistorique"
+import { SigneHistorique, useSigne } from "./SigneReponse"
 import { useDebordement } from "./use-debordement"
 
 /**
@@ -121,15 +122,7 @@ export function BarreLaterale({ classe }: { classe?: string } = {}) {
               </li>,
               ...g.entrees.map((e) => (
                 <li key={e.id}>
-                  <Link
-                    href={`/conversation/${e.id}`}
-                    {...(pathname === `/conversation/${e.id}` ? { className: "actif", "aria-current": "page" as const } : {})}
-                    onClick={() => setActiveId(e.id)}
-                  >
-                    {/* Deux lignes au plus (décision D4) : la coupe est sur ce span sans marge, pas sur le lien, dont la
-                        marge basse laissait voir le haut de la troisième ligne (rejeu break-ui du 11/11). */}
-                    <span className="hist-t">{e.titre}</span>
-                  </Link>
+                  <LienHistorique id={e.id} titre={e.titre} actif={pathname === `/conversation/${e.id}`} onClick={() => setActiveId(e.id)} />
                 </li>
               )),
             ])}
@@ -185,5 +178,18 @@ export function BarreLaterale({ classe }: { classe?: string } = {}) {
         </Link>
       </div>
     </nav>
+  )
+}
+
+/** Une conversation de « Vos questions », avec le signe d'une réponse en cours ou arrivée ailleurs (SigneReponse.tsx, lot S3 de la reprise). */
+function LienHistorique({ id, titre, actif, onClick }: { id: string; titre: string; actif: boolean; onClick: () => void }) {
+  const signe = useSigne(id)
+  return (
+    <Link href={`/conversation/${id}`} {...(actif ? { className: "actif", "aria-current": "page" as const } : {})} data-signe={signe ?? undefined} onClick={onClick}>
+      {/* Deux lignes au plus (décision D4) : la coupe est sur ce span sans marge, pas sur le lien, dont la
+          marge basse laissait voir le haut de la troisième ligne (rejeu break-ui du 11/11). */}
+      <span className="hist-t">{titre}</span>
+      <SigneHistorique signe={signe} />
+    </Link>
   )
 }

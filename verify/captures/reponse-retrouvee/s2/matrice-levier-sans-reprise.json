@@ -1,0 +1,84 @@
+{
+  "duree_s": 40,
+  "depart_s": 8,
+  "retour_tard_s": 55,
+  "retour_tot_s": 20,
+  "cas": {
+    "rechargement": {
+      "notes": {},
+      "reste_avant": 5,
+      "reste_pendant": 4,
+      "retour_a_s": 57.2,
+      "au_retour": {
+        "url": "/conversation/103faa07-76c0-471d-9996-bc8fd0781d35",
+        "reponse_visible": false,
+        "attente_visible": false,
+        "sauvegardee_visible": false,
+        "connexion_perdue_visible": false,
+        "panne": [],
+        "messages_ranges": [
+          "user"
+        ]
+      },
+      "tours": 1,
+      "solde": {
+        "etat": "solde",
+        "fin": "normale",
+        "commercial": 1,
+        "cout": 1,
+        "cout_usd": 0.021,
+        "texte_envoye": false,
+        "rendue_introuvable": false
+      },
+      "moteur": [
+        "ligne_de_tour:RuntimeError",
+        "lecteur_ferme_avant_la_fin",
+        "ligne_de_tour"
+      ],
+      "reste_apres": 4,
+      "erreurs_console": [
+        "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+      ]
+    },
+    "fermeture_puis_reouverture": {
+      "notes": {},
+      "reste_avant": 5,
+      "reste_pendant": 4,
+      "retour_a_s": 59.8,
+      "au_retour": {
+        "url": "/conversation/c28f5586-46c6-4516-a210-f022a04e0e6b",
+        "reponse_visible": false,
+        "attente_visible": false,
+        "sauvegardee_visible": false,
+        "connexion_perdue_visible": false,
+        "panne": [],
+        "messages_ranges": [
+          "user"
+        ]
+      },
+      "tours": 1,
+      "solde": {
+        "etat": "solde",
+        "fin": "normale",
+        "commercial": 1,
+        "cout": 1,
+        "cout_usd": 0.021,
+        "texte_envoye": false,
+        "rendue_introuvable": false
+      },
+      "moteur": [
+        "ligne_de_tour:RuntimeError",
+        "lecteur_ferme_avant_la_fin",
+        "ligne_de_tour"
+      ],
+      "reste_apres": 4,
+      "erreurs_console": [
+        "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+      ]
+    }
+  },
+  "commits": {
+    "moteur": "7f2745a9",
+    "site": "fb03f341"
+  }
+}
