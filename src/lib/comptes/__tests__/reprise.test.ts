@@ -56,12 +56,13 @@ const nouvelId = (n: string) => `tour-${n}-${Math.random().toString(36).slice(2,
 const avis = (id: string, fin: "normale" | "quitte", texte: boolean) => ({ tour_id: id, fin, court_circuit: false, erreur: null, secours: "aucun", sensible: false, texte_envoye: texte, cout_usd: 0.1 })
 
 describe("réponse introuvable (6.1), vecteurs", () => {
-  it("le fichier porte les 9 vecteurs", () => expect(V.introuvables).toHaveLength(9))
+  it("le fichier porte les 10 vecteurs", () => expect(V.introuvables).toHaveLength(10))
 
   for (const v of V.introuvables) {
     it(v.nom, async () => {
       const id = nouvelId(v.nom.split(" ")[0])
       await poserTour(id, v.ligne)
+      if (v.anciennete_min) await base().query(`UPDATE tours SET cree_le = now() - interval '${Number(v.anciennete_min)} minutes' WHERE tour_id = $1`, [id])
       const { issue } = await solderIntrouvable(id, v.autre_conversation ? AUTRE : CID)
       expect(issue).toBe(ACTION[v.attendu.action])
       const rendue = issue === "panne" || issue === "rendue"
@@ -99,6 +100,19 @@ describe("scénarios de la relecture du 16/11, permanents", () => {
     expect(await solderAvis(avis(id, "normale", true))).toBe("solde")
     expect(await ligne(id)).toMatchObject({ etat: "solde", commercial: 1 })
     expect(await utilises()).toBe(1)
+  })
+
+  it("A bis : un `reserve` plus vieux que le délai de panne (fonction du relais morte avant le moteur) est une panne, pas une préparation sans fin", async () => {
+    const id = nouvelId("Avieux")
+    await poserTour(id, { etat: "reserve" })
+    await base().query("UPDATE tours SET cree_le = now() - interval '11 minutes' WHERE tour_id = $1", [id])
+    expect((await solderIntrouvable(id, CID)).issue).toBe("panne")
+    expect(await utilises()).toBe(0)
+    // Témoin : le même tour, réservé il y a 1 minute, reste en préparation.
+    const jeune = nouvelId("Ajeune")
+    await poserTour(jeune, { etat: "reserve" })
+    await base().query("UPDATE tours SET cree_le = now() - interval '1 minute' WHERE tour_id = $1", [jeune])
+    expect((await solderIntrouvable(jeune, CID)).issue).toBe("en_preparation")
   })
 
   it("A, levier introuvable_reserve_solde : la course rend de nouveau la question gratuite", async () => {

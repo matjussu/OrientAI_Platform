@@ -138,12 +138,17 @@ export async function solderIntrouvable(tourId: string, cid: string): Promise<{ 
   if (!compteurActif() || !repriseOuverte()) return { issue: "rien", compte: null }
   return transaction(async (c) => {
     await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [tourId])
-    const { rows } = await c.query<LigneTour & { commercial: number | null; texte_envoye: boolean; rendue_introuvable_le: Date | null }>("SELECT * FROM tours WHERE tour_id = $1 FOR UPDATE", [tourId])
+    // `perime` : réservé depuis plus que le délai de panne. Le relais est mort entre la réservation et l'appel au moteur ; sans cette borne,
+    // le client relançait « en préparation » sans fin, et un visiteur n'était soldé qu'à la tâche quotidienne (contre-relecture du 16/11).
+    const { rows } = await c.query<LigneTour & { commercial: number | null; texte_envoye: boolean; rendue_introuvable_le: Date | null; perime: boolean }>(
+      "SELECT *, cree_le < now() - ($2 || ' minutes')::interval AS perime FROM tours WHERE tour_id = $1 FOR UPDATE",
+      [tourId, String(reglages().soldePanneMinutes)],
+    )
     const t = rows[0]
     if (!t) return { issue: "rien" as const, compte: null }
     const compteAvant = t.etat === "solde" ? t.commercial === 1 : t.etat === "panne" || t.etat === "rendu" ? false : null
     if (t.conversation_hache !== hacher(cid) && !sabotage("introuvable_sans_conversation")) return { issue: "rien" as const, compte: compteAvant }
-    if (t.etat === "reserve" && !sabotage("introuvable_reserve_solde")) return { issue: "en_preparation" as const, compte: null }
+    if (t.etat === "reserve" && !t.perime && !sabotage("introuvable_reserve_solde")) return { issue: "en_preparation" as const, compte: null }
     if (t.etat === "reserve" || t.etat === "lance") {
       await c.query("UPDATE tours SET etat = 'panne', commercial = 0, solde_le = now() WHERE tour_id = $1", [tourId])
       await rendreReservations(c, t, { commercial: true, cout: t.etat !== "lance", plafond: t.etat !== "lance" })

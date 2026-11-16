@@ -26,14 +26,20 @@ Branches :
 - Elle se joue **avant** l'étape 3 : le code ne lit ces colonnes que reprise ouverte. C'est testé dans `sans-migration-0015.test.ts` : sur une base sans elle, reprise fermée, tout marche ; reprise ouverte, l'avis échoue (témoin).
 - Témoin : `SELECT column_name, column_default FROM information_schema.columns WHERE table_name = 'tours' AND column_name IN ('texte_envoye', 'texte_livre_le', 'rendue_introuvable_le')` rend 3 lignes, `texte_envoye` au défaut `true` ; `_migrations` porte `0015_reprise.sql`.
 
-## 3. Site : fusion, `CLAIRIERE_REPRISE=on` et la phrase des conditions
+## 3. Site : `CLAIRIERE_REPRISE=on`, puis fusion de #188 (qui porte la phrase des conditions)
 
-- Geste : fusion de la PR du site, avec le changement de la phrase des conditions (section 6, **validée par Jarvis avant publication**), puis `CLAIRIERE_REPRISE=on` en Production et un redéploiement. La variable se fige au build.
+- Ordre : la variable D'ABORD, puis la fusion. Le déploiement de production de la fusion se construit avec la variable : le code neuf, la
+  reprise allumée et la phrase des conditions arrivent ensemble, en un seul déploiement. Poser la variable avant ne change rien au code
+  d'avant, qui ne la lit pas.
+- Geste 1 : `CLAIRIERE_REPRISE=on` en Production (Vercel), sans redéployer.
+- Geste 2 : fusion de #188. La phrase des conditions validée par Jarvis (section 6) est dans la PR depuis le 16/11 au soir.
+- Si la fusion ne déclenche aucun déploiement de production : Redeploy du dernier déploiement de production au tableau de bord Vercel.
 - Témoins :
+  - le déploiement de production pointe le commit de fusion et est « Ready » ;
   - `POST /api/v1/ask/reprise` avec un corps invalide rend 400 (la route existe) ;
   - avec un corps valide et le moteur encore en `off`, il rend 404 `REPRISE_COUPEE` ;
-  - les conditions publiées portent la phrase neuve.
-- État intermédiaire sûr : un élève qui recharge pendant un tour voit « Cette réponse n'a pas pu être retrouvée. » (le moteur en `off` répond `REPRISE_COUPEE`) au lieu de « Connexion perdue ». La ligne n'ajoute « Cette question ne compte pas. » que si la base le dit (`compte` faux : avis `quitte` sans texte, l'avis d'avant). Sinon, elle n'en dit rien.
+  - /conditions-utilisation porte « sa réponse vous attend 2 heures ».
+- État intermédiaire sûr : un élève qui recharge pendant un tour voit « Cette réponse n'a pas pu être retrouvée. » (le moteur en `off` répond `REPRISE_COUPEE`) au lieu de « Connexion perdue ». La ligne n'ajoute « Cette question ne compte pas. » que si la base le dit (`compte` faux). L'écart avec la phrase neuve des conditions dure jusqu'à l'étape 4 : à jouer dans la foulée.
 
 ## 4. Moteur : `ORIENTIA_REPRISE=on`
 
@@ -53,7 +59,7 @@ Branches :
 
 ## 6. Phrase des conditions (choix 1 A de Matteo, 15539), à valider par Jarvis
 
-Dans `src/lib/legal/textes/conditions-utilisation.md`, section 4 « Vos questions », la ligne actuelle :
+**Validée par Jarvis le 16/11 et posée dans #188** (`textes.gen.ts` régénéré). Dans `src/lib/legal/textes/conditions-utilisation.md`, section 4 « Vos questions », la ligne :
 
 > - Une question compte dès qu'une partie de la réponse vous a été envoyée, même si vous quittez la page avant la fin.
 

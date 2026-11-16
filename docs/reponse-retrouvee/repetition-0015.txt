@@ -1,0 +1,22 @@
+Répétition à sec de la migration 0015, 16/11/2026 vers 18h, outil de la 0014 (wt-memoire docs/memoire/reference/prod/base-prod.mjs),
+BASE_REPETITION = base locale clairiere-dev amenée à l'état 0014 (une ligne de tours d'avant), Railway non appelé.
+=== releve
+base : RÉPÉTITION LOCALE
+derniere migration : 0014_memoire.sql
+migrations jouees : 14
+colonnes tours : adresse_hachee,avis_sur,classe,commercial,compte_id,conversation_hache,copie,cout,cout_usd,cree_le,etat,fenetre,fin,jour,memoire,mode,reserve_commercial,reserve_cout,reserve_plafond,sensible,solde_le,sujet,tour_cle,tour_id
+=== migrer
+base : RÉPÉTITION LOCALE
+jouée : 0015_reprise.sql
+1 migration(s) jouée(s)
+=== releve
+base : RÉPÉTITION LOCALE
+derniere migration : 0015_reprise.sql
+migrations jouees : 15
+colonnes tours : adresse_hachee,avis_sur,classe,commercial,compte_id,conversation_hache,copie,cout,cout_usd,cree_le,etat,fenetre,fin,jour,memoire,mode,rendue_introuvable_le,reserve_commercial,reserve_cout,reserve_plafond,sensible,solde_le,sujet,texte_envoye,texte_livre_le,tour_cle,tour_id
+=== migrer (rejouée)
+base : RÉPÉTITION LOCALE
+0 migration(s) jouée(s)
+=== ligne d'avant la migration, et défaut
+avant-0015|t
+true
