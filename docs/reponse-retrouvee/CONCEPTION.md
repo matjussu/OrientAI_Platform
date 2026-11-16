@@ -36,6 +36,15 @@ Alternatives écartées :
 La pièce 2 n'ajoute aucune donnée : le moteur garde déjà la réponse 2 h dans la mémoire de la conversation, en mémoire vive, et
 la reprise vit au même endroit et pour la même durée.
 
+**Réserve : un redémarrage du moteur perd les réponses en attente** (relevée par Jarvis le 16/11). Une mise en prod ou une panne
+pendant les 2 h efface la mémoire vive, comme elle efface déjà la mémoire des conversations. C'est rare : une mise en prod du
+moteur se fait sur go, quelques fois par semaine au plus (supposé d'après les procédures de prod d'octobre et novembre, non compté). Ce que voit l'élève dans ce cas :
+- jamais « Connexion perdue » ;
+- la ligne « Cette réponse n'a pas pu être retrouvée. Cette question ne compte pas. », et « Reposer la question » ;
+- la question lui est rendue. Le relais, à la reprise introuvable, solde en panne un tour encore en cours, ou rend la question d'un tour fini dont la réponse ne lui a jamais été envoyée (CONTRACT, section 6.1, vecteurs I1 à I7). Ainsi, une question ne reste jamais comptée sans que sa réponse ait pu être retrouvée.
+
+Ce que la réserve coûte : une migration de deux colonnes dans `tours` (`texte_envoye`, `rendue_introuvable_le`), au lot S2.
+
 ## 3. Ce que voit l'élève
 
 | Situation | Aujourd'hui | Après |
@@ -46,7 +55,7 @@ la reprise vit au même endroit et pour la même durée.
 | Le réseau tombe | « Connexion perdue », rien ne repart | « Connexion perdue. La réponse s'affichera au retour du réseau. », puis la réponse sans geste |
 | Deux onglets ouverts | le second montre « Connexion perdue » pendant que le premier reçoit | les deux montrent l'attente, puis la réponse |
 | Il appuie sur Arrêter | arrêtée, non comptée sans texte | inchangé |
-| La réponse n'est plus retrouvable (au-delà de 2 h, moteur redémarré) | « Connexion perdue » | « Cette réponse n'a pas pu être retrouvée. » et « Reposer la question » |
+| La réponse n'est plus retrouvable (au-delà de 2 h, moteur redémarré) | « Connexion perdue » | « Cette réponse n'a pas pu être retrouvée. Cette question ne compte pas. » et « Reposer la question » ; la question est rendue (CONTRACT, 6.1) |
 
 Textes : ton d'entreprise, au vous. Ils sont à valider par Matteo avec la conception.
 
