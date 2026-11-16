@@ -5,10 +5,11 @@
  * l'appel (cookie de session ou de visiteur), recalcule le `tour_id` avec le secret du sujet, et signe un billet à usage `reprise` : une
  * `tour_cle` volée ne sert à rien sous une autre identité. Aucune réservation, aucun décompte.
  */
+import { waitUntil } from "@vercel/functions"
 import { z } from "zod"
 
 import { billetDuTour, entreeAdresse, type ClasseBillet } from "@/lib/comptes/billet"
-import { solderIntrouvable } from "@/lib/comptes/compteur"
+import { noterTexteLivre, questionCompte, solderIntrouvable } from "@/lib/comptes/compteur"
 import { identiteDe } from "@/lib/comptes/identite"
 import { compteurActif } from "@/lib/comptes/interrupteur"
 
@@ -19,8 +20,33 @@ export const DemandeRepriseSchema = z.object({
   tour_cle: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
 })
 
+/** Contrat de reprise, 6.1, « jamais rendue si lue » : la trame du texte est passée par ce relais, la base le note une fois. */
+function surveillerTexte(corps: ReadableStream<Uint8Array>, tourId: string): ReadableStream<Uint8Array> {
+  const lecteur = new TextDecoder()
+  let reste = ""
+  let note = false
+  return corps.pipeThrough(
+    new TransformStream<Uint8Array, Uint8Array>({
+      transform(morceau, sortie) {
+        sortie.enqueue(morceau)
+        if (note) return
+        const texte = reste + lecteur.decode(morceau, { stream: true })
+        // Trame du moteur : `{"type": "token", ...}` (json.dumps, séparateurs par défaut). Le reste garde la fin du morceau : une trame coupée en deux se lit au suivant.
+        if (/"type":\s*"token"/.test(texte)) {
+          note = true
+          console.info(JSON.stringify({ level: "info", route: "/api/v1/ask/reprise", request_id: tourId, evenement: "texte_livre" }))
+          // `waitUntil` : sur Vercel, une écriture sans attente peut être coupée à la fin de la réponse.
+          waitUntil(noterTexteLivre(tourId).catch((e) => console.error(JSON.stringify({ route: "/api/v1/ask/reprise", texte_livre: (e as Error).name }))))
+        }
+        reste = texte.slice(-64)
+      },
+    }),
+  )
+}
+
 const json = (corps: unknown, statut: number) => new Response(JSON.stringify(corps), { status: statut, headers: { "content-type": "application/json", "cache-control": "no-store" } })
-const erreur = (statut: number, code: string, message: string, requestId: string) => json({ error: message, code, request_id: requestId }, statut)
+const erreur = (statut: number, code: string, message: string, requestId: string, compte?: boolean | null) =>
+  json({ error: message, code, request_id: requestId, ...(compte !== undefined ? { compte } : {}) }, statut)
 
 /** Le billet de la reprise ou de l'arrêt ; null sans secrets, ou pour un visiteur neuf (sans cookie, il n'a aucun tour à reprendre). */
 export async function billetDeReprise(entetes: Headers, tourCle: string, cid: string, usage: "reprise" | "arret"): Promise<{ billet: string; tourId: string } | null> {
@@ -76,17 +102,27 @@ export async function relaisReprise(requete: Request): Promise<Response> {
   }
   if (amont.status === 404) {
     const corps = (await amont.json().catch(() => ({}))) as { code?: string }
-    const code = corps.code === "REPRISE_COUPEE" ? "REPRISE_COUPEE" : "TOUR_INCONNU"
-    // 6.1 : la question ne reste jamais comptée sans réponse retrouvable. Une panne ici ne coûte jamais la ligne à l'élève.
-    const issue = code === "TOUR_INCONNU" ? await solderIntrouvable(b.tourId).catch((e) => (console.error(JSON.stringify({ route: "/api/v1/ask/reprise", introuvable: (e as Error).name })), "rien" as const)) : "rien"
-    console.info(JSON.stringify({ level: "info", route: "/api/v1/ask/reprise", request_id: b.tourId, code, issue }))
-    return erreur(404, code, "Cette réponse n'a pas pu être retrouvée.", b.tourId)
+    // Arrêté par l'élève : rien à solder, l'avis `quitte` du moteur fait foi (relecture du 16/11, constat 2).
+    if (corps.code === "TOUR_ARRETE") return erreur(404, "TOUR_ARRETE", "Réponse arrêtée.", b.tourId)
+    if (corps.code === "REPRISE_COUPEE") return erreur(404, "REPRISE_COUPEE", "Cette réponse n'a pas pu être retrouvée.", b.tourId, await questionCompte(b.tourId).catch(() => null))
+    // 6.1 : jamais comptée sans réponse retrouvable, jamais gratuite par une reprise. Une panne ici ne coûte jamais la ligne à l'élève.
+    const { issue, compte } = await solderIntrouvable(b.tourId, cid).catch((e) => (console.error(JSON.stringify({ route: "/api/v1/ask/reprise", introuvable: (e as Error).name })), { issue: "rien" as const, compte: null }))
+    console.info(JSON.stringify({ level: "info", route: "/api/v1/ask/reprise", request_id: b.tourId, code: "TOUR_INCONNU", issue }))
+    // Pas encore lancé au moteur : à refaire, comme un moteur en redémarrage (le client relance).
+    if (issue === "en_preparation") return erreur(409, "TOUR_EN_PREPARATION", "La question part.", b.tourId)
+    return erreur(404, "TOUR_INCONNU", "Cette réponse n'a pas pu être retrouvée.", b.tourId, compte)
+  }
+  // Billet refusé : une configuration fausse, pas une panne passagère. Rien ne sert de relancer toutes les 30 s (relecture du 16/11).
+  if (amont.status === 401) {
+    console.error(JSON.stringify({ level: "error", route: "/api/v1/ask/reprise", request_id: b.tourId, status: 401 }))
+    return erreur(404, "REPRISE_COUPEE", "Cette réponse n'a pas pu être retrouvée.", b.tourId, await questionCompte(b.tourId).catch(() => null))
   }
   if (!amont.ok || !amont.body) {
     console.error(JSON.stringify({ level: "error", route: "/api/v1/ask/reprise", request_id: b.tourId, status: amont.status }))
     return erreur(amont.status === 429 ? 429 : 502, amont.status === 429 ? "RATE_LIMITED" : "ORIENTIA_UNAVAILABLE", "Claire est temporairement indisponible.", b.tourId)
   }
-  return new Response(amont.body, {
+  console.info(JSON.stringify({ level: "info", route: "/api/v1/ask/reprise", request_id: b.tourId, evenement: "reprise_relayee" }))
+  return new Response(surveillerTexte(amont.body, b.tourId), {
     status: 200,
     headers: { "content-type": "text/event-stream", "cache-control": "no-cache, no-transform", connection: "keep-alive", "x-request-id": b.tourId, "x-orientia-backend": "v2" },
   })

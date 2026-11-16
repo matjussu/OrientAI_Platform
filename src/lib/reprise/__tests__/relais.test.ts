@@ -7,8 +7,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { entreeAdresse, sujetDe, tourIdDe } from "@/lib/comptes/billet"
+import * as compteur from "@/lib/comptes/compteur"
 
 import { relaisArret, relaisReprise } from "../relais"
+
+// La règle 6.1 et la note du texte livré sont espionnées : ce fichier vérifie QUAND le relais les appelle (reprise.test.ts vérifie ce qu'elles font).
+vi.mock("@/lib/comptes/compteur", async (original) => {
+  const vrai = await original<typeof import("@/lib/comptes/compteur")>()
+  return { ...vrai, solderIntrouvable: vi.fn(async () => ({ issue: "rien", compte: null })), noterTexteLivre: vi.fn(async () => {}), questionCompte: vi.fn(async () => null) }
+})
 
 const CID = "0b6f4c1e-5d2a-4e7b-9f3c-2a1d8e6b7c90"
 const CLE = "cleDeReprise0001"
@@ -19,6 +26,8 @@ const charge = (billet: string) => JSON.parse(Buffer.from(billet.split(".")[1], 
 let appels: { url: string; entetes: Headers; corps: string }[]
 let reponse: () => Response
 beforeEach(() => {
+  vi.mocked(compteur.solderIntrouvable).mockClear()
+  vi.mocked(compteur.noterTexteLivre).mockClear()
   appels = []
   reponse = () => new Response("data: {}\n\n", { status: 200, headers: { "content-type": "text/event-stream" } })
   vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
@@ -63,6 +72,55 @@ describe("relais de la reprise", () => {
     const r = await relaisReprise(demande({ conversation_id: CID, tour_cle: CLE }))
     expect(r.status).toBe(404)
     expect((await r.json()).code).toBe(code)
+  })
+
+  it("TOUR_ARRETE du moteur : 404 TOUR_ARRETE, la règle 6.1 n'est jamais appelée (scénario B de la relecture du 16/11)", async () => {
+    reponse = () => new Response(JSON.stringify({ code: "TOUR_ARRETE", error: "x" }), { status: 404 })
+    const r = await relaisReprise(demande({ conversation_id: CID, tour_cle: CLE }))
+    expect(r.status).toBe(404)
+    expect((await r.json()).code).toBe("TOUR_ARRETE")
+    expect(compteur.solderIntrouvable).not.toHaveBeenCalled()
+  })
+
+  it("TOUR_INCONNU : la règle 6.1 est appelée avec LA conversation de la demande", async () => {
+    reponse = () => new Response(JSON.stringify({ code: "TOUR_INCONNU", error: "x" }), { status: 404 })
+    await relaisReprise(demande({ conversation_id: CID, tour_cle: CLE }))
+    expect(compteur.solderIntrouvable).toHaveBeenCalledWith(expect.any(String), CID)
+  })
+
+  it("tour encore réservé : 409 TOUR_EN_PREPARATION, à refaire (scénario A)", async () => {
+    vi.mocked(compteur.solderIntrouvable).mockResolvedValueOnce({ issue: "en_preparation", compte: null })
+    reponse = () => new Response(JSON.stringify({ code: "TOUR_INCONNU", error: "x" }), { status: 404 })
+    const r = await relaisReprise(demande({ conversation_id: CID, tour_cle: CLE }))
+    expect(r.status).toBe(409)
+    expect((await r.json()).code).toBe("TOUR_EN_PREPARATION")
+  })
+
+  it("`compte` passe au navigateur : la ligne ne dit « ne compte pas » que si c'est vrai (constat 5)", async () => {
+    vi.mocked(compteur.solderIntrouvable).mockResolvedValueOnce({ issue: "rendue", compte: false })
+    reponse = () => new Response(JSON.stringify({ code: "TOUR_INCONNU", error: "x" }), { status: 404 })
+    expect((await (await relaisReprise(demande({ conversation_id: CID, tour_cle: CLE }))).json()).compte).toBe(false)
+  })
+
+  it("billet refusé par le moteur (401) : 404 REPRISE_COUPEE, plus de relance sans fin", async () => {
+    reponse = () => new Response(JSON.stringify({ code: "BILLET_INVALIDE", error: "x" }), { status: 401 })
+    const r = await relaisReprise(demande({ conversation_id: CID, tour_cle: CLE }))
+    expect(r.status).toBe(404)
+    expect((await r.json()).code).toBe("REPRISE_COUPEE")
+  })
+
+  it("la trame du texte passée par la reprise est notée une fois, même coupée entre deux morceaux (« jamais rendue si lue »)", async () => {
+    const morceaux = ['data: {"type": "etape", "texte": "x"}\n\ndata: {"type": "to', 'ken", "content": "Réponse."}\n\n', 'data: {"type": "token", "content": "bis"}\n\ndata: {"type": "done", "latency_ms": 1}\n\n']
+    reponse = () => new Response(new ReadableStream({ start(c) { for (const m of morceaux) c.enqueue(new TextEncoder().encode(m)); c.close() } }), { status: 200 })
+    const r = await relaisReprise(demande({ conversation_id: CID, tour_cle: CLE }))
+    expect(await r.text()).toBe(morceaux.join(""))
+    expect(compteur.noterTexteLivre).toHaveBeenCalledTimes(1)
+  })
+
+  it("témoin : sans trame de texte, rien n'est noté", async () => {
+    reponse = () => new Response('data: {"type": "etape", "texte": "x"}\n\n', { status: 200 })
+    await (await relaisReprise(demande({ conversation_id: CID, tour_cle: CLE }))).text()
+    expect(compteur.noterTexteLivre).not.toHaveBeenCalled()
   })
 
   it("moteur injoignable ou en redémarrage : 502, à refaire plus tard", async () => {

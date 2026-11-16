@@ -11,6 +11,8 @@ export type Sabotage =
   | "solde_double" // un second avis solde encore
   | "quitte_gratuit" // une question quittée une fois le texte reçu ne compte pas
   | "introuvable_sans_rendu" // contrat de reprise 6.1 : une réponse introuvable ne rend jamais la question
+  | "introuvable_sans_conversation" // contrat de reprise 6.1 : la conversation de la reprise n'est plus comparée à celle du tour
+  | "introuvable_reserve_solde" // contrat de reprise 6.1 : un tour encore réservé est soldé en panne (la course de la relecture du 16/11)
   | "texte_jamais_note" // contrat de reprise 6.1 : `texte_envoye` de l'avis n'est jamais rangé
   | "sensible_stockee" // une conversation sensible reste en base
   | "effacement_partiel" // l'effacement laisse les conversations

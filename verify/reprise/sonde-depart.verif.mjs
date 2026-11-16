@@ -378,8 +378,9 @@ const ATTENDUS = {
   deux_onglets_le_premier_reste: { reste: [5, 4, 4], reponse: true },
   deux_onglets_le_premier_ferme: { reste: [5, 4, 4], reponse: true },
   arret_a_8s: { reste: [5, 4, 5], panne: "Vous avez arrêté la réponse." },
-  moteur_redemarre_pendant_le_tour: { reste: [5, 4, 5], panne: "Cette réponse n'a pas pu être retrouvée." },
-  moteur_redemarre_apres_la_fin_eleve_parti: { reste: [5, 4, 5], panne: "Cette réponse n'a pas pu être retrouvée." },
+  // La question est rendue (contrat 6.1) : la ligne le dit, et seulement parce que le site l'a vérifié (`compte` faux).
+  moteur_redemarre_pendant_le_tour: { reste: [5, 4, 5], panne: "Cette réponse n'a pas pu être retrouvée. Cette question ne compte pas." },
+  moteur_redemarre_apres_la_fin_eleve_parti: { reste: [5, 4, 5], panne: "Cette réponse n'a pas pu être retrouvée. Cette question ne compte pas." },
 }
 function verifierAttendu(nom, l) {
   const a = ATTENDUS[nom]
@@ -389,6 +390,8 @@ function verifierAttendu(nom, l) {
   check(JSON.stringify([l.reste_avant, l.reste_pendant, l.reste_apres]) === JSON.stringify(a.reste), `${nom} : reste ${a.reste.join(" / ")}`, JSON.stringify([l.reste_avant, l.reste_pendant, l.reste_apres]))
   check(!r.connexion_perdue_visible || nom.startsWith("connexion"), `${nom} : jamais « Connexion perdue » à tort`)
   if (a.reponse) check(r.reponse_visible === true, `${nom} : la réponse est là au retour`, JSON.stringify(r))
+  // « Jamais rendue si lue » (contrat 6.1) : une réponse revenue à l'élève est notée livrée, et le reste après l'avis (relu 3 s plus tard).
+  if (a.reponse) check(l.texte_envoye_relu === true, `${nom} : le texte est noté livré (texte_envoye vrai)`, String(l.texte_envoye_relu))
   if (a.attente) check(r.attente_visible === true, `${nom} : Claire répond encore au retour`, JSON.stringify(r))
   if (a.panne) check((r.panne ?? []).some((t) => t.includes(a.panne)), `${nom} : ligne « ${a.panne} »`, JSON.stringify(r.panne))
   if (nom.startsWith("deux_onglets_le_premier_reste")) check(l.notes.second_pendant?.attente_visible === true && !l.notes.second_pendant?.connexion_perdue_visible, `${nom} : le second onglet montre l'attente pendant le tour`, JSON.stringify(l.notes.second_pendant))
@@ -434,6 +437,11 @@ try {
       const id = tours[0]
       ligne.solde = id ? await jusqua(() => { const l = ligneTour(id); return l?.etat === "solde" || l?.etat === "rendu" || l?.etat === "panne" ? l : null }, 60_000) ?? ligneTour(id) : null
       ligne.moteur = id ? journalDu(id) : []
+      // `texte_envoye` relu après coup : la note du relais (« jamais rendue si lue ») part pendant que le flux de la reprise passe.
+      if (id) {
+        await pause(3000)
+        ligne.texte_envoye_relu = ligneTour(id)?.texte_envoye ?? null
+      }
       ligne.reste_apres = await resteDe(s.ctx)
       ligne.erreurs_console = s.consoleErrors.slice(0, 5)
     } catch (e) {

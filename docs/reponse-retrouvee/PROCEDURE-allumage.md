@@ -22,9 +22,9 @@ Branches :
 
 ## 2. Base : migration 0015, sur phrase de Matteo
 
-- Geste : `pnpm db:migrer` contre la base de prod. Deux colonnes dans `tours` : `texte_envoye`, `rendue_introuvable_le`.
+- Geste : `pnpm db:migrer` contre la base de prod. Trois colonnes dans `tours` : `texte_envoye` (défaut vrai, qui le reste : un tour d'avant l'allumage n'est jamais rendu), `texte_livre_le`, `rendue_introuvable_le`. Migration rejouable (`IF NOT EXISTS`).
 - Elle se joue **avant** l'étape 3 : le code ne lit ces colonnes que reprise ouverte. C'est testé dans `sans-migration-0015.test.ts` : sur une base sans elle, reprise fermée, tout marche ; reprise ouverte, l'avis échoue (témoin).
-- Témoin : `SELECT column_name FROM information_schema.columns WHERE table_name = 'tours' AND column_name IN ('texte_envoye', 'rendue_introuvable_le')` rend 2 lignes ; `_migrations` porte `0015_reprise.sql`.
+- Témoin : `SELECT column_name, column_default FROM information_schema.columns WHERE table_name = 'tours' AND column_name IN ('texte_envoye', 'texte_livre_le', 'rendue_introuvable_le')` rend 3 lignes, `texte_envoye` au défaut `true` ; `_migrations` porte `0015_reprise.sql`.
 
 ## 3. Site : fusion, `CLAIRIERE_REPRISE=on` et la phrase des conditions
 
@@ -33,7 +33,7 @@ Branches :
   - `POST /api/v1/ask/reprise` avec un corps invalide rend 400 (la route existe) ;
   - avec un corps valide et le moteur encore en `off`, il rend 404 `REPRISE_COUPEE` ;
   - les conditions publiées portent la phrase neuve.
-- État intermédiaire sûr : un élève qui recharge pendant un tour voit « Cette réponse n'a pas pu être retrouvée. Cette question ne compte pas. » (le moteur en `off` répond `REPRISE_COUPEE`) au lieu de « Connexion perdue ». Moteur en `off`, l'avis reste celui d'avant (`quitte` sans texte : non compté), donc la phrase dit vrai.
+- État intermédiaire sûr : un élève qui recharge pendant un tour voit « Cette réponse n'a pas pu être retrouvée. » (le moteur en `off` répond `REPRISE_COUPEE`) au lieu de « Connexion perdue ». La ligne n'ajoute « Cette question ne compte pas. » que si la base le dit (`compte` faux : avis `quitte` sans texte, l'avis d'avant). Sinon, elle n'en dit rien.
 
 ## 4. Moteur : `ORIENTIA_REPRISE=on`
 

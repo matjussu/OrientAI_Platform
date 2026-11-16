@@ -33,6 +33,7 @@ import { DoneClairiereSchema, modeleReponse } from "@/lib/clairiere/reponse"
 import { RythmeEtapes } from "@/lib/clairiere/rythme-etapes"
 import { comptesOuverts } from "@/lib/comptes/interrupteur"
 import { askOrientiaStream, realSSEStream } from "@/lib/orientia-stream-client"
+import { QUITTER_APPAREIL } from "@/lib/clairiere/effacement"
 import { repriseOuverte } from "@/lib/reprise/interrupteur"
 import { deriveTitle, generateId, type StoredMessage } from "@/lib/storage/conversations"
 
@@ -48,8 +49,8 @@ const RELANCES_MS = [1_000, 3_000, 10_000] as const
 const RELANCE_LENTE_MS = 30_000
 /** Codes de la reprise qui disent que la réponse ne reviendra pas (contrat, 4.2 et 6.1). */
 const INTROUVABLES = new Set(["TOUR_INCONNU", "REPRISE_COUPEE"])
-/** Codes d'une reprise à refaire plus tard : moteur en redémarrage, relais saturé. */
-const PASSAGERS = new Set(["ORIENTIA_UNAVAILABLE", "RATE_LIMITED", "ORIENTIA_TIMEOUT"])
+/** Codes d'une reprise à refaire plus tard : moteur en redémarrage, relais saturé, question pas encore lancée au moteur (contrat, 6.1). */
+const PASSAGERS = new Set(["ORIENTIA_UNAVAILABLE", "RATE_LIMITED", "ORIENTIA_TIMEOUT", "TOUR_EN_PREPARATION"])
 
 /** Panne d'un tour (écrans 4.2 à 4.4, LignePanne) ; `question` est celle du tour, gardée dans la conversation. */
 export type Panne = { genre: GenrePanne; question: string; erreur?: ApiError }
@@ -92,6 +93,13 @@ interface ToursValue {
 
 const ToursContext = createContext<ToursValue | null>(null)
 
+/** Les états des tours dont la conversation existe encore (relecture du 16/11, constat 7). Avant hydratation, tout : rien n'est encore lu. */
+export function etatsVisibles(etats: Readonly<Record<string, EtatTour>>, conversations: readonly { id: string }[], hydrated: boolean): Readonly<Record<string, EtatTour>> {
+  if (!hydrated || process.env.NEXT_PUBLIC_CLAIRIERE_SABOTAGE_REPRISE === "etats_orphelins") return etats
+  const ids = new Set(conversations.map((c) => c.id))
+  return Object.fromEntries(Object.entries(etats).filter(([cid]) => ids.has(cid)))
+}
+
 /** Titre court par le relais (Q17, /api/v1/titre) ; null s'il échoue ou tarde : le site garde la question coupée. */
 async function demanderTitre(question: string, tourCle: string, conversationId: string): Promise<string | null> {
   try {
@@ -125,7 +133,7 @@ async function avecVerrou(cle: string, occupe: () => void, f: () => Promise<void
 }
 
 /** Ce qu'un tour a rendu, pour la suite : relancer une reprise, ou marquer la question. */
-type Issue = "fini" | "reseau" | "arretee" | "introuvable" | "echec" | "retiree"
+type Issue = "fini" | "reseau" | "arretee" | "introuvable" | "perdue" | "echec" | "retiree"
 
 interface Vivant {
   abort: AbortController | null
@@ -236,8 +244,10 @@ export function ToursProvider({ children }: { children: ReactNode }) {
               ...(lu.success ? { clairiere: lu.data } : {}),
             })
             const affichee = affichees.current.has(cid)
+            const existe = conversationsRef.current.some((c) => c.id === cid)
             const memoireTour = memoire && lu.success && lu.data.tour_id ? { tourId: lu.data.tour_id, memoire } : null
-            if (!affichee) poser(cid, { memoireTour, arrivee: null, nouvelle: true, enCours: false })
+            // Conversation supprimée pendant son tour : pas de point « Nouvelle réponse » pour une conversation qui n'existe plus.
+            if (!affichee) poser(cid, { memoireTour, arrivee: null, nouvelle: existe, enCours: false })
             else if (reduit()) poser(cid, { memoireTour, arrivee: "montre", enCours: false })
             else {
               poser(cid, { memoireTour, arrivee: "pause", enCours: false })
@@ -274,10 +284,12 @@ export function ToursProvider({ children }: { children: ReactNode }) {
               return "retiree"
             }
             if (reprise && INTROUVABLES.has(e.code ?? "")) {
-              poser(cid, { panne: { genre: "introuvable", question } })
-              issue = "introuvable"
+              // « Cette question ne compte pas » seulement si le site l'a vérifié ; sinon, la ligne dit seulement que la réponse est perdue
+              // (relecture du 16/11 : REPRISE_COUPEE disait « ne compte pas » sans rien rendre, et Reposer comptait deux fois).
+              issue = e.compte === false ? "introuvable" : "perdue"
+              poser(cid, { panne: { genre: issue, question } })
             } else if (reprise && PASSAGERS.has(e.code ?? "")) issue = "reseau"
-            else if (e.code === "ARRETE") {
+            else if (e.code === "ARRETE" || e.code === "TOUR_ARRETE") {
               poser(cid, { panne: { genre: "arretee", question } })
               issue = "arretee"
             } else {
@@ -309,7 +321,7 @@ export function ToursProvider({ children }: { children: ReactNode }) {
         setStatus("idle")
       }
       if (issue === "reseau") poser(cid, { panne: { genre: repriseOuverte() ? "attente_reseau" : "reseau", question } })
-      if (repriseOuverte() && (issue === "arretee" || issue === "introuvable" || issue === "echec")) marquerQuestion(cid, { issue })
+      if (repriseOuverte() && (issue === "arretee" || issue === "introuvable" || issue === "perdue" || issue === "echec")) marquerQuestion(cid, { issue })
       return issue
     },
     [ajouterReponse, marquerQuestion, renameConversation, retirerDerniereQuestion, setStatus, router, poser, vivant],
@@ -430,6 +442,20 @@ export function ToursProvider({ children }: { children: ReactNode }) {
     affichees.current.delete(cid)
   }, [])
 
+  // Fin de session (quitterAppareil, viderCetAppareil) : plus aucun tour ne lit, avant que l'appareil ne soit vidé (relecture du 16/11,
+  // constat 6). Le stockage, lui, est figé par le contexte des conversations sur le même signal.
+  useEffect(() => {
+    const couper = () => {
+      for (const v of vivants.current.values()) {
+        if (v.relance) clearTimeout(v.relance)
+        v.relance = null
+        v.abort?.abort()
+      }
+    }
+    window.addEventListener(QUITTER_APPAREIL, couper)
+    return () => window.removeEventListener(QUITTER_APPAREIL, couper)
+  }, [])
+
   // Déclencheurs de la reprise (contrat, 7.3) : à l'arrivée sur le site, au retour au premier plan, au retour du réseau, au retour du focus
   // sur l'onglet, et au dégel d'une page gelée (`resume`, Page Lifecycle de Chrome ; non mesuré ici : le gel CDP sans écran ne gèle rien).
   useEffect(() => {
@@ -455,7 +481,10 @@ export function ToursProvider({ children }: { children: ReactNode }) {
     }
   }, [hydrated, reprendre])
 
-  const value = useMemo<ToursValue>(() => ({ etats, lancer, arreter, fermerMur, montrer, cacher }), [etats, lancer, arreter, fermerMur, montrer, cacher])
+  // Une conversation supprimée emporte l'état de son tour, et son point « Nouvelle réponse » (relecture du 16/11, constat 7). Filtré à la
+  // lecture, avant hydratation compris : un tour n'existe que pour une conversation qui existe.
+  const visibles = useMemo(() => etatsVisibles(etats, conversations, hydrated), [etats, conversations, hydrated])
+  const value = useMemo<ToursValue>(() => ({ etats: visibles, lancer, arreter, fermerMur, montrer, cacher }), [visibles, lancer, arreter, fermerMur, montrer, cacher])
   return <ToursContext value={value}>{children}</ToursContext>
 }
 

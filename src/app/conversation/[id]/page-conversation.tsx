@@ -104,9 +104,8 @@ export function PageConversation() {
     }
   }, [])
 
-  // Dépend de l'existence de la conversation, pas de son objet : setActiveId annule le tour en cours
-  // (conversations-context), et l'objet change à chaque message ajouté. Avant (1b), chaque question posée dans la
-  // conversation était annulée dès son ajout et finissait en « Vous avez arrêté la réponse » (trouvé au 1c, écran 4.4).
+  // Dépend de l'existence de la conversation, pas de son objet : l'objet change à chaque message ajouté. Depuis le contrat de reprise,
+  // setActiveId ne coupe plus aucun tour (ils vivent dans ToursProvider) ; la dépendance reste étroite, rien ne demande de l'élargir.
   useEffect(() => {
     if (!hydrated) return
     if (!existe) {
@@ -142,7 +141,7 @@ export function PageConversation() {
   // Ligne de panne : celle du tour en échec ; sinon, une question restée sans réponse. Son issue rangée dit laquelle (contrat de reprise,
   // 7.1) ; reprise ouverte, une question qui porte encore sa clé attend sa réponse (la reprise part à l'ouverture de la page) : pas de
   // ligne. Sans clé ni reprise (question d'avant le lot, reprise fermée), la ligne de 4.2 : la question est sauvegardée.
-  const ISSUES: Record<NonNullable<StoredMessage["issue"]>, GenrePanne> = { arretee: "arretee", introuvable: "introuvable", echec: "indisponible" }
+  const ISSUES: Record<NonNullable<StoredMessage["issue"]>, GenrePanne> = { arretee: "arretee", introuvable: "introuvable", perdue: "perdue", echec: "indisponible" }
   const panneRangee: { genre: GenrePanne; question: string } | null =
     pret && derniereMsg && derniereQuestion !== null
       ? derniereMsg.issue

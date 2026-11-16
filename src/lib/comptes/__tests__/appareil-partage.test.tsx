@@ -251,6 +251,39 @@ describe("la mémoire de la page", () => {
     expect(parB.corpsImport.join("")).toContain("de-a")
   })
 
+  // Relecture du 16/11, constat 6 : depuis le lot S1 de la reprise, un tour survit à la page qui l'a lancé. Sa réponse, arrivée entre
+  // l'effacement et la navigation de `quitterAppareil`, réécrivait l'historique sur l'appareil vidé.
+  for (const [nom, levier, attendu] of [
+    ["déconnexion pendant un tour : la réponse arrivée après quitterAppareil ne réécrit plus l'appareil vidé", "", false],
+    ["levier pas_de_gel : la réponse tardive réécrit l'appareil (le défaut d'avant)", "pas_de_gel", true],
+  ] as const) {
+    it(nom, async () => {
+      process.env.NEXT_PUBLIC_CLAIRIERE_SABOTAGE_REPRISE = levier
+      try {
+        poserHistorique(conv("de-a"))
+        localStorage.setItem(MARQUE, "compte-a")
+        vi.stubGlobal("fetch", serveur(A).f)
+        render(<ConversationsProvider><Temoin /></ConversationsProvider>)
+        await act(async () => {})
+        quitterAppareil("hors_ligne", vi.fn())
+        expect(localStorage.getItem(HISTORIQUE)).toBeNull()
+        act(() => void contexte.ajouterReponse("de-a", { content: "réponse arrivée trop tard" }))
+        expect(ids().includes("de-a")).toBe(attendu)
+      } finally {
+        delete process.env.NEXT_PUBLIC_CLAIRIERE_SABOTAGE_REPRISE
+      }
+    })
+  }
+
+  it("témoin : sans déconnexion, la réponse se range bien sur l'appareil", async () => {
+    poserHistorique(conv("de-a"))
+    vi.stubGlobal("fetch", serveur(A).f)
+    render(<ConversationsProvider><Temoin /></ConversationsProvider>)
+    await act(async () => {})
+    act(() => void contexte.ajouterReponse("de-a", { content: "réponse" }))
+    expect(JSON.parse(localStorage.getItem(HISTORIQUE)!).conversations[0].messages.at(-1).content).toBe("réponse")
+  })
+
   it("après une connexion sans rechargement, le compte est relu : A ne reste pas devant B", async () => {
     poserHistorique(conv("de-a"))
     localStorage.setItem(MARQUE, "compte-a")

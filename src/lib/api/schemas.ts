@@ -201,6 +201,8 @@ export const StreamEventSchema = z.discriminatedUnion("type", [
      * Préservé bout-en-bout depuis le JSON ApiError body côté Hono.
      */
     request_id: z.string().optional(),
+    /** Contrat de reprise, 6.1 : une reprise introuvable dit si la question compte ; `null` si le site n'en sait rien. */
+    compte: z.boolean().nullable().optional(),
   }),
 ])
 

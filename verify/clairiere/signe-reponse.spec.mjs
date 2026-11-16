@@ -48,7 +48,7 @@ const t = "2026-11-10T08:40:00+01:00"
 /** Une question en attente rangée avec la clé de son tour : la page ouvre une reprise dès le chargement. */
 const EN_ATTENTE = JSON.stringify({ version: 2, conversations: [{ id: "conv-attente-0001", title: "Conversation", createdAt: t, updatedAt: t, messages: [{ id: "q1", role: "user", content: QUESTION, createdAt: t, tour_cle: "cleSigneReponse0001" }] }] })
 
-/** `flux` : `pend` (jamais de réponse) ou `differe` (réponse après 1,5 s). `reprise` : `introuvable` ou `reseau`. */
+/** `flux` : `pend` (jamais de réponse) ou `differe` (réponse après 1,5 s). `reprise` : `introuvable` (question rendue), `perdue` (décompte inconnu) ou `reseau`. */
 async function ouvrir(page, viewport, { flux = "pend", reprise = "introuvable", stockage = null, chemin = "/" } = {}) {
   await page.setViewportSize(viewport)
   await page.clock.setFixedTime(new Date("2026-11-10T10:00:00+01:00"))
@@ -62,7 +62,9 @@ async function ouvrir(page, viewport, { flux = "pend", reprise = "introuvable", 
     return r.fulfill({ status: 200, contentType: "text/event-stream", body: FLUX }).catch(() => {})
   })
   await page.route("**/api/v1/ask/reprise", (r) =>
-    reprise === "reseau" ? r.abort("failed") : r.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "x", code: "TOUR_INCONNU" }) }),
+    reprise === "reseau"
+      ? r.abort("failed")
+      : r.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "x", code: "TOUR_INCONNU", compte: reprise === "introuvable" ? false : null }) }),
   )
   if (stockage) await page.addInitScript((h) => localStorage.setItem("orientai_history_v2", h), stockage)
   await page.emulateMedia({ reducedMotion: "reduce" })
@@ -127,6 +129,8 @@ test("signe-reponse : ouvrir la conversation efface « Nouvelle réponse »", as
 
 for (const [nom, reprise, phrase] of [
   ["introuvable", "introuvable", "Cette réponse n'a pas pu être retrouvée. Cette question ne compte pas."],
+  // Le site ne sait pas si la question a compté : la ligne n'en dit rien (relecture du 16/11, constat 5).
+  ["perdue", "perdue", "Cette réponse n'a pas pu être retrouvée."],
   ["attente-reseau", "reseau", "Connexion perdue. La réponse s'affichera au retour du réseau."],
 ]) {
   for (const [vue, viewport, zone] of [["ordi", { width: 1536, height: 695 }, ".cq-ordi"], ["tel", { width: 390, height: 844 }, ".cq-tel"]]) {
@@ -134,6 +138,7 @@ for (const [nom, reprise, phrase] of [
       await ouvrir(page, viewport, { reprise, stockage: EN_ATTENTE, chemin: "/conversation/conv-attente-0001" })
       const ligne = page.locator(`${zone} .panne`).filter({ hasText: phrase })
       await ligne.waitFor()
+      if (nom === "perdue") await expect(ligne).not.toContainText("ne compte pas")
       await expect(page.locator(`${zone}`).getByText("Connexion perdue. Vérifiez votre connexion")).toHaveCount(0)
       await settle(page)
       await expect(ligne).toHaveScreenshot(`signe-reponse-ligne-${nom}-${vue}.png`)

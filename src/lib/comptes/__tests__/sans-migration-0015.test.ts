@@ -36,12 +36,12 @@ describe("reprise sans la migration 0015", () => {
     delete process.env.NEXT_PUBLIC_CLAIRIERE_REPRISE
     await tour("tour-sans-0015-a")
     expect(await solderAvis(avis("tour-sans-0015-a"))).toBe("solde")
-    expect(await solderIntrouvable("tour-sans-0015-a")).toBe("rien")
+    expect((await solderIntrouvable("tour-sans-0015-a", "conversation-sans-0015")).issue).toBe("rien")
   })
 
   it("témoin positif : reprise ouverte sur cette base, l'avis échoue (la migration doit précéder l'allumage)", async () => {
     process.env.NEXT_PUBLIC_CLAIRIERE_REPRISE = "on"
     await tour("tour-sans-0015-b")
-    await expect(solderAvis(avis("tour-sans-0015-b"))).rejects.toThrow(/texte_envoye/)
+    await expect(solderAvis(avis("tour-sans-0015-b"))).rejects.toThrow(/column "(texte_envoye|texte_livre_le)" does not exist/)
   })
 })

@@ -45,7 +45,7 @@ export const StoredMessageSchema = z.object({
   // Contrat de reprise (docs/reponse-retrouvee/CONTRACT.md, 7.1), sur la question seulement : la clé de son tour, pour la retrouver au retour,
   // et son issue quand elle n'a plus de réponse à attendre (arrêtée par l'élève, introuvable, panne du moteur). Facultatifs, sans changer de version.
   tour_cle: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/).optional(),
-  issue: z.enum(["arretee", "introuvable", "echec"]).optional(),
+  issue: z.enum(["arretee", "introuvable", "perdue", "echec"]).optional(),
   createdAt: z.string(),
 })
 

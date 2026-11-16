@@ -23,6 +23,7 @@ import {
 } from "@/lib/storage/conversations"
 import { comptesOuverts } from "@/lib/comptes/interrupteur"
 import { arrivee, effacerSurLeServeur, envoyerChangements, idsLocales } from "@/lib/comptes/synchro"
+import { QUITTER_APPAREIL } from "@/lib/clairiere/effacement"
 
 type ConversationStatus = "idle" | "loading" | "error"
 
@@ -45,7 +46,7 @@ interface ConversationsContextValue {
    */
   ajouterQuestion: (conversationId: string, content: string, tourCle?: string) => void
   /** La dernière question de la conversation : sa clé de tour, ou son issue (`null` l'efface). Contrat de reprise, 7.1. */
-  marquerQuestion: (conversationId: string, patch: { tour_cle?: string; issue?: "arretee" | "introuvable" | "echec" | null }) => void
+  marquerQuestion: (conversationId: string, patch: { tour_cle?: string; issue?: "arretee" | "introuvable" | "perdue" | "echec" | null }) => void
   ajouterReponse: (conversationId: string, message: Omit<StoredMessage, "id" | "role" | "createdAt">) => string
   deleteConversation: (id: string) => void
   /** Retire la dernière question d'une conversation : refusée à l'envoi, elle retourne dans la barre (D13 A). */
@@ -93,9 +94,19 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
     activeIdRef.current = activeId
   }, [activeId])
 
+  // Fin de session : plus rien n'est écrit, ni sur l'appareil ni vers le compte, jusqu'au chargement qui suit (effacement.ts).
+  const fige = useRef(false)
+  useEffect(() => {
+    const figer = () => {
+      if (process.env.NEXT_PUBLIC_CLAIRIERE_SABOTAGE_REPRISE !== "pas_de_gel") fige.current = true
+    }
+    window.addEventListener(QUITTER_APPAREIL, figer)
+    return () => window.removeEventListener(QUITTER_APPAREIL, figer)
+  }, [])
+
   // Persist tout changement après hydration
   useEffect(() => {
-    if (hydrated) saveHistory(history)
+    if (hydrated && !fige.current) saveHistory(history)
   }, [history, hydrated])
 
   // Comptes (docs/comptes/CONTRACT.md, 7.2) : première connexion, puis une écriture par conversation changée. Sans compte, rien ne part.
@@ -107,7 +118,7 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated])
   useEffect(() => {
-    if (hydrated) envoyerChangements(history.conversations)
+    if (hydrated && !fige.current) envoyerChangements(history.conversations)
   }, [history, hydrated])
   const historyRef = useRef(history)
   useEffect(() => {
@@ -255,7 +266,7 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
     }))
   }, [])
 
-  const marquerQuestion = useCallback((conversationId: string, patch: { tour_cle?: string; issue?: "arretee" | "introuvable" | "echec" | null }) => {
+  const marquerQuestion = useCallback((conversationId: string, patch: { tour_cle?: string; issue?: "arretee" | "introuvable" | "perdue" | "echec" | null }) => {
     setHistory((prev) => ({
       ...prev,
       conversations: prev.conversations.map((c) => {
