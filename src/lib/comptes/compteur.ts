@@ -20,6 +20,7 @@ import { lireProfil } from "./profil"
 import { reglages } from "./reglages"
 import { sabotage } from "./sabotage"
 import { compteurActif } from "./interrupteur"
+import { repriseOuverte } from "@/lib/reprise/interrupteur"
 import { ecarterSansCasser } from "./copies"
 import { etatRelecture, relectureOuverte } from "./relecture"
 
@@ -118,6 +119,34 @@ async function solderPannes(c: Client, sujet: string | null, minutes: number): P
   // Soldé en panne, sans avis : on ne sait pas s'il était sensible. Les copies de sa conversation partent (contrat, 12.4).
   for (const t of rows) if (t.conversation_hache) await ecarterSansCasser(c, t.conversation_hache)
   return rows.length
+}
+
+export type IssueIntrouvable = "rien" | "panne" | "rendue"
+
+/**
+ * Contrat de reprise, 6.1 : le moteur ne retrouve plus ce tour (redémarré, garde passée). Une question ne reste jamais comptée sans que sa
+ * réponse ait pu être retrouvée : un tour encore en vol se solde en panne tout de suite, un tour fini et compté dont le texte n'est jamais
+ * parti rend sa question. Le plafond des visiteurs suit le coût, pas la question (revue du 05/11) : il reste. Une seule fois par tour.
+ */
+export async function solderIntrouvable(tourId: string): Promise<IssueIntrouvable> {
+  if (!compteurActif() || !repriseOuverte()) return "rien"
+  return transaction(async (c) => {
+    await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [tourId])
+    const { rows } = await c.query<LigneTour & { commercial: number | null; texte_envoye: boolean; rendue_introuvable_le: Date | null }>("SELECT * FROM tours WHERE tour_id = $1 FOR UPDATE", [tourId])
+    const t = rows[0]
+    if (!t) return "rien"
+    if (t.etat === "reserve" || t.etat === "lance") {
+      await c.query("UPDATE tours SET etat = 'panne', commercial = 0, solde_le = now() WHERE tour_id = $1", [tourId])
+      await rendreReservations(c, t, { commercial: true, cout: t.etat !== "lance", plafond: t.etat !== "lance" })
+      if (t.conversation_hache) await ecarterSansCasser(c, t.conversation_hache)
+      return "panne"
+    }
+    const aRendre = t.etat === "solde" && t.commercial === 1 && !t.texte_envoye && !t.rendue_introuvable_le
+    if (!aRendre || sabotage("introuvable_sans_rendu")) return "rien"
+    if (t.fenetre) await rendreQuota(c, t.sujet, t.fenetre)
+    await c.query("UPDATE tours SET commercial = 0, rendue_introuvable_le = now() WHERE tour_id = $1", [tourId])
+    return "rendue"
+  })
 }
 
 /** Pour une tâche planifiée : les sujets qui ne reviennent pas gardent sinon leurs réservations. */
@@ -336,6 +365,9 @@ export async function solderAvis(a: Avis, apres?: (c: PoolClient, t: LigneTour) 
       }
       return "deja"
     }
+    // Contrat de reprise, 6.1 : la règle « réponse introuvable » lit si le texte est parti. Colonne de la migration 0015, écrite seulement
+    // reprise ouverte, la migration étant jouée avant l'allumage.
+    if (repriseOuverte()) await c.query("UPDATE tours SET texte_envoye = $2 WHERE tour_id = $1", [a.tour_id, a.texte_envoye === true && !sabotage("texte_jamais_note")])
     if (avant[0]?.etat === "rendu") await recompter(c, t, s)
     // Le plafond des visiteurs borne la dépense, pas la question de l'élève : il suit le coût. Avant la revue du 05/11, il suivait le compteur commercial : quitter le flux le rendait.
     else await rendreReservations(c, t, { commercial: s.commercial === 0, cout: s.cout === 0, plafond: s.cout === 0 })

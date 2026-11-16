@@ -47,11 +47,17 @@ Instants :
 | Rechargement de la page | au bout, flux quitté | oui | 5 / 4 / 5 | « Connexion perdue », réponse perdue |
 | Onglet fermé puis rouvert | au bout, flux quitté | oui | 5 / 4 / 5 | « Connexion perdue », réponse perdue |
 | Connexion réellement coupée 20 s puis revenue | au bout, flux quitté | oui | 5 / 4 / 5 | « Connexion perdue », réponse perdue (aucune reprise au retour du réseau) |
-| Proxy de l'iPhone : page gelée et connexions tuées, retour après la fin | au bout, flux quitté | oui | 5 / 4 / 5 | « Connexion perdue », réponse perdue |
-| Page gelée seule, connexion gardée | au bout | oui | 5 / 4 / 4 | la réponse (le flux reprend au dégel) |
+| Proxy de l'iPhone : connexions tuées, retour après la fin (le « gel » ne gelait rien, voir la correction ci-dessous) | au bout, flux quitté | oui | 5 / 4 / 5 | « Connexion perdue », réponse perdue |
+| Page gelée seule, connexion gardée | **non mesuré : instrument non discriminant** (correction ci-dessous) | | | |
 | Deux onglets, le premier reste | au bout | oui | 5 / 4 / 4 | 1er onglet : la réponse. 2e onglet : **« Connexion perdue » pendant le tour**, puis la réponse à la fin (synchronisation par le stockage) |
 | Deux onglets, le premier se ferme | au bout, flux quitté | oui | 5 / 4 / 5 | 2e onglet : « Connexion perdue », réponse perdue |
 | Autre onglet au premier plan | non mesuré (instrument non discriminant) | | | |
+
+**Correction du 16/11 au soir** (lot S2) : `Page.setWebLifecycleState frozen` ne gèle rien sur une page visible en mode sans écran.
+Mesure : une minuterie de 100 ms a compté 23 fois pendant 2,3 s de « gel », et ni `freeze` ni `resume` n'ont été émis (scratchpad
+`sonde-resume.mjs`). Les deux lignes « gel » ci-dessus ne mesuraient donc pas un gel. Le cas « proxy de l'iPhone » reste valable comme
+coupure réelle des connexions ; il ne disait rien d'une page suspendue. Depuis le lot S2, le proxy de l'iPhone simule la visibilité par
+un `visibilitychange` synthétique, avec la coupure TCP réelle.
 
 ## 3. Ce que la mesure établit
 

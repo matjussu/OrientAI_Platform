@@ -23,6 +23,7 @@ import {
   formatConversationForSummary,
 } from "@/lib/booking/prompts"
 import { SummarizeInputSchema } from "@/lib/booking/schemas"
+import { relaisArret, relaisReprise } from "@/lib/reprise/relais"
 import TITRES_ATELIER from "@/lib/clairiere/titres-atelier.json"
 import { SignalementSchema } from "@/lib/clairiere/signalement"
 import { nettoyerTitre } from "@/lib/clairiere/titre-conversation"
@@ -139,6 +140,10 @@ app.get("/v1/sonde-duree", (c) => {
     headers: { "content-type": "text/event-stream", "cache-control": "no-cache, no-transform" },
   })
 })
+
+/** Contrat de reprise (docs/reponse-retrouvee/CONTRACT.md, 6) : rouvrir la fenêtre sur un tour, et l'Arrêter de l'élève. */
+app.post("/v1/ask/reprise", (c) => relaisReprise(c.req.raw))
+app.post("/v1/ask/arret", (c) => relaisArret(c.req.raw))
 
 /**
  * POST /api/v1/ask — ancienne route synchrone, qui relayait `/answer` du v1. Aucun écran ne l'appelait (lot 3, mesure

@@ -20,6 +20,7 @@ import { corpsSignalement, envoyerSignalement, type Motif } from "@/lib/clairier
 import { arriveeEnCours, DUREE_SCENE } from "@/lib/clairiere/scene"
 import { donneesDone, estNeutre, TITRE_NEUTRE, titreAJour } from "@/lib/clairiere/titre-conversation"
 import type { StoredMessage } from "@/lib/storage/conversations"
+import { repriseOuverte } from "@/lib/reprise/interrupteur"
 // Style V3 de la conversation (ordinateur : ordre 2026-11-06-1603 ; téléphone : ordre 2026-11-07-2016), sous
 // :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="conversation"], que la coquille pose sur ses deux arbres.
 import "@/styles/clairiere/v3-conversation.css"
@@ -136,13 +137,21 @@ export function PageConversation() {
   const titre = !conversation || estNeutre(conversation) ? TITRE_NEUTRE : conversation.title
 
   const messages = conversation?.messages ?? []
-  const derniereQuestion = messages.at(-1)?.role === "user" ? messages.at(-1)!.content : null
-  // Ligne de panne : celle du tour en échec ; sinon, une question restée sans réponse (rechargement pendant la
-  // navigation depuis l'accueil, onglet fermé pendant le tour) prend celle de 4.2, qui dit vrai : la question est
-  // sauvegardée. Le fil ne relance jamais seul.
-  const panne: { genre: GenrePanne; question: string } | null = tour.enCours
-    ? null
-    : (tour.panne ?? (pret && derniereQuestion !== null ? { genre: "reseau", question: derniereQuestion } : null))
+  const derniereMsg = messages.at(-1)?.role === "user" ? messages.at(-1)! : null
+  const derniereQuestion = derniereMsg?.content ?? null
+  // Ligne de panne : celle du tour en échec ; sinon, une question restée sans réponse. Son issue rangée dit laquelle (contrat de reprise,
+  // 7.1) ; reprise ouverte, une question qui porte encore sa clé attend sa réponse (la reprise part à l'ouverture de la page) : pas de
+  // ligne. Sans clé ni reprise (question d'avant le lot, reprise fermée), la ligne de 4.2 : la question est sauvegardée.
+  const ISSUES: Record<NonNullable<StoredMessage["issue"]>, GenrePanne> = { arretee: "arretee", introuvable: "introuvable", echec: "indisponible" }
+  const panneRangee: { genre: GenrePanne; question: string } | null =
+    pret && derniereMsg && derniereQuestion !== null
+      ? derniereMsg.issue
+        ? { genre: ISSUES[derniereMsg.issue], question: derniereQuestion }
+        : repriseOuverte() && derniereMsg.tour_cle
+          ? null
+          : { genre: "reseau", question: derniereQuestion }
+      : null
+  const panne: { genre: GenrePanne; question: string } | null = tour.enCours ? null : (tour.panne ?? panneRangee)
 
   // ───── Signaler (4.5, 4.6) ─────
   const [signal, setSignal] = useState<{ messageId: string; etat: EtatEnvoi } | null>(null)

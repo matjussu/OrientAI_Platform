@@ -1,16 +1,20 @@
 "use client"
 
 /**
- * Les tours de conversation vivent ICI, au-dessus des pages (contrat de reprise, docs/reponse-retrouvee/CONTRACT.md, 7.2 ;
- * lot S1 de l'ordre 2026-11-16-1105). Avant, le tour vivait dans la page de la conversation : la quitter coupait le flux
- * et la réponse était perdue, alors que le moteur allait au bout et la payait (PHASE1-MESURE.md, constat 3).
+ * Les tours de conversation vivent ICI, au-dessus des pages (contrat de reprise, docs/reponse-retrouvee/CONTRACT.md, 7 ; lots S1 et S2
+ * de l'ordre 2026-11-16-1105). Avant, le tour vivait dans la page de la conversation : la quitter coupait le flux et la réponse était
+ * perdue, alors que le moteur allait au bout et la payait (PHASE1-MESURE.md, constat 3).
  *
- * Logique d'un tour reprise de use-tour.ts (flux SSE relayé, contrats Clairière C1 à C4, historique de 6 messages, délai
- * de 270 s, jamais de réponse vide rangée) ; seule différence : tout est indexé par conversation, et la réponse se range
- * dans SA conversation, jamais dans celle qui est ouverte.
+ * S1 : un tour ne dépend plus de la page affichée, et sa réponse se range dans SA conversation. S2 (reprise ouverte) : la question
+ * porte la clé de son tour ; si le flux se perd (rechargement, onglet fermé, réseau, Safari en arrière-plan), le client rouvre une
+ * fenêtre sur le même tour (`/api/v1/ask/reprise`) à l'ouverture, au retour au premier plan, au retour du réseau, et après une coupure.
+ * Un seul onglet lit un tour à la fois (verrou du navigateur) ; la réponse arrive dans les autres par la synchronisation du stockage.
  *
- * Levier de falsification (règle 9), jamais posé en prod : CLAIRIERE_SABOTAGE_REPRISE=tour_dans_la_page, figé au build
- * (next.config.ts) ; la page qui se démonte coupe de nouveau son tour, comme avant.
+ * Logique d'un tour reprise de use-tour.ts (flux SSE relayé, contrats Clairière C1 à C4, historique de 6 messages, délai de 270 s,
+ * jamais de réponse vide rangée).
+ *
+ * Levier de falsification (règle 9), jamais posé en prod : CLAIRIERE_SABOTAGE_REPRISE, figé au build (next.config.ts) :
+ * `tour_dans_la_page` (la page qui se démonte coupe son tour) ; `sans_reprise` (aucune reprise automatique).
  */
 import { useRouter } from "next/navigation"
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
@@ -21,21 +25,31 @@ import type { MurOuvert } from "@/components/parcours/Mur"
 import { useConversations } from "@/contexts/conversations-context"
 import { useDroits } from "@/contexts/droits-context"
 import type { Formations } from "@/lib/api/forme-schemas"
-import type { ApiError, Source } from "@/lib/api/schemas"
+import type { ApiError, QuestionInput, Source, StreamEvent } from "@/lib/api/schemas"
 import { fluxAvecReprise } from "@/lib/clairiere/attente-tour"
 import { lireMemoireDuTour, type DoneMemoire } from "@/lib/clairiere/memoire-tour"
 import { lent, RYTHME } from "@/lib/clairiere/mouvement"
 import { DoneClairiereSchema, modeleReponse } from "@/lib/clairiere/reponse"
 import { RythmeEtapes } from "@/lib/clairiere/rythme-etapes"
 import { comptesOuverts } from "@/lib/comptes/interrupteur"
-import { askOrientiaStream } from "@/lib/orientia-stream-client"
-import { deriveTitle, generateId } from "@/lib/storage/conversations"
+import { askOrientiaStream, realSSEStream } from "@/lib/orientia-stream-client"
+import { repriseOuverte } from "@/lib/reprise/interrupteur"
+import { deriveTitle, generateId, type StoredMessage } from "@/lib/storage/conversations"
 
 const STREAM_ENDPOINT = "/api/v1/ask/stream"
+const REPRISE_ENDPOINT = "/api/v1/ask/reprise"
+const ARRET_ENDPOINT = "/api/v1/ask/arret"
 // Chaîne des délais (OrientIA docs/prod/CONTRAT-interface-v2.md, section 4, décision de Matteo 14054 et 14056) : échéance
 // du moteur 210 s < route 240 s < ce client 270 s < maxDuration du relais 300 s.
 const STREAM_TIMEOUT_MS = 270_000
 const TITRE_DELAI_MS = 8000
+/** Essais de reprise après une coupure (contrat, 7.3) ; ensuite, toutes les 30 s tant que l'onglet est visible et en ligne. */
+const RELANCES_MS = [1_000, 3_000, 10_000] as const
+const RELANCE_LENTE_MS = 30_000
+/** Codes de la reprise qui disent que la réponse ne reviendra pas (contrat, 4.2 et 6.1). */
+const INTROUVABLES = new Set(["TOUR_INCONNU", "REPRISE_COUPEE"])
+/** Codes d'une reprise à refaire plus tard : moteur en redémarrage, relais saturé. */
+const PASSAGERS = new Set(["ORIENTIA_UNAVAILABLE", "RATE_LIMITED", "ORIENTIA_TIMEOUT"])
 
 /** Panne d'un tour (écrans 4.2 à 4.4, LignePanne) ; `question` est celle du tour, gardée dans la conversation. */
 export type Panne = { genre: GenrePanne; question: string; erreur?: ApiError }
@@ -48,6 +62,7 @@ export type Panne = { genre: GenrePanne; question: string; erreur?: ApiError }
 export type Arrivee = "pause" | "repli" | "montre" | null
 const REPLI_MS = 240 + 80
 const reduit = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+const levier = (nom: string) => process.env.NEXT_PUBLIC_CLAIRIERE_SABOTAGE_REPRISE === nom
 
 export interface EtatTour {
   enCours: boolean
@@ -70,7 +85,7 @@ interface ToursValue {
   lancer: (conversationId: string, question: string, dejaAjoutee?: boolean) => Promise<void>
   arreter: (conversationId: string) => void
   fermerMur: (conversationId: string) => void
-  /** La page de la conversation s'affiche ou se démonte : l'arrivée animée et le signe « nouvelle réponse » en dépendent. */
+  /** La page de la conversation s'affiche ou se démonte : l'arrivée animée, le signe « nouvelle réponse » et la reprise en dépendent. */
   montrer: (conversationId: string) => void
   cacher: (conversationId: string) => void
 }
@@ -94,14 +109,42 @@ async function demanderTitre(question: string, tourCle: string, conversationId: 
   }
 }
 
+/** Une seule lecture d'un tour par navigateur (contrat, 7.5). Sans l'API (navigateur ancien), la lecture part sans verrou. */
+async function avecVerrou(cle: string, occupe: () => void, f: () => Promise<void>) {
+  const verrous = typeof navigator !== "undefined" ? navigator.locks : undefined
+  if (!verrous) return f()
+  let pris = false
+  await verrous.request(`clairiere-tour:${cle}`, { ifAvailable: true }, async (v) => {
+    if (!v) return
+    pris = true
+    await f()
+  })
+  if (pris) return
+  occupe()
+  await verrous.request(`clairiere-tour:${cle}`, f)
+}
+
+/** Ce qu'un tour a rendu, pour la suite : relancer une reprise, ou marquer la question. */
+type Issue = "fini" | "reseau" | "arretee" | "introuvable" | "echec" | "retiree"
+
 interface Vivant {
   abort: AbortController | null
   rythme: RythmeEtapes<EtapeAffichee> | null
   minuterie: ReturnType<typeof setTimeout> | null
+  relance: ReturnType<typeof setTimeout> | null
+  essais: number
+  reprise: boolean
+}
+
+/** La question de la conversation qui attend encore sa réponse (contrat, 7.1) : la dernière, avec sa clé, sans issue. */
+function enAttenteDe(messages: StoredMessage[] | undefined) {
+  const q = messages?.at(-1)
+  if (!q || q.role !== "user" || !q.tour_cle || q.issue) return null
+  return { question: q.content, tourCle: q.tour_cle, premiere: messages!.filter((m) => m.role === "user").length === 1 }
 }
 
 export function ToursProvider({ children }: { children: ReactNode }) {
-  const { conversations, ajouterQuestion, ajouterReponse, retirerDerniereQuestion, renameConversation, setStatus } = useConversations()
+  const { conversations, hydrated, ajouterQuestion, marquerQuestion, ajouterReponse, retirerDerniereQuestion, renameConversation, setStatus } = useConversations()
   const droits = useDroits()
   const router = useRouter()
   const [etats, setEtats] = useState<Record<string, EtatTour>>({})
@@ -120,11 +163,12 @@ export function ToursProvider({ children }: { children: ReactNode }) {
   const poser = useCallback((cid: string, patch: Partial<EtatTour>) => {
     setEtats((p) => ({ ...p, [cid]: { ...(p[cid] ?? TOUR_VIDE), ...patch } }))
   }, [])
-  const vivant = (cid: string): Vivant => {
+  const vivant = useCallback((cid: string): Vivant => {
     let v = vivants.current.get(cid)
-    if (!v) vivants.current.set(cid, (v = { abort: null, rythme: null, minuterie: null }))
+    if (!v) vivants.current.set(cid, (v = { abort: null, rythme: null, minuterie: null, relance: null, essais: 0, reprise: false }))
     return v
-  }
+  }, [])
+  const messagesDe = (cid: string) => conversationsRef.current.find((c) => c.id === cid)?.messages
 
   useEffect(
     () => () => {
@@ -132,23 +176,21 @@ export function ToursProvider({ children }: { children: ReactNode }) {
         v.abort?.abort()
         v.rythme?.arreter()
         if (v.minuterie) clearTimeout(v.minuterie)
+        if (v.relance) clearTimeout(v.relance)
       }
     },
     [],
   )
 
-  const lancer = useCallback(
-    async (cid: string, question: string, dejaAjoutee = false) => {
+  /**
+   * Joue un flux de trames jusqu'à sa fin et range la réponse. Le même code pour le premier envoi et pour une reprise : une reprise
+   * rejoue tout depuis la première trame (contrat, 3), donc les étapes et la réponse arrivent comme en direct.
+   */
+  const jouer = useCallback(
+    async (cid: string, ouvrir: (signal: AbortSignal) => AsyncIterable<StreamEvent>, o: { question: string; tourCle: string; premiere: boolean; reprise: boolean }): Promise<Issue> => {
       const v = vivant(cid)
-      const messages = conversationsRef.current.find((c) => c.id === cid)?.messages ?? []
-      const avant = dejaAjoutee ? messages.slice(0, -1) : messages
-      const history = avant.slice(-6).map((m) => ({ role: m.role, content: m.content }))
-      // Une clé par question, la même à chaque reprise après un 409 (docs/comptes/CONTRACT.md, 2.2).
-      const tourCle = generateId().replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64)
-      // Première question : son titre part à la première trame du flux (le moteur n'accepte un titre que pour un tour lancé).
-      const premiere = avant.every((m) => m.role !== "user")
+      const { question, tourCle, premiere, reprise } = o
       let titre: Promise<string | null> | null = null
-      if (!dejaAjoutee) ajouterQuestion(cid, question)
       poser(cid, { enCours: true, panne: null, memoireTour: null, mur: null, etapes: [], arrivee: null, titreEnAttente: premiere, nouvelle: false })
       if (v.minuterie) clearTimeout(v.minuterie)
       setStatus("loading")
@@ -158,22 +200,14 @@ export function ToursProvider({ children }: { children: ReactNode }) {
       const k = lent()
       const r = new RythmeEtapes<EtapeAffichee>({ pas: RYTHME.pasEtape * k, pasPresse: RYTHME.pasEtapePresse * k, poser: () => poser(cid, { etapes: r.visibles }) })
       v.rythme = r
-      // Arrêt de l'élève pendant que les dernières étapes défilent : tout est montré d'un coup.
       controller.signal.addEventListener("abort", () => r.arreter())
 
       let contenu = ""
-      let fini = false
+      let issue: Issue | null = null
       let sources: Source[] = []
       let formations: Formations | undefined
       try {
-        for await (const e of fluxAvecReprise(
-          () =>
-            askOrientiaStream(
-              { question, conversation_id: cid, tour_cle: tourCle, ...(history.length ? { history } : {}) },
-              { endpointUrl: STREAM_ENDPOINT, signal: controller.signal, timeoutMs: STREAM_TIMEOUT_MS },
-            ),
-          { signal: controller.signal, surReprise: (reprise) => poser(cid, { reprise }) },
-        )) {
+        for await (const e of ouvrir(controller.signal)) {
           if (premiere && !titre && e.type !== "error" && e.type !== "mur") titre = demanderTitre(question, tourCle, cid)
           if (e.type === "etape") r.ajouter({ n: e.n ?? r.recues.length + 1, texte: e.texte, fin: null })
           else if (e.type === "etape_fin") {
@@ -182,11 +216,12 @@ export function ToursProvider({ children }: { children: ReactNode }) {
           else if (e.type === "formations") formations = { blocs: e.blocs, tableaux_remplaces: e.tableaux_remplaces }
           else if (e.type === "token") contenu += e.content
           else if (e.type === "done") {
-            fini = true
+            issue = "fini"
             droitsRef.current.rafraichir()
             if (!contenu.trim()) {
               r.arreter()
               poser(cid, { panne: { genre: "vide", question } })
+              issue = "echec"
               break
             }
             // Les étapes encore en file passent au pas pressé, et la dernière est vue avant la réponse.
@@ -220,58 +255,205 @@ export function ToursProvider({ children }: { children: ReactNode }) {
             }
           } else if (e.type === "mur") {
             // Refus à l'envoi (D13 A, contrat 3.2) : le texte revient dans la barre, la question sort du fil.
-            fini = true
             r.arreter()
-            if (!comptesOuverts()) poser(cid, { panne: { genre: "indisponible", question, erreur: { error: "Pause.", code: e.code, ...(e.request_id ? { request_id: e.request_id } : {}) } } })
-            else {
+            if (!comptesOuverts()) {
+              poser(cid, { panne: { genre: "indisponible", question, erreur: { error: "Pause.", code: e.code, ...(e.request_id ? { request_id: e.request_id } : {}) } } })
+              issue = "echec"
+            } else {
               retirerDerniereQuestion(cid)
               poser(cid, { mur: { code: e.code, motif: e.motif ?? null, aide: e.aide === true, question } })
               droitsRef.current.rafraichir()
+              issue = "retiree"
             }
           } else if (e.type === "error") {
-            fini = true
             r.arreter()
             // Compte sans date de naissance : aucune question ne part (contrat 3.4). Retour à l'étape qui manque.
             if (e.code === "ONBOARDING_REQUIS") {
               retirerDerniereQuestion(cid)
               router.push(`/bienvenue/${droitsRef.current.moi?.onboarding ?? "naissance"}`)
-              return
+              return "retiree"
             }
-            // Erreur du moteur, du relais ou délai du client : écran 4.3, sans le message ni l'identifiant à l'écran.
-            poser(cid, { panne: { genre: "indisponible", question, erreur: { error: e.error, code: (e.code as ApiError["code"]) ?? "INTERNAL", ...(e.request_id ? { request_id: e.request_id } : {}) } } })
+            if (reprise && INTROUVABLES.has(e.code ?? "")) {
+              poser(cid, { panne: { genre: "introuvable", question } })
+              issue = "introuvable"
+            } else if (reprise && PASSAGERS.has(e.code ?? "")) issue = "reseau"
+            else if (e.code === "ARRETE") {
+              poser(cid, { panne: { genre: "arretee", question } })
+              issue = "arretee"
+            } else {
+              // Erreur du moteur, du relais ou délai du client : écran 4.3, sans le message ni l'identifiant à l'écran.
+              poser(cid, { panne: { genre: "indisponible", question, erreur: { error: e.error, code: (e.code as ApiError["code"]) ?? "INTERNAL", ...(e.request_id ? { request_id: e.request_id } : {}) } } })
+              issue = "echec"
+            }
           }
         }
-        // Flux fermé sans `done` ni `error` (coupure côté serveur) : sans cette ligne, la question restait sans rien dessous.
-        if (!fini) {
+        // Flux fermé sans `done` ni `error` (coupure côté serveur) : reprise ouverte, on rouvrira la fenêtre ; sinon, la ligne de 4.3.
+        if (!issue) {
           r.arreter()
-          poser(cid, { panne: { genre: "indisponible", question } })
+          if (repriseOuverte()) issue = "reseau"
+          else {
+            poser(cid, { panne: { genre: "indisponible", question } })
+            issue = "echec"
+          }
         }
       } catch (err) {
         r.arreter()
-        // Arrêt de l'élève (bouton Arrêter) : 4.4. Échec du réseau côté élève (fetch rejeté, lecture coupée) : 4.2.
-        if (err instanceof DOMException && err.name === "AbortError") poser(cid, { panne: { genre: "arretee", question } })
-        else poser(cid, { panne: { genre: "reseau", question } })
+        // Arrêt de l'élève (bouton Arrêter) : 4.4. Échec du réseau côté élève (fetch rejeté, lecture coupée) : 4.2, ou reprise.
+        if (err instanceof DOMException && err.name === "AbortError") {
+          poser(cid, { panne: { genre: "arretee", question } })
+          issue = "arretee"
+        } else issue = "reseau"
       } finally {
         if (v.abort === controller) v.abort = null
         poser(cid, { titreEnAttente: false, reprise: false, enCours: false })
         setStatus("idle")
       }
+      if (issue === "reseau") poser(cid, { panne: { genre: repriseOuverte() ? "attente_reseau" : "reseau", question } })
+      if (repriseOuverte() && (issue === "arretee" || issue === "introuvable" || issue === "echec")) marquerQuestion(cid, { issue })
+      return issue
     },
-    [ajouterQuestion, ajouterReponse, renameConversation, retirerDerniereQuestion, setStatus, router, poser],
+    [ajouterReponse, marquerQuestion, renameConversation, retirerDerniereQuestion, setStatus, router, poser, vivant],
   )
 
-  const arreter = useCallback((cid: string) => vivants.current.get(cid)?.abort?.abort(), [])
+  // `reprendre` et `planifier` s'appellent l'un l'autre : la ref casse le cycle des dépendances.
+  const reprendreRef = useRef<(cid: string) => Promise<void>>(async () => {})
+  const planifier = useCallback(
+    (cid: string) => {
+      const v = vivant(cid)
+      if (v.relance) clearTimeout(v.relance)
+      const delai = RELANCES_MS[v.essais] ?? RELANCE_LENTE_MS
+      v.essais += 1
+      v.relance = setTimeout(() => {
+        v.relance = null
+        // Onglet caché ou hors ligne : les déclencheurs (premier plan, réseau revenu) prendront le relais.
+        if (document.visibilityState === "visible" && navigator.onLine !== false) void reprendreRef.current(cid)
+      }, delai)
+    },
+    [vivant],
+  )
+
+  /** Rouvre la fenêtre sur le tour de la question en attente, si aucun flux de cet onglet ne la lit déjà (contrat, 7.3). */
+  const reprendre = useCallback(
+    async (cid: string) => {
+      if (!repriseOuverte() || levier("sans_reprise")) return
+      const v = vivant(cid)
+      const attente = enAttenteDe(messagesDe(cid))
+      if (!attente || v.abort || v.reprise) return
+      v.reprise = true
+      if (v.relance) clearTimeout(v.relance)
+      v.relance = null
+      try {
+        let issue: Issue | null = null
+        await avecVerrou(
+          attente.tourCle,
+          // Un autre onglet lit ce tour : l'attente, et la réponse viendra par la synchronisation du stockage.
+          () => poser(cid, { enCours: true, panne: null, etapes: [] }),
+          async () => {
+            // Relu après le verrou : l'onglet qui le tenait a pu ranger la réponse entre-temps.
+            const encore = enAttenteDe(messagesDe(cid))
+            if (!encore || encore.tourCle !== attente.tourCle) {
+              poser(cid, { enCours: false })
+              return
+            }
+            const corps = { conversation_id: cid, tour_cle: attente.tourCle } as unknown as QuestionInput
+            issue = await jouer(cid, (signal) => realSSEStream(corps, { endpointUrl: REPRISE_ENDPOINT, signal, timeoutMs: STREAM_TIMEOUT_MS }), { ...attente, reprise: true })
+          },
+        )
+        if (issue === "reseau") planifier(cid)
+        else v.essais = 0
+      } finally {
+        v.reprise = false
+      }
+    },
+    [jouer, planifier, poser, vivant],
+  )
+  useEffect(() => {
+    reprendreRef.current = reprendre
+  }, [reprendre])
+
+  const lancer = useCallback(
+    async (cid: string, question: string, dejaAjoutee = false) => {
+      const v = vivant(cid)
+      if (v.relance) clearTimeout(v.relance)
+      v.relance = null
+      v.essais = 0
+      const messages = messagesDe(cid) ?? []
+      const avant = dejaAjoutee ? messages.slice(0, -1) : messages
+      const history = avant.slice(-6).map((m) => ({ role: m.role, content: m.content }))
+      // Une clé par question, la même à chaque reprise après un 409 et à chaque reprise du contrat (docs/comptes/CONTRACT.md, 2.2).
+      const tourCle = generateId().replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64)
+      // Première question : son titre part à la première trame du flux (le moteur n'accepte un titre que pour un tour lancé).
+      const premiere = avant.every((m) => m.role !== "user")
+      if (!dejaAjoutee) ajouterQuestion(cid, question, repriseOuverte() ? tourCle : undefined)
+      else if (repriseOuverte()) marquerQuestion(cid, { tour_cle: tourCle, issue: null })
+      let issue: Issue | null = null
+      await avecVerrou(tourCle, () => {}, async () => {
+        issue = await jouer(
+          cid,
+          (signal) =>
+            fluxAvecReprise(
+              () => askOrientiaStream({ question, conversation_id: cid, tour_cle: tourCle, ...(history.length ? { history } : {}) }, { endpointUrl: STREAM_ENDPOINT, signal, timeoutMs: STREAM_TIMEOUT_MS }),
+              { signal, surReprise: (reprise) => poser(cid, { reprise }) },
+            ),
+          { question, tourCle, premiere, reprise: false },
+        )
+      })
+      if (issue === "reseau" && repriseOuverte()) planifier(cid)
+    },
+    [ajouterQuestion, marquerQuestion, jouer, planifier, poser, vivant],
+  )
+
+  const arreter = useCallback(
+    (cid: string) => {
+      const v = vivants.current.get(cid)
+      if (v?.relance) clearTimeout(v.relance)
+      const attente = enAttenteDe(messagesDe(cid))
+      if (repriseOuverte() && attente) {
+        // Contrat, 4.3 : le moteur ferme le tour, la reprise ne le rouvrira plus, et la question ne compte pas sans texte.
+        void fetch(ARRET_ENDPOINT, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ conversation_id: cid, tour_cle: attente.tourCle }), keepalive: true }).catch(() => {})
+        marquerQuestion(cid, { issue: "arretee" })
+      }
+      v?.abort?.abort()
+    },
+    [marquerQuestion],
+  )
   const fermerMur = useCallback((cid: string) => poser(cid, { mur: null }), [poser])
   const montrer = useCallback(
     (cid: string) => {
       affichees.current.add(cid)
       setEtats((p) => (p[cid]?.nouvelle ? { ...p, [cid]: { ...p[cid], nouvelle: false } } : p))
+      if (hydrated) void reprendre(cid)
     },
-    [],
+    [hydrated, reprendre],
   )
   const cacher = useCallback((cid: string) => {
     affichees.current.delete(cid)
   }, [])
+
+  // Déclencheurs de la reprise (contrat, 7.3) : à l'arrivée sur le site, au retour au premier plan, au retour du réseau, au retour du focus
+  // sur l'onglet, et au dégel d'une page gelée (`resume`, Page Lifecycle de Chrome ; non mesuré ici : le gel CDP sans écran ne gèle rien).
+  useEffect(() => {
+    if (!hydrated || !repriseOuverte()) return
+    const toutes = () => {
+      for (const c of conversationsRef.current) if (enAttenteDe(c.messages)) void reprendre(c.id)
+    }
+    const visible = () => {
+      if (document.visibilityState === "visible") toutes()
+    }
+    toutes()
+    window.addEventListener("online", toutes)
+    window.addEventListener("pageshow", toutes)
+    window.addEventListener("focus", toutes)
+    document.addEventListener("visibilitychange", visible)
+    document.addEventListener("resume", toutes)
+    return () => {
+      window.removeEventListener("online", toutes)
+      window.removeEventListener("pageshow", toutes)
+      window.removeEventListener("focus", toutes)
+      document.removeEventListener("visibilitychange", visible)
+      document.removeEventListener("resume", toutes)
+    }
+  }, [hydrated, reprendre])
 
   const value = useMemo<ToursValue>(() => ({ etats, lancer, arreter, fermerMur, montrer, cacher }), [etats, lancer, arreter, fermerMur, montrer, cacher])
   return <ToursContext value={value}>{children}</ToursContext>

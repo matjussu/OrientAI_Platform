@@ -10,9 +10,12 @@
  * coût est-il compté (avis, ligne `tours`), la question est-elle décomptée (`/v1/moi` avant, pendant, après), et ce que voit
  * l'élève au retour (texte de l'écran, dernier message rangé, capture). Sortie : SORTIE (JSON) et les captures à côté.
  * Variables : MOTEUR_DIR (dépôt OrientIA, origin/main), PY, DUREE_S, CAS (liste de cas à jouer, tous par défaut).
+ *
+ * Lot S2 (reprise) : REPRISE=on allume la reprise au moteur (`ORIENTIA_REPRISE`) ; le site doit avoir été construit avec
+ * `CLAIRIERE_REPRISE=on`. Chaque cas a alors son attendu (PLAN-VERIF.md, section 3), vérifié par `check` : la sonde devient le témoin.
  */
 import { execFileSync, spawn } from "node:child_process"
-import { mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs"
 import { connect, createServer } from "node:net"
 import { join } from "node:path"
 
@@ -73,8 +76,11 @@ const lireBase = (sql) => execFileSync("docker", ["exec", "clairiere-dev", "psql
 const enfants = []
 const lancer = (nom, commande, args, cwd, env) => {
   const sortie = openSync(join(TRAVAIL, `${nom}.log`), "a")
-  enfants.push(spawn(commande, args, { cwd, env: { ...process.env, ...env }, stdio: ["ignore", sortie, sortie] }))
+  const c = spawn(commande, args, { cwd, env: { ...process.env, ...env }, stdio: ["ignore", sortie, sortie] })
+  enfants.push(c)
+  return c
 }
+const REPRISE = process.env.REPRISE === "on"
 const pause = (ms) => new Promise((r) => setTimeout(r, ms))
 const attendre = async (url, ms = 120_000) => {
   const fin = Date.now() + ms
@@ -118,10 +124,10 @@ const connecter = async (p, email) => {
   await api(p, "/v1/profil", "PATCH", { naissance: "2008-03-14", classe: "Terminale", voie: "Générale", fini: true })
 }
 const ligneTour = (id) => {
-  const brut = lireBase(`SELECT etat, fin, commercial, cout, cout_usd FROM tours WHERE tour_id = '${id}'`)
+  const brut = lireBase(`SELECT etat, fin, commercial, cout, cout_usd, texte_envoye, rendue_introuvable_le IS NOT NULL FROM tours WHERE tour_id = '${id}'`)
   if (!brut) return null
-  const [etat, fin, commercial, cout, cout_usd] = brut.split("|")
-  return { etat, fin: fin || null, commercial: commercial === "" ? null : Number(commercial), cout: cout === "" ? null : Number(cout), cout_usd: cout_usd === "" ? null : Number(cout_usd) }
+  const [etat, fin, commercial, cout, cout_usd, texte, rendue] = brut.split("|")
+  return { etat, fin: fin || null, commercial: commercial === "" ? null : Number(commercial), cout: cout === "" ? null : Number(cout), cout_usd: cout_usd === "" ? null : Number(cout_usd), texte_envoye: texte === "t", rendue_introuvable: rendue === "t" }
 }
 const toursDu = (email) => lireBase(`SELECT t.tour_id FROM tours t JOIN comptes c ON c.id = t.compte_id WHERE c.email = '${email}' ORDER BY t.cree_le`).split("\n").filter(Boolean)
 const journalDu = (tourId) =>
@@ -217,7 +223,7 @@ const cas = {
     return Object.assign(p, { _note: `visibilité de l'onglet de la conversation pendant le départ : ${visibilite}` })
   },
   gel_de_la_page_proxy_ios: async ({ ctx, p, t0 }) => {
-    // Proxy de l'iPhone en arrière-plan : la page est gelée (Page.setWebLifecycleState), la connexion reste ouverte.
+    // NON DISCRIMINANT (mesuré le 16/11) : le gel CDP ne gèle rien en mode sans écran. Gardé pour relire la passe 1 de la phase 1.
     const cdp = await ctx.newCDPSession(p)
     await jusquA(t0, DEPART)
     await cdp.send("Page.setWebLifecycleState", { state: "frozen" })
@@ -277,18 +283,43 @@ const cas = {
     return p
   },
   gel_et_connexion_tuee_proxy_ios: async ({ ctx, p, t0, notes }) => {
-    // Proxy de l'iPhone qui suspend la page et ferme ses connexions en arrière-plan (comportement de Safari : supposé, à
-    // mesurer sur l'iPhone de Matteo) : gel, connexions tuées et refusées, puis retour au premier plan après la fin du tour.
-    const cdp = await ctx.newCDPSession(p)
+    // Proxy de l'iPhone qui passe une autre appli au premier plan : la page devient cachée, ses connexions sont fermées, puis elle
+    // redevient visible après la fin du tour. Mesuré le 16/11 (scratchpad sonde-resume.mjs) : `Page.setWebLifecycleState frozen` ne gèle
+    // rien en mode sans écran (minuteries vivantes, ni `freeze` ni `resume`). La visibilité est donc simulée par un `visibilitychange`
+    // synthétique, le signal documenté de Safari ; la coupure, elle, est réelle (relais TCP). Ce que fait vraiment Safari : test iPhone.
+    const cacher = (etat) => p.evaluate((e) => {
+      Object.defineProperty(document, "visibilityState", { configurable: true, get: () => e })
+      Object.defineProperty(document, "hidden", { configurable: true, get: () => e === "hidden" })
+      document.dispatchEvent(new Event("visibilitychange"))
+    }, etat)
     await jusquA(t0, DEPART)
-    await cdp.send("Page.setWebLifecycleState", { state: "frozen" })
+    await cacher("hidden")
     const avant = relais.coupees
     couper()
     notes.connexions_tuees = relais.coupees - avant
     await jusquA(t0, RETOUR_TARD)
     retablir()
-    await cdp.send("Page.setWebLifecycleState", { state: "active" })
+    await cacher("visible")
     return p
+  },
+  moteur_redemarre_pendant_le_tour: async ({ p, t0 }) => {
+    // Une mise en prod du moteur pendant le tour : le fil meurt, aucun avis ne viendra. Contrat 6.1 : la question est rendue tout de suite.
+    await jusquA(t0, RETOUR_TOT)
+    await redemarrerMoteur()
+    await jusquA(t0, RETOUR_TARD)
+    return p
+  },
+  moteur_redemarre_apres_la_fin_eleve_parti: async ({ ctx, p, t0, cid }) => {
+    // L'élève ferme l'onglet, le tour finit (compté, choix 1 A), puis le moteur redémarre avant son retour : la réponse est perdue, la question rendue.
+    await jusquA(t0, DEPART)
+    await p.close()
+    await jusquA(t0, DUREE_S + 8)
+    await redemarrerMoteur()
+    await jusquA(t0, RETOUR_TARD)
+    const q = await ctx.newPage()
+    await q.goto(`${BASE}/conversation/${cid}`)
+    await q.waitForSelector('html[data-coquille="prete"]')
+    return q
   },
   deux_onglets_le_premier_reste: async ({ ctx, p, t0, cid, notes }) => {
     const second = await ctx.newPage()
@@ -313,6 +344,56 @@ const cas = {
   },
 }
 
+let moteur = null
+async function demarrerMoteur() {
+  const poses = existsSync(JOURNAL_MOTEUR) ? readFileSync(JOURNAL_MOTEUR, "utf8").split("service_double_pose").length : 1
+  moteur = lancer("moteur", PY, ["-I", join(process.cwd(), "verify/reprise/moteur_double_exige.py"), String(portMoteur), JOURNAL_MOTEUR], MOTEUR_DIR, {
+    DUREE_S: String(DUREE_S), ORIENTIA_BILLET: "exige", ORIENTIA_BUDGET_JOUR_USD: "2", ORIENTIA_ETAT_DIR: join(TRAVAIL, "etat"),
+    ORIENTIA_SIGNALEMENTS_DIR: join(TRAVAIL, "etat"), ORIENTIA_API_KEY: CLE, CLAIRIERE_SITE_URL: BASE, ...SECRETS,
+    ORIENTIA_REPRISE: REPRISE ? "on" : "",
+  })
+  await attendre(`${MOTEUR}/health`)
+  // Le service doublé est posé 2,5 s après le démarrage : avant, le moteur répond 503 V2_INDISPONIBLE.
+  await jusqua(() => existsSync(JOURNAL_MOTEUR) && readFileSync(JOURNAL_MOTEUR, "utf8").split("service_double_pose").length > poses, 20_000)
+}
+/** Une mise en prod du moteur : le processus meurt, avec sa mémoire vive (tours gardés, état de travail). */
+async function redemarrerMoteur() {
+  const ancien = moteur
+  await new Promise((r) => {
+    ancien.once("exit", r)
+    ancien.kill("SIGKILL")
+  })
+  await demarrerMoteur()
+}
+
+/** PLAN-VERIF.md, section 3 : l'attendu de chaque cas, reprise allumée des deux côtés. `reste` : avant / pendant / après. */
+const ATTENDUS = {
+  temoin_reste_sur_la_page: { reste: [5, 4, 4], reponse: true },
+  autre_page_clairiere_retour_apres_la_fin: { reste: [5, 4, 4], reponse: true },
+  autre_page_clairiere_retour_avant_la_fin: { reste: [5, 4, 4], attente: true },
+  rechargement: { reste: [5, 4, 4], reponse: true },
+  fermeture_puis_reouverture: { reste: [5, 4, 4], reponse: true },
+  connexion_tuee_20s_puis_revenue: { reste: [5, 4, 4], reponse: true },
+  gel_et_connexion_tuee_proxy_ios: { reste: [5, 4, 4], reponse: true },
+  deux_onglets_le_premier_reste: { reste: [5, 4, 4], reponse: true },
+  deux_onglets_le_premier_ferme: { reste: [5, 4, 4], reponse: true },
+  arret_a_8s: { reste: [5, 4, 5], panne: "Vous avez arrêté la réponse." },
+  moteur_redemarre_pendant_le_tour: { reste: [5, 4, 5], panne: "Cette réponse n'a pas pu être retrouvée." },
+  moteur_redemarre_apres_la_fin_eleve_parti: { reste: [5, 4, 5], panne: "Cette réponse n'a pas pu être retrouvée." },
+}
+function verifierAttendu(nom, l) {
+  const a = ATTENDUS[nom]
+  if (!a) return
+  const r = l.au_retour ?? {}
+  check(!l.erreur_sonde, `${nom} : la sonde a joué le cas`, l.erreur_sonde)
+  check(JSON.stringify([l.reste_avant, l.reste_pendant, l.reste_apres]) === JSON.stringify(a.reste), `${nom} : reste ${a.reste.join(" / ")}`, JSON.stringify([l.reste_avant, l.reste_pendant, l.reste_apres]))
+  check(!r.connexion_perdue_visible || nom.startsWith("connexion"), `${nom} : jamais « Connexion perdue » à tort`)
+  if (a.reponse) check(r.reponse_visible === true, `${nom} : la réponse est là au retour`, JSON.stringify(r))
+  if (a.attente) check(r.attente_visible === true, `${nom} : Claire répond encore au retour`, JSON.stringify(r))
+  if (a.panne) check((r.panne ?? []).some((t) => t.includes(a.panne)), `${nom} : ligne « ${a.panne} »`, JSON.stringify(r.panne))
+  if (nom.startsWith("deux_onglets_le_premier_reste")) check(l.notes.second_pendant?.attente_visible === true && !l.notes.second_pendant?.connexion_perdue_visible, `${nom} : le second onglet montre l'attente pendant le tour`, JSON.stringify(l.notes.second_pendant))
+}
+
 const matrice = { duree_s: DUREE_S, depart_s: DEPART, retour_tard_s: RETOUR_TARD, retour_tot_s: RETOUR_TOT, cas: {} }
 let code = 1
 try {
@@ -321,11 +402,7 @@ try {
   matrice.commits = { moteur: tete, site }
   psql(`CREATE DATABASE ${NOM}`)
   execFileSync("node", ["scripts/comptes/migrer.mjs"], { env: { ...process.env, DATABASE_URL: DB }, stdio: "pipe" })
-  lancer("moteur", PY, ["-I", join(process.cwd(), "verify/reprise/moteur_double_exige.py"), String(portMoteur), JOURNAL_MOTEUR], MOTEUR_DIR, {
-    DUREE_S: String(DUREE_S), ORIENTIA_BILLET: "exige", ORIENTIA_BUDGET_JOUR_USD: "2", ORIENTIA_ETAT_DIR: join(TRAVAIL, "etat"),
-    ORIENTIA_SIGNALEMENTS_DIR: join(TRAVAIL, "etat"), ORIENTIA_API_KEY: CLE, CLAIRIERE_SITE_URL: BASE, ...SECRETS,
-  })
-  await attendre(`${MOTEUR}/health`)
+  await demarrerMoteur()
   check(Boolean(await jusqua(() => readFileSync(JOURNAL_MOTEUR, "utf8").includes("service_double_pose"), 15_000)), "moteur doublé posé derrière la vraie route")
   const sante = await (await fetch(`${MOTEUR}/health`)).json()
   check(sante.billet?.etat === "exige", "moteur en `exige`", JSON.stringify(sante.billet))
@@ -366,6 +443,7 @@ try {
     }
     matrice.cas[nom] = ligne
     console.log(nom, JSON.stringify(ligne))
+    if (REPRISE) verifierAttendu(nom, ligne)
     writeFileSync(SORTIE, JSON.stringify(matrice, null, 2))
   }
   const t = matrice.cas.temoin_reste_sur_la_page

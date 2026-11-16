@@ -43,7 +43,9 @@ interface ConversationsContextValue {
    * Question et réponse rangées dans LA conversation du tour, pas dans celle qui est ouverte : un tour vit au-dessus des
    * pages (tours-context.tsx, contrat de reprise) et sa réponse peut arriver pendant que l'élève regarde autre chose.
    */
-  ajouterQuestion: (conversationId: string, content: string) => void
+  ajouterQuestion: (conversationId: string, content: string, tourCle?: string) => void
+  /** La dernière question de la conversation : sa clé de tour, ou son issue (`null` l'efface). Contrat de reprise, 7.1. */
+  marquerQuestion: (conversationId: string, patch: { tour_cle?: string; issue?: "arretee" | "introuvable" | "echec" | null }) => void
   ajouterReponse: (conversationId: string, message: Omit<StoredMessage, "id" | "role" | "createdAt">) => string
   deleteConversation: (id: string) => void
   /** Retire la dernière question d'une conversation : refusée à l'envoi, elle retourne dans la barre (D13 A). */
@@ -244,23 +246,42 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
     [],
   )
 
-  const ajouterQuestion = useCallback((conversationId: string, content: string) => {
+  const ajouterQuestion = useCallback((conversationId: string, content: string, tourCle?: string) => {
     const now = new Date().toISOString()
-    const message: StoredMessage = { id: generateId(), role: "user", content, createdAt: now }
+    const message: StoredMessage = { id: generateId(), role: "user", content, createdAt: now, ...(tourCle ? { tour_cle: tourCle } : {}) }
     setHistory((prev) => ({
       ...prev,
       conversations: prev.conversations.map((c) => (c.id === conversationId ? { ...c, messages: [...c.messages, message], updatedAt: now } : c)),
     }))
   }, [])
 
+  const marquerQuestion = useCallback((conversationId: string, patch: { tour_cle?: string; issue?: "arretee" | "introuvable" | "echec" | null }) => {
+    setHistory((prev) => ({
+      ...prev,
+      conversations: prev.conversations.map((c) => {
+        if (c.id !== conversationId) return c
+        const i = c.messages.findLastIndex((m) => m.role === "user")
+        if (i < 0) return c
+        const { issue: _ancienne, ...q } = c.messages[i]
+        const issue = patch.issue === undefined ? _ancienne : patch.issue ?? undefined
+        const marquee: StoredMessage = { ...q, ...(patch.tour_cle ? { tour_cle: patch.tour_cle } : {}), ...(issue ? { issue } : {}) }
+        return { ...c, messages: c.messages.map((m, j) => (j === i ? marquee : m)) }
+      }),
+    }))
+  }, [])
+
   const ajouterReponse = useCallback((conversationId: string, message: Omit<StoredMessage, "id" | "role" | "createdAt">) => {
     const now = new Date().toISOString()
     const id = generateId()
+    const tourId = message.clairiere?.tour_id
     setHistory((prev) => ({
       ...prev,
-      conversations: prev.conversations.map((c) =>
-        c.id === conversationId ? { ...c, updatedAt: now, messages: [...c.messages, { id, role: "assistant", createdAt: now, ...message }] } : c,
-      ),
+      conversations: prev.conversations.map((c) => {
+        if (c.id !== conversationId) return c
+        // Contrat de reprise, 7.5 : une réponse se range une fois par tour, même si deux onglets ou une reprise la reçoivent.
+        if (tourId && c.messages.some((m) => m.role === "assistant" && m.clairiere?.tour_id === tourId)) return c
+        return { ...c, updatedAt: now, messages: [...c.messages, { id, role: "assistant", createdAt: now, ...message }] }
+      }),
     }))
     return id
   }, [])
@@ -326,6 +347,7 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
       appendUserMessage,
       appendAssistantMessage,
       ajouterQuestion,
+      marquerQuestion,
       ajouterReponse,
       deleteConversation,
       retirerDerniereQuestion,
@@ -346,6 +368,7 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
       appendUserMessage,
       appendAssistantMessage,
       ajouterQuestion,
+      marquerQuestion,
       ajouterReponse,
       deleteConversation,
       retirerDerniereQuestion,

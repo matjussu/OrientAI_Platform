@@ -1,0 +1,161 @@
+{
+  "duree_s": 40,
+  "depart_s": 8,
+  "retour_tard_s": 55,
+  "retour_tot_s": 20,
+  "cas": {
+    "temoin_reste_sur_la_page": {
+      "notes": {},
+      "reste_avant": 5,
+      "reste_pendant": 4,
+      "retour_a_s": 59.2,
+      "au_retour": {
+        "url": "/conversation/38586c2a-425f-4875-bafc-fb88147b1412",
+        "reponse_visible": true,
+        "attente_visible": false,
+        "sauvegardee_visible": false,
+        "connexion_perdue_visible": false,
+        "panne": [],
+        "messages_ranges": [
+          "user",
+          "assistant"
+        ]
+      },
+      "tours": 1,
+      "solde": {
+        "etat": "solde",
+        "fin": "normale",
+        "commercial": 1,
+        "cout": 1,
+        "cout_usd": 0.021,
+        "texte_envoye": true,
+        "rendue_introuvable": false
+      },
+      "moteur": [
+        "ligne_de_tour:RuntimeError",
+        "ligne_de_tour"
+      ],
+      "reste_apres": 4,
+      "erreurs_console": [
+        "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+        "Failed to load resource: the server responded with a status of 423 (Locked)"
+      ]
+    },
+    "autre_page_clairiere_retour_apres_la_fin": {
+      "notes": {},
+      "reste_avant": 5,
+      "reste_pendant": 4,
+      "retour_a_s": 57.1,
+      "au_retour": {
+        "url": "/conversation/13aceff4-6092-4cb4-b65a-c3acb22ecb7c",
+        "reponse_visible": true,
+        "attente_visible": false,
+        "sauvegardee_visible": false,
+        "connexion_perdue_visible": false,
+        "panne": [],
+        "messages_ranges": [
+          "user",
+          "assistant"
+        ]
+      },
+      "tours": 1,
+      "solde": {
+        "etat": "solde",
+        "fin": "normale",
+        "commercial": 1,
+        "cout": 1,
+        "cout_usd": 0.021,
+        "texte_envoye": true,
+        "rendue_introuvable": false
+      },
+      "moteur": [
+        "ligne_de_tour:RuntimeError",
+        "ligne_de_tour"
+      ],
+      "reste_apres": 4,
+      "erreurs_console": [
+        "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+        "Failed to load resource: the server responded with a status of 423 (Locked)"
+      ]
+    },
+    "autre_page_clairiere_retour_avant_la_fin": {
+      "notes": {},
+      "reste_avant": 5,
+      "reste_pendant": 4,
+      "retour_a_s": 22.1,
+      "au_retour": {
+        "url": "/conversation/fe6226a6-ddfe-432f-af0d-ec0177869fef",
+        "reponse_visible": false,
+        "attente_visible": true,
+        "sauvegardee_visible": false,
+        "connexion_perdue_visible": false,
+        "panne": [],
+        "messages_ranges": [
+          "user"
+        ]
+      },
+      "tours": 1,
+      "solde": {
+        "etat": "solde",
+        "fin": "normale",
+        "commercial": 1,
+        "cout": 1,
+        "cout_usd": 0.021,
+        "texte_envoye": true,
+        "rendue_introuvable": false
+      },
+      "moteur": [
+        "ligne_de_tour:RuntimeError",
+        "ligne_de_tour"
+      ],
+      "reste_apres": 4,
+      "erreurs_console": [
+        "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+      ]
+    },
+    "rechargement": {
+      "notes": {},
+      "reste_avant": 5,
+      "reste_pendant": 4,
+      "retour_a_s": 57.1,
+      "au_retour": {
+        "url": "/conversation/970ae5de-a9af-4f93-afd8-72b1ffd27d0d",
+        "reponse_visible": true,
+        "attente_visible": false,
+        "sauvegardee_visible": false,
+        "connexion_perdue_visible": false,
+        "panne": [],
+        "messages_ranges": [
+          "user",
+          "assistant"
+        ]
+      },
+      "tours": 1,
+      "solde": {
+        "etat": "solde",
+        "fin": "normale",
+        "commercial": 1,
+        "cout": 1,
+        "cout_usd": 0.021,
+        "texte_envoye": true,
+        "rendue_introuvable": false
+      },
+      "moteur": [
+        "ligne_de_tour:RuntimeError",
+        "lecteur_ferme_avant_la_fin",
+        "reprise_ouverte",
+        "ligne_de_tour",
+        "ligne_de_tour"
+      ],
+      "reste_apres": 4,
+      "erreurs_console": [
+        "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+        "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+      ]
+    }
+  },
+  "commits": {
+    "moteur": "7f2745a9",
+    "site": "fb03f341"
+  }
+}
