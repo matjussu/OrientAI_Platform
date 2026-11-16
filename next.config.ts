@@ -97,7 +97,13 @@ export const ROUTES_PAIEMENT = ["/inscription/:etape*", "/connexion/:etape*", "/
 const comptesOuverts = process.env.CLAIRIERE_COMPTES === "on"
 
 const nextConfig: NextConfig = {
-  env: { NEXT_PUBLIC_CLAIRIERE_COMPTES: comptesOuverts ? "on" : "off" },
+  env: {
+    NEXT_PUBLIC_CLAIRIERE_COMPTES: comptesOuverts ? "on" : "off",
+    // Contrat de reprise (docs/reponse-retrouvee/CONTRACT.md, 2) : fermé par défaut, seule la valeur exacte `on` ouvre.
+    NEXT_PUBLIC_CLAIRIERE_REPRISE: process.env.CLAIRIERE_REPRISE === "on" ? "on" : "off",
+    // Levier de falsification des lots de reprise, jamais en prod : vide sur un build de production Vercel.
+    NEXT_PUBLIC_CLAIRIERE_SABOTAGE_REPRISE: process.env.VERCEL_ENV === "production" ? "" : (process.env.CLAIRIERE_SABOTAGE_REPRISE ?? ""),
+  },
   async redirects() {
     return REDIRECTIONS
   },

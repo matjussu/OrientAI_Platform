@@ -151,7 +151,7 @@ const observer = async (p, cid) =>
       return {
         url: location.pathname,
         reponse_visible: texte.includes(rep),
-        attente_visible: /Claire (lit|travaille|termine|réfléchit)/.test(texte),
+        attente_visible: /Claire (lit|travaille|termine|réfléchit|prépare sa réponse)/.test(texte) || [...zone.querySelectorAll("button")].some((b) => b.innerText.trim() === "Arrêter"),
         sauvegardee_visible: texte.includes("votre question est sauvegardée"),
         connexion_perdue_visible: texte.includes("Connexion perdue"),
         panne: panne.slice(0, 3),
@@ -257,6 +257,12 @@ const cas = {
     await ctx.setOffline(true)
     await jusquA(t0, DEPART + 20)
     await ctx.setOffline(false)
+    await jusquA(t0, RETOUR_TARD)
+    return p
+  },
+  arret_a_8s: async ({ p, t0 }) => {
+    await jusquA(t0, DEPART)
+    await p.locator(".cq-ordi").getByRole("button", { name: "Arrêter" }).click()
     await jusquA(t0, RETOUR_TARD)
     return p
   },
