@@ -7,7 +7,7 @@ ferme avec la mesure qui le ferme.
 ## La réponse ne se perd plus (ordre 2026-11-16-1105)
 
 Mesure : `docs/reponse-retrouvee/PHASE1-MESURE.md` (16/11, chaîne locale, 0 USD). Conception et contrat : `docs/reponse-retrouvee/`
-(CONCEPTION.md, CONTRACT.md v1.2, vecteurs). Choix de Matteo 1 A, 2 A, 3 A (15539). Lots M, S1 et S2 faits sur `feat/reponse-retrouvee`, **rien en prod** ;
+(CONCEPTION.md, CONTRACT.md v1.2, vecteurs). Choix de Matteo 1 A, 2 A, 3 A (15539). Lots M, S1, S2 et S3 faits sur `feat/reponse-retrouvee` (PR brouillons OrientIA #338, site #188), **rien en prod** ;
 interrupteurs fermés par défaut (`ORIENTIA_REPRISE`, `CLAIRIERE_REPRISE`), migration 0015 à jouer en prod avant l'allumage, sur phrase de Matteo.
 
 | Item | Lot | Mesure qui l'ouvre |

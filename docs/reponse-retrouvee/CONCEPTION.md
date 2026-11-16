@@ -1,6 +1,6 @@
 # La réponse ne se perd plus : conception (phase 2, ordre 2026-11-16-1105)
 
-16/11/2026, Claudette 1. **Choix de Matteo le 16/11 (15539) : 1 A, 2 A, 3 A. Go des lots M, S1, S2, S3, relayé par Jarvis.**
+16/11/2026, Claudette 1. **Choix de Matteo le 16/11 (15539) : 1 A, 2 A, 3 A. Lots M, S1, S2, S3 faits le 16/11 : PR brouillons OrientIA #338 et OrientAI_Platform #188, rien en prod. Allumage : `PROCEDURE-allumage.md` ; test iPhone : `PAQUET-IPHONE.md`.**
 
 | Document | Contenu |
 |---|---|
