@@ -62,7 +62,8 @@ export const BlocSchema = z
   .object({
     // F1 (lot Dauphine) : « universite » pour les fiches lues sur le site d'une université. Avec l'énumération fermée,
     // un bloc inconnu faisait sauter TOUTE la trame `formations` (orientia-stream-client.ts, safeParse).
-    plateforme: z.enum(["parcoursup", "monmaster", "universite"]),
+    // V3b (B536) : « ecole » pour une fiche d'école privée hors Parcoursup (Onisep, RNCP).
+    plateforme: z.enum(["parcoursup", "monmaster", "universite", "ecole"]),
     forme: z.enum(["fiche", "liste", "tableau"]),
     groupe_par_etablissement: z.boolean(),
     formations: z.array(FormationBlocSchema).min(1),

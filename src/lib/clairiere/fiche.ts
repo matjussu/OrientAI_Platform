@@ -342,7 +342,14 @@ export const libellePlateforme = (f: Fiche, tel = false) =>
       // Nom d'usage donné par le back (Matteo 13863). Téléphone : forme courte, comme « Sauvegarder » ; la forme longue
       // débordait de la feuille à 390 px (oracle vision du 30/10).
       ? tel ? `Site de ${f.site_nom ?? "l'université"}` : `Voir sur le site de ${f.site_nom ?? "l'université"}`
-      : "Parcoursup"
+      // V3b (B536) : une école hors Parcoursup renvoie vers sa page de l'Onisep (le lien que donne le back).
+      : f.plateforme === "ecole"
+        ? tel ? "Onisep" : "Voir sur l'Onisep"
+        : "Parcoursup"
 
 /** F1 : valeurs lues sur le site de l'université, chacune avec sa page ; vide quand la route n'en porte pas. */
 export const selonUniversite = (f: Fiche) => f.selon_universite ?? []
+
+/** V3b (B536) : lignes de la fiche d'une école (entrée et durée, valeur du diplôme, prix, places, devenir), telles que le
+ * back les donne, avec leurs sources ; null quand la route n'en porte pas (toute fiche avant le déploiement du back). */
+export const selonEcole = (f: Fiche) => (f.selon_ecole && f.selon_ecole.lignes.length ? f.selon_ecole : null)

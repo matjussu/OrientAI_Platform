@@ -21,13 +21,17 @@ import type { Variante } from "./Reponse"
  * Étiquettes (ordinateur seulement, comme l'atelier) : le type (libellé de la base, partie avant la parenthèse ;
  * « École d'ingénieurs » pour ce type, mot de l'atelier) et la durée (lib/panneau/durees.ts).
  */
-const PLATEFORME = { parcoursup: "Parcoursup", monmaster: "MonMaster", universite: "Site de l'université" } as const
+// V3b (B536) : « ecole », fiche d'école privée hors Parcoursup ; « Voir sa fiche Onisep » (le lien du back est la page Onisep).
+const PLATEFORME = { parcoursup: "Parcoursup", monmaster: "MonMaster", universite: "Site de l'université", ecole: "Onisep" } as const
 /** F1 (lot Dauphine) : fait vide d'une carte, par plateforme ; une fiche lue sur le site d'une université renvoie vers
  * sa page, sous le nom d'usage donné par le back (« Dauphine », Matteo 13863). */
 const voirFiche = (plateforme: keyof typeof PLATEFORME, f: FormationBloc) =>
   plateforme === "universite" ? `Voir sa page sur le site de ${f.site_nom ?? "l'université"}` : `Voir sa fiche ${PLATEFORME[plateforme]}`
 
-function etiquetteType(f: FormationBloc): string | null {
+function etiquetteType(f: FormationBloc, plateforme?: keyof typeof PLATEFORME): string | null {
+  // V3b : une école neuve est aussi `univ`, mais ni lue sur le site d'une université ; son type est celui que donne le
+  // back (« École de commerce, admission après le bac » -> « École de commerce »).
+  if (plateforme === "ecole") return f.type_libelle ? f.type_libelle.split(",")[0].trim() : null
   if (f.espace === "univ") return "Site de l'université"
   if (f.type === "ecole_ingenieur") return "École d'ingénieurs"
   return f.type_libelle ? f.type_libelle.split(" (")[0].trim() : null
@@ -51,7 +55,7 @@ function Carte({ f, bloc, plateforme, tel }: { f: FormationBloc; bloc: Formation
   const lieu = lieuLisible(f.etablissement, f.commune)
   const fs = faits(f)
   const placement = placer(f)
-  const etiqs = [etiquetteType(f), placement ? texteDuree(placement) : null].filter((e): e is string => Boolean(e))
+  const etiqs = [etiquetteType(f, plateforme), placement ? texteDuree(placement) : null].filter((e): e is string => Boolean(e))
   const lien = (
     // Le nom ouvre le panneau de fiche (PossibilitesProvider), parcourable sur toute la liste, comme le bloc de fb1ca08.
     // Balise <a> de l'atelier gardée ; sans fournisseur (tests isolés), le lien ne mène nulle part et ne fait rien.
