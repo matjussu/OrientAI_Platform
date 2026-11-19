@@ -46,8 +46,8 @@
      "On y entre après une prépa ou un bac+2, pour 3 ans ; on en sort à bac+5.",
      "Ce que vaut le diplôme : il est contrôlé par l'État et il a la même valeur qu'un master (RNCP41200).",
      "Prix : 66 940 euros pour les 3 ans (selon l'Onisep, tarif 2026), soit environ 22 000 euros par an en moyenne (le total divisé par 3).",
-     "Places offertes en 2026 (ministère) : après une prépa, BCE : 445 places ; admission sur titres : AST France : 175 places en 2e année du programme (le document ne dit pas à quel niveau d'études elle correspond) ; AST International : 355 places en 2e année du programme (le document ne dit pas à quel niveau d'études elle correspond) ; AST One Year Intensive Track : 15 places en 2e année du programme (le document ne dit pas à quel niveau d'études elle correspond). Claire ne connaît ni les épreuves ni les dates (voir l'école ou le concours commun BCE).",
-     "Que deviennent les diplômés, 12 mois après (InserSup, promotion 2024, 867 diplômés ; chiffres de l'école, tous campus confondus) : 56 % ont un emploi salarié en France ; 6 % continuent leurs études en France ; 38 % sont dans une autre situation que la source ne détaille pas. Salaire net mensuel médian des salariés en France : 3 450 euros (promotion 2022, la plus récente publiée)."
+     "Places offertes en 2026 (ministère) : après une prépa, BCE : 445 places ; admission sur titres : AST France : 175 places en 2e année du programme (entrée après un bac+3) ; AST International : 355 places en 2e année du programme (entrée après un bac+3) ; AST One Year Intensive Track : 15 places en 2e année du programme (entrée après un bac+3). Claire ne connaît ni les épreuves ni les dates (voir l'école ou le concours commun BCE).",
+     "Que deviennent les 867 diplômés suivis (InserSup, promotion 2024 ; chiffres de l'école, tous campus confondus), 12 mois après : 56 % ont un emploi salarié en France ; 6 % continuent leurs études en France ; 38 % sont dans une autre situation que la source ne détaille pas. Salaire net mensuel médian des salariés en France : 3 450 euros (promotion 2022, la plus récente publiée)."
     ],
     "sources": [
      {
@@ -79,6 +79,16 @@
     "lon": 2.07688,
     "precision": "formation",
     "departement": "Val-d'oise"
+   },
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "eco_gestion",
+      "libelle": "Économie et gestion"
+     }
+    ],
+    "secondaires": [],
+    "double_diplome": false
    }
   },
   {
@@ -272,8 +282,8 @@
      "On y entre après le bac, pour 4 ans ; on en sort à bac+4.",
      "Ce que vaut le diplôme : il est contrôlé par l'État et il a la même valeur qu'une licence. Avec lui, on peut candidater en master, à l'université comme en école (RNCP40810).",
      "Prix : 72 253 euros pour les 4 ans (selon l'Onisep, tarif 2026), soit environ 18 000 euros par an en moyenne (le total divisé par 4).",
-     "Places offertes en 2026 (ministère) : SESAME : 620 places ; admission sur titres (concours propre de l'école) : 265 places en 1re année du programme (le document ne dit pas à quel niveau d'études elle correspond) (Admissions internationales), 10 en 3e année du programme (le document ne dit pas à quel niveau d'études elle correspond) (AST). Ce ne sont pas les places Parcoursup de cette formation dans cette ville, données plus haut sur la fiche. Claire ne connaît ni les épreuves ni les dates (voir l'école ou le concours commun Sésame).",
-     "Que deviennent les diplômés, 12 mois après (InserSup, promotion 2024, 596 diplômés ; chiffres de l'école, tous campus confondus) : 8 % ont un emploi salarié en France ; 64 % continuent leurs études en France ; 28 % sont dans une autre situation que la source ne détaille pas. Salaire : non publié pour ce diplôme."
+     "Places offertes en 2026 (ministère) : SESAME : 620 places ; admission sur titres (concours propre de l'école) : 265 places en 1re année du programme (entrée après le bac) (Admissions internationales), 10 en 3e année du programme (entrée après un bac+2) (AST). Ce ne sont pas les places Parcoursup de cette formation dans cette ville, données plus haut sur la fiche. Claire ne connaît ni les épreuves ni les dates (voir l'école ou le concours commun Sésame).",
+     "Que deviennent les 596 diplômés suivis (InserSup, promotion 2024 ; chiffres de l'école, tous campus confondus), 12 mois après : 8 % ont un emploi salarié en France ; 64 % continuent leurs études en France ; 28 % sont dans une autre situation que la source ne détaille pas. Salaire : non publié pour ce diplôme."
     ],
     "sources": [
      {
@@ -403,7 +413,7 @@
      "On y entre après le bac, pour 3 ans ; on en sort à bac+3.",
      "Ce que vaut le diplôme : il est contrôlé par l'État, au niveau bac+3, mais il n'a pas la valeur d'une licence. Pour entrer en master à l'université, il faut demander une validation de ses études : l'université examine le dossier, parfois avec un entretien, et décide (Code de l'éducation, D. 613-38 à D. 613-45) (RNCP39135).",
      "Prix : gratuit pour l'apprenti (selon la fiche) ; hors apprentissage, pour le même diplôme dans ce lieu : 19 900 euros pour les 3 ans (selon l'Onisep, tarif 2026), soit environ 6 600 euros par an en moyenne (le total divisé par 3).",
-     "Places offertes en 2026 (ministère) : Concours propre : 270 places ; admission sur titres (concours propre de l'école) : 30 places en 1re année du programme (le document ne dit pas à quel niveau d'études elle correspond) (International), 350 en 3e année du programme (le document ne dit pas à quel niveau d'études elle correspond). Places de ce programme, tous campus de l'école confondus (le document ne précise pas le campus). Ce ne sont pas les places Parcoursup de cette formation dans cette ville, données plus haut sur la fiche. Claire ne connaît ni les épreuves ni les dates (voir l'école)."
+     "Places offertes en 2026 (ministère) : Concours propre : 270 places ; admission sur titres (concours propre de l'école) : 30 places en 1re année du programme (entrée après le bac) (International), 350 en 3e année du programme (entrée après un bac+2). Places de ce programme, tous campus de l'école confondus (le document ne précise pas le campus). Ce ne sont pas les places Parcoursup de cette formation dans cette ville, données plus haut sur la fiche. Claire ne connaît ni les épreuves ni les dates (voir l'école)."
     ],
     "sources": [
      {
@@ -926,8 +936,8 @@
  ],
  "inconnus": [],
  "_origine": {
-  "base_sha_fichier": "27360f1a9cf6",
-  "code_back": "b72fde7b",
+  "base_sha_fichier": "bf5d8e0da77a",
+  "code_back": "7bddff24",
   "ecrit_par": "OrientIA docs/catalogue/v3b/front/fixtures_front_v3b.py (V3b, B536)"
  }
 }

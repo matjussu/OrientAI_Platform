@@ -153,6 +153,16 @@
      "type": "autre",
      "type_libelle": "École de commerce, admission après une prépa ou un bac+2",
      "domaine": "eco_gestion",
+     "domaines": {
+      "principaux": [
+       {
+        "cle": "eco_gestion",
+        "libelle": "Économie et gestion"
+       }
+      ],
+      "secondaires": [],
+      "double_diplome": false
+     },
      "chiffres": []
     }
    ]
@@ -160,8 +170,8 @@
  ],
  "tableaux_remplaces": [],
  "_origine": {
-  "base_sha_fichier": "27360f1a9cf6",
-  "code_back": "b72fde7b",
+  "base_sha_fichier": "bf5d8e0da77a",
+  "code_back": "7bddff24",
   "ecrit_par": "OrientIA docs/catalogue/v3b/front/fixtures_front_v3b.py (V3b, B536)"
  }
 }
