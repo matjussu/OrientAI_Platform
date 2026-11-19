@@ -282,7 +282,7 @@
      "On y entre après le bac, pour 4 ans ; on en sort à bac+4.",
      "Ce que vaut le diplôme : il est contrôlé par l'État et il a la même valeur qu'une licence. Avec lui, on peut candidater en master, à l'université comme en école (RNCP40810).",
      "Prix : 72 253 euros pour les 4 ans (selon l'Onisep, tarif 2026), soit environ 18 000 euros par an en moyenne (le total divisé par 4).",
-     "Places offertes en 2026 (ministère) : SESAME : 620 places ; admission sur titres (concours propre de l'école) : 265 places en 1re année du programme (entrée après le bac) (Admissions internationales), 10 en 3e année du programme (entrée après un bac+2) (AST). Ce ne sont pas les places Parcoursup de cette formation dans cette ville, données plus haut sur la fiche. Claire ne connaît ni les épreuves ni les dates (voir l'école ou le concours commun Sésame).",
+     "Places offertes en 2026 (ministère) : SESAME : 620 places ; admission sur titres (concours propre de l'école) : 265 places en 1re année du programme (entrée après le bac) (Admissions internationales), 10 en 3e année du programme (entrée après un bac+2) (AST). Claire ne connaît ni les épreuves ni les dates (voir l'école ou le concours commun Sésame).",
      "Que deviennent les 596 diplômés suivis (InserSup, promotion 2024 ; chiffres de l'école, tous campus confondus), 12 mois après : 8 % ont un emploi salarié en France ; 64 % continuent leurs études en France ; 28 % sont dans une autre situation que la source ne détaille pas. Salaire : non publié pour ce diplôme."
     ],
     "sources": [
@@ -413,7 +413,7 @@
      "On y entre après le bac, pour 3 ans ; on en sort à bac+3.",
      "Ce que vaut le diplôme : il est contrôlé par l'État, au niveau bac+3, mais il n'a pas la valeur d'une licence. Pour entrer en master à l'université, il faut demander une validation de ses études : l'université examine le dossier, parfois avec un entretien, et décide (Code de l'éducation, D. 613-38 à D. 613-45) (RNCP39135).",
      "Prix : gratuit pour l'apprenti (selon la fiche) ; hors apprentissage, pour le même diplôme dans ce lieu : 19 900 euros pour les 3 ans (selon l'Onisep, tarif 2026), soit environ 6 600 euros par an en moyenne (le total divisé par 3).",
-     "Places offertes en 2026 (ministère) : Concours propre : 270 places ; admission sur titres (concours propre de l'école) : 30 places en 1re année du programme (entrée après le bac) (International), 350 en 3e année du programme (entrée après un bac+2). Places de ce programme, tous campus de l'école confondus (le document ne précise pas le campus). Ce ne sont pas les places Parcoursup de cette formation dans cette ville, données plus haut sur la fiche. Claire ne connaît ni les épreuves ni les dates (voir l'école)."
+     "Places offertes en 2026 (ministère) : Concours propre : 270 places ; admission sur titres (concours propre de l'école) : 30 places en 1re année du programme (entrée après le bac) (International), 350 en 3e année du programme (entrée après un bac+2). Places de ce programme, tous campus de l'école confondus (le document ne précise pas le campus). Claire ne connaît ni les épreuves ni les dates (voir l'école)."
     ],
     "sources": [
      {
@@ -936,8 +936,8 @@
  ],
  "inconnus": [],
  "_origine": {
-  "base_sha_fichier": "bf5d8e0da77a",
-  "code_back": "7bddff24",
+  "base_sha_fichier": "6c6761484548",
+  "code_back": "74fc9762",
   "ecrit_par": "OrientIA docs/catalogue/v3b/front/fixtures_front_v3b.py (V3b, B536)"
  }
 }
