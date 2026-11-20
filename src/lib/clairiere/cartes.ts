@@ -58,7 +58,7 @@ export function noteChiffres(formations: Formations): string | null {
       for (const fait of faits(f)) {
         montres.add(fait.champ)
         const c = f.chiffres.find((c) => c.champ === fait.champ)
-        if (c?.session) sessions.add(`${{ monmaster: "MonMaster", universite: "Site de l'université", parcoursup: "Parcoursup" }[b.plateforme]} ${c.session}`)
+        if (c?.session) sessions.add(`${{ monmaster: "MonMaster", universite: "Site de l'université", parcoursup: "Parcoursup", ecole: "Onisep" }[b.plateforme]} ${c.session}`)
       }
   if (!sessions.size) return null
   const mots = FAITS.filter((x) => montres.has(x.champ)).map((x) => x.note)

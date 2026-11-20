@@ -18,7 +18,10 @@ const ChiffreFicheSchema = ChiffreSchema.extend({ unite: z.string().nullable().t
 /** Lot Dauphine, F1 (OrientIA docs/universites/dauphine/lot/CONCEPTION-F1.md) : une fiche lue sur le site d'une
  * université (`univ:`) a la plateforme « universite ». Avant, l'énumération fermée faisait rendre `null` à TOUT le lot
  * de la route (`fiches.ts`, safeParse) dès qu'une seule fiche portait une autre valeur. */
-export const PLATEFORMES = ["parcoursup", "monmaster", "universite"] as const
+export const PLATEFORMES = ["parcoursup", "monmaster", "universite", "ecole"] as const
+// V3b (OrientIA docs/catalogue/v3b/PLAN-construction-couche1.md, C4 ; B536) : une fiche d'école privée hors Parcoursup
+// (`univ:e…`, décrite par l'Onisep et le RNCP) a la plateforme « ecole ». Ajoutée AVANT que le back l'envoie : tant qu'il
+// ne l'envoie pas, rien ne change (test `ecole.test.ts`) ; après, le lot ne tombe plus à `null`.
 
 /** Une valeur lue sur le site de l'université (bloc additif `selon_universite` du back), avec la page qui la donne. */
 export const SelonUniversiteSchema = z
@@ -29,6 +32,15 @@ export const SelonUniversiteSchema = z
     nombre: z.number().nullable().optional(),
     unite: z.string().nullable().optional(),
     source: z.object({ libelle: z.string(), url: z.string().nullable() }).passthrough().nullable(),
+  })
+  .passthrough()
+
+/** V3b : bloc additif `selon_ecole` d'une fiche d'école (enrichie ou neuve) : les lignes que le modèle lit (entrée et
+ * durée, valeur du diplôme, prix, places, délivré par, devenir des diplômés) et les sources citées. */
+export const SelonEcoleSchema = z
+  .object({
+    lignes: z.array(z.string()),
+    sources: z.array(z.object({ libelle: z.string(), url: z.string().nullable() }).passthrough()),
   })
   .passthrough()
 
@@ -63,6 +75,7 @@ export const FicheSchema = z
     // F1 : année lue sur le site (L2, L3, M1, M2), pour placer une fiche « autre » sur la frise ; valeurs du site.
     annee: z.string().nullable().optional(),
     selon_universite: z.array(SelonUniversiteSchema).optional(),
+    selon_ecole: SelonEcoleSchema.optional(),
     // Nom d'usage de l'université (« Dauphine »), donné par le back : le bouton « Voir sur le site de Dauphine »
     // (Matteo 13863, jamais écrit dans le front).
     site_nom: z.string().nullable().optional(),

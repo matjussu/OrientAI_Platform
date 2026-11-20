@@ -6,7 +6,7 @@ import type { EntreePanneau, EtatFiche } from "@/contexts/possibilites-context"
 import type { Fiche as FicheRoute, SelonUniversite } from "@/lib/api/fiches-schemas"
 import { etablissementLisible, nomLisible } from "@/lib/panneau/noms"
 import {
-  CHOIX_DEFINITION_NON_SELECTIVE, admission, apres, ariaMentions, cout, etiquettes, libellePlateforme, lieuCarte, mentions, noteSources, selonUniversite,
+  CHOIX_DEFINITION_NON_SELECTIVE, admission, apres, ariaMentions, cout, etiquettes, libellePlateforme, lieuCarte, mentions, noteSources, selonEcole, selonUniversite,
   promo, vignette,
 } from "@/lib/clairiere/fiche"
 
@@ -119,6 +119,8 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer, racine
   const note = f ? noteSources(f) : null
   // F1 (lot Dauphine) : valeurs lues sur le site de l'université, chacune avec sa page.
   const selon = f ? selonUniversite(f) : []
+  // V3b (B536) : lignes de la fiche d'une école, données par le back ; absentes de toute fiche avant son déploiement.
+  const ecole = f ? selonEcole(f) : null
   const etiqs = f ? etiquettes(f) : []
 
   // Téléphone : feuille modale, donc un div (role dialog, qu'aside n'admet pas : axe aria-allowed-role, mesuré le 16/10) ;
@@ -305,6 +307,35 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer, racine
                 </li>
               ))}
             </ul>
+          </div>
+        )}
+
+        {ecole && (
+          <div className="f-section" data-section="selon-ecole">
+            <h4>{"L'ÉCOLE ET SON DIPLÔME"}</h4>
+            <ul style={{ listStyle: "none", margin: "0", padding: "0", display: "grid", gap: "8px", fontSize: "14.5px" }}>
+              {ecole.lignes.map((l, i) => (
+                <li key={i}>{l}</li>
+              ))}
+            </ul>
+            {ecole.sources.length > 0 && (
+              <p style={{ margin: "8px 0 0", fontSize: "13px" }}>
+                {"Sources : "}
+                {ecole.sources.map((x, i) => (
+                  <span key={i}>
+                    {i > 0 && " ; "}
+                    {x.url ? (
+                      <a href={x.url} target="_blank" rel="noopener noreferrer">
+                        {x.libelle}
+                        <span className="sr-only">{", dans un nouvel onglet"}</span>
+                      </a>
+                    ) : (
+                      x.libelle
+                    )}
+                  </span>
+                ))}
+              </p>
+            )}
           </div>
         )}
 
