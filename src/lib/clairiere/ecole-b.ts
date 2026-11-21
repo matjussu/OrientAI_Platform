@@ -7,7 +7,8 @@
 import type { Ecole, Fiche } from "@/lib/api/fiches-schemas"
 import { nombre } from "@/lib/clairiere/fiche"
 
-/** Au-delà de cette part d'« autre situation », le devenir n'est pas mis en avant (B578 ; Matteo tranche 50 ou 40). */
+/** Au-delà de cette part d'« autre situation », le devenir n'est pas mis en avant (B578, B632) : 50 %, décision de
+ * Matteo 15892 du 21/11 (option A, 20 fiches sur 379 ; 40 % en aurait touché 32). */
 export const SEUIL_AUTRE_PCT = 50
 /** Sous ce nombre de diplômés suivis, l'effectif s'écrit dans la tuile (B577, validé par Jarvis le 21/11). */
 export const SEUIL_PETIT_EFFECTIF = 50
