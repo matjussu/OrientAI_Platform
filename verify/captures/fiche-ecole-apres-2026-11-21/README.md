@@ -1,0 +1,60 @@
+# Bloc « Après » des fiches d'école (B592, ordre 2026-11-21-1155)
+
+Recette de Matteo du 20/11 sur iPhone (captures Telegram 15836 à 15838) : sur la fiche du bachelor de l'ESSEC, la section de
+l'école donne le devenir des 596 diplômés, et juste en dessous le bloc « Après la formation » dit « Pas encore de chiffres
+d'insertion ». Les deux se contredisent sur le même écran.
+
+## Cause et étendue (mesures du 21/11)
+
+- Le bloc se décide dans le front : `apres()` (`src/lib/clairiere/fiche.ts`) ne lit que le champ `insertion` de la route.
+- Le back donne le devenir d'une école en texte, dans `selon_ecole.lignes`, et jamais dans `insertion`.
+- Base servie, sha256 du fichier `6c6761484548`, lue par `fiches.lire()` du back (OrientIA `f343ce3e`), sans modèle :
+  - 379 fiches portent `selon_ecole`, et 0 d'entre elles a un bloc `insertion` ;
+  - 186 donnent un devenir dans la section de l'école ET avaient la ligne d'absence (113 fiches Parcoursup, 73 fiches
+    `univ:` d'écoles) ;
+  - les 193 autres n'ont pas de devenir.
+
+## Correction
+
+Sur une fiche qui porte une section d'école, la ligne d'absence ne se dit plus. Sans chiffre à montrer, le bloc « Après »
+disparaît (règle 1.2 du contrat C5). Une fiche publique sans section d'école garde sa ligne. Des chiffres `insertion` sur
+une fiche d'école restent affichés.
+
+## Captures (bas de la fiche, là où se trouve le bloc)
+
+Les captures `avant-main-960cdac5/` viennent du build de main `960cdac5`, construit à part dans une copie jetable. Les
+captures `apres/` viennent de la branche. Données : sortie réelle du back (`src/lib/api/__fixtures__/fiches_ecole_v3b.json`,
+base `6c6761484548`). Le téléphone fait 390 x 844 px, l'ordinateur 1280 x 800 px.
+
+| Fiche | Cas | Avant | Après |
+|---|---|---|---|
+| `psup:26156` bachelor de l'ESSEC | devenir dans la section de l'école | ligne d'absence sous le devenir | plus de bloc « Après » |
+| `univ:e503246ef39` ESSEC, programme grande école | devenir dans la section de l'école | ligne d'absence | plus de bloc « Après » |
+| `psup_app:48138` ASCENCIA, apprentissage | section d'école sans devenir | ligne d'absence | plus de bloc « Après » : la fiche ne dit rien de l'insertion |
+| `psup:25821` Dauphine, Parcoursup | fiche publique sans chiffres | ligne d'absence | ligne d'absence, inchangée |
+| `univ:df136697919` Dauphine, site | fiche publique sans chiffres | ligne d'absence | ligne d'absence, inchangée |
+
+## Témoins
+
+- `src/lib/clairiere/ecole.test.ts`, bloc B592 : 2 tests rouges sur le code de main avant la correction, verts après. Avec le
+  levier `CLAIRIERE_SABOTAGE=apres_ecole`, les 2 mêmes tests rougissent.
+- `verify/ecole.verif.mjs` sur le build de main : 6 échecs, les 3 fiches d'école multipliées par 2 vues. Sur la branche :
+  43 contrôles, tous verts, 0 erreur console. Avec le levier `VK_SANS_SELON_ECOLE=1`, les contrôles B592 rougissent.
+- `verify/clairiere/fiche-ecole-apres.spec.mjs` : les références ont d'abord été prises sur main, puis la spec a été jouée
+  sur la branche. Résultat : 2 rouges (fiches d'école) et 1 verte (fiche publique). Les références ont ensuite été prises
+  sur la branche et la spec est restée verte sur 2 passes.
+
+## Oracle vision
+
+```json
+{
+  "captures": ["apres/tel-fiche-bachelor-bas.png", "apres/tel-fiche-apprentissage-bas.png", "apres/tel-fiche-psup-25821-bas.png"],
+  "reference": "avant-main-960cdac5/ (même fiche, même largeur) et capture 15836 de la recette",
+  "score": 0.95,
+  "verdict": "pass",
+  "differences": [
+    { "zone": "bas de la fiche d'école", "attendu": "plus de « Pas encore de chiffres » sous le devenir", "constate": "bloc absent, les sources puis la note Parcoursup suivent la section de l'école", "gravite": "mineur" },
+    { "zone": "fiche d'école sans devenir", "attendu": "rien de contradictoire", "constate": "la fiche ne dit plus rien de l'insertion (silence, pas une phrase)", "gravite": "mineur" }
+  ]
+}
+```

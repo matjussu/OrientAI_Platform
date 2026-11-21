@@ -16,7 +16,7 @@ import { FichesReponseSchema, FicheSchema, type Fiche } from "@/lib/api/fiches-s
 import { FormationsSchema } from "@/lib/api/forme-schemas"
 import { placer } from "@/lib/panneau/durees"
 
-import { libellePlateforme, selonEcole, selonUniversite } from "./fiche"
+import { apres, libellePlateforme, selonEcole, selonUniversite } from "./fiche"
 
 const lire = (nom: string) => JSON.parse(readFileSync(join(__dirname, "../api/__fixtures__", nom), "utf8"))
 const REPONSE = lire("fiches_ecole_v3b.json")
@@ -89,6 +89,38 @@ describe("après le déploiement du back : les écoles s'affichent", () => {
   it("la trame a un bloc « ecole » à côté des autres", () => {
     const t = FormationsSchema.parse(TRAME)
     expect(t.blocs.map((b) => b.plateforme)).toEqual(["parcoursup", "universite", "ecole"])
+  })
+
+  // B592 (recette de Matteo du 20/11, captures 15836 à 15838) : la section de l'école donnait le devenir des 596
+  // diplômés du bachelor de l'ESSEC, et le bloc « Après » disait juste dessous « Pas encore de chiffres d'insertion ».
+  // Base servie 6c6761484548 : 186 fiches sur les 379 qui portent `selon_ecole` étaient dans ce cas, et aucune des 379
+  // n'a de bloc `insertion` (relevé du 21/11 par fiches.lire du back, ordre 2026-11-21-1155).
+  // Levier CLAIRIERE_SABOTAGE=apres_ecole : `apres` lit la fiche sans sa section d'école (le code de 960cdac5) ; les deux
+  // premiers tests doivent ROUGIR.
+  describe("bloc « Après » d'une fiche d'école (B592)", () => {
+    const apresVu = (f: Fiche) => (process.env.CLAIRIERE_SABOTAGE === "apres_ecole" ? apres({ ...f, selon_ecole: undefined }) : apres(f))
+    const ecoles = () => REPONSE.fiches.map((x: unknown) => FicheSchema.parse(x)).filter((f: Fiche) => selonEcole(f))
+
+    it("aucune ligne d'absence sur une fiche qui porte une section d'école, qu'elle donne un devenir ou non", () => {
+      const fs: Fiche[] = ecoles()
+      expect(fs.map((f) => f.id)).toEqual([NEUVE, ENRICHIE, APPRENTI])
+      for (const f of fs) expect(apresVu(f).vide, f.id).toBeNull()
+    })
+
+    it("le cas de la recette : le bachelor de l'ESSEC donne son devenir dans la section de l'école, et le bloc « Après » se tait", () => {
+      const f = fiche(ENRICHIE)
+      expect(selonEcole(f)?.lignes.some((l) => /^Que deviennent les 596 diplômés suivis/.test(l))).toBe(true)
+      expect(apresVu(f)).toEqual({ titre: "APRÈS LA FORMATION", faits: [], vide: null })
+    })
+
+    it("une fiche publique sans section d'école garde sa ligne d'absence", () => {
+      for (const id of [SANS, DAUPHINE]) expect(apresVu(fiche(id)).vide, id).toBe("Pas encore de chiffres d'insertion pour cette formation.")
+    })
+
+    it("des chiffres `insertion` sur une fiche d'école restent affichés (le bloc ne se tait que sur l'absence)", () => {
+      const f = { ...fiche(NEUVE), insertion: { dispositif: "InserJeunes", promotion: "2024", etablissement: "x", diplome: "y", chiffres: [{ champ: "taux_emploi_12m", valeur: 70, unite: "pct" }] } } as Fiche
+      expect(apresVu(f)).toEqual({ titre: "APRÈS LA FORMATION", faits: [{ valeur: "70 %", libelle: "en emploi 12 mois après" }], vide: null })
+    })
   })
 
   it("une école n'a pas de barre sur la frise : le back n'envoie pas son année d'entrée (K3)", () => {
