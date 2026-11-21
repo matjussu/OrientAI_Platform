@@ -58,3 +58,17 @@ base `6c6761484548`). Le téléphone fait 390 x 844 px, l'ordinateur 1280 x 800 
   ]
 }
 ```
+
+## Témoin de prod (21/11, après la fusion)
+
+Fusion de #192 en `1ccd3a2d`, déploiement Vercel `dpl_DGmXapeGCFDM7vBkHkvHFtaHdMhK` (READY, alias clairiere.eu), retour
+arrière `dpl_8yq95SwCSMgzAQ1ecHmX2BTcdov5`. `verify/fiche-ecole-prod.verif.mjs` sur https://clairiere.eu au téléphone
+(390 x 844) : 9 contrôles sur 9, captures dans `prod-dpl_DGmXapeG/`. Seuls le flux de conversation et le titre sont
+simulés (aucun tour payant) ; les fiches viennent de la vraie route `/api/v2/fiches` de la prod, et le script vérifie
+qu'elles en viennent.
+- psup:26156 : section de l'école et devenir des 596 diplômés affichés ; ni ligne d'absence ni bloc « Après ».
+- psup:25821 : la ligne d'absence reste.
+- 0 erreur de la page, 0 erreur console.
+
+Non établi : ce témoin n'a pas été joué sur le déploiement précédent. Son URL rend 429 (protection Vercel). Ce qui
+discrimine, ce sont les mêmes contrôles joués sur le build local de main (6 échecs, section « Témoins »).
