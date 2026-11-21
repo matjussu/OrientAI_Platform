@@ -51,7 +51,7 @@ describe("sections", () => {
   it("bachelor de l'ESSEC : coût, places par moment d'entrée, devenir en trois parts", () => {
     const e = f("psup:26156").ecole!
     expect(coutEcole(e)).toEqual({ fort: "72 253 €", texte: " pour les 4 ans, environ 18 000 € par an" })
-    expect(placesEcole(e)?.groupes).toEqual([
+    expect(placesEcole(e, f("psup:26156"))?.groupes).toEqual([
       { quand: "Après le bac", voies: ["620 au concours SESAME", "265 en admission internationale"] },
       { quand: "Après un bac+2", voies: ["10 sur titres (AST)"] },
     ])
@@ -73,7 +73,15 @@ describe("sections", () => {
   })
   it("une porte sans nombre est dite « non communiqué », jamais 0", () => {
     const e = EcoleSchema.parse({ ...(VECTEURS[0].ecole as object), places: { portee: "programme", session: 2026, toute_ecole: false, voies: [{ colonne: "ast_2e_annee", voie: "non communiqué par l'école", nombre: null, debut_programme: 0, campus: null }] } })
-    expect(placesEcole(e)?.groupes[0].voies).toEqual(["non communiqué"])
+    expect(placesEcole(e, fiche(VECTEURS[0]))?.groupes[0].voies).toEqual(["non communiqué"])
+  })
+  it("fiche hors Parcoursup : pas de renvoi au bloc Admission ; une admission sur dossier n'est pas un concours", () => {
+    const g = f("univ:ed51e2fcf34")
+    const p = placesEcole(g.ecole!, g)!
+    expect(p.notes.join(" ")).not.toMatch(/bloc Admission/)
+    expect(p.groupes.flatMap((x) => x.voies)).toEqual(["100 en admission sur dossier"])
+    const b = f("psup:26156")
+    expect(placesEcole(b.ecole!, b)!.notes.join(" ")).toMatch(/bloc Admission/)
   })
   it("mode base seule : niveau et intitulé absents, la tuile de niveau disparaît", () => {
     const v = VECTEURS[0]

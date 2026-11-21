@@ -14,8 +14,10 @@ export const SEUIL_AUTRE_PCT = 50
 export const SEUIL_PETIT_EFFECTIF = 50
 export const REPLI_TITRE = "Diplôme visé par l'État"
 export const SANS_DEVENIR = "L'école ne publie pas encore le devenir de ses diplômés."
-export const PORTEE_PLACES =
-  "Chiffres du ministère pour tout le programme, tous campus confondus. Les places de cette formation sur Parcoursup sont dans le bloc Admission."
+export const PORTEE_PLACES = "Chiffres du ministère pour tout le programme, tous campus confondus."
+/** Seulement quand la fiche a des places Parcoursup : une fiche d'école hors Parcoursup n'a pas de bloc Admission
+ * (oracle vision du 21/11, univ:ed51e2fcf34). */
+export const RENVOI_ADMISSION = "Les places de cette formation sur Parcoursup sont dans le bloc Admission."
 export const PEU_SUIVI = "Plus de la moitié des diplômés ne sont pas suivis par la source : ces chiffres disent peu de leur emploi réel."
 
 const pct = (v: number) => `${v} %`
@@ -83,7 +85,7 @@ export interface GroupePlaces {
 }
 
 /** Portes rangées par moment d'entrée ; une porte sans nombre est dite « non communiqué », jamais 0. */
-export function placesEcole(e: Ecole): { groupes: GroupePlaces[]; notes: string[] } | null {
+export function placesEcole(e: Ecole, f: Fiche): { groupes: GroupePlaces[]; notes: string[] } | null {
   const p = e.places
   if (!p || !p.voies.length) return null
   const groupes = new Map<string, string[]>()
@@ -93,7 +95,8 @@ export function placesEcole(e: Ecole): { groupes: GroupePlaces[]; notes: string[
     let voie: string
     if (x.colonne === "principale" || x.colonne === "prepa") {
       quand = x.colonne === "prepa" ? "Après une prépa" : debut === 0 ? "Après le bac" : `Après un bac+${debut}`
-      voie = x.voie ? (/^concours/i.test(x.voie) ? `au ${x.voie[0].toLowerCase()}${x.voie.slice(1)}` : `au concours ${x.voie}`) : "au concours"
+      // « Admission sur dossier » n'est pas un concours (oracle vision du 21/11, univ:ed51e2fcf34).
+      voie = !x.voie ? "au concours" : /admission/i.test(x.voie) ? `en ${x.voie.toLowerCase()}` : /^concours/i.test(x.voie) ? `au ${x.voie[0].toLowerCase()}${x.voie.slice(1)}` : `au concours ${x.voie}`
     } else {
       const an = Number(/ast_(\d)/.exec(x.colonne)?.[1] ?? 1)
       const niveau = debut + an - 1
@@ -103,7 +106,8 @@ export function placesEcole(e: Ecole): { groupes: GroupePlaces[]; notes: string[
     const nb = x.nombre === null || x.nombre === undefined ? "non communiqué" : String(nombre(x.nombre))
     groupes.set(quand, [...(groupes.get(quand) ?? []), `${nb} ${voie}`.replace(/^non communiqué par .*$/i, "non communiqué")])
   }
-  return { groupes: [...groupes].map(([quand, voies]) => ({ quand, voies })), notes: [PORTEE_PLACES] }
+  const notes = f.rubriques.places ? `${PORTEE_PLACES} ${RENVOI_ADMISSION}` : PORTEE_PLACES
+  return { groupes: [...groupes].map(([quand, voies]) => ({ quand, voies })), notes: [notes] }
 }
 
 export function devenirEcole(e: Ecole) {

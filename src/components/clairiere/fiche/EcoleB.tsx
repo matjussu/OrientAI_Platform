@@ -22,7 +22,7 @@ export function BandeauEcole({ e, f }: { e: Ecole; f: Fiche }) {
 
 export function SectionsEcole({ e, f }: { e: Ecole; f: Fiche }) {
   const cout = coutEcole(e)
-  const places = placesEcole(e)
+  const places = placesEcole(e, f)
   const dev = devenirEcole(e)
   const sources = f.selon_ecole?.sources ?? []
   return (
