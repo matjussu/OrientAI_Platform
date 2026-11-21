@@ -58,7 +58,7 @@ const Rubrique = ({ titre, children }: { titre: string; children: React.ReactNod
 
 /** « 620 au concours SESAME », « 265 en admission internationale », « 10 sur titres (AST) ». */
 const voie = (v: string) =>
-  v === "Admission sur titres" ? "sur titres" : v === "AST" ? "sur titres (AST)" : /admission/i.test(v) ? `en ${v.toLowerCase().replace(/admissions/, "admission")}` : /^concours/i.test(v) ? `au ${v[0].toLowerCase()}${v.slice(1)}` : `au concours ${v}`
+  v === "Admission sur titres" ? "sur titres" : v === "AST" ? "sur titres (AST)" : /admission/i.test(v) ? `en ${v.toLowerCase().replace(/admissions internationales/, "admission internationale")}` : /^concours/i.test(v) ? `au ${v[0].toLowerCase()}${v.slice(1)}` : `au concours ${v}`
 
 /** Les places du ministère valent pour tout le programme, tous campus : ce n'est pas la capacité de cette formation sur
  * Parcoursup (ESSEC : 620 au concours SESAME pour 290 places Parcoursup ; EGC : 70 pour 20). */
