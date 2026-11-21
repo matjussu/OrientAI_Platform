@@ -51,18 +51,47 @@ export const EcoleSchema = z
   .object({
     version: z.string(),
     mode: n(z.string()),
-    titre: z.object({ type: n(z.string()), type_source: n(z.string()), libelle: z.string(), intitule: n(z.string()) }).passthrough(),
+    titre: z.object({ type: n(z.string()), type_source: n(z.string()), libelle: z.string(), intitule: n(z.string()), precision: n(z.string()) }).passthrough(),
     reconnaissance: z.object({ vise: z.boolean(), grade: n(z.string()), rncp: n(z.string()), rncp_fin: n(z.string()) }).passthrough(),
     niveau: n(z.object({ entree_bac_plus: z.number(), sortie_bac_plus: z.number(), duree_ans: z.number() }).passthrough()),
     valeur: n(z.string()),
-    prix: n(z.object({ total_eur: n(z.number()), par_an_eur: n(z.number()), texte: n(z.string()) }).passthrough()),
+    valeur_reference: n(z.string()),
+    prix: n(
+      z
+        .object({
+          statut: n(z.string()),
+          total_eur: n(z.number()),
+          annees: n(z.number()),
+          par_an_eur: n(z.number()),
+          min_eur: n(z.number()),
+          max_eur: n(z.number()),
+          premiere_annee_eur: n(z.number()),
+          annee_tarif: n(z.string()),
+          gratuit_apprentissage: n(z.string()),
+          texte: n(z.string()),
+        })
+        .passthrough(),
+    ),
     places: n(
       z
         .object({
           portee: z.string(),
           session: z.number(),
           toute_ecole: n(z.boolean()),
-          voies: z.array(z.object({ colonne: z.string(), voie: n(z.string()), nombre: n(z.number()), debut_programme: n(z.number()), campus: n(z.string()) }).passthrough()),
+          voies: z.array(
+            z
+              .object({
+                colonne: z.string(),
+                voie: n(z.string()),
+                nombre: n(z.number()),
+                debut_programme: n(z.number()),
+                entree_bac_plus: n(z.number()),
+                role: n(z.string()),
+                internationale: n(z.boolean()),
+                campus: n(z.string()),
+              })
+              .passthrough(),
+          ),
         })
         .passthrough(),
     ),

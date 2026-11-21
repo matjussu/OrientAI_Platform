@@ -3,7 +3,7 @@
  * (src/lib/api/__fixtures__/fiches_ecole_b.json, écrit par OrientIA docs/catalogue/v3b/fiche_ecole_b/fixtures_front.py).
  *
  * Ordinateur 1280 px et téléphone 390 x 844, Chromium seulement (WebKit fige WSL sur cette machine, 17/10) :
- * - les 7 fiches des vecteurs : titre, intitulé et tuiles du bandeau EXACTEMENT ceux de l'oracle du contrat
+ * - les fiches des vecteurs (version 2, 14) : titre, étiquette de reconnaissance et tuiles du bandeau EXACTEMENT ceux de l'oracle du contrat
  *   (fiche_ecole_b_vecteurs.json, `affichage`) ; aucun « RNCP » lu hors des sources ; la fiche RNCP citée en source ;
  *   sections valeur, places, devenir présentes ; plus de section en phrases ;
  * - psup:25821 (sans couche 1) : pas de bandeau, la ligne « Pas encore de chiffres d'insertion » reste ;
@@ -92,6 +92,8 @@ for (const vue of ["ordi", "tel"]) {
       check((await fiche.locator('[data-section="selon-ecole"]').count()) === 0 && (await fiche.locator('[data-section="ecole-devenir"]').count()) === 1,
         `${vue} : ${f.id}, sections de la variante B à la place des phrases`)
       check(!texte.includes("Pas encore de chiffres"), `${vue} : ${f.id}, pas de ligne d'absence d'insertion`)
+      if (o.etiquette) check((await fiche.locator(".etiq").allInnerTexts()).some((t) => t.trim() === o.etiquette), `${vue} : ${f.id}, étiquette « ${o.etiquette} »`)
+      check(!/Peu suivi|diplômés suivis|Code de l'éducation/.test(texte), `${vue} : ${f.id}, ni « Peu suivi », ni « suivis », ni référence juridique hors des sources`)
     }
     if (vue === "tel") {
       const deborde = await fiche.evaluate((el) => el.querySelector(".fiche-corps2").scrollWidth - el.querySelector(".fiche-corps2").clientWidth)
@@ -116,6 +118,15 @@ for (const vue of ["ordi", "tel"]) {
         await p.setViewportSize({ width: 1280, height: 800 })
       } else {
         await p.screenshot({ path: `${CAPTURES}/tel-${nom}-haut.png` })
+        // Relecture E2 : le bas de la fiche au téléphone n'était pas capturé ; les sections le sont maintenant.
+        if (f.id !== PUBLIQUE) {
+          for (const [section, suffixe] of [["ecole-valeur", "sections"], ["ecole-places", "places"], ["ecole-devenir", "devenir"]]) {
+            await fiche.locator(`[data-section="${section}"]`).evaluate((el) => el.scrollIntoView({ block: "start" }))
+            await finies(p)
+            await p.screenshot({ path: `${CAPTURES}/tel-${nom}-${suffixe}.png` })
+          }
+          await fiche.locator(".fiche-corps2").evaluate((el) => { el.scrollTop = 0 })
+        }
       }
     }
   }

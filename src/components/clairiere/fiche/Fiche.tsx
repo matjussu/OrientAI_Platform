@@ -15,7 +15,7 @@ import { useRebond } from "../use-rebond"
 // une page hôte portée en V3 ; ailleurs, la fiche de main.
 import "@/styles/clairiere/v3-fiche.css"
 import "@/styles/clairiere/ecole-b.css"
-import { ecoleDe, titreEcole } from "@/lib/clairiere/ecole-b"
+import { ecoleDe, etiquetteReconnaissance, titreEcole } from "@/lib/clairiere/ecole-b"
 import { BandeauEcole, SectionsEcole } from "./EcoleB"
 import { CarteAgrandie } from "./CarteAgrandie"
 
@@ -128,6 +128,9 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer, racine
   // Fiche d'école, variante B : titre « type, école » et intitulé dessous, quand la route porte le bloc `ecole`.
   const eb = ecoleDe(f)
   const teb = eb ? titreEcole(eb) : null
+  // Relecture E1, C7 : ce que le grade change (« Grade de master », « Visé, sans valeur de master »), en étiquette.
+  const reco = eb ? etiquetteReconnaissance(eb) : null
+  if (reco) etiqs.unshift({ texte: reco })
 
   // Téléphone : feuille modale, donc un div (role dialog, qu'aside n'admet pas : axe aria-allowed-role, mesuré le 16/10) ;
   // ordinateur : colonne non modale, l'aside de l'atelier.

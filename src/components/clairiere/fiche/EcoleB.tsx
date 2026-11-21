@@ -1,11 +1,12 @@
 /**
  * Fiche d'école, variante B « chiffres d'abord » (ordre 2026-11-21-1625, choix de Matteo 15887). Dessine ce que
  * lib/clairiere/ecole-b.ts calcule depuis le bloc `ecole` de la route : le bandeau de quatre chiffres sous le titre,
- * puis un bloc de fiche par sujet (valeur du diplôme, coût, places, devenir) et les sources, où l'identifiant RNCP reste
- * cité. Sans bloc `ecole` (fiche d'avant le déploiement du moteur), la fiche garde la section en phrases.
+ * puis un bloc de fiche par sujet (valeur du diplôme, coût, places, devenir) et les sources, où l'identifiant RNCP et la
+ * référence juridique restent cités. Sans bloc `ecole` (fiche d'avant le déploiement du moteur), la fiche garde la
+ * section en phrases.
  */
 import type { Ecole, Fiche } from "@/lib/api/fiches-schemas"
-import { bandeau, coutEcole, devenirEcole, placesEcole, SANS_DEVENIR, titreApres } from "@/lib/clairiere/ecole-b"
+import { bandeau, coutEcole, devenirEcole, placesEcole, SANS_DEVENIR, titreApres, valeurEcole } from "@/lib/clairiere/ecole-b"
 
 export function BandeauEcole({ e, f }: { e: Ecole; f: Fiche }) {
   return (
@@ -21,16 +22,20 @@ export function BandeauEcole({ e, f }: { e: Ecole; f: Fiche }) {
 }
 
 export function SectionsEcole({ e, f }: { e: Ecole; f: Fiche }) {
+  const valeur = valeurEcole(e)
   const cout = coutEcole(e)
   const places = placesEcole(e, f)
   const dev = devenirEcole(e)
   const sources = f.selon_ecole?.sources ?? []
   return (
     <>
-      {e.valeur && (
+      {valeur.length > 0 && (
         <div className="f-section" data-section="ecole-valeur">
           <h4>CE QUE VAUT LE DIPLÔME</h4>
-          <p className="ecole-texte">{e.valeur}</p>
+          <p className="ecole-texte">{valeur[0]}</p>
+          {valeur.slice(1).map((x) => (
+            <p key={x} className="ecole-note">{x}</p>
+          ))}
         </div>
       )}
       {cout && (
@@ -40,13 +45,17 @@ export function SectionsEcole({ e, f }: { e: Ecole; f: Fiche }) {
             {cout.fort && <b>{cout.fort}</b>}
             {cout.texte}
           </p>
+          {cout.apprentissage && <p className="ecole-note">{cout.apprentissage}</p>}
         </div>
       )}
       {places && (
         <div className="f-section" data-section="ecole-places">
-          <h4>PLACES AUX CONCOURS 2026, TOUT LE PROGRAMME</h4>
+          <h4>PLACES</h4>
+          {places.avant.map((x) => (
+            <p key={x} className="ecole-texte">{x}</p>
+          ))}
           <ul className="ecole-places">
-            {places.groupes.map((g) => (
+            {places.lignes.map((g) => (
               <li key={g.quand}>
                 <span className="ecole-quand">{g.quand}</span>
                 <span>{g.voies.join(", ")}</span>
@@ -71,13 +80,16 @@ export function SectionsEcole({ e, f }: { e: Ecole; f: Fiche }) {
               ))}
             </div>
             <p className="ecole-note">{dev.note}</p>
+            {dev.definitions.map((x) => (
+              <p key={x} className="ecole-note">{x}</p>
+            ))}
             {dev.avertissement && <p className="ecole-note">{dev.avertissement}</p>}
           </>
         ) : (
           <p className="f-vide">{SANS_DEVENIR}</p>
         )}
       </div>
-      {sources.length > 0 && (
+      {(sources.length > 0 || e.valeur_reference) && (
         <p className="ecole-sources" data-section="ecole-sources">
           {"Sources : "}
           {sources.map((x, i) => (
@@ -93,6 +105,7 @@ export function SectionsEcole({ e, f }: { e: Ecole; f: Fiche }) {
               )}
             </span>
           ))}
+          {e.valeur_reference && `${sources.length ? " ; " : ""}${e.valeur_reference}`}
         </p>
       )}
     </>
