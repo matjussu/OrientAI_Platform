@@ -11,6 +11,9 @@
  * - fiche Parcoursup enrichie (bachelor de l'ESSEC) : bouton Parcoursup gardé, la section en plus ;
  * - fiche d'apprentissage gratuite (R2) : la ligne du prix dit « gratuit pour l'apprenti » avant tout montant ;
  * - fiches de Dauphine (site et Parcoursup), sans couche 1 : aucune section d'école, la section d'université comme dans la donnée ;
+ * - B592 (recette du 20/11) : sur une fiche qui porte une section d'école (devenir donné ou non), aucune ligne « Pas encore
+ *   de chiffres d'insertion » ni bloc « Après » vide ; sur une fiche sans section d'école, la ligne reste. Attendu lu dans la
+ *   donnée (`selon_ecole` de la fixture), jamais tapé par fiche ; capture du bas de chaque fiche (CAPTURES), là où est le bloc ;
  * - 0 erreur de la page, 0 message d'erreur à la console ; le bouton du pied tient dans la fiche.
  * Levier VK_SANS_SELON_ECOLE=1 : la donnée perd `selon_ecole` ; le contrôle de la section doit ROUGIR (il lit la donnée).
  *
@@ -87,6 +90,25 @@ for (const [vue, taille] of [["ordi", { width: 1280, height: 800 }], ["tel", { w
     await finAnimations(p)
   }
   const section = () => fiche.locator('[data-section="selon-ecole"]')
+  // B592 : le bloc « Après » suit la donnée d'origine (fixture relue, pas REPONSE que le levier modifie).
+  const apresSuitLaDonnee = async (id, nom) => {
+    const ecole = Boolean(fiche_(id).selon_ecole?.lignes?.length)
+    const texte = await fiche.innerText()
+    const vides = await fiche.locator(".f-vide").count()
+    const titres = await fiche.locator(".f-section h4").allInnerTexts()
+    if (ecole)
+      check(vides === 0 && !texte.includes("Pas encore de chiffres") && !titres.some((t) => /^APRÈS/.test(t)),
+        `${vue} : ${id}, fiche d'école : ni ligne d'absence ni bloc « Après » vide (lignes d'absence ${vides}, titres ${titres.join(" | ")})`)
+    else
+      check(vides === 1 && texte.includes("Pas encore de chiffres d'insertion pour cette formation."),
+        `${vue} : ${id}, fiche sans section d'école : la ligne d'absence reste (${vides})`)
+    if (CAPTURES) {
+      await fiche.locator(".fiche-corps2").evaluate((el) => { el.scrollTop = el.scrollHeight })
+      await finAnimations(p)
+      await p.screenshot({ path: `${CAPTURES}/${vue}-${nom}-bas.png` })
+      await fiche.locator(".fiche-corps2").evaluate((el) => { el.scrollTop = 0 })
+    }
+  }
 
   // Fiche neuve d'école.
   await ouvrir(ESSEC_PGE)
@@ -105,6 +127,7 @@ for (const [vue, taille] of [["ordi", { width: 1280, height: 800 }], ["tel", { w
     `${vue} : « L'ÉCOLE ET SON DIPLÔME », ${lignes} lignes affichées pour ${fPge.selon_ecole.lignes.length} dans la donnée`)
   check(!(await fiche.innerText()).includes("ont reçu une proposition"), `${vue} : aucune rubrique nationale sur la fiche neuve`)
   if (CAPTURES) await p.screenshot({ path: `${CAPTURES}/${vue}-fiche-ecole.png` })
+  await apresSuitLaDonnee(ESSEC_PGE, "fiche-ecole")
 
   // Fiche Parcoursup enrichie.
   await p.keyboard.press("Escape")
@@ -112,6 +135,7 @@ for (const [vue, taille] of [["ordi", { width: 1280, height: 800 }], ["tel", { w
   check((await fiche.locator(".fiche-pied a.btn-f").innerText()).includes("Parcoursup"), `${vue} : la fiche Parcoursup enrichie garde son bouton Parcoursup`)
   check(await section().count() === 1, `${vue} : la fiche Parcoursup enrichie porte « L'ÉCOLE ET SON DIPLÔME »`)
   if (CAPTURES) await p.screenshot({ path: `${CAPTURES}/${vue}-fiche-bachelor.png` })
+  await apresSuitLaDonnee(BBA, "fiche-bachelor")
 
   // Fiche d'apprentissage gratuite (R2).
   await p.keyboard.press("Escape")
@@ -119,6 +143,7 @@ for (const [vue, taille] of [["ordi", { width: 1280, height: 800 }], ["tel", { w
   const prix = (await section().locator("li").allInnerTexts()).find((l) => l.startsWith("Prix")) || ""
   check(/^Prix : gratuit pour l'apprenti/.test(prix), `${vue} : R2, « gratuit pour l'apprenti » avant tout montant (« ${prix.slice(0, 70)} »)`)
   if (CAPTURES) await p.screenshot({ path: `${CAPTURES}/${vue}-fiche-apprentissage.png` })
+  await apresSuitLaDonnee(R2, "fiche-apprentissage")
 
   // Fiches sans couche 1.
   // La section d'université suit la donnée (psup:25821 est une fiche Parcoursup de Dauphine : elle en porte une).
@@ -129,6 +154,7 @@ for (const [vue, taille] of [["ordi", { width: 1280, height: 800 }], ["tel", { w
     const univ = Boolean(fiche_(id).selon_universite && fiche_(id).selon_universite.length)
     check((await fiche.locator('[data-section="selon-universite"]').count() === 1) === univ,
       `${vue} : ${id}, section d'université ${univ ? "présente" : "absente"} comme dans la donnée`)
+    await apresSuitLaDonnee(id, `fiche-${id.replace(/[:]/g, "-")}`)
   }
 
   check(erreursPage.length === 0, `${vue} : 0 erreur de la page (${erreursPage.slice(0, 2).join(" | ")})`)

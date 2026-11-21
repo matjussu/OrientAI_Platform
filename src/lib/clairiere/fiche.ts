@@ -276,7 +276,11 @@ export function apres(f: Fiche): Apres {
     if (v.has("taux_emploi_12m")) faits.push({ valeur: tauxInsertion(v.get("taux_emploi_12m")!), libelle: "en emploi 12 mois après" })
     if (v.has("taux_poursuite_etudes")) faits.push({ valeur: tauxInsertion(v.get("taux_poursuite_etudes")!), libelle: "poursuivent leurs études" })
   }
-  return { titre: t.titre, faits, vide: faits.length ? null : `Pas encore de chiffres d'insertion pour ${t.cette}.` }
+  // B592 : une fiche d'école donne son devenir dans sa propre section (`selon_ecole`, en texte), jamais dans `insertion`
+  // (0 sur 379 dans la base 6c6761484548, relevé du 21/11). La ligne d'absence y contredisait ce devenir sur 186 fiches :
+  // sur une fiche qui porte cette section, l'absence ne se dit plus, et le bloc disparaît (règle 1.2 du contrat C5).
+  const silence = faits.length > 0 || selonEcole(f) !== null
+  return { titre: t.titre, faits, vide: silence ? null : `Pas encore de chiffres d'insertion pour ${t.cette}.` }
 }
 
 // ---------------- Note des sources et pied ----------------

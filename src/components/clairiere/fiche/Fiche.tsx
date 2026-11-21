@@ -339,7 +339,8 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer, racine
           </div>
         )}
 
-        {ap && f && (
+        {/* B592 : ni chiffre ni ligne d'absence (fiche d'école), pas de bloc : un titre seul serait une section vide. */}
+        {ap && f && (ap.vide || ap.faits.length > 0) && (
           <div className="f-section">
             <h4>{ap.titre}</h4>
             {ap.vide ? (
