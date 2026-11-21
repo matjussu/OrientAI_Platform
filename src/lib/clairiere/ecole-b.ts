@@ -63,6 +63,9 @@ export interface Tuile {
   valeur: string
   libelle: string
   vide?: boolean
+  /** Places et devenir : sur toute la largeur du bandeau, pour tenir en deux lignes à 390 px (mesure du 21/11 au soir :
+   * 8 fiches à trois lignes en demi-largeur). */
+  large?: boolean
 }
 
 export function titreEcole(e: Ecole): { titre: string; sous: string | null } {
@@ -106,7 +109,8 @@ export function momentFiche(e: Ecole): string {
 function nomPorte(x: Voie): string {
   const quand = estPrepa(x) ? "une prépa" : moment(x.entree_bac_plus ?? 0)
   if (!estPrincipale(x)) return `après ${quand}, sur titres`
-  if (/dossier|admission/i.test(x.voie ?? "")) return `${x.voie!.toLowerCase().startsWith("admission") ? "en " + x.voie!.toLowerCase() : "sur dossier"}, après ${quand}`
+  if (/dossier/i.test(x.voie ?? "")) return `sur dossier, après ${quand}`
+  if (/admission/i.test(x.voie ?? "")) return `en ${x.voie!.toLowerCase()}, après ${quand}`
   const v = x.voie ?? ""
   return `${!v ? "au concours" : /^concours/i.test(v) ? `au ${v[0].toLowerCase()}${v.slice(1)}` : `au concours ${v}`}, après ${quand}`
 }
@@ -129,7 +133,8 @@ export function bandeau(e: Ecole, f: Fiche): Tuile[] {
     else if (portes.length) out.push({ valeur: "Plusieurs voies", libelle: "d'entrée, voir Places" })
     else out.push({ valeur: "Non publié", libelle: "places", vide: true })
   }
-  out.push(tuileDevenir(e))
+  out.push({ ...tuileDevenir(e), large: true })
+  for (const t of out) if (/^(places|d'entrée)/.test(t.libelle)) t.large = true
   return out
 }
 
@@ -138,7 +143,7 @@ function tuilePrix(e: Ecole): Tuile {
   if (!p || p.statut === "non_publie") return { valeur: "Non publié", libelle: "prix", vide: true }
   if (p.gratuit_apprentissage === "pour_l_apprenti") return { valeur: "Gratuit", libelle: "pour l'apprenti" }
   const app = p.gratuit_apprentissage === "en_apprentissage" ? ", gratuit en apprentissage" : ""
-  if (p.statut === "total" && p.par_an_eur) return { valeur: euros(p.par_an_eur), libelle: `par an en moyenne${app}` }
+  if (p.statut === "total" && p.par_an_eur) return { valeur: euros(p.par_an_eur), libelle: app ? `par an${app}` : "par an en moyenne" }
   if (p.statut === "partiel" && p.par_an_eur && SABOTAGE === "partiel_par_an") return { valeur: euros(p.par_an_eur), libelle: `par an en moyenne${app}` }
   if (p.statut === "partiel" && p.par_an_eur) return { valeur: euros(p.par_an_eur), libelle: `par an, ${p.annees} années sur ${e.niveau?.duree_ans ?? "?"} publiées` }
   if (p.statut === "fourchette" && p.min_eur && p.max_eur) return { valeur: `${nombre(p.min_eur)} à ${euros(p.max_eur)}`, libelle: `le cursus, selon le parcours` }

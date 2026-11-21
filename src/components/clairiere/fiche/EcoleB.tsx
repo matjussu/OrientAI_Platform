@@ -12,7 +12,7 @@ export function BandeauEcole({ e, f }: { e: Ecole; f: Fiche }) {
   return (
     <div className="grille-faits ecole-bandeau" data-section="ecole-bandeau">
       {bandeau(e, f).map((t) => (
-        <span key={t.libelle} className={`fait${t.vide ? " vide" : ""}`}>
+        <span key={t.libelle} className={`fait${t.vide ? " vide" : ""}${t.large ? " large" : ""}`}>
           <strong>{t.valeur}</strong>
           <span>{t.libelle}</span>
         </span>
