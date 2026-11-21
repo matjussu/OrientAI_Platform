@@ -24,7 +24,9 @@ export const SEUIL_AUTRE_PCT = 50
 /** À partir de cette part, la tuile du devenir dit la part non détaillée (B2) : 165 des 166 devenirs mis en avant (mesure
  * du 21/11 ; à 15 %, 129). */
 export const SEUIL_AUTRE_DIT_PCT = 10
-/** Sous ce nombre de diplômés, la tuile dit l'effectif à la place de la part non détaillée (Jarvis, 21/11 : 22 fiches). */
+/** Sous ce nombre de diplômés, la tuile dit AUSSI l'effectif, après la part non détaillée (Jarvis, 21/11 au soir : la
+ * remplacer taisait 47 % d'inconnus chez ESRA). Mesure : 18 fiches, toutes avec une part non détaillée d'au moins 10 % ;
+ * étiquette la plus longue 71 caractères, deux lignes en pleine largeur à 390 px (harness). */
 export const SEUIL_PETIT_EFFECTIF = 50
 export const SANS_DEVENIR = "Pas de chiffres publiés sur le devenir des diplômés de cette formation."
 export const DEF_VISE = "Visé par l'État : le ministère contrôle ce diplôme d'école. Ce n'est pas un diplôme d'État."
@@ -46,6 +48,7 @@ export const MAL_CONNU =
  *   niveau_sortie_seule (B3) : la tuile de niveau ne dit pas l'entrée ni la durée ;
  *   parcours_efface (B4) : la précision du parcours est ignorée ;
  *   peu_suivi (B5) : l'ancien « Peu suivi » ;
+ *   reserve_remplacee (B2, 21/11 au soir) : sous 50 diplômés, l'effectif remplace la part non détaillée ;
  *   partiel_par_an (C1 v2) : un prix partiel est dit « par an en moyenne ».
  */
 let SABOTAGE: string | null = null
@@ -159,10 +162,11 @@ function tuileDevenir(e: Ecole): Tuile {
   if (SABOTAGE === "devenir_sans_condition") return { valeur: pct(Math.max(em, et)), libelle: et > em ? "poursuivent leurs études" : "en emploi 12 mois après" }
   if (autre > SEUIL_AUTRE_PCT && SABOTAGE === "peu_suivi") return { valeur: "Peu suivi", libelle: `${pct(autre)} en situation non détaillée`, vide: true }
   if (autre > SEUIL_AUTRE_PCT) return { valeur: "Devenir mal connu", libelle: `${pct(autre)} dans une situation non détaillée`, vide: true }
-  // « étudient en France » : la tuile tient en deux lignes à 390 px (contre-relecture C6) ; la section garde le libellé long.
-  const tete = et > em ? "étudient en France" : "en emploi salarié en France"
-  const reserve = d.suivis < SEUIL_PETIT_EFFECTIF ? `, sur ${nombre(d.suivis)} diplômés` : autre >= SEUIL_AUTRE_DIT_PCT ? `, ${pct(autre)} non détaillés` : ""
-  return { valeur: pct(Math.max(em, et)), libelle: tete + reserve }
+  // « étudient » se lisait « font leurs études en France » (E2 A1) : le libellé de la source, la tuile étant pleine largeur.
+  const tete = et > em ? "poursuivent leurs études en France" : "en emploi salarié en France"
+  const part = autre >= SEUIL_AUTRE_DIT_PCT && SABOTAGE !== "reserve_remplacee" ? `, ${pct(autre)} non détaillés` : ""
+  const effectif = d.suivis < SEUIL_PETIT_EFFECTIF ? `, sur ${nombre(d.suivis)} diplômés` : ""
+  return { valeur: pct(Math.max(em, et)), libelle: tete + part + effectif }
 }
 
 /** Titre de la section du devenir : « APRÈS LE BACHELOR », « APRÈS LE DIPLÔME » au repli. */

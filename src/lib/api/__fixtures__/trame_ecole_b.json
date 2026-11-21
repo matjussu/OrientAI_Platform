@@ -346,6 +346,69 @@
      "chiffres": []
     },
     {
+     "id": "psup:26443",
+     "espace": "psup",
+     "nom": "Formation des écoles supérieure d'art Bac + 3 - Etudes Supérieures en Film d'Animation",
+     "specialite": null,
+     "etablissement": "ESRA - Paris",
+     "commune": "Paris",
+     "apprentissage": false,
+     "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=26443&typeBac=0&originePc=0",
+     "type": "ecole_art",
+     "type_libelle": "Formation des écoles supérieure d'art Bac + 3",
+     "domaine": "arts",
+     "domaines": {
+      "principaux": [
+       {
+        "cle": "arts",
+        "libelle": "Arts, design et image"
+       }
+      ],
+      "secondaires": [],
+      "double_diplome": false
+     },
+     "selectivite": "selective",
+     "cout": [
+      {
+       "champ": "cout.scolarite_annuel_eur",
+       "libelle": "Frais de scolarité par an",
+       "session": null,
+       "valeur": 9300,
+       "unite": "EUR",
+       "source": {
+        "id": "onisep_ideo_actions_es",
+        "libelle": "Onisep",
+        "url": "https://api.opendata.onisep.fr/downloads/605344579a7d7/605344579a7d7.csv"
+       }
+      },
+      {
+       "champ": "cout.scolarite_total_eur",
+       "libelle": "Frais de scolarité selon l'Onisep, période non précisée par ce chiffre",
+       "session": null,
+       "valeur": 27900,
+       "unite": "EUR",
+       "source": {
+        "id": "onisep_ideo_actions_es",
+        "libelle": "Onisep",
+        "url": "https://api.opendata.onisep.fr/downloads/605344579a7d7/605344579a7d7.csv"
+       }
+      },
+      {
+       "champ": "cout.texte_source",
+       "libelle": "Texte publié par la source",
+       "session": null,
+       "valeur": "27900 euros en 2026 (9300 euros par an)",
+       "unite": null,
+       "source": {
+        "id": "onisep_ideo_actions_es",
+        "libelle": "Onisep",
+        "url": "https://api.opendata.onisep.fr/downloads/605344579a7d7/605344579a7d7.csv"
+       }
+      }
+     ],
+     "chiffres": []
+    },
+    {
      "id": "psup:25821",
      "espace": "psup",
      "nom": "Formation valant grade de licence - Mathématique - Informatique - Paris - Classique",
@@ -578,7 +641,7 @@
  "tableaux_remplaces": [],
  "_origine": {
   "base_sha_fichier": "6c6761484548",
-  "code_back": "b33aaf04",
+  "code_back": "85e5a7f6",
   "ecrit_par": "OrientIA docs/catalogue/v3b/fiche_ecole_b/fixtures_front.py"
  }
 }

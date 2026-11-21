@@ -44,8 +44,8 @@ const ecarts = () => VECTEURS.filter((v) => JSON.stringify(vu(v)) !== JSON.strin
 afterEach(() => __sabotage(null))
 
 describe("vecteurs du contrat, version 3 (partagés avec le moteur)", () => {
-  it("17 vecteurs, tirés de la base des vecteurs du moteur", () => {
-    expect(VECTEURS.length).toBe(17)
+  it("18 vecteurs, tirés de la base des vecteurs du moteur", () => {
+    expect(VECTEURS.length).toBe(18)
     expect(V._origine.base_sha_fichier).toBe("6c6761484548")
     expect(VECTEURS.every((v) => (v.ecole as { version: string }).version === "2")).toBe(true)
   })
@@ -60,6 +60,7 @@ describe("vecteurs du contrat, version 3 (partagés avec le moteur)", () => {
     ["niveau_sortie_seule", ["psup:26156"]],
     ["parcours_efface", ["psup:51917"]],
     ["peu_suivi", ["univ:ed51e2fcf34"]],
+    ["reserve_remplacee", ["psup:26443", "univ:e4293d13080"]],
     ["partiel_par_an", ["univ:eb39fbd029e"]],
   ])("levier %s : les vecteurs rougissent, dont %j", (levier, dont) => {
     expect(ecarts()).toEqual([])
@@ -118,8 +119,11 @@ describe("sections", () => {
     expect(d.note).not.toMatch(/suivis/)
     expect(d.definitions.length).toBe(1)
   })
-  it("étiquettes du bandeau : 48 caractères au plus (approximation de deux lignes à 390 px ; la mesure réelle est dans verify/ecole-b.verif.mjs)", () => {
-    for (const v of VECTEURS) for (const t of vu(v).bandeau) expect(t.libelle.length, `${v.id} : ${t.libelle}`).toBeLessThanOrEqual(48)
+  it("étiquettes du bandeau : 48 caractères au plus en demi-largeur, 72 en pleine largeur (approximation de deux lignes à 390 px ; la mesure réelle est dans verify/ecole-b.verif.mjs)", () => {
+    for (const v of VECTEURS) {
+      const g = fiche(v)
+      for (const t of bandeau(g.ecole!, g)) expect(t.libelle.length, `${v.id} : ${t.libelle}`).toBeLessThanOrEqual(t.large ? 72 : 48)
+    }
   })
   it("mode base seule : niveau et intitulé absents, pas de tuile de niveau ni de places du ministère", () => {
     const v = VECTEURS[3]
