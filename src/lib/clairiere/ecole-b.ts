@@ -22,7 +22,9 @@ export const SEUIL_AUTRE_DIT_PCT = 10
 export const SEUIL_PETIT_EFFECTIF = 50
 export const SANS_DEVENIR = "Pas de chiffres publiés sur le devenir des diplômés de cette formation."
 export const DEF_VISE = "Visé par l'État : le ministère contrôle ce diplôme d'école. Ce n'est pas un diplôme d'État."
-export const DEF_SUR_TITRES = "Sur titres : entrée en cours de cursus, avec un premier diplôme, sur dossier et épreuves."
+/** Oracle vision du 21/11 (GEM, univ:eb39fbd029e) : 200 places « sur titres » en 1re année, entrée après le bac ; la
+ * définition d'avant (« avec un premier diplôme ») la contredisait. Le titre est le diplôme déjà obtenu, bac compris. */
+export const DEF_SUR_TITRES = "Sur titres : admission sur dossier, parfois avec des épreuves, au vu des diplômes déjà obtenus (le bac pour une entrée en 1re année)."
 export const DEF_AUTRE =
   "Situation non détaillée : emploi à l'étranger, travail indépendant, recherche d'emploi ou autre, que la source ne distingue pas."
 export const MAL_CONNU =
