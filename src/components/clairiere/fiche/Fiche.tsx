@@ -216,7 +216,8 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer, racine
 
         {f && eb && <BandeauEcole e={eb} f={f} />}
 
-        {adm && (
+        {/* Fiche d'école (C7 v3) : un bloc Admission sans taux ne fait que répéter les places du bandeau. */}
+        {adm && !(eb && adm.taux === null) && (
           <div className="f-section">
             <h4>{adm.titre}</h4>
             <div className="f-acces">
@@ -290,7 +291,8 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer, racine
           </div>
         )}
 
-        {co && (
+        {/* Fiche d'école (C4 v3) : une seule section Coût, celle du bloc `ecole`. */}
+        {co && !eb && (
           <div className="f-section">
             <h4>COÛT</h4>
             <p style={{ margin: "0", fontSize: "15px" }}>

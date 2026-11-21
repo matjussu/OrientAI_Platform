@@ -249,6 +249,7 @@
      "max_eur": null,
      "premiere_annee_eur": null,
      "annee_tarif": "2026",
+     "suite": null,
      "gratuit_apprentissage": null,
      "texte": "72 253 euros pour les 4 ans (selon l'Onisep, tarif 2026), soit environ 18 000 euros par an en moyenne (le total divisé par 4)"
     },
@@ -571,6 +572,7 @@
      "max_eur": null,
      "premiere_annee_eur": null,
      "annee_tarif": "2026",
+     "suite": null,
      "gratuit_apprentissage": null,
      "texte": "62 500 euros pour les 5 ans (selon l'Onisep, tarif 2026), soit environ 13 000 euros par an en moyenne (le total divisé par 5)"
     },
@@ -937,6 +939,7 @@
      "max_eur": null,
      "premiere_annee_eur": null,
      "annee_tarif": "2026",
+     "suite": null,
      "gratuit_apprentissage": null,
      "texte": "17 700 euros pour les 3 ans (selon l'Onisep, tarif 2026), soit environ 5 900 euros par an en moyenne (le total divisé par 3)"
     },
@@ -1113,6 +1116,7 @@
      "max_eur": null,
      "premiere_annee_eur": null,
      "annee_tarif": "2026",
+     "suite": null,
      "gratuit_apprentissage": null,
      "texte": "66 940 euros pour les 3 ans (selon l'Onisep, tarif 2026), soit environ 22 000 euros par an en moyenne (le total divisé par 3)"
     },
@@ -1444,6 +1448,7 @@
      "max_eur": null,
      "premiere_annee_eur": null,
      "annee_tarif": "2026",
+     "suite": null,
      "gratuit_apprentissage": null,
      "texte": "56 000 euros pour les 4 ans (selon l'Onisep, tarif 2026), soit environ 14 000 euros par an en moyenne (le total divisé par 4)"
     },
@@ -1631,6 +1636,7 @@
      "max_eur": null,
      "premiere_annee_eur": null,
      "annee_tarif": "2026",
+     "suite": null,
      "gratuit_apprentissage": null,
      "texte": "35 700 euros pour les 3 ans (selon l'Onisep, tarif 2026), soit environ 12 000 euros par an en moyenne (le total divisé par 3)"
     },
@@ -1827,6 +1833,7 @@
      "max_eur": 42630,
      "premiere_annee_eur": null,
      "annee_tarif": "2026",
+     "suite": null,
      "gratuit_apprentissage": null,
      "texte": "entre 29 240 et 42 630 euros pour le cursus, selon le parcours (selon l'Onisep, tarif 2026)"
     },
@@ -1992,6 +1999,7 @@
      "max_eur": null,
      "premiere_annee_eur": null,
      "annee_tarif": "2026",
+     "suite": null,
      "gratuit_apprentissage": null,
      "texte": "34 000 euros pour les 2 ans (selon l'Onisep, tarif 2026), soit environ 17 000 euros par an en moyenne (le total divisé par 2)"
     },
@@ -2188,6 +2196,7 @@
      "max_eur": null,
      "premiere_annee_eur": null,
      "annee_tarif": "2026",
+     "suite": null,
      "gratuit_apprentissage": null,
      "texte": "28 600 euros pour les 3 ans (selon l'Onisep, tarif 2026), soit environ 9 500 euros par an en moyenne (le total divisé par 3)"
     },
@@ -2409,6 +2418,7 @@
      "max_eur": null,
      "premiere_annee_eur": null,
      "annee_tarif": "2026",
+     "suite": null,
      "gratuit_apprentissage": null,
      "texte": "8 900 euros par an (selon l'Onisep, tarif 2026) ; le total publié, 17 800 euros, ne couvre que 2 années sur les 3 du cursus"
     },
@@ -2759,6 +2769,7 @@
      "max_eur": null,
      "premiere_annee_eur": null,
      "annee_tarif": "2026",
+     "suite": null,
      "gratuit_apprentissage": "en_apprentissage",
      "texte": "25 500 euros pour les 3 ans (selon l'Onisep, tarif 2026), soit environ 8 500 euros par an en moyenne (le total divisé par 3)"
     },
@@ -2940,11 +2951,12 @@
      "statut": "total",
      "total_eur": 24100,
      "annees": 2,
-     "par_an_eur": 12000,
+     "par_an_eur": 12100,
      "min_eur": null,
      "max_eur": null,
      "premiere_annee_eur": null,
      "annee_tarif": "2025",
+     "suite": null,
      "gratuit_apprentissage": null,
      "texte": "24 100 euros pour les 2 ans (selon l'Onisep, tarif 2025), soit environ 12 000 euros par an en moyenne (le total divisé par 2)"
     },
@@ -3134,6 +3146,7 @@
      "max_eur": null,
      "premiere_annee_eur": null,
      "annee_tarif": "2026",
+     "suite": null,
      "gratuit_apprentissage": "pour_l_apprenti",
      "texte": "19 900 euros pour les 3 ans (selon l'Onisep, tarif 2026), soit environ 6 600 euros par an en moyenne (le total divisé par 3)"
     },
@@ -3439,6 +3452,7 @@
      "max_eur": null,
      "premiere_annee_eur": 5500,
      "annee_tarif": "2026",
+     "suite": "2e et 3e années gratuits en apprentissage",
      "gratuit_apprentissage": null,
      "texte": "5 500 euros la 1re année ; 2e et 3e années gratuits en apprentissage (selon l'Onisep, tarif 2026)"
     },
@@ -3499,6 +3513,549 @@
     "lon": -52.2764,
     "precision": "formation",
     "departement": "Guyane"
+   },
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "eco_gestion",
+      "libelle": "Économie et gestion"
+     }
+    ],
+    "secondaires": [],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "univ:e622e70ead2",
+   "espace": "univ",
+   "plateforme": "ecole",
+   "nom": "Rennes School of Business : diplôme supérieur en finance internationale (Rennes School of Business), entrée après un bac+3",
+   "specialite": null,
+   "etablissement": "Rennes School of Business",
+   "commune": "Rennes",
+   "statut": "Privé",
+   "apprentissage": false,
+   "type": "autre",
+   "type_libelle": "École de commerce, admission après un bac+3",
+   "domaine": "eco_gestion",
+   "lien": "https://www.onisep.fr/http/redirection/formation/slug/FOR.11733",
+   "rubriques": {},
+   "absences": [
+    {
+     "rubrique": "taux_acces",
+     "raison": "non publié dans les données nationales : formation d'école décrite par l'Onisep et le RNCP, hors Parcoursup et MonMaster"
+    },
+    {
+     "rubrique": "places",
+     "raison": "non publié dans les données nationales : formation d'école décrite par l'Onisep et le RNCP, hors Parcoursup et MonMaster"
+    },
+    {
+     "rubrique": "candidats",
+     "raison": "non publié dans les données nationales : formation d'école décrite par l'Onisep et le RNCP, hors Parcoursup et MonMaster"
+    },
+    {
+     "rubrique": "mentions_admis",
+     "raison": "non publié dans les données nationales : formation d'école décrite par l'Onisep et le RNCP, hors Parcoursup et MonMaster"
+    },
+    {
+     "rubrique": "bac_admis",
+     "raison": "non publié dans les données nationales : formation d'école décrite par l'Onisep et le RNCP, hors Parcoursup et MonMaster"
+    },
+    {
+     "rubrique": "cout",
+     "raison": "non publié dans les données nationales : formation d'école décrite par l'Onisep et le RNCP, hors Parcoursup et MonMaster"
+    }
+   ],
+   "selon_ecole": {
+    "lignes": [
+     "On y entre après un bac+3, pour 2 ans ; on en sort à bac+5.",
+     "Ce que vaut le diplôme : il est contrôlé par l'État et il a la même valeur qu'un master (RNCP41231).",
+     "Prix : 28 900 euros pour les 2 ans (selon l'Onisep, tarif 2026), soit environ 14 000 euros par an en moyenne (le total divisé par 2).",
+     "Places offertes en 2026 (ministère) : Concours propre : 500 places ; admission sur titres (concours propre de l'école) : 200 places en 1re année du programme (entrée après un bac+3), 300 en 2e année du programme (entrée après un bac+4) (le document ne dit pas si elles s'ajoutent à la voie principale ; leur somme fait aussi 500). Places de ce programme, tous campus de l'école confondus (le document ne précise pas le campus). Claire ne connaît ni les épreuves ni les dates (voir l'école).",
+     "Que deviennent les 43 diplômés suivis (InserSup, promotion 2024), 12 mois après : 58 % ont un emploi salarié en France ; 14 % continuent leurs études en France ; 28 % sont dans une autre situation que la source ne détaille pas. Salaire : non publié pour ce diplôme."
+    ],
+    "sources": [
+     {
+      "id": "insersup_vises_2026_11_18",
+      "libelle": "Ministère de l'Enseignement supérieur, InserSup, diplômes visés et à grade des écoles (export du 18/11/2026)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr"
+     },
+     {
+      "id": "mesr_places_concours_2026",
+      "libelle": "Ministère de l'Enseignement supérieur, nombre de places offertes au titre de la session de concours 2026 par les établissements techniques privés et consulaires (PDF du 20/02/2026)",
+      "url": "https://www.enseignementsup-recherche.gouv.fr/sites/default/files/2026-02/nombre-de-places-aux-concours-2026-offertes-par-les-tablissements-d-enseignement-sup-rieures-techniques-priv-es-et-consulaires-2026--39467.pdf"
+     },
+     {
+      "id": "onisep_ideo_actions_es_20261020",
+      "libelle": "Onisep, Idéo-Actions de formation initiale, enseignement supérieur (version du 20/10/2026)",
+      "url": "https://www.onisep.fr"
+     },
+     {
+      "id": "rncp_export_2026_11_17",
+      "libelle": "France compétences, export du Répertoire national des certifications professionnelles (RNCP) du 17/11/2026",
+      "url": "https://www.data.gouv.fr"
+     }
+    ]
+   },
+   "ecole": {
+    "version": "2",
+    "mode": "reference",
+    "titre": {
+     "type": null,
+     "type_source": null,
+     "libelle": "Diplôme d'école visé par l'État, Rennes School of Business",
+     "intitule": "Diplôme supérieur en finance internationale",
+     "precision": null
+    },
+    "reconnaissance": {
+     "vise": true,
+     "grade": "master",
+     "rncp": "RNCP41231",
+     "rncp_fin": "31/08/2030"
+    },
+    "niveau": {
+     "entree_bac_plus": 3,
+     "sortie_bac_plus": 5,
+     "duree_ans": 2
+    },
+    "valeur": "Il est contrôlé par l'État et il a la même valeur qu'un master.",
+    "valeur_reference": null,
+    "prix": {
+     "statut": "total",
+     "total_eur": 28900,
+     "annees": 2,
+     "par_an_eur": 14500,
+     "min_eur": null,
+     "max_eur": null,
+     "premiere_annee_eur": null,
+     "annee_tarif": "2026",
+     "suite": null,
+     "gratuit_apprentissage": null,
+     "texte": "28 900 euros pour les 2 ans (selon l'Onisep, tarif 2026), soit environ 14 000 euros par an en moyenne (le total divisé par 2)"
+    },
+    "places": {
+     "portee": "programme",
+     "session": 2026,
+     "toute_ecole": true,
+     "voies": [
+      {
+       "colonne": "principale",
+       "voie": "Concours propre",
+       "nombre": 500,
+       "debut_programme": 3,
+       "entree_bac_plus": 3,
+       "role": "egalite",
+       "internationale": false,
+       "campus": null
+      },
+      {
+       "colonne": "ast_1re_annee",
+       "voie": null,
+       "nombre": 200,
+       "debut_programme": 3,
+       "entree_bac_plus": 3,
+       "role": "egalite_partie",
+       "internationale": false,
+       "campus": null
+      },
+      {
+       "colonne": "ast_2e_annee",
+       "voie": null,
+       "nombre": 300,
+       "debut_programme": 3,
+       "entree_bac_plus": 4,
+       "role": "egalite_partie",
+       "internationale": false,
+       "campus": null
+      }
+     ]
+    },
+    "devenir": {
+     "portee": "diplome",
+     "suivis": 43,
+     "parts_pct": {
+      "emploi_salarie_fr": 58,
+      "poursuite_etudes": 14,
+      "autre": 28
+     },
+     "promotion": "2024",
+     "salaire_median_net_eur": null,
+     "salaire_promotion": null
+    }
+   },
+   "lieu": {
+    "commune": "Rennes",
+    "code_departement": "35",
+    "lat": 48.127264559936,
+    "lon": -1.6900169849396,
+    "precision": "formation",
+    "departement": "Ille-et-Vilaine"
+   },
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "eco_gestion",
+      "libelle": "Économie et gestion"
+     }
+    ],
+    "secondaires": [],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "univ:e264d66baf4",
+   "espace": "univ",
+   "plateforme": "ecole",
+   "nom": "Institut Supérieur de Commerce : diplôme d'études avancées en management international des entreprises (ISC), entrée après un bac+3",
+   "specialite": null,
+   "etablissement": "Institut Supérieur de Commerce",
+   "commune": "Orléans",
+   "statut": "Privé",
+   "apprentissage": false,
+   "type": "autre",
+   "type_libelle": "École de commerce, admission après un bac+3",
+   "domaine": "eco_gestion",
+   "lien": "https://www.onisep.fr/http/redirection/formation/slug/FOR.12871",
+   "rubriques": {},
+   "absences": [
+    {
+     "rubrique": "taux_acces",
+     "raison": "non publié dans les données nationales : formation d'école décrite par l'Onisep et le RNCP, hors Parcoursup et MonMaster"
+    },
+    {
+     "rubrique": "places",
+     "raison": "non publié dans les données nationales : formation d'école décrite par l'Onisep et le RNCP, hors Parcoursup et MonMaster"
+    },
+    {
+     "rubrique": "candidats",
+     "raison": "non publié dans les données nationales : formation d'école décrite par l'Onisep et le RNCP, hors Parcoursup et MonMaster"
+    },
+    {
+     "rubrique": "mentions_admis",
+     "raison": "non publié dans les données nationales : formation d'école décrite par l'Onisep et le RNCP, hors Parcoursup et MonMaster"
+    },
+    {
+     "rubrique": "bac_admis",
+     "raison": "non publié dans les données nationales : formation d'école décrite par l'Onisep et le RNCP, hors Parcoursup et MonMaster"
+    },
+    {
+     "rubrique": "cout",
+     "raison": "non publié dans les données nationales : formation d'école décrite par l'Onisep et le RNCP, hors Parcoursup et MonMaster"
+    }
+   ],
+   "selon_ecole": {
+    "lignes": [
+     "On y entre après un bac+3, pour 2 ans ; on en sort à bac+5.",
+     "Ce que vaut le diplôme : il est contrôlé par l'État, au niveau bac+5, mais il n'a pas la valeur d'un master. Pour reprendre des études à l'université, il faut demander une validation de ses études : l'université examine le dossier, parfois avec un entretien, et décide (Code de l'éducation, D. 613-38 à D. 613-45) (RNCP42666).",
+     "Prix : entre 13 850 et 22 000 euros pour le cursus, selon le parcours (selon l'Onisep, tarif 2026).",
+     "Places offertes en 2026 (ministère) : Concours propre : 150 places ; admission sur titres (concours propre de l'école) : 150 places en 1re année du programme (entrée après un bac+3), 50 en 1re année du programme (entrée après un bac+3) (International), 150 en 2e année du programme (entrée après un bac+4), 50 en 2e année du programme (entrée après un bac+4) (International). Places de ce programme, tous campus de l'école confondus (le document ne précise pas le campus). Claire ne connaît ni les épreuves ni les dates (voir l'école)."
+    ],
+    "sources": [
+     {
+      "id": "mesr_places_concours_2026",
+      "libelle": "Ministère de l'Enseignement supérieur, nombre de places offertes au titre de la session de concours 2026 par les établissements techniques privés et consulaires (PDF du 20/02/2026)",
+      "url": "https://www.enseignementsup-recherche.gouv.fr/sites/default/files/2026-02/nombre-de-places-aux-concours-2026-offertes-par-les-tablissements-d-enseignement-sup-rieures-techniques-priv-es-et-consulaires-2026--39467.pdf"
+     },
+     {
+      "id": "onisep_ideo_actions_es_20261020",
+      "libelle": "Onisep, Idéo-Actions de formation initiale, enseignement supérieur (version du 20/10/2026)",
+      "url": "https://www.onisep.fr"
+     },
+     {
+      "id": "rncp_export_2026_11_17",
+      "libelle": "France compétences, export du Répertoire national des certifications professionnelles (RNCP) du 17/11/2026",
+      "url": "https://www.data.gouv.fr"
+     }
+    ]
+   },
+   "ecole": {
+    "version": "2",
+    "mode": "reference",
+    "titre": {
+     "type": null,
+     "type_source": null,
+     "libelle": "Diplôme d'école visé par l'État, Institut Supérieur de Commerce",
+     "intitule": "Diplôme d'études avancées en management international des entreprises",
+     "precision": null
+    },
+    "reconnaissance": {
+     "vise": true,
+     "grade": null,
+     "rncp": "RNCP42666",
+     "rncp_fin": "31/08/2029"
+    },
+    "niveau": {
+     "entree_bac_plus": 3,
+     "sortie_bac_plus": 5,
+     "duree_ans": 2
+    },
+    "valeur": "Il est contrôlé par l'État, au niveau bac+5, mais il n'a pas la valeur d'un master. Pour reprendre des études à l'université, il faut demander une validation de ses études : l'université examine le dossier, parfois avec un entretien, et décide.",
+    "valeur_reference": "Code de l'éducation, D. 613-38 à D. 613-45",
+    "prix": {
+     "statut": "fourchette",
+     "total_eur": null,
+     "annees": null,
+     "par_an_eur": null,
+     "min_eur": 13850,
+     "max_eur": 22000,
+     "premiere_annee_eur": null,
+     "annee_tarif": "2026",
+     "suite": null,
+     "gratuit_apprentissage": null,
+     "texte": "entre 13 850 et 22 000 euros pour le cursus, selon le parcours (selon l'Onisep, tarif 2026)"
+    },
+    "places": {
+     "portee": "programme",
+     "session": 2026,
+     "toute_ecole": true,
+     "voies": [
+      {
+       "colonne": "principale",
+       "voie": "Concours propre",
+       "nombre": 150,
+       "debut_programme": 3,
+       "entree_bac_plus": 3,
+       "role": null,
+       "internationale": false,
+       "campus": null
+      },
+      {
+       "colonne": "ast_1re_annee",
+       "voie": null,
+       "nombre": 150,
+       "debut_programme": 3,
+       "entree_bac_plus": 3,
+       "role": null,
+       "internationale": false,
+       "campus": null
+      },
+      {
+       "colonne": "ast_1re_annee",
+       "voie": "International",
+       "nombre": 50,
+       "debut_programme": 3,
+       "entree_bac_plus": 3,
+       "role": null,
+       "internationale": true,
+       "campus": null
+      },
+      {
+       "colonne": "ast_2e_annee",
+       "voie": null,
+       "nombre": 150,
+       "debut_programme": 3,
+       "entree_bac_plus": 4,
+       "role": null,
+       "internationale": false,
+       "campus": null
+      },
+      {
+       "colonne": "ast_2e_annee",
+       "voie": "International",
+       "nombre": 50,
+       "debut_programme": 3,
+       "entree_bac_plus": 4,
+       "role": null,
+       "internationale": true,
+       "campus": null
+      }
+     ]
+    },
+    "devenir": null
+   },
+   "lieu": {
+    "commune": "Orléans",
+    "code_departement": "45",
+    "lat": 47.9016,
+    "lon": 1.90596,
+    "precision": "formation",
+    "departement": "Loiret"
+   },
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "eco_gestion",
+      "libelle": "Économie et gestion"
+     }
+    ],
+    "secondaires": [],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "psup:50683",
+   "espace": "psup",
+   "plateforme": "parcoursup",
+   "nom": "Formation des écoles de commerce et de management Bac + 3 - Bachelor Affaires et Relations Internationales - European track",
+   "specialite": null,
+   "etablissement": "EMLV - École de Management Léonard De Vinci",
+   "commune": "Courbevoie",
+   "statut": "Privé",
+   "apprentissage": false,
+   "type": "autre",
+   "type_libelle": "École de commerce, recrutement post-bac",
+   "domaine": "eco_gestion",
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=50683&typeBac=0&originePc=0",
+   "rubriques": {
+    "cout": [
+     {
+      "champ": "cout.scolarite_annuel_eur",
+      "libelle": "Frais de scolarité par an",
+      "session": null,
+      "valeur": 8500,
+      "unite": "EUR",
+      "source": {
+       "id": "onisep_ideo_actions_es",
+       "libelle": "Onisep",
+       "url": "https://api.opendata.onisep.fr/downloads/605344579a7d7/605344579a7d7.csv"
+      }
+     },
+     {
+      "champ": "cout.scolarite_total_eur",
+      "libelle": "Frais de scolarité selon l'Onisep, période non précisée par ce chiffre",
+      "session": null,
+      "valeur": 25500,
+      "unite": "EUR",
+      "source": {
+       "id": "onisep_ideo_actions_es",
+       "libelle": "Onisep",
+       "url": "https://api.opendata.onisep.fr/downloads/605344579a7d7/605344579a7d7.csv"
+      }
+     },
+     {
+      "champ": "cout.texte_source",
+      "libelle": "Texte publié par la source",
+      "session": null,
+      "valeur": "25500 euros en 2026 (8500 euros par an)",
+      "unite": null,
+      "source": {
+       "id": "onisep_ideo_actions_es",
+       "libelle": "Onisep",
+       "url": "https://api.opendata.onisep.fr/downloads/605344579a7d7/605344579a7d7.csv"
+      }
+     }
+    ]
+   },
+   "absences": [
+    {
+     "rubrique": "taux_acces",
+     "raison": "formation absente des données Parcoursup 2025 : nouvelle au catalogue 2026, les chiffres de sa première session ne sont pas encore publiés"
+    },
+    {
+     "rubrique": "places",
+     "raison": "formation absente des données Parcoursup 2025 : nouvelle au catalogue 2026, les chiffres de sa première session ne sont pas encore publiés"
+    },
+    {
+     "rubrique": "candidats",
+     "raison": "formation nouvelle au catalogue 2026 : pas encore de session, donc pas de chiffres de candidats"
+    },
+    {
+     "rubrique": "mentions_admis",
+     "raison": "formation absente des données Parcoursup 2025 : nouvelle au catalogue 2026, les chiffres de sa première session ne sont pas encore publiés"
+    },
+    {
+     "rubrique": "bac_admis",
+     "raison": "formation nouvelle au catalogue 2026 : pas encore de session, donc pas de chiffres de candidats"
+    }
+   ],
+   "selon_ecole": {
+    "lignes": [
+     "On y entre après le bac, pour 3 ans ; on en sort à bac+3.",
+     "Ce que vaut le diplôme : il est contrôlé par l'État et il a la même valeur qu'une licence. Avec lui, on peut candidater en master, à l'université comme en école (RNCP42739).",
+     "Prix : 25 500 euros pour les 3 ans (selon l'Onisep, tarif 2026), soit environ 8 500 euros par an en moyenne (le total divisé par 3).",
+     "Places offertes en 2026 (ministère) : Concours propre : 60 places ; admission sur titres (concours propre de l'école) : 10 places en 2e année du programme (entrée après un bac+1). Claire ne connaît ni les épreuves ni les dates (voir l'école)."
+    ],
+    "sources": [
+     {
+      "id": "mesr_places_concours_2026",
+      "libelle": "Ministère de l'Enseignement supérieur, nombre de places offertes au titre de la session de concours 2026 par les établissements techniques privés et consulaires (PDF du 20/02/2026)",
+      "url": "https://www.enseignementsup-recherche.gouv.fr/sites/default/files/2026-02/nombre-de-places-aux-concours-2026-offertes-par-les-tablissements-d-enseignement-sup-rieures-techniques-priv-es-et-consulaires-2026--39467.pdf"
+     },
+     {
+      "id": "onisep_ideo_actions_es_20261020",
+      "libelle": "Onisep, Idéo-Actions de formation initiale, enseignement supérieur (version du 20/10/2026)",
+      "url": "https://www.onisep.fr"
+     },
+     {
+      "id": "rncp_export_2026_11_17",
+      "libelle": "France compétences, export du Répertoire national des certifications professionnelles (RNCP) du 17/11/2026",
+      "url": "https://www.data.gouv.fr"
+     }
+    ]
+   },
+   "ecole": {
+    "version": "2",
+    "mode": "reference",
+    "titre": {
+     "type": "Bachelor",
+     "type_source": "onisep",
+     "libelle": "Bachelor, EMLV - École de Management Léonard De Vinci",
+     "intitule": "Bachelor en sciences du management - affaires et relations internationales",
+     "precision": "European track"
+    },
+    "reconnaissance": {
+     "vise": true,
+     "grade": "licence",
+     "rncp": "RNCP42739",
+     "rncp_fin": "31/08/2029"
+    },
+    "niveau": {
+     "entree_bac_plus": 0,
+     "sortie_bac_plus": 3,
+     "duree_ans": 3
+    },
+    "valeur": "Il est contrôlé par l'État et il a la même valeur qu'une licence. Avec lui, on peut candidater en master, à l'université comme en école.",
+    "valeur_reference": null,
+    "prix": {
+     "statut": "total",
+     "total_eur": 25500,
+     "annees": 3,
+     "par_an_eur": 8500,
+     "min_eur": null,
+     "max_eur": null,
+     "premiere_annee_eur": null,
+     "annee_tarif": "2026",
+     "suite": null,
+     "gratuit_apprentissage": null,
+     "texte": "25 500 euros pour les 3 ans (selon l'Onisep, tarif 2026), soit environ 8 500 euros par an en moyenne (le total divisé par 3)"
+    },
+    "places": {
+     "portee": "programme",
+     "session": 2026,
+     "toute_ecole": false,
+     "voies": [
+      {
+       "colonne": "principale",
+       "voie": "Concours propre",
+       "nombre": 60,
+       "debut_programme": 0,
+       "entree_bac_plus": 0,
+       "role": null,
+       "internationale": false,
+       "campus": null
+      },
+      {
+       "colonne": "ast_2e_annee",
+       "voie": null,
+       "nombre": 10,
+       "debut_programme": 0,
+       "entree_bac_plus": 1,
+       "role": null,
+       "internationale": false,
+       "campus": null
+      }
+     ]
+    },
+    "devenir": null
+   },
+   "selectivite": "selective",
+   "lieu": {
+    "commune": "Courbevoie",
+    "code_departement": "92",
+    "lat": 48.89275,
+    "lon": 2.2231,
+    "precision": "formation",
+    "departement": "Hauts-de-Seine"
    },
    "domaines": {
     "principaux": [
@@ -3857,7 +4414,7 @@
  "inconnus": [],
  "_origine": {
   "base_sha_fichier": "6c6761484548",
-  "code_back": "34ae4a55",
+  "code_back": "b33aaf04",
   "ecrit_par": "OrientIA docs/catalogue/v3b/fiche_ecole_b/fixtures_front.py"
  }
 }

@@ -95,6 +95,12 @@ for (const vue of ["ordi", "tel"]) {
       if (o.etiquette) check((await fiche.locator(".etiq").allInnerTexts()).some((t) => t.trim() === o.etiquette), `${vue} : ${f.id}, étiquette « ${o.etiquette} »`)
       check(!/Peu suivi|diplômés suivis|Code de l'éducation/.test(texte), `${vue} : ${f.id}, ni « Peu suivi », ni « suivis », ni référence juridique hors des sources`)
     }
+    if (vue === "tel" && f.id !== PUBLIQUE) {
+      // Contre-relecture C6 : une étiquette du bandeau tient en deux lignes au téléphone (mesure du rendu, pas des caractères).
+      const lignes = await fiche.locator('[data-section="ecole-bandeau"] .fait > span').evaluateAll((ss) =>
+        ss.map((x) => Math.round(x.getBoundingClientRect().height / parseFloat(getComputedStyle(x).lineHeight || "15"))))
+      check(Math.max(...lignes) <= 2, `tel : ${f.id}, étiquettes du bandeau sur ${Math.max(...lignes)} lignes au plus (${lignes.join(" ")})`)
+    }
     if (vue === "tel") {
       const deborde = await fiche.evaluate((el) => el.querySelector(".fiche-corps2").scrollWidth - el.querySelector(".fiche-corps2").clientWidth)
       check(deborde <= 0, `tel : ${f.id}, aucun débordement horizontal (${deborde} px)`)

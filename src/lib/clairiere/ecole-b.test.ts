@@ -1,5 +1,5 @@
 /**
- * Fiche d'école, variante B, version 2 : les vecteurs du contrat, partagés avec le moteur (OrientIA
+ * Fiche d'école, variante B, version 3 : les vecteurs du contrat, partagés avec le moteur (OrientIA
  * docs/catalogue/v3b/fiche_ecole_b/vecteurs.json, copie dans __fixtures__). Le site doit afficher exactement `affichage`
  * (titre, intitulé dessous, étiquette de reconnaissance, tuiles du bandeau) à partir de `ecole` et des places Parcoursup.
  * Chaque mécanisme de la version 2 (relecture du 21/11) a son levier (`__sabotage`) : sous lui, au moins un vecteur
@@ -43,9 +43,9 @@ const ecarts = () => VECTEURS.filter((v) => JSON.stringify(vu(v)) !== JSON.strin
 
 afterEach(() => __sabotage(null))
 
-describe("vecteurs du contrat, version 2 (partagés avec le moteur)", () => {
-  it("14 vecteurs, tirés de la base des vecteurs du moteur", () => {
-    expect(VECTEURS.length).toBe(14)
+describe("vecteurs du contrat, version 3 (partagés avec le moteur)", () => {
+  it("17 vecteurs, tirés de la base des vecteurs du moteur", () => {
+    expect(VECTEURS.length).toBe(17)
     expect(V._origine.base_sha_fichier).toBe("6c6761484548")
     expect(VECTEURS.every((v) => (v.ecole as { version: string }).version === "2")).toBe(true)
   })
@@ -54,6 +54,8 @@ describe("vecteurs du contrat, version 2 (partagés avec le moteur)", () => {
   })
   it.each([
     ["portes_sans_entree", ["univ:ea785331ae9"]],
+    ["prepa_en_bac2", ["univ:e503246ef39"]],
+    ["somme_des_portes", ["univ:e264d66baf4", "univ:ef185526a77"]],
     ["devenir_sans_condition", ["psup:26129"]],
     ["niveau_sortie_seule", ["psup:26156"]],
     ["parcours_efface", ["psup:51917"]],
@@ -68,16 +70,19 @@ describe("vecteurs du contrat, version 2 (partagés avec le moteur)", () => {
 })
 
 describe("sections", () => {
-  it("TBS : la section des places dit d'abord la portée, la fiche garde sa porte d'entrée", () => {
+  it("TBS : la section dit quelle entrée décrit la fiche, et les admissions sur titres disent « sur titres »", () => {
     const g = f("univ:ea785331ae9")
     const p = placesEcole(g.ecole!, g)!
-    expect(p.avant).toEqual(["Aux concours de 2026, pour tout le programme, tous campus (ministère) :"])
-    expect(p.lignes.find((l) => l.quand === "Après un bac+3")?.voies).toContain("380 au concours propre AST2")
+    expect(p.avant).toEqual(["Cette fiche décrit l'entrée après un bac+3.", "Places offertes en 2026 pour tout le programme, tous campus (ministère) :"])
+    expect(p.lignes.find((l) => l.quand === "Après un bac+3")?.voies).toContain("380 sur titres (Concours propre AST2)")
+    expect(p.lignes.find((l) => l.quand === "Après une prépa")?.voies).toEqual(["360 au concours BCE", "30 au concours Littéraires"])
+    expect(p.notes).toContain(DEF_SUR_TITRES)
   })
-  it("bachelor de l'ESSEC : Parcoursup d'abord, près des places du ministère ; coût au total et par an", () => {
+  it("bachelor de l'ESSEC : Parcoursup d'abord ; une seule ligne de coût ; devenir : effectif et portée en tête de la note", () => {
     const g = f("psup:26156")
     expect(placesEcole(g.ecole!, g)!.avant[0]).toBe("Sur Parcoursup, cette formation offrait 290 places en 2025.")
-    expect(coutEcole(g.ecole!)).toEqual({ fort: "72 253 €", texte: " pour les 4 ans, soit 18 100 € par an en moyenne (tarif 2026).", apprentissage: null })
+    expect(coutEcole(g.ecole!)).toEqual([{ fort: "72\u00a0253\u00a0€", texte: " pour les 4 ans, soit 18\u00a0100\u00a0€ par an en moyenne (tarif 2026)." }])
+    expect(devenirEcole(g.ecole!)!.note).toMatch(/^596 diplômés, promotion 2024 : .* pour ce diplôme, tous campus\./)
     expect(titreApres(g.ecole!)).toBe("APRÈS LE BACHELOR")
   })
   it("ISC Sport-Études : « dont 200 à Paris » sous sa porte, et les places dites celles du programme, pas du parcours", () => {
@@ -85,9 +90,8 @@ describe("sections", () => {
     const p = placesEcole(g.ecole!, g)!
     expect(p.lignes[0].voies[0]).toBe("300 au concours propre (dont 200 à Paris)")
     expect(p.notes).toContain("Ces places sont celles de tout le programme, pas de ce parcours.")
-    expect(p.notes).toContain(DEF_SUR_TITRES)
   })
-  it("EGC : parts sans campus, la note dit que le ministère ne dit pas si elles s'ajoutent ; sans devenir ; « visé » expliqué", () => {
+  it("EGC : parts sans campus, note d'ambiguïté ; sans devenir ; « visé » expliqué, sans référence juridique", () => {
     const g = f("psup:12043")
     expect(placesEcole(g.ecole!, g)!.notes).toContain("Le ministère ne dit pas si les admissions sur titres s'ajoutent aux places du concours.")
     expect(devenirEcole(g.ecole!)).toBeNull()
@@ -95,16 +99,27 @@ describe("sections", () => {
     expect(valeurEcole(g.ecole!)).toContain(DEF_VISE)
     expect(valeurEcole(g.ecole!).join(" ")).not.toMatch(/Code de l'éducation/)
   })
-  it("GEM : prix partiel, années suivantes non publiées ; EM Strasbourg : gratuit en apprentissage ; ESSEC visé : fourchette", () => {
-    expect(coutEcole(f("univ:eb39fbd029e").ecole!)?.texte).toMatch(/2 premières années .* années suivantes n'est pas publié/)
-    expect(coutEcole(f("psup:26268").ecole!)?.apprentissage).toBe("Gratuit en apprentissage (selon l'école).")
-    expect(coutEcole(f("univ:ed51e2fcf34").ecole!)?.fort).toBe("29 240 à 42 630 €")
+  it("coût : partiel (GEM), gratuité en apprentissage (Strasbourg), fourchette (ESSEC visé), 1re année et suite (EGC Guyane)", () => {
+    expect(coutEcole(f("univ:eb39fbd029e").ecole!)![0].texte).toMatch(/2 premières années .* années suivantes n'est pas publié/)
+    expect(coutEcole(f("psup:26268").ecole!)!.at(-1)!.texte).toBe("Gratuit en apprentissage (selon l'école).")
+    expect(coutEcole(f("univ:ed51e2fcf34").ecole!)![0].fort).toBe("29\u00a0240 à 42\u00a0630\u00a0€")
+    const guyane = coutEcole(f("psup:12047").ecole!)!
+    expect(guyane[0]).toEqual({ fort: "5\u00a0500\u00a0€", texte: " la 1re année (tarif 2026)." })
+    expect(guyane[1].texte).toBe("Suite du cursus : 2e et 3e années gratuites en apprentissage (selon l'Onisep).")
+  })
+  it("apprentissage gratuit pour l'apprenti (ASCENCIA) : la gratuité en tête, puis le prix hors apprentissage", () => {
+    const c = coutEcole(f("psup_app:48138").ecole!)!
+    expect(c[0]).toEqual({ fort: "Gratuit pour l'apprenti", texte: " (selon la fiche Parcoursup)." })
+    expect(c[1].texte).toBe("Hors apprentissage :")
   })
   it("devenir mal connu : l'avertissement, sans le mot « suivis » ; part non détaillée expliquée", () => {
     const d = devenirEcole(f("univ:ed51e2fcf34").ecole!)!
     expect(d.avertissement).toBe(MAL_CONNU)
     expect(d.note).not.toMatch(/suivis/)
     expect(d.definitions.length).toBe(1)
+  })
+  it("étiquettes du bandeau : 48 caractères au plus (approximation de deux lignes à 390 px ; la mesure réelle est dans verify/ecole-b.verif.mjs)", () => {
+    for (const v of VECTEURS) for (const t of vu(v).bandeau) expect(t.libelle.length, `${v.id} : ${t.libelle}`).toBeLessThanOrEqual(48)
   })
   it("mode base seule : niveau et intitulé absents, pas de tuile de niveau ni de places du ministère", () => {
     const v = VECTEURS[3]

@@ -67,6 +67,7 @@ export const EcoleSchema = z
           max_eur: n(z.number()),
           premiere_annee_eur: n(z.number()),
           annee_tarif: n(z.string()),
+          suite: n(z.string()),
           gratuit_apprentissage: n(z.string()),
           texte: n(z.string()),
         })

@@ -41,11 +41,12 @@ export function SectionsEcole({ e, f }: { e: Ecole; f: Fiche }) {
       {cout && (
         <div className="f-section" data-section="ecole-cout">
           <h4>COÛT</h4>
-          <p className="ecole-texte">
-            {cout.fort && <b>{cout.fort}</b>}
-            {cout.texte}
-          </p>
-          {cout.apprentissage && <p className="ecole-note">{cout.apprentissage}</p>}
+          {cout.map((l, i) => (
+            <p key={i} className={i === 0 || l.fort ? "ecole-texte" : "ecole-note"}>
+              {l.fort && <b>{l.fort}</b>}
+              {l.texte}
+            </p>
+          ))}
         </div>
       )}
       {places && (
