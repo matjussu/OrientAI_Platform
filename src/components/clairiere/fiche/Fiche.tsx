@@ -14,6 +14,9 @@ import { useRebond } from "../use-rebond"
 // Style de l'accueil retenu (ordre 2026-11-06-1603, D) : sous [data-version="3"][data-ecran], c'est-à-dire seulement dans
 // une page hôte portée en V3 ; ailleurs, la fiche de main.
 import "@/styles/clairiere/v3-fiche.css"
+import "@/styles/clairiere/ecole-b.css"
+import { ecoleDe, titreEcole } from "@/lib/clairiere/ecole-b"
+import { BandeauEcole, SectionsEcole } from "./EcoleB"
 import { CarteAgrandie } from "./CarteAgrandie"
 
 /**
@@ -122,6 +125,9 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer, racine
   // V3b (B536) : lignes de la fiche d'une école, données par le back ; absentes de toute fiche avant son déploiement.
   const ecole = f ? selonEcole(f) : null
   const etiqs = f ? etiquettes(f) : []
+  // Fiche d'école, variante B : titre « type, école » et intitulé dessous, quand la route porte le bloc `ecole`.
+  const eb = ecoleDe(f)
+  const teb = eb ? titreEcole(eb) : null
 
   // Téléphone : feuille modale, donc un div (role dialog, qu'aside n'admet pas : axe aria-allowed-role, mesuré le 16/10) ;
   // ordinateur : colonne non modale, l'aside de l'atelier.
@@ -157,9 +163,9 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer, racine
         <div className="f-entete">
           <div>
             <h3 id={titre} style={tel ? { fontSize: "22px" } : undefined}>
-              {nom}
+              {teb ? teb.titre : nom}
             </h3>
-            {etab && <p className="lieu-f">{etab}</p>}
+            {teb ? teb.sous && <p className="lieu-f">{teb.sous}</p> : etab && <p className="lieu-f">{etab}</p>}
             {etiqs.length > 0 && (
               <span className="etiqs">
                 {etiqs.map((e) =>
@@ -204,6 +210,8 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer, racine
             </button>
           )}
         </div>
+
+        {f && eb && <BandeauEcole e={eb} f={f} />}
 
         {adm && (
           <div className="f-section">
@@ -310,7 +318,8 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer, racine
           </div>
         )}
 
-        {ecole && (
+        {f && eb && <SectionsEcole e={eb} f={f} />}
+        {ecole && !eb && (
           <div className="f-section" data-section="selon-ecole">
             <h4>{"L'ÉCOLE ET SON DIPLÔME"}</h4>
             <ul style={{ listStyle: "none", margin: "0", padding: "0", display: "grid", gap: "8px", fontSize: "14.5px" }}>

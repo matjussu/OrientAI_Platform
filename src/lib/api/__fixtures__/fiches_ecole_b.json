@@ -1,0 +1,2090 @@
+{
+ "fiches": [
+  {
+   "id": "psup:26156",
+   "espace": "psup",
+   "plateforme": "parcoursup",
+   "nom": "Formation des écoles de commerce et de management",
+   "specialite": null,
+   "etablissement": "ESSEC Business School",
+   "commune": "Cergy",
+   "statut": "Privé",
+   "apprentissage": false,
+   "type": "autre",
+   "type_libelle": "École de commerce, recrutement post-bac",
+   "domaine": "eco_gestion",
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=26156&typeBac=0&originePc=0",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 12,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "valeur": 290,
+     "unite": "places",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "candidats": {
+     "champ": "candidats_ont_postule",
+     "libelle": "Candidats ayant postulé",
+     "session": "2025",
+     "valeur": 8666,
+     "unite": "candidats",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "mentions_admis": [
+     {
+      "champ": "part_mention_tbf",
+      "libelle": "Part mention très bien avec félicitations",
+      "session": "2025",
+      "valeur": 1,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_tb",
+      "libelle": "Part mention très bien",
+      "session": "2025",
+      "valeur": 22,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_b",
+      "libelle": "Part mention bien",
+      "session": "2025",
+      "valeur": 52,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_ab",
+      "libelle": "Part mention assez bien",
+      "session": "2025",
+      "valeur": 21,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_sans_mention",
+      "libelle": "Part sans mention",
+      "session": "2025",
+      "valeur": 4,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ],
+    "taux_acces_serie": [
+     {
+      "champ": "taux_acces",
+      "libelle": "Taux d'accès",
+      "session": "2023",
+      "valeur": 11,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2023",
+       "libelle": "Parcoursup 2023 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup_2023/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "taux_acces",
+      "libelle": "Taux d'accès",
+      "session": "2024",
+      "valeur": 11,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2024",
+       "libelle": "Parcoursup 2024 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup_2024/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "taux_acces",
+      "libelle": "Taux d'accès",
+      "session": "2025",
+      "valeur": 12,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ],
+    "boursiers": {
+     "champ": "part_boursiers",
+     "libelle": "Part de boursiers",
+     "session": "2025",
+     "valeur": 4,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "academie": {
+     "champ": "part_meme_academie",
+     "libelle": "Part d'admis de la même académie",
+     "session": "2025",
+     "valeur": 52,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    }
+   },
+   "absences": [
+    {
+     "rubrique": "bac_admis",
+     "raison": "chiffre publié sur la page officielle de la formation, pas encore repris ici"
+    },
+    {
+     "rubrique": "cout",
+     "raison": null
+    }
+   ],
+   "selon_ecole": {
+    "lignes": [
+     "On y entre après le bac, pour 4 ans ; on en sort à bac+4.",
+     "Ce que vaut le diplôme : il est contrôlé par l'État et il a la même valeur qu'une licence. Avec lui, on peut candidater en master, à l'université comme en école (RNCP40810).",
+     "Prix : 72 253 euros pour les 4 ans (selon l'Onisep, tarif 2026), soit environ 18 000 euros par an en moyenne (le total divisé par 4).",
+     "Places offertes en 2026 (ministère) : SESAME : 620 places ; admission sur titres (concours propre de l'école) : 265 places en 1re année du programme (entrée après le bac) (Admissions internationales), 10 en 3e année du programme (entrée après un bac+2) (AST). Claire ne connaît ni les épreuves ni les dates (voir l'école ou le concours commun Sésame).",
+     "Que deviennent les 596 diplômés suivis (InserSup, promotion 2024 ; chiffres de l'école, tous campus confondus), 12 mois après : 8 % ont un emploi salarié en France ; 64 % continuent leurs études en France ; 28 % sont dans une autre situation que la source ne détaille pas. Salaire : non publié pour ce diplôme."
+    ],
+    "sources": [
+     {
+      "id": "insersup_vises_2026_11_18",
+      "libelle": "Ministère de l'Enseignement supérieur, InserSup, diplômes visés et à grade des écoles (export du 18/11/2026)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr"
+     },
+     {
+      "id": "mesr_places_concours_2026",
+      "libelle": "Ministère de l'Enseignement supérieur, nombre de places offertes au titre de la session de concours 2026 par les établissements techniques privés et consulaires (PDF du 20/02/2026)",
+      "url": "https://www.enseignementsup-recherche.gouv.fr/sites/default/files/2026-02/nombre-de-places-aux-concours-2026-offertes-par-les-tablissements-d-enseignement-sup-rieures-techniques-priv-es-et-consulaires-2026--39467.pdf"
+     },
+     {
+      "id": "onisep_ideo_actions_es_20261020",
+      "libelle": "Onisep, Idéo-Actions de formation initiale, enseignement supérieur (version du 20/10/2026)",
+      "url": "https://www.onisep.fr"
+     },
+     {
+      "id": "rncp_export_2026_11_17",
+      "libelle": "France compétences, export du Répertoire national des certifications professionnelles (RNCP) du 17/11/2026",
+      "url": "https://www.data.gouv.fr"
+     }
+    ]
+   },
+   "ecole": {
+    "version": "1",
+    "mode": "reference",
+    "titre": {
+     "type": "Bachelor",
+     "type_source": "onisep",
+     "libelle": "Bachelor, ESSEC Business School",
+     "intitule": "Bachelor en sciences du management - diplôme d'études supérieures de management international"
+    },
+    "reconnaissance": {
+     "vise": true,
+     "grade": "licence",
+     "rncp": "RNCP40810",
+     "rncp_fin": "31/08/2030"
+    },
+    "niveau": {
+     "entree_bac_plus": 0,
+     "sortie_bac_plus": 4,
+     "duree_ans": 4
+    },
+    "valeur": "Il est contrôlé par l'État et il a la même valeur qu'une licence. Avec lui, on peut candidater en master, à l'université comme en école.",
+    "prix": {
+     "total_eur": 72253,
+     "par_an_eur": 18000,
+     "texte": "72 253 euros pour les 4 ans (selon l'Onisep, tarif 2026), soit environ 18 000 euros par an en moyenne (le total divisé par 4)"
+    },
+    "places": {
+     "portee": "programme",
+     "session": 2026,
+     "toute_ecole": false,
+     "voies": [
+      {
+       "colonne": "principale",
+       "voie": "SESAME",
+       "nombre": 620,
+       "debut_programme": 0,
+       "campus": null
+      },
+      {
+       "colonne": "ast_1re_annee",
+       "voie": "Admissions internationales",
+       "nombre": 265,
+       "debut_programme": 0,
+       "campus": null
+      },
+      {
+       "colonne": "ast_3e_annee",
+       "voie": "AST",
+       "nombre": 10,
+       "debut_programme": 0,
+       "campus": null
+      }
+     ]
+    },
+    "devenir": {
+     "portee": "ecole_tous_campus",
+     "suivis": 596,
+     "parts_pct": {
+      "emploi_salarie_fr": 8,
+      "poursuite_etudes": 64,
+      "autre": 28
+     },
+     "promotion": "2024",
+     "salaire_median_net_eur": null,
+     "salaire_promotion": null
+    }
+   },
+   "selectivite": "selective",
+   "lieu": {
+    "commune": "Cergy",
+    "code_departement": "95",
+    "lat": 49.0339,
+    "lon": 2.07758,
+    "precision": "formation",
+    "departement": "Val-d'oise"
+   },
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "eco_gestion",
+      "libelle": "Économie et gestion"
+     }
+    ],
+    "secondaires": [],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "psup:26129",
+   "espace": "psup",
+   "plateforme": "parcoursup",
+   "nom": "Formation des écoles de commerce et de management",
+   "specialite": null,
+   "etablissement": "PSB Paris School of Business",
+   "commune": "Paris",
+   "statut": "Privé",
+   "apprentissage": false,
+   "type": "autre",
+   "type_libelle": "École de commerce, recrutement post-bac",
+   "domaine": "eco_gestion",
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=26129&typeBac=0&originePc=0",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 28,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "valeur": 260,
+     "unite": "places",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "candidats": {
+     "champ": "candidats_ont_postule",
+     "libelle": "Candidats ayant postulé",
+     "session": "2025",
+     "valeur": 5393,
+     "unite": "candidats",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "mentions_admis": [
+     {
+      "champ": "part_mention_tbf",
+      "libelle": "Part mention très bien avec félicitations",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_tb",
+      "libelle": "Part mention très bien",
+      "session": "2025",
+      "valeur": 2,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_b",
+      "libelle": "Part mention bien",
+      "session": "2025",
+      "valeur": 6,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_ab",
+      "libelle": "Part mention assez bien",
+      "session": "2025",
+      "valeur": 35,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_sans_mention",
+      "libelle": "Part sans mention",
+      "session": "2025",
+      "valeur": 56,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ],
+    "taux_acces_serie": [
+     {
+      "champ": "taux_acces",
+      "libelle": "Taux d'accès",
+      "session": "2023",
+      "valeur": 43,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2023",
+       "libelle": "Parcoursup 2023 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup_2023/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "taux_acces",
+      "libelle": "Taux d'accès",
+      "session": "2024",
+      "valeur": 39,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2024",
+       "libelle": "Parcoursup 2024 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup_2024/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "taux_acces",
+      "libelle": "Taux d'accès",
+      "session": "2025",
+      "valeur": 28,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ],
+    "boursiers": {
+     "champ": "part_boursiers",
+     "libelle": "Part de boursiers",
+     "session": "2025",
+     "valeur": 4,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "academie": {
+     "champ": "part_meme_academie",
+     "libelle": "Part d'admis de la même académie",
+     "session": "2025",
+     "valeur": 71,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    }
+   },
+   "absences": [
+    {
+     "rubrique": "bac_admis",
+     "raison": "chiffre publié sur la page officielle de la formation, pas encore repris ici"
+    },
+    {
+     "rubrique": "cout",
+     "raison": null
+    }
+   ],
+   "selon_ecole": {
+    "lignes": [
+     "On y entre après le bac, pour 5 ans ; on en sort à bac+5.",
+     "Ce que vaut le diplôme : il est contrôlé par l'État et il a la même valeur qu'un master (RNCP42389).",
+     "Prix : 62 500 euros pour les 5 ans (selon l'Onisep, tarif 2026), soit environ 13 000 euros par an en moyenne (le total divisé par 5).",
+     "Places offertes en 2026 (ministère) : SESAME : 200 places ; admission sur titres (concours propre de l'école) : 50 places en 1re année du programme (entrée après le bac) (Admission internationale), 30 en 2e année du programme (entrée après un bac+1) (Concours France), 30 en 2e année du programme (entrée après un bac+1) (Admission internationale), 50 en 3e année du programme (entrée après un bac+2) (Concours France), 50 en 3e année du programme (entrée après un bac+2) (Admission internationale), 800 en 4e année du programme (entrée après un bac+3) (Concours France), 200 en 4e année du programme (entrée après un bac+3) (Admission internationale). Claire ne connaît ni les épreuves ni les dates (voir l'école ou le concours commun Sésame).",
+     "Que deviennent les 1177 diplômés suivis (InserSup, promotion 2024), 12 mois après : 56 % ont un emploi salarié en France ; 11 % continuent leurs études en France ; 33 % sont dans une autre situation que la source ne détaille pas. Salaire net mensuel médian des salariés en France : 2 690 euros (promotion 2022, la plus récente publiée)."
+    ],
+    "sources": [
+     {
+      "id": "insersup_vises_2026_11_18",
+      "libelle": "Ministère de l'Enseignement supérieur, InserSup, diplômes visés et à grade des écoles (export du 18/11/2026)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr"
+     },
+     {
+      "id": "mesr_places_concours_2026",
+      "libelle": "Ministère de l'Enseignement supérieur, nombre de places offertes au titre de la session de concours 2026 par les établissements techniques privés et consulaires (PDF du 20/02/2026)",
+      "url": "https://www.enseignementsup-recherche.gouv.fr/sites/default/files/2026-02/nombre-de-places-aux-concours-2026-offertes-par-les-tablissements-d-enseignement-sup-rieures-techniques-priv-es-et-consulaires-2026--39467.pdf"
+     },
+     {
+      "id": "onisep_ideo_actions_es_20261020",
+      "libelle": "Onisep, Idéo-Actions de formation initiale, enseignement supérieur (version du 20/10/2026)",
+      "url": "https://www.onisep.fr"
+     },
+     {
+      "id": "rncp_export_2026_11_17",
+      "libelle": "France compétences, export du Répertoire national des certifications professionnelles (RNCP) du 17/11/2026",
+      "url": "https://www.data.gouv.fr"
+     }
+    ]
+   },
+   "ecole": {
+    "version": "1",
+    "mode": "reference",
+    "titre": {
+     "type": "Programme grande école",
+     "type_source": "onisep",
+     "libelle": "Programme grande école, PSB Paris School of Business",
+     "intitule": "Diplôme du programme grande école de PSB"
+    },
+    "reconnaissance": {
+     "vise": true,
+     "grade": "master",
+     "rncp": "RNCP42389",
+     "rncp_fin": "31/08/2031"
+    },
+    "niveau": {
+     "entree_bac_plus": 0,
+     "sortie_bac_plus": 5,
+     "duree_ans": 5
+    },
+    "valeur": "Il est contrôlé par l'État et il a la même valeur qu'un master.",
+    "prix": {
+     "total_eur": 62500,
+     "par_an_eur": 13000,
+     "texte": "62 500 euros pour les 5 ans (selon l'Onisep, tarif 2026), soit environ 13 000 euros par an en moyenne (le total divisé par 5)"
+    },
+    "places": {
+     "portee": "programme",
+     "session": 2026,
+     "toute_ecole": false,
+     "voies": [
+      {
+       "colonne": "principale",
+       "voie": "SESAME",
+       "nombre": 200,
+       "debut_programme": 0,
+       "campus": null
+      },
+      {
+       "colonne": "ast_1re_annee",
+       "voie": "Admission internationale",
+       "nombre": 50,
+       "debut_programme": 0,
+       "campus": null
+      },
+      {
+       "colonne": "ast_2e_annee",
+       "voie": "Concours France",
+       "nombre": 30,
+       "debut_programme": 0,
+       "campus": null
+      },
+      {
+       "colonne": "ast_2e_annee",
+       "voie": "Admission internationale",
+       "nombre": 30,
+       "debut_programme": 0,
+       "campus": null
+      },
+      {
+       "colonne": "ast_3e_annee",
+       "voie": "Concours France",
+       "nombre": 50,
+       "debut_programme": 0,
+       "campus": null
+      },
+      {
+       "colonne": "ast_3e_annee",
+       "voie": "Admission internationale",
+       "nombre": 50,
+       "debut_programme": 0,
+       "campus": null
+      },
+      {
+       "colonne": "ast_4e_annee",
+       "voie": "Concours France",
+       "nombre": 800,
+       "debut_programme": 0,
+       "campus": null
+      },
+      {
+       "colonne": "ast_4e_annee",
+       "voie": "Admission internationale",
+       "nombre": 200,
+       "debut_programme": 0,
+       "campus": null
+      }
+     ]
+    },
+    "devenir": {
+     "portee": "diplome",
+     "suivis": 1177,
+     "parts_pct": {
+      "emploi_salarie_fr": 56,
+      "poursuite_etudes": 11,
+      "autre": 33
+     },
+     "promotion": "2024",
+     "salaire_median_net_eur": 2690,
+     "salaire_promotion": "2022"
+    }
+   },
+   "selectivite": "selective",
+   "lieu": {
+    "commune": "Paris",
+    "code_departement": "75",
+    "lat": 48.8399,
+    "lon": 2.34754,
+    "precision": "formation",
+    "departement": "Paris"
+   },
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "eco_gestion",
+      "libelle": "Économie et gestion"
+     }
+    ],
+    "secondaires": [],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "psup:12043",
+   "espace": "psup",
+   "plateforme": "parcoursup",
+   "nom": "Formation des écoles de commerce et de management Bac + 3",
+   "specialite": null,
+   "etablissement": "EGC de Chalon-sur-Saône",
+   "commune": "Chalon-sur-Saône",
+   "statut": "Privé",
+   "apprentissage": false,
+   "type": "autre",
+   "type_libelle": "École de commerce, recrutement post-bac",
+   "domaine": "eco_gestion",
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=12043&typeBac=0&originePc=0",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 88,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "valeur": 20,
+     "unite": "places",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "candidats": {
+     "champ": "candidats_ont_postule",
+     "libelle": "Candidats ayant postulé",
+     "session": "2025",
+     "valeur": 24,
+     "unite": "candidats",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "mentions_admis": [
+     {
+      "champ": "part_mention_tbf",
+      "libelle": "Part mention très bien avec félicitations",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_tb",
+      "libelle": "Part mention très bien",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_b",
+      "libelle": "Part mention bien",
+      "session": "2025",
+      "valeur": 8,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_ab",
+      "libelle": "Part mention assez bien",
+      "session": "2025",
+      "valeur": 33,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_sans_mention",
+      "libelle": "Part sans mention",
+      "session": "2025",
+      "valeur": 58,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ],
+    "taux_acces_serie": [
+     {
+      "champ": "taux_acces",
+      "libelle": "Taux d'accès",
+      "session": "2023",
+      "valeur": 94,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2023",
+       "libelle": "Parcoursup 2023 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup_2023/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "taux_acces",
+      "libelle": "Taux d'accès",
+      "session": "2024",
+      "valeur": 87,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2024",
+       "libelle": "Parcoursup 2024 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup_2024/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "taux_acces",
+      "libelle": "Taux d'accès",
+      "session": "2025",
+      "valeur": 88,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ],
+    "boursiers": {
+     "champ": "part_boursiers",
+     "libelle": "Part de boursiers",
+     "session": "2025",
+     "valeur": 0,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "academie": {
+     "champ": "part_meme_academie",
+     "libelle": "Part d'admis de la même académie",
+     "session": "2025",
+     "valeur": 100,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    }
+   },
+   "absences": [
+    {
+     "rubrique": "bac_admis",
+     "raison": "chiffre publié sur la page officielle de la formation, pas encore repris ici"
+    },
+    {
+     "rubrique": "cout",
+     "raison": null
+    }
+   ],
+   "selon_ecole": {
+    "lignes": [
+     "On y entre après le bac, pour 3 ans ; on en sort à bac+3.",
+     "Ce que vaut le diplôme : il est contrôlé par l'État, au niveau bac+3, mais il n'a pas la valeur d'une licence. Pour entrer en master à l'université, il faut demander une validation de ses études : l'université examine le dossier, parfois avec un entretien, et décide (Code de l'éducation, D. 613-38 à D. 613-45) (RNCP41223).",
+     "Prix : 17 700 euros pour les 3 ans (selon l'Onisep, tarif 2026), soit environ 5 900 euros par an en moyenne (le total divisé par 3).",
+     "Places offertes en 2026 (ministère) : Concours EGC : 70 places ; admission sur titres (concours propre de l'école) : 50 places en 1re année du programme (entrée après le bac), 10 en 2e année du programme (entrée après un bac+1), 10 en 3e année du programme (entrée après un bac+2) (le document ne dit pas si elles s'ajoutent à la voie principale ; leur somme fait aussi 70). Places de ce programme, tous campus de l'école confondus (le document ne précise pas le campus). Claire ne connaît ni les épreuves ni les dates (voir l'école ou le concours commun EGC)."
+    ],
+    "sources": [
+     {
+      "id": "mesr_places_concours_2026",
+      "libelle": "Ministère de l'Enseignement supérieur, nombre de places offertes au titre de la session de concours 2026 par les établissements techniques privés et consulaires (PDF du 20/02/2026)",
+      "url": "https://www.enseignementsup-recherche.gouv.fr/sites/default/files/2026-02/nombre-de-places-aux-concours-2026-offertes-par-les-tablissements-d-enseignement-sup-rieures-techniques-priv-es-et-consulaires-2026--39467.pdf"
+     },
+     {
+      "id": "onisep_ideo_actions_es_20261020",
+      "libelle": "Onisep, Idéo-Actions de formation initiale, enseignement supérieur (version du 20/10/2026)",
+      "url": "https://www.onisep.fr"
+     },
+     {
+      "id": "rncp_export_2026_11_17",
+      "libelle": "France compétences, export du Répertoire national des certifications professionnelles (RNCP) du 17/11/2026",
+      "url": "https://www.data.gouv.fr"
+     }
+    ]
+   },
+   "ecole": {
+    "version": "1",
+    "mode": "reference",
+    "titre": {
+     "type": null,
+     "type_source": null,
+     "libelle": "Diplôme visé par l'État, EGC de Chalon-sur-Saône",
+     "intitule": "Diplôme supérieur en marketing, commerce et gestion"
+    },
+    "reconnaissance": {
+     "vise": true,
+     "grade": null,
+     "rncp": "RNCP41223",
+     "rncp_fin": "31/08/2030"
+    },
+    "niveau": {
+     "entree_bac_plus": 0,
+     "sortie_bac_plus": 3,
+     "duree_ans": 3
+    },
+    "valeur": "Il est contrôlé par l'État, au niveau bac+3, mais il n'a pas la valeur d'une licence. Pour entrer en master à l'université, il faut demander une validation de ses études : l'université examine le dossier, parfois avec un entretien, et décide (Code de l'éducation, D. 613-38 à D. 613-45).",
+    "prix": {
+     "total_eur": 17700,
+     "par_an_eur": 5900,
+     "texte": "17 700 euros pour les 3 ans (selon l'Onisep, tarif 2026), soit environ 5 900 euros par an en moyenne (le total divisé par 3)"
+    },
+    "places": {
+     "portee": "programme",
+     "session": 2026,
+     "toute_ecole": true,
+     "voies": [
+      {
+       "colonne": "principale",
+       "voie": "Concours EGC",
+       "nombre": 70,
+       "debut_programme": 0,
+       "campus": null
+      },
+      {
+       "colonne": "ast_1re_annee",
+       "voie": null,
+       "nombre": 50,
+       "debut_programme": 0,
+       "campus": null
+      },
+      {
+       "colonne": "ast_2e_annee",
+       "voie": null,
+       "nombre": 10,
+       "debut_programme": 0,
+       "campus": null
+      },
+      {
+       "colonne": "ast_3e_annee",
+       "voie": null,
+       "nombre": 10,
+       "debut_programme": 0,
+       "campus": null
+      }
+     ]
+    },
+    "devenir": null
+   },
+   "selectivite": "selective",
+   "lieu": {
+    "commune": "Chalon-sur-Saône",
+    "code_departement": "71",
+    "lat": 46.7766,
+    "lon": 4.8539,
+    "precision": "formation",
+    "departement": "Saône-et-Loire"
+   },
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "eco_gestion",
+      "libelle": "Économie et gestion"
+     }
+    ],
+    "secondaires": [],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "univ:e503246ef39",
+   "espace": "univ",
+   "plateforme": "ecole",
+   "nom": "ESSEC Business School : diplôme du programme grande école de l'ESSEC, entrée après une prépa ou un bac+2",
+   "specialite": null,
+   "etablissement": "ESSEC Business School",
+   "commune": "Cergy",
+   "statut": "Privé",
+   "apprentissage": false,
+   "type": "autre",
+   "type_libelle": "École de commerce, admission après une prépa ou un bac+2",
+   "domaine": "eco_gestion",
+   "lien": "https://www.onisep.fr/http/redirection/formation/slug/FOR.11731",
+   "rubriques": {},
+   "absences": [
+    {
+     "rubrique": "taux_acces",
+     "raison": "non publié dans les données nationales : formation d'école décrite par l'Onisep et le RNCP, hors Parcoursup et MonMaster"
+    },
+    {
+     "rubrique": "places",
+     "raison": "non publié dans les données nationales : formation d'école décrite par l'Onisep et le RNCP, hors Parcoursup et MonMaster"
+    },
+    {
+     "rubrique": "candidats",
+     "raison": "non publié dans les données nationales : formation d'école décrite par l'Onisep et le RNCP, hors Parcoursup et MonMaster"
+    },
+    {
+     "rubrique": "mentions_admis",
+     "raison": "non publié dans les données nationales : formation d'école décrite par l'Onisep et le RNCP, hors Parcoursup et MonMaster"
+    },
+    {
+     "rubrique": "bac_admis",
+     "raison": "non publié dans les données nationales : formation d'école décrite par l'Onisep et le RNCP, hors Parcoursup et MonMaster"
+    },
+    {
+     "rubrique": "cout",
+     "raison": "non publié dans les données nationales : formation d'école décrite par l'Onisep et le RNCP, hors Parcoursup et MonMaster"
+    }
+   ],
+   "selon_ecole": {
+    "lignes": [
+     "On y entre après une prépa ou un bac+2, pour 3 ans ; on en sort à bac+5.",
+     "Ce que vaut le diplôme : il est contrôlé par l'État et il a la même valeur qu'un master (RNCP41200).",
+     "Prix : 66 940 euros pour les 3 ans (selon l'Onisep, tarif 2026), soit environ 22 000 euros par an en moyenne (le total divisé par 3).",
+     "Places offertes en 2026 (ministère) : après une prépa, BCE : 445 places ; admission sur titres : AST France : 175 places en 2e année du programme (entrée après un bac+3) ; AST International : 355 places en 2e année du programme (entrée après un bac+3) ; AST One Year Intensive Track : 15 places en 2e année du programme (entrée après un bac+3). Claire ne connaît ni les épreuves ni les dates (voir l'école ou le concours commun BCE).",
+     "Que deviennent les 867 diplômés suivis (InserSup, promotion 2024 ; chiffres de l'école, tous campus confondus), 12 mois après : 56 % ont un emploi salarié en France ; 6 % continuent leurs études en France ; 38 % sont dans une autre situation que la source ne détaille pas. Salaire net mensuel médian des salariés en France : 3 450 euros (promotion 2022, la plus récente publiée)."
+    ],
+    "sources": [
+     {
+      "id": "insersup_vises_2026_11_18",
+      "libelle": "Ministère de l'Enseignement supérieur, InserSup, diplômes visés et à grade des écoles (export du 18/11/2026)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr"
+     },
+     {
+      "id": "mesr_places_concours_2026",
+      "libelle": "Ministère de l'Enseignement supérieur, nombre de places offertes au titre de la session de concours 2026 par les établissements techniques privés et consulaires (PDF du 20/02/2026)",
+      "url": "https://www.enseignementsup-recherche.gouv.fr/sites/default/files/2026-02/nombre-de-places-aux-concours-2026-offertes-par-les-tablissements-d-enseignement-sup-rieures-techniques-priv-es-et-consulaires-2026--39467.pdf"
+     },
+     {
+      "id": "onisep_ideo_actions_es_20261020",
+      "libelle": "Onisep, Idéo-Actions de formation initiale, enseignement supérieur (version du 20/10/2026)",
+      "url": "https://www.onisep.fr"
+     },
+     {
+      "id": "rncp_export_2026_11_17",
+      "libelle": "France compétences, export du Répertoire national des certifications professionnelles (RNCP) du 17/11/2026",
+      "url": "https://www.data.gouv.fr"
+     }
+    ]
+   },
+   "ecole": {
+    "version": "1",
+    "mode": "reference",
+    "titre": {
+     "type": "Programme grande école",
+     "type_source": "onisep",
+     "libelle": "Programme grande école, ESSEC Business School",
+     "intitule": "Diplôme du programme grande école de l'ESSEC"
+    },
+    "reconnaissance": {
+     "vise": true,
+     "grade": "master",
+     "rncp": "RNCP41200",
+     "rncp_fin": "31/08/2030"
+    },
+    "niveau": {
+     "entree_bac_plus": 2,
+     "sortie_bac_plus": 5,
+     "duree_ans": 3
+    },
+    "valeur": "Il est contrôlé par l'État et il a la même valeur qu'un master.",
+    "prix": {
+     "total_eur": 66940,
+     "par_an_eur": 22000,
+     "texte": "66 940 euros pour les 3 ans (selon l'Onisep, tarif 2026), soit environ 22 000 euros par an en moyenne (le total divisé par 3)"
+    },
+    "places": {
+     "portee": "programme",
+     "session": 2026,
+     "toute_ecole": false,
+     "voies": [
+      {
+       "colonne": "prepa",
+       "voie": "BCE",
+       "nombre": 445,
+       "debut_programme": 2,
+       "campus": null
+      },
+      {
+       "colonne": "ast_2e_annee",
+       "voie": "AST France",
+       "nombre": 175,
+       "debut_programme": 2,
+       "campus": null
+      },
+      {
+       "colonne": "ast_2e_annee",
+       "voie": "AST International",
+       "nombre": 355,
+       "debut_programme": 2,
+       "campus": null
+      },
+      {
+       "colonne": "ast_2e_annee",
+       "voie": "AST One Year Intensive Track",
+       "nombre": 15,
+       "debut_programme": 2,
+       "campus": null
+      }
+     ]
+    },
+    "devenir": {
+     "portee": "ecole_tous_campus",
+     "suivis": 867,
+     "parts_pct": {
+      "emploi_salarie_fr": 56,
+      "poursuite_etudes": 6,
+      "autre": 38
+     },
+     "promotion": "2024",
+     "salaire_median_net_eur": 3450,
+     "salaire_promotion": "2022"
+    }
+   },
+   "lieu": {
+    "commune": "Cergy",
+    "code_departement": "95",
+    "lat": 49.0342,
+    "lon": 2.07688,
+    "precision": "formation",
+    "departement": "Val-d'oise"
+   },
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "eco_gestion",
+      "libelle": "Économie et gestion"
+     }
+    ],
+    "secondaires": [],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "psup:26125",
+   "espace": "psup",
+   "plateforme": "parcoursup",
+   "nom": "Formation des écoles de commerce et de management",
+   "specialite": null,
+   "etablissement": "NEOMA Business School - Campus de Reims",
+   "commune": "Reims",
+   "statut": "Privé",
+   "apprentissage": false,
+   "type": "autre",
+   "type_libelle": "École de commerce, recrutement post-bac",
+   "domaine": "eco_gestion",
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=26125&typeBac=0&originePc=0",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 61,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "valeur": 110,
+     "unite": "places",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "candidats": {
+     "champ": "candidats_ont_postule",
+     "libelle": "Candidats ayant postulé",
+     "session": "2025",
+     "valeur": 5331,
+     "unite": "candidats",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "mentions_admis": [
+     {
+      "champ": "part_mention_tbf",
+      "libelle": "Part mention très bien avec félicitations",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_tb",
+      "libelle": "Part mention très bien",
+      "session": "2025",
+      "valeur": 2,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_b",
+      "libelle": "Part mention bien",
+      "session": "2025",
+      "valeur": 15,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_ab",
+      "libelle": "Part mention assez bien",
+      "session": "2025",
+      "valeur": 46,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_sans_mention",
+      "libelle": "Part sans mention",
+      "session": "2025",
+      "valeur": 38,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ],
+    "taux_acces_serie": [
+     {
+      "champ": "taux_acces",
+      "libelle": "Taux d'accès",
+      "session": "2023",
+      "valeur": 61,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2023",
+       "libelle": "Parcoursup 2023 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup_2023/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "taux_acces",
+      "libelle": "Taux d'accès",
+      "session": "2024",
+      "valeur": 58,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2024",
+       "libelle": "Parcoursup 2024 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup_2024/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "taux_acces",
+      "libelle": "Taux d'accès",
+      "session": "2025",
+      "valeur": 61,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ],
+    "boursiers": {
+     "champ": "part_boursiers",
+     "libelle": "Part de boursiers",
+     "session": "2025",
+     "valeur": 6,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "academie": {
+     "champ": "part_meme_academie",
+     "libelle": "Part d'admis de la même académie",
+     "session": "2025",
+     "valeur": 24,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    }
+   },
+   "absences": [
+    {
+     "rubrique": "bac_admis",
+     "raison": "chiffre publié sur la page officielle de la formation, pas encore repris ici"
+    },
+    {
+     "rubrique": "cout",
+     "raison": null
+    }
+   ],
+   "selon_ecole": {
+    "lignes": [
+     "On y entre après le bac, pour 4 ans ; on en sort à bac+4.",
+     "Ce que vaut le diplôme : il est contrôlé par l'État et il a la même valeur qu'une licence. Avec lui, on peut candidater en master, à l'université comme en école (RNCP42261).",
+     "Prix : 56 000 euros pour les 4 ans (selon l'Onisep, tarif 2026), soit environ 14 000 euros par an en moyenne (le total divisé par 4).",
+     "Places offertes en 2026 (ministère) : SESAME : 770 places ; admission sur titres (concours propre de l'école) : 70 places en 1re année du programme (entrée après le bac) (Concours international), 20 en 2e année du programme (entrée après un bac+1) (Concours international), 10 en 3e année du programme (entrée après un bac+2) (Concours international). Places de ce programme, tous campus de l'école confondus (le document ne précise pas le campus). Claire ne connaît ni les épreuves ni les dates (voir l'école ou le concours commun Sésame).",
+     "Que deviennent les 378 diplômés suivis (InserSup, promotion 2024 ; chiffres de l'école, tous campus confondus), 12 mois après : 6 % ont un emploi salarié en France ; 81 % continuent leurs études en France ; 13 % sont dans une autre situation que la source ne détaille pas. Salaire : non publié pour ce diplôme."
+    ],
+    "sources": [
+     {
+      "id": "insersup_vises_2026_11_18",
+      "libelle": "Ministère de l'Enseignement supérieur, InserSup, diplômes visés et à grade des écoles (export du 18/11/2026)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr"
+     },
+     {
+      "id": "mesr_places_concours_2026",
+      "libelle": "Ministère de l'Enseignement supérieur, nombre de places offertes au titre de la session de concours 2026 par les établissements techniques privés et consulaires (PDF du 20/02/2026)",
+      "url": "https://www.enseignementsup-recherche.gouv.fr/sites/default/files/2026-02/nombre-de-places-aux-concours-2026-offertes-par-les-tablissements-d-enseignement-sup-rieures-techniques-priv-es-et-consulaires-2026--39467.pdf"
+     },
+     {
+      "id": "onisep_ideo_actions_es_20261020",
+      "libelle": "Onisep, Idéo-Actions de formation initiale, enseignement supérieur (version du 20/10/2026)",
+      "url": "https://www.onisep.fr"
+     },
+     {
+      "id": "rncp_export_2026_11_17",
+      "libelle": "France compétences, export du Répertoire national des certifications professionnelles (RNCP) du 17/11/2026",
+      "url": "https://www.data.gouv.fr"
+     }
+    ]
+   },
+   "ecole": {
+    "version": "1",
+    "mode": "reference",
+    "titre": {
+     "type": "Bachelor",
+     "type_source": "onisep",
+     "libelle": "Bachelor, NEOMA Business School - Campus de Reims",
+     "intitule": "Bachelor en sciences du management - diplôme d'études supérieures en développement international et entrepreneuriat"
+    },
+    "reconnaissance": {
+     "vise": true,
+     "grade": "licence",
+     "rncp": "RNCP42261",
+     "rncp_fin": "31/08/2031"
+    },
+    "niveau": {
+     "entree_bac_plus": 0,
+     "sortie_bac_plus": 4,
+     "duree_ans": 4
+    },
+    "valeur": "Il est contrôlé par l'État et il a la même valeur qu'une licence. Avec lui, on peut candidater en master, à l'université comme en école.",
+    "prix": {
+     "total_eur": 56000,
+     "par_an_eur": 14000,
+     "texte": "56 000 euros pour les 4 ans (selon l'Onisep, tarif 2026), soit environ 14 000 euros par an en moyenne (le total divisé par 4)"
+    },
+    "places": {
+     "portee": "programme",
+     "session": 2026,
+     "toute_ecole": true,
+     "voies": [
+      {
+       "colonne": "principale",
+       "voie": "SESAME",
+       "nombre": 770,
+       "debut_programme": 0,
+       "campus": null
+      },
+      {
+       "colonne": "ast_1re_annee",
+       "voie": "Concours international",
+       "nombre": 70,
+       "debut_programme": 0,
+       "campus": null
+      },
+      {
+       "colonne": "ast_2e_annee",
+       "voie": "Concours international",
+       "nombre": 20,
+       "debut_programme": 0,
+       "campus": null
+      },
+      {
+       "colonne": "ast_3e_annee",
+       "voie": "Concours international",
+       "nombre": 10,
+       "debut_programme": 0,
+       "campus": null
+      }
+     ]
+    },
+    "devenir": {
+     "portee": "ecole_tous_campus",
+     "suivis": 378,
+     "parts_pct": {
+      "emploi_salarie_fr": 6,
+      "poursuite_etudes": 81,
+      "autre": 13
+     },
+     "promotion": "2024",
+     "salaire_median_net_eur": null,
+     "salaire_promotion": null
+    }
+   },
+   "selectivite": "selective",
+   "lieu": {
+    "commune": "Reims",
+    "code_departement": "51",
+    "lat": 49.2389,
+    "lon": 4.0032,
+    "precision": "formation",
+    "departement": "Marne"
+   },
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "eco_gestion",
+      "libelle": "Économie et gestion"
+     }
+    ],
+    "secondaires": [],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "univ:ef185526a77",
+   "espace": "univ",
+   "plateforme": "ecole",
+   "nom": "Clermont School of Business (ESC Clermont) : diplôme du programme grande école de Clermont School of Business, entrée après une prépa ou un bac+2",
+   "specialite": null,
+   "etablissement": "Clermont School of Business (ESC Clermont)",
+   "commune": "Clermont-Ferrand",
+   "statut": "Privé",
+   "apprentissage": false,
+   "type": "autre",
+   "type_libelle": "École de commerce, admission après une prépa ou un bac+2",
+   "domaine": "eco_gestion",
+   "lien": "https://www.onisep.fr/http/redirection/formation/slug/FOR.12857",
+   "rubriques": {},
+   "absences": [
+    {
+     "rubrique": "taux_acces",
+     "raison": "non publié dans les données nationales : formation d'école décrite par l'Onisep et le RNCP, hors Parcoursup et MonMaster"
+    },
+    {
+     "rubrique": "places",
+     "raison": "non publié dans les données nationales : formation d'école décrite par l'Onisep et le RNCP, hors Parcoursup et MonMaster"
+    },
+    {
+     "rubrique": "candidats",
+     "raison": "non publié dans les données nationales : formation d'école décrite par l'Onisep et le RNCP, hors Parcoursup et MonMaster"
+    },
+    {
+     "rubrique": "mentions_admis",
+     "raison": "non publié dans les données nationales : formation d'école décrite par l'Onisep et le RNCP, hors Parcoursup et MonMaster"
+    },
+    {
+     "rubrique": "bac_admis",
+     "raison": "non publié dans les données nationales : formation d'école décrite par l'Onisep et le RNCP, hors Parcoursup et MonMaster"
+    },
+    {
+     "rubrique": "cout",
+     "raison": "non publié dans les données nationales : formation d'école décrite par l'Onisep et le RNCP, hors Parcoursup et MonMaster"
+    }
+   ],
+   "selon_ecole": {
+    "lignes": [
+     "On y entre après une prépa ou un bac+2, pour 3 ans ; on en sort à bac+5.",
+     "Ce que vaut le diplôme : il est contrôlé par l'État et il a la même valeur qu'un master (RNCP42672).",
+     "Prix : 35 700 euros pour les 3 ans (selon l'Onisep, tarif 2026), soit environ 12 000 euros par an en moyenne (le total divisé par 3).",
+     "Places offertes en 2026 (ministère), le document donnant ce programme sur 2 lignes sans dire en quoi elles diffèrent : Ligne de la page 3 : après une prépa, BCE (campus Clermont) : 40 places ; admission sur titres : Concours propre AST 1 : 40 places en 1re année du programme (entrée après un bac+2) ; Admissions internationales : 10 places en 1re année du programme (entrée après un bac+2) ; Concours propre AST 2 : 400 places en 2e année du programme (entrée après un bac+3) ; Admissions internationales : 190 places en 2e année du programme (entrée après un bac+3). Ligne de la page 4 : après une prépa, BCE (campus Clermont) : 40 places ; admission sur titres : Concours propre AST 1 : 40 places en 1re année du programme (entrée après un bac+2) ; Admissions internationales : 10 places en 1re année du programme (entrée après un bac+2) ; Concours propre AST 2 : 400 places en 2e année du programme (entrée après un bac+3) ; Admissions internationales : 190 places en 2e année du programme (entrée après un bac+3). Claire ne connaît ni les épreuves ni les dates (voir l'école ou le concours commun BCE).",
+     "Que deviennent les 432 diplômés suivis (InserSup, promotion 2024), 12 mois après : 51 % ont un emploi salarié en France ; 20 % continuent leurs études en France ; 29 % sont dans une autre situation que la source ne détaille pas. Salaire net mensuel médian des salariés en France : 2 450 euros (promotion 2022, la plus récente publiée)."
+    ],
+    "sources": [
+     {
+      "id": "insersup_vises_2026_11_18",
+      "libelle": "Ministère de l'Enseignement supérieur, InserSup, diplômes visés et à grade des écoles (export du 18/11/2026)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr"
+     },
+     {
+      "id": "mesr_places_concours_2026",
+      "libelle": "Ministère de l'Enseignement supérieur, nombre de places offertes au titre de la session de concours 2026 par les établissements techniques privés et consulaires (PDF du 20/02/2026)",
+      "url": "https://www.enseignementsup-recherche.gouv.fr/sites/default/files/2026-02/nombre-de-places-aux-concours-2026-offertes-par-les-tablissements-d-enseignement-sup-rieures-techniques-priv-es-et-consulaires-2026--39467.pdf"
+     },
+     {
+      "id": "onisep_ideo_actions_es_20261020",
+      "libelle": "Onisep, Idéo-Actions de formation initiale, enseignement supérieur (version du 20/10/2026)",
+      "url": "https://www.onisep.fr"
+     },
+     {
+      "id": "rncp_export_2026_11_17",
+      "libelle": "France compétences, export du Répertoire national des certifications professionnelles (RNCP) du 17/11/2026",
+      "url": "https://www.data.gouv.fr"
+     }
+    ]
+   },
+   "ecole": {
+    "version": "1",
+    "mode": "reference",
+    "titre": {
+     "type": "Programme grande école",
+     "type_source": "onisep",
+     "libelle": "Programme grande école, Clermont School of Business (ESC Clermont)",
+     "intitule": "Diplôme du programme grande école de Clermont School of Business"
+    },
+    "reconnaissance": {
+     "vise": true,
+     "grade": "master",
+     "rncp": "RNCP42672",
+     "rncp_fin": "31/08/2029"
+    },
+    "niveau": {
+     "entree_bac_plus": 2,
+     "sortie_bac_plus": 5,
+     "duree_ans": 3
+    },
+    "valeur": "Il est contrôlé par l'État et il a la même valeur qu'un master.",
+    "prix": {
+     "total_eur": 35700,
+     "par_an_eur": 12000,
+     "texte": "35 700 euros pour les 3 ans (selon l'Onisep, tarif 2026), soit environ 12 000 euros par an en moyenne (le total divisé par 3)"
+    },
+    "places": {
+     "portee": "programme",
+     "session": 2026,
+     "toute_ecole": false,
+     "voies": [
+      {
+       "colonne": "prepa",
+       "voie": "BCE (campus Clermont)",
+       "nombre": 40,
+       "debut_programme": 2,
+       "campus": "Clermont-Ferrand"
+      },
+      {
+       "colonne": "ast_1re_annee",
+       "voie": "Concours propre AST 1",
+       "nombre": 40,
+       "debut_programme": 2,
+       "campus": null
+      },
+      {
+       "colonne": "ast_1re_annee",
+       "voie": "Admissions internationales",
+       "nombre": 10,
+       "debut_programme": 2,
+       "campus": null
+      },
+      {
+       "colonne": "ast_2e_annee",
+       "voie": "Concours propre AST 2",
+       "nombre": 400,
+       "debut_programme": 2,
+       "campus": null
+      },
+      {
+       "colonne": "ast_2e_annee",
+       "voie": "Admissions internationales",
+       "nombre": 190,
+       "debut_programme": 2,
+       "campus": null
+      }
+     ]
+    },
+    "devenir": {
+     "portee": "diplome",
+     "suivis": 432,
+     "parts_pct": {
+      "emploi_salarie_fr": 51,
+      "poursuite_etudes": 20,
+      "autre": 29
+     },
+     "promotion": "2024",
+     "salaire_median_net_eur": 2450,
+     "salaire_promotion": "2022"
+    }
+   },
+   "lieu": {
+    "commune": "Clermont-Ferrand",
+    "code_departement": "63",
+    "lat": 45.7781276,
+    "lon": 3.0909208098222,
+    "precision": "formation",
+    "departement": "Puy-de-dôme"
+   },
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "eco_gestion",
+      "libelle": "Économie et gestion"
+     }
+    ],
+    "secondaires": [],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "univ:ed51e2fcf34",
+   "espace": "univ",
+   "plateforme": "ecole",
+   "nom": "ESSEC Business School : diplôme sciences des données et techniques analytiques pour la gestion (ESSEC - CentraleSupélec), entrée après un bac+3",
+   "specialite": null,
+   "etablissement": "ESSEC Business School",
+   "commune": "Cergy",
+   "statut": "Privé",
+   "apprentissage": false,
+   "type": "autre",
+   "type_libelle": "École spécialisée, diplôme à grade",
+   "domaine": "eco_gestion",
+   "lien": "https://www.onisep.fr/http/redirection/formation/slug/FOR.12841",
+   "rubriques": {},
+   "absences": [
+    {
+     "rubrique": "taux_acces",
+     "raison": "non publié dans les données nationales : formation d'école décrite par l'Onisep et le RNCP, hors Parcoursup et MonMaster"
+    },
+    {
+     "rubrique": "places",
+     "raison": "non publié dans les données nationales : formation d'école décrite par l'Onisep et le RNCP, hors Parcoursup et MonMaster"
+    },
+    {
+     "rubrique": "candidats",
+     "raison": "non publié dans les données nationales : formation d'école décrite par l'Onisep et le RNCP, hors Parcoursup et MonMaster"
+    },
+    {
+     "rubrique": "mentions_admis",
+     "raison": "non publié dans les données nationales : formation d'école décrite par l'Onisep et le RNCP, hors Parcoursup et MonMaster"
+    },
+    {
+     "rubrique": "bac_admis",
+     "raison": "non publié dans les données nationales : formation d'école décrite par l'Onisep et le RNCP, hors Parcoursup et MonMaster"
+    },
+    {
+     "rubrique": "cout",
+     "raison": "non publié dans les données nationales : formation d'école décrite par l'Onisep et le RNCP, hors Parcoursup et MonMaster"
+    }
+   ],
+   "selon_ecole": {
+    "lignes": [
+     "On y entre après un bac+3, pour 2 ans ; on en sort à bac+5.",
+     "Ce que vaut le diplôme : il est contrôlé par l'État et il a la même valeur qu'un master (RNCP42392).",
+     "Prix : entre 29 240 et 42 630 euros pour le cursus, selon le parcours (selon l'Onisep, tarif 2026).",
+     "Places offertes en 2026 (ministère) : Admission sur dossier : 100 places. Claire ne connaît ni les épreuves ni les dates (voir l'école).",
+     "Que deviennent les 64 diplômés suivis (InserSup, promotion 2024 ; chiffres de l'école, tous campus confondus), 12 mois après : 39 % ont un emploi salarié en France ; 2 % continuent leurs études en France ; 59 % sont dans une autre situation que la source ne détaille pas. La source ne suit pas plus de la moitié des diplômés : ces chiffres disent peu de leur emploi réel. Salaire net mensuel médian des salariés en France : 3 210 euros (promotion 2022, la plus récente publiée)."
+    ],
+    "sources": [
+     {
+      "id": "insersup_vises_2026_11_18",
+      "libelle": "Ministère de l'Enseignement supérieur, InserSup, diplômes visés et à grade des écoles (export du 18/11/2026)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr"
+     },
+     {
+      "id": "mesr_places_concours_2026",
+      "libelle": "Ministère de l'Enseignement supérieur, nombre de places offertes au titre de la session de concours 2026 par les établissements techniques privés et consulaires (PDF du 20/02/2026)",
+      "url": "https://www.enseignementsup-recherche.gouv.fr/sites/default/files/2026-02/nombre-de-places-aux-concours-2026-offertes-par-les-tablissements-d-enseignement-sup-rieures-techniques-priv-es-et-consulaires-2026--39467.pdf"
+     },
+     {
+      "id": "onisep_ideo_actions_es_20261020",
+      "libelle": "Onisep, Idéo-Actions de formation initiale, enseignement supérieur (version du 20/10/2026)",
+      "url": "https://www.onisep.fr"
+     },
+     {
+      "id": "rncp_export_2026_11_17",
+      "libelle": "France compétences, export du Répertoire national des certifications professionnelles (RNCP) du 17/11/2026",
+      "url": "https://www.data.gouv.fr"
+     }
+    ]
+   },
+   "ecole": {
+    "version": "1",
+    "mode": "reference",
+    "titre": {
+     "type": null,
+     "type_source": null,
+     "libelle": "Diplôme visé par l'État, ESSEC Business School",
+     "intitule": "Diplôme sciences des données et techniques analytiques pour la gestion"
+    },
+    "reconnaissance": {
+     "vise": true,
+     "grade": "master",
+     "rncp": "RNCP42392",
+     "rncp_fin": "31/08/2027"
+    },
+    "niveau": {
+     "entree_bac_plus": 3,
+     "sortie_bac_plus": 5,
+     "duree_ans": 2
+    },
+    "valeur": "Il est contrôlé par l'État et il a la même valeur qu'un master.",
+    "prix": {
+     "total_eur": null,
+     "par_an_eur": null,
+     "texte": "entre 29 240 et 42 630 euros pour le cursus, selon le parcours (selon l'Onisep, tarif 2026)"
+    },
+    "places": {
+     "portee": "programme",
+     "session": 2026,
+     "toute_ecole": false,
+     "voies": [
+      {
+       "colonne": "principale",
+       "voie": "Admission sur dossier",
+       "nombre": 100,
+       "debut_programme": 3,
+       "campus": null
+      }
+     ]
+    },
+    "devenir": {
+     "portee": "ecole_tous_campus",
+     "suivis": 64,
+     "parts_pct": {
+      "emploi_salarie_fr": 39,
+      "poursuite_etudes": 2,
+      "autre": 59
+     },
+     "promotion": "2024",
+     "salaire_median_net_eur": 3210,
+     "salaire_promotion": "2022"
+    }
+   },
+   "lieu": {
+    "commune": "Cergy",
+    "code_departement": "95",
+    "lat": 49.0342,
+    "lon": 2.07688,
+    "precision": "formation",
+    "departement": "Val-d'oise"
+   },
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "eco_gestion",
+      "libelle": "Économie et gestion"
+     }
+    ],
+    "secondaires": [
+     {
+      "cle": "info",
+      "libelle": "Informatique"
+     },
+     {
+      "cle": "maths",
+      "libelle": "Maths"
+     }
+    ],
+    "double_diplome": false
+   }
+  },
+  {
+   "id": "psup:25821",
+   "espace": "psup",
+   "plateforme": "parcoursup",
+   "nom": "Formation valant grade de licence - Mathématique - Informatique - Paris - Classique",
+   "specialite": null,
+   "etablissement": "Université Paris-Dauphine",
+   "commune": "Paris",
+   "statut": "Public",
+   "apprentissage": false,
+   "type": "autre",
+   "type_libelle": "Formation valant grade de licence",
+   "domaine": "informatique",
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=25821&typeBac=0&originePc=0",
+   "rubriques": {
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "valeur": 21,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "valeur": 160,
+     "unite": "places",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=25821&typeBac=0&originePc=0"
+     }
+    },
+    "candidats": {
+     "champ": "candidats_ont_postule",
+     "libelle": "Candidats ayant postulé",
+     "session": "2025",
+     "valeur": 5513,
+     "unite": "candidats",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=25821&typeBac=0&originePc=0"
+     }
+    },
+    "mentions_admis": [
+     {
+      "champ": "part_mention_tbf",
+      "libelle": "Part mention très bien avec félicitations",
+      "session": "2025",
+      "valeur": 9,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_tb",
+      "libelle": "Part mention très bien",
+      "session": "2025",
+      "valeur": 63,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_b",
+      "libelle": "Part mention bien",
+      "session": "2025",
+      "valeur": 27,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_ab",
+      "libelle": "Part mention assez bien",
+      "session": "2025",
+      "valeur": 1,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "part_mention_sans_mention",
+      "libelle": "Part sans mention",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ],
+    "bac_admis": [
+     {
+      "champ": "repartition_admis_bac_general",
+      "libelle": "Répartition des admis, bac général",
+      "session": "2025",
+      "valeur": 100,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=25821&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_techno",
+      "libelle": "Répartition des admis, bac technologique",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=25821&typeBac=0&originePc=0"
+      }
+     },
+     {
+      "champ": "repartition_admis_bac_pro",
+      "libelle": "Répartition des admis, bac professionnel",
+      "session": "2025",
+      "valeur": 0,
+      "unite": "%",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=25821&typeBac=0&originePc=0"
+      }
+     }
+    ],
+    "taux_acces_serie": [
+     {
+      "champ": "taux_acces",
+      "libelle": "Taux d'accès",
+      "session": "2023",
+      "valeur": 22,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2023",
+       "libelle": "Parcoursup 2023 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup_2023/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "taux_acces",
+      "libelle": "Taux d'accès",
+      "session": "2024",
+      "valeur": 22,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2024",
+       "libelle": "Parcoursup 2024 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup_2024/exports/csv?delimiter=%3B"
+      }
+     },
+     {
+      "champ": "taux_acces",
+      "libelle": "Taux d'accès",
+      "session": "2025",
+      "valeur": 21,
+      "unite": "%",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      }
+     }
+    ],
+    "boursiers": {
+     "champ": "part_boursiers",
+     "libelle": "Part de boursiers",
+     "session": "2025",
+     "valeur": 14,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    },
+    "academie": {
+     "champ": "part_meme_academie",
+     "libelle": "Part d'admis de la même académie",
+     "session": "2025",
+     "valeur": 65,
+     "unite": "%",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     }
+    }
+   },
+   "absences": [
+    {
+     "rubrique": "cout",
+     "raison": null
+    }
+   ],
+   "selon_universite": [
+    {
+     "champ": "site_capacite",
+     "libelle": "Capacité (selon l'université)",
+     "valeur": "160",
+     "nombre": 160,
+     "unite": "places",
+     "source": {
+      "id": "site:dauphine:e7962934ba",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/licences/l1-mathematiques-informatique",
+      "url": "https://dauphine.psl.eu/formations/licences/l1-mathematiques-informatique"
+     }
+    },
+    {
+     "champ": "site_programme_ue",
+     "libelle": "Programme (selon l'université)",
+     "valeur": "Pré-rentrée : calcul ; Pré-rentrée : raisonnement ; Algèbre 1 ; Algorithmique et programmation 1 ; Analyse 1 ; Anglais 1 ; Introduction à la microéconomie ; Allemand 1 ; Chinois 1 ; Espagnol 1 ; Organisation des entreprises ; Problèmes économiques ; Sport 1 ; Algèbre linéaire 2 ; Algorithmique et programmation 2 ; Analyse 2 ; Anglais 2 ; Concepts en informatique ; Enjeux écologiques et limites planétaires ; Macroéconomie : analyse de long terme ; Allemand 2 ; Chinois 2 ; Espagnol 2 ; Problèmes économiques ; Sport 2",
+     "nombre": 25,
+     "unite": "UE",
+     "source": {
+      "id": "site:dauphine:27abaf4d82",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/licences/l1-mathematiques-informatique/programme",
+      "url": "https://dauphine.psl.eu/formations/licences/l1-mathematiques-informatique/programme"
+     }
+    },
+    {
+     "champ": "site_prerequis",
+     "libelle": "Prérequis (selon l'université)",
+     "valeur": "Bachelier ou bachelière d'un baccalauréat général avec la spécialité mathématiques (l'option Maths expertes est fortement recommandée) ou équivalent pour les étudiantes et étudiants internationaux.",
+     "nombre": null,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:e416eac54f",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/licences/l1-mathematiques-informatique/admissions",
+      "url": "https://dauphine.psl.eu/formations/licences/l1-mathematiques-informatique/admissions"
+     }
+    },
+    {
+     "champ": "site_candidature",
+     "libelle": "Candidature (selon l'université)",
+     "valeur": "Parcoursup ; dates citées : 01 avr. ; 19 janv.",
+     "nombre": null,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:e416eac54f",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/licences/l1-mathematiques-informatique/admissions",
+      "url": "https://dauphine.psl.eu/formations/licences/l1-mathematiques-informatique/admissions"
+     }
+    },
+    {
+     "champ": "site_regime",
+     "libelle": "Régime (selon l'université)",
+     "valeur": "Formation initiale",
+     "nombre": null,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:e7962934ba",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/licences/l1-mathematiques-informatique",
+      "url": "https://dauphine.psl.eu/formations/licences/l1-mathematiques-informatique"
+     }
+    },
+    {
+     "champ": "site_langue",
+     "libelle": "Langue d'enseignement (selon l'université)",
+     "valeur": "Français",
+     "nombre": null,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:e7962934ba",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/licences/l1-mathematiques-informatique",
+      "url": "https://dauphine.psl.eu/formations/licences/l1-mathematiques-informatique"
+     }
+    },
+    {
+     "champ": "site_ects",
+     "libelle": "Crédits ECTS (selon l'université)",
+     "valeur": "60 crédits",
+     "nombre": 60,
+     "unite": "ECTS",
+     "source": {
+      "id": "site:dauphine:e7962934ba",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/licences/l1-mathematiques-informatique",
+      "url": "https://dauphine.psl.eu/formations/licences/l1-mathematiques-informatique"
+     }
+    },
+    {
+     "champ": "site_stage",
+     "libelle": "Stage (selon l'université)",
+     "valeur": "Stage non obligatoire",
+     "nombre": null,
+     "unite": null,
+     "source": {
+      "id": "site:dauphine:e7962934ba",
+      "libelle": "Université Paris Dauphine - PSL, page /formations/licences/l1-mathematiques-informatique",
+      "url": "https://dauphine.psl.eu/formations/licences/l1-mathematiques-informatique"
+     }
+    }
+   ],
+   "selectivite": "selective",
+   "lieu": {
+    "commune": "Paris",
+    "code_departement": "75",
+    "lat": 48.8703,
+    "lon": 2.27413,
+    "precision": "formation",
+    "departement": "Paris"
+   },
+   "domaines": {
+    "principaux": [
+     {
+      "cle": "info",
+      "libelle": "Informatique"
+     },
+     {
+      "cle": "maths",
+      "libelle": "Maths"
+     }
+    ],
+    "secondaires": [],
+    "double_diplome": false
+   }
+  }
+ ],
+ "inconnus": [],
+ "_origine": {
+  "base_sha_fichier": "6c6761484548",
+  "code_back": "48ba357d",
+  "ecrit_par": "OrientIA docs/catalogue/v3b/fiche_ecole_b/fixtures_front.py"
+ }
+}

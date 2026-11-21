@@ -44,6 +44,43 @@ export const SelonEcoleSchema = z
   })
   .passthrough()
 
+/** Fiche d'école, variante B (ordre 2026-11-21-1625) : bloc structuré `ecole`, contrat OrientIA
+ * docs/catalogue/v3b/fiche_ecole_b/CONTRACT.md. Tolérant : tout champ peut manquer ou valoir null, le site affiche ce qu'il a. */
+const n = <T extends z.ZodTypeAny>(t: T) => t.nullable().optional()
+export const EcoleSchema = z
+  .object({
+    version: z.string(),
+    mode: n(z.string()),
+    titre: z.object({ type: n(z.string()), type_source: n(z.string()), libelle: z.string(), intitule: n(z.string()) }).passthrough(),
+    reconnaissance: z.object({ vise: z.boolean(), grade: n(z.string()), rncp: n(z.string()), rncp_fin: n(z.string()) }).passthrough(),
+    niveau: n(z.object({ entree_bac_plus: z.number(), sortie_bac_plus: z.number(), duree_ans: z.number() }).passthrough()),
+    valeur: n(z.string()),
+    prix: n(z.object({ total_eur: n(z.number()), par_an_eur: n(z.number()), texte: n(z.string()) }).passthrough()),
+    places: n(
+      z
+        .object({
+          portee: z.string(),
+          session: z.number(),
+          toute_ecole: n(z.boolean()),
+          voies: z.array(z.object({ colonne: z.string(), voie: n(z.string()), nombre: n(z.number()), debut_programme: n(z.number()), campus: n(z.string()) }).passthrough()),
+        })
+        .passthrough(),
+    ),
+    devenir: n(
+      z
+        .object({
+          portee: n(z.string()),
+          suivis: z.number(),
+          parts_pct: z.object({ emploi_salarie_fr: z.number(), poursuite_etudes: z.number(), autre: z.number() }).passthrough(),
+          promotion: n(z.string()),
+          salaire_median_net_eur: n(z.number()),
+          salaire_promotion: n(z.string()),
+        })
+        .passthrough(),
+    ),
+  })
+  .passthrough()
+
 export const FicheSchema = z
   .object({
     id: z.string(),
@@ -76,6 +113,7 @@ export const FicheSchema = z
     annee: z.string().nullable().optional(),
     selon_universite: z.array(SelonUniversiteSchema).optional(),
     selon_ecole: SelonEcoleSchema.optional(),
+    ecole: EcoleSchema.optional(),
     // Nom d'usage de l'université (« Dauphine »), donné par le back : le bouton « Voir sur le site de Dauphine »
     // (Matteo 13863, jamais écrit dans le front).
     site_nom: z.string().nullable().optional(),
@@ -92,4 +130,5 @@ export const FichesReponseSchema = z
 
 export type Fiche = z.infer<typeof FicheSchema>
 export type SelonUniversite = z.infer<typeof SelonUniversiteSchema>
+export type Ecole = z.infer<typeof EcoleSchema>
 export type FichesReponse = z.infer<typeof FichesReponseSchema>

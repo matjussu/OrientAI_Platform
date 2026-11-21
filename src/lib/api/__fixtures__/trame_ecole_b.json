@@ -1,0 +1,235 @@
+{
+ "type": "formations",
+ "blocs": [
+  {
+   "plateforme": "parcoursup",
+   "forme": "liste",
+   "groupe_par_etablissement": false,
+   "formations": [
+    {
+     "id": "psup:26156",
+     "espace": "psup",
+     "nom": "Formation des écoles de commerce et de management",
+     "specialite": null,
+     "etablissement": "ESSEC Business School",
+     "commune": "Cergy",
+     "apprentissage": false,
+     "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=26156&typeBac=0&originePc=0",
+     "type": "autre",
+     "type_libelle": "École de commerce, recrutement post-bac",
+     "domaine": "eco_gestion",
+     "domaines": {
+      "principaux": [
+       {
+        "cle": "eco_gestion",
+        "libelle": "Économie et gestion"
+       }
+      ],
+      "secondaires": [],
+      "double_diplome": false
+     },
+     "selectivite": "selective",
+     "chiffres": []
+    },
+    {
+     "id": "psup:26129",
+     "espace": "psup",
+     "nom": "Formation des écoles de commerce et de management",
+     "specialite": null,
+     "etablissement": "PSB Paris School of Business",
+     "commune": "Paris",
+     "apprentissage": false,
+     "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=26129&typeBac=0&originePc=0",
+     "type": "autre",
+     "type_libelle": "École de commerce, recrutement post-bac",
+     "domaine": "eco_gestion",
+     "domaines": {
+      "principaux": [
+       {
+        "cle": "eco_gestion",
+        "libelle": "Économie et gestion"
+       }
+      ],
+      "secondaires": [],
+      "double_diplome": false
+     },
+     "selectivite": "selective",
+     "chiffres": []
+    },
+    {
+     "id": "psup:12043",
+     "espace": "psup",
+     "nom": "Formation des écoles de commerce et de management Bac + 3",
+     "specialite": null,
+     "etablissement": "EGC de Chalon-sur-Saône",
+     "commune": "Chalon-sur-Saône",
+     "apprentissage": false,
+     "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=12043&typeBac=0&originePc=0",
+     "type": "autre",
+     "type_libelle": "École de commerce, recrutement post-bac",
+     "domaine": "eco_gestion",
+     "domaines": {
+      "principaux": [
+       {
+        "cle": "eco_gestion",
+        "libelle": "Économie et gestion"
+       }
+      ],
+      "secondaires": [],
+      "double_diplome": false
+     },
+     "selectivite": "selective",
+     "chiffres": []
+    },
+    {
+     "id": "psup:26125",
+     "espace": "psup",
+     "nom": "Formation des écoles de commerce et de management",
+     "specialite": null,
+     "etablissement": "NEOMA Business School - Campus de Reims",
+     "commune": "Reims",
+     "apprentissage": false,
+     "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=26125&typeBac=0&originePc=0",
+     "type": "autre",
+     "type_libelle": "École de commerce, recrutement post-bac",
+     "domaine": "eco_gestion",
+     "domaines": {
+      "principaux": [
+       {
+        "cle": "eco_gestion",
+        "libelle": "Économie et gestion"
+       }
+      ],
+      "secondaires": [],
+      "double_diplome": false
+     },
+     "selectivite": "selective",
+     "chiffres": []
+    },
+    {
+     "id": "psup:25821",
+     "espace": "psup",
+     "nom": "Formation valant grade de licence - Mathématique - Informatique - Paris - Classique",
+     "specialite": null,
+     "etablissement": "Université Paris-Dauphine",
+     "commune": "Paris",
+     "apprentissage": false,
+     "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=25821&typeBac=0&originePc=0",
+     "type": "autre",
+     "type_libelle": "Formation valant grade de licence",
+     "domaine": "informatique",
+     "domaines": {
+      "principaux": [
+       {
+        "cle": "info",
+        "libelle": "Informatique"
+       },
+       {
+        "cle": "maths",
+        "libelle": "Maths"
+       }
+      ],
+      "secondaires": [],
+      "double_diplome": false
+     },
+     "selectivite": "selective",
+     "chiffres": []
+    }
+   ]
+  },
+  {
+   "plateforme": "ecole",
+   "forme": "liste",
+   "groupe_par_etablissement": false,
+   "formations": [
+    {
+     "id": "univ:e503246ef39",
+     "espace": "univ",
+     "nom": "ESSEC Business School : diplôme du programme grande école de l'ESSEC, entrée après une prépa ou un bac+2",
+     "specialite": null,
+     "etablissement": "ESSEC Business School",
+     "commune": "Cergy",
+     "apprentissage": false,
+     "lien": "https://www.onisep.fr/http/redirection/formation/slug/FOR.11731",
+     "type": "autre",
+     "type_libelle": "École de commerce, admission après une prépa ou un bac+2",
+     "domaine": "eco_gestion",
+     "domaines": {
+      "principaux": [
+       {
+        "cle": "eco_gestion",
+        "libelle": "Économie et gestion"
+       }
+      ],
+      "secondaires": [],
+      "double_diplome": false
+     },
+     "chiffres": []
+    },
+    {
+     "id": "univ:ef185526a77",
+     "espace": "univ",
+     "nom": "Clermont School of Business (ESC Clermont) : diplôme du programme grande école de Clermont School of Business, entrée après une prépa ou un bac+2",
+     "specialite": null,
+     "etablissement": "Clermont School of Business (ESC Clermont)",
+     "commune": "Clermont-Ferrand",
+     "apprentissage": false,
+     "lien": "https://www.onisep.fr/http/redirection/formation/slug/FOR.12857",
+     "type": "autre",
+     "type_libelle": "École de commerce, admission après une prépa ou un bac+2",
+     "domaine": "eco_gestion",
+     "domaines": {
+      "principaux": [
+       {
+        "cle": "eco_gestion",
+        "libelle": "Économie et gestion"
+       }
+      ],
+      "secondaires": [],
+      "double_diplome": false
+     },
+     "chiffres": []
+    },
+    {
+     "id": "univ:ed51e2fcf34",
+     "espace": "univ",
+     "nom": "ESSEC Business School : diplôme sciences des données et techniques analytiques pour la gestion (ESSEC - CentraleSupélec), entrée après un bac+3",
+     "specialite": null,
+     "etablissement": "ESSEC Business School",
+     "commune": "Cergy",
+     "apprentissage": false,
+     "lien": "https://www.onisep.fr/http/redirection/formation/slug/FOR.12841",
+     "type": "autre",
+     "type_libelle": "École spécialisée, diplôme à grade",
+     "domaine": "eco_gestion",
+     "domaines": {
+      "principaux": [
+       {
+        "cle": "eco_gestion",
+        "libelle": "Économie et gestion"
+       }
+      ],
+      "secondaires": [
+       {
+        "cle": "info",
+        "libelle": "Informatique"
+       },
+       {
+        "cle": "maths",
+        "libelle": "Maths"
+       }
+      ],
+      "double_diplome": false
+     },
+     "chiffres": []
+    }
+   ]
+  }
+ ],
+ "tableaux_remplaces": [],
+ "_origine": {
+  "base_sha_fichier": "6c6761484548",
+  "code_back": "48ba357d",
+  "ecrit_par": "OrientIA docs/catalogue/v3b/fiche_ecole_b/fixtures_front.py"
+ }
+}

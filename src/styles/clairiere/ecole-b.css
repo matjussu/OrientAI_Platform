@@ -1,0 +1,11 @@
+/* Fiche d'école, variante B (EcoleB.tsx). Langue de la V3 (v3-fiche.css) : surfaces blanches, vert doux, coins de 12,
+   aucune ombre floue ; tuiles du bandeau = `.grille-faits .fait` de la fiche. */
+.fiche .ecole-bandeau .fait strong { font-size: 19px; }
+.fiche .ecole-texte { margin: 0; font-size: 14.5px; line-height: 1.45; }
+.fiche .ecole-texte b { font-size: 16px; letter-spacing: -.02em; }
+.fiche .ecole-note { margin: 0; font-size: 13px; line-height: 1.4; color: var(--v3-encre-2, #4D5C51); }
+.fiche .ecole-places { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14.5px; }
+.fiche .ecole-places li { display: grid; grid-template-columns: 118px 1fr; gap: 10px; align-items: baseline; }
+.fiche .ecole-places .ecole-quand { font-size: 13px; color: var(--v3-encre-2, #4D5C51); }
+.fiche .ecole-sources { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--v3-encre-2, #4D5C51); }
+.fiche [data-section="ecole-devenir"] .f-vide { margin: 0; }
