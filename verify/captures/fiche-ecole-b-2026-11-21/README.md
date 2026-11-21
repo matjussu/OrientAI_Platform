@@ -1,5 +1,9 @@
 # Fiche d'école, variante B, version 3 : captures et oracle vision (ordre 2026-11-21-1625)
 
+Tête finale `3d960bc` (contrôle ciblé du 21/11 au soir) : part non détaillée dès 10 % quel que soit l'effectif, puis
+« sur N diplômés » sous 50 ; « poursuivent leurs études en France ». Harness 331 sur 331 (lignes des étiquettes comprises),
+levier 246 échecs, `ecole.verif.mjs` vert, spec visuelle 7 sur 7 sur 2 passes. Fiche ESRA (psup:26443) ajoutée.
+
 Version 3 (contre-relecture du 21/11 au soir) : tête `f28d7c0`.
 - harness : 313 contrôles sur 313, dont les lignes des étiquettes du bandeau au téléphone (deux au plus, mesurées dans
   le navigateur) ; la première passe à `309da7d` en avait trouvé 8 à trois lignes, d'où les tuiles de places et de
