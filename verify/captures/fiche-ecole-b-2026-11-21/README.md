@@ -1,4 +1,17 @@
-# Fiche d'école, variante B, version 2 : captures et oracle vision (ordre 2026-11-21-1625)
+# Fiche d'école, variante B, version 3 : captures et oracle vision (ordre 2026-11-21-1625)
+
+Version 3 (contre-relecture du 21/11 au soir) : tête `f28d7c0`.
+- harness : 313 contrôles sur 313, dont les lignes des étiquettes du bandeau au téléphone (deux au plus, mesurées dans
+  le navigateur) ; la première passe à `309da7d` en avait trouvé 8 à trois lignes, d'où les tuiles de places et de
+  devenir sur toute la largeur et deux étiquettes raccourcies ;
+- levier `VK_SANS_ECOLE=1` : 232 échecs ; `verify/ecole.verif.mjs` : vert ;
+- spec `fiche-ecole-b` : les références de la version 2 rougissent sur 4 sur 4 ; les nouvelles sont vertes sur 2 passes,
+  avec celles de B592 (7 sur 7).
+Oracle vision : pass ; ESSEC « 445 places au concours BCE, après une prépa » ; ASCENCIA « Gratuit pour l'apprenti »
+en tête de la section Coût, puis le prix hors apprentissage ; Clermont « Plusieurs voies » et « sur titres » dans chaque
+ligne d'admission sur titres.
+
+Ce qui suit décrit la version 2.
 
 Version 2, après la relecture indépendante E1 et E2 du 21/11 (constats B1 à B5 et C1 à C11 classés par Jarvis). Sorties
 réelles de la route (`fiches_ecole_b.json`, base `6c6761484548`, moteur `feat/fiche-ecole-b`), 14 fiches des vecteurs et
