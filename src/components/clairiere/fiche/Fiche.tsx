@@ -7,13 +7,16 @@ import type { Fiche as FicheRoute, SelonUniversite } from "@/lib/api/fiches-sche
 import { etablissementLisible, nomLisible } from "@/lib/panneau/noms"
 import {
   CHOIX_DEFINITION_NON_SELECTIVE, admission, apres, ariaMentions, cout, etiquettes, libellePlateforme, lieuCarte, mentions, noteSources, selonEcole, selonUniversite,
-  promo, vignette,
+  promo, vignette, type Etiquette,
 } from "@/lib/clairiere/fiche"
 
 import { useRebond } from "../use-rebond"
 // Style de l'accueil retenu (ordre 2026-11-06-1603, D) : sous [data-version="3"][data-ecran], c'est-à-dire seulement dans
 // une page hôte portée en V3 ; ailleurs, la fiche de main.
 import "@/styles/clairiere/v3-fiche.css"
+// MAQUETTE (ordre 2026-11-21-1500) : variantes de la fiche d'école, actives seulement sur une fiche injectée par le harness.
+import "@/styles/clairiere/maquette-ecole.css"
+import { BandeauB, BlocsEcoleB, SectionEcoleA, etiquettesMaquette, maquetteDe, titreMaquette } from "./MaquetteEcole"
 import { CarteAgrandie } from "./CarteAgrandie"
 
 /**
@@ -121,7 +124,9 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer, racine
   const selon = f ? selonUniversite(f) : []
   // V3b (B536) : lignes de la fiche d'une école, données par le back ; absentes de toute fiche avant son déploiement.
   const ecole = f ? selonEcole(f) : null
-  const etiqs = f ? etiquettes(f) : []
+  const mq = maquetteDe(f)
+  const tmq = mq ? titreMaquette(mq.m, mq.v, etab) : null
+  const etiqs = f ? (mq?.v === "A" ? [...etiquettesMaquette(mq.m).map((texte): Etiquette => ({ texte })), ...etiquettes(f)] : etiquettes(f)) : []
 
   // Téléphone : feuille modale, donc un div (role dialog, qu'aside n'admet pas : axe aria-allowed-role, mesuré le 16/10) ;
   // ordinateur : colonne non modale, l'aside de l'atelier.
@@ -157,9 +162,9 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer, racine
         <div className="f-entete">
           <div>
             <h3 id={titre} style={tel ? { fontSize: "22px" } : undefined}>
-              {nom}
+              {tmq ? tmq.titre : nom}
             </h3>
-            {etab && <p className="lieu-f">{etab}</p>}
+            {tmq ? tmq.sous && <p className="lieu-f">{tmq.sous}</p> : etab && <p className="lieu-f">{etab}</p>}
             {etiqs.length > 0 && (
               <span className="etiqs">
                 {etiqs.map((e) =>
@@ -204,6 +209,8 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer, racine
             </button>
           )}
         </div>
+
+        {f && mq?.v === "B" && <BandeauB f={f} m={mq.m} />}
 
         {adm && (
           <div className="f-section">
@@ -310,7 +317,9 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer, racine
           </div>
         )}
 
-        {ecole && (
+        {f && mq?.v === "A" && <SectionEcoleA f={f} m={mq.m} />}
+        {f && mq?.v === "B" && <BlocsEcoleB f={f} m={mq.m} />}
+        {ecole && !mq && (
           <div className="f-section" data-section="selon-ecole">
             <h4>{"L'ÉCOLE ET SON DIPLÔME"}</h4>
             <ul style={{ listStyle: "none", margin: "0", padding: "0", display: "grid", gap: "8px", fontSize: "14.5px" }}>
