@@ -1,9 +1,15 @@
 /**
- * B592, témoin de prod (ordre 2026-11-21-1155) : sur clairiere.eu, au téléphone (390 x 844, Chromium), le bas de la fiche.
- * - psup:26156 (bachelor de l'ESSEC) : la section de l'école est là, et ni ligne « Pas encore de chiffres d'insertion »
- *   ni bloc « Après » ;
+ * B592, témoin de prod (ordre 2026-11-21-1155) : sur clairiere.eu, au téléphone (390 x 844, Chromium), la fiche entière.
+ * Critère au fond, valable quel que soit le rendu de la fiche d'école :
+ * - psup:26156 (bachelor de l'ESSEC, fiche d'école dont la section donne un devenir) : aucun élément de ligne d'absence
+ *   (`.f-vide`), aucun texte « Pas encore de chiffres d'insertion », et le devenir présent en chiffres
+ *   (`[data-section="ecole-devenir"]`, au moins une part en %) ;
  * - psup:25821 (Dauphine, fiche publique sans chiffres) : la ligne d'absence reste ;
  * - 0 erreur de la page, 0 message d'erreur à la console.
+ * Aucun critère ne lit un titre de section. Version du 21/11 (avant la variante B) : elle cherchait la section en phrases
+ * `selon-ecole` et refusait tout titre commençant par « APRÈS » ; caduque depuis la mise en ligne de la variante B le
+ * 22/11 à 17h07 (le devenir y a son propre bloc, « Après le bachelor »). Voir le README des captures.
+ * Discriminant (22/11) : rouge sur le déploiement de main 960cdac5 (avant #192), vert sur clairiere.eu.
  * Aucun tour payant : seul le flux de conversation est simulé dans la page (fluxOuvert), et le titre est simulé lui aussi.
  * Les fiches viennent de la VRAIE route /api/v2/fiches de la prod (lecture de la base, aucun modèle). Le script
  * vérifie qu'elles sont bien passées par le réseau et qu'elles portent ce qu'il attend : sinon le témoin ne prouve rien.
@@ -74,12 +80,11 @@ for (const [id, ecole] of [[BBA, true], [PUBLIQUE, false]]) {
   check(Boolean(donnee?.selon_ecole?.lignes?.length) === ecole, `${id} : section d'école ${ecole ? "présente" : "absente"} dans la donnée de prod`)
   const texte = await fiche.innerText()
   const vides = await fiche.locator(".f-vide").count()
-  const titres = await fiche.locator(".f-section h4").allInnerTexts()
   if (ecole) {
-    check(await fiche.locator('[data-section="selon-ecole"]').count() === 1 && /Que deviennent les \d+ diplômés/.test(texte),
-      `${id} : la section de l'école et son devenir sont affichés`)
-    check(vides === 0 && !texte.includes("Pas encore de chiffres") && !titres.some((t) => /^APRÈS/.test(t)),
-      `${id} : ni ligne d'absence ni bloc « Après » (lignes d'absence ${vides} ; titres ${titres.join(" | ")})`)
+    check(vides === 0, `${id} : aucun élément de ligne d'absence (.f-vide : ${vides})`)
+    check(!texte.includes("Pas encore de chiffres d'insertion"), `${id} : aucun texte « Pas encore de chiffres d'insertion »`)
+    const parts = await fiche.locator('[data-section="ecole-devenir"] .fait strong').allInnerTexts()
+    check(parts.some((v) => /^\d+\s?%$/.test(v.trim())), `${id} : devenir présent en chiffres (${parts.join(" | ") || "aucun"})`)
   } else {
     check(vides === 1 && texte.includes("Pas encore de chiffres d'insertion pour cette formation."), `${id} : la ligne d'absence reste (${vides})`)
   }
