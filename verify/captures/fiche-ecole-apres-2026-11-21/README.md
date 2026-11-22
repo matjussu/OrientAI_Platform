@@ -58,3 +58,40 @@ base `6c6761484548`). Le téléphone fait 390 x 844 px, l'ordinateur 1280 x 800 
   ]
 }
 ```
+
+## Témoin de prod (21/11, après la fusion)
+
+Fusion de #192 en `1ccd3a2d`, déploiement Vercel `dpl_DGmXapeGCFDM7vBkHkvHFtaHdMhK` (READY, alias clairiere.eu), retour
+arrière `dpl_8yq95SwCSMgzAQ1ecHmX2BTcdov5`. `verify/fiche-ecole-prod.verif.mjs` sur https://clairiere.eu au téléphone
+(390 x 844) : 9 contrôles sur 9, captures dans `prod-dpl_DGmXapeG/`. Seuls le flux de conversation et le titre sont
+simulés (aucun tour payant) ; les fiches viennent de la vraie route `/api/v2/fiches` de la prod, et le script vérifie
+qu'elles en viennent.
+- psup:26156 : section de l'école et devenir des 596 diplômés affichés ; ni ligne d'absence ni bloc « Après ».
+- psup:25821 : la ligne d'absence reste.
+- 0 erreur de la page, 0 erreur console.
+
+Non établi : ce témoin n'a pas été joué sur le déploiement précédent. Son URL rend 429 (protection Vercel). Ce qui
+discrimine, ce sont les mêmes contrôles joués sur le build local de main (6 échecs, section « Témoins »).
+
+## Témoin de prod mis à jour (22/11, variante B)
+
+La variante B de la fiche d'école est en ligne depuis le 22/11 à 17h07 (site `023360c6`, Vercel
+`dpl_DDzx2hSr3DM9wPJqPW56zbkHyKHk` ; moteur `aab8f6b2`, Railway `d8f208f8`). **L'ancien critère du témoin est caduc
+depuis cette heure-là.** Il cherchait la section en phrases `selon-ecole` et « Que deviennent les N diplômés », que la
+variante B remplace par des rubriques, et il refusait tout titre commençant par « APRÈS », ce qui attrape le nouveau
+bloc « Après le bachelor ». Rejoué tel quel sur clairiere.eu à 17h33 : 2 échecs sur 9. Le fond de B592 tenait pourtant,
+sans ligne d'absence et avec le devenir en chiffres.
+
+Le critère porte désormais sur le fond, sans lire de titre de section :
+- psup:26156 : aucun `.f-vide`, aucun texte « Pas encore de chiffres d'insertion », et le devenir présent en chiffres
+  (`[data-section="ecole-devenir"]`, au moins une part en %) ;
+- psup:25821 : la ligne d'absence reste ;
+- 0 erreur de la page, 0 erreur console.
+
+Discriminant, joué le 22/11 sur les vraies fiches de la route `/api/v2/fiches` de la prod :
+- sur le déploiement de main `960cdac5` (avant #192, `dpl_8yq95SwCSMgzAQ1ecHmX2BTcdov5`) : ROUGE, 3 échecs (`.f-vide` : 1,
+  texte d'absence présent, aucun devenir en chiffres). Capture dans `fautive-2026-11-22-960cdac5/` : le devenir des 596
+  diplômés, puis « Pas encore de chiffres d'insertion » juste en dessous, c'est-à-dire le défaut de la recette. Le
+  Chromium du harness passe le défi anti-robot de Vercel que curl ne passe pas (429) : le « non établi » du 21/11 est levé ;
+- sur https://clairiere.eu à 17h36 : VERT, 10 contrôles sur 10 (parts du devenir 8 % | 64 % | 28 %). Captures dans
+  `prod-2026-11-22-variante-b/`.
