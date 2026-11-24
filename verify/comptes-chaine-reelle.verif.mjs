@@ -117,7 +117,7 @@ try {
   psql(`CREATE DATABASE ${NOM}`)
   execFileSync("node", ["scripts/comptes/migrer.mjs"], { env: { ...process.env, DATABASE_URL: DB }, stdio: "pipe" })
   lancer("moteur", PY, [LANCEUR, MOTEUR_DIR, String(portMoteur)], MOTEUR_DIR, {
-    ORIENTIA_BASE_C_PATH: BASE_C, ORIENTIA_CERVEAU: "scaleway", ORIENTIA_VERIFICATEUR: "observation", ORIENTIA_ECHEANCE_S: "210", ORIENTIA_BILLET: "exige", ORIENTIA_BUDGET_JOUR_USD: "2",
+    ORIENTIA_BASE_C_PATH: BASE_C, ORIENTIA_CERVEAU: "mistral", ORIENTIA_CERVEAU_SECOURS: "scaleway", ORIENTIA_VERIFICATEUR: "observation", ORIENTIA_ECHEANCE_S: "210", ORIENTIA_BILLET: "exige", ORIENTIA_BUDGET_JOUR_USD: "2",
     ORIENTIA_ETAT_DIR: join(TRAVAIL, "etat"), ORIENTIA_SIGNALEMENTS_DIR: join(TRAVAIL, "etat"), ORIENTIA_API_KEY: CLE, CLAIRIERE_SITE_URL: BASE, ...SECRETS,
   })
   await attendre(`${MOTEUR}/health`)
