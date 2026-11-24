@@ -2,7 +2,7 @@
 
 Cette page explique quelles données Clairière garde sur vous, pourquoi, combien de temps, et qui les voit.
 
-Mise à jour le 15 novembre 2026.
+Mise à jour le 24 novembre 2026.
 
 ## 1. Qui est responsable
 
@@ -60,10 +60,10 @@ Une conversation où vous dites aller mal, ou où vous parlez de votre santé, n
 | Vercel | Héberger le site | Fonctions à Paris ; société aux États-Unis |
 | Stripe | Le paiement : il reçoit votre carte directement, et votre adresse e-mail | Irlande |
 | Brevo | Envoyer nos e-mails | France et Union européenne |
-| Scaleway | Rédiger les réponses de Claire | France |
-| Mistral AI | Comprendre la question, chercher les fiches, classer le sujet de la question, résumer vos conversations si la mémoire de Claire est activée, et rédiger la réponse si Scaleway est indisponible | Union européenne |
+| Mistral AI | Comprendre la question, chercher les fiches, rédiger les réponses de Claire, classer le sujet de la question, et résumer vos conversations si la mémoire de Claire est activée | Union européenne |
+| Scaleway | Rédiger la réponse si Mistral AI est indisponible | France |
 
-**Vos questions et les réponses passent par Scaleway et Mistral** le temps de vous répondre. Aucun des deux ne s'en sert pour entraîner un modèle. Scaleway déclare ne pas lire, réutiliser ni analyser leur contenu. Mistral peut garder le texte jusqu'à 30 jours pour détecter les abus, puis l'efface.
+**Vos questions et les réponses passent par Mistral, et par Scaleway si Mistral est indisponible,** le temps de vous répondre. Aucun des deux ne s'en sert pour entraîner un modèle. Scaleway déclare ne pas lire, réutiliser ni analyser leur contenu. Mistral peut garder le texte jusqu'à 30 jours pour détecter les abus, puis l'efface.
 
 **Ce que Claire a retenu de vous** (section 2) est envoyé avec chaque question à ces mêmes services, le temps de vous répondre, comme la question elle-même. Les résumés de vos conversations sont rédigés par Mistral AI, de la même façon.
 

@@ -9,7 +9,7 @@ Prestataires qui traitent des données pour le service :
 
 - **E-mails** : Sendinblue SAS (Brevo), 9-17 rue Salneuve, 75017 Paris.
 - **Paiement** : Stripe Payments Europe, Limited, One Wilton Park, Wilton Place, Dublin 2, D02 FX04, Irlande.
-- **Rédaction des réponses de Claire** : Scaleway SAS, 8 rue de la Ville-l'Évêque, 75008 Paris, et Mistral AI, 15 rue des Halles, 75001 Paris.
+- **Rédaction des réponses de Claire** : Mistral AI, 15 rue des Halles, 75001 Paris, et, si Mistral AI est indisponible, Scaleway SAS, 8 rue de la Ville-l'Évêque, 75008 Paris.
 
 ## Propriété intellectuelle
 
