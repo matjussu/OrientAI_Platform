@@ -23,7 +23,7 @@ type Vecteur = {
   ecole: unknown
   places_parcoursup: unknown
   etablissement: string
-  affichage: { titre: string; sous_titre: string; etiquette: string | null; bandeau: { valeur: string; libelle: string }[] }
+  affichage: { titre: string; sous_titre: string; lieu: string | null; etiquette: string | null; bandeau: { valeur: string; libelle: string }[] }
 }
 const VECTEURS: Vecteur[] = V.vecteurs
 
@@ -37,17 +37,18 @@ const f = (id: string) => fiche(VECTEURS.find((v) => v.id === id)!)
 const vu = (v: Vecteur) => {
   const g = fiche(v)
   const t = titreEcole(g.ecole!)
-  return { titre: t.titre, sous_titre: t.sous ?? "", etiquette: etiquetteReconnaissance(g.ecole!), bandeau: bandeau(g.ecole!, g).map(({ valeur, libelle }) => ({ valeur, libelle })) }
+  return { titre: t.titre, sous_titre: t.sous ?? "", lieu: t.lieu, etiquette: etiquetteReconnaissance(g.ecole!), bandeau: bandeau(g.ecole!, g).map(({ valeur, libelle }) => ({ valeur, libelle })) }
 }
 const ecarts = () => VECTEURS.filter((v) => JSON.stringify(vu(v)) !== JSON.stringify(v.affichage)).map((v) => v.id)
 
 afterEach(() => __sabotage(null))
 
-describe("vecteurs du contrat, version 3 (partagés avec le moteur)", () => {
-  it("18 vecteurs, tirés de la base des vecteurs du moteur", () => {
-    expect(VECTEURS.length).toBe(18)
+describe("vecteurs du contrat, bloc version 3, affichage version 4 (partagés avec le moteur)", () => {
+  it("21 vecteurs, tirés de la base des vecteurs du moteur, dont 3 diplômes délivrés par une autre école (B571)", () => {
+    expect(VECTEURS.length).toBe(21)
     expect(V._origine.base_sha_fichier).toBe("6c6761484548")
-    expect(VECTEURS.every((v) => (v.ecole as { version: string }).version === "2")).toBe(true)
+    expect(VECTEURS.every((v) => (v.ecole as { version: string }).version === "3")).toBe(true)
+    expect(VECTEURS.filter((v) => v.affichage.lieu !== null).map((v) => v.id).sort()).toEqual(["psup:43298", "univ:e3bd9db5c24", "univ:ebb1200083c"])
   })
   it.each(VECTEURS.map((v) => [v.id, v] as const))("%s : titre, intitulé, étiquette et bandeau exactement ceux de l'oracle", (_, v) => {
     expect(vu(v)).toEqual(v.affichage)
@@ -62,6 +63,7 @@ describe("vecteurs du contrat, version 3 (partagés avec le moteur)", () => {
     ["peu_suivi", ["univ:ed51e2fcf34"]],
     ["reserve_remplacee", ["psup:26443", "univ:e4293d13080"]],
     ["partiel_par_an", ["univ:eb39fbd029e"]],
+    ["lieu_efface", ["univ:ebb1200083c", "psup:43298", "univ:e3bd9db5c24"]],
   ])("levier %s : les vecteurs rougissent, dont %j", (levier, dont) => {
     expect(ecarts()).toEqual([])
     __sabotage(levier)

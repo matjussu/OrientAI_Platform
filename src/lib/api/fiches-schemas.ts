@@ -53,6 +53,8 @@ export const EcoleSchema = z
     mode: n(z.string()),
     titre: z.object({ type: n(z.string()), type_source: n(z.string()), libelle: z.string(), intitule: n(z.string()), precision: n(z.string()) }).passthrough(),
     reconnaissance: z.object({ vise: z.boolean(), grade: n(z.string()), rncp: n(z.string()), rncp_fin: n(z.string()) }).passthrough(),
+    // Contrat version 3 (B571, 24/11) : l'école qui délivre le diplôme quand ce n'est pas celle de la fiche.
+    delivre_par: n(z.object({ nom: z.string(), lieu: z.string() }).passthrough()),
     niveau: n(z.object({ entree_bac_plus: z.number(), sortie_bac_plus: z.number(), duree_ans: z.number() }).passthrough()),
     valeur: n(z.string()),
     valeur_reference: n(z.string()),
