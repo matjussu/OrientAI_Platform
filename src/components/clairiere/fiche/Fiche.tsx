@@ -169,6 +169,7 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer, racine
               {teb ? teb.titre : nom}
             </h3>
             {teb ? teb.sous && <p className="lieu-f">{teb.sous}</p> : etab && <p className="lieu-f">{etab}</p>}
+            {teb?.lieu && <p className="lieu-f">{teb.lieu}</p>}
             {etiqs.length > 0 && (
               <span className="etiqs">
                 {etiqs.map((e) =>

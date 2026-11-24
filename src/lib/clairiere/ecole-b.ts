@@ -49,7 +49,8 @@ export const MAL_CONNU =
  *   parcours_efface (B4) : la précision du parcours est ignorée ;
  *   peu_suivi (B5) : l'ancien « Peu suivi » ;
  *   reserve_remplacee (B2, 21/11 au soir) : sous 50 diplômés, l'effectif remplace la part non détaillée ;
- *   partiel_par_an (C1 v2) : un prix partiel est dit « par an en moyenne ».
+ *   partiel_par_an (C1 v2) : un prix partiel est dit « par an en moyenne » ;
+ *   lieu_efface (B571, affichage v4) : la ligne « Lieu de la formation » d'un diplôme délivré par une autre école disparaît.
  */
 let SABOTAGE: string | null = null
 export const __sabotage = (s: string | null) => {
@@ -71,9 +72,15 @@ export interface Tuile {
   large?: boolean
 }
 
-export function titreEcole(e: Ecole): { titre: string; sous: string | null } {
+/**
+ * Affichage version 4 (B571, contrat OrientIA version 3 du bloc, 24/11) : quand le diplôme est délivré par une autre école
+ * que celle de la fiche, le titre (`titre.libelle`, du moteur) le dit, et une ligne dit où la formation a lieu. Défaut
+ * relu le 19/11 (S-32) : « HEC : Master of Science and Technology », diplôme de l'École polytechnique ; 8 fiches.
+ */
+export function titreEcole(e: Ecole): { titre: string; sous: string | null; lieu: string | null } {
   const sous = [SABOTAGE === "parcours_efface" ? null : e.titre.precision, e.titre.intitule].filter(Boolean).join(", ")
-  return { titre: e.titre.libelle, sous: sous || null }
+  const lieu = e.delivre_par && SABOTAGE !== "lieu_efface" ? `Lieu de la formation : ${e.delivre_par.lieu}` : null
+  return { titre: e.titre.libelle, sous: sous || null, lieu }
 }
 
 /** Étiquette de reconnaissance (C7 v1) : ce que le grade change, pas le mot seul. */
