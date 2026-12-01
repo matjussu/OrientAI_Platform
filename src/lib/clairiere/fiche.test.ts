@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest"
 import { FicheSchema, type Fiche } from "@/lib/api/fiches-schemas"
 
 import {
-  CHOIX_DEFINITION_NON_SELECTIVE, METROPOLE, nomSource, admission, apres, ariaMentions, cout, etiquettes, mentions, noteSources, projeter, promo, tendance, vignette,
+  CHOIX_DEFINITION_NON_SELECTIVE, METROPOLE, TAUX_ACCES_MASTER, TAUX_ACCES_PSUP, nomSource, admission, apres, ariaMentions, cout, etiquettes, mentions, noteSources, projeter, promo, tendance, vignette,
 } from "./fiche"
 
 // Le contrat lui-même (vecteurs produits par scripts/refonte-clairiere/vecteurs_c5.py), jamais une copie tapée.
@@ -78,6 +78,14 @@ describe("C5-V1 : les textes de l'atelier 2.4 (Licence Informatique, Toulouse II
     expect([a.titre, a.taux, a.detail]).toEqual(["ADMISSION 2025", 45, "294 places pour 3 054 candidats"])
     expect(a.tendance!.hauteurs).toEqual([23, 25, 20])
   })
+  it("taux d'accès : la phrase Parcoursup de Matteo (16149), N remplacé par le taux de la fiche", () => {
+    const a = admission(f)!
+    expect(f.plateforme).toBe("parcoursup")
+    expect(a.phrase).toBe(
+      "Sur tous les candidats qui ont postulé à cette formation, 45 % ont reçu une proposition d'admission, ou en auraient reçu une s'ils n'étaient pas déjà partis ailleurs. Certains l'ont acceptée, d'autres l'ont refusée.",
+    )
+    expect(a.aria).toBe("Taux d'accès : 45 %")
+  })
   it("qui est admis", () => {
     const m = mentions(f)!
     expect(m.map((s) => [s.legende, s.valeur])).toEqual([["Sans mention", 49], ["AB", 34], ["B", 15], ["TB", 2]])
@@ -90,6 +98,26 @@ describe("C5-V1 : les textes de l'atelier 2.4 (Licence Informatique, Toulouse II
   })
   it("note des sources : les vrais noms (le droit d'inscription vient du tableau ministériel, pas de Service-public)", () => {
     expect(noteSources(f)).toBe("Parcoursup 2023 à 2025, Ministère de l'Enseignement supérieur, Service-public.fr")
+  })
+})
+
+describe("Taux d'accès : une phrase par plateforme (ordre 2026-12-01-0951)", () => {
+  const base = fiche("C5-V1")
+  const avec = (plateforme: Fiche["plateforme"], valeur: number): Fiche => ({ ...base, plateforme, rubriques: { ...base.rubriques, taux_acces: { ...base.rubriques.taux_acces!, valeur } } })
+  it("master (MonMaster, 16172) : rapportée aux candidatures", () => {
+    expect(admission(avec("monmaster", 12))!.phrase).toBe(TAUX_ACCES_MASTER.replace("N %", "12 %"))
+    expect(TAUX_ACCES_MASTER.startsWith("Sur toutes les candidatures reçues par cette formation")).toBe(true)
+  })
+  it("plateforme sans définition connue : le seul nom du chiffre, jamais la phrase d'une autre", () => {
+    for (const p of ["universite", "ecole"] as const) expect(admission(avec(p, 30))!.phrase).toBe("Taux d'accès")
+  })
+  it("chaque phrase porte « N % » une fois, et le texte rendu n'en garde aucun", () => {
+    for (const t of [TAUX_ACCES_PSUP, TAUX_ACCES_MASTER]) expect(t.split("N %").length).toBe(2)
+    for (const p of ["parcoursup", "monmaster"] as const) expect(admission(avec(p, 7))!.phrase).not.toContain("N %")
+  })
+  it("sans taux : ni phrase ni nom d'anneau", () => {
+    const sans = { ...base, rubriques: { ...base.rubriques, taux_acces: undefined } }
+    expect([admission(sans)!.phrase, admission(sans)!.aria]).toEqual([null, null])
   })
 })
 

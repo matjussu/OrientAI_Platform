@@ -30,7 +30,7 @@ const item = (id: string, instantane: Instantane): Item => ({ id, ajoute_le: "20
 
 describe("Mes possibilités : textes de l'atelier", () => {
   it("chiffres, avec et sans", () => {
-    expect(chiffres(LICENCE)).toBe("294 places · 45 % ont reçu une proposition")
+    expect(chiffres(LICENCE)).toBe("294 places · taux d'accès 45 %")
     expect(chiffres(INSA)).toBe(SANS_CHIFFRES)
     expect(SANS_CHIFFRES).toBe("Pas de chiffres Parcoursup ici")
     expect(chiffres({ ...LICENCE, taux_acces: null })).toBe("294 places")

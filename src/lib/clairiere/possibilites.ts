@@ -73,11 +73,14 @@ const nombre = (v: number | string) => (typeof v === "number" ? v.toLocaleString
 
 export const SANS_CHIFFRES = "Pas de chiffres Parcoursup ici"
 
-/** « 294 places · 45 % ont reçu une proposition » ; une moitié seule si l'autre manque ; texte de l'atelier sinon. */
+/**
+ * « 294 places · taux d'accès 45 % » ; une moitié seule si l'autre manque ; texte de l'atelier sinon. Le taux est dit
+ * « taux d'accès », sans explication (option A de Matteo, 16191, ordre 2026-12-01-0951) ; l'explication est sur la fiche.
+ */
 export function chiffres(i: Instantane): string {
   const parties = [
     i.places ? `${nombre(i.places.valeur)} places` : null,
-    i.taux_acces ? `${nombre(i.taux_acces.valeur)} % ont reçu une proposition` : null,
+    i.taux_acces ? `taux d'accès ${nombre(i.taux_acces.valeur)} %` : null,
   ].filter(Boolean)
   return parties.length ? parties.join(" · ") : SANS_CHIFFRES
 }

@@ -43,9 +43,9 @@ describe("note sous les cartes", () => {
     tableaux_remplaces: [],
   }) as unknown as Formations
   it("suit les chiffres affichés (2.3, 4.1 ; 3.4)", () => {
-    expect(noteChiffres(bloc(["places", "taux_acces"]))).toBe("Places et propositions : Parcoursup 2025.")
-    expect(noteChiffres(bloc(["places", "candidats_ont_postule", "taux_acces"]))).toBe("Places, candidats et propositions : Parcoursup 2025.")
-    expect(noteChiffres(bloc(["taux_acces"]))).toBe("Propositions : Parcoursup 2025.")
+    expect(noteChiffres(bloc(["places", "taux_acces"]))).toBe("Places et taux d'accès : Parcoursup 2025.")
+    expect(noteChiffres(bloc(["places", "candidats_ont_postule", "taux_acces"]))).toBe("Places, candidats et taux d'accès : Parcoursup 2025.")
+    expect(noteChiffres(bloc(["taux_acces"]))).toBe("Taux d'accès : Parcoursup 2025.")
     expect(noteChiffres(bloc([]))).toBeNull()
   })
 })

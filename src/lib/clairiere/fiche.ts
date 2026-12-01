@@ -136,8 +136,36 @@ export function tendance(f: Fiche): Tendance | null {
 export interface Admission {
   titre: string
   taux: number | null
+  /** Sous l'anneau : la phrase du taux d'accès, N remplacé par le taux de la fiche ; null sans taux. */
+  phrase: string | null
+  /** Nom de l'anneau pour les lecteurs d'écran (la phrase, lue juste après, porte l'explication) ; null sans taux. */
+  aria: string | null
   detail: string | null
   tendance: Tendance | null
+}
+
+/**
+ * Phrases du taux d'accès, mot pour mot, les mêmes que le moteur (OrientIA src/v2/outils.py, TAUX_ACCES_PSUP et
+ * TAUX_ACCES_MASTER, prod c9ede76b du 01/12). Parcoursup : validée par Matteo (Telegram 16149) ; master (MonMaster, le
+ * taux y est rapporté aux candidatures) : validée par Matteo (16172). Seul « N % » change. Elles remplacent « des
+ * candidats ont reçu une proposition », raccourci faux (ordre 2026-12-01-0951, option A de Matteo, 16191).
+ */
+export const TAUX_ACCES_PSUP =
+  "Sur tous les candidats qui ont postulé à cette formation, N % ont reçu une proposition d'admission, ou en auraient reçu une s'ils n'étaient pas déjà partis ailleurs. Certains l'ont acceptée, d'autres l'ont refusée."
+export const TAUX_ACCES_MASTER =
+  "Sur toutes les candidatures reçues par cette formation, N % ont reçu une proposition d'admission, ou en auraient reçu une si le candidat n'était pas déjà parti ailleurs. Certains l'ont acceptée, d'autres l'ont refusée."
+/**
+ * Plateforme dont on ne connaît pas la définition du taux (université, école, ou plateforme à venir) : pas de phrase
+ * d'une autre plateforme, le seul nom du chiffre, comme sur les cartes. Aucune fiche de ce genre ne porte de taux dans
+ * les fixtures de la route au 01/12 (espace univ : 0 sur 12) ; le cas est gardé pour qu'un taux nouveau ne soit jamais
+ * expliqué à tort.
+ */
+export const TAUX_ACCES_SANS_DEFINITION = "Taux d'accès"
+
+/** La phrase du taux d'accès de la fiche, par sa plateforme (le moteur choisit par l'espace : psup ou mm). */
+export function phraseTauxAcces(f: Fiche, taux: number): string {
+  const modele = f.plateforme === "parcoursup" ? TAUX_ACCES_PSUP : f.plateforme === "monmaster" ? TAUX_ACCES_MASTER : null
+  return modele ? modele.replace("N %", pctTexte(taux)) : TAUX_ACCES_SANS_DEFINITION
 }
 
 /**
@@ -156,7 +184,14 @@ export function admission(f: Fiche): Admission | null {
         : null
   if (taux === null && !detail) return null
   const session = r.taux_acces?.session ?? r.places?.session ?? null
-  return { titre: session ? `ADMISSION ${session}` : "ADMISSION", taux, detail, tendance: taux !== null ? tendance(f) : null }
+  return {
+    titre: session ? `ADMISSION ${session}` : "ADMISSION",
+    taux,
+    phrase: taux !== null ? phraseTauxAcces(f, taux) : null,
+    aria: taux !== null ? `Taux d'accès : ${pctTexte(taux)}` : null,
+    detail,
+    tendance: taux !== null ? tendance(f) : null,
+  }
 }
 
 // ---------------- Qui est admis ----------------
