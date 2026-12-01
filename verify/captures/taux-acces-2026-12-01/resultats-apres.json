@@ -1,0 +1,118 @@
+{
+  "cartes-ordi": {
+    "legendes_cartes": [
+      "places",
+      "taux d'accès",
+      "places",
+      "taux d'accès",
+      "places",
+      "taux d'accès",
+      "Voir sa fiche Parcoursup"
+    ],
+    "notes": [
+      "Places et taux d'accès : Parcoursup 2025."
+    ],
+    "phrase_fiche": [],
+    "anneau": [],
+    "frise": [],
+    "ont_recu_hors_phrase": 0,
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "cartes-tel": {
+    "legendes_cartes": [
+      "places",
+      "taux d'accès",
+      "places",
+      "taux d'accès",
+      "places",
+      "taux d'accès",
+      "Voir sa fiche Parcoursup"
+    ],
+    "notes": [
+      "Places et taux d'accès : Parcoursup 2025."
+    ],
+    "phrase_fiche": [],
+    "anneau": [],
+    "frise": [],
+    "ont_recu_hors_phrase": 0,
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "fiche-ordi": {
+    "legendes_cartes": [
+      "places",
+      "taux d'accès",
+      "places",
+      "taux d'accès",
+      "places",
+      "taux d'accès",
+      "Voir sa fiche Parcoursup"
+    ],
+    "notes": [
+      "Places et taux d'accès : Parcoursup 2025."
+    ],
+    "phrase_fiche": [
+      "Sur tous les candidats qui ont postulé à cette formation, 45 % ont reçu une proposition d'admission, ou en auraient reçu une s'ils n'étaient pas déjà partis ailleurs. Certains l'ont acceptée, d'autres l'ont refusée."
+    ],
+    "anneau": [
+      "Taux d'accès : 45 %"
+    ],
+    "frise": [],
+    "ont_recu_hors_phrase": 0,
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "fiche-tel": {
+    "legendes_cartes": [
+      "places",
+      "taux d'accès",
+      "places",
+      "taux d'accès",
+      "places",
+      "taux d'accès",
+      "Voir sa fiche Parcoursup"
+    ],
+    "notes": [
+      "Places et taux d'accès : Parcoursup 2025."
+    ],
+    "phrase_fiche": [
+      "Sur tous les candidats qui ont postulé à cette formation, 45 % ont reçu une proposition d'admission, ou en auraient reçu une s'ils n'étaient pas déjà partis ailleurs. Certains l'ont acceptée, d'autres l'ont refusée."
+    ],
+    "anneau": [
+      "Taux d'accès : 45 %"
+    ],
+    "frise": [],
+    "ont_recu_hors_phrase": 0,
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "possibilites-ordi": {
+    "legendes_cartes": [],
+    "notes": [],
+    "phrase_fiche": [],
+    "anneau": [],
+    "frise": [
+      "294 places · taux d'accès 45 %",
+      "148 places · taux d'accès 32 %",
+      "102 places · taux d'accès 40 %"
+    ],
+    "ont_recu_hors_phrase": 0,
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "possibilites-tel": {
+    "legendes_cartes": [],
+    "notes": [],
+    "phrase_fiche": [],
+    "anneau": [],
+    "frise": [
+      "294 places · taux d'accès 45 %",
+      "148 places · taux d'accès 32 %",
+      "102 places · taux d'accès 40 %"
+    ],
+    "ont_recu_hors_phrase": 0,
+    "deborde": false,
+    "erreurs_console": []
+  }
+}
