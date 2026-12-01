@@ -32,7 +32,7 @@ const MOTEUR_HEALTH = process.env.PONT_MOTEUR_HEALTH ?? "https://orientia-api-pr
 const ECRAN = { width: 1280, height: 860 }
 const ATTENTE_MAX_MS = 270_000 // la route coupe à 240 s, le moteur à 210 s (/health de prod, limite_tour, lu le 01/12)
 const VERSION_FRAICHE_MS = 10 * 60_000
-const GESTES = new Set(["ouvrir", "question", "toucher", "retour", "defiler", "regarder", "fermer-rouvrir", "possibilites", "offres", "inscrire", "supprimer", "arreter", "version", "compte"])
+const GESTES = new Set(["ouvrir", "question", "toucher", "retour", "defiler", "regarder", "fermer-rouvrir", "possibilites", "offres", "inscrire", "supprimer", "arreter", "version", "compte", "relecture-off"])
 
 // ---------------------------------------------------------------------------------------------------------------- arguments
 function lireArguments(argv) {
@@ -275,9 +275,15 @@ function prochainNumero(dossier) {
   return n.length ? Math.max(...n) + 1 : 1
 }
 
+/** Une adresse e-mail ne sort jamais : ni dans le texte, ni dans les captures (la page Mon compte l'affiche, compte `ines` du 01/12). */
+const ADRESSE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g
+// Levier `PONT_SABOTAGE=adresses` : plus rien n'est masqué, et le contrôle d'après (aucun « @ » en sortie) doit rougir.
+const SANS_MASQUE = process.env.PONT_SABOTAGE === "adresses"
+const masquerAdresses = (t) => (SANS_MASQUE ? t : t.replace(ADRESSE, "[adresse masquée]"))
+
 async function capturer(page, dossier, nom) {
   const f = join(dossier, `${String(prochainNumero(dossier)).padStart(3, "0")}-${nom}.png`)
-  await page.screenshot({ path: f })
+  await page.screenshot({ path: f, mask: SANS_MASQUE ? [] : [page.getByText(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/), page.locator("input[type=email]")], maskColor: "#14352A" })
   return f
 }
 
@@ -395,6 +401,32 @@ async function lireMoi(page) {
 /** Ce qu'on peut montrer de `/api/v1/moi` : jamais l'adresse. */
 const moiSansAdresse = (m) => ({ connecte: m.connecte, offre: m.offre, reste: m.reste, retour_le: m.retour_le, pause: m.pause, mineur: m.mineur, onboarding: m.onboarding, prenom: m.prenom, classe: m.classe, voie: m.voie, relecture: m.relecture, relecture_montree: m.relecture_montree, fin_le: m.fin_le })
 
+/**
+ * Éteint « Aider à améliorer Claire » et le vérifie au serveur, jamais à l'écran. Compte `ines` du 01/12 : la case s'affichait
+ * cochée, le clic est parti, et /api/v1/moi disait encore `relecture: true` 1,5 s après (cause supposée, non établie : clic
+ * avant que React ne branche la case, la page étant rendue par le serveur). D'où : la case doit d'abord montrer l'état que
+ * le serveur rend (signe que la page est branchée et à jour), puis on clique, puis on attend le serveur ; trois essais.
+ */
+async function eteindreRelecture(page) {
+  if (!page.url().startsWith(BASE)) await allerA(page, "/")
+  for (let essai = 1; essai <= 3; essai++) {
+    const moi = await lireMoi(page)
+    if (!moi.relecture) return { essais: essai - 1 }
+    await allerA(page, "/compte")
+    const bascule = page.getByRole("switch", { name: /Aider à améliorer Claire/ })
+    await bascule.waitFor({ state: "visible", timeout: 20_000 })
+    await page.waitForFunction(() => document.readyState === "complete")
+    await page.waitForTimeout(1500 * essai)
+    if ((await bascule.getAttribute("aria-checked")) !== "true") continue
+    await bascule.click()
+    const fin = Date.now() + 10_000
+    while (Date.now() < fin && (await lireMoi(page)).relecture) await page.waitForTimeout(500)
+  }
+  const moi = await lireMoi(page)
+  if (moi.relecture) throw new Error("la relecture est encore active après 3 essais de décochage")
+  return { essais: 3 }
+}
+
 async function inscrire(page, dossier, etat) {
   for (const c of ["email", "naissance", "classe", "voie", "prenom"]) if (typeof opts[c] !== "string") throw new Refus(`inscrire demande --${c}`)
   if (!/^\d{4}-\d{2}-\d{2}$/.test(opts.naissance)) throw new Refus("--naissance au format AAAA-MM-JJ")
@@ -438,15 +470,7 @@ async function inscrire(page, dossier, etat) {
 
   // Fin de l'inscription sans rien choisir ni payer : retour à l'accueil.
   await allerA(page, "/")
-  // La case « Aider à améliorer Claire » (page Mon compte) : décochée si elle est montrée, pour que rien ne soit copié en relecture.
-  await allerA(page, "/compte")
-  const bascule = page.getByRole("switch", { name: /Aider à améliorer Claire/ })
-  if (await bascule.isVisible().catch(() => false)) {
-    if ((await bascule.getAttribute("aria-checked")) === "true") {
-      await bascule.click()
-      await page.waitForTimeout(1500)
-    }
-  }
+  await eteindreRelecture(page)
   const moi = await lireMoi(page)
   resultat.compte = moiSansAdresse(moi)
   if (!moi.connecte) throw new Error("inscription finie mais /api/v1/moi dit non connecté")
@@ -499,8 +523,8 @@ async function principal() {
     }
     resultat.url = page.url()
     const ecran = await lireEcran(page)
-    resultat.texte = ecran.texte
-    resultat.elements = libellesNumerotes(ecran.elements)
+    resultat.texte = masquerAdresses(ecran.texte)
+    resultat.elements = libellesNumerotes(ecran.elements).map(masquerAdresses)
     resultat.capture = await capturer(page, dossier, resultat.erreur ? `${geste}-echec` : geste)
     if (resultat.erreur === null) resultat.ok = true
   } finally {
@@ -517,7 +541,7 @@ async function principal() {
 
 /** Joue un geste et rend la page sur laquelle l'élève se trouve ensuite. */
 async function jouer(geste, page, ctx, dossier, etat) {
-    const ouvreLeSite = ["ouvrir", "fermer-rouvrir", "possibilites", "offres", "inscrire", "supprimer"].includes(geste)
+    const ouvreLeSite = ["ouvrir", "fermer-rouvrir", "possibilites", "offres", "inscrire", "supprimer", "relecture-off"].includes(geste)
     if (!ouvreLeSite && !page.url().startsWith(BASE)) throw new Refus("le site n'est pas ouvert pour ce persona : geste ouvrir d'abord")
     switch (geste) {
       case "ouvrir": {
@@ -592,6 +616,10 @@ async function jouer(geste, page, ctx, dossier, etat) {
         break
       }
       case "regarder":
+        break
+      case "relecture-off":
+        resultat.relecture = await eteindreRelecture(page)
+        resultat.compte = moiSansAdresse(await lireMoi(page))
         break
       case "compte":
         // Ce que le serveur sait du compte (offre, questions restantes, retour le samedi, pause), jamais l'adresse.

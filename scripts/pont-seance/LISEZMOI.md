@@ -27,6 +27,7 @@ node scripts/pont-seance/pont.mjs <geste> --persona <id> --sortie <dossier> [--e
 | `retour` | bouton retour du navigateur | gratuit |
 | `defiler [bas\|haut]` | fait défiler d'environ un écran | gratuit |
 | `regarder` | ne touche à rien, relit l'écran | gratuit |
+| `relecture-off` | éteint « Aider à améliorer Claire » et le vérifie au serveur (3 essais) ; `inscrire` l'appelle | gratuit, écrit en base |
 | `compte` | relit `/api/v1/moi` (offre, questions restantes, retour le samedi, pause), sans l'adresse, dans `compte` | gratuit |
 | `fermer-rouvrir` | ferme l'onglet et revient sur le site. Même navigateur, donc même session | gratuit |
 | `possibilites` | ouvre Mes possibilités par le menu | gratuit |
@@ -85,4 +86,6 @@ Classes : Seconde, Première, Terminale, BTS, BUT, Prépa, Licence 1, Licence 2,
   `~/.local/state/clairiere-pont`, en droits 700.
 - **Gestes refusés** : tout ce qui n'est pas Retour, Annuler ou Fermer sur `/paiement` (aucun paiement validé), la
   déconnexion (elle perdrait la session), la suppression du compte hors du geste `supprimer`.
-- Aucune adresse ni aucun code dans la sortie. Le fichier du code est effacé dès sa lecture.
+- Aucune adresse ni aucun code dans la sortie. Les adresses e-mail sont masquées dans `texte`, `elements` et les
+  captures (la page Mon compte et l'écran du code les affichent). Levier `PONT_SABOTAGE=adresses` : plus rien n'est
+  masqué, pour vérifier que le contrôle (aucun « @ » en sortie) rougit. Le fichier du code est effacé dès sa lecture.
