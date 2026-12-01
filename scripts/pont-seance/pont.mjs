@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url"
 
 import { chromium } from "@playwright/test"
 
-import { choisirElement, gesteInterdit } from "./regles.mjs"
+import { choisirElement, gesteInterdit, libellesNumerotes } from "./regles.mjs"
 
 const ICI = dirname(fileURLToPath(import.meta.url))
 const BASE = (process.env.PONT_BASE ?? "https://clairiere.eu").replace(/\/$/, "")
@@ -32,7 +32,7 @@ const MOTEUR_HEALTH = process.env.PONT_MOTEUR_HEALTH ?? "https://orientia-api-pr
 const ECRAN = { width: 1280, height: 860 }
 const ATTENTE_MAX_MS = 270_000 // la route coupe à 240 s, le moteur à 210 s (/health de prod, limite_tour, lu le 01/12)
 const VERSION_FRAICHE_MS = 10 * 60_000
-const GESTES = new Set(["ouvrir", "question", "toucher", "retour", "defiler", "regarder", "fermer-rouvrir", "possibilites", "offres", "inscrire", "supprimer", "arreter", "version"])
+const GESTES = new Set(["ouvrir", "question", "toucher", "retour", "defiler", "regarder", "fermer-rouvrir", "possibilites", "offres", "inscrire", "supprimer", "arreter", "version", "compte"])
 
 // ---------------------------------------------------------------------------------------------------------------- arguments
 function lireArguments(argv) {
@@ -208,10 +208,34 @@ async function lireEcran(page) {
         return n.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP
       },
     })
+    /**
+     * Texte rogné par un parent en overflow hidden ou clip : invisible, comme les chiffres d'un compteur animé dont un seul
+     * se montre (écran des offres, témoin du 01/12). On s'arrête au premier conteneur qui défile : ce qui en sort se lit en
+     * défilant, et la réponse entière doit rester dans `texte`.
+     */
+    const rogne = (n) => {
+      const plage = document.createRange()
+      plage.selectNodeContents(n)
+      const r = plage.getBoundingClientRect()
+      if (r.width < 1 || r.height < 1) return true
+      for (let a = n.parentElement; a && a !== document.body; a = a.parentElement) {
+        const s = getComputedStyle(a)
+        const ox = s.overflowX
+        const oy = s.overflowY
+        if ([ox, oy].some((o) => o === "auto" || o === "scroll")) return false
+        if ([ox, oy].some((o) => o === "hidden" || o === "clip")) {
+          const b = a.getBoundingClientRect()
+          const largeur = Math.min(r.right, b.right) - Math.max(r.left, b.left)
+          const hauteur = Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top)
+          if (largeur < 1 || hauteur < r.height / 2) return true
+        }
+      }
+      return false
+    }
     while (marche.nextNode()) {
       const n = marche.currentNode
       const el = n.parentElement
-      if (!visible(el)) continue
+      if (!visible(el) || rogne(n)) continue
       const b = blocDe(el)
       const t = n.textContent.replace(/\s+/g, " ").trim()
       if (b === bloc && lignes.length) lignes[lignes.length - 1] += " " + t
@@ -233,7 +257,7 @@ async function lireEcran(page) {
       const nom = (el.getAttribute("aria-label") || el.innerText || el.getAttribute("placeholder") || el.getAttribute("title") || el.querySelector("img[alt]")?.alt || "").replace(/\s+/g, " ").trim()
       if (!nom) continue
       el.setAttribute("data-pont", String(i))
-      elements.push({ i: i++, libelle: nom.slice(0, 120), desactive: el.disabled === true || el.getAttribute("aria-disabled") === "true" })
+      elements.push({ i: i++, libelle: nom.slice(0, 120).trim(), desactive: el.disabled === true || el.getAttribute("aria-disabled") === "true" })
     }
     return { texte: lignes.join("\n"), elements }
   })
@@ -276,29 +300,34 @@ async function allerA(page, chemin) {
 
 // ---------------------------------------------------------------------------------------------------------------- attente d'une réponse
 /**
- * Suit un tour : la requête du flux, les phrases et étapes affichées pendant l'attente (avec leur seconde), une capture à chaque
- * phrase nouvelle (8 au plus), puis la fin du flux et l'écran posé. `depart` est l'heure de l'envoi.
+ * Suit un tour : la requête du flux, les lignes affichées pendant l'attente (étapes et phrases de silence) avec leur seconde
+ * depuis l'envoi, puis la fin du flux et l'écran posé. Seules les zones d'annonce les plus intérieures comptent : la zone qui
+ * englobe toute la conversation répéterait la question et l'avertissement à chaque ligne (constaté au témoin du 01/12).
+ * Une capture par ligne nouvelle, 12 au plus ; les phrases de silence sont toujours capturées. `depart` est l'heure de l'envoi.
  */
+const SILENCE = /^(Claire travaille encore|Cette question lui demande|Claire termine)/
 async function suivreTour(page, dossier, depart, flux) {
-  const vues = new Set()
-  let fini = false
   const lireAttente = () =>
     page
-      .evaluate(() =>
-        [...document.querySelectorAll("[role=status], [aria-live]")]
-          .filter((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
-          .map((e) => e.innerText.replace(/\s+/g, " ").trim())
-          .filter(Boolean),
-      )
+      .evaluate(() => {
+        const zones = [...document.querySelectorAll("[role=status], [aria-live]")].filter((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
+        return zones
+          .filter((z) => !zones.some((autre) => autre !== z && z.contains(autre)))
+          .flatMap((z) => z.innerText.split("\n"))
+          .map((l) => l.replace(/\s+/g, " ").trim())
+          .filter(Boolean)
+      })
       .catch(() => [])
+  const vues = new Set(await lireAttente())
+  let fini = false
   const surveiller = (async () => {
     while (!fini) {
       for (const t of await lireAttente()) {
-        if (vues.has(t)) continue
+        if (fini || vues.has(t)) continue
         vues.add(t)
         const s = Math.round((Date.now() - depart) / 100) / 10
         resultat.attente.push({ s, texte: t })
-        if (resultat.captures_attente.length < 8) resultat.captures_attente.push(await capturer(page, dossier, `attente-${Math.round(s)}s`).catch(() => null))
+        if (resultat.captures_attente.length < 12 || SILENCE.test(t)) resultat.captures_attente.push(await capturer(page, dossier, `attente-${Math.round(s)}s`).catch(() => null))
       }
       await new Promise((r) => setTimeout(r, 500))
     }
@@ -312,6 +341,7 @@ async function suivreTour(page, dossier, depart, flux) {
     }
     await Promise.race([reponse.finished(), new Promise((_, ko) => setTimeout(() => ko(new Error(`pas de fin de flux en ${ATTENTE_MAX_MS / 1000} s`)), ATTENTE_MAX_MS - (Date.now() - depart)))])
     resultat.flux.fin_s = Math.round((Date.now() - depart) / 100) / 10
+    fini = true // ce qui s'affiche après le flux est la réponse, pas l'attente
     // Après le flux, le site rend encore la réponse (titre, sources) : on attend que plus rien ne s'annonce en attente.
     const finPose = Date.now() + 20_000
     while (Date.now() < finPose && (await lireAttente()).some((t) => /Claire (travaille|termine|cherche|lit|regarde|compare|note)|Je (cherche|lis|retrouve|compare|regarde|note|utilise)/.test(t))) await page.waitForTimeout(500)
@@ -322,7 +352,14 @@ async function suivreTour(page, dossier, depart, flux) {
   }
 }
 
-const estFlux = (r) => r.url().includes("/api/v1/ask/stream") && r.request().method() === "POST"
+const estRequeteFlux = (q) => q.url().includes("/api/v1/ask/stream") && q.method() === "POST"
+const estFlux = (r) => estRequeteFlux(r.request())
+/**
+ * Le départ d'une question se constate par la requête, pas par la réponse : avant de répondre, le relais réserve le tour et
+ * assemble la mémoire, et les en-têtes ont mis plus de 15 s à revenir sur une première question de conversation (témoin du
+ * 01/12, question 3 : partie, le budget du moteur a bougé, mais aucune réponse en 15 s). La réponse s'attend jusqu'à la limite.
+ */
+const attendreFlux = (page) => page.waitForResponse(estFlux, { timeout: ATTENTE_MAX_MS })
 
 // ---------------------------------------------------------------------------------------------------------------- inscription
 async function attendreCode(fichier) {
@@ -463,7 +500,7 @@ async function principal() {
     resultat.url = page.url()
     const ecran = await lireEcran(page)
     resultat.texte = ecran.texte
-    resultat.elements = ecran.elements.map((e) => (e.desactive ? `${e.libelle} (inactif)` : e.libelle))
+    resultat.elements = libellesNumerotes(ecran.elements)
     resultat.capture = await capturer(page, dossier, resultat.erreur ? `${geste}-echec` : geste)
     if (resultat.erreur === null) resultat.ok = true
   } finally {
@@ -499,12 +536,17 @@ async function jouer(geste, page, ctx, dossier, etat) {
           await page.waitForTimeout(300)
         }
         if ((await champ.inputValue()) !== texte) throw new Error("le champ de question ne garde pas le texte")
-        const flux = page.waitForResponse(estFlux, { timeout: 15_000 })
+        const requete = page.waitForRequest(estRequeteFlux, { timeout: 15_000 })
+        const flux = attendreFlux(page)
         const depart = Date.now()
         const envoyer = page.getByRole("button", { name: /^Envoyer/ }).last()
         if (await envoyer.isEnabled().catch(() => false)) await envoyer.click()
         else await champ.press("Enter")
-        await suivreTour(page, dossier, depart, flux.catch(() => Promise.reject(new Error("aucune question n'est partie en 15 s"))))
+        await requete.catch(() => {
+          flux.catch(() => {})
+          throw new Error("aucune question n'est partie en 15 s")
+        })
+        await suivreTour(page, dossier, depart, flux)
         break
       }
       case "toucher": {
@@ -523,12 +565,13 @@ async function jouer(geste, page, ctx, dossier, etat) {
           break
         }
         // Un toucher peut envoyer une question (une suggestion de l'accueil, par exemple) : on suit alors le tour.
-        const flux = page.waitForResponse(estFlux, { timeout: 4000 }).catch(() => null)
+        const requete = page.waitForRequest(estRequeteFlux, { timeout: 4000 }).catch(() => null)
+        const flux = attendreFlux(page)
+        flux.catch(() => {})
         const pagesAvant = ctx.pages().length
         const depart = Date.now()
         await page.locator(`[data-pont="${choix.i}"]`).click({ timeout: 10_000 })
-        const r = await flux
-        if (r) await suivreTour(page, dossier, depart, Promise.resolve(r))
+        if (await requete) await suivreTour(page, dossier, depart, flux)
         else await poser(page)
         // Un lien qui ouvre un onglet : l'élève y passe.
         if (ctx.pages().length > pagesAvant) {
@@ -549,6 +592,10 @@ async function jouer(geste, page, ctx, dossier, etat) {
         break
       }
       case "regarder":
+        break
+      case "compte":
+        // Ce que le serveur sait du compte (offre, questions restantes, retour le samedi, pause), jamais l'adresse.
+        resultat.compte = moiSansAdresse(await lireMoi(page))
         break
       case "fermer-rouvrir": {
         // L'élève ferme l'onglet et revient sur le site : même navigateur, donc même session et même stockage local.

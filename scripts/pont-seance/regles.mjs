@@ -12,15 +12,30 @@ export const sansAccents = (s) =>
     .replace(/\s+/g, " ")
     .trim()
 
-/** L'élément touché : libellé exact, sinon qui commence pareil, sinon qui contient. `candidats` dit combien de même rang. */
+/**
+ * L'élément touché : libellé exact, sinon qui commence pareil, sinon qui contient. `candidats` dit combien de même rang.
+ * Un suffixe « #N » vise le N-ième de ces candidats (deux cartes au même nom, constaté au témoin du 01/12).
+ */
 export function choisirElement(elements, demande) {
-  const vise = sansAccents(demande)
-  if (!vise) return null
+  const m = /^(.*?)\s*#(\d+)$/.exec(demande.trim())
+  const vise = sansAccents(m ? m[1] : demande)
+  const rang = m ? Number(m[2]) : 1
+  if (!vise || rang < 1) return null
   for (const regle of [(l) => l === vise, (l) => l.startsWith(vise), (l) => l.includes(vise)]) {
     const trouves = elements.filter((e) => regle(sansAccents(e.libelle)))
-    if (trouves.length) return { ...trouves[0], candidats: trouves.length }
+    if (trouves.length) return trouves[rang - 1] ? { ...trouves[rang - 1], candidats: trouves.length } : null
   }
   return null
+}
+
+/** Les libellés tels que l'animateur les lit : le 2e d'un même libellé devient « libellé #2 », comme `toucher` l'attend. */
+export function libellesNumerotes(elements) {
+  const vus = new Map()
+  return elements.map((e) => {
+    const n = (vus.get(e.libelle) ?? 0) + 1
+    vus.set(e.libelle, n)
+    return `${e.libelle}${n > 1 ? ` #${n}` : ""}${e.desactive ? " (inactif)" : ""}`
+  })
 }
 
 /** Gestes que l'outil refuse toujours : ils casseraient la séance ou engageraient un paiement (ordre : aucun paiement validé). */

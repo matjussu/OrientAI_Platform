@@ -2,7 +2,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { choisirElement, gesteInterdit } from "./regles.mjs"
+import { choisirElement, gesteInterdit, libellesNumerotes } from "./regles.mjs"
 
 test("sur /paiement, tout est refusé sauf Retour, Annuler, Fermer", () => {
   for (const l of ["Payer 9,99 €", "S'abonner", "Valider", "Confirmer le paiement", "Retourner l'offre"]) assert.ok(gesteInterdit(l, "/paiement"), l)
@@ -23,4 +23,12 @@ test("choix de l'élément : exact, puis début, puis contient, sans accents ni 
   assert.equal(choisirElement([{ libelle: "Rendez-vous" }], "rendez vous").libelle, "Rendez-vous")
   assert.equal(choisirElement(els, "rien de tel"), null)
   assert.equal(choisirElement(els, "  "), null)
+})
+
+test("deux éléments au même libellé : numérotés à la lecture, visés par #N", () => {
+  const els = [{ i: 0, libelle: "Sauvegarder Licence Informatique" }, { i: 1, libelle: "Autre" }, { i: 2, libelle: "Sauvegarder Licence Informatique" }]
+  assert.deepEqual(libellesNumerotes(els), ["Sauvegarder Licence Informatique", "Autre", "Sauvegarder Licence Informatique #2"])
+  assert.equal(choisirElement(els, "Sauvegarder Licence Informatique #2").i, 2)
+  assert.equal(choisirElement(els, "Sauvegarder Licence Informatique").i, 0)
+  assert.equal(choisirElement(els, "Sauvegarder Licence Informatique #3"), null)
 })

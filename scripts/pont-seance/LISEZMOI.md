@@ -27,6 +27,7 @@ node scripts/pont-seance/pont.mjs <geste> --persona <id> --sortie <dossier> [--e
 | `retour` | bouton retour du navigateur | gratuit |
 | `defiler [bas\|haut]` | fait défiler d'environ un écran | gratuit |
 | `regarder` | ne touche à rien, relit l'écran | gratuit |
+| `compte` | relit `/api/v1/moi` (offre, questions restantes, retour le samedi, pause), sans l'adresse, dans `compte` | gratuit |
 | `fermer-rouvrir` | ferme l'onglet et revient sur le site. Même navigateur, donc même session | gratuit |
 | `possibilites` | ouvre Mes possibilités par le menu | gratuit |
 | `offres` | ouvre l'écran des offres tel que l'ouvre la carte du mur (`/offres?depuis=mur`), sans rien choisir | gratuit |
@@ -50,12 +51,15 @@ interdit).
 
 - `capture` : PNG de l'écran à la fin du geste, rangé dans `<sortie>/<persona>/NNN-<geste>.png`. Les numéros suivent
   l'ordre des gestes. Un échec donne `NNN-<geste>-echec.png`.
-- `texte` : le texte visible, dans l'ordre du document, un bloc par ligne. Ce qui est caché ou transparent n'y figure
-  pas. Les champs vides donnent `[champ : <exemple>]`.
-- `attente` (question) : les phrases et étapes affichées pendant l'attente, avec leur seconde depuis l'envoi. Il y a
-  une capture par phrase nouvelle, 8 au plus, dans `captures_attente`. `flux` donne le statut HTTP et la seconde de
-  fin du flux.
-- `elements` : les libellés touchables visibles, à relier au « TOUCHE: » du persona.
+- `texte` : le texte visible, dans l'ordre du document, un bloc par ligne. Ce qui est caché, transparent ou rogné n'y
+  figure pas. Ce qui sort d'une zone qui défile y reste : une réponse longue est entière. Les champs vides donnent
+  `[champ : <exemple>]`.
+- `attente` (question) : chaque ligne nouvelle des zones d'annonce (étapes, phrases de silence), avec sa seconde depuis
+  l'envoi, jusqu'à la fin du flux. Une capture par ligne nouvelle, 12 au plus, et toujours pour les phrases de silence,
+  dans `captures_attente`. `flux` donne le statut HTTP et la seconde de fin du flux. Le départ de la question se
+  constate par la requête (15 s au plus) ; la réponse s'attend jusqu'à 270 s.
+- `elements` : les libellés touchables visibles, à relier au « TOUCHE: » du persona. Deux éléments au même libellé
+  donnent « libellé » puis « libellé #2 » : `toucher "libellé #2"` vise le second.
 - `version` : moteur (`/health` de prod : version, `src_v2_sha`, consigne, base, cerveau) et site (commit et
   déploiement servis par le domaine, lus chez Vercel). Relue à `ouvrir` et `inscrire`, sinon gardée 10 minutes.
 
