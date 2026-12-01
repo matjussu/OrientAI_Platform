@@ -1,0 +1,118 @@
+{
+  "cartes-ordi": {
+    "legendes_cartes": [
+      "places",
+      "ont reçu une proposition",
+      "places",
+      "ont reçu une proposition",
+      "places",
+      "ont reçu une proposition",
+      "Voir sa fiche Parcoursup"
+    ],
+    "notes": [
+      "Places et propositions : Parcoursup 2025."
+    ],
+    "phrase_fiche": [],
+    "anneau": [],
+    "frise": [],
+    "ont_recu_hors_phrase": 3,
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "cartes-tel": {
+    "legendes_cartes": [
+      "places",
+      "ont reçu une proposition",
+      "places",
+      "ont reçu une proposition",
+      "places",
+      "ont reçu une proposition",
+      "Voir sa fiche Parcoursup"
+    ],
+    "notes": [
+      "Places et propositions : Parcoursup 2025."
+    ],
+    "phrase_fiche": [],
+    "anneau": [],
+    "frise": [],
+    "ont_recu_hors_phrase": 3,
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "fiche-ordi": {
+    "legendes_cartes": [
+      "places",
+      "ont reçu une proposition",
+      "places",
+      "ont reçu une proposition",
+      "places",
+      "ont reçu une proposition",
+      "Voir sa fiche Parcoursup"
+    ],
+    "notes": [
+      "Places et propositions : Parcoursup 2025."
+    ],
+    "phrase_fiche": [
+      "des candidats ont reçu une proposition"
+    ],
+    "anneau": [
+      "45 % des candidats ont reçu une proposition"
+    ],
+    "frise": [],
+    "ont_recu_hors_phrase": 3,
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "fiche-tel": {
+    "legendes_cartes": [
+      "places",
+      "ont reçu une proposition",
+      "places",
+      "ont reçu une proposition",
+      "places",
+      "ont reçu une proposition",
+      "Voir sa fiche Parcoursup"
+    ],
+    "notes": [
+      "Places et propositions : Parcoursup 2025."
+    ],
+    "phrase_fiche": [
+      "des candidats ont reçu une proposition"
+    ],
+    "anneau": [
+      "45 % des candidats ont reçu une proposition"
+    ],
+    "frise": [],
+    "ont_recu_hors_phrase": 3,
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "possibilites-ordi": {
+    "legendes_cartes": [],
+    "notes": [],
+    "phrase_fiche": [],
+    "anneau": [],
+    "frise": [
+      "294 places · 45 % ont reçu une proposition",
+      "148 places · 32 % ont reçu une proposition",
+      "102 places · 40 % ont reçu une proposition"
+    ],
+    "ont_recu_hors_phrase": 3,
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "possibilites-tel": {
+    "legendes_cartes": [],
+    "notes": [],
+    "phrase_fiche": [],
+    "anneau": [],
+    "frise": [
+      "294 places · 45 % ont reçu une proposition",
+      "148 places · 32 % ont reçu une proposition",
+      "102 places · 40 % ont reçu une proposition"
+    ],
+    "ont_recu_hors_phrase": 3,
+    "deborde": false,
+    "erreurs_console": []
+  }
+}

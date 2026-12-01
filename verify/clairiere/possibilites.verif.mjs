@@ -93,7 +93,7 @@ const items = (p) => p.evaluate(() => JSON.parse(localStorage.getItem("orientai_
   // Barre d'un an (PASS) : le nom seul dans la barre, le lieu et les chiffres sur une ligne sous elle (Matteo 12823).
   const pass = o.locator(".frise-p button.barre.sante")
   check((await pass.locator("span").count()) === 0 && (await pass.textContent()) === "PASS", "ordi, un an : la barre ne porte que le nom")
-  const sous = o.locator(".frise-p span", { hasText: "Université de Lille · 1\u202F200 places · 18 % ont reçu une proposition" })
+  const sous = o.locator(".frise-p span", { hasText: "Université de Lille · 1\u202F200 places · taux d'accès 18 %" })
   check((await sous.count()) === 1 && (await sous.evaluate((e) => getComputedStyle(e).gridColumn)) === "2 / 8", "ordi, un an : lieu et chiffres sur une ligne, sur toute la largeur du couloir")
   check((await sous.evaluate((e) => e.getBoundingClientRect().height)) < 20, "ordi, un an : la ligne tient sur une ligne")
 

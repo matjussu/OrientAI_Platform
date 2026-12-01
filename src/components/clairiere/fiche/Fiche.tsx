@@ -224,12 +224,12 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer, racine
             <div className="f-acces">
               {adm.taux !== null && (
                 // Dégradé dans fiche-ouverture.css : l'anneau s'y remplit jusqu'à --taux à l'ouverture (ordinateur).
-                <div className="anneau" style={{ "--taux": `${adm.taux}%` } as CSSProperties} role="img" aria-label={`${adm.taux} % des candidats ont reçu une proposition`}>
+                <div className="anneau" style={{ "--taux": `${adm.taux}%` } as CSSProperties} role="img" aria-label={adm.aria ?? undefined}>
                   <b>{adm.taux} %</b>
                 </div>
               )}
               <div>
-                {adm.taux !== null && <p>des candidats ont reçu une proposition</p>}
+                {adm.phrase && <p>{adm.phrase}</p>}
                 {adm.detail && <small>{adm.detail}</small>}
                 {adm.tendance && (
                   <>

@@ -8,15 +8,17 @@ import type { FormationBloc, Formations } from "@/lib/api/forme-schemas"
 import { typographie } from "./corps"
 
 /**
- * Chiffres d'une carte, dans cet ordre, chacun s'il est dans la trame : places, candidats, proposition (accord Jarvis
+ * Chiffres d'une carte, dans cet ordre, chacun s'il est dans la trame : places, candidats, taux d'accès (accord Jarvis
  * 15/10 23h30, point 4 : 2.3 et 4.1 montrent places et proposition, 3.4 les trois). `candidats_ont_postule` est porté
  * par 128 cartes sur 411 des trames réelles (trames_v2f_72.jsonl, relevé du 15/10). La règle du README de l'atelier
- * (« les 3 chiffres choisis par le code selon la question ») arrive au lot 2 avec C5.
+ * (« les 3 chiffres choisis par le code selon la question ») arrive au lot 2 avec C5. Le taux est dit « taux d'accès »,
+ * sans explication (option A de Matteo, 16191, ordre 2026-12-01-0951) : « ont reçu une proposition » était un raccourci
+ * faux ; l'explication est sur la fiche.
  */
 const FAITS = [
   { champ: "places", legende: "places", note: "places" },
   { champ: "candidats_ont_postule", legende: "candidats", note: "candidats" },
-  { champ: "taux_acces", legende: "ont reçu une proposition", note: "propositions" },
+  { champ: "taux_acces", legende: "taux d'accès", note: "taux d'accès" },
 ] as const
 
 const NBSP = " "
@@ -49,7 +51,7 @@ export function faits(f: FormationBloc): Fait[] {
  */
 export const compacte = (nombreDeCartes: number) => nombreDeCartes <= 2
 
-/** « Places, candidats et propositions : Parcoursup 2025. » : les chiffres affichés et leur session, ou null. */
+/** « Places, candidats et taux d'accès : Parcoursup 2025. » : les chiffres affichés et leur session, ou null. */
 export function noteChiffres(formations: Formations): string | null {
   const sessions = new Set<string>()
   const montres = new Set<string>()
