@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url"
 
 import { chromium } from "@playwright/test"
 
-import { choisirElement, gesteInterdit, libellesNumerotes } from "./regles.mjs"
+import { choisirElement, gesteInterdit, libellesNumerotes, masquerStripe, verrouillerSaisie } from "./regles.mjs"
 
 const ICI = dirname(fileURLToPath(import.meta.url))
 const BASE = (process.env.PONT_BASE ?? "https://clairiere.eu").replace(/\/$/, "")
@@ -32,7 +32,7 @@ const MOTEUR_HEALTH = process.env.PONT_MOTEUR_HEALTH ?? "https://orientia-api-pr
 const ECRAN = { width: 1280, height: 860 }
 const ATTENTE_MAX_MS = 270_000 // la route coupe à 240 s, le moteur à 210 s (/health de prod, limite_tour, lu le 01/12)
 const VERSION_FRAICHE_MS = 10 * 60_000
-const GESTES = new Set(["ouvrir", "question", "toucher", "retour", "defiler", "regarder", "fermer-rouvrir", "possibilites", "offres", "inscrire", "supprimer", "arreter", "version", "compte", "relecture-off"])
+const GESTES = new Set(["lire-session-paiement", "ouvrir", "question", "toucher", "retour", "defiler", "regarder", "fermer-rouvrir", "possibilites", "offres", "inscrire", "supprimer", "arreter", "version", "compte", "relecture-off"])
 
 // ---------------------------------------------------------------------------------------------------------------- arguments
 function lireArguments(argv) {
@@ -539,9 +539,93 @@ async function principal() {
   }
 }
 
+// ---------------------------------------------------------------------------------------------------------------- session de paiement
+/**
+ * `lire-session-paiement` (ordre 2026-12-02-2000, go de Jarvis après lecture du code) : prouver, sans rien payer, que la page
+ * de paiement monte les champs de carte de Stripe pour le Pack Mon Master, avec le montant, la devise et le libellé lus DANS la
+ * session, et pas dans /v1/offres. Le site crée la session à l'arrivée sur /paiement (ParcoursRoute.tsx, POST
+ * /api/v1/paiement/session) ; ses champs de carte sont des cadres Stripe dans notre page (`ui_mode: "elements"`, stripe.ts) :
+ * il n'y a pas de page de carte hébergée chez Stripe. Le geste :
+ * - refuse sans `--compte-de-test <persona>` égal à `--persona`, et refuse un compte non connecté, non gratuit ou non majeur ;
+ * - pose le choix « pack » comme le fait le clic sur « Choisir le pack » (sessionStorage, CLE_CHOIX_OFFRE), puis verrouille
+ *   toute saisie (regles.mjs, verrouillerSaisie) AVANT d'ouvrir /paiement : aucun clic, aucune frappe, ni dans la page ni dans
+ *   un cadre Stripe. Il ne recharge pas la page : une arrivée, une session ;
+ * - lit, sans rien envoyer, les réponses de Stripe et de notre route, et n'en sort que l'hôte, le chemin, le statut et les
+ *   champs utiles, identifiants et secrets masqués (masquerStripe).
+ */
+async function lireSessionPaiement(page) {
+  if (!opts["compte-de-test"] || opts["compte-de-test"] !== opts.persona)
+    throw new Refus("lire-session-paiement crée une vraie session de paiement : --compte-de-test <persona>, égal à --persona, est requis")
+  await allerA(page, "/")
+  const moi = await lireMoi(page)
+  if (!moi.connecte || moi.offre !== "gratuit" || moi.mineur !== false)
+    throw new Refus(`compte refusé pour ce geste : connecté, gratuit et majeur requis (lu : ${JSON.stringify(moiSansAdresse(moi))})`)
+  const stripe = []
+  const site = []
+  const erreurs = []
+  const lectures = []
+  page.on("console", (m) => m.type() === "error" && erreurs.push(masquerStripe(m.text()).slice(0, 300)))
+  page.on("pageerror", (e) => erreurs.push(masquerStripe(String(e)).slice(0, 300)))
+  page.on("requestfailed", (r) => erreurs.push(masquerStripe(`échec réseau : ${new URL(r.url()).host}${new URL(r.url()).pathname} ${r.failure()?.errorText ?? ""}`)))
+  page.on("response", (r) => {
+    const u = new URL(r.url())
+    const chemin = masquerStripe(u.pathname)
+    if (u.host === HOTE && u.pathname.startsWith("/api/v1/paiement")) site.push({ methode: r.request().method(), chemin, statut: r.status() })
+    if (/(^|\.)stripe\.(com|network)$/.test(u.host) && !/\.(js|css|woff2?|png|svg)$/.test(u.pathname)) {
+      const entree = { methode: r.request().method(), hote: u.host, chemin, statut: r.status() }
+      stripe.push(entree)
+      if ((r.headers()["content-type"] ?? "").includes("json"))
+        lectures.push(r.json().then((j) => (entree.extrait = extraitStripe(j))).catch(() => {}))
+    }
+  })
+  await page.evaluate(() => sessionStorage.setItem("clairiere_choix_offre", JSON.stringify({ offre: "pack", accord: false })))
+  verrouillerSaisie(page)
+  const debut = Date.now()
+  await allerA(page, "/paiement?depuis=mur")
+  // Les champs de carte : un cadre de Stripe monté et visible dans la page (StripeCadre.tsx).
+  const monte = await page
+    .waitForFunction(() => [...document.querySelectorAll("iframe")].some((f) => /stripe/.test(f.src || f.name) && f.getBoundingClientRect().height > 20), null, { timeout: 60_000 })
+    .then(() => true)
+    .catch(() => false)
+  await page.waitForTimeout(3000)
+  await Promise.all(lectures)
+  const cadres = await page.evaluate(() =>
+    [...document.querySelectorAll("iframe")].filter((f) => /stripe/.test(f.src || f.name)).map((f) => ({ hote: new URL(f.src || "about:blank").host, titre: f.title, hauteur: Math.round(f.getBoundingClientRect().height) })),
+  )
+  resultat.paiement = {
+    champs_montes: monte,
+    duree_montage_s: Math.round((Date.now() - debut) / 100) / 10,
+    cadres_stripe: cadres,
+    sessions_creees: site.filter((x) => x.methode === "POST" && /\/session$/.test(x.chemin) && x.statut === 200).length,
+    site,
+    stripe,
+    erreurs,
+  }
+  return page
+}
+
+/** Les champs utiles d'une réponse de Stripe : montants, devise, libellés, mode, moyens de paiement, tout ce qui parle de « managed ». */
+function extraitStripe(j) {
+  const sortie = {}
+  const garder = /^(livemode|currency|amount_total|amount_subtotal|total|subtotal|due|amount|unit_amount|name|description|product_name|display_name|payment_method_types|ordered_payment_method_types|mode|status|ui_mode|managed_payments|enabled|account_country|business_name|message|code|type)$/
+  const parcourir = (o, chemin, profondeur) => {
+    if (profondeur > 7 || o === null || typeof o !== "object") return
+    for (const [k, v] of Object.entries(o)) {
+      const c = chemin ? `${chemin}.${k}` : k
+      if (Object.keys(sortie).length >= 150) return
+      const valeur = (x) => (typeof x === "string" ? masquerStripe(x).slice(0, 200) : x)
+      if (/managed/i.test(k) || (typeof v === "string" && /managed/i.test(v))) sortie[c] = typeof v === "object" && v !== null ? masquerStripe(JSON.stringify(v)).slice(0, 1000) : valeur(v)
+      else if (garder.test(k) && (v === null || typeof v !== "object" || Array.isArray(v))) sortie[c] = Array.isArray(v) ? v.slice(0, 12).map(valeur) : valeur(v)
+      if (typeof v === "object") parcourir(v, c, profondeur + 1)
+    }
+  }
+  parcourir(j, "", 0)
+  return sortie
+}
+
 /** Joue un geste et rend la page sur laquelle l'élève se trouve ensuite. */
 async function jouer(geste, page, ctx, dossier, etat) {
-    const ouvreLeSite = ["ouvrir", "fermer-rouvrir", "possibilites", "offres", "inscrire", "supprimer", "relecture-off"].includes(geste)
+    const ouvreLeSite = ["lire-session-paiement", "ouvrir", "fermer-rouvrir", "possibilites", "offres", "inscrire", "supprimer", "relecture-off"].includes(geste)
     if (!ouvreLeSite && !page.url().startsWith(BASE)) throw new Refus("le site n'est pas ouvert pour ce persona : geste ouvrir d'abord")
     switch (geste) {
       case "ouvrir": {
@@ -640,6 +724,10 @@ async function jouer(geste, page, ctx, dossier, etat) {
           await page.waitForURL(/\/mes-possibilites/, { timeout: 20_000 }).catch(() => {})
           await poser(page)
         } else await allerA(page, "/mes-possibilites")
+        break
+      }
+      case "lire-session-paiement": {
+        page = await lireSessionPaiement(page)
         break
       }
       case "offres": {

@@ -35,6 +35,7 @@ node scripts/pont-seance/pont.mjs <geste> --persona <id> --sortie <dossier> [--e
 | `inscrire --email <a> --naissance AAAA-MM-JJ --classe <c> --voie <v> --prenom <p>` | crée le compte (voir plus bas) | gratuit, écrit en base |
 | `supprimer` | supprime le compte depuis sa propre session, puis vérifie que la session ne marche plus | gratuit, écrit en base |
 | `arreter` | ferme le navigateur du persona, sans toucher au compte | gratuit |
+| `lire-session-paiement --compte-de-test <persona>` | ouvre /paiement pour le pack, attend les champs de carte de Stripe et lit, sans rien saisir ni cliquer (verrou `verrouillerSaisie`, témoin `PONT_SABOTAGE=garde_saisie`), ce que Stripe rend pour la session : montant, devise, libellé, mode, moyens de paiement, dans `paiement`. Identifiants et secrets masqués. Refusé sans le drapeau égal au persona, ou sur un compte non gratuit ou mineur | crée une session de paiement réelle, qui expire seule ; rien en base pour un majeur |
 | `version` | relit seulement la version servie (moteur et site) | gratuit |
 
 Une suite de gestes `toucher` peut ajouter une formation à Mes possibilités, ouvrir une fiche ou reprendre une

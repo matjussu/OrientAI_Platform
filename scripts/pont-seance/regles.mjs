@@ -47,3 +47,41 @@ export function gesteInterdit(libelle, chemin) {
   if (/supprimer (mon|le|votre) compte/.test(l)) return "la suppression du compte passe par le geste supprimer"
   return null
 }
+
+/**
+ * Verrou « aucune saisie » du geste `lire-session-paiement` (ordre 2026-12-02-2000) : sur /paiement, le pont ne saisit dans
+ * aucun champ et ne clique sur rien. Toute action Playwright d'écriture (clavier, souris, clic, saisie, case) lève une erreur,
+ * sur la page, sur son cadre principal et ses cadres (donc aussi ceux de Stripe), et sur tout locator : les méthodes sont
+ * remplacées sur les prototypes, qui ne servent qu'à ce geste (un processus par geste). Lire (evaluate, screenshot,
+ * waitFor...) reste permis. Levier `PONT_SABOTAGE=garde_saisie` : le verrou ne pose rien, et regles.test.mjs doit rougir.
+ * Limite : un `page.evaluate` peut toujours toucher le DOM ; le geste n'en écrit aucun qui le fasse.
+ */
+export const ACTIONS_INTERDITES = ["click", "dblclick", "tap", "fill", "type", "press", "pressSequentially", "check", "uncheck", "setChecked", "selectOption", "setInputFiles", "clear", "hover", "focus", "dragTo", "dragAndDrop", "dispatchEvent", "selectText"]
+export function verrouillerSaisie(page) {
+  if (process.env.PONT_SABOTAGE === "garde_saisie") return page
+  const refus = (quoi) => () => {
+    throw new Error(`saisie interdite sur ce geste : ${quoi}`)
+  }
+  const poser = (objet, noms, prefixe) => {
+    if (!objet) return
+    for (const n of noms) if (typeof objet[n] === "function") Object.defineProperty(objet, n, { value: refus(`${prefixe}.${n}`), configurable: true })
+  }
+  poser(page, ACTIONS_INTERDITES, "page")
+  poser(page.keyboard, ["type", "press", "insertText", "down", "up"], "clavier")
+  poser(page.mouse, ["click", "dblclick", "down", "up", "wheel", "move"], "souris")
+  poser(page.touchscreen, ["tap"], "tactile")
+  const cadre = page.mainFrame?.()
+  if (cadre) poser(Object.getPrototypeOf(cadre), ACTIONS_INTERDITES, "cadre")
+  const loc = page.locator?.("body")
+  if (loc) poser(Object.getPrototypeOf(loc), ACTIONS_INTERDITES, "locator")
+  return page
+}
+
+/** Ce qu'on peut sortir d'une réponse de Stripe : ni identifiant de session, ni secret, ni adresse. */
+export function masquerStripe(t) {
+  return String(t)
+    .replace(/\b(cs|pi|pm|seti|cus|ppage|elements_session|price|prod|pk|sk|rk|whsec)_(live|test)_[A-Za-z0-9_]+/g, "$1_$2_[masqué]")
+    .replace(/\b(cs|pi|pm|seti|cus|price|prod)_[A-Za-z0-9]{10,}/g, "$1_[masqué]")
+    .replace(/_secret_[A-Za-z0-9]+/g, "_secret_[masqué]")
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[adresse masquée]")
+}
