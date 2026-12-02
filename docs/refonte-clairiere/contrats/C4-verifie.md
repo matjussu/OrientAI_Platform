@@ -39,7 +39,9 @@ recherches_vides: { outil, filtres, libelle, note }[]
 
 - Badge : « Vérifié sur N fiche(s) » / « Vérifié dans N source(s) officielle(s) » (comptes existants, inchangés).
 - Panneau : résumé « N chiffres de cette réponse retrouvés dans les données officielles. », puis, dans cet ordre et
-  seulement si non vides : CHERCHÉ SANS RÉSULTAT, FICHES LUES (FICHE LUE au singulier), PAGES OFFICIELLES (PAGE
+  seulement si non vides : CHERCHÉ SANS RÉSULTAT, FORMATIONS CONSULTÉES (FORMATION CONSULTÉE au singulier ; « FICHES LUES »
+  et « FICHE LUE » jusqu'au 02/12, renommées sur décision de Matteo 16308, les maquettes et le vecteur gardant l'ancien
+  texte, renommage déclaré dans reponse.test.ts), PAGES OFFICIELLES (PAGE
   OFFICIELLE au singulier), INFORMATIONS DE CLAIRIÈRE. Nos pages (provenance « Clairière ») ne sont pas des pages
   officielles (décision de Matteo 12886, 16/10) : elles vont dans la dernière section et ne comptent pas dans le badge.
   La trame ne change pas (le moteur émet déjà `provenance`) ; `pages_procedure` garde son sens, il est lu par le site

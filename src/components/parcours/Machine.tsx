@@ -796,7 +796,9 @@ export class Machine extends Component {
        du serveur (moi.quota_semaine, moi.retour_le), comme la carte du mur (Mur.tsx, phraseRetour) ; l'atelier, sans serveur, garde le texte de Matteo. */
     const moi_ = this.props.reel?.moi;
     const jour_retour = moi_?.retour_le ? new Intl.DateTimeFormat('fr-FR', { weekday: 'long', timeZone: 'Europe/Paris' }).format(new Date(moi_.retour_le)) : null;
-    v.txt_rester_sous = !this.props.reel ? '5 nouvelles questions samedi' : (moi_?.quota_semaine ? moi_.quota_semaine + ' nouvelles questions' : 'De nouvelles questions') + (jour_retour ? ' ' + jour_retour : ' bientôt');
+    /* B816 (02/12) : un compte qui n'est pas en gratuit (Premium, pack) n'a pas de retour de questions (retour_le nul par conception,
+       CONTRACT.md section 6) : pas de ligne, plutôt que « 5 nouvelles questions bientôt ». « bientôt » reste le repli d'un `moi` gratuit sans date. */
+    v.txt_rester_sous = !this.props.reel ? '5 nouvelles questions samedi' : moi_ && moi_.connecte && moi_.offre !== 'gratuit' ? '' : (moi_?.quota_semaine ? moi_.quota_semaine + ' nouvelles questions' : 'De nouvelles questions') + (jour_retour ? ' ' + jour_retour : ' bientôt');
     v.salut = s.ctx === 'mur' ? 'Continuer maintenant' : s.ctx === 'compte' ? 'Votre abonnement' : prenom ? 'Bienvenue, ' + prenom + '.' : 'Bienvenue.';
     v.sous_titre = 'Choisissez votre abonnement :';
     v.sous_titre_t = v.sous_titre;
