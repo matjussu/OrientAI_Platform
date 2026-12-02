@@ -30,7 +30,7 @@ import { fluxAvecReprise } from "@/lib/clairiere/attente-tour"
 import { lireMemoireDuTour, type DoneMemoire } from "@/lib/clairiere/memoire-tour"
 import { lent, RYTHME } from "@/lib/clairiere/mouvement"
 import { DoneClairiereSchema, modeleReponse } from "@/lib/clairiere/reponse"
-import { RythmeEtapes } from "@/lib/clairiere/rythme-etapes"
+import { cedeSaPlace, RythmeEtapes } from "@/lib/clairiere/rythme-etapes"
 import { comptesOuverts } from "@/lib/comptes/interrupteur"
 import { askOrientiaStream, realSSEStream } from "@/lib/orientia-stream-client"
 import { QUITTER_APPAREIL } from "@/lib/clairiere/effacement"
@@ -206,7 +206,7 @@ export function ToursProvider({ children }: { children: ReactNode }) {
       v.abort = controller
       v.rythme?.arreter()
       const k = lent()
-      const r = new RythmeEtapes<EtapeAffichee>({ pas: RYTHME.pasEtape * k, pasPresse: RYTHME.pasEtapePresse * k, poser: () => poser(cid, { etapes: r.visibles }) })
+      const r = new RythmeEtapes<EtapeAffichee>({ pas: RYTHME.pasEtape * k, pasPresse: RYTHME.pasEtapePresse * k, cede: cedeSaPlace, poser: () => poser(cid, { etapes: r.visibles }) })
       v.rythme = r
       controller.signal.addEventListener("abort", () => r.arreter())
 
@@ -217,7 +217,7 @@ export function ToursProvider({ children }: { children: ReactNode }) {
       try {
         for await (const e of ouvrir(controller.signal)) {
           if (premiere && !titre && e.type !== "error" && e.type !== "mur") titre = demanderTitre(question, tourCle, cid)
-          if (e.type === "etape") r.ajouter({ n: e.n ?? r.recues.length + 1, texte: e.texte, fin: null })
+          if (e.type === "etape") r.ajouter({ n: e.n ?? r.recues.length + 1, texte: e.texte, fin: null, ...(e.outil ? { outil: e.outil } : {}) })
           else if (e.type === "etape_fin") {
             if (typeof e.n === "number") r.finir(e.n, e.texte || null)
           } else if (e.type === "sources") sources = [...e.sources]

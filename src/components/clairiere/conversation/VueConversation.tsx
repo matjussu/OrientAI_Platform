@@ -21,6 +21,7 @@ import { useSuiviFil, type Suivi } from "./use-suivi-fil"
 import type { Variante } from "./Reponse"
 import { ViewTransition } from "../ViewTransition"
 import { COURBES, DUREES } from "@/lib/clairiere/mouvement"
+import { etapesMontrees } from "@/lib/clairiere/rythme-etapes"
 
 /**
  * Lecture d'une conversation (atelier : 2.1 Conv-1-attente, 2.2 Conv-2C-reponse, ordinateur et téléphone). Balisage
@@ -31,6 +32,8 @@ export interface EtapeAffichee {
   texte: string
   /** Phrase de fin de l'outil (« 14 formations trouvées »), vide si le moteur n'en donne pas. */
   fin: string | null
+  /** Outil du moteur ; « redaction » cède sa place et n'est jamais cochée (rythme-etapes.ts, `etapesMontrees`). */
+  outil?: string
 }
 
 /** Repli des étapes à l'arrivée de la réponse (prototype : grille 1fr à 0fr et fondu, 240 ms, courbe de sortie). */
@@ -49,8 +52,9 @@ function useRepli(plie: boolean) {
   return ref
 }
 
-export function Etapes({ etapes, enCours, plie = false }: { etapes: EtapeAffichee[]; enCours: boolean; plie?: boolean }) {
+export function Etapes({ etapes: recues, enCours, plie = false }: { etapes: EtapeAffichee[]; enCours: boolean; plie?: boolean }) {
   const ref = useRepli(plie)
+  const etapes = etapesMontrees(recues, enCours)
   return (
     <ol className="etapes" ref={ref}>
       {etapes.map((e, i) => {
