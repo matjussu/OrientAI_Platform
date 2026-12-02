@@ -7,7 +7,7 @@ import type { Fiche as FicheRoute, SelonUniversite } from "@/lib/api/fiches-sche
 import { etablissementLisible, nomLisible } from "@/lib/panneau/noms"
 import {
   admission, apres, ariaMentions, cout, etiquettes, libellePlateforme, lieuCarte, mentions, noteSources, selonEcole, selonUniversite,
-  promo, vignette,
+  promo, SURTITRE_FICHE, vignette,
 } from "@/lib/clairiere/fiche"
 
 import { useRebond } from "../use-rebond"
@@ -148,7 +148,7 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer, racine
     >
       {tel && <div aria-hidden="true" inert={inerte} style={{ alignSelf: "center", width: "38px", height: "5px", borderRadius: "9px", background: "#DAD5C6", marginTop: "10px", ...SANS_DEFILEMENT }} />}
       <div className="fiche-tete" inert={inerte} style={tel ? { padding: "4px 8px 0 20px", ...SANS_DEFILEMENT } : undefined}>
-        <span className="sur">FICHE FORMATION</span>
+        <span className="sur">{SURTITRE_FICHE}</span>
         <button ref={fermerRef} className="ico" type="button" aria-label="Fermer la fiche" style={tel ? { width: "44px", height: "44px", color: "#1F3D2B" } : { color: "#1F3D2B" }} onClick={fermer}>
           <Svg>
             <path d="M6 6l12 12M18 6L6 18" />

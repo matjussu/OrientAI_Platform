@@ -1,0 +1,86 @@
+{
+  "fiche-ordi": {
+    "surtitre": [
+      "FICHE FORMATION"
+    ],
+    "badge": [
+      "D'après 4 fiches officielles"
+    ],
+    "sections": [],
+    "fiche_visible": [
+      "D'après 4 fiches officielles",
+      "Voir sa fiche Parcoursup",
+      "FICHE FORMATION"
+    ],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "fiche-tel": {
+    "surtitre": [
+      "FICHE FORMATION"
+    ],
+    "badge": [
+      "D'après 4 fiches officielles"
+    ],
+    "sections": [],
+    "fiche_visible": [
+      "D'après 4 fiches officielles",
+      "Voir sa fiche Parcoursup",
+      "FICHE FORMATION"
+    ],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "reponse-ordi": {
+    "surtitre": [],
+    "badge": [
+      "D'après 3 sources officielles"
+    ],
+    "sections": [],
+    "fiche_visible": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "reponse-tel": {
+    "surtitre": [],
+    "badge": [
+      "D'après 3 sources officielles"
+    ],
+    "sections": [],
+    "fiche_visible": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "verifie-ordi": {
+    "surtitre": [],
+    "badge": [
+      "D'après 4 fiches officielles"
+    ],
+    "sections": [
+      "FICHES LUES",
+      "PAGES OFFICIELLES"
+    ],
+    "fiche_visible": [
+      "D'après 4 fiches officielles",
+      "FICHES LUES"
+    ],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "verifie-tel": {
+    "surtitre": [],
+    "badge": [
+      "D'après 4 fiches officielles"
+    ],
+    "sections": [
+      "FICHES LUES",
+      "PAGES OFFICIELLES"
+    ],
+    "fiche_visible": [
+      "D'après 4 fiches officielles",
+      "FICHES LUES"
+    ],
+    "deborde": false,
+    "erreurs_console": []
+  }
+}

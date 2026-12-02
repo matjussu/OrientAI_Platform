@@ -33,6 +33,12 @@ const pctTexte = (v: number | string) => `${nombre(v)}\u00a0%`
 
 // ---------------- En-tête ----------------
 
+/**
+ * Le mot « fiche » ne dit rien à un élève (Matteo, 02/12) : le surtitre du panneau dit ce qu'on regarde. Ordre de Jarvis
+ * (go C, Matteo 16305 ; mots validés, 16308). Les noms de documents officiels (« Fiche Parcoursup »…) restent.
+ */
+export const SURTITRE_FICHE = "LA FORMATION"
+
 export interface Etiquette {
   texte: string
 }

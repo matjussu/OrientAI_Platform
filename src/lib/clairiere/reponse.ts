@@ -148,7 +148,9 @@ const pagesOfficielles = (v: NonNullable<DoneClairiere["verification"]>) =>
 const pagesClairiere = (v: NonNullable<DoneClairiere["verification"]>) => (v.pages ?? []).filter((p) => p.provenance === PROVENANCE_CLAIRIERE)
 
 /**
- * Libellé du badge (« D'après 4 fiches officielles », « D'après 3 sources officielles »), ou null. Décision de Matteo 14059
+ * Libellé du badge (« D'après les données officielles de 4 formations », « D'après 3 sources officielles »), ou null.
+ * « fiches » est devenu « les données officielles de N formation(s) » (le mot « fiche » ne dit rien à un élève ; mots
+ * validés par Matteo, 16308). Les sources et les informations de Clairière ne changent pas. Décision de Matteo 14059
  * (02/11) : « Vérifié » promettait une garantie que le moteur ne donne plus quand le vérificateur est en observation
  * (OrientIA docs/verificateur/CONCEPTION-observation.md, section 5 bis) ; même libellé dans les deux modes. Le panneau
  * (« N chiffres retrouvés ») ne change pas. Seules nos
@@ -157,7 +159,7 @@ const pagesClairiere = (v: NonNullable<DoneClairiere["verification"]>) => (v.pag
  */
 export function badgeVerifie(v: DoneClairiere["verification"]): string | null {
   if (!v) return null
-  if (v.fiches >= 1) return `D'après ${pluriel(v.fiches, "fiche")} officielle${v.fiches > 1 ? "s" : ""}`
+  if (v.fiches >= 1) return `D'après les données officielles de ${pluriel(v.fiches, "formation")}`
   const n = pagesOfficielles(v)
   if (n >= 1) return `D'après ${pluriel(n, "source")} officielle${n > 1 ? "s" : ""}`
   if (pagesClairiere(v).length) return "D'après les informations de Clairière"
@@ -191,7 +193,8 @@ export function panneauVerifie(v: NonNullable<DoneClairiere["verification"]>): P
   const fiches = v.fiches_lues ?? []
   if (fiches.length)
     sections.push({
-      titre: fiches.length > 1 ? "FICHES LUES" : "FICHE LUE",
+      // « FICHE(S) LUE(S) » de l'atelier, renommée (Matteo 16308) ; « PAGES OFFICIELLES » reste celle des pages web.
+      titre: fiches.length > 1 ? "FORMATIONS CONSULTÉES" : "FORMATION CONSULTÉE",
       lignes: fiches.map((f) => ({
         titre: f.etablissement ?? f.formation,
         sous: [f.formation, f.commune, f.session].filter(Boolean).join(" · "),

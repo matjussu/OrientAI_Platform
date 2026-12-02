@@ -107,6 +107,14 @@ describe("C3 drapeau", () => {
 
 type AffichageC4 = { resume: string; sections: string[]; lignes: { titre: string; sous: string; lien: boolean }[] }
 
+/**
+ * Renommage déclaré (Matteo 16308 : le mot « fiche » ne dit rien à un élève). Le vecteur C4 garde le texte des maquettes de
+ * l'atelier, dont vecteurs-contrats.mjs le dérive, et il est un contrat partagé : le moteur en garde une copie et épingle la
+ * même empreinte (OrientIA tests/api/test_clairiere.py:32). Le site affiche les nouveaux titres ; seuls ceux-ci changent.
+ */
+const RENOMMAGE_SECTIONS: Record<string, string> = { "FICHES LUES": "FORMATIONS CONSULTÉES", "FICHE LUE": "FORMATION CONSULTÉE" }
+const sectionsAffichees = (sections: string[]) => sections.map((s) => RENOMMAGE_SECTIONS[s] ?? s)
+
 describe("C4 Vérifié", () => {
   const C4 = vecteurs("C4-verifie.json")
   for (const id of Object.keys(C4)) {
@@ -117,7 +125,7 @@ describe("C4 Vérifié", () => {
       const a = v.affichage as AffichageC4
       const p = modeleReponse("Réponse.", done(v)).verifie!
       expect(p.resume).toBe(a.resume)
-      expect(p.sections.map((s) => s.titre)).toEqual(a.sections)
+      expect(p.sections.map((s) => s.titre)).toEqual(sectionsAffichees(a.sections))
       expect(p.sections.flatMap((s) => s.lignes.map(({ titre, sous, lien }) => ({ titre, sous, lien })))).toEqual(a.lignes)
     })
   }

@@ -1,0 +1,76 @@
+{
+  "fiche-ordi": {
+    "surtitre": [
+      "LA FORMATION"
+    ],
+    "badge": [
+      "D'après les données officielles de 4 formations"
+    ],
+    "sections": [],
+    "fiche_visible": [
+      "Voir sa fiche Parcoursup"
+    ],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "fiche-tel": {
+    "surtitre": [
+      "LA FORMATION"
+    ],
+    "badge": [
+      "D'après les données officielles de 4 formations"
+    ],
+    "sections": [],
+    "fiche_visible": [
+      "Voir sa fiche Parcoursup"
+    ],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "reponse-ordi": {
+    "surtitre": [],
+    "badge": [
+      "D'après 3 sources officielles"
+    ],
+    "sections": [],
+    "fiche_visible": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "reponse-tel": {
+    "surtitre": [],
+    "badge": [
+      "D'après 3 sources officielles"
+    ],
+    "sections": [],
+    "fiche_visible": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "verifie-ordi": {
+    "surtitre": [],
+    "badge": [
+      "D'après les données officielles de 4 formations"
+    ],
+    "sections": [
+      "FORMATIONS CONSULTÉES",
+      "PAGES OFFICIELLES"
+    ],
+    "fiche_visible": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "verifie-tel": {
+    "surtitre": [],
+    "badge": [
+      "D'après les données officielles de 4 formations"
+    ],
+    "sections": [
+      "FORMATIONS CONSULTÉES",
+      "PAGES OFFICIELLES"
+    ],
+    "fiche_visible": [],
+    "deborde": false,
+    "erreurs_console": []
+  }
+}
