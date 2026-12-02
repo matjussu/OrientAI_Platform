@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest"
 import { FicheSchema, type Fiche } from "@/lib/api/fiches-schemas"
 
 import {
-  CHOIX_DEFINITION_NON_SELECTIVE, METROPOLE, TAUX_ACCES_MASTER, TAUX_ACCES_PSUP, nomSource, admission, apres, ariaMentions, cout, etiquettes, mentions, noteSources, projeter, promo, tendance, vignette,
+  METROPOLE, TAUX_ACCES_MASTER, TAUX_ACCES_PSUP, nomSource, admission, apres, ariaMentions, cout, etiquettes, mentions, noteSources, projeter, promo, tendance, vignette,
 } from "./fiche"
 
 // Le contrat lui-même (vecteurs produits par scripts/refonte-clairiere/vecteurs_c5.py), jamais une copie tapée.
@@ -71,7 +71,9 @@ describe("Note des sources", () => {
 describe("C5-V1 : les textes de l'atelier 2.4 (Licence Informatique, Toulouse III)", () => {
   const f = fiche("C5-V1")
   it("en-tête", () => {
-    expect(etiquettes(f)).toEqual([{ texte: "3 ans" }, { texte: "Public" }, { texte: "Non sélective", info: true }])
+    // Fiche non sélective (selectivite: non_selective) : plus d'étiquette « Non sélective » (ordre 2026-12-02-0910, point 5).
+    expect((f as unknown as { selectivite?: string }).selectivite).toBe("non_selective")
+    expect(etiquettes(f)).toEqual([{ texte: "3 ans" }, { texte: "Public" }])
   })
   it("admission", () => {
     const a = admission(f)!
@@ -142,13 +144,6 @@ describe("C5-R1 : moteur sans C5, rien de C5 à l'écran", () => {
   })
 })
 
-describe("Typographie (Jarvis 16/10)", () => {
-  it("définition 6.5 : insécables à l'intérieur des guillemets, rien ne se coupe après « ni avant »", () => {
-    expect(CHOIX_DEFINITION_NON_SELECTIVE).toContain("«\u00a0oui\u00a0»")
-    expect(CHOIX_DEFINITION_NON_SELECTIVE).toContain("«\u00a0oui-si\u00a0»")
-    expect(CHOIX_DEFINITION_NON_SELECTIVE).not.toMatch(/« | »/)
-  })
-})
 
 describe("Pourcentages de la fiche (décision Matteo 12865)", () => {
   it("espace insécable devant « % », jamais une espace ordinaire, sur tous les vecteurs", () => {

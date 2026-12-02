@@ -112,8 +112,10 @@ export default function SceneTel({ v, foret }: { v: any; foret: ReactNode }) {
                       {v.en_mur ? (
                         <>
                           <button type="button" className="of-b" onClick={v.pick_attendre} style={{ background: "#14352A", color: "#FFFEFA", height: "42px", fontSize: "15px" }}>
-                            {"Attendre samedi"}
+                            {"Rester en gratuit"}
                           </button>
+                          {/* Édité à la main (ordre 2026-12-02-0910, point 4 ; Matteo 16250) : « Attendre samedi » n'était pas compris au test du 01/12. Nombre et jour lus par Machine.tsx (txt_rester_sous). */}
+                          <span className="of-sous">{v.txt_rester_sous}</span>
                         </>
                       ) : null}
                       {v.en_visite ? (
@@ -438,6 +440,8 @@ export default function SceneTel({ v, foret }: { v: any; foret: ReactNode }) {
                             {"à tout moment"}
                           </span>
                         </div>
+                        {/* Édité à la main (ordre 2026-12-02-0910, Matteo 16290 relayé par Jarvis) : pack pas encore en vente, ni prix ni date à trou ; la phrase de la date part, la note reste. */}
+                        {v.master_manque ? null : (
                         <p style={{ margin: "0", fontSize: "13px", lineHeight: "1.28", fontWeight: "500" }}>
                           {"Ce pack vous donne accès à l'offre premium jusqu'au "}
                           <b>
@@ -445,6 +449,7 @@ export default function SceneTel({ v, foret }: { v: any; foret: ReactNode }) {
                           </b>
                           {" pour vous aider pendant toute la période Mon Master"}
                         </p>
+                        )}
                         <div style={{ marginTop: "auto" }}>
                           <button type="button" className="of-b" onClick={v.pick_pack} style={{ background: "#F6C445", color: "#14352A", height: "42px", fontSize: "15px" }}>
                             {"Choisir le pack"}
@@ -1333,8 +1338,10 @@ export default function SceneTel({ v, foret }: { v: any; foret: ReactNode }) {
                   {v.en_mur ? (
                     <>
                       <button type="button" className="action entre" onClick={v.pick_attendre} style={{ "--i": "2", margin: "8px auto 0", maxWidth: "300px" }}>
-                        {"Attendre samedi"}
+                        {"Rester en gratuit"}
                       </button>
+                      {/* Édité à la main (ordre 2026-12-02-0910, point 4, alignement accepté par Matteo 16290) : « Attendre samedi » n'était pas compris au test du 01/12. Nombre et jour lus par Machine.tsx (txt_rester_sous). */}
+                      <span className="of-sous entre" style={{ "--i": "2" }}>{v.txt_rester_sous}</span>
                     </>
                   ) : null}
                   {v.en_visite ? (
@@ -1792,8 +1799,10 @@ export default function SceneTel({ v, foret }: { v: any; foret: ReactNode }) {
                   {v.en_mur ? (
                     <>
                       <button type="button" className="pa-lien" onClick={v.pick_attendre} style={{ position: "absolute", left: "0", right: "0", top: "702px", boxSizing: "border-box", fontSize: "15px", color: "#14352A" }}>
-                        {"Attendre samedi"}
+                        {"Rester en gratuit"}
                       </button>
+                      {/* Édité à la main (ordre 2026-12-02-0910, point 4, alignement accepté par Matteo 16290) : « Attendre samedi » n'était pas compris au test du 01/12. Nombre et jour lus par Machine.tsx (txt_rester_sous). */}
+                      <span className="of-sous" style={{ position: "absolute", left: "0", right: "0", top: "calc(702px + 30px)", boxSizing: "border-box", color: "#14352A" }}>{v.txt_rester_sous}</span>
                     </>
                   ) : null}
                   {v.en_visite ? (

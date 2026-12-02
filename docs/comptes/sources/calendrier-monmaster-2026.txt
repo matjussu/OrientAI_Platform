@@ -1,0 +1,50 @@
+Copie du texte de la page « Calendrier 2026 » (page 4) du guide officiel du candidat Mon Master 2026.
+Source : https://information.monmaster.gouv.fr/documents/8/MM26_guide_candidat_admission_CzGdhgX.pdf
+Téléchargé le 02/12/2026 (HTTP 200, 461230 octets, sha256 5cb785f560d008609fbf06bf86fa3b9cb9cd6f1c975d67aefd4a383096fc51b2, PDF modifié le 01/06/2026),
+texte extrait par pdftotext -layout, lignes 39 à 83, sans retouche. Lu par monmaster-2026.test.ts.
+
+CALENDRIER 2026
+           Les grandes dates pour intégrer un master
+
+
+Janvier    1
+               2 février 2026
+               Publication des formations ouvrant en septembre
+               2026 et création du compte candidat
+
+Février
+
+           2   17 février > 16 mars 2026
+               Dépôt des candidatures
+
+  Mars
+           3   À partir du 21 mars 2026
+               Examen des candidatures par les établissements
+               Pour les candidatures en alternance,
+  Avril        les réponses seront communiquées le 30 avril
+
+
+
+           4   3 juin > 16 juin 2026
+               Phase principale d’admission
+   Mai
+               Les propositions d’admission pour les formations en alternance
+               sont disponibles le 12 juin
+
+
+
+           5   19 juin > 19 juillet 2026
+   Juin
+               Phase complémentaire
+               19 juin > 25 juin
+               Classement par le candidat de toutes ses candidatures
+               (anciennes comme nouvelles) par ordre de préférence et,
+ Juillet       s’il le souhaite, dépôt de nouvelles candidatures
+               26 juin > 9 juillet
+               Examen des nouvelles candidatures
+               10 juillet > 19 juillet
+ Août          Admission
+
+
+           6   20 juillet > 30 août 2026
+ Sept.         Gestion des désistements

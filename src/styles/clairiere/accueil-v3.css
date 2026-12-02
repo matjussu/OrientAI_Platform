@@ -252,3 +252,11 @@
   html:not([data-cadre-atelier]) .cq-tel[data-version="3"] .bord-fondu.bas { background: #0B5733; }
   html:not([data-cadre-atelier]) .cq-tel[data-version="3"] > [data-page-tel]:has(> #main-tel.heros) { background: #0B5733 !important; }
 }
+
+/* Questions proposées selon le profil (ordre 2026-12-02-0910, point 3) : celles de Matteo sont plus longues que celles de
+   l'atelier (66 caractères pour « Quelles poursuites d'études après une licence d'économie-gestion ? », 29 au plus avant).
+   Mesure du 02/12 (verify/clairiere/lot1-ecrans.capture.mjs, Licence 1, 1280 px) : la rangée d'une ligne se coupait des deux
+   côtés à l'ordinateur ; au téléphone, la première question dépassait l'écran. Même dessin, deux règles d'affichage :
+   à l'ordinateur la rangée passe à la ligne, centrée ; au téléphone, une question trop longue tient sur deux lignes. */
+.cq-ordi[data-version="3"] .heros .puces { flex-wrap: wrap; justify-content: center; row-gap: 8px; max-width: 100%; }
+.cq-tel[data-version="3"] #main-tel .puce { flex: none; max-width: calc(100vw - 60px); white-space: normal; line-height: 1.25; padding-block: 8px; }

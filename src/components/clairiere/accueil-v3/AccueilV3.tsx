@@ -167,12 +167,19 @@ const CARTES = [
   { cle: "rdv", href: "/rendez-vous", titre: "Rendez-vous", texte: "Échangez 20 minutes en visio avec l'équipe de Clairière.", lien: "Prendre rendez-vous" },
 ] as const
 
-/** Les trois cartes, famille de motifs retenue par Matteo (14524) : la mer. */
-export function RaccourcisV3() {
+/**
+ * Carte Échéances d'un élève connecté dont la classe n'a pas de frise (regle-classe.ts ; ordre 2026-12-02-0910, point C3) :
+ * sa classe est connue, la phrase du visiteur serait fausse. Vraie dans les deux cas de la page : dates Mon Master de 2026,
+ * ou pas de calendrier national et le renvoi bourse et logement. À juger par Matteo sur capture.
+ */
+export const TEXTE_ECHEANCES_CLASSE_CONNUE = "Les dates officielles qui concernent votre classe, et où les trouver."
+
+/** Les trois cartes, famille de motifs retenue par Matteo (14524) : la mer. `classeConnue` : la carte Échéances d'un élève connecté. */
+export function RaccourcisV3({ classeConnue = false }: { classeConnue?: boolean }) {
   return (
     <CartesV3 label="Pour commencer" style={{ height: "196px", flex: "none" }} famille="mer">
       {CARTES.map((c) => (
-        <CarteV3 key={c.cle} cle={c.cle} href={c.href} titre={c.titre} texte={c.texte} lien={c.lien} icone={ICONES_V3[c.cle]} motif={FAMILLES.mer[c.cle]} />
+        <CarteV3 key={c.cle} cle={c.cle} href={c.href} titre={c.titre} texte={classeConnue && c.cle === "echeances" ? TEXTE_ECHEANCES_CLASSE_CONNUE : c.texte} lien={c.lien} icone={ICONES_V3[c.cle]} motif={FAMILLES.mer[c.cle]} />
       ))}
     </CartesV3>
   )

@@ -5,6 +5,7 @@
 // La machine de Mon compte, reprise de l'atelier (Compte-2), puis branchée au réel. Chaque écart se note dans ECARTS.md.
 import { Component } from "react"
 
+import { packParcoursup } from "@/lib/clairiere/regle-classe"
 import { CHEMINS, CLE_CHOIX_OFFRE, entrerParcours } from "@/lib/parcours/routes"
 
 export class MachineCompte extends Component {
@@ -16,7 +17,8 @@ export class MachineCompte extends Component {
     this.minuteries = [];
     const moi = props.reel?.moi;
     if (moi) {
-      const lyc = ['Seconde', 'Première', 'Terminale'].includes(moi.classe ?? '');
+      /* Le pack de la classe, lu dans la règle par classe (regle-classe.ts, ordre 2026-12-02-0910, C8). */
+      const lyc = packParcoursup(moi.classe);
       Object.assign(this.state, {
         plan: moi.offre === 'gratuit' ? 'gratuit' : moi.offre === 'mois' ? 'mois' : lyc ? 'sup' : 'mas',
         mineur: moi.mineur === true, resilie: !!moi.resiliation_le, payeur: moi.payeur === 'eleve' ? 'seul' : '',

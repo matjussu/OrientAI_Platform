@@ -8,6 +8,7 @@ import { cleDuCompte, dechiffrer } from "./chiffre"
 import { droitOuvert } from "./droits"
 import { etapeDe, lireProfil, prenomDe } from "./profil"
 import { etatRelecture } from "./relecture"
+import { reglages } from "./reglages"
 import { listeSurLeCompte } from "./routes-liste"
 import { compteDepuisSession } from "./session"
 
@@ -36,13 +37,18 @@ export interface Moi extends EtatCompteur {
   appareil_marque: string | null
   /** Ma liste vit sur le compte (lot 2 de la mémoire, `routes-liste.ts`) : le navigateur lit et écrit par `/v1/liste`. Faux : liste locale, comme avant. */
   liste_compte: boolean
+  /**
+   * Questions gratuites par semaine d'un compte, lues au réglage (CLAIRIERE_QUOTA_SEMAINE, reglages.ts) : la carte du mur et
+   * l'écran des offres les disent sans figer le nombre (ordre 2026-12-02-0910, point 4).
+   */
+  quota_semaine: number
   /** L'interrupteur « Claire se souvient de vous » (lot 6 : la ligne « Claire a mis à jour… » ne paraît que mémoire allumée). `null` : mémoire fermée. */
   memoire_allumee: boolean | null
 }
 
 const iso = (d: Date | null | undefined) => (d ? new Date(d).toISOString() : null)
 
-export const MOI_SANS_COMPTE: Moi = {
+export const MOI_SANS_COMPTE: Omit<Moi, "quota_semaine"> = {
   connecte: false, offre: "gratuit", reste: 1, retour_le: null, pause: null, mineur: null, payeur: null, resiliation_le: null, fin_le: null,
   onboarding: null, email: null, prenom: null, classe: null, voie: null, notifications: false, relecture: false, relecture_montree: false, appareil_marque: null,
   liste_compte: false,
@@ -55,7 +61,7 @@ export async function lireMoi(
   marque: (compteId: string) => string | null = () => null,
 ): Promise<Moi> {
   const compte = await compteDepuisSession(entetes)
-  if (!compte) return { ...MOI_SANS_COMPTE, ...(await compteur({ compteId: null, premium: false })) }
+  if (!compte) return { ...MOI_SANS_COMPTE, quota_semaine: reglages().quotaSemaine, ...(await compteur({ compteId: null, premium: false })) }
   const [profil, droit, relecture] = await Promise.all([lireProfil(compte.id), droitOuvert(compte.id), etatRelecture(compte.id)])
   // Une seule écriture par jour de Paris au plus : sert à l'effacement après 12 mois sans connexion, et au nombre d'actifs du jour de la console
   // (`activite_jours`, migration 0007), compté dans la même requête : un compte compte une fois par jour, et aucune ligne par élève ne garde ses jours.
@@ -86,6 +92,7 @@ export async function lireMoi(
     relecture: relecture.relecture,
     relecture_montree: relecture.montree,
     appareil_marque: marque(compte.id),
+    quota_semaine: reglages().quotaSemaine,
     ...(await (async () => {
       const ouverte = await listeSurLeCompte()
       // `SELECT *` (lireProfil) : la colonne `memoire` n'existe qu'avec la 0014, que `listeSurLeCompte` vérifie.

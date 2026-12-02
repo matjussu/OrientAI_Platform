@@ -18,6 +18,10 @@ const ADMIN = process.env.CLAIRIERE_TEST_BASE ?? "postgres://clairiere:clairiere
 
 export const CLE_MAITRESSE_TEST = Buffer.alloc(32, 7).toString("base64")
 
+/** Défait la migration 0016 (campagne du Pack Mon Master, ordre 2026-12-02-0910), pour jouer le code contre une base qui ne l'a pas encore. */
+export const DEFAIRE_0016 = `DELETE FROM campagnes WHERE pack = 'pack_monmaster';
+  DELETE FROM _migrations WHERE nom = '0016_campagne_monmaster.sql'`
+
 /** Défait la migration 0015 (reprise d'une réponse), pour jouer le code contre une base qui ne l'a pas encore. */
 export const DEFAIRE_0015 = `ALTER TABLE tours DROP COLUMN texte_envoye, DROP COLUMN texte_livre_le, DROP COLUMN rendue_introuvable_le;
   DELETE FROM _migrations WHERE nom = '0015_reprise.sql'`

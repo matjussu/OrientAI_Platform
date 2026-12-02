@@ -9,7 +9,6 @@
  * Un moteur sans C5 (prod v2l, vecteur C5-R1) donne la fiche sans aucun bloc de C5.
  */
 import type { Fiche } from "@/lib/api/fiches-schemas"
-import { typographie } from "@/lib/clairiere/corps"
 import { placer, texteDuree } from "@/lib/panneau/durees"
 
 type Chiffre = { champ: string; valeur: number | string; session: string | null; unite: string; source?: { id: string } }
@@ -34,30 +33,22 @@ const pctTexte = (v: number | string) => `${nombre(v)}\u00a0%`
 
 // ---------------- En-tête ----------------
 
-/**
- * 6.5 (à valider) : définition de « Non sélective » au toucher. Source : parcoursup.gouv.fr, « Comment les formations
- * examinent les candidatures ? » (https://www.parcoursup.gouv.fr/candidater-sur-parcoursup/comment-les-formations-examinent-les-candidatures-1357) :
- * « Dans la limite des capacités d'accueil, aucun vœu ne peut donc donner lieu à refus d'admission » ; « si le nombre de
- * vœux reçus est supérieur au nombre de places disponibles, la commission d'examen des vœux étudie les dossiers [...]
- * afin de les classer ». Citations relevées le 16/10 par recherche, la page refusant la lecture automatique (403) : à
- * relire dans le navigateur avant la PR.
- */
-export const CHOIX_DEFINITION_NON_SELECTIVE = typographie(
-  "Dans la limite des places, aucun vœu n'est refusé : la réponse est « oui » ou « oui-si ». S'il y a plus de vœux que de places, les dossiers sont classés.",
-)
-
 export interface Etiquette {
   texte: string
-  info?: boolean
 }
 
+/**
+ * Plus d'étiquette « Non sélective » (ordre 2026-12-02-0910, point 5 ; Matteo 16250) : au test du 01/12, elle s'affichait au-dessus
+ * d'un taux d'accès de 7 % (Emma). Le taux d'accès et sa phrase restent. Le champ `selectivite` de la fiche C5 reste lu tel quel par
+ * le schéma (posé par le moteur, src/api/fiches.py:180) : seul l'affichage part. Sa définition au toucher (6.5, « à valider » depuis le
+ * 16/10) part avec elle, rien d'autre ne la lisait.
+ */
 export function etiquettes(f: Fiche): Etiquette[] {
   const g = c5(f)
   const p = placer({ type: f.type, type_libelle: f.type_libelle, espace: f.espace, annee: f.annee, lien: f.lien })
   return [
     ...(p ? [{ texte: texteDuree(p) }] : []),
     ...(f.statut ? [{ texte: f.statut }] : []),
-    ...(g.selectivite === "non_selective" ? [{ texte: "Non sélective", info: true }] : []),
     ...(g.prepa_integree ? [{ texte: "Prépa intégrée" }] : []),
   ]
 }

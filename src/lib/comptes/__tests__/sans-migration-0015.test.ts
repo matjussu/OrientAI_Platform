@@ -8,11 +8,12 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest"
 
 import { base } from "../base"
 import { solderAvis, solderIntrouvable } from "../compteur"
-import { creerBaseDeTest, DEFAIRE_0015 } from "./base-test"
+import { creerBaseDeTest, DEFAIRE_0015, DEFAIRE_0016 } from "./base-test"
 
 let supprimer: () => Promise<void>
 beforeAll(async () => {
   ;({ supprimer } = await creerBaseDeTest())
+  await base().query(DEFAIRE_0016)
   await base().query(DEFAIRE_0015)
   process.env.NEXT_PUBLIC_CLAIRIERE_COMPTES = "on"
 })

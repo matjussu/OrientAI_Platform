@@ -1,0 +1,977 @@
+{
+  "accueil-sans-compte-ordi": {
+    "questions": [
+      "Licence ou BUT en informatique ?",
+      "Devenir kiné : le parcours",
+      "Prépa MPSI : mes chances ?"
+    ],
+    "phrase_grise": [
+      "Ex. : quelles licences d'informatique près de Lyon ?"
+    ],
+    "frise": [],
+    "cartes": [
+      "Mes possibilitésSauvegardez les formations qui vous intéressent pour les retrouver ici.Ajouter mes formations →",
+      "ÉchéancesLes dates clés de votre année s'afficheront ici une fois votre classe connue.Voir mes échéances →",
+      "Rendez-vousÉchangez 20 minutes en visio avec l'équipe de Clairière.Prendre rendez-vous →"
+    ],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "accueil-sans-compte-tel": {
+    "questions": [
+      "Licence ou BUT en informatique ?",
+      "Devenir kiné : le parcours",
+      "Prépa MPSI : mes chances ?"
+    ],
+    "phrase_grise": [
+      "Ex. : quelles licences d'informatique près de Lyon ?"
+    ],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "accueil-terminale-ordi": {
+    "questions": [
+      "Licence ou BUT en informatique ?",
+      "Devenir kiné : le parcours",
+      "Prépa MPSI : mes chances ?"
+    ],
+    "phrase_grise": [
+      "Ex. : quelles licences d'informatique près de Lyon ?"
+    ],
+    "frise": [
+      "Vos dates",
+      "18 janv.Ouverture des vœux",
+      "11 marsDernier jour pour les vœux",
+      "1er avrilConfirmation des vœux",
+      "1er juinPremières réponses"
+    ],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "accueil-terminale-tel": {
+    "questions": [
+      "Licence ou BUT en informatique ?",
+      "Devenir kiné : le parcours",
+      "Prépa MPSI : mes chances ?"
+    ],
+    "phrase_grise": [
+      "Ex. : quelles licences d'informatique près de Lyon ?"
+    ],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [
+      "PROCHAINE DATE PARCOURSUP18 janv. : ouverture des vœux"
+    ],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "accueil-but-ordi": {
+    "questions": [
+      "Licence ou BUT en informatique ?",
+      "Devenir kiné : le parcours",
+      "Prépa MPSI : mes chances ?"
+    ],
+    "phrase_grise": [
+      "Ex. : quelles licences d'informatique près de Lyon ?"
+    ],
+    "frise": [
+      "Vos dates",
+      "18 janv.Ouverture des vœux",
+      "11 marsDernier jour pour les vœux",
+      "1er avrilConfirmation des vœux",
+      "1er juinPremières réponses"
+    ],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "accueil-but-tel": {
+    "questions": [
+      "Licence ou BUT en informatique ?",
+      "Devenir kiné : le parcours",
+      "Prépa MPSI : mes chances ?"
+    ],
+    "phrase_grise": [
+      "Ex. : quelles licences d'informatique près de Lyon ?"
+    ],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [
+      "PROCHAINE DATE PARCOURSUP18 janv. : ouverture des vœux"
+    ],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "accueil-licence3-ordi": {
+    "questions": [
+      "Licence ou BUT en informatique ?",
+      "Devenir kiné : le parcours",
+      "Prépa MPSI : mes chances ?"
+    ],
+    "phrase_grise": [
+      "Ex. : quelles licences d'informatique près de Lyon ?"
+    ],
+    "frise": [
+      "Vos dates",
+      "18 janv.Ouverture des vœux",
+      "11 marsDernier jour pour les vœux",
+      "1er avrilConfirmation des vœux",
+      "1er juinPremières réponses"
+    ],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "accueil-licence3-tel": {
+    "questions": [
+      "Licence ou BUT en informatique ?",
+      "Devenir kiné : le parcours",
+      "Prépa MPSI : mes chances ?"
+    ],
+    "phrase_grise": [
+      "Ex. : quelles licences d'informatique près de Lyon ?"
+    ],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [
+      "PROCHAINE DATE PARCOURSUP18 janv. : ouverture des vœux"
+    ],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "accueil-prepa-ordi": {
+    "questions": [
+      "Licence ou BUT en informatique ?",
+      "Devenir kiné : le parcours",
+      "Prépa MPSI : mes chances ?"
+    ],
+    "phrase_grise": [
+      "Ex. : quelles licences d'informatique près de Lyon ?"
+    ],
+    "frise": [
+      "Vos dates",
+      "18 janv.Ouverture des vœux",
+      "11 marsDernier jour pour les vœux",
+      "1er avrilConfirmation des vœux",
+      "1er juinPremières réponses"
+    ],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "accueil-prepa-tel": {
+    "questions": [
+      "Licence ou BUT en informatique ?",
+      "Devenir kiné : le parcours",
+      "Prépa MPSI : mes chances ?"
+    ],
+    "phrase_grise": [
+      "Ex. : quelles licences d'informatique près de Lyon ?"
+    ],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [
+      "PROCHAINE DATE PARCOURSUP18 janv. : ouverture des vœux"
+    ],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "accueil-licence1-ordi": {
+    "questions": [
+      "Licence ou BUT en informatique ?",
+      "Devenir kiné : le parcours",
+      "Prépa MPSI : mes chances ?"
+    ],
+    "phrase_grise": [
+      "Ex. : quelles licences d'informatique près de Lyon ?"
+    ],
+    "frise": [
+      "Vos dates",
+      "18 janv.Ouverture des vœux",
+      "11 marsDernier jour pour les vœux",
+      "1er avrilConfirmation des vœux",
+      "1er juinPremières réponses"
+    ],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "accueil-licence1-tel": {
+    "questions": [
+      "Licence ou BUT en informatique ?",
+      "Devenir kiné : le parcours",
+      "Prépa MPSI : mes chances ?"
+    ],
+    "phrase_grise": [
+      "Ex. : quelles licences d'informatique près de Lyon ?"
+    ],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [
+      "PROCHAINE DATE PARCOURSUP18 janv. : ouverture des vœux"
+    ],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "accueil-terminale-mineure-ordi": {
+    "questions": [
+      "Licence ou BUT en informatique ?",
+      "Devenir kiné : le parcours",
+      "Prépa MPSI : mes chances ?"
+    ],
+    "phrase_grise": [
+      "Ex. : quelles licences d'informatique près de Lyon ?"
+    ],
+    "frise": [
+      "Vos dates",
+      "18 janv.Ouverture des vœux",
+      "11 marsDernier jour pour les vœux",
+      "1er avrilConfirmation des vœux",
+      "1er juinPremières réponses"
+    ],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "accueil-terminale-mineure-tel": {
+    "questions": [
+      "Licence ou BUT en informatique ?",
+      "Devenir kiné : le parcours",
+      "Prépa MPSI : mes chances ?"
+    ],
+    "phrase_grise": [
+      "Ex. : quelles licences d'informatique près de Lyon ?"
+    ],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [
+      "PROCHAINE DATE PARCOURSUP18 janv. : ouverture des vœux"
+    ],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "echeances-sans-compte-ordi": {
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [
+      "Formuler vos vœux sur Parcoursup",
+      "Jusqu'à 10 vœux, et 10 de plus en apprentissage."
+    ],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "echeances-sans-compte-tel": {
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [
+      "Jusqu'au 1er avril",
+      "Jusqu'au 31 mai",
+      "Dès le 1er juin",
+      "Jusqu'au 7 juin",
+      "Jusqu'au 10 juillet",
+      "Jusqu'au 31 août",
+      "Jusqu'au 9 sept.",
+      "Jusqu'au 30 sept.",
+      "Jusqu'au 30 sept.",
+      "Jusqu'au 30 sept."
+    ],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [
+      "Formuler vos vœux sur Parcoursup",
+      "Jusqu'à 10 vœux, et 10 de plus en apprentissage."
+    ],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "echeances-terminale-ordi": {
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [
+      "Formuler vos vœux sur Parcoursup",
+      "Jusqu'à 10 vœux, et 10 de plus en apprentissage."
+    ],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "echeances-terminale-tel": {
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [
+      "Jusqu'au 1er avril",
+      "Jusqu'au 31 mai",
+      "Dès le 1er juin",
+      "Jusqu'au 7 juin",
+      "Jusqu'au 10 juillet",
+      "Jusqu'au 31 août",
+      "Jusqu'au 9 sept.",
+      "Jusqu'au 30 sept.",
+      "Jusqu'au 30 sept.",
+      "Jusqu'au 30 sept."
+    ],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [
+      "Formuler vos vœux sur Parcoursup",
+      "Jusqu'à 10 vœux, et 10 de plus en apprentissage."
+    ],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "echeances-but-ordi": {
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [
+      "Mon MasterLes dates officielles de Mon Master 2027 n'ont pas encore été publiées."
+    ],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "echeances-but-tel": {
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [
+      "Mon MasterLes dates officielles de Mon Master 2027 n'ont pas encore été publiées."
+    ],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "echeances-licence3-ordi": {
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [
+      "Mon MasterLes dates officielles de Mon Master 2027 n'ont pas encore été publiées."
+    ],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "echeances-licence3-tel": {
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [
+      "Mon MasterLes dates officielles de Mon Master 2027 n'ont pas encore été publiées."
+    ],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "echeances-prepa-ordi": {
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [
+      "Mon MasterLes dates officielles de Mon Master 2027 n'ont pas encore été publiées."
+    ],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "echeances-prepa-tel": {
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [
+      "Mon MasterLes dates officielles de Mon Master 2027 n'ont pas encore été publiées."
+    ],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "echeances-licence1-ordi": {
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [
+      "Mon MasterLes dates officielles de Mon Master 2027 n'ont pas encore été publiées."
+    ],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "echeances-licence1-tel": {
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [
+      "Mon MasterLes dates officielles de Mon Master 2027 n'ont pas encore été publiées."
+    ],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "echeances-terminale-mineure-ordi": {
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [
+      "Formuler vos vœux sur Parcoursup",
+      "Jusqu'à 10 vœux, et 10 de plus en apprentissage."
+    ],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "echeances-terminale-mineure-tel": {
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [
+      "Jusqu'au 1er avril",
+      "Jusqu'au 31 mai",
+      "Dès le 1er juin",
+      "Jusqu'au 7 juin",
+      "Jusqu'au 10 juillet",
+      "Jusqu'au 31 août",
+      "Jusqu'au 9 sept.",
+      "Jusqu'au 30 sept.",
+      "Jusqu'au 30 sept.",
+      "Jusqu'au 30 sept."
+    ],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [
+      "Formuler vos vœux sur Parcoursup",
+      "Jusqu'à 10 vœux, et 10 de plus en apprentissage."
+    ],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "mur-licence1-ordi": {
+    "questions": [
+      "Licence ou BUT en informatique ?",
+      "Devenir kiné : le parcours",
+      "Prépa MPSI : mes chances ?"
+    ],
+    "phrase_grise": [
+      "Ex. : quelles licences d'informatique près de Lyon ?"
+    ],
+    "frise": [
+      "Vos dates",
+      "18 janv.Ouverture des vœux",
+      "11 marsDernier jour pour les vœux",
+      "1er avrilConfirmation des vœux",
+      "1er juinPremières réponses"
+    ],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [
+      "Vous avez épuisé votre nombre de questions",
+      "Pour continuer, connectez-vous le samedi ou changez d'offre !"
+    ],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "mur-licence1-tel": {
+    "questions": [
+      "Licence ou BUT en informatique ?",
+      "Devenir kiné : le parcours",
+      "Prépa MPSI : mes chances ?"
+    ],
+    "phrase_grise": [
+      "Ex. : quelles licences d'informatique près de Lyon ?"
+    ],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [
+      "PROCHAINE DATE PARCOURSUP18 janv. : ouverture des vœux"
+    ],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [
+      "Vous avez épuisé votre nombre de questions",
+      "Pour continuer, connectez-vous le samedi ou changez d'offre !"
+    ],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "offres-terminale-ordi": {
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [
+      "Attendre samedi"
+    ],
+    "rester": [
+      "Attendre samedi"
+    ],
+    "pack": [
+      "Claire disponible à tout moment",
+      "Ce pack vous donne accès à l'offre premium jusqu'au 9 septembre 2027 pour vous aider pendant toute la période Parcoursup"
+    ],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "offres-terminale-tel": {
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [
+      "Attendre samedi"
+    ],
+    "rester": [
+      "Attendre samedi"
+    ],
+    "pack": [
+      "Ce pack vous donne accès à l'offre premium jusqu'au 9 septembre 2027 pour vous aider pendant toute la période Parcoursup"
+    ],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "offres-licence3-ordi": {
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [
+      "Attendre samedi"
+    ],
+    "rester": [
+      "Attendre samedi"
+    ],
+    "pack": [
+      "Claire disponible à tout moment",
+      "Ce pack vous donne accès à l'offre premium jusqu'au [date] pour vous aider pendant toute la période Mon Master",
+      "Pas encore en vente : le prix et la date de fin de ce pack ne sont pas encore fixés."
+    ],
+    "etiquettes": [],
+    "crochets": [
+      "[Prix]",
+      "[date]"
+    ],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "offres-licence3-tel": {
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [
+      "Attendre samedi"
+    ],
+    "rester": [
+      "Attendre samedi"
+    ],
+    "pack": [
+      "Ce pack vous donne accès à l'offre premium jusqu'au [date] pour vous aider pendant toute la période Mon Master"
+    ],
+    "etiquettes": [],
+    "crochets": [
+      "[Prix]",
+      "[date]"
+    ],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "fiche-sans-compte-ordi": {
+    "questions": [],
+    "phrase_grise": [
+      "Posez une autre question à Claire"
+    ],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [
+      "Licence",
+      "3 ans",
+      "BUT",
+      "3 ans",
+      "BUT",
+      "3 ans",
+      "École d'ingénieurs",
+      "5 ans",
+      "3 ans",
+      "Public",
+      "Non sélective"
+    ],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "fiche-sans-compte-tel": {
+    "questions": [],
+    "phrase_grise": [
+      "Posez une autre question"
+    ],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [
+      "3 ans",
+      "Public",
+      "Non sélective"
+    ],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "mineur-terminale-mineure-ordi": {
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [
+      "Attendre samedi"
+    ],
+    "pack": [
+      "Claire disponible à tout moment",
+      "Ce pack vous donne accès à l'offre premium jusqu'au 9 septembre 2027 pour vous aider pendant toute la période Parcoursup"
+    ],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "mineur-terminale-mineure-tel": {
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [
+      "Attendre samedi"
+    ],
+    "pack": [
+      "Ce pack vous donne accès à l'offre premium jusqu'au 9 septembre 2027 pour vous aider pendant toute la période Parcoursup"
+    ],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "envoye-terminale-mineure-ordi": {
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [
+      "Attendre samedi"
+    ],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "envoye-terminale-mineure-tel": {
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [
+      "Attendre samedi"
+    ],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  }
+}

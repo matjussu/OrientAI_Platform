@@ -526,3 +526,9 @@ html[data-entree-v3] body { animation: v3c-entree 320ms cubic-bezier(.22,1,.36,1
 /* Marges haute et basse de 6 px : sans effet supposé sur une ligne (hauteur minimale de 44 px ; témoin : baselines panneaux-*-reglages-*), elles
    donnent de l'air au libellé passé sur deux lignes (rejeu du 11/11, Très grand + dyslexie à 390 px). */
 :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="reglages"] .resume-actions .btn-r { max-width: 100%; white-space: normal; text-align: left; padding-top: 6px; padding-bottom: 6px; }
+
+/* Sous « Rester en gratuit » de la carte Gratuit (ordre 2026-12-02-0910, point 4) : une ligne de texte, pas un bouton. */
+:where([data-parcours]) .of-sous { display: block; margin-top: 8px; text-align: center; font-size: 14px; font-weight: 600; line-height: 1.3 }
+/* Écran de l'élève mineur à l'ordinateur : le lien « Rester en gratuit » est replacé par parcours.css (.pa-plan > .pa-lien,
+   var(--pa-top) + 490px) ; sa ligne le suit, 30 px plus bas (mesure du 02/12 : sans elle, la ligne restait à 820 px, hors de la vue). */
+:where([data-parcours="ordi"]) .scene[data-ecran="mineur"] .pa-plan > .of-sous { top: calc(var(--pa-top) + 520px) !important }

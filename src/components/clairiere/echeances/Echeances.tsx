@@ -7,7 +7,8 @@ import "@/styles/clairiere/v3-echeances.css"
 import { useCompletions } from "@/contexts/completions-context"
 import { useDroits } from "@/contexts/droits-context"
 import { jourIso } from "@/lib/clairiere/dates"
-import { campagneDe, type Campagne } from "@/lib/clairiere/echeances-classe"
+import { DATES_MONMASTER_REPORTEES_2027 } from "@/lib/clairiere/monmaster-2026"
+import { regleDe, type Echeances as Calendrier } from "@/lib/clairiere/regle-classe"
 import {
   ETAPES,
   FILTRES,
@@ -414,21 +415,52 @@ function SectionMois({ id, sortant, label, titre, children }: { id?: string; sor
   )
 }
 
+/** Le site des démarches de bourse et de logement (echeances.ts, DSE), renvoi des classes sans campagne nationale. */
+const BOURSE_LOGEMENT = "https://www.messervices.etudiant.gouv.fr/envole/"
+
 /**
- * Classe sans aucune date dans Clairière (Mon Master ; au téléphone aussi depuis l'ordre 2026-11-07-2016) : à la place des filtres, de la tête, de la
- * frise et de la liste, un bloc qui dit ce qui manque. Aucune date ni aucun lien ajouté : rappels-dates.ts et
- * l'inventaire du 05/11 (ligne 123) ne connaissent aucune date Mon Master 2027. Phrase dictée par Matteo (vocal 14540,
- * ordre 2026-11-06-1826), à la lettre. Bloc : l'état vide commun de la base (.v3-vide).
+ * Classe sans calendrier Parcoursup (regle-classe.ts ; au téléphone aussi depuis l'ordre 2026-11-07-2016) : à la place des
+ * filtres, de la tête, de la frise et de la liste, un bloc, l'état vide commun de la base (.v3-vide). Ordre 2026-12-02-0910,
+ * point 2 (Matteo 16250, arbitrage de Jarvis C2) :
+ * - Mon Master (Licence 3, BUT) : les dates du guide officiel 2026 reportées sur 2027 (monmaster-2026.ts ; C1, Matteo 16267),
+ *   sans mention par défaut (Matteo 16271 ; la phrase de la règle s'affiche si on la rallume). Remplace la phrase « Les dates
+ *   officielles de Mon Master 2027 n'ont pas encore été publiées. » (vocal 14540), seul contenu de la page jusque-là ;
+ * - aucune campagne nationale : une phrase vraie et un renvoi. Les dates de bourse, Crous ou CVEC d'echeances.ts sont des
+ *   dates de démonstration (rappels-dates.ts:5) : elles ne s'affichent pas ici.
  */
-function SansDates({ id = "ech-vide-titre" }: { id?: string }) {
+function SansParcoursup({ calendrier, mention, id = "ech-vide-titre" }: { calendrier: "monmaster" | "aucune"; mention: string | null; id?: string }) {
   // Les deux vues sont montées ensemble par la coquille : un identifiant par vue.
   return (
     <section className="v3-bloc v3-vide" aria-labelledby={id}>
       <PastilleV3 ton="soleil">{ICONES_V3.echeances}</PastilleV3>
-      <h2 id={id} className="v3-titre-bloc">
-        Mon Master
-      </h2>
-      <p className="v3-texte">Les dates officielles de Mon Master 2027 n&apos;ont pas encore été publiées.</p>
+      {calendrier === "monmaster" ? (
+        <>
+          <h2 id={id} className="v3-titre-bloc">
+            Mon Master
+          </h2>
+          {mention && (
+            <p className="v3-texte" data-mention-report="">
+              {mention}
+            </p>
+          )}
+          <ul className="v3-texte ech-mm">
+            {DATES_MONMASTER_REPORTEES_2027.map((d) => (
+              <li key={d.debut}>
+                <strong>{d.quand}</strong> : {d.quoi.charAt(0).toLowerCase() + d.quoi.slice(1)}
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <>
+          <h2 id={id} className="v3-titre-bloc">
+            Il n&apos;y a pas de calendrier national de candidature pour votre classe.
+          </h2>
+          <p className="v3-texte">
+            Bourse et logement : <a className="v3-lien" href={BOURSE_LOGEMENT} target="_blank" rel="noopener noreferrer">messervices.etudiant.gouv.fr</a>.
+          </p>
+        </>
+      )}
       <Motif>{MOTIFS_ARBRES.echeances}</Motif>
     </section>
   )
@@ -447,11 +479,11 @@ function ToutFait({ id }: { id: string }) {
   )
 }
 
-function PageOrdi({ page, campagne }: { page: Page; campagne: Campagne | null }) {
+function PageOrdi({ page, calendrier, mention }: { page: Page; calendrier: Calendrier | null; mention: string | null }) {
   const ref = useRef<HTMLDivElement>(null)
   const fondus = useFondus(ref)
   const t = page.tete
-  if (campagne === "monmaster")
+  if (calendrier === "monmaster" || calendrier === "aucune")
     return (
       <main id="main" tabIndex={-1} data-vt-logo="" style={{ position: "relative", outline: "none", flex: "1", minWidth: "0", display: "flex", flexDirection: "column" }}>
         <section className="poss" aria-labelledby="ech-titre" style={{ gap: "22px" }}>
@@ -459,7 +491,7 @@ function PageOrdi({ page, campagne }: { page: Page; campagne: Campagne | null })
             <div className="ech-tete">
               <TitrePage id="ech-titre">Échéances</TitrePage>
             </div>
-            {page.pret && <SansDates />}
+            {page.pret && <SansParcoursup calendrier={calendrier} mention={mention} />}
           </div>
         </section>
       </main>
@@ -554,13 +586,13 @@ function LigneTel({ page, etape }: { page: Page; etape: Etape }) {
   )
 }
 
-function PageTel({ page, campagne }: { page: Page; campagne: Campagne | null }) {
+function PageTel({ page, calendrier, mention }: { page: Page; calendrier: Calendrier | null; mention: string | null }) {
   const { ouvrirMenu } = useCoquille()
   const ref = useRef<HTMLDivElement>(null)
   const fondus = useFondus(ref)
   const t = page.tete
-  // Classe sans dates (Mon Master) : en-tête, puis le bloc qui dit ce qui manque, comme à l'ordinateur.
-  const sansDates = campagne === "monmaster"
+  // Classe sans calendrier Parcoursup : en-tête, puis le bloc, comme à l'ordinateur.
+  const sansDates = calendrier === "monmaster" || calendrier === "aucune"
   return (
     <>
     <main id="main-tel" tabIndex={-1} className="lecture" aria-labelledby="ech-titre-tel" style={{ outline: "none", borderRadius: "30px" }}>
@@ -575,7 +607,7 @@ function PageTel({ page, campagne }: { page: Page; campagne: Campagne | null }) 
       </div>
       <div style={{ flex: "1", minHeight: "0", overflow: "hidden", position: "relative" }}>
         <div ref={ref} className="ech-page ech-defile" data-vivant={page.vivant || undefined} style={{ position: "absolute", inset: "0", overflowY: "auto", scrollbarWidth: "none", padding: "16px 16px 20px", display: "flex", flexDirection: "column", gap: "16px" }}>
-          {sansDates && page.pret && <SansDates id="ech-vide-titre-tel" />}
+          {sansDates && page.pret && <SansParcoursup calendrier={calendrier} mention={mention} id="ech-vide-titre-tel" />}
           {!sansDates && <Filtres page={page} tel />}
           {!sansDates && page.toutFait && <ToutFait id="ech-bravo-titre-tel" />}
           {!sansDates && t && (
@@ -648,8 +680,10 @@ function PageTel({ page, campagne }: { page: Page; campagne: Campagne | null }) 
 function Contenu({ vue }: { vue: "ordi" | "tel" }): ReactNode {
   const page = usePage()
   const { moi } = useDroits()
-  const campagne = campagneDe(moi?.classe)
-  return vue === "ordi" ? <PageOrdi page={page} campagne={campagne} /> : <PageTel page={page} campagne={campagne} />
+  const regle = regleDe(moi?.classe)
+  const calendrier = regle?.echeances ?? null
+  const mention = regle?.mention?.long ?? null
+  return vue === "ordi" ? <PageOrdi page={page} calendrier={calendrier} mention={mention} /> : <PageTel page={page} calendrier={calendrier} mention={mention} />
 }
 
 export function Echeances() {

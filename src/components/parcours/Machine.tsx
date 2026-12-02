@@ -6,6 +6,7 @@
 // Chaque écart avec l'atelier se note dans ECARTS.md du chantier.
 import { Component } from "react"
 
+import { packParcoursup } from "@/lib/clairiere/regle-classe"
 import { rappelsPourClasse } from "@/lib/comptes/rappels-dates"
 import { dateIso } from "@/lib/parcours/routes"
 
@@ -548,7 +549,7 @@ export class Machine extends Component {
     v.hors_accueil = s.etape !== 'accueil';
     v.salut_acc = s.prenom.trim() ? 'Bonjour ' + s.prenom.trim() + '.' : 'Bonjour.';
     v.mur_titre = s.pause ? 'Vous avez beaucoup demandé à Claire aujourd&#39;hui'.replace('&#39;', "'") : 'Vous avez épuisé votre nombre de questions';
-    v.mur_txt = s.pause ? 'Vos questions reprennent à minuit. Ce que vous avez écrit reste dans la barre.' : "Pour continuer, connectez-vous le samedi ou changez d'offre !";
+    v.mur_txt = s.pause ? 'Vos questions reprennent à minuit. Ce que vous avez écrit reste dans la barre.' : "Vos 5 questions gratuites reviennent samedi. Pour continuer dès maintenant, changez d'offre."; /* atelier, sans serveur : texte de Matteo 16250 ; le réel le dit avec ses nombres (Mur.tsx, phraseRetour) */
     v.mur_offres = !s.pause; v.mur_pause = !!s.pause;
     v.invit_titre = s.inv_session ? 'Reconnectez-vous' : 'Inscrivez-vous';
     v.invit_txt = s.inv_session ? 'Votre session a expiré. Ce que vous avez écrit reste dans la barre.' : 'Pour continuer de discuter avec Claire, vous devez créer un compte.';
@@ -691,29 +692,39 @@ export class Machine extends Component {
     v.vue = s.vue; v.quitte = s.quitte ? 'oui' : 'non'; v.choix = s.offre === 'pack' ? 'pack' : 'mois';
     v.avec_cartes = ['bienvenue', 'mineur', 'paiement', 'parent'].includes(s.etape);
     const prenom = s.prenom.trim();
-    v.avec_parcoursup = lyc;
-    v.etat_sup = !s.sans_compte && dans_conv && s.offre === 'pack' && lyc;
-    v.etat_mas = !s.sans_compte && dans_conv && s.offre === 'pack' && !lyc;
+    /* Le pack de la classe : la règle par classe (regle-classe.ts, ordre 2026-12-02-0910, C8), plus une liste recopiée. Même partage
+       qu'avant : Pack Parcoursup au lycée, Pack Mon Master à toute autre classe (C5, option B, Matteo 16267). */
+    const sup = packParcoursup(s.classe);
+    v.avec_parcoursup = sup;
+    v.etat_sup = !s.sans_compte && dans_conv && s.offre === 'pack' && sup;
+    v.etat_mas = !s.sans_compte && dans_conv && s.offre === 'pack' && !sup;
     /* Pas de date 2027 pour Mon Master (étude v2, 8.1) : la carte ne promet pas « jusqu'au [date] », et le serveur refuse la vente. Premier sacrifice du plan. */
-    v.avec_master = !lyc && (!this.props.reel || !!this.props.reel.offres?.fin?.pack_monmaster);
+    v.avec_master = !sup && (!this.props.reel || !!this.props.reel.offres?.fin?.pack_monmaster);
     v.pick_mois = () => this.choisirOffre('mois');
     v.pick_pack = () => this.choisirOffre('pack');
     /* Ordinateur (V3, Matteo, ordre 2026-11-06-1826, b, demande 3 ; décision 9) : Mon Master à toute classe hors lycée, sans exception. Sans prix
        ni date de fin lus au serveur, la carte s'affiche quand même, dit ce qui manque, et ne mène pas au paiement : le serveur refuserait la vente
        (PACK_INDISPONIBLE, routes-paiement.ts). Aucun prix, produit ou identifiant n'est écrit ici. */
-    if (this.props.version === 3 && !lyc) {
+    if (this.props.version === 3 && !sup) {
       const of_ = this.props.reel?.offres;
       const enVente = !!of_?.fin?.pack_monmaster && !!of_?.prix?.pack_monmaster;
       v.avec_master = true;
       if (!enVente) {
-        v.master_manque = "Pas encore en vente : le prix et la date de fin de ce pack ne sont pas encore fixés.";
+        /* Ni prix ni date à trou, dans aucun état (ordre 2026-12-02-0910 ; Matteo 16290 relayé par Jarvis) : la carte garde son titre et
+           cette note ; la phrase de la date part (scènes), le prix reste vide (plus bas). Le prix et la fin sont fixés depuis le 02/12
+           (Matteo 16250) : la note ne dit plus qu'ils ne le sont pas. */
+        v.master_manque = "Pas encore en vente.";
         v.pick_pack = () => {};
       }
     }
-    const mois = s.offre !== 'pack', date_pack = lyc ? '9 septembre 2027' : '[date]';
+    /* Fin du Pack Mon Master : celle que sert le serveur (campagnes, migration 0016 : 30 août 2027), plus « [date] » à l'écran réel (ordre
+       2026-12-02-0910, point 1 ; « jusqu'au [date] » en clair au test du 01/12). Sans serveur (atelier), la marque de l'atelier. */
+    const fin_mm = this.props.reel?.offres?.fin?.pack_monmaster;
+    const date_mm = fin_mm ? new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }).format(new Date(fin_mm)) : '[date]';
+    const mois = s.offre !== 'pack', date_pack = sup ? '9 septembre 2027' : date_mm;
     v.est_pack = !mois;
-    v.couleur_offre = mois ? 'mois' : (lyc ? 'sup' : 'mas');
-    v.offre_nom = mois ? 'Premium' : (lyc ? 'Pack Parcoursup' : 'Pack Mon Master');
+    v.couleur_offre = mois ? 'mois' : (sup ? 'sup' : 'mas');
+    v.offre_nom = mois ? 'Premium' : (sup ? 'Pack Parcoursup' : 'Pack Mon Master');
     v.offre_prix = mois ? '[Prix] par mois' : '[Prix]';
     v.offre_grand = mois ? 'AUCUNE' : '24h/24';
     v.offre_legende = mois ? 'limite de questions par semaine' : 'Claire disponible à tout moment';
@@ -781,6 +792,11 @@ export class Machine extends Component {
     v.voir_lettre = () => this.avancer('lettre');
     v.voir_offre = () => { this.setState({ pay: 'idle', consent: false, case_demarrage: false }); this.props.paiement?.permettrePortefeuilles(false); this.avancer('parent'); };
     v.non_merci = () => { this.props.reel?.refuserLien?.(); this.avancer('parent_non'); };
+    /* Sous « Rester en gratuit » (ordre 2026-12-02-0910, point 4 ; Matteo 16250 : « 5 nouvelles questions samedi ») : nombre et jour
+       du serveur (moi.quota_semaine, moi.retour_le), comme la carte du mur (Mur.tsx, phraseRetour) ; l'atelier, sans serveur, garde le texte de Matteo. */
+    const moi_ = this.props.reel?.moi;
+    const jour_retour = moi_?.retour_le ? new Intl.DateTimeFormat('fr-FR', { weekday: 'long', timeZone: 'Europe/Paris' }).format(new Date(moi_.retour_le)) : null;
+    v.txt_rester_sous = !this.props.reel ? '5 nouvelles questions samedi' : (moi_?.quota_semaine ? moi_.quota_semaine + ' nouvelles questions' : 'De nouvelles questions') + (jour_retour ? ' ' + jour_retour : ' bientôt');
     v.salut = s.ctx === 'mur' ? 'Continuer maintenant' : s.ctx === 'compte' ? 'Votre abonnement' : prenom ? 'Bienvenue, ' + prenom + '.' : 'Bienvenue.';
     v.sous_titre = 'Choisissez votre abonnement :';
     v.sous_titre_t = v.sous_titre;
@@ -793,10 +809,11 @@ export class Machine extends Component {
     const of = this.props.reel?.offres;
     v.prix_mois = of?.prix?.mois ? of.prix.mois + ' par mois' : '[Prix] par mois';
     v.prix_parcoursup = of?.prix?.pack_parcoursup ?? '[Prix]';
-    v.prix_monmaster = of?.prix?.pack_monmaster ?? '[Prix]';
+    /* Réel sans prix servi : rien plutôt que « [Prix] » (même ordre) ; l'atelier garde sa marque. */
+    v.prix_monmaster = of?.prix?.pack_monmaster ?? (this.props.reel ? '' : '[Prix]');
     if (this.props.reel) {
-      v.offre_prix = mois ? v.prix_mois : lyc ? v.prix_parcoursup : v.prix_monmaster;
-      v.prix_du = mois ? (of?.prix?.mois ?? '[Prix]') : lyc ? v.prix_parcoursup : v.prix_monmaster;
+      v.offre_prix = mois ? v.prix_mois : sup ? v.prix_parcoursup : v.prix_monmaster;
+      v.prix_du = mois ? (of?.prix?.mois ?? '[Prix]') : sup ? v.prix_parcoursup : v.prix_monmaster;
       v.payer_txt = 'Payer ' + v.prix_du;
       /* « bientôt » tant que le réglage du serveur n'est pas posé, et pour une classe sans rappel : Mon Master n'a aucune date, la carte ne promet rien de vide. Le texte sans « bientôt » est celui de l'atelier. */
       v.rappels_txt = of?.rappels && rappelsPourClasse(s.classe) ? 'Les rappels de vos dates importantes par e-mail' : 'Les rappels de vos dates par e-mail : bientôt';

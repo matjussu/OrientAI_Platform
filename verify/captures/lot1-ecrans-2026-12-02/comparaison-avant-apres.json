@@ -1,0 +1,332 @@
+{
+ "accueil-but-ordi.png": {
+  "part": 0.10641,
+  "boite": [
+   365,
+   94,
+   1199,
+   772
+  ]
+ },
+ "accueil-but-tel.png": {
+  "part": 0.1318,
+  "boite": [
+   0,
+   527,
+   780,
+   1498
+  ]
+ },
+ "accueil-licence1-ordi.png": {
+  "part": 0.12873,
+  "boite": [
+   276,
+   94,
+   1268,
+   788
+  ]
+ },
+ "accueil-licence1-tel.png": {
+  "part": 0.16652,
+  "boite": [
+   0,
+   496,
+   780,
+   1498
+  ]
+ },
+ "accueil-licence3-ordi.png": {
+  "part": 0.10527,
+  "boite": [
+   365,
+   94,
+   1199,
+   772
+  ]
+ },
+ "accueil-licence3-tel.png": {
+  "part": 0.0449,
+  "boite": [
+   36,
+   527,
+   780,
+   1498
+  ]
+ },
+ "accueil-prepa-ordi.png": {
+  "part": 0.04005,
+  "boite": [
+   276,
+   276,
+   1268,
+   788
+  ]
+ },
+ "accueil-prepa-tel.png": {
+  "part": 0.07572,
+  "boite": [
+   36,
+   496,
+   780,
+   1498
+  ]
+ },
+ "accueil-sans-compte-ordi.png": {
+  "part": 0.01331,
+  "boite": [
+   328,
+   276,
+   1216,
+   455
+  ]
+ },
+ "accueil-sans-compte-tel.png": {
+  "part": 0.10135,
+  "boite": [
+   0,
+   644,
+   780,
+   1498
+  ]
+ },
+ "accueil-terminale-mineure-ordi.png": {
+  "part": 0.01332,
+  "boite": [
+   318,
+   276,
+   1226,
+   455
+  ]
+ },
+ "accueil-terminale-mineure-tel.png": {
+  "part": 0.1015,
+  "boite": [
+   0,
+   644,
+   780,
+   1498
+  ]
+ },
+ "accueil-terminale-ordi.png": {
+  "part": 0.01332,
+  "boite": [
+   318,
+   276,
+   1226,
+   455
+  ]
+ },
+ "accueil-terminale-tel.png": {
+  "part": 0.1015,
+  "boite": [
+   0,
+   644,
+   780,
+   1498
+  ]
+ },
+ "echeances-but-ordi.png": {
+  "part": 0.02369,
+  "boite": [
+   332,
+   204,
+   1238,
+   388
+  ]
+ },
+ "echeances-but-tel.png": {
+  "part": 0.05224,
+  "boite": [
+   76,
+   388,
+   748,
+   1040
+  ]
+ },
+ "echeances-licence1-ordi.png": {
+  "part": 0.00757,
+  "boite": [
+   332,
+   186,
+   886,
+   237
+  ]
+ },
+ "echeances-licence1-tel.png": {
+  "part": 0.04061,
+  "boite": [
+   76,
+   321,
+   748,
+   712
+  ]
+ },
+ "echeances-licence3-ordi.png": {
+  "part": 0.02369,
+  "boite": [
+   332,
+   204,
+   1238,
+   388
+  ]
+ },
+ "echeances-licence3-tel.png": {
+  "part": 0.05224,
+  "boite": [
+   76,
+   388,
+   748,
+   1040
+  ]
+ },
+ "echeances-prepa-ordi.png": {
+  "part": 0.00757,
+  "boite": [
+   332,
+   186,
+   886,
+   237
+  ]
+ },
+ "echeances-prepa-tel.png": {
+  "part": 0.04061,
+  "boite": [
+   76,
+   321,
+   748,
+   712
+  ]
+ },
+ "echeances-sans-compte-ordi.png": {
+  "part": 0.0,
+  "boite": null
+ },
+ "echeances-sans-compte-tel.png": {
+  "part": 0.0,
+  "boite": null
+ },
+ "echeances-terminale-mineure-ordi.png": {
+  "part": 0.0,
+  "boite": null
+ },
+ "echeances-terminale-mineure-tel.png": {
+  "part": 0.0,
+  "boite": null
+ },
+ "echeances-terminale-ordi.png": {
+  "part": 0.0,
+  "boite": null
+ },
+ "echeances-terminale-tel.png": {
+  "part": 0.0,
+  "boite": null
+ },
+ "envoye-terminale-mineure-ordi.png": {
+  "part": 0.00346,
+  "boite": [
+   544,
+   235,
+   736,
+   347
+  ]
+ },
+ "envoye-terminale-mineure-tel.png": {
+  "part": 0.00879,
+  "boite": [
+   199,
+   437,
+   581,
+   649
+  ]
+ },
+ "fiche-sans-compte-ordi.png": {
+  "part": 0.00051,
+  "boite": [
+   967,
+   129,
+   1060,
+   139
+  ]
+ },
+ "fiche-sans-compte-tel.png": {
+  "part": 0.09929,
+  "boite": [
+   56,
+   472,
+   724,
+   1502
+  ]
+ },
+ "mineur-terminale-mineure-ordi.png": {
+  "part": 0.00201,
+  "boite": [
+   741,
+   667,
+   933,
+   712
+  ]
+ },
+ "mineur-terminale-mineure-tel.png": {
+  "part": 0.00483,
+  "boite": [
+   199,
+   1423,
+   581,
+   1513
+  ]
+ },
+ "mur-licence1-ordi.png": {
+  "part": 0.13745,
+  "boite": [
+   276,
+   94,
+   1268,
+   788
+  ]
+ },
+ "mur-licence1-tel.png": {
+  "part": 0.13236,
+  "boite": [
+   0,
+   496,
+   780,
+   1396
+  ]
+ },
+ "offres-licence3-ordi.png": {
+  "part": 0.01777,
+  "boite": [
+   84,
+   670,
+   411,
+   756
+  ]
+ },
+ "offres-licence3-tel.png": {
+  "part": 0.01168,
+  "boite": [
+   52,
+   708,
+   728,
+   824
+  ]
+ },
+ "offres-terminale-ordi.png": {
+  "part": 0.01777,
+  "boite": [
+   84,
+   670,
+   411,
+   756
+  ]
+ },
+ "offres-terminale-tel.png": {
+  "part": 0.0119,
+  "boite": [
+   52,
+   656,
+   728,
+   772
+  ]
+ }
+}

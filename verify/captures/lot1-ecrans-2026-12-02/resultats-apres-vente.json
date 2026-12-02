@@ -1,0 +1,88 @@
+{
+  "offres-terminale-ordi": {
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [
+      "Rester en gratuit",
+      "5 nouvelles questions samedi"
+    ],
+    "pack": [
+      "Claire disponible à tout moment",
+      "Ce pack vous donne accès à l'offre premium jusqu'au 9 septembre 2027 pour vous aider pendant toute la période Parcoursup"
+    ],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "offres-terminale-tel": {
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [
+      "Rester en gratuit",
+      "5 nouvelles questions samedi"
+    ],
+    "pack": [
+      "Ce pack vous donne accès à l'offre premium jusqu'au 9 septembre 2027 pour vous aider pendant toute la période Parcoursup"
+    ],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "offres-licence3-ordi": {
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [
+      "Rester en gratuit",
+      "5 nouvelles questions samedi"
+    ],
+    "pack": [
+      "Claire disponible à tout moment",
+      "Ce pack vous donne accès à l'offre premium jusqu'au 30 août 2027 pour vous aider pendant toute la période Mon Master"
+    ],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "offres-licence3-tel": {
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [
+      "Rester en gratuit",
+      "5 nouvelles questions samedi"
+    ],
+    "pack": [
+      "Ce pack vous donne accès à l'offre premium jusqu'au 30 août 2027 pour vous aider pendant toute la période Mon Master"
+    ],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  }
+}

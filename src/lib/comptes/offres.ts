@@ -3,16 +3,16 @@
  * La table `droits` ne garde que « mois » ou « pack » : le pack se déduit de la classe, comme le front (`Machine.tsx`, `offre_nom` :
  * lycée = Pack Parcoursup, sinon Pack Mon Master) et comme `offreDeLaClasse` l'a toujours fait pour Stripe.
  */
+import { regleDe } from "@/lib/clairiere/regle-classe"
+
 import { base } from "./base"
-import { CLASSES_LYCEE } from "./listes"
 import type { Offre as OffreDroit } from "./droits"
 import type { Offre } from "./stripe"
 
-export const LYCEE: readonly string[] = CLASSES_LYCEE
-
+/** Le pack se lit dans la règle par classe (regle-classe.ts, ordre 2026-12-02-0910, C8). Classe inconnue : après le bac, comme avant. */
 export const offreDeLaClasse = (choix: OffreDroit, classe: string | null): Offre => {
   if (choix === "mois") return "mois"
-  return LYCEE.includes(classe ?? "") ? "pack_parcoursup" : "pack_monmaster"
+  return regleDe(classe)?.pack ?? "pack_monmaster"
 }
 
 export const NOM_OFFRE: Record<Offre, string> = { mois: "Premium", pack_parcoursup: "Pack Parcoursup", pack_monmaster: "Pack Mon Master" }

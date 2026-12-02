@@ -12,6 +12,23 @@
 export interface EtapeRythmee {
   n: number
   fin: string | null
+  /** Outil du moteur (trame `etape`, champ `outil`) ; « redaction » : voir `cedeSaPlace`. */
+  outil?: string
+}
+
+/**
+ * Étape de rédaction du moteur (contrat moteur-site des phrases d'attente, point 4 ; B810, ordre 2026-12-02-1030, branche moteur
+ * fix/phrases-attente 78fb7d59, `docs/forme/phrases-attente/CONTRAT-trames.md`) : « Je mets tout ça au clair pour toi », sans fin,
+ * posée au début de chaque appel au modèle qui suit un outil. Le modèle rappelle un outil après elle 198 fois sur 387 (mesure de
+ * Claudette 1) : elle CÈDE alors sa place à l'étape suivante, à la même ligne. Jamais deux à l'écran, jamais cochée.
+ * Un moteur qui n'en émet pas (celui du 02/12) ne change rien.
+ */
+export const OUTIL_REDACTION = "redaction"
+export const cedeSaPlace = (e: EtapeRythmee) => e.outil === OUTIL_REDACTION
+
+/** Les étapes à l'écran : une rédaction ne s'y montre que comme ligne en cours, la dernière d'un tour en cours ; jamais cochée. */
+export function etapesMontrees<T extends EtapeRythmee>(etapes: readonly T[], enCours: boolean): T[] {
+  return etapes.filter((e, i) => !cedeSaPlace(e) || (enCours && i === etapes.length - 1))
 }
 
 export interface OptionsRythme {
@@ -19,6 +36,8 @@ export interface OptionsRythme {
   pasPresse: number
   /** Montre la liste des étapes visibles (état React). */
   poser: (montrees: number) => void
+  /** Une étape reçue qui cède sa place à la suivante (la rédaction, `cedeSaPlace`) ; par défaut aucune. */
+  cede?: (e: EtapeRythmee) => boolean
   maintenant?: () => number
   minuterie?: (f: () => void, ms: number) => unknown
   annuler?: (id: unknown) => void
@@ -38,6 +57,7 @@ export class RythmeEtapes<T extends EtapeRythmee> {
       maintenant: () => performance.now(),
       minuterie: (f, ms) => setTimeout(f, ms),
       annuler: (id) => clearTimeout(id as ReturnType<typeof setTimeout>),
+      cede: () => false,
       ...o,
     }
     // Départ du tour : la ligne « Claire lit votre question » compte comme la première étape montrée.
@@ -53,6 +73,18 @@ export class RythmeEtapes<T extends EtapeRythmee> {
   }
 
   ajouter(e: T) {
+    // La dernière reçue cède sa place : l'étape prend sa ligne (même position, comme « Claire lit votre question »). Déjà
+    // montrée, la ligne change de texte tout de suite et le pas repart d'elle ; encore en file, elle n'aura jamais été vue.
+    const i = this.recues.length - 1
+    if (i >= 0 && this.o.cede(this.recues[i])) {
+      this.recues[i] = e
+      if (i < this.montrees) {
+        this.derniere = this.o.maintenant()
+        this.o.poser(this.montrees)
+      }
+      this.avancer()
+      return
+    }
     this.recues.push(e)
     this.avancer()
   }
