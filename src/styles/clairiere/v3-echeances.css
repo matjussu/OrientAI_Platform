@@ -202,7 +202,10 @@
 .cq-ordi[data-version="3"][data-ecran="echeances"] .frise-e { animation-delay: 90ms; }
 .cq-ordi[data-version="3"][data-ecran="echeances"] .ech-defile > div:last-child { animation-delay: 180ms; }
 .cq-ordi[data-version="3"][data-ecran="echeances"] .v3-vide { animation: v3b-monte 700ms var(--v3-sortie) backwards; }
-/* Classe sans dates (Mon Master) : l'état vide commun de la base (.v3-vide). */
+/* Classe sans calendrier Parcoursup : l'état vide commun de la base (.v3-vide). Mon Master : la liste des dates de 2026
+   (ordre 2026-12-02-0910, point 2), texte du bloc, sans puce ; aucune campagne : le renvoi prend le lien commun de la base (.v3-lien). */
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .ech-mm { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran="echeances"] .ech-mm strong { font-weight: 700; color: var(--v3-encre); }
 
 /* Mouvement réduit : rien ne se déplace ; les couleurs changent encore au survol, d'un coup (transitions : règle commune
    de la base). Les sélecteurs des boutons reprennent .plein et .creux : sans eux, la règle du survol l'emportait et la
