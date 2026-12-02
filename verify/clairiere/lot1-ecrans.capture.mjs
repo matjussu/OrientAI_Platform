@@ -57,7 +57,8 @@ const ECRANS = [
 const nav = await chromium.launch()
 const resultats = {}
 let echecs = 0
-for (const [ecran, profils, adresse] of ECRANS)
+// En mode vente, seul l'écran des offres change : les autres ne lisent pas /api/v1/offres.
+for (const [ecran, profils, adresse] of ECRANS.filter(([e]) => !VENTE || e === "offres"))
   for (const profil of profils)
     for (const cote of ["ordi", "tel"]) {
       const nom = `${ecran}-${profil}-${cote}`
