@@ -126,8 +126,10 @@ export default function SceneOrdi({ v, foret }: { v: any; foret: ReactNode }) {
                         {v.en_mur ? (
                           <>
                             <button type="button" className="of-b" onClick={v.pick_attendre} style={{ background: "#14352A", color: "#FFFEFA" }}>
-                              {"Attendre samedi"}
+                              {"Rester en gratuit"}
                             </button>
+                            {/* Édité à la main (ordre 2026-12-02-0910, point 4 ; Matteo 16250) : « Attendre samedi » n'était pas compris au test du 01/12. Nombre et jour lus par Machine.tsx (txt_rester_sous). */}
+                            <span className="of-sous">{v.txt_rester_sous}</span>
                           </>
                         ) : null}
                         {v.en_visite ? (

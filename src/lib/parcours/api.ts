@@ -21,6 +21,8 @@ export type Moi = {
   relecture: boolean
   relecture_montree: boolean
   appareil_marque: string | null
+  /** Questions gratuites par semaine (réglage du serveur) ; absent d'un `moi` gardé avant l'ordre 2026-12-02-0910. */
+  quota_semaine?: number
   liste_compte?: boolean
   memoire_allumee?: boolean | null
 }

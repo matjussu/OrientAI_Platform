@@ -23,11 +23,23 @@ const versOffres = (variante: "ordi" | "tel", chemin: string, garde?: { retour: 
 export type MurOuvert = { code: "COMPTE_REQUIS" | "QUOTA_EPUISE" | "PAUSE"; motif?: string | null; aide?: boolean; question?: string }
 
 /**
+ * Le retour des questions gratuites, dit avec les nombres du serveur (ordre 2026-12-02-0910, point 4 : « connectez-vous le
+ * samedi » n'était pas compris au test du 01/12). Le nombre vient du réglage (`moi.quota_semaine`, CLAIRIERE_QUOTA_SEMAINE),
+ * le jour de `moi.retour_le` (prochain samedi 6 h, CONTRACT.md section 6) ; l'un absent, la phrase s'en passe plutôt que de
+ * figer une valeur. Texte de Matteo 16250 : « Vos 5 questions gratuites reviennent samedi. Pour continuer dès maintenant,
+ * changez d'offre. »
+ */
+export function phraseRetour(quota: number | undefined, retourLe: string | null | undefined): string {
+  const jour = retourLe ? new Intl.DateTimeFormat("fr-FR", { weekday: "long", timeZone: "Europe/Paris" }).format(new Date(retourLe)) : null
+  return `Vos ${quota ? `${quota} ` : ""}questions gratuites reviennent${jour ? ` ${jour}` : " bientôt"}.`
+}
+
+/**
  * Textes de la pause. L'atelier ne dessine que les 40 questions du jour (19.6) ; budget, blocage et panne de la base n'ont pas
  * d'écran : même carte, texte sobre, noté dans ECARTS.md. Rien ici ne promet une heure que le serveur n'a pas donnée.
  */
-function textes(mur: MurOuvert) {
-  if (mur.code !== "PAUSE") return { titre: "Vous avez épuisé votre nombre de questions", texte: "Pour continuer, connectez-vous le samedi ou changez d'offre !" }
+function textes(mur: MurOuvert, quota?: number, retourLe?: string | null) {
+  if (mur.code !== "PAUSE") return { titre: "Vous avez épuisé votre nombre de questions", texte: `${phraseRetour(quota, retourLe)} Pour continuer dès maintenant, changez d'offre.` }
   if (mur.motif === "quarante") return { titre: "Vous avez beaucoup demandé à Claire aujourd'hui", texte: "Vos questions reprennent à minuit. Ce que vous avez écrit reste dans la barre." }
   return { titre: "Claire fait une pause", texte: "Réessayez un peu plus tard. Ce que vous avez écrit reste dans la barre." }
 }
@@ -65,7 +77,8 @@ export function BarreMur({ mur, variante, lieu, retour, onFermer, children, styl
       clearTimeout(t)
     }
   }, [variante])
-  const { titre, texte } = textes(mur)
+  const { moi } = useDroits()
+  const { titre, texte } = textes(mur, moi?.quota_semaine, moi?.retour_le)
   const fermer = (e?: React.SyntheticEvent) => {
     e?.stopPropagation()
     setOuvert(false)

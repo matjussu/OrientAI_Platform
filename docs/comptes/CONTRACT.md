@@ -237,7 +237,8 @@ Réponse `{ "texte": "...", "modele": "...", "cout_usd": ... }`.
   notifications: boolean,
   relecture: boolean,          // case « Aider à améliorer Claire » telle qu'elle vaut (src/lib/comptes/relecture.ts)
   relecture_montree: boolean,  // la case est montrée : majeur selon `majeur_le`, ou 15-17 ans si CLAIRIERE_RELECTURE=on
-  appareil_marque: string | null  // sujet du compte, pour « un autre compte a servi sur l'appareil »
+  appareil_marque: string | null,  // sujet du compte, pour « un autre compte a servi sur l'appareil »
+  quota_semaine: number        // questions gratuites par semaine d'un compte (CLAIRIERE_QUOTA_SEMAINE), lu par la carte du mur (ordre 2026-12-02-0910)
 }
 ```
 

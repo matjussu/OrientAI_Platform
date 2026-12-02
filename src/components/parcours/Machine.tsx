@@ -548,7 +548,7 @@ export class Machine extends Component {
     v.hors_accueil = s.etape !== 'accueil';
     v.salut_acc = s.prenom.trim() ? 'Bonjour ' + s.prenom.trim() + '.' : 'Bonjour.';
     v.mur_titre = s.pause ? 'Vous avez beaucoup demandé à Claire aujourd&#39;hui'.replace('&#39;', "'") : 'Vous avez épuisé votre nombre de questions';
-    v.mur_txt = s.pause ? 'Vos questions reprennent à minuit. Ce que vous avez écrit reste dans la barre.' : "Pour continuer, connectez-vous le samedi ou changez d'offre !";
+    v.mur_txt = s.pause ? 'Vos questions reprennent à minuit. Ce que vous avez écrit reste dans la barre.' : "Vos 5 questions gratuites reviennent samedi. Pour continuer dès maintenant, changez d'offre."; /* atelier, sans serveur : texte de Matteo 16250 ; le réel le dit avec ses nombres (Mur.tsx, phraseRetour) */
     v.mur_offres = !s.pause; v.mur_pause = !!s.pause;
     v.invit_titre = s.inv_session ? 'Reconnectez-vous' : 'Inscrivez-vous';
     v.invit_txt = s.inv_session ? 'Votre session a expiré. Ce que vous avez écrit reste dans la barre.' : 'Pour continuer de discuter avec Claire, vous devez créer un compte.';
@@ -781,6 +781,11 @@ export class Machine extends Component {
     v.voir_lettre = () => this.avancer('lettre');
     v.voir_offre = () => { this.setState({ pay: 'idle', consent: false, case_demarrage: false }); this.props.paiement?.permettrePortefeuilles(false); this.avancer('parent'); };
     v.non_merci = () => { this.props.reel?.refuserLien?.(); this.avancer('parent_non'); };
+    /* Sous « Rester en gratuit » (ordre 2026-12-02-0910, point 4 ; Matteo 16250 : « 5 nouvelles questions samedi ») : nombre et jour
+       du serveur (moi.quota_semaine, moi.retour_le), comme la carte du mur (Mur.tsx, phraseRetour) ; l'atelier, sans serveur, garde le texte de Matteo. */
+    const moi_ = this.props.reel?.moi;
+    const jour_retour = moi_?.retour_le ? new Intl.DateTimeFormat('fr-FR', { weekday: 'long', timeZone: 'Europe/Paris' }).format(new Date(moi_.retour_le)) : null;
+    v.txt_rester_sous = !this.props.reel ? '5 nouvelles questions samedi' : (moi_?.quota_semaine ? moi_.quota_semaine + ' nouvelles questions' : 'De nouvelles questions') + (jour_retour ? ' ' + jour_retour : ' bientôt');
     v.salut = s.ctx === 'mur' ? 'Continuer maintenant' : s.ctx === 'compte' ? 'Votre abonnement' : prenom ? 'Bienvenue, ' + prenom + '.' : 'Bienvenue.';
     v.sous_titre = 'Choisissez votre abonnement :';
     v.sous_titre_t = v.sous_titre;
