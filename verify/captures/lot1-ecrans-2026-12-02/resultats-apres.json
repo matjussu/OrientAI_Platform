@@ -796,14 +796,10 @@
     ],
     "pack": [
       "Claire disponible à tout moment",
-      "Ce pack vous donne accès à l'offre premium jusqu'au [date] pour vous aider pendant toute la période Mon Master",
-      "Pas encore en vente : le prix et la date de fin de ce pack ne sont pas encore fixés."
+      "Pas encore en vente."
     ],
     "etiquettes": [],
-    "crochets": [
-      "[Prix]",
-      "[date]"
-    ],
+    "crochets": [],
     "deborde": false,
     "erreurs_console": []
   },
@@ -824,14 +820,9 @@
       "Rester en gratuit",
       "5 nouvelles questions samedi"
     ],
-    "pack": [
-      "Ce pack vous donne accès à l'offre premium jusqu'au [date] pour vous aider pendant toute la période Mon Master"
-    ],
+    "pack": [],
     "etiquettes": [],
-    "crochets": [
-      "[Prix]",
-      "[date]"
-    ],
+    "crochets": [],
     "deborde": false,
     "erreurs_console": []
   },
