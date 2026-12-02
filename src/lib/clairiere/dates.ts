@@ -9,6 +9,7 @@
  * Les étapes d'Échéances s'ajoutent au lot 3.
  */
 import donnees from "./donnees-atelier.json"
+import { JALONS_MONMASTER_REPORTES } from "./monmaster-2026"
 import type { RendezVous } from "./rendez-vous"
 
 export interface DateClairiere {
@@ -17,7 +18,8 @@ export interface DateClairiere {
   /** Libellé affiché tel que dans l'atelier (« 18 janv. », « 1er avril »). */
   libelle: string
   quoi: string
-  demarche: "parcoursup" | "rendez-vous"
+  /** « monmaster » : dates de 2026 reportées sur 2027, non officielles (monmaster-2026.ts). */
+  demarche: "parcoursup" | "monmaster" | "rendez-vous"
 }
 
 export const JALONS_ACCUEIL: readonly DateClairiere[] = donnees.jalons as DateClairiere[]
@@ -72,9 +74,15 @@ export function rendezVousAVenir(rdv: RendezVous, maintenant: Date): boolean {
  * 15138) : il a une heure précise, c'est lui qu'on rate. `aujourdhui` porte l'heure : un rendez-vous fini n'est plus
  * rendu (D2).
  */
-export function prochainesDates(aujourdhui: Date, n = 4, rdv?: RendezVous | null): DateClairiere[] {
+/**
+ * Les jalons d'une frise (regle-classe.ts, `frise`) : Parcoursup, ceux de l'atelier ; Mon Master, les dates de 2026 reportées
+ * sur 2027 (ordre 2026-12-02-0910, C1, Matteo 16267). Seul chemin des dates reportées vers un écran (fuites-monmaster.test.ts).
+ */
+export const jalonsDe = (frise: "parcoursup" | "monmaster"): readonly DateClairiere[] => (frise === "monmaster" ? JALONS_MONMASTER_REPORTES : JALONS_ACCUEIL)
+
+export function prochainesDates(aujourdhui: Date, n = 4, rdv?: RendezVous | null, jalons: readonly DateClairiere[] = JALONS_ACCUEIL): DateClairiere[] {
   const jour = jourIso(aujourdhui)
-  const toutes: DateClairiere[] = [...JALONS_ACCUEIL]
+  const toutes: DateClairiere[] = [...jalons]
   if (rdv && rendezVousAVenir(rdv, aujourdhui)) toutes.push({ date: rdv.date, libelle: rdv.libelle, quoi: rdv.quoi, demarche: "rendez-vous" })
   const rang = (d: DateClairiere) => (d.demarche === "rendez-vous" ? 0 : 1)
   return toutes

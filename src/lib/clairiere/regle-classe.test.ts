@@ -18,11 +18,18 @@ describe("Règle par classe, un seul endroit (ordre 2026-12-02-0910, point C8)",
     expect(CLASSES.filter((c) => echeancesDe(c) === "aucune")).toEqual(["BTS", "Prépa", "Licence 1", "Licence 2", "Master 1", "Master 2", "Autre"])
   })
 
-  it("frise de l'accueil : le lycée seul (Licence 3 et BUT en attente du point C1)", () => {
-    expect(CLASSES.filter((c) => REGLES[c].frise)).toEqual(["Seconde", "Première", "Terminale"])
+  it("frise de l'accueil : Parcoursup au lycée, Mon Master en Licence 3 et en BUT (C1, Matteo 16267), aucune ailleurs", () => {
+    expect(CLASSES.filter((c) => REGLES[c].frise === "parcoursup")).toEqual(["Seconde", "Première", "Terminale"])
+    expect(CLASSES.filter((c) => REGLES[c].frise === "monmaster")).toEqual(["BUT", "Licence 3"])
+    // Frise et page Échéances suivent la même règle.
+    for (const c of CLASSES) expect(REGLES[c].frise ?? "aucune").toBe(REGLES[c].echeances)
   })
 
-  it("pack : Parcoursup au lycée, Mon Master ailleurs (partage du 05/11, point C5 en attente)", () => {
+  it("mention des dates reportées : éteinte pour toutes les classes (Matteo 16271, B809)", () => {
+    expect(CLASSES.filter((c) => REGLES[c].mention)).toEqual([])
+  })
+
+  it("pack : Parcoursup au lycée, Mon Master ailleurs (C5, option B, Matteo 16267)", () => {
     expect(CLASSES.filter((c) => packParcoursup(c))).toEqual(["Seconde", "Première", "Terminale"])
     expect(CLASSES.filter((c) => REGLES[c].pack === "pack_monmaster")).toHaveLength(9)
   })

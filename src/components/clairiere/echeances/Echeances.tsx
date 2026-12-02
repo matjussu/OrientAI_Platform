@@ -7,8 +7,8 @@ import "@/styles/clairiere/v3-echeances.css"
 import { useCompletions } from "@/contexts/completions-context"
 import { useDroits } from "@/contexts/droits-context"
 import { jourIso } from "@/lib/clairiere/dates"
-import { DATES_MONMASTER_2026, TITRE_MONMASTER_2026 } from "@/lib/clairiere/monmaster-2026"
-import { echeancesDe, type Echeances as Calendrier } from "@/lib/clairiere/regle-classe"
+import { DATES_MONMASTER_REPORTEES_2027 } from "@/lib/clairiere/monmaster-2026"
+import { regleDe, type Echeances as Calendrier } from "@/lib/clairiere/regle-classe"
 import {
   ETAPES,
   FILTRES,
@@ -422,13 +422,13 @@ const BOURSE_LOGEMENT = "https://www.messervices.etudiant.gouv.fr/envole/"
  * Classe sans calendrier Parcoursup (regle-classe.ts ; au téléphone aussi depuis l'ordre 2026-11-07-2016) : à la place des
  * filtres, de la tête, de la frise et de la liste, un bloc, l'état vide commun de la base (.v3-vide). Ordre 2026-12-02-0910,
  * point 2 (Matteo 16250, arbitrage de Jarvis C2) :
- * - Mon Master (Licence 3, BUT) : les dates de 2026, du guide officiel (monmaster-2026.ts), sous le titre de Matteo ; aucune
- *   date 2027, non publiée. Remplace la phrase « Les dates officielles de Mon Master 2027 n'ont pas encore été publiées. »
- *   (vocal 14540), seul contenu de la page jusque-là ;
+ * - Mon Master (Licence 3, BUT) : les dates du guide officiel 2026 reportées sur 2027 (monmaster-2026.ts ; C1, Matteo 16267),
+ *   sans mention par défaut (Matteo 16271 ; la phrase de la règle s'affiche si on la rallume). Remplace la phrase « Les dates
+ *   officielles de Mon Master 2027 n'ont pas encore été publiées. » (vocal 14540), seul contenu de la page jusque-là ;
  * - aucune campagne nationale : une phrase vraie et un renvoi. Les dates de bourse, Crous ou CVEC d'echeances.ts sont des
  *   dates de démonstration (rappels-dates.ts:5) : elles ne s'affichent pas ici.
  */
-function SansParcoursup({ calendrier, id = "ech-vide-titre" }: { calendrier: "monmaster" | "aucune"; id?: string }) {
+function SansParcoursup({ calendrier, mention, id = "ech-vide-titre" }: { calendrier: "monmaster" | "aucune"; mention: string | null; id?: string }) {
   // Les deux vues sont montées ensemble par la coquille : un identifiant par vue.
   return (
     <section className="v3-bloc v3-vide" aria-labelledby={id}>
@@ -438,9 +438,13 @@ function SansParcoursup({ calendrier, id = "ech-vide-titre" }: { calendrier: "mo
           <h2 id={id} className="v3-titre-bloc">
             Mon Master
           </h2>
-          <p className="v3-texte">{TITRE_MONMASTER_2026}</p>
+          {mention && (
+            <p className="v3-texte" data-mention-report="">
+              {mention}
+            </p>
+          )}
           <ul className="v3-texte ech-mm">
-            {DATES_MONMASTER_2026.map((d) => (
+            {DATES_MONMASTER_REPORTEES_2027.map((d) => (
               <li key={d.debut}>
                 <strong>{d.quand}</strong> : {d.quoi.charAt(0).toLowerCase() + d.quoi.slice(1)}
               </li>
@@ -475,7 +479,7 @@ function ToutFait({ id }: { id: string }) {
   )
 }
 
-function PageOrdi({ page, calendrier }: { page: Page; calendrier: Calendrier | null }) {
+function PageOrdi({ page, calendrier, mention }: { page: Page; calendrier: Calendrier | null; mention: string | null }) {
   const ref = useRef<HTMLDivElement>(null)
   const fondus = useFondus(ref)
   const t = page.tete
@@ -487,7 +491,7 @@ function PageOrdi({ page, calendrier }: { page: Page; calendrier: Calendrier | n
             <div className="ech-tete">
               <TitrePage id="ech-titre">Échéances</TitrePage>
             </div>
-            {page.pret && <SansParcoursup calendrier={calendrier} />}
+            {page.pret && <SansParcoursup calendrier={calendrier} mention={mention} />}
           </div>
         </section>
       </main>
@@ -582,7 +586,7 @@ function LigneTel({ page, etape }: { page: Page; etape: Etape }) {
   )
 }
 
-function PageTel({ page, calendrier }: { page: Page; calendrier: Calendrier | null }) {
+function PageTel({ page, calendrier, mention }: { page: Page; calendrier: Calendrier | null; mention: string | null }) {
   const { ouvrirMenu } = useCoquille()
   const ref = useRef<HTMLDivElement>(null)
   const fondus = useFondus(ref)
@@ -603,7 +607,7 @@ function PageTel({ page, calendrier }: { page: Page; calendrier: Calendrier | nu
       </div>
       <div style={{ flex: "1", minHeight: "0", overflow: "hidden", position: "relative" }}>
         <div ref={ref} className="ech-page ech-defile" data-vivant={page.vivant || undefined} style={{ position: "absolute", inset: "0", overflowY: "auto", scrollbarWidth: "none", padding: "16px 16px 20px", display: "flex", flexDirection: "column", gap: "16px" }}>
-          {sansDates && page.pret && <SansParcoursup calendrier={calendrier} id="ech-vide-titre-tel" />}
+          {sansDates && page.pret && <SansParcoursup calendrier={calendrier} mention={mention} id="ech-vide-titre-tel" />}
           {!sansDates && <Filtres page={page} tel />}
           {!sansDates && page.toutFait && <ToutFait id="ech-bravo-titre-tel" />}
           {!sansDates && t && (
@@ -676,8 +680,10 @@ function PageTel({ page, calendrier }: { page: Page; calendrier: Calendrier | nu
 function Contenu({ vue }: { vue: "ordi" | "tel" }): ReactNode {
   const page = usePage()
   const { moi } = useDroits()
-  const calendrier = echeancesDe(moi?.classe)
-  return vue === "ordi" ? <PageOrdi page={page} calendrier={calendrier} /> : <PageTel page={page} calendrier={calendrier} />
+  const regle = regleDe(moi?.classe)
+  const calendrier = regle?.echeances ?? null
+  const mention = regle?.mention?.long ?? null
+  return vue === "ordi" ? <PageOrdi page={page} calendrier={calendrier} mention={mention} /> : <PageTel page={page} calendrier={calendrier} mention={mention} />
 }
 
 export function Echeances() {

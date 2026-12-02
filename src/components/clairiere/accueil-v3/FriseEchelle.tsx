@@ -17,7 +17,8 @@ import { cransDegages, echelle, grouperParJour, placerDrapeaux, soleilLeve, type
  * Les dates d'un même jour (un rendez-vous le jour d'une date Parcoursup) forment un seul drapeau (grouperParJour,
  * ordre 2026-11-11-2131, casse 7 du rapport break-ui).
  */
-export function FriseEchelle({ id, dates, aujourdhui, heureRdv }: { id: string; dates: DateClairiere[]; aujourdhui: Date; heureRdv: string | null }) {
+/** `mention` : le mot des dates reportées d'une autre année (regle-classe.ts ; éteint par Matteo 16271), à côté du titre. */
+export function FriseEchelle({ id, dates, aujourdhui, heureRdv, mention = null }: { id: string; dates: DateClairiere[]; aujourdhui: Date; heureRdv: string | null; mention?: string | null }) {
   const jour = jourIso(aujourdhui)
   const cle = dates.map((d) => d.date + d.quoi).join(",")
   // eslint-disable-next-line react-hooks/exhaustive-deps -- la clé résume les dates
@@ -66,7 +67,10 @@ export function FriseEchelle({ id, dates, aujourdhui, heureRdv }: { id: string; 
   return (
     <section className="frise ech" aria-labelledby={`fr-${id}`} style={{ height: "196px", flex: "none" }}>
       <div className="frise-tete">
-        <h2 id={`fr-${id}`}>Vos dates</h2>
+        <h2 id={`fr-${id}`}>
+          Vos dates
+          {mention && <span data-mention-report="" style={{ fontWeight: "400", fontSize: ".8em", opacity: ".75" }}>{` (${mention})`}</span>}
+        </h2>
         <Link href="/echeances">
           {"Calendrier complet "}
           <span aria-hidden="true" className="fleche">→</span>

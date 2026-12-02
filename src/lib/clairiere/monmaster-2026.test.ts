@@ -3,7 +3,7 @@ import { join } from "node:path"
 
 import { describe, expect, it } from "vitest"
 
-import { DATES_MONMASTER_2026 } from "./monmaster-2026"
+import { DATES_MONMASTER_2026, DATES_MONMASTER_REPORTEES_2027, JALONS_MONMASTER_REPORTES } from "./monmaster-2026"
 
 const source = readFileSync(join(process.cwd(), "docs/comptes/sources/calendrier-monmaster-2026.txt"), "utf8")
 const plat = source.replace(/’/g, "'").replace(/\s+/g, " ").toLowerCase()
@@ -36,6 +36,24 @@ describe("Calendrier Mon Master 2026 confronté à la copie du guide officiel", 
     for (const d of DATES_MONMASTER_2026) {
       const [, , j] = d.debut.split("-").map(Number)
       expect(d.quand).toMatch(new RegExp(`\\b${j}\\b`))
+    }
+  })
+
+  it("dates reportées : chaque date de 2026 au même jour et au même mois de 2027, rien d'autre", () => {
+    expect(DATES_MONMASTER_REPORTEES_2027).toHaveLength(DATES_MONMASTER_2026.length)
+    DATES_MONMASTER_REPORTEES_2027.forEach((d, i) => {
+      const o = DATES_MONMASTER_2026[i]
+      expect(d).toEqual({ ...o, debut: o.debut.replace("2026-", "2027-"), ...(o.fin ? { fin: o.fin.replace("2026-", "2027-") } : {}) })
+    })
+  })
+
+  it("jalons de la frise : le début de chaque étape reportée, libellé du même jour", () => {
+    const MOIS_COURT = ["janv.", "févr.", "mars", "avril", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
+    expect(JALONS_MONMASTER_REPORTES.map((j) => j.date)).toEqual(DATES_MONMASTER_REPORTEES_2027.map((d) => d.debut))
+    for (const j of JALONS_MONMASTER_REPORTES) {
+      const [, m, jour] = j.date.split("-").map(Number)
+      expect(j.libelle).toBe(`${jour === 1 ? "1er" : jour} ${MOIS_COURT[m - 1]}`)
+      expect(j.demarche).toBe("monmaster")
     }
   })
 })
