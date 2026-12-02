@@ -13,7 +13,7 @@ import { oublierAuth } from "../auth"
 import { base } from "../base"
 import { solderToutesPannes } from "../compteur"
 import { passerTacheQuotidienne } from "../taches"
-import { creerBaseDeTest, DEFAIRE_0014, DEFAIRE_0015, monterEnv } from "./base-test"
+import { creerBaseDeTest, DEFAIRE_0014, DEFAIRE_0015, DEFAIRE_0016, monterEnv } from "./base-test"
 import { appeler, inscrire } from "./parcours"
 
 let supprimer: () => Promise<void>
@@ -24,6 +24,7 @@ beforeAll(async () => {
   supprimer = b.supprimer
   monterEnv(b.url)
   // 0014 (mémoire) vient après 0013 et ne dépend d'aucun de ses objets : elle se défait d'abord, pour rester sur la base de la prod au 12/11.
+  await base().query(DEFAIRE_0016)
   await base().query(DEFAIRE_0015)
   await base().query(DEFAIRE_0014)
   await base().query("DROP TABLE copies, conversations_ecartees, relecture_refus; ALTER TABLE tours DROP COLUMN copie; DELETE FROM _migrations WHERE nom = '0013_copies.sql'")
