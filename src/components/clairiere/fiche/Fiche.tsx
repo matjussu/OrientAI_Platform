@@ -6,7 +6,7 @@ import type { EntreePanneau, EtatFiche } from "@/contexts/possibilites-context"
 import type { Fiche as FicheRoute, SelonUniversite } from "@/lib/api/fiches-schemas"
 import { etablissementLisible, nomLisible } from "@/lib/panneau/noms"
 import {
-  CHOIX_DEFINITION_NON_SELECTIVE, admission, apres, ariaMentions, cout, etiquettes, libellePlateforme, lieuCarte, mentions, noteSources, selonEcole, selonUniversite,
+  admission, apres, ariaMentions, cout, etiquettes, libellePlateforme, lieuCarte, mentions, noteSources, selonEcole, selonUniversite,
   promo, vignette,
 } from "@/lib/clairiere/fiche"
 
@@ -24,8 +24,7 @@ import { CarteAgrandie } from "./CarteAgrandie"
  * ligne repris de la sortie de scripts/refonte-clairiere/vers-jsx.mjs ; blocs calculés par lib/clairiere/fiche.ts.
  *
  * Ordinateur : colonne de 440 px à droite de la page, non modale (accord Jarvis 16/10). Téléphone : feuille du bas,
- * modale. Écarts de balisage avec l'atelier, sans écart de pixel : l'étiquette « Non sélective » est un bouton qui
- * montre sa définition (6.5, à valider) ; la vignette (un lien vide dans l'atelier) est un bouton qui ouvre la vue
+ * modale. Écart de balisage avec l'atelier, sans écart de pixel : la vignette (un lien vide dans l'atelier) est un bouton qui ouvre la vue
  * agrandie du prototype (CarteAgrandie, F3). Pendant que la carte est ouverte, le reste de la fiche est inerte, Échap
  * ferme la carte avant la fiche, et le focus revient à la vignette.
  */
@@ -63,7 +62,6 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer, racine
   const fermerRef = useRef<HTMLButtonElement>(null)
   const racineLocale = useRef<HTMLElement>(null)
   const racine = racineRef ?? racineLocale
-  const [definition, setDefinition] = useState(false)
   const [carte, setCarte] = useState<{ x: number; y: number } | null>(null)
   const carteOuverte = useRef(false)
   const vignetteRef = useRef<HTMLButtonElement>(null)
@@ -172,27 +170,12 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer, racine
             {teb?.lieu && <p className="lieu-f">{teb.lieu}</p>}
             {etiqs.length > 0 && (
               <span className="etiqs">
-                {etiqs.map((e) =>
-                  e.info ? (
-                    <button key={e.texte} className="etiq info" type="button" aria-expanded={definition} style={{ ...BOUTON_NEUTRE, border: "0" }} onClick={() => setDefinition((d) => !d)}>
-                      {e.texte}
-                      <Svg>
-                        <circle cx="12" cy="12" r="9" />
-                        <path d="M12 11v5M12 8h.01" />
-                      </Svg>
-                    </button>
-                  ) : (
-                    <span key={e.texte} className="etiq">
-                      {e.texte}
-                    </span>
-                  ),
-                )}
+                {etiqs.map((e) => (
+                  <span key={e.texte} className="etiq">
+                    {e.texte}
+                  </span>
+                ))}
               </span>
-            )}
-            {definition && (
-              <p className="lieu-f" style={{ marginTop: "8px" }}>
-                {CHOIX_DEFINITION_NON_SELECTIVE}
-              </p>
             )}
           </div>
           {v && (
