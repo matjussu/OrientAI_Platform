@@ -221,6 +221,24 @@
   "part": 0.0,
   "boite": null
  },
+ "envoye-terminale-mineure-ordi.png": {
+  "part": 0.00346,
+  "boite": [
+   544,
+   235,
+   736,
+   347
+  ]
+ },
+ "envoye-terminale-mineure-tel.png": {
+  "part": 0.00879,
+  "boite": [
+   199,
+   437,
+   581,
+   649
+  ]
+ },
  "fiche-sans-compte-ordi.png": {
   "part": 0.00051,
   "boite": [
@@ -237,6 +255,24 @@
    472,
    724,
    1502
+  ]
+ },
+ "mineur-terminale-mineure-ordi.png": {
+  "part": 0.00201,
+  "boite": [
+   741,
+   667,
+   933,
+   712
+  ]
+ },
+ "mineur-terminale-mineure-tel.png": {
+  "part": 0.00483,
+  "boite": [
+   199,
+   1423,
+   581,
+   1513
   ]
  },
  "mur-licence1-ordi.png": {

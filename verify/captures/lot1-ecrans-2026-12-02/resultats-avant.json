@@ -894,19 +894,84 @@
     "erreurs_console": []
   },
   "mineur-terminale-mineure-ordi": {
-    "echec": "page.waitForSelector: Timeout 30000ms exceeded.",
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [
+      "Attendre samedi"
+    ],
+    "pack": [
+      "Claire disponible à tout moment",
+      "Ce pack vous donne accès à l'offre premium jusqu'au 9 septembre 2027 pour vous aider pendant toute la période Parcoursup"
+    ],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
     "erreurs_console": []
   },
   "mineur-terminale-mineure-tel": {
-    "echec": "page.waitForSelector: Timeout 30000ms exceeded.",
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [
+      "Attendre samedi"
+    ],
+    "pack": [
+      "Ce pack vous donne accès à l'offre premium jusqu'au 9 septembre 2027 pour vous aider pendant toute la période Parcoursup"
+    ],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
     "erreurs_console": []
   },
   "envoye-terminale-mineure-ordi": {
-    "echec": "page.waitForSelector: Timeout 30000ms exceeded.",
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [
+      "Attendre samedi"
+    ],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
     "erreurs_console": []
   },
   "envoye-terminale-mineure-tel": {
-    "echec": "page.waitForSelector: Timeout 30000ms exceeded.",
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [
+      "Attendre samedi"
+    ],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
     "erreurs_console": []
   }
 }
