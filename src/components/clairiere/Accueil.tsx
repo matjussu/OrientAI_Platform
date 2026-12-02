@@ -8,9 +8,10 @@ import Link from "next/link"
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent, type ReactNode } from "react"
 
 import { useProfile } from "@/contexts/profile-context"
-import donnees from "@/lib/clairiere/donnees-atelier.json"
 import { jourIso, phraseDate, prochainesDates } from "@/lib/clairiere/dates"
 import { soleilLeve } from "@/lib/clairiere/echelle"
+import { questionsDe } from "@/lib/clairiere/questions-profil"
+import { regleDe } from "@/lib/clairiere/regle-classe"
 import { prenomAffiche, saluReduit, SALUT_REDUIT } from "@/lib/clairiere/prenom"
 import { CLE_RENDEZ_VOUS, lireRendezVous, type RendezVous } from "@/lib/clairiere/rendez-vous"
 import { noterEnvoi } from "@/lib/clairiere/scene"
@@ -30,8 +31,8 @@ import { ViewTransition } from "./ViewTransition"
 /**
  * Accueil sans conversation (atelier : 1.1 Dir-1-matiere et Home-1-tel-d1, 1.2 Home-1b-sans-menu-ordi,
  * 1.3 Home-1c-calendrier-vide, 1.5 Home-2-retour-ordi et Home-2-retour-tel, 1.6 Home-3-rdv). Styles en ligne repris par
- * scripts/refonte-clairiere/vers-jsx.mjs ; jalons et suggestions extraits de l'écran 1.1
- * (src/lib/clairiere/donnees-atelier.json).
+ * scripts/refonte-clairiere/vers-jsx.mjs ; jalons extraits de l'écran 1.1 (src/lib/clairiere/donnees-atelier.json) ;
+ * questions proposées et phrase grise selon le profil (questions-profil.ts, ordre 2026-12-02-0910, point 3).
  *
  * Dictée (bouton micro) : use-dictee.ts, comme le champ de la conversation (lot 1b).
  */
@@ -179,8 +180,13 @@ function Salut({ taille, centre }: { taille: string; centre: boolean }) {
 export function AccueilOrdi({ onSubmit }: Props) {
   const { repliee, basculerRepli, aujourdhui } = useCoquille()
   const { moi } = useDroits()
-  // V3 (ordre 2026-11-06-1535) : un visiteur sans compte voit les trois cartes de la maquette à la place de la frise.
-  const sansFrise = !moi?.connecte
+  // V3 (ordre 2026-11-06-1535) : un visiteur sans compte voit les trois cartes de la maquette à la place de la frise. Depuis
+  // l'ordre 2026-12-02-0910 (point 2), un élève dont la classe n'a pas de frise aussi (regle-classe.ts) ; classe inconnue :
+  // la frise, comme avant.
+  const regle = regleDe(moi?.classe)
+  const sansFrise = !moi?.connecte || regle?.frise === false
+  // Questions proposées et phrase grise selon le profil (même ordre, point 3).
+  const q = questionsDe(moi)
   const champ = useChamp(onSubmit)
   const dictee = useDictee(champ.setValeur)
   const id = useId()
@@ -211,7 +217,7 @@ export function AccueilOrdi({ onSubmit }: Props) {
           <label className="vh" htmlFor={`q-${id}`}>
             Votre question
           </label>
-          <textarea id={`q-${id}`} placeholder="Ex. : quelles licences d'informatique près de Lyon ?" value={champ.valeur} onChange={(e) => champ.setValeur(e.target.value)} onKeyDown={champ.touche} />
+          <textarea id={`q-${id}`} placeholder={q.exemple} value={champ.valeur} onChange={(e) => champ.setValeur(e.target.value)} onKeyDown={champ.touche} />
           <div className="champ-pied">
             <span className="badge-sources">
               <IcoVerifie />
@@ -229,7 +235,7 @@ export function AccueilOrdi({ onSubmit }: Props) {
         </ViewTransition>
         </BarreAccueil>
         <div className="puces" style={{ position: "relative" }}>
-          {donnees.suggestions.map((s) => (
+          {q.questions.map((s) => (
             <Link key={s} className="puce" href={lienSuggestion(s)} style={{ borderStyle: "none" }} onClick={(e) => {
               e.preventDefault()
               champ.setValeur(s)
@@ -243,7 +249,7 @@ export function AccueilOrdi({ onSubmit }: Props) {
       {dates === null ? (
         <div aria-hidden="true" style={{ height: "196px", flex: "none" }} />
       ) : sansFrise ? (
-        <RaccourcisV3 />
+        <RaccourcisV3 classeConnue={!!moi?.connecte && !!regle} />
       ) : dates.length === 0 ? (
         <Raccourcis />
       ) : (
@@ -259,8 +265,11 @@ export function AccueilTel({ onSubmit }: Props) {
   const v3 = version === 3
   const { moi } = useDroits()
   // Visiteur sans compte, version A (décision Matteo 14622, maquette Home-1c-calendrier-vide-tel) : aucune carte. Même
-  // règle que la frise de l'ordinateur (AccueilOrdi, sansFrise) : droits inconnus comptent comme visiteur.
-  const sansCarte = v3 && !moi?.connecte
+  // règle que la frise de l'ordinateur (AccueilOrdi, sansFrise) : droits inconnus comptent comme visiteur. Une classe sans
+  // frise (regle-classe.ts) n'a pas non plus la carte « Prochaine date Parcoursup » (ordre 2026-12-02-0910, arbitrage C4).
+  const regle = regleDe(moi?.classe)
+  const sansCarte = (v3 && !moi?.connecte) || regle?.frise === false
+  const q = questionsDe(moi)
   const champ = useChamp(onSubmit)
   const dictee = useDictee(champ.setValeur)
   const id = useId()
@@ -324,7 +333,7 @@ export function AccueilTel({ onSubmit }: Props) {
 
       <div className="acc-bas" style={{ position: "relative", flex: "none", padding: "0 10px 28px", display: "flex", flexDirection: "column", gap: "12px" }}>
         <div className="puces" style={{ overflow: "hidden", marginRight: "-10px" }}>
-          {donnees.suggestions.map((s, i) => (
+          {q.questions.map((s, i) => (
             <Link key={s} className="puce" href={lienSuggestion(s)} style={i < 2 ? { borderStyle: "none" } : undefined} onClick={(e) => {
               e.preventDefault()
               champ.setValeur(s)
@@ -339,7 +348,7 @@ export function AccueilTel({ onSubmit }: Props) {
           <label className="vh" htmlFor={`q-${id}`}>
             Votre question
           </label>
-          <textarea id={`q-${id}`} placeholder="Ex. : quelles licences d'informatique près de Lyon ?" style={{ fontSize: "16px", height: "46px" }} value={champ.valeur} onChange={(e) => champ.setValeur(e.target.value)} onKeyDown={champ.touche} />
+          <textarea id={`q-${id}`} placeholder={q.exemple} style={{ fontSize: "16px", height: "46px" }} value={champ.valeur} onChange={(e) => champ.setValeur(e.target.value)} onKeyDown={champ.touche} />
           <div className="champ-pied">
             <span className="badge-sources" style={{ fontSize: "13px" }}>
               <IcoVerifie />
