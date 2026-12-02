@@ -494,6 +494,8 @@ export default function SceneOrdi({ v, foret }: { v: any; foret: ReactNode }) {
                           <p style={{ margin: "0", fontSize: "22px", fontWeight: "700", letterSpacing: "-.02em", lineHeight: "1.1" }}>
                             {"Claire disponible à tout moment"}
                           </p>
+                          {/* Édité à la main (ordre 2026-12-02-0910, Matteo 16290 relayé par Jarvis) : pack pas encore en vente, ni prix ni date à trou ; la phrase de la date part, la note reste. */}
+                          {v.master_manque ? null : (
                           <p style={{ margin: "4px 0 0", fontSize: "15.5px", lineHeight: "1.35", fontWeight: "500" }}>
                             {"Ce pack vous donne accès à l'offre premium jusqu'au "}
                             <b>
@@ -501,6 +503,7 @@ export default function SceneOrdi({ v, foret }: { v: any; foret: ReactNode }) {
                             </b>
                             {" pour vous aider pendant toute la période Mon Master"}
                           </p>
+                          )}
                           {/* Édité à la main (ordre 2026-11-06-1826, b) : la note de ce qui manque, posée par Machine.tsx en V3 seulement ; en main, rien n'est rendu. */}
                           {v.master_manque ? <p className="of-manque" role="note">{v.master_manque}</p> : null}
                           <div style={{ marginTop: "auto" }}>

@@ -440,6 +440,8 @@ export default function SceneTel({ v, foret }: { v: any; foret: ReactNode }) {
                             {"à tout moment"}
                           </span>
                         </div>
+                        {/* Édité à la main (ordre 2026-12-02-0910, Matteo 16290 relayé par Jarvis) : pack pas encore en vente, ni prix ni date à trou ; la phrase de la date part, la note reste. */}
+                        {v.master_manque ? null : (
                         <p style={{ margin: "0", fontSize: "13px", lineHeight: "1.28", fontWeight: "500" }}>
                           {"Ce pack vous donne accès à l'offre premium jusqu'au "}
                           <b>
@@ -447,6 +449,7 @@ export default function SceneTel({ v, foret }: { v: any; foret: ReactNode }) {
                           </b>
                           {" pour vous aider pendant toute la période Mon Master"}
                         </p>
+                        )}
                         <div style={{ marginTop: "auto" }}>
                           <button type="button" className="of-b" onClick={v.pick_pack} style={{ background: "#F6C445", color: "#14352A", height: "42px", fontSize: "15px" }}>
                             {"Choisir le pack"}

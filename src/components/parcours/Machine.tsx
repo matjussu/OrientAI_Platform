@@ -710,7 +710,10 @@ export class Machine extends Component {
       const enVente = !!of_?.fin?.pack_monmaster && !!of_?.prix?.pack_monmaster;
       v.avec_master = true;
       if (!enVente) {
-        v.master_manque = "Pas encore en vente : le prix et la date de fin de ce pack ne sont pas encore fixés.";
+        /* Ni prix ni date à trou, dans aucun état (ordre 2026-12-02-0910 ; Matteo 16290 relayé par Jarvis) : la carte garde son titre et
+           cette note ; la phrase de la date part (scènes), le prix reste vide (plus bas). Le prix et la fin sont fixés depuis le 02/12
+           (Matteo 16250) : la note ne dit plus qu'ils ne le sont pas. */
+        v.master_manque = "Pas encore en vente.";
         v.pick_pack = () => {};
       }
     }
@@ -806,7 +809,8 @@ export class Machine extends Component {
     const of = this.props.reel?.offres;
     v.prix_mois = of?.prix?.mois ? of.prix.mois + ' par mois' : '[Prix] par mois';
     v.prix_parcoursup = of?.prix?.pack_parcoursup ?? '[Prix]';
-    v.prix_monmaster = of?.prix?.pack_monmaster ?? '[Prix]';
+    /* Réel sans prix servi : rien plutôt que « [Prix] » (même ordre) ; l'atelier garde sa marque. */
+    v.prix_monmaster = of?.prix?.pack_monmaster ?? (this.props.reel ? '' : '[Prix]');
     if (this.props.reel) {
       v.offre_prix = mois ? v.prix_mois : sup ? v.prix_parcoursup : v.prix_monmaster;
       v.prix_du = mois ? (of?.prix?.mois ?? '[Prix]') : sup ? v.prix_parcoursup : v.prix_monmaster;
