@@ -89,6 +89,24 @@
    1498
   ]
  },
+ "accueil-terminale-mineure-ordi.png": {
+  "part": 0.01332,
+  "boite": [
+   318,
+   276,
+   1226,
+   455
+  ]
+ },
+ "accueil-terminale-mineure-tel.png": {
+  "part": 0.1015,
+  "boite": [
+   0,
+   644,
+   780,
+   1498
+  ]
+ },
  "accueil-terminale-ordi.png": {
   "part": 0.01332,
   "boite": [
@@ -184,6 +202,14 @@
   "boite": null
  },
  "echeances-sans-compte-tel.png": {
+  "part": 0.0,
+  "boite": null
+ },
+ "echeances-terminale-mineure-ordi.png": {
+  "part": 0.0,
+  "boite": null
+ },
+ "echeances-terminale-mineure-tel.png": {
   "part": 0.0,
   "boite": null
  },

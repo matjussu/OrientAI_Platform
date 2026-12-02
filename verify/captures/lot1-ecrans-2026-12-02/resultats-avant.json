@@ -19,6 +19,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -41,6 +42,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -69,6 +71,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -93,6 +96,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -121,6 +125,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -145,6 +150,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -173,6 +179,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -197,6 +204,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -225,6 +233,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -249,6 +258,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -277,6 +287,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -301,6 +312,61 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "accueil-terminale-mineure-ordi": {
+    "questions": [
+      "Licence ou BUT en informatique ?",
+      "Devenir kiné : le parcours",
+      "Prépa MPSI : mes chances ?"
+    ],
+    "phrase_grise": [
+      "Ex. : quelles licences d'informatique près de Lyon ?"
+    ],
+    "frise": [
+      "Vos dates",
+      "18 janv.Ouverture des vœux",
+      "11 marsDernier jour pour les vœux",
+      "1er avrilConfirmation des vœux",
+      "1er juinPremières réponses"
+    ],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "accueil-terminale-mineure-tel": {
+    "questions": [
+      "Licence ou BUT en informatique ?",
+      "Devenir kiné : le parcours",
+      "Prépa MPSI : mes chances ?"
+    ],
+    "phrase_grise": [
+      "Ex. : quelles licences d'informatique près de Lyon ?"
+    ],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [
+      "PROCHAINE DATE PARCOURSUP18 janv. : ouverture des vœux"
+    ],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -320,6 +386,7 @@
     ],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -350,6 +417,7 @@
     ],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -369,6 +437,7 @@
     ],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -399,6 +468,7 @@
     ],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -417,6 +487,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -435,6 +506,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -453,6 +525,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -471,6 +544,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -489,6 +563,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -507,6 +582,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -525,6 +601,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -543,6 +620,58 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "echeances-terminale-mineure-ordi": {
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [
+      "Formuler vos vœux sur Parcoursup",
+      "Jusqu'à 10 vœux, et 10 de plus en apprentissage."
+    ],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "echeances-terminale-mineure-tel": {
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [
+      "Jusqu'au 1er avril",
+      "Jusqu'au 31 mai",
+      "Dès le 1er juin",
+      "Jusqu'au 7 juin",
+      "Jusqu'au 10 juillet",
+      "Jusqu'au 31 août",
+      "Jusqu'au 9 sept.",
+      "Jusqu'au 30 sept.",
+      "Jusqu'au 30 sept.",
+      "Jusqu'au 30 sept."
+    ],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [
+      "Formuler vos vœux sur Parcoursup",
+      "Jusqu'à 10 vœux, et 10 de plus en apprentissage."
+    ],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -574,6 +703,7 @@
       "Pour continuer, connectez-vous le samedi ou changez d'offre !"
     ],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -601,6 +731,7 @@
       "Pour continuer, connectez-vous le samedi ou changez d'offre !"
     ],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -617,6 +748,9 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [
+      "Attendre samedi"
+    ],
+    "rester": [
       "Attendre samedi"
     ],
     "pack": [
@@ -640,6 +774,9 @@
     "gratuit": [
       "Attendre samedi"
     ],
+    "rester": [
+      "Attendre samedi"
+    ],
     "pack": [
       "Ce pack vous donne accès à l'offre premium jusqu'au 9 septembre 2027 pour vous aider pendant toute la période Parcoursup"
     ],
@@ -658,6 +795,9 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [
+      "Attendre samedi"
+    ],
+    "rester": [
       "Attendre samedi"
     ],
     "pack": [
@@ -685,6 +825,9 @@
     "gratuit": [
       "Attendre samedi"
     ],
+    "rester": [
+      "Attendre samedi"
+    ],
     "pack": [
       "Ce pack vous donne accès à l'offre premium jusqu'au [date] pour vous aider pendant toute la période Mon Master"
     ],
@@ -708,6 +851,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [
       "Licence",
@@ -738,6 +882,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [
       "3 ans",
@@ -746,6 +891,22 @@
     ],
     "crochets": [],
     "deborde": false,
+    "erreurs_console": []
+  },
+  "mineur-terminale-mineure-ordi": {
+    "echec": "page.waitForSelector: Timeout 30000ms exceeded.",
+    "erreurs_console": []
+  },
+  "mineur-terminale-mineure-tel": {
+    "echec": "page.waitForSelector: Timeout 30000ms exceeded.",
+    "erreurs_console": []
+  },
+  "envoye-terminale-mineure-ordi": {
+    "echec": "page.waitForSelector: Timeout 30000ms exceeded.",
+    "erreurs_console": []
+  },
+  "envoye-terminale-mineure-tel": {
+    "echec": "page.waitForSelector: Timeout 30000ms exceeded.",
     "erreurs_console": []
   }
 }

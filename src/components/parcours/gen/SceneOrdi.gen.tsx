@@ -1392,8 +1392,10 @@ export default function SceneOrdi({ v, foret }: { v: any; foret: ReactNode }) {
                   {v.en_mur ? (
                     <>
                       <button type="button" className="action entre" onClick={v.pick_attendre} style={{ "--i": "2", margin: "8px auto 0", maxWidth: "300px" }}>
-                        {"Attendre samedi"}
+                        {"Rester en gratuit"}
                       </button>
+                      {/* Édité à la main (ordre 2026-12-02-0910, point 4, alignement accepté par Matteo 16290) : « Attendre samedi » n'était pas compris au test du 01/12. Nombre et jour lus par Machine.tsx (txt_rester_sous). */}
+                      <span className="of-sous entre" style={{ "--i": "2" }}>{v.txt_rester_sous}</span>
                     </>
                   ) : null}
                   {v.en_visite ? (
@@ -1903,8 +1905,10 @@ export default function SceneOrdi({ v, foret }: { v: any; foret: ReactNode }) {
                   {v.en_mur ? (
                     <>
                       <button type="button" className="pa-lien" onClick={v.pick_attendre} style={{ position: "absolute", left: "557px", width: "560px", top: "790px", boxSizing: "border-box", fontSize: "16px", color: "#14352A" }}>
-                        {"Attendre samedi"}
+                        {"Rester en gratuit"}
                       </button>
+                      {/* Édité à la main (ordre 2026-12-02-0910, point 4, alignement accepté par Matteo 16290) : « Attendre samedi » n'était pas compris au test du 01/12. Nombre et jour lus par Machine.tsx (txt_rester_sous). */}
+                      <span className="of-sous" style={{ position: "absolute", left: "557px", width: "560px", top: "calc(790px + 30px)", boxSizing: "border-box", color: "#14352A" }}>{v.txt_rester_sous}</span>
                     </>
                   ) : null}
                   {v.en_visite ? (

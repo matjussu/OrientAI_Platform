@@ -19,6 +19,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -41,6 +42,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -69,6 +71,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -93,6 +96,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -121,6 +125,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -145,6 +150,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -173,6 +179,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -197,6 +204,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -223,6 +231,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -245,6 +254,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -271,6 +281,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -293,6 +304,61 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "accueil-terminale-mineure-ordi": {
+    "questions": [
+      "Licence, BUT, BTS : quelles différences ?",
+      "Que faire après un bac général ?",
+      "Comment bien choisir mes vœux Parcoursup ?"
+    ],
+    "phrase_grise": [
+      "Ex. : quelles formations après mon bac ?"
+    ],
+    "frise": [
+      "Vos dates",
+      "18 janv.Ouverture des vœux",
+      "11 marsDernier jour pour les vœux",
+      "1er avrilConfirmation des vœux",
+      "1er juinPremières réponses"
+    ],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "accueil-terminale-mineure-tel": {
+    "questions": [
+      "Licence, BUT, BTS : quelles différences ?",
+      "Que faire après un bac général ?",
+      "Comment bien choisir mes vœux Parcoursup ?"
+    ],
+    "phrase_grise": [
+      "Ex. : quelles formations après mon bac ?"
+    ],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [
+      "PROCHAINE DATE PARCOURSUP18 janv. : ouverture des vœux"
+    ],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -312,6 +378,7 @@
     ],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -342,6 +409,7 @@
     ],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -361,6 +429,7 @@
     ],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -391,6 +460,7 @@
     ],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -409,6 +479,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -427,6 +498,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -445,6 +517,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -463,6 +536,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -481,6 +555,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -499,6 +574,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -517,6 +593,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -535,6 +612,58 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "echeances-terminale-mineure-ordi": {
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [
+      "Formuler vos vœux sur Parcoursup",
+      "Jusqu'à 10 vœux, et 10 de plus en apprentissage."
+    ],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "echeances-terminale-mineure-tel": {
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [
+      "Jusqu'au 1er avril",
+      "Jusqu'au 31 mai",
+      "Dès le 1er juin",
+      "Jusqu'au 7 juin",
+      "Jusqu'au 10 juillet",
+      "Jusqu'au 31 août",
+      "Jusqu'au 9 sept.",
+      "Jusqu'au 30 sept.",
+      "Jusqu'au 30 sept.",
+      "Jusqu'au 30 sept."
+    ],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [
+      "Formuler vos vœux sur Parcoursup",
+      "Jusqu'à 10 vœux, et 10 de plus en apprentissage."
+    ],
+    "mur": [],
+    "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -564,6 +693,7 @@
       "Vos 5 questions gratuites reviennent samedi. Pour continuer dès maintenant, changez d'offre."
     ],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -589,6 +719,7 @@
       "Vos 5 questions gratuites reviennent samedi. Pour continuer dès maintenant, changez d'offre."
     ],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [],
     "crochets": [],
@@ -605,6 +736,10 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [
+      "Rester en gratuit",
+      "5 nouvelles questions samedi"
+    ],
+    "rester": [
       "Rester en gratuit",
       "5 nouvelles questions samedi"
     ],
@@ -630,6 +765,10 @@
       "Rester en gratuit",
       "5 nouvelles questions samedi"
     ],
+    "rester": [
+      "Rester en gratuit",
+      "5 nouvelles questions samedi"
+    ],
     "pack": [
       "Ce pack vous donne accès à l'offre premium jusqu'au 9 septembre 2027 pour vous aider pendant toute la période Parcoursup"
     ],
@@ -648,6 +787,10 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [
+      "Rester en gratuit",
+      "5 nouvelles questions samedi"
+    ],
+    "rester": [
       "Rester en gratuit",
       "5 nouvelles questions samedi"
     ],
@@ -677,6 +820,10 @@
       "Rester en gratuit",
       "5 nouvelles questions samedi"
     ],
+    "rester": [
+      "Rester en gratuit",
+      "5 nouvelles questions samedi"
+    ],
     "pack": [
       "Ce pack vous donne accès à l'offre premium jusqu'au [date] pour vous aider pendant toute la période Mon Master"
     ],
@@ -700,6 +847,7 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [
       "Licence",
@@ -729,11 +877,97 @@
     "echeances_tete": [],
     "mur": [],
     "gratuit": [],
+    "rester": [],
     "pack": [],
     "etiquettes": [
       "3 ans",
       "Public"
     ],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "mineur-terminale-mineure-ordi": {
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [
+      "Rester en gratuit",
+      "5 nouvelles questions samedi"
+    ],
+    "pack": [
+      "Claire disponible à tout moment",
+      "Ce pack vous donne accès à l'offre premium jusqu'au 9 septembre 2027 pour vous aider pendant toute la période Parcoursup"
+    ],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "mineur-terminale-mineure-tel": {
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [
+      "Rester en gratuit",
+      "5 nouvelles questions samedi"
+    ],
+    "pack": [
+      "Ce pack vous donne accès à l'offre premium jusqu'au 9 septembre 2027 pour vous aider pendant toute la période Parcoursup"
+    ],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "envoye-terminale-mineure-ordi": {
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [
+      "Rester en gratuit",
+      "5 nouvelles questions samedi"
+    ],
+    "pack": [],
+    "etiquettes": [],
+    "crochets": [],
+    "deborde": false,
+    "erreurs_console": []
+  },
+  "envoye-terminale-mineure-tel": {
+    "questions": [],
+    "phrase_grise": [],
+    "frise": [],
+    "cartes": [],
+    "carte_date_tel": [],
+    "echeances_bloc": [],
+    "echeances_tete": [],
+    "mur": [],
+    "gratuit": [],
+    "rester": [
+      "Rester en gratuit",
+      "5 nouvelles questions samedi"
+    ],
+    "pack": [],
+    "etiquettes": [],
     "crochets": [],
     "deborde": false,
     "erreurs_console": []

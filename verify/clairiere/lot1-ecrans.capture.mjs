@@ -17,7 +17,7 @@
  */
 import { chromium } from "/home/matteo_linux/projets/.claude/verify-kit/node_modules/@playwright/test/index.mjs"
 import { settle } from "/home/matteo_linux/projets/.claude/verify-kit/harness.mjs"
-import { mkdirSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
 import { lireEtats } from "./lots.mjs"
@@ -37,6 +37,8 @@ const PROFILS = {
   licence3: { ...base, connecte: true, prenom: "Inès", classe: "Licence 3", voie: "Droit" },
   prepa: { ...base, connecte: true, prenom: "Hugo", classe: "Prépa", voie: "Sciences et techno" },
   licence1: { ...base, connecte: true, prenom: "Karim", classe: "Licence 1", voie: "Économie, gestion" },
+  // Écrans de l'élève mineur (« Attendre samedi » aligné, Matteo 16290).
+  "terminale-mineure": { ...base, connecte: true, mineur: true, prenom: "Léa", classe: "Terminale", voie: "Générale" },
 }
 const OFFRES = {
   prix: { mois: "4,90 €", pack_parcoursup: "20 €", pack_monmaster: VENTE ? "20 €" : null },
@@ -52,13 +54,17 @@ const ECRANS = [
   ["mur", ["licence1"], "/?mur=QUOTA_EPUISE"],
   ["offres", ["terminale", "licence3"], "/offres?depuis=mur&retour=%2F"],
   ["fiche", ["sans-compte"], "Conv-5-fiche-{cote}.dc.html"],
+  ["mineur", ["terminale-mineure"], "/offres/parent?depuis=mur&retour=%2F"],
+  ["envoye", ["terminale-mineure"], "/offres/parent/envoye?depuis=mur&retour=%2F"],
 ]
 
 const nav = await chromium.launch()
 const resultats = {}
 let echecs = 0
 // En mode vente, seul l'écran des offres change : les autres ne lisent pas /api/v1/offres.
-for (const [ecran, profils, adresse] of ECRANS.filter(([e]) => !VENTE || e === "offres"))
+// ECRANS=mineur,envoye : ne rejouer que ces écrans (les autres captures restent).
+const SEULS = process.env.ECRANS?.split(",")
+for (const [ecran, profils, adresse] of ECRANS.filter(([e]) => (!VENTE || e === "offres") && (!SEULS || SEULS.includes(e))))
   for (const profil of profils)
     for (const cote of ["ordi", "tel"]) {
       const nom = `${ecran}-${profil}-${cote}`
@@ -78,6 +84,8 @@ for (const [ecran, profils, adresse] of ECRANS.filter(([e]) => !VENTE || e === "
       try {
         await page.clock.setFixedTime(new Date(JOUR))
         let route = adresse
+        // L'offre choisie avant la demande au parent (CLE_CHOIX_OFFRE, routes.ts), comme après un clic sur « Choisir le pack ».
+        await page.addInitScript(() => sessionStorage.setItem("clairiere_choix_offre", JSON.stringify({ offre: "pack", accord: false })))
         if (adresse.endsWith(".dc.html")) {
           const etat = ETATS[adresse.replace("{cote}", cote)]
           if (!etat) throw new Error(`état introuvable : ${adresse}`)
@@ -93,7 +101,8 @@ for (const [ecran, profils, adresse] of ECRANS.filter(([e]) => !VENTE || e === "
         } else {
           await page.goto(route)
           await page.waitForLoadState("networkidle")
-          if (ecran !== "offres") await page.waitForSelector('html[data-coquille="prete"]')
+          // Le parcours d'achat (offres, demande au parent) vit hors de la coquille.
+          if (!["offres", "mineur", "envoye"].includes(ecran)) await page.waitForSelector('html[data-coquille="prete"]')
           // Les droits arrivent après le montage : l'écran qui en dépend se repose après eux.
           await page.waitForTimeout(600)
         }
@@ -112,6 +121,7 @@ for (const [ecran, profils, adresse] of ECRANS.filter(([e]) => !VENTE || e === "
             echeances_tete: txt(".prochaine h2, .prochaine p").slice(0, 3),
             mur: txt(".mu-barre p, .mu-barre h2, .mu-barre h3"),
             gratuit: txt("article[data-o='gratuit'] .of-b, article[data-o='gratuit'] .of-sous"),
+            rester: txt("button, .of-sous").filter((t) => /samedi|Rester en gratuit|Attendre/.test(t)),
             pack: txt("article[data-o] .of-manque, article[data-o]:not([data-o='gratuit']):not([data-o='mois']) p"),
             etiquettes: txt(".etiqs .etiq"),
             crochets: (document.body.innerText.match(/\[[^\]\n]{1,20}\]/g) ?? []),
@@ -126,6 +136,9 @@ for (const [ecran, profils, adresse] of ECRANS.filter(([e]) => !VENTE || e === "
       await ctx.close()
     }
 await nav.close()
-writeFileSync(join(OUT, `resultats-${PHASE}${VENTE ? "-vente" : ""}.json`), JSON.stringify(resultats, null, 2) + "\n")
+const fichier = join(OUT, `resultats-${PHASE}${VENTE ? "-vente" : ""}.json`)
+// Un rejeu partiel complète les relevés de la passe entière au lieu de les écraser.
+const anciens = SEULS && existsSync(fichier) ? JSON.parse(readFileSync(fichier, "utf8")) : {}
+writeFileSync(fichier, JSON.stringify({ ...anciens, ...resultats }, null, 2) + "\n")
 console.log(`${Object.keys(resultats).length} captures, ${echecs} échecs`)
 if (echecs) process.exit(1)
