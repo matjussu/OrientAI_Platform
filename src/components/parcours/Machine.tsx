@@ -6,6 +6,7 @@
 // Chaque écart avec l'atelier se note dans ECARTS.md du chantier.
 import { Component } from "react"
 
+import { packParcoursup } from "@/lib/clairiere/regle-classe"
 import { rappelsPourClasse } from "@/lib/comptes/rappels-dates"
 import { dateIso } from "@/lib/parcours/routes"
 
@@ -691,17 +692,20 @@ export class Machine extends Component {
     v.vue = s.vue; v.quitte = s.quitte ? 'oui' : 'non'; v.choix = s.offre === 'pack' ? 'pack' : 'mois';
     v.avec_cartes = ['bienvenue', 'mineur', 'paiement', 'parent'].includes(s.etape);
     const prenom = s.prenom.trim();
-    v.avec_parcoursup = lyc;
-    v.etat_sup = !s.sans_compte && dans_conv && s.offre === 'pack' && lyc;
-    v.etat_mas = !s.sans_compte && dans_conv && s.offre === 'pack' && !lyc;
+    /* Le pack de la classe : la règle par classe (regle-classe.ts, ordre 2026-12-02-0910, C8), plus une liste recopiée. Même partage
+       qu'avant : Pack Parcoursup au lycée, Pack Mon Master à toute autre classe (C5, option B, Matteo 16267). */
+    const sup = packParcoursup(s.classe);
+    v.avec_parcoursup = sup;
+    v.etat_sup = !s.sans_compte && dans_conv && s.offre === 'pack' && sup;
+    v.etat_mas = !s.sans_compte && dans_conv && s.offre === 'pack' && !sup;
     /* Pas de date 2027 pour Mon Master (étude v2, 8.1) : la carte ne promet pas « jusqu'au [date] », et le serveur refuse la vente. Premier sacrifice du plan. */
-    v.avec_master = !lyc && (!this.props.reel || !!this.props.reel.offres?.fin?.pack_monmaster);
+    v.avec_master = !sup && (!this.props.reel || !!this.props.reel.offres?.fin?.pack_monmaster);
     v.pick_mois = () => this.choisirOffre('mois');
     v.pick_pack = () => this.choisirOffre('pack');
     /* Ordinateur (V3, Matteo, ordre 2026-11-06-1826, b, demande 3 ; décision 9) : Mon Master à toute classe hors lycée, sans exception. Sans prix
        ni date de fin lus au serveur, la carte s'affiche quand même, dit ce qui manque, et ne mène pas au paiement : le serveur refuserait la vente
        (PACK_INDISPONIBLE, routes-paiement.ts). Aucun prix, produit ou identifiant n'est écrit ici. */
-    if (this.props.version === 3 && !lyc) {
+    if (this.props.version === 3 && !sup) {
       const of_ = this.props.reel?.offres;
       const enVente = !!of_?.fin?.pack_monmaster && !!of_?.prix?.pack_monmaster;
       v.avec_master = true;
@@ -710,10 +714,14 @@ export class Machine extends Component {
         v.pick_pack = () => {};
       }
     }
-    const mois = s.offre !== 'pack', date_pack = lyc ? '9 septembre 2027' : '[date]';
+    /* Fin du Pack Mon Master : celle que sert le serveur (campagnes, migration 0016 : 30 août 2027), plus « [date] » à l'écran réel (ordre
+       2026-12-02-0910, point 1 ; « jusqu'au [date] » en clair au test du 01/12). Sans serveur (atelier), la marque de l'atelier. */
+    const fin_mm = this.props.reel?.offres?.fin?.pack_monmaster;
+    const date_mm = fin_mm ? new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }).format(new Date(fin_mm)) : '[date]';
+    const mois = s.offre !== 'pack', date_pack = sup ? '9 septembre 2027' : date_mm;
     v.est_pack = !mois;
-    v.couleur_offre = mois ? 'mois' : (lyc ? 'sup' : 'mas');
-    v.offre_nom = mois ? 'Premium' : (lyc ? 'Pack Parcoursup' : 'Pack Mon Master');
+    v.couleur_offre = mois ? 'mois' : (sup ? 'sup' : 'mas');
+    v.offre_nom = mois ? 'Premium' : (sup ? 'Pack Parcoursup' : 'Pack Mon Master');
     v.offre_prix = mois ? '[Prix] par mois' : '[Prix]';
     v.offre_grand = mois ? 'AUCUNE' : '24h/24';
     v.offre_legende = mois ? 'limite de questions par semaine' : 'Claire disponible à tout moment';
@@ -800,8 +808,8 @@ export class Machine extends Component {
     v.prix_parcoursup = of?.prix?.pack_parcoursup ?? '[Prix]';
     v.prix_monmaster = of?.prix?.pack_monmaster ?? '[Prix]';
     if (this.props.reel) {
-      v.offre_prix = mois ? v.prix_mois : lyc ? v.prix_parcoursup : v.prix_monmaster;
-      v.prix_du = mois ? (of?.prix?.mois ?? '[Prix]') : lyc ? v.prix_parcoursup : v.prix_monmaster;
+      v.offre_prix = mois ? v.prix_mois : sup ? v.prix_parcoursup : v.prix_monmaster;
+      v.prix_du = mois ? (of?.prix?.mois ?? '[Prix]') : sup ? v.prix_parcoursup : v.prix_monmaster;
       v.payer_txt = 'Payer ' + v.prix_du;
       /* « bientôt » tant que le réglage du serveur n'est pas posé, et pour une classe sans rappel : Mon Master n'a aucune date, la carte ne promet rien de vide. Le texte sans « bientôt » est celui de l'atelier. */
       v.rappels_txt = of?.rappels && rappelsPourClasse(s.classe) ? 'Les rappels de vos dates importantes par e-mail' : 'Les rappels de vos dates par e-mail : bientôt';

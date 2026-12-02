@@ -20,7 +20,7 @@ import { annulerAbonnement, CLES_PRIX, stripe, type Offre } from "./stripe"
  * temps : tout passe donc par `ouvrirDroit`, idempotent par la clé `session:<id>`. Le compteur ne lit jamais Stripe, seulement `droits`.
  */
 // Déplacés dans offres.ts (les e-mails en ont besoin hors du paiement) ; gardés ici pour les appelants.
-export { LYCEE, offreDeLaClasse } from "./offres"
+export { offreDeLaClasse } from "./offres"
 
 export async function finDeCampagne(offre: Offre): Promise<Date | null> {
   if (offre === "mois") return null

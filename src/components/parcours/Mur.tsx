@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation"
 import { useEffect, useState, type ReactNode } from "react"
 
 import { useDroits } from "@/contexts/droits-context"
+import { packParcoursup } from "@/lib/clairiere/regle-classe"
 import { sortieDouce } from "@/lib/clairiere/sortie-v3"
 import { entrerParcours } from "@/lib/parcours/routes"
 
@@ -114,7 +115,8 @@ export function Pastille({ variante, classeLycee }: { variante: "ordi" | "tel"; 
   const router = useRouter()
   const { moi, ouvrirInvitation } = useDroits()
   if (!moi) return null
-  const lyc = classeLycee ?? ["Seconde", "Première", "Terminale"].includes(moi.classe ?? "")
+  // Le pack de la classe, lu dans la règle par classe (regle-classe.ts, ordre 2026-12-02-0910, C8).
+  const lyc = classeLycee ?? packParcoursup(moi.classe)
   const retour = typeof window === "undefined" ? "/" : window.location.pathname
   const v = {
     etat_inscrire: !moi.connecte,
