@@ -7,6 +7,17 @@ import { expect, test } from "@playwright/test"
  * directement sur la home — comportement utilisateur normal après onboarding.
  */
 test.beforeEach(async ({ context }) => {
+  // Témoin (règle 9, B814) : E2E_SABOTAGE=lien-evitement masque le lien « Aller au contenu principal » dans la page, donc le
+  // rend inatteignable au clavier ; « skip-link is reachable » doit alors rougir. Posé seulement par l'entrée `sabotage` du
+  // déclenchement manuel de .github/workflows/a11y.yml, jamais ailleurs.
+  if (process.env.E2E_SABOTAGE === "lien-evitement")
+    await context.addInitScript(() => {
+      document.addEventListener("DOMContentLoaded", () => {
+        const s = document.createElement("style")
+        s.textContent = "a[href='#main'], a[href='#main-tel'] { display: none !important }"
+        document.head.append(s)
+      })
+    })
   await context.addInitScript(() => {
     window.localStorage.setItem(
       "orientai_profile_v1",

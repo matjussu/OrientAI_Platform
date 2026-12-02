@@ -31,6 +31,15 @@ on:
       - "!README.md"
   # Lancer le tout à la main, sur main ou sur une branche (le push sur main ne joue plus le job e2e).
   workflow_dispatch:
+    inputs:
+      # Témoin (règle 9, B814) : `gh workflow run a11y.yml --ref <branche> -f sabotage=lien-evitement` casse la navigation
+      # clavier dans la page testée (tests/e2e/keyboard-nav.spec.ts) ; le job e2e DOIT alors rougir. Vide par défaut.
+      sabotage:
+        description: "Levier de falsification du job e2e (vide en usage normal)"
+        required: false
+        default: ""
+        type: choice
+        options: ["", "lien-evitement"]
 
 # Un nouveau push sur une PR annule le run en cours de cette PR : 22 runs dépassés en novembre, 126 minutes (mesure du
 # 10/11). Sur main, un run n'en annule jamais un autre : chaque fusion garde son run.
@@ -77,7 +86,10 @@ jobs:
 
   e2e:
     name: Playwright keyboard nav + screen reader cues
-    runs-on: ubuntu-latest
+    # Image épinglée (B814) : depuis que `ubuntu-latest` sert Ubuntu 26.04, l'étape « Install Chromium » échoue avant tout test
+    # (« Playwright does not support chromium on ubuntu26.04-x64 », Playwright 1.59.1 ; runs 46617325388 du 01/12 et
+    # 46858824944 du 02/12). À dés-épingler quand Playwright prendra cette image en charge.
+    runs-on: ubuntu-24.04
     # 10 min 14 s sur main le 08/11, plus le gate a11y de la V3 (environ 3 min en local, 122 écrans) : 15 ne tenait plus.
     timeout-minutes: 25
     needs: axe
@@ -130,6 +142,8 @@ jobs:
         run: pnpm test:e2e
         env:
           CI: "true"
+          # Vide hors d'un témoin lancé à la main (entrée `sabotage` ci-dessus).
+          E2E_SABOTAGE: ${{ inputs.sabotage }}
 
       # Parcours du compte, contre une doublure au format du contrat : la logique, pas le pixel (consigne de Matteo 14300).
       # Joués l'un après l'autre, volontairement : le runner a 2 processeurs (Next y génère avec 1 worker, run
