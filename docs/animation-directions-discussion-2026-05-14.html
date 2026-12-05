@@ -1,0 +1,1096 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>OrientAI — 3 directions design animation page discussion (2026-05-14)</title>
+
+<style>
+/* =============================================================================
+   DESIGN TOKENS — Direction A "Officiel chaleureux" (mirror src/app/globals.css)
+   ============================================================================= */
+:root {
+  --background: #F7F2E9;
+  --paper: #FFFFFF;
+  --soft: #EAE3D3;
+  --ink: #15151A;
+  --muted: #6B665C;
+  --border: #E3DDD0;
+  --primary: #1F3FB5;
+  --primary-strong: #1B2D6E;
+  --primary-fg: #FFFFFF;
+  --accent: #E55A3C;
+  --accent-fg: #FFFFFF;
+  --amber: #B7791F;
+  --amber-soft: #FEF9E7;
+  --amber-border: #F4D984;
+  --emerald: #047857;
+  --emerald-soft: #ECFDF5;
+  --destructive: #B0331E;
+
+  --radius: 12px;
+  --radius-lg: 18px;
+  --shadow-card: 0 1px 0 rgba(0,0,0,.02), 0 8px 24px rgba(20,15,5,.04);
+  --shadow-focus: 0 0 0 3px rgba(31,63,181,.25);
+
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-heading: "Instrument Serif", "Georgia", serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+}
+
+/* =============================================================================
+   RESET & BASE
+   ============================================================================= */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background-color: var(--background);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .035 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  line-height: 1.5;
+  font-size: 15px;
+  min-height: 100vh;
+}
+p { margin: 0; }
+button { font: inherit; cursor: pointer; }
+
+/* =============================================================================
+   LAYOUT GENERAL
+   ============================================================================= */
+.page-wrap {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+.hero {
+  text-align: center;
+  margin-bottom: 48px;
+}
+.hero .eyebrow {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.hero h1 {
+  font-family: var(--font-heading);
+  font-size: 44px;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin: 0 0 12px;
+  font-weight: 700;
+}
+.hero h1 em {
+  font-style: italic;
+  color: var(--accent);
+  font-weight: 400;
+}
+.hero .lede {
+  max-width: 720px;
+  margin: 0 auto;
+  color: var(--muted);
+  font-size: 16.5px;
+}
+.hero .meta {
+  margin-top: 16px;
+  font-size: 12.5px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+}
+
+.current-state {
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  margin-bottom: 48px;
+  box-shadow: var(--shadow-card);
+}
+.current-state h2 {
+  font-family: var(--font-heading);
+  font-size: 26px;
+  margin: 0 0 16px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.current-state ul {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 24px;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+@media (max-width: 720px) {
+  .current-state ul { grid-template-columns: 1fr; }
+}
+.current-state li {
+  line-height: 1.45;
+}
+.current-state code {
+  background: var(--soft);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+/* =============================================================================
+   GRID 3 COLONNES — desktop side-by-side, mobile stack
+   ============================================================================= */
+.directions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin-bottom: 48px;
+}
+@media (max-width: 1100px) {
+  .directions { grid-template-columns: 1fr; }
+}
+
+.direction {
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.direction header h2 {
+  font-family: var(--font-heading);
+  font-size: 24px;
+  line-height: 1.15;
+  margin: 0 0 4px;
+  letter-spacing: -0.01em;
+}
+.direction header .tagline {
+  color: var(--muted);
+  font-size: 13.5px;
+  margin-bottom: 12px;
+}
+.direction .badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}
+.badge.dur { background: rgba(31,63,181,0.08); color: var(--primary); }
+.badge.ease { background: rgba(229,90,60,0.10); color: var(--accent); }
+.badge.philo { background: rgba(0,0,0,0.04); color: var(--muted); }
+
+/* =============================================================================
+   DEMO MINI-CONVERSATION — common skeleton
+   ============================================================================= */
+.demo {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--background) 0%, var(--paper) 100%);
+  padding: 18px 16px 22px;
+  min-height: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: relative;
+  overflow: hidden;
+}
+.demo .restart {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  font-size: 11px;
+  padding: 3px 8px;
+  background: rgba(255,255,255,0.85);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--muted);
+  cursor: pointer;
+  z-index: 10;
+  font-family: var(--font-mono);
+}
+.demo .restart:hover { background: var(--paper); color: var(--primary); }
+.bubble-user {
+  align-self: flex-end;
+  max-width: 78%;
+  background: var(--primary);
+  color: var(--primary-fg);
+  padding: 8px 12px;
+  border-radius: 14px 14px 4px 14px;
+  font-size: 13px;
+  line-height: 1.45;
+  opacity: 0;
+}
+.thinking {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+}
+.thinking .avatar,
+.bubble-assistant .avatar {
+  width: 28px;
+  height: 28px;
+  background: var(--primary);
+  color: var(--primary-fg);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+.thinking .dots {
+  display: inline-flex;
+  gap: 3px;
+}
+.thinking .dots span {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.thinking .label {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.bubble-assistant {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  opacity: 0;
+}
+.bubble-assistant .body {
+  flex: 1;
+  min-width: 0;
+}
+.bubble-assistant .text {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.bubble-assistant .text p { margin: 4px 0; }
+.bubble-assistant .text p span { display: inline-block; opacity: 0; }
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.sources .source {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  background: var(--soft);
+  padding: 3px 8px;
+  border-radius: 999px;
+  color: var(--ink);
+  opacity: 0;
+}
+.sources .source::before {
+  content: "";
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.faithfulness {
+  background: var(--emerald-soft);
+  border: 1px solid rgba(4,120,87,0.20);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 11.5px;
+  color: var(--emerald);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+}
+.faithfulness::before {
+  content: "✓";
+  font-weight: bold;
+  display: inline-flex;
+  width: 18px; height: 18px;
+  background: var(--emerald);
+  color: white;
+  border-radius: 50%;
+  align-items: center; justify-content: center;
+  font-size: 11px;
+}
+
+/* Stop button reveal area (sits inside the demo composer placeholder) */
+.composer {
+  margin-top: auto;
+  border: 1px solid var(--border);
+  background: var(--paper);
+  border-radius: 14px;
+  padding: 8px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+}
+.composer .placeholder {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.composer .action {
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--primary);
+  color: var(--primary-fg);
+  font-size: 14px;
+  transition: background 200ms ease-out, transform 200ms ease-out;
+}
+.composer .action.stop {
+  background: rgba(176,51,30,0.15);
+  color: var(--destructive);
+}
+
+/* =============================================================================
+   DIRECTION 1 — MINIMAL & CALME
+   Durations 150-250ms · ease-out · no blur · no transform heavy · focus lisibilité
+   ============================================================================= */
+.d1 .badge.dur::before { content: "⏱ "; }
+.d1 .badge.ease::before { content: "⤴ "; }
+.d1 .badge.philo::before { content: "✦ "; }
+
+.d1 .demo.playing .bubble-user {
+  animation: d1-fade-in 200ms ease-out forwards;
+  animation-delay: 0ms;
+}
+.d1 .demo.playing .thinking {
+  animation: d1-fade-in 200ms ease-out forwards, d1-fade-out 200ms ease-out forwards 1800ms;
+  animation-delay: 600ms;
+}
+.d1 .demo.playing .bubble-assistant {
+  animation: d1-fade-in 200ms ease-out forwards;
+  animation-delay: 2200ms;
+}
+.d1 .demo.playing .bubble-assistant .text p span {
+  animation: d1-fade-in 180ms ease-out forwards;
+}
+.d1 .demo.playing .bubble-assistant .text p span:nth-child(1) { animation-delay: 2400ms; }
+.d1 .demo.playing .bubble-assistant .text p span:nth-child(2) { animation-delay: 2550ms; }
+.d1 .demo.playing .bubble-assistant .text p span:nth-child(3) { animation-delay: 2700ms; }
+.d1 .demo.playing .bubble-assistant .text p span:nth-child(4) { animation-delay: 2850ms; }
+.d1 .demo.playing .bubble-assistant .text p span:nth-child(5) { animation-delay: 3000ms; }
+.d1 .demo.playing .bubble-assistant .text p span:nth-child(6) { animation-delay: 3150ms; }
+.d1 .demo.playing .bubble-assistant .text p span:nth-child(7) { animation-delay: 3300ms; }
+
+.d1 .demo.playing .source {
+  animation: d1-fade-in 200ms ease-out forwards;
+}
+.d1 .demo.playing .source:nth-child(1) { animation-delay: 4200ms; }
+.d1 .demo.playing .source:nth-child(2) { animation-delay: 4300ms; }
+.d1 .demo.playing .source:nth-child(3) { animation-delay: 4400ms; }
+
+.d1 .demo.playing .faithfulness {
+  animation: d1-fade-in 200ms ease-out forwards;
+  animation-delay: 4900ms;
+}
+
+.d1 .demo.playing .composer .action.send {
+  animation: d1-fade-out 150ms ease-out forwards 600ms, d1-fade-in 150ms ease-out forwards 5800ms;
+}
+.d1 .demo.playing .composer .action.stop {
+  opacity: 0;
+  animation: d1-fade-in 150ms ease-out forwards 700ms, d1-fade-out 150ms ease-out forwards 5700ms;
+}
+
+@keyframes d1-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes d1-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* =============================================================================
+   DIRECTION 2 — VIVANT & ENGAGEANT
+   Durations 250-400ms · spring overshoot léger · micro-scale · touch couleur
+   ============================================================================= */
+.d2 .badge.dur::before { content: "⏱ "; }
+.d2 .badge.ease::before { content: "⤴ "; }
+.d2 .badge.philo::before { content: "✦ "; }
+
+.d2 .demo.playing .bubble-user {
+  animation: d2-spring-in-right 350ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  animation-delay: 0ms;
+}
+.d2 .demo.playing .thinking {
+  animation: d2-spring-in 300ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards, d2-fade-out 200ms ease-out forwards 1800ms;
+  animation-delay: 600ms;
+}
+.d2 .demo.playing .bubble-assistant {
+  animation: d2-spring-in 350ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  animation-delay: 2200ms;
+}
+.d2 .demo.playing .bubble-assistant .text p span {
+  animation: d2-pop-in 280ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+.d2 .demo.playing .bubble-assistant .text p span:nth-child(1) { animation-delay: 2500ms; }
+.d2 .demo.playing .bubble-assistant .text p span:nth-child(2) { animation-delay: 2620ms; }
+.d2 .demo.playing .bubble-assistant .text p span:nth-child(3) { animation-delay: 2740ms; }
+.d2 .demo.playing .bubble-assistant .text p span:nth-child(4) { animation-delay: 2860ms; }
+.d2 .demo.playing .bubble-assistant .text p span:nth-child(5) { animation-delay: 2980ms; }
+.d2 .demo.playing .bubble-assistant .text p span:nth-child(6) { animation-delay: 3100ms; }
+.d2 .demo.playing .bubble-assistant .text p span:nth-child(7) { animation-delay: 3220ms; }
+
+.d2 .demo.playing .source {
+  animation: d2-spring-in-scale 300ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+.d2 .demo.playing .source:nth-child(1) { animation-delay: 4200ms; }
+.d2 .demo.playing .source:nth-child(2) { animation-delay: 4300ms; }
+.d2 .demo.playing .source:nth-child(3) { animation-delay: 4400ms; }
+
+.d2 .demo.playing .faithfulness {
+  animation: d2-pop-bounce 400ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  animation-delay: 4900ms;
+}
+
+.d2 .demo.playing .composer .action.send {
+  animation: d2-fade-out 200ms ease-out forwards 600ms, d2-spring-in-scale 300ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards 5800ms;
+}
+.d2 .demo.playing .composer .action.stop {
+  opacity: 0;
+  animation: d2-spring-in-scale 300ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards 700ms, d2-fade-out 200ms ease-out forwards 5700ms;
+}
+
+@keyframes d2-spring-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+  60% { opacity: 1; transform: translateY(-2px) scale(1.02); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes d2-spring-in-right {
+  from { opacity: 0; transform: translateX(12px) scale(0.96); }
+  60% { opacity: 1; transform: translateX(-2px) scale(1.02); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes d2-spring-in-scale {
+  from { opacity: 0; transform: scale(0.85); }
+  60% { opacity: 1; transform: scale(1.05); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes d2-pop-in {
+  from { opacity: 0; transform: translateY(4px) scale(0.92); }
+  60% { opacity: 1; transform: translateY(-1px) scale(1.05); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes d2-pop-bounce {
+  0% { opacity: 0; transform: scale(0.85); }
+  40% { opacity: 1; transform: scale(1.08); }
+  70% { transform: scale(0.98); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes d2-fade-out {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-4px); }
+}
+
+/* =============================================================================
+   DIRECTION 3 — PREMIUM & DISTINCTIF
+   Durations 400-600ms · cubic-bezier easeOutExpo · blur + glow + signature
+   ============================================================================= */
+.d3 .badge.dur::before { content: "⏱ "; }
+.d3 .badge.ease::before { content: "⤴ "; }
+.d3 .badge.philo::before { content: "✦ "; }
+
+.d3 .demo.playing .bubble-user {
+  animation: d3-blur-up-right 500ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: 0ms;
+}
+.d3 .demo.playing .thinking {
+  animation: d3-blur-up 500ms cubic-bezier(0.16, 1, 0.3, 1) forwards, d3-blur-down 400ms cubic-bezier(0.4, 0, 0.2, 1) forwards 1900ms;
+  animation-delay: 600ms;
+}
+.d3 .demo.playing .bubble-assistant {
+  animation: d3-blur-up 600ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: 2300ms;
+}
+.d3 .demo.playing .bubble-assistant .text p span {
+  animation: d3-blur-reveal 400ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.d3 .demo.playing .bubble-assistant .text p span:nth-child(1) { animation-delay: 2600ms; }
+.d3 .demo.playing .bubble-assistant .text p span:nth-child(2) { animation-delay: 2750ms; }
+.d3 .demo.playing .bubble-assistant .text p span:nth-child(3) { animation-delay: 2900ms; }
+.d3 .demo.playing .bubble-assistant .text p span:nth-child(4) { animation-delay: 3050ms; }
+.d3 .demo.playing .bubble-assistant .text p span:nth-child(5) { animation-delay: 3200ms; }
+.d3 .demo.playing .bubble-assistant .text p span:nth-child(6) { animation-delay: 3350ms; }
+.d3 .demo.playing .bubble-assistant .text p span:nth-child(7) { animation-delay: 3500ms; }
+
+.d3 .demo.playing .source {
+  animation: d3-blur-up 500ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.d3 .demo.playing .source:nth-child(1) { animation-delay: 4400ms; }
+.d3 .demo.playing .source:nth-child(2) { animation-delay: 4540ms; }
+.d3 .demo.playing .source:nth-child(3) { animation-delay: 4680ms; }
+
+.d3 .demo.playing .faithfulness {
+  animation: d3-glow-in 600ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: 5100ms;
+  position: relative;
+}
+.d3 .demo.playing .faithfulness::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 16px;
+  background: radial-gradient(60% 80% at 50% 50%, rgba(4,120,87,0.35), transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+  animation: d3-glow-pulse 1200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: 5300ms;
+}
+
+.d3 .demo.playing .composer .action.send {
+  animation: d3-blur-out 300ms cubic-bezier(0.4, 0, 0.2, 1) forwards 600ms, d3-blur-in-scale 500ms cubic-bezier(0.16, 1, 0.3, 1) forwards 5900ms;
+}
+.d3 .demo.playing .composer .action.stop {
+  opacity: 0;
+  animation: d3-blur-in-scale 500ms cubic-bezier(0.16, 1, 0.3, 1) forwards 800ms, d3-blur-out 400ms cubic-bezier(0.4, 0, 0.2, 1) forwards 5700ms;
+}
+
+/* Signature gradient sweep on assistant bubble pendant stream */
+.d3 .bubble-assistant .text {
+  background: linear-gradient(120deg, transparent 0%, rgba(31,63,181,0.04) 40%, transparent 80%);
+  background-size: 250% 100%;
+  background-position: 200% 0;
+}
+.d3 .demo.playing .bubble-assistant .text {
+  animation: d3-sweep 4500ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation-delay: 2400ms;
+}
+
+@keyframes d3-blur-up {
+  from { opacity: 0; transform: translateY(10px); filter: blur(4px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+@keyframes d3-blur-up-right {
+  from { opacity: 0; transform: translate(8px, 6px); filter: blur(4px); }
+  to { opacity: 1; transform: translate(0, 0); filter: blur(0); }
+}
+@keyframes d3-blur-reveal {
+  from { opacity: 0; transform: translateY(3px); filter: blur(2px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+@keyframes d3-blur-down {
+  from { opacity: 1; transform: translateY(0); filter: blur(0); }
+  to { opacity: 0; transform: translateY(-6px); filter: blur(2px); }
+}
+@keyframes d3-glow-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.96); filter: blur(3px); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+@keyframes d3-glow-pulse {
+  0% { opacity: 0; transform: scale(0.92); }
+  40% { opacity: 1; transform: scale(1.04); }
+  100% { opacity: 0; transform: scale(1.1); }
+}
+@keyframes d3-blur-out {
+  from { opacity: 1; transform: scale(1); filter: blur(0); }
+  to { opacity: 0; transform: scale(0.92); filter: blur(3px); }
+}
+@keyframes d3-blur-in-scale {
+  from { opacity: 0; transform: scale(0.92); filter: blur(3px); }
+  to { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+@keyframes d3-sweep {
+  0% { background-position: 200% 0; }
+  100% { background-position: -100% 0; }
+}
+
+/* =============================================================================
+   ANALYSIS TABLES
+   ============================================================================= */
+.analysis {
+  margin-top: 14px;
+  font-size: 12.5px;
+}
+.analysis table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.analysis th, .analysis td {
+  text-align: left;
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.analysis th {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.analysis td.point { font-weight: 500; color: var(--ink); }
+.analysis td.spec { color: var(--muted); font-family: var(--font-mono); font-size: 11.5px; }
+.pros-cons {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+.pros-cons .col {
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 12px;
+}
+.pros-cons .pros {
+  background: var(--emerald-soft);
+  color: #064E3B;
+  border: 1px solid rgba(4,120,87,0.18);
+}
+.pros-cons .cons {
+  background: rgba(176,51,30,0.06);
+  color: #7B2519;
+  border: 1px solid rgba(176,51,30,0.18);
+}
+.pros-cons p { margin: 0; }
+.pros-cons strong { display: block; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 4px; }
+
+/* =============================================================================
+   RECO FRONTIA
+   ============================================================================= */
+.reco {
+  background: var(--paper);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  margin-bottom: 32px;
+  position: relative;
+}
+.reco::before {
+  content: "Recommandation Frontia";
+  position: absolute;
+  top: -12px;
+  left: 24px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.reco h2 {
+  font-family: var(--font-heading);
+  font-size: 28px;
+  margin: 6px 0 12px;
+  letter-spacing: -0.01em;
+}
+.reco .verdict {
+  display: inline-block;
+  padding: 6px 14px;
+  background: rgba(31,63,181,0.10);
+  border-radius: 999px;
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 13.5px;
+  margin-bottom: 16px;
+}
+.reco p { margin-bottom: 10px; font-size: 14.5px; line-height: 1.55; }
+.reco ol { padding-left: 22px; }
+.reco li { margin-bottom: 6px; line-height: 1.5; }
+.reco strong { color: var(--primary); }
+
+/* =============================================================================
+   FOOTER
+   ============================================================================= */
+footer {
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+}
+
+/* =============================================================================
+   REDUCED MOTION FALLBACK
+   ============================================================================= */
+@media (prefers-reduced-motion: reduce) {
+  .demo.playing *,
+  .demo.playing *::before,
+  .demo.playing *::after {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  .demo .restart::after { content: " (motion off)"; opacity: 0.7; }
+}
+</style>
+</head>
+
+<body>
+<div class="page-wrap">
+
+  <header class="hero">
+    <span class="eyebrow">Ordre Jarvis 2026-05-14-1500</span>
+    <h1>3 directions design <em>animation page discussion</em></h1>
+    <p class="lede">
+      Polish UX perceptif post-bundle SSE — comparaison stylistique side-by-side de 3 directions
+      contrastées sur les 8 points d'animation clés de la conversation OrientAI. Read-only, l'implémentation
+      sera dispatchée séparément après arbitrage Matteo.
+    </p>
+    <p class="meta">Frontia · branche <code style="background: rgba(255,255,255,0.4); padding: 1px 5px; border-radius: 3px;">feat/docs-animation-directions-2026-05-14</code> · cohérence Direction A "Officiel chaleureux"</p>
+  </header>
+
+  <!-- =================================================================
+       ÉTAT ACTUEL — ce qui anime déjà la page
+       ================================================================= -->
+  <section class="current-state">
+    <h2>État actuel — ce qui anime déjà sur main</h2>
+    <p style="margin-bottom: 12px; color: var(--muted); font-size: 13.5px;">
+      Inventaire post-bundle P2 (SHA <code>7a310df</code>). Les 3 directions ci-dessous proposent
+      des évolutions cohérentes par-dessus, pas des refontes from scratch.
+    </p>
+    <ul>
+      <li><code>EmptyStateHero</code> : motion.header REVEAL — duration 600ms, y 8→0, blur 4→0, easeOutExpo</li>
+      <li><code>PromptCard</code> : cascade motion.button, delay 140ms + index×70ms, mêmes valeurs</li>
+      <li><code>MessageInput</code> : motion.div REVEAL avec delay 70ms post-hero</li>
+      <li><code>Message</code> user : motion.article y 10→0, 300ms, easeOutExpo</li>
+      <li><code>Message</code> assistant : motion.article y 10→0, 350ms, easeOutExpo</li>
+      <li><code>ThinkingLoader</code> : AnimatePresence enter/exit y 8/-8, 300ms, easeOutExpo</li>
+      <li><code>Message.sources</code> : motion.li cascade index×0.05s, 300ms</li>
+      <li><code>FaithfulnessWarning</code> : motion.div y 4→0, 400ms, delay 200ms</li>
+      <li><code>SourceTag</code> : hover translate-y -0.5, 200ms transition-all</li>
+      <li>CSS keyframes <code>shimmer</code>, <code>thinking-dot</code>, <code>mic-listening-pulse</code>, <code>typewriter-caret</code></li>
+      <li>Caret blink durant streaming SSE (<code>typewriter-caret</code> CSS class)</li>
+      <li>Stop button : transition style classes, pas motion explicit</li>
+      <li>Error state : pas d'animation entrée actuellement</li>
+      <li>Scroll auto : <code>scrollIntoView({behavior: "smooth"})</code> sur new message</li>
+      <li>Submit button : <code>active:scale-95</code></li>
+      <li>Persona pills : <code>transition-colors</code> 200ms, pas d'autre</li>
+      <li>Reduced motion : reset global <code>animation-duration: 0.001ms !important</code></li>
+    </ul>
+  </section>
+
+  <!-- =================================================================
+       LES 3 DIRECTIONS — side-by-side desktop, stack mobile
+       ================================================================= -->
+  <section class="directions">
+
+    <!-- DIRECTION 1 — MINIMAL & CALME -->
+    <article class="direction d1">
+      <header>
+        <h2>1. Minimal &amp; Calme</h2>
+        <p class="tagline">Lisibilité avant tout. Aucune distraction. Service institutionnel sobre.</p>
+      </header>
+      <div class="badge-row">
+        <span class="badge dur">150–250ms</span>
+        <span class="badge ease">ease-out simple</span>
+        <span class="badge philo">Zero distraction</span>
+      </div>
+
+      <div class="demo playing" data-direction="d1" id="d1-demo">
+        <button type="button" class="restart" data-target="d1-demo">↻ replay</button>
+        <div class="bubble-user">Comment fonctionne Parcoursup en 2026 ?</div>
+        <div class="thinking">
+          <div class="avatar">O</div>
+          <div class="dots"><span></span><span></span><span></span></div>
+          <span class="label">Recherche…</span>
+        </div>
+        <div class="bubble-assistant">
+          <div class="avatar">O</div>
+          <div class="body">
+            <div class="text">
+              <p><span>Parcoursup</span> <span>est</span> <span>la</span> <span>plateforme</span> <span>nationale</span> <span>d'admission</span> <span>post-bac.</span></p>
+            </div>
+            <div class="sources">
+              <span class="source">Calendrier 2026</span>
+              <span class="source">Fiche Onisep</span>
+              <span class="source">Guide ENS</span>
+            </div>
+            <div class="faithfulness">Fidélité 92% — FIDÈLE aux sources</div>
+          </div>
+        </div>
+        <div class="composer">
+          <span class="placeholder">Posez votre question…</span>
+          <span class="action send">↑</span>
+          <span class="action stop">■</span>
+        </div>
+      </div>
+
+      <div class="analysis">
+        <table>
+          <thead><tr><th>Point d'animation</th><th>Spec</th></tr></thead>
+          <tbody>
+            <tr><td class="point">Bubble entrance</td><td class="spec">opacity 0→1, 200ms ease-out</td></tr>
+            <tr><td class="point">Stream tokens</td><td class="spec">opacity par token, 180ms ease-out, stagger 150ms</td></tr>
+            <tr><td class="point">Sources stagger</td><td class="spec">opacity, 200ms ease-out, stagger 100ms</td></tr>
+            <tr><td class="point">Faithfulness</td><td class="spec">opacity 0→1, 200ms ease-out, sans glow</td></tr>
+            <tr><td class="point">Stop button swap</td><td class="spec">crossfade opacity 150ms ease-out</td></tr>
+            <tr><td class="point">Error state</td><td class="spec">opacity 0→1, 200ms ease-out, pas de shake</td></tr>
+            <tr><td class="point">Scroll auto</td><td class="spec">behavior:smooth navigateur natif</td></tr>
+            <tr><td class="point">Reduced motion</td><td class="spec">fallback parfait (déjà opacity-only)</td></tr>
+          </tbody>
+        </table>
+        <div class="pros-cons">
+          <div class="col pros">
+            <strong>Pour</strong>
+            <p>Lisibilité maximale. Aucun risque cognitif pour lycéens anxieux. Cohérent service institutionnel État (sobre, rigoureux). RGAA-friendly natif. Perf top (opacity GPU-accelerated). Reduced-motion fallback ≈ identical.</p>
+          </div>
+          <div class="col cons">
+            <strong>Contre</strong>
+            <p>Manque de signature visuelle distinctive vs ChatGPT/MistralChat. Risque "trop plat", utilisateur ne sent pas le moment "réponse arrive". Peu différentiant à montrer au jury INRIA — sobriété sans surprise.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- DIRECTION 2 — VIVANT & ENGAGEANT -->
+    <article class="direction d2">
+      <header>
+        <h2>2. Vivant &amp; Engageant</h2>
+        <p class="tagline">Spring overshoot léger, micro-scale, touche de jeu. Plateforme "qui répond avec entrain".</p>
+      </header>
+      <div class="badge-row">
+        <span class="badge dur">250–400ms</span>
+        <span class="badge ease">spring 1.56</span>
+        <span class="badge philo">Engageant +</span>
+      </div>
+
+      <div class="demo playing" data-direction="d2" id="d2-demo">
+        <button type="button" class="restart" data-target="d2-demo">↻ replay</button>
+        <div class="bubble-user">Comment fonctionne Parcoursup en 2026 ?</div>
+        <div class="thinking">
+          <div class="avatar">O</div>
+          <div class="dots"><span></span><span></span><span></span></div>
+          <span class="label">Recherche…</span>
+        </div>
+        <div class="bubble-assistant">
+          <div class="avatar">O</div>
+          <div class="body">
+            <div class="text">
+              <p><span>Parcoursup</span> <span>est</span> <span>la</span> <span>plateforme</span> <span>nationale</span> <span>d'admission</span> <span>post-bac.</span></p>
+            </div>
+            <div class="sources">
+              <span class="source">Calendrier 2026</span>
+              <span class="source">Fiche Onisep</span>
+              <span class="source">Guide ENS</span>
+            </div>
+            <div class="faithfulness">Fidélité 92% — FIDÈLE aux sources</div>
+          </div>
+        </div>
+        <div class="composer">
+          <span class="placeholder">Posez votre question…</span>
+          <span class="action send">↑</span>
+          <span class="action stop">■</span>
+        </div>
+      </div>
+
+      <div class="analysis">
+        <table>
+          <thead><tr><th>Point d'animation</th><th>Spec</th></tr></thead>
+          <tbody>
+            <tr><td class="point">Bubble entrance</td><td class="spec">y 12→0 + scale 0.96→1.02→1, 350ms cubic-bezier(.34,1.56,.64,1)</td></tr>
+            <tr><td class="point">Stream tokens</td><td class="spec">pop-in scale 0.92→1.05→1 + y, 280ms, stagger 120ms</td></tr>
+            <tr><td class="point">Sources stagger</td><td class="spec">scale 0.85→1.05→1, 300ms spring, stagger 100ms</td></tr>
+            <tr><td class="point">Faithfulness</td><td class="spec">pop-bounce 0.85→1.08→0.98→1, 400ms spring</td></tr>
+            <tr><td class="point">Stop button swap</td><td class="spec">spring scale-in 0.85→1.05→1, 300ms</td></tr>
+            <tr><td class="point">Error state</td><td class="spec">shake horizontal subtle (±3px, 300ms) + couleur accent flash</td></tr>
+            <tr><td class="point">Scroll auto</td><td class="spec">smooth easing 400ms cubic-bezier(.16,1,.3,1)</td></tr>
+            <tr><td class="point">Reduced motion</td><td class="spec">fallback fade-only (perte du spring)</td></tr>
+          </tbody>
+        </table>
+        <div class="pros-cons">
+          <div class="col pros">
+            <strong>Pour</strong>
+            <p>Différenciation forte vs concurrents. Spring overshoot signale "intentionnalité" + "fluidité moderne". Augmente la perception "rapide" même si latence identique (UX perceptive). Lycéens 17-25 = audience cible des micro-animations engageantes (TikTok/Instagram codes visuels).</p>
+          </div>
+          <div class="col cons">
+            <strong>Contre</strong>
+            <p>Peut paraître "trop ludique" pour service État institutionnel — tension avec rigueur INRIA. Reduced-motion perd la signature (fallback fade simple = ~Direction 1 dégradée). Risque "trop d'animation" sur réponses longues (saturation visuelle).</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- DIRECTION 3 — PREMIUM & DISTINCTIF -->
+    <article class="direction d3">
+      <header>
+        <h2>3. Premium &amp; Distinctif</h2>
+        <p class="tagline">Blur + easeOutExpo + signature glow. Continuité avec l'existant booking-enter.</p>
+      </header>
+      <div class="badge-row">
+        <span class="badge dur">400–600ms</span>
+        <span class="badge ease">easeOutExpo</span>
+        <span class="badge philo">Signature +</span>
+      </div>
+
+      <div class="demo playing" data-direction="d3" id="d3-demo">
+        <button type="button" class="restart" data-target="d3-demo">↻ replay</button>
+        <div class="bubble-user">Comment fonctionne Parcoursup en 2026 ?</div>
+        <div class="thinking">
+          <div class="avatar">O</div>
+          <div class="dots"><span></span><span></span><span></span></div>
+          <span class="label">Recherche…</span>
+        </div>
+        <div class="bubble-assistant">
+          <div class="avatar">O</div>
+          <div class="body">
+            <div class="text">
+              <p><span>Parcoursup</span> <span>est</span> <span>la</span> <span>plateforme</span> <span>nationale</span> <span>d'admission</span> <span>post-bac.</span></p>
+            </div>
+            <div class="sources">
+              <span class="source">Calendrier 2026</span>
+              <span class="source">Fiche Onisep</span>
+              <span class="source">Guide ENS</span>
+            </div>
+            <div class="faithfulness">Fidélité 92% — FIDÈLE aux sources</div>
+          </div>
+        </div>
+        <div class="composer">
+          <span class="placeholder">Posez votre question…</span>
+          <span class="action send">↑</span>
+          <span class="action stop">■</span>
+        </div>
+      </div>
+
+      <div class="analysis">
+        <table>
+          <thead><tr><th>Point d'animation</th><th>Spec</th></tr></thead>
+          <tbody>
+            <tr><td class="point">Bubble entrance</td><td class="spec">opacity + y 10→0 + blur 4→0, 600ms easeOutExpo</td></tr>
+            <tr><td class="point">Stream tokens</td><td class="spec">blur-reveal opacity + y 3 + blur 2→0, 400ms, stagger 150ms</td></tr>
+            <tr><td class="point">Stream sweep</td><td class="spec">gradient mesh sweep 4500ms sur bubble body (effet flux)</td></tr>
+            <tr><td class="point">Sources stagger</td><td class="spec">blur-up, 500ms easeOutExpo, stagger 140ms</td></tr>
+            <tr><td class="point">Faithfulness</td><td class="spec">glow-in 600ms + radial glow pulse 1200ms (vert ≈ sources sûres)</td></tr>
+            <tr><td class="point">Stop button swap</td><td class="spec">blur-out 300ms + blur-in-scale 500ms</td></tr>
+            <tr><td class="point">Error state</td><td class="spec">blur-in scale 0.95→1 + zoom + slide top, 600ms easeOutExpo</td></tr>
+            <tr><td class="point">Scroll auto</td><td class="spec">smooth easing 600ms easeOutExpo (cohérent durée bubble)</td></tr>
+            <tr><td class="point">Reduced motion</td><td class="spec">fallback opacity-only (perte signature mais préservée)</td></tr>
+          </tbody>
+        </table>
+        <div class="pros-cons">
+          <div class="col pros">
+            <strong>Pour</strong>
+            <p>Cohérence forte avec animations existantes (.booking-enter + MESSAGE_INPUT_REVEAL utilisent déjà ces valeurs). Sensation "premium" + crédibilité institutionnelle préservée. Argument INRIA fort = rigueur scientifique + design soin. Glow vert sur faithfulness = signal sémantique fort "fidèle aux sources".</p>
+          </div>
+          <div class="col cons">
+            <strong>Contre</strong>
+            <p>Durations 600ms peuvent sembler longues sur écran lent / batterie faible. Blur GPU coûteux sur mobile bas de gamme. Gradient sweep = optical complexity = potential distraction pendant lecture. Maintenance plus complexe (multiples keyframes à coordonner).</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+  </section>
+
+  <!-- =================================================================
+       RECO FRONTIA
+       ================================================================= -->
+  <section class="reco">
+    <h2>Recommandation Frontia</h2>
+    <p class="verdict">→ Direction 3 — Premium &amp; Distinctif (avec garde-fous)</p>
+
+    <p><strong>Pourquoi :</strong> 3 facteurs convergent vers la direction 3.</p>
+    <ol>
+      <li>
+        <strong>Cohérence architecture existante</strong> — les animations actuelles (EmptyStateHero, PromptCard,
+        MessageInput) utilisent déjà <code style="background: var(--soft); padding: 1px 4px; border-radius: 3px; font-family: var(--font-mono); font-size: 12.5px;">duration 600ms · cubic-bezier(0.16, 1, 0.3, 1) easeOutExpo · y 8 · blur 4→0</code>.
+        Direction 3 prolonge cette signature au reste de la conversation = unification cohérente vs introduction d'une grammaire
+        animation différente (direction 1 ou 2).
+      </li>
+      <li>
+        <strong>Argument INRIA + audience lycéens</strong> — la plateforme sert de showroom INRIA AI Grand Challenge.
+        Direction 3 "Premium" signale rigueur méthodologique + soin du détail (cohérent rigueur OrientIA anti-hallu + RGAA 4.1).
+        Pour les lycéens 17-25 anxieux face à l'orientation, le blur+easeOutExpo donne une sensation "contrôlée, posée" plutôt que
+        "ludique, bouncy" (direction 2 = potentiellement infantilisante pour un sujet sérieux comme Parcoursup).
+      </li>
+      <li>
+        <strong>Différenciation produit</strong> — vs ChatGPT/MistralChat (animations basiques, fades instantanés), direction 3
+        avec gradient sweep sur stream + glow faithfulness construit une signature visuelle reconnaissable. Direction 1 est trop
+        "indistinguishable from any chat UI", direction 2 est différenciante mais dans une direction inadaptée audience (jeu vs sérieux).
+      </li>
+    </ol>
+
+    <p style="margin-top: 16px;"><strong>Garde-fous proposés pour mitiger les "cons" direction 3 :</strong></p>
+    <ol>
+      <li>
+        <strong>Plafonner durations stream tokens</strong> à 280-400ms (vs 400ms+ du blur-reveal proposé) — réduit le coût GPU
+        sur mobile bas de gamme + lisibilité préservée sur réponses longues.
+      </li>
+      <li>
+        <strong>Désactiver le gradient sweep</strong> sur stream tokens (point optical complexity) — garder uniquement bubble entrance + sources + faithfulness signature. Le sweep
+        peut être réintroduit en option a11y avec consentement.
+      </li>
+      <li>
+        <strong>Tester sur iPhone SE</strong> (375×667, GPU modeste) avant merge — si frame drop visible, fallback hybride D3 desktop / D1 mobile via media query.
+      </li>
+      <li>
+        <strong>Reduced-motion fallback</strong> bien designé : keyframes auto-skipped via <code style="background: var(--soft); padding: 1px 4px; border-radius: 3px; font-family: var(--font-mono); font-size: 12.5px;">@media (prefers-reduced-motion: reduce)</code> (déjà global dans globals.css).
+      </li>
+    </ol>
+
+    <p style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; font-style: italic;">
+      Mais 30% chance que tu/Matteo préfériez Direction 2 si le pari "engageant lycéens TikTok-codes" l'emporte sur "service État sérieux".
+      Ou Direction 1 si Matteo veut absolument zéro distraction pour focus lisibilité. Les 3 sont des choix produit valides.
+      Read-only — l'implémentation se dispatche après ton arbitrage.
+    </p>
+  </section>
+
+  <footer>
+    <p>OrientAI · 3 directions design animation discussion · 2026-05-14</p>
+    <p>Branche <code>feat/docs-animation-directions-2026-05-14</code> · Ordre Jarvis <code>2026-05-14-1500</code></p>
+  </footer>
+
+</div>
+
+<script>
+// Restart loop automatique toutes les ~12s + bouton replay manuel
+(function() {
+  const demos = document.querySelectorAll('.demo');
+  const CYCLE_MS = 12000;
+
+  function restartDemo(demo) {
+    demo.classList.remove('playing');
+    // Force reflow pour redémarrer les CSS animations
+    void demo.offsetWidth;
+    demo.classList.add('playing');
+  }
+
+  // Loop auto sur chaque démo
+  demos.forEach(demo => {
+    setInterval(() => restartDemo(demo), CYCLE_MS);
+  });
+
+  // Boutons replay manuels
+  document.querySelectorAll('.restart').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const target = document.getElementById(btn.dataset.target);
+      if (target) restartDemo(target);
+    });
+  });
+})();
+</script>
+</body>
+</html>
