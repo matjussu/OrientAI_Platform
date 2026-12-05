@@ -79,7 +79,8 @@ export function phrasesApprentissage(f: Fiche): PhrasesApprentissage | null {
 
 /**
  * Morceaux d'une phrase reçue, pour l'affichage seulement : un nombre et son unité, ou un rapport (« 59 % »,
- * « 1 954 », « 2 sur 32 » se coupent sinon en fin de ligne au téléphone) restent d'un tenant, dans un morceau `lie` que le composant met en
+ * « 1 954 », « 2 sur 32 » se coupent sinon en fin de ligne au téléphone), et un mot suivi de sa ponctuation haute (« en 2025 : »,
+ * sinon « : » ouvre la ligne suivante) restent d'un tenant, dans un morceau `lie` que le composant met en
  * `white-space: nowrap`. Le moteur écrit une espace ordinaire dans « 1 954 » (son vérificateur lit l'insécable comme
  * 954 : OrientIA `docs/verite/m1-phrases/CODE.md`, section 3 bis, mesure du 03/12) : le site n'y touche pas, la phrase
  * reste la même à l'octet (morceaux recollés = phrase reçue, `fiche-m1.test.ts`).
@@ -87,7 +88,7 @@ export function phrasesApprentissage(f: Fiche): PhrasesApprentissage | null {
 export function morceaux(texte: string): { texte: string; lie: boolean }[] {
   const out: { texte: string; lie: boolean }[] = []
   const n = "\\d{1,3}(?: \\d{3})*"
-  const lie = new RegExp(`${n} sur ${n}|\\d{1,3}(?: \\d{3})+(?: %)?|\\d+(?:,\\d+)? %`, "g")
+  const lie = new RegExp(`${n} sur ${n}|\\d{1,3}(?: \\d{3})+(?: %)?|\\d+(?:,\\d+)? %|\\S+ [:;!?]`, "g")
   let i = 0
   for (const m of texte.matchAll(lie)) {
     if (m.index > i) out.push({ texte: texte.slice(i, m.index), lie: false })

@@ -123,7 +123,8 @@ test.describe("téléphone, 375 px", () => {
         if (ph) expect(ins[0].lignes, "phrase en deux lignes au plus").toBeLessThanOrEqual(2)
       }
       // Bloc visé à l'écran : insertion, ou ADMISSION pour l'apprentissage.
-      const cible = fiche.locator(ap ? '.f-section:has([data-bloc="apprentissage"]), .f-section:has(.f-acces)' : '[data-section="insertion"], .f-section:has(.f-vide)').last()
+      // Visé par son titre, présent sur main comme sur la branche (captures avant / après).
+      const cible = fiche.locator(".f-section").filter({ has: page.locator("h4", { hasText: ap ? /^ADMISSION/ : /^APRÈS/ }) }).last()
       if (await cible.count()) await cible.scrollIntoViewIfNeeded()
       await page.evaluate(() => document.activeElement?.blur())
       await settle(page)
@@ -160,7 +161,7 @@ test.describe("ordinateur", () => {
       await ouvrirConversation(page, ".cq-ordi")
       const fiche = await ouvrirFiche(page, ".cq-ordi", id)
       const f = FICHES.find((x) => x.id === id)
-      const cible = fiche.locator(f.apprentissage_phrases ? '.f-section:has(.f-acces)' : '[data-section="insertion"]').last()
+      const cible = fiche.locator(".f-section").filter({ has: page.locator("h4", { hasText: f.apprentissage_phrases ? /^ADMISSION/ : /^APRÈS/ }) }).last()
       if (await cible.count()) await cible.scrollIntoViewIfNeeded()
       await page.evaluate(() => document.activeElement?.blur())
       await settle(page)

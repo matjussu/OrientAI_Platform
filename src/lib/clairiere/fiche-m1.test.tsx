@@ -103,11 +103,13 @@ describe("M1, garde : la fiche affiche la phrase du moteur à l'octet", () => {
   })
 
   it("un nombre et son unité, ou un rapport, restent d'un tenant (« 59 % », « 1 954 », « 2 sur 32 »), sans toucher à l'espace du moteur", () => {
-    expect(morceaux("59 % de ceux qui arrêtent leurs études sont en emploi ; 7 sur 10 poursuivent.").filter((m) => m.lie).map((m) => m.texte)).toEqual(["59 %", "7 sur 10"])
-    expect(morceaux(phrasesInsertion(par("mm:1801081AVB4N"))!.phrase).filter((m) => m.lie).map((m) => m.texte)).toEqual(["40 %", "2 sur 32"])
+    expect(morceaux("59 % de ceux qui arrêtent leurs études sont en emploi ; 7 sur 10 poursuivent.").filter((m) => m.lie).map((m) => m.texte)).toEqual(["59 %", "emploi ;", "7 sur 10"])
+    // « : » ne commence jamais une ligne (note de l'apprentissage, 05/12 : « en 2025 » / « : le contrat » à l'ordinateur).
+    expect(morceaux(phrasesApprentissage(par("psup_app:46220"))!.note!).filter((m) => m.lie).map((m) => m.texte)).toEqual(["2025 :"])
+    expect(morceaux(phrasesInsertion(par("mm:1801081AVB4N"))!.phrase).filter((m) => m.lie).map((m) => m.texte)).toEqual(["40 %", "emploi ;", "2 sur 32"])
     const p = phrasesInsertion(par("psup:10326"))!.precision!
     expect(p).toContain("sur 1 954 diplômés") // espace ordinaire, celle du moteur (son vérificateur lit l'insécable comme 954)
-    expect(morceaux(p).filter((m) => m.lie).map((m) => m.texte)).toEqual(["1 954"])
+    expect(morceaux(p).filter((m) => m.lie).map((m) => m.texte)).toEqual(["1 954", "suivis :"])
   })
 })
 
