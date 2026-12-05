@@ -458,19 +458,68 @@ describe("e-mails de paiement", () => {
     expect((await genres(a.email, "fin_acces")).length).toBeGreaterThan(1)
   })
 
-  it("un parent paie : il est prévenu, et l'élève ne reçoit pas de geste qu'il ne peut pas faire", async () => {
+  // La vraie séquence d'une résiliation (ordre 2026-12-05-1925) : Stripe supprime l'abonnement à la fin de période, donc après
+  // `fin_le`, et le webhook arrive avant ou après la tâche quotidienne. Avant, le test livrait `deleted` pendant la période, ce que
+  // Stripe ne fait pas : vert tant que la date figée de l'événement réel (05/12/2026 05:25Z) était à venir, et le défaut de la prod
+  // (la tâche ne prévenait pas le parent) ne se voyait pas. La période est échue par la base, pas par la date du jour.
+  async function parentQuiResilie(ordre: "tache_puis_webhook" | "webhook_puis_tache") {
     const e = await eleve(MINEUR)
-    const sub = `sub_p_${e.id}`
+    const sub = `sub_p_${ordre}_${e.id}`
     const parent = `parent-${e.id.slice(0, 8)}@exemple.test`.toLowerCase()
     await base().query("INSERT INTO liens_parent (id, jeton_hache, compte_id, email_parent, offre, expire_le, etat) VALUES ($1, $2, $3, $4, 'mois', now() + interval '7 days', 'paye')", [`lien-${e.id}`, `h-${e.id}`, e.id, parent])
     await webhook({ id: `evt_op_${e.id}`, object: "event", type: "checkout.session.completed", data: { object: session({ id: `cs_p_${e.id}`, subscription: sub, customer: `cus_p_${e.id}`, metadata: { compte_id: e.id, offre_stripe: "mois", payeur: "parent" } }) } })
     await webhook(reel("refus", sub))
     await webhook(reel("resiliation", sub))
-    await webhook(reel("fin", sub))
-    expect((await lire(parent)).map((m) => m.genre).sort()).toEqual(["parent_fin_acces", "parent_renouvellement_refuse", "parent_resiliation"])
-    const refus = await genres(e.email, "renouvellement_refuse")
-    expect(refus).toHaveLength(1)
-    expect(refus[0].texte).not.toContain("changer de carte")
+    await base().query("UPDATE droits SET fin_le = now() - interval '1 minute' WHERE compte_id = $1 AND ferme_le IS NULL", [e.id])
+    if (ordre === "tache_puis_webhook") {
+      await fermerDroitsExpires()
+      await webhook(reel("fin", sub))
+    } else {
+      await webhook(reel("fin", sub))
+      await fermerDroitsExpires()
+    }
+    return { e, parent }
+  }
+
+  for (const ordre of ["tache_puis_webhook", "webhook_puis_tache"] as const)
+    it(`un parent paie : il est prévenu jusqu'à la fin, et l'élève ne reçoit pas de geste qu'il ne peut pas faire (${ordre})`, async () => {
+      const { e, parent } = await parentQuiResilie(ordre)
+      expect((await lire(parent)).map((m) => m.genre).sort()).toEqual(["parent_fin_acces", "parent_renouvellement_refuse", "parent_resiliation"])
+      expect(await genres(e.email, "fin_acces")).toHaveLength(1)
+      const refus = await genres(e.email, "renouvellement_refuse")
+      expect(refus).toHaveLength(1)
+      expect(refus[0].texte).not.toContain("changer de carte")
+    })
+
+  it("un parent paie, son lien payé est introuvable à la fin : le droit se ferme, l'élève est prévenu, le journal le dit sans adresse", async () => {
+    const e = await eleve(MINEUR)
+    const sub = `sub_pi_${e.id}`
+    const parent = `pi-${e.id.slice(0, 8)}@exemple.test`.toLowerCase()
+    await base().query("INSERT INTO liens_parent (id, jeton_hache, compte_id, email_parent, offre, expire_le, etat) VALUES ($1, $2, $3, $4, 'mois', now() + interval '7 days', 'paye')", [`lien-pi-${e.id}`, `hpi-${e.id}`, e.id, parent])
+    await webhook({ id: `evt_opi_${e.id}`, object: "event", type: "checkout.session.completed", data: { object: session({ id: `cs_pi_${e.id}`, subscription: sub, customer: `cus_pi_${e.id}`, metadata: { compte_id: e.id, offre_stripe: "mois", payeur: "parent" } }) } })
+    await webhook(reel("resiliation", sub))
+    await base().query("DELETE FROM liens_parent WHERE compte_id = $1", [e.id])
+    await base().query("UPDATE droits SET fin_le = now() - interval '1 minute' WHERE compte_id = $1 AND ferme_le IS NULL", [e.id])
+    const journal = vi.spyOn(console, "warn").mockImplementation(() => {})
+    await expect(fermerDroitsExpires()).resolves.toBeGreaterThanOrEqual(1)
+    const lignes = journal.mock.calls.map((c) => String(c[0]))
+    journal.mockRestore()
+    expect(await droitOuvert(e.id)).toBeNull()
+    expect(await genres(e.email, "fin_acces")).toHaveLength(1)
+    expect((await lire(parent)).map((m) => m.genre)).not.toContain("parent_fin_acces")
+    const alerte = lignes.find((l) => l.includes("lien payé introuvable"))
+    expect(alerte).toBeDefined()
+    expect(alerte).not.toContain(parent)
+  })
+
+  it("levier : `fin_tache_sans_parent` laisse le parent sans nouvelles à la fin", async () => {
+    process.env.CLAIRIERE_SABOTAGE_COMPTES = "fin_tache_sans_parent"
+    try {
+      const { parent } = await parentQuiResilie("webhook_puis_tache")
+      expect((await lire(parent)).map((m) => m.genre)).not.toContain("parent_fin_acces")
+    } finally {
+      delete process.env.CLAIRIERE_SABOTAGE_COMPTES
+    }
   })
 
   it("le transport en panne : le droit est à jour, Stripe ne rejoue pas, Matteo est prévenu au journal", async () => {

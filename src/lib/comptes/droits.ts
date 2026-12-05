@@ -7,8 +7,9 @@ import type { PoolClient } from "pg"
 
 import { base } from "./base"
 import { envoyerCourriel } from "./courriel"
-import { courrielFinAcces } from "./gabarits"
+import { courrielFinAcces, courrielParentFin } from "./gabarits"
 import { offreDeLaClasse } from "./offres"
+import { sabotage } from "./sabotage"
 
 export type Offre = "mois" | "pack"
 export type Payeur = "eleve" | "parent"
@@ -93,13 +94,26 @@ export async function evenementDejaTraite(idStripe: string): Promise<boolean> {
   return rowCount === 0
 }
 
-/** Fin d'accès atteinte : retour au gratuit, e-mail une seule fois (étude v2, section 4). Tâche planifiée. */
+/**
+ * Fin d'accès atteinte : retour au gratuit, e-mail une seule fois (étude v2, section 4). Tâche planifiée.
+ * Le parent qui paie est prévenu ici aussi (étude v2, 5.4) : après une résiliation, Stripe supprime l'abonnement à la fin de période,
+ * donc après `fin_le`, et le webhook ne trouve plus de droit ouvert. C'est cette tâche qui ferme, seule à prévenir (mesuré le 05/12,
+ * ordre 2026-12-05-1925 : sans elle, le parent ne recevait jamais `parent_fin_acces`, dans les deux ordres d'arrivée).
+ */
 export async function fermerDroitsExpires(): Promise<number> {
-  const { rows } = await base().query<{ email: string; offre: Offre; classe: string | null }>(
+  const { rows } = await base().query<{ email: string; offre: Offre; classe: string | null; payeur: Payeur; parent: string | null }>(
     `UPDATE droits d SET ferme_le = now(), motif_fermeture = 'fin' FROM comptes c
      WHERE c.id = d.compte_id AND d.ferme_le IS NULL AND d.fin_le IS NOT NULL AND d.fin_le <= now()
-     RETURNING c.email, d.offre, (SELECT p.classe FROM profils p WHERE p.compte_id = c.id) AS classe`,
+     RETURNING c.email, d.offre, (SELECT p.classe FROM profils p WHERE p.compte_id = c.id) AS classe, d.payeur,
+       CASE WHEN d.payeur = 'parent' THEN (SELECT l.email_parent FROM liens_parent l WHERE l.compte_id = c.id AND l.etat = 'paye' ORDER BY l.cree_le DESC LIMIT 1) END AS parent`,
   )
-  for (const r of rows) await envoyerCourriel(courrielFinAcces(r.email, offreDeLaClasse(r.offre, r.classe))).catch((e) => console.error(JSON.stringify({ tache: "fin_acces", erreur: (e as Error).message.slice(0, 160) })))
+  const signaler = (e: unknown) => console.error(JSON.stringify({ tache: "fin_acces", erreur: (e as Error).message.slice(0, 160) }))
+  for (const r of rows) {
+    await envoyerCourriel(courrielFinAcces(r.email, offreDeLaClasse(r.offre, r.classe))).catch(signaler)
+    if (r.payeur !== "parent" || sabotage("fin_tache_sans_parent")) continue
+    // Lien parent payé introuvable : rien à envoyer, dit au journal sans adresse ; le droit est fermé et l'élève prévenu quand même.
+    if (r.parent) await envoyerCourriel(courrielParentFin(r.parent)).catch(signaler)
+    else console.warn(JSON.stringify({ level: "warn", tache: "fin_acces", parent: "lien payé introuvable, parent non prévenu" }))
+  }
   return rows.length
 }
