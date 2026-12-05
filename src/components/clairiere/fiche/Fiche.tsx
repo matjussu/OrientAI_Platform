@@ -6,7 +6,7 @@ import type { EntreePanneau, EtatFiche } from "@/contexts/possibilites-context"
 import type { Fiche as FicheRoute, SelonUniversite } from "@/lib/api/fiches-schemas"
 import { etablissementLisible, nomLisible } from "@/lib/panneau/noms"
 import {
-  admission, apres, ariaMentions, cout, etiquettes, libellePlateforme, lieuCarte, mentions, noteSources, selonEcole, selonUniversite,
+  admission, apres, ariaMentions, cout, etiquettes, libellePlateforme, lieuCarte, mentions, morceaux, noteSources, selonEcole, selonUniversite,
   promo, SURTITRE_FICHE, vignette,
 } from "@/lib/clairiere/fiche"
 
@@ -214,6 +214,19 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer, racine
               <div>
                 {adm.phrase && <p>{adm.phrase}</p>}
                 {adm.detail && <small>{adm.detail}</small>}
+                {/* M1, C1 : phrase et note de l'apprentissage, telles que le moteur les écrit. */}
+                {adm.apprentissage && (
+                  <div data-bloc="apprentissage" style={adm.phrase || adm.detail ? { marginTop: "10px" } : undefined}>
+                    <p>
+                      <Phrase texte={adm.apprentissage.phrase} />
+                    </p>
+                    {adm.apprentissage.note && (
+                      <small>
+                        <Phrase texte={adm.apprentissage.note} />
+                      </small>
+                    )}
+                  </div>
+                )}
                 {adm.tendance && (
                   <>
                     <div className="tendance-lib" style={{ marginTop: "8px", fontWeight: "700", color: "#1F3D2B" }}>
@@ -338,10 +351,27 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer, racine
         )}
 
         {/* B592 : ni chiffre ni ligne d'absence (fiche d'école), pas de bloc : un titre seul serait une section vide. */}
-        {ap && f && (ap.vide || ap.faits.length > 0) && (
-          <div className="f-section">
+        {ap && f && (ap.vide || ap.phrases || ap.faits.length > 0) && (
+          <div className="f-section" data-section="insertion">
             <h4>{ap.titre}</h4>
-            {ap.vide ? (
+            {ap.phrases ? (
+              // M1 : la phrase du moteur, puis la précision et le périmètre en petit, tels que reçus (aucune tuile).
+              <div className="f-phrases">
+                <p>
+                  <Phrase texte={ap.phrases.phrase} />
+                </p>
+                {ap.phrases.precision && (
+                  <small>
+                    <Phrase texte={ap.phrases.precision} />
+                  </small>
+                )}
+                {ap.phrases.perimetre && (
+                  <small>
+                    <Phrase texte={ap.phrases.perimetre} />
+                  </small>
+                )}
+              </div>
+            ) : ap.vide ? (
               <p className="f-vide">
                 <Svg>
                   <circle cx="12" cy="12" r="9" />
@@ -388,6 +418,23 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer, racine
         />
       )}
     </Racine>
+  )
+}
+
+/** Une phrase du moteur, à l'octet : seuls les nombres et leur unité sont tenus d'un tenant (`morceaux`, fiche.ts). */
+function Phrase({ texte }: { texte: string }) {
+  return (
+    <>
+      {morceaux(texte).map((m, i) =>
+        m.lie ? (
+          <span key={i} style={{ whiteSpace: "nowrap" }}>
+            {m.texte}
+          </span>
+        ) : (
+          m.texte
+        ),
+      )}
+    </>
   )
 }
 

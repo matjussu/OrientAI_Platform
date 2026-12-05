@@ -8,8 +8,21 @@
  * `CHOIX_*` pour basculer sans refonte, et listée pour Matteo (docs/refonte-clairiere/lot2c/README.md, « À trancher »).
  * Un moteur sans C5 (prod v2l, vecteur C5-R1) donne la fiche sans aucun bloc de C5.
  */
+import { z } from "zod"
+
 import type { Fiche } from "@/lib/api/fiches-schemas"
 import { placer, texteDuree } from "@/lib/panneau/durees"
+
+/**
+ * Leviers de sabotage (règle 9), posés par les tests seulement :
+ *   phrase_recomposee : le site refait la phrase d'insertion à partir du taux au lieu d'afficher celle du moteur (l'écart
+ *     de C9 revient : « 59 % en emploi 12 mois après » contre la phrase de Claire) ;
+ *   apprentissage_ignore : la phrase de l'apprentissage n'est pas affichée.
+ */
+let SABOTAGE: string | null = null
+export const __sabotage = (s: string | null) => {
+  SABOTAGE = s
+}
 
 type Chiffre = { champ: string; valeur: number | string; session: string | null; unite: string; source?: { id: string } }
 
@@ -22,6 +35,67 @@ interface FicheC5 {
   rubriques: Fiche["rubriques"] & { taux_acces_serie?: Chiffre[]; boursiers?: Chiffre; academie?: Chiffre }
 }
 const c5 = (f: Fiche) => f as unknown as Fiche & FicheC5
+
+/**
+ * M1 (ordre 2026-12-05-1405) : les phrases que le moteur fabrique (OrientIA `src/v2/insertion_m1.py`, rendues par
+ * `GET /v2/fiches` depuis #390, 7fd16ec2, en prod le 05/12), les mêmes que celles que Claire reçoit. Le site les affiche
+ * telles quelles, sans en refaire aucune (décision Matteo 16427 : une seule phrase, sur la fiche et dans la conversation).
+ * Lues par safeParse, à part du schéma de la route : un champ absent ou mal formé fait retomber sur l'affichage d'avant M1,
+ * jamais sur une page cassée ni sur le lot de fiches entier à `null`.
+ */
+const PhrasesInsertionSchema = z.object({
+  cas: z.string(),
+  phrase: z.string().min(1),
+  precision: z.string().min(1).nullable().optional(),
+  perimetre: z.string().min(1).nullable().optional(),
+})
+const PhrasesApprentissageSchema = z.object({ phrase: z.string().min(1), note: z.string().min(1).nullable().optional() })
+
+/** Phrase, précision et périmètre d'insertion reçus du moteur, ou null (moteur d'avant M1, champ mal formé). */
+export interface PhrasesInsertion {
+  phrase: string
+  precision: string | null
+  perimetre: string | null
+}
+
+export function phrasesInsertion(f: Fiche): PhrasesInsertion | null {
+  const ins = c5(f).insertion as { phrases?: unknown } | undefined
+  const p = PhrasesInsertionSchema.safeParse(ins?.phrases)
+  if (!p.success) return null
+  return { phrase: p.data.phrase, precision: p.data.precision ?? null, perimetre: p.data.perimetre ?? null }
+}
+
+/** Phrase et note de l'apprentissage reçues du moteur (formations `psup_app` avec des candidats en recherche de contrat). */
+export interface PhrasesApprentissage {
+  phrase: string
+  note: string | null
+}
+
+export function phrasesApprentissage(f: Fiche): PhrasesApprentissage | null {
+  if (SABOTAGE === "apprentissage_ignore") return null
+  const p = PhrasesApprentissageSchema.safeParse((f as { apprentissage_phrases?: unknown }).apprentissage_phrases)
+  return p.success ? { phrase: p.data.phrase, note: p.data.note ?? null } : null
+}
+
+/**
+ * Morceaux d'une phrase reçue, pour l'affichage seulement : un nombre et son unité (« 59 % »,
+ * « 1 954 » se coupent sinon en fin de ligne au téléphone) restent d'un tenant, dans un morceau `lie` que le composant met en
+ * `white-space: nowrap`. Le moteur écrit une espace ordinaire dans « 1 954 » (son vérificateur lit l'insécable comme
+ * 954 : OrientIA `docs/verite/m1-phrases/CODE.md`, section 3 bis, mesure du 03/12) : le site n'y touche pas, la phrase
+ * reste la même à l'octet (morceaux recollés = phrase reçue, `fiche-m1.test.ts`).
+ */
+export function morceaux(texte: string): { texte: string; lie: boolean }[] {
+  const out: { texte: string; lie: boolean }[] = []
+  const lie = /\d{1,3}(?: \d{3})+(?: %)?|\d+(?:,\d+)? %/g
+  let i = 0
+  for (const m of texte.matchAll(lie)) {
+    if (m.index > i) out.push({ texte: texte.slice(i, m.index), lie: false })
+    out.push({ texte: m[0], lie: true })
+    i = m.index + m[0].length
+  }
+  if (i < texte.length) out.push({ texte: texte.slice(i), lie: false })
+  return out
+}
 
 /** Nombre à la française avec l'espace insécable de l'atelier (« 3 054 », U+00A0 et non l'espace fine de toLocaleString). */
 export const nombre = (v: number | string) => (typeof v === "number" ? v.toLocaleString("fr-FR").replace(/\u202F/g, "\u00A0") : v)
@@ -139,6 +213,8 @@ export interface Admission {
   aria: string | null
   detail: string | null
   tendance: Tendance | null
+  /** M1, C1 : phrase et note de l'apprentissage du moteur, sous le détail ; null hors apprentissage ou moteur d'avant M1. */
+  apprentissage: PhrasesApprentissage | null
 }
 
 /**
@@ -179,7 +255,8 @@ export function admission(f: Fiche): Admission | null {
       : places !== undefined
         ? `${nombre(places)} places`
         : null
-  if (taux === null && !detail) return null
+  const app = phrasesApprentissage(f)
+  if (taux === null && !detail && !app) return null
   const session = r.taux_acces?.session ?? r.places?.session ?? null
   return {
     titre: session ? `ADMISSION ${session}` : "ADMISSION",
@@ -188,6 +265,7 @@ export function admission(f: Fiche): Admission | null {
     aria: taux !== null ? `Taux d'accès : ${pctTexte(taux)}` : null,
     detail,
     tendance: taux !== null ? tendance(f) : null,
+    apprentissage: app,
   }
 }
 
@@ -290,6 +368,8 @@ export const tauxInsertion = (taux: number) => pctTexte(Math.round(taux))
 
 export interface Apres {
   titre: string
+  /** M1 : les phrases du moteur ; quand elles sont là, plus aucune tuile (`faits` vide), plus aucun taux seul. */
+  phrases: PhrasesInsertion | null
   faits: Fait[]
   /** Ligne d'absence de l'atelier quand l'établissement n'a aucun chiffre (Q7 B : jamais le national). */
   vide: string | null
@@ -300,6 +380,11 @@ export function apres(f: Fiche): Apres {
   const ins = c5(f).insertion
   const v = new Map((ins?.chiffres ?? []).map((c) => [c.champ, c.valeur]))
   const faits: Fait[] = []
+  const ph = ins?.dispositif === "InserSup" ? phrasesInsertion(f) : null
+  if (ph && SABOTAGE === "phrase_recomposee" && v.has("taux_emploi_salarie_fr_12m"))
+    return { titre: t.titre, phrases: { ...ph, phrase: `${tauxInsertion(v.get("taux_emploi_salarie_fr_12m")!)} en emploi 12 mois après.` }, faits, vide: null }
+  if (ph) return { titre: t.titre, phrases: ph, faits, vide: null }
+  // Repli : moteur d'avant M1 (champ `phrases` absent ou mal formé) : les tuiles d'avant, inchangées.
   if (ins?.dispositif === "InserSup") {
     if (v.has("taux_emploi_salarie_fr_12m")) faits.push({ valeur: tauxInsertion(v.get("taux_emploi_salarie_fr_12m")!), libelle: "en emploi 12 mois après" })
     if (v.has("effectif_poursuivants")) faits.push({ valeur: String(nombre(v.get("effectif_poursuivants")!)), libelle: "ont poursuivi leurs études" })
@@ -312,7 +397,7 @@ export function apres(f: Fiche): Apres {
   // (0 sur 379 dans la base 6c6761484548, relevé du 21/11). La ligne d'absence y contredisait ce devenir sur 186 fiches :
   // sur une fiche qui porte cette section, l'absence ne se dit plus, et le bloc disparaît (règle 1.2 du contrat C5).
   const silence = faits.length > 0 || selonEcole(f) !== null
-  return { titre: t.titre, faits, vide: silence ? null : `Pas encore de chiffres d'insertion pour ${t.cette}.` }
+  return { titre: t.titre, phrases: null, faits, vide: silence ? null : `Pas encore de chiffres d'insertion pour ${t.cette}.` }
 }
 
 // ---------------- Note des sources et pied ----------------

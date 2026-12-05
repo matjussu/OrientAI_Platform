@@ -28,9 +28,10 @@ describe("le mot « fiche » face à l'élève", () => {
     expect(SURTITRE_FICHE).toBe("LA FORMATION")
   })
 
-  it("badge : « D'après les données officielles de N formation(s) », à 1 « de 1 formation »", () => {
-    expect(badgeVerifie(verif(1))).toBe("D'après les données officielles de 1 formation")
-    expect(badgeVerifie(verif(4))).toBe("D'après les données officielles de 4 formations")
+  it("badge (M1, C6 : Matteo 16456, choix 8 ; singulier : Jarvis 05/12) : « des N formations citées », à 1 « de la formation citée »", () => {
+    expect(badgeVerifie(verif(1))).toBe("D'après les données officielles de la formation citée")
+    expect(badgeVerifie(verif(4))).toBe("D'après les données officielles des 4\u00a0formations citées")
+    expect(badgeVerifie(verif(16))).toBe("D'après les données officielles des 16\u00a0formations citées")
     // Inchangé : les sources officielles, quand aucune formation n'est lue.
     expect(badgeVerifie({ ...(verif(0) as object), pages: undefined, pages_procedure: 3 } as never)).toBe("D'après 3 sources officielles")
   })
