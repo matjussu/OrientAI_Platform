@@ -45,7 +45,12 @@
 :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran] .fiche .anneau { background: conic-gradient(var(--v3-soleil) 0 var(--taux), var(--v3-blanc) var(--taux) 100%); }
 :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran] .fiche .anneau::after { background: var(--v3-vert-doux); }
 :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran] .fiche .anneau b { color: var(--v3-encre); letter-spacing: -.035em; }
-:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran] .fiche .f-acces small { color: var(--v3-encre-2); }
+:is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran] .fiche :is(.f-acces, .f-phrases) small { color: var(--v3-encre-2); }
+/* M1 (ordre 2026-12-05-1405) : la phrase d'insertion du moteur au corps de la section Coût (15 px), précision et
+   périmètre au petit texte de l'admission (12,5 px). Hors de clairiere.css, copie à l'octet de l'atelier. */
+.fiche .f-phrases { display: flex; flex-direction: column; gap: 4px; }
+.fiche .f-phrases p { margin: 0; font-size: 15px; line-height: 1.4; }
+.fiche .f-phrases small { display: block; font-size: 12.5px; line-height: 1.4; color: #4D5C51; }
 :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran] .fiche .tendance-lib { color: var(--v3-encre-2); }
 :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran] .fiche .tendance-lib[style] { color: var(--v3-encre) !important; }
 :is(.cq-ordi, .cq-tel)[data-version="3"][data-ecran] .fiche .tendance i { background: var(--v3-pale); border-radius: 6px 6px 2px 2px; }

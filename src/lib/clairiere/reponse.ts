@@ -148,7 +148,7 @@ const pagesOfficielles = (v: NonNullable<DoneClairiere["verification"]>) =>
 const pagesClairiere = (v: NonNullable<DoneClairiere["verification"]>) => (v.pages ?? []).filter((p) => p.provenance === PROVENANCE_CLAIRIERE)
 
 /**
- * Libellé du badge (« D'après les données officielles de 4 formations », « D'après 3 sources officielles »), ou null.
+ * Libellé du badge (« D'après les données officielles des 4 formations citées », « D'après 3 sources officielles »), ou null.
  * « fiches » est devenu « les données officielles de N formation(s) » (le mot « fiche » ne dit rien à un élève ; mots
  * validés par Matteo, 16308). Les sources et les informations de Clairière ne changent pas. Décision de Matteo 14059
  * (02/11) : « Vérifié » promettait une garantie que le moteur ne donne plus quand le vérificateur est en observation
@@ -157,9 +157,17 @@ const pagesClairiere = (v: NonNullable<DoneClairiere["verification"]>) => (v.pag
  * pages citées : « D'après les informations de Clairière » (état sans maquette, décision Jarvis du 16/10 ; « informations »
  * plutôt que « repères » : Matteo 12897).
  */
+/**
+ * M1, C6 (ordre 2026-12-05-1405) : le badge dit ce qu'il compte, les formations dont un chiffre est adossé ou qui sont
+ * désignées dans la réponse (OrientIA `src/api/forme.py`, `verification.fiches`) : « des 16 formations citées » (Matteo
+ * 16456, choix 8). Au singulier, « des 1 formations citées » ne se dit pas : forme soumise à Jarvis le 05/12 (proposition A).
+ */
+export const BADGE_UNE_FORMATION = "D'après les données officielles de la formation citée"
+
 export function badgeVerifie(v: DoneClairiere["verification"]): string | null {
   if (!v) return null
-  if (v.fiches >= 1) return `D'après les données officielles de ${pluriel(v.fiches, "formation")}`
+  if (v.fiches === 1) return BADGE_UNE_FORMATION
+  if (v.fiches > 1) return `D'après les données officielles des ${v.fiches}\u00a0formations citées`
   const n = pagesOfficielles(v)
   if (n >= 1) return `D'après ${pluriel(n, "source")} officielle${n > 1 ? "s" : ""}`
   if (pagesClairiere(v).length) return "D'après les informations de Clairière"

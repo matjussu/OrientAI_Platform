@@ -4,6 +4,22 @@ Créé le 15/10/2026 (phase A de l'ordre 2026-10-15-1634) : le dépôt n'en avai
 (`git ls-tree -r --name-only origin/main | grep -i backlog` vide). Chaque item cite la mesure qui l'ouvre. Un item se
 ferme avec la mesure qui le ferme.
 
+## M1, les phrases du moteur sur la fiche (ordre 2026-12-05-1405)
+
+Moteur : phrases fabriquées par OrientIA `src/v2/insertion_m1.py`, rendues par `GET /v2/fiches` depuis #390 (7fd16ec2, en
+prod le 05/12) ; conception et validations : OrientIA `docs/verite/m1-phrases/` (Matteo 16427, 16456 ; choix 12 et 13 et
+les trois points du site tranchés par Jarvis le 05/12). Relevés de prod du 05/12 (aucun appel de modèle) :
+`src/lib/api/__fixtures__/fiches_m1_*.json`. Garde : `src/lib/clairiere/fiche-m1.test.tsx`, spec `verify/clairiere/fiche-m1.spec.mjs`.
+
+| Item | Lot | Mesure qui l'ouvre |
+|---|---|---|
+| La fiche donnait « 59 % en emploi 12 mois après » (taux des sortants) quand Claire disait « 18 % » (part des suivis), et le périmètre de la ligne (université entière, toutes spécialités) n'était pas dit (B832, B833 du moteur) | **réglé, pas en prod** : la fiche affiche la phrase, la précision et le périmètre du moteur, à l'octet ; plus de tuile ni de taux seul pour InserSup ; repli sur les tuiles si le moteur ne rend pas le champ | garde à l'octet sur 4 fiches témoins et 7 cas limites rendus par le composant (0 écart) ; levier `phrase_recomposee` : 2 écarts ; repli rejoué sur les 4 fiches lues avant la mise en prod du moteur |
+| Apprentissage : la fiche ne disait rien des candidats en recherche de contrat ni des 0 propositions (B834 du moteur) | **réglé, pas en prod** : phrase et note du moteur dans le bloc ADMISSION, sous les places (Jarvis, 05/12) | garde à l'octet sur psup_app:46220 (avec note) et psup_app:10010 (sans note) ; levier `apprentissage_ignore` : 2 écarts |
+| Le badge donnait un nombre sans dire ce qu'il compte (C6, B371 du moteur) | **réglé, pas en prod** : « des N formations citées », « de la formation citée » à 1 (Matteo 16456, choix 8 ; singulier : Jarvis 05/12) | `mot-fiche.test.tsx` ; captures du badge à 1 et à 16 en 375 px |
+| **InserJeunes (BTS) : même piège de dénominateur que InserSup, tuiles gardées (hors lot, Jarvis 05/12)**. « 50 % en emploi 12 mois après » se lit sur les seuls sortants, « 46 % poursuivent leurs études » sur tous les inscrits en année terminale, côte à côte sans le dire | ouvert, côté moteur : B857 (numéro de Jarvis, 05/12), une phrase à fabriquer comme M1 | 05/12, base servie 06178b961537, par la fonction même de la route (`fiches._insertion`) : **4 249 fiches de BTS** affichent ces tuiles (2 924 `inserjeunes_bts`, 1 325 `inserjeunes_cfa_bts`), dont 2 156 avec le taux d'emploi. CSV brut `inserjeunes_lycee_pro_bts.csv` : sur 3 938 lignes de BTS sur 3 938, `taux_poursuite_etudes` = `part_en_poursuite_d_etudes` (à 1 point) et `part_en_emploi_6_mois` = `taux_emploi_6_mois` x (1 - poursuite) (à 1,5 point) : le taux d'emploi est rapporté aux sortants. Le fichier des CFA n'a pas été vérifié de la même façon. Script et sortie : OrientIA `docs/verite/m1-phrases/mesure_inserjeunes.py` |
+| Une baseline visuelle ne voit pas un mot qui change de ligne : « 2 / sur 32 » recollé en « 2 sur 32 » à l'ordinateur reste sous `maxDiffPixelRatio` 0,01, `--update-snapshots` ne l'a pas réécrite et le test est resté vert | constat, pas d'action : c'est le contrôle du texte de la spec qui garde la phrase, pas l'image | 05/12, `fiche-m1-ordi-mm-1801081AVB4N.png` : fichier non réécrit après le correctif, capture fraîche différente ; baselines de la spec supprimées et régénérées |
+| `l5.test.ts` (« un parent paie ») rouge en local, sur main 69214c0 intact comme sur la branche ; job CI `comptes` vert sur ce même commit (02/12) | à qualifier (base locale des comptes ?) ; hors de ce lot | 05/12, `vitest run src/lib/comptes/__tests__/l5.test.ts` dans `site/` : 1 échec sur 43 ; attendu `parent_fin_acces` absent |
+
 ## La réponse ne se perd plus (ordre 2026-11-16-1105)
 
 Mesure : `docs/reponse-retrouvee/PHASE1-MESURE.md` (16/11, chaîne locale, 0 USD). Conception et contrat : `docs/reponse-retrouvee/`

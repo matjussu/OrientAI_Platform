@@ -110,7 +110,7 @@ describe("après le déploiement du back : les écoles s'affichent", () => {
     it("le cas de la recette : le bachelor de l'ESSEC donne son devenir dans la section de l'école, et le bloc « Après » se tait", () => {
       const f = fiche(ENRICHIE)
       expect(selonEcole(f)?.lignes.some((l) => /^Que deviennent les 596 diplômés suivis/.test(l))).toBe(true)
-      expect(apresVu(f)).toEqual({ titre: "APRÈS LA FORMATION", faits: [], vide: null })
+      expect(apresVu(f)).toEqual({ titre: "APRÈS LA FORMATION", phrases: null, faits: [], vide: null })
     })
 
     it("une fiche publique sans section d'école garde sa ligne d'absence", () => {
@@ -119,7 +119,7 @@ describe("après le déploiement du back : les écoles s'affichent", () => {
 
     it("des chiffres `insertion` sur une fiche d'école restent affichés (le bloc ne se tait que sur l'absence)", () => {
       const f = { ...fiche(NEUVE), insertion: { dispositif: "InserJeunes", promotion: "2024", etablissement: "x", diplome: "y", chiffres: [{ champ: "taux_emploi_12m", valeur: 70, unite: "pct" }] } } as Fiche
-      expect(apresVu(f)).toEqual({ titre: "APRÈS LA FORMATION", faits: [{ valeur: "70 %", libelle: "en emploi 12 mois après" }], vide: null })
+      expect(apresVu(f)).toEqual({ titre: "APRÈS LA FORMATION", phrases: null, faits: [{ valeur: "70 %", libelle: "en emploi 12 mois après" }], vide: null })
     })
   })
 

@@ -96,7 +96,7 @@ describe("C5-V1 : les textes de l'atelier 2.4 (Licence Informatique, Toulouse II
   })
   it("coût et après", () => {
     expect(texteCout(f)).toBe("178 € par an, plus 105 € de CVEC")
-    expect(apres(f)).toEqual({ titre: "APRÈS LA LICENCE", faits: [], vide: "Pas encore de chiffres d'insertion pour cette licence." })
+    expect(apres(f)).toEqual({ titre: "APRÈS LA LICENCE", phrases: null, faits: [], vide: "Pas encore de chiffres d'insertion pour cette licence." })
   })
   it("note des sources : les vrais noms (le droit d'inscription vient du tableau ministériel, pas de Service-public)", () => {
     expect(noteSources(f)).toBe("Parcoursup 2023 à 2025, Ministère de l'Enseignement supérieur, Service-public.fr")
