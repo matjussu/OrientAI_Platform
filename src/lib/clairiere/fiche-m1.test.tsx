@@ -102,8 +102,9 @@ describe("M1, garde : la fiche affiche la phrase du moteur à l'octet", () => {
     for (const c of chaines) expect(morceaux(c).map((m) => m.texte).join("")).toBe(c)
   })
 
-  it("un nombre et son unité restent d'un tenant au téléphone (« 59 % », « 1 954 »), sans toucher à l'espace du moteur", () => {
-    expect(morceaux("59 % de ceux qui arrêtent leurs études sont en emploi ; 7 sur 10 poursuivent.").filter((m) => m.lie).map((m) => m.texte)).toEqual(["59 %"])
+  it("un nombre et son unité, ou un rapport, restent d'un tenant (« 59 % », « 1 954 », « 2 sur 32 »), sans toucher à l'espace du moteur", () => {
+    expect(morceaux("59 % de ceux qui arrêtent leurs études sont en emploi ; 7 sur 10 poursuivent.").filter((m) => m.lie).map((m) => m.texte)).toEqual(["59 %", "7 sur 10"])
+    expect(morceaux(phrasesInsertion(par("mm:1801081AVB4N"))!.phrase).filter((m) => m.lie).map((m) => m.texte)).toEqual(["40 %", "2 sur 32"])
     const p = phrasesInsertion(par("psup:10326"))!.precision!
     expect(p).toContain("sur 1 954 diplômés") // espace ordinaire, celle du moteur (son vérificateur lit l'insécable comme 954)
     expect(morceaux(p).filter((m) => m.lie).map((m) => m.texte)).toEqual(["1 954"])
