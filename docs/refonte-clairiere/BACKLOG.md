@@ -685,3 +685,21 @@ paramètre ; le téléphone reste celui de main (décision 14575). Témoins : `v
 - **Ouvert, prix provisoires :** les montants définitifs restent à Matteo. Pour les changer sans correctif : transférer la clé au nouveau prix dans Stripe ; si Stripe refuse encore, clé neuve et `CLES_PRIX` à suivre.
 - **Ouvert, compte Stripe de TEST :** il porte encore les anciennes clés (non vérifié, aucun geste dans Stripe pour cet ordre). Préversions et builds locaux en clé de test afficheraient « [Prix] » et refuseraient la session tant que `scripts/comptes/stripe-test-init.mjs`, aligné sur les nouvelles clés, n'a pas été rejoué.
 - **Inchangé :** clé de Mon Master (`clairiere_pack_monmaster`), aucun prix. `stripe-evenements-reels.json` garde `clairiere_mois` : ce sont les événements réels du 05/11, des traces.
+
+## Fin d'abonnement payé par un parent, ordre 2026-12-05-1925
+
+- **Fait, à mettre en ligne :** la tâche quotidienne (`fermerDroitsExpires`, `src/lib/comptes/droits.ts`) prévient aussi le parent qui paie (`parent_fin_acces`, texte inchangé). Cause mesurée le 05/12 :
+  - après une résiliation, Stripe supprime l'abonnement à la fin de période, donc après `fin_le` ;
+  - le webhook `customer.subscription.deleted` ne trouve plus de droit ouvert ;
+  - la tâche fermait le droit en ne prévenant que l'élève. Le parent ne recevait jamais `parent_fin_acces`, dans les deux ordres d'arrivée (sonde sur PostgreSQL 17 jetable).
+  - Défaut présent depuis les e-mails de paiement (63b6864, 05/11 ; date de mise en ligne non relue). **Nombre de comptes touchés : non mesuré** (requête dans la PR, lecture seule à faire par Matteo).
+  - Lien parent payé introuvable à la fin : rien n'est envoyé, le journal le dit sans adresse, le droit se ferme et l'élève est prévenu (test). Levier `fin_tache_sans_parent`.
+- **Cause du rouge du job comptes du 05/12 :** le test « un parent paie » livrait `deleted` pendant la période, une séquence que Stripe ne produit pas. Il était vert tant que la date figée de l'événement réel « résiliation » (`current_period_end` 05/12/2026 05:25Z, `stripe-evenements-reels.json`) restait à venir.
+  - Témoin, dates des fixtures décalées : rouge à +0 et à -40 jours, vert à +60 et à +400 jours.
+  - Le test joue désormais la vraie séquence, période échue par la base.
+- **Tests qui dépendent de la date, mesuré le 05/12 :** suite `src/lib/comptes` rejouée avec les dates des fixtures décalées de -40, 0, +60 et +400 jours. Seul « un parent paie » changeait de couleur, sur 916 tests.
+  - Relus à la main : les mineurs nés en `${année-16}-03-14` ont 15 ou 16 ans selon la date, toujours mineurs. Les dates en dur de l2, console, l4 et historique-plafond ne sont pas comparées au jour.
+- **Ouvert, non retenu dans ce lot (Jarvis) :** le webhook `deleted` ne ferme pas un droit dont `fin_le` vient de passer. La fin d'accès d'une résiliation n'est donc dite qu'au passage suivant de la tâche quotidienne, élève comme parent : délai réel jusqu'à un passage de la tâche. Proposition : qu'il ferme le droit de son propre abonnement encore non fermé, `fin_le` passée ou non.
+- **Intermittent, antérieur à ce lot :** `l2.test.ts`, « le texte d'un compte recopié sur un autre ne se déchiffre pas, ni une valeur modifiée ». Rouge 1 fois sur une passe complète du 05/12, puis vert 8 fois sur 8.
+  - Cause, lue dans le code : la ligne qui altère le chiffré remplace son premier caractère par « A ». S'il commence déjà par « A » (1 chance sur 64, IV aléatoire), rien n'est modifié et le déchiffrement réussit.
+  - Correction proposée : prendre un caractère différent de celui en place.

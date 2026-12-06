@@ -33,6 +33,7 @@ export type Sabotage =
   | "annulation_echec_muette" // l'annulation échoue, personne ne le sait et Stripe ne rejoue pas
   | "partiel_ferme_droit" // un remboursement partiel ferme le droit et annule l'abonnement
   | "fin_ferme_autre_droit" // la fin d'un ancien abonnement ferme le droit d'un nouvel achat
+  | "fin_tache_sans_parent" // la tâche quotidienne ferme un droit payé par un parent sans le prévenir (la fin après une résiliation)
   | "suppression_oublie_rembourse" // un compte remboursé part, son abonnement encore actif continue
   | "rappel_deux_fois" // un rappel repart à chaque passage, y compris vers un compte parti entre-temps
   | "rappel_sans_case" // un rappel part sans la case des notifications
