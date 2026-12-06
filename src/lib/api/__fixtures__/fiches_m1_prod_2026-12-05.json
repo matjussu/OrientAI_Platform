@@ -1,0 +1,636 @@
+{
+ "base_sha_fichier": "06178b961537",
+ "fiches": [
+  {
+   "absences": [],
+   "apprentissage": false,
+   "commune": "Bourg-en-Bresse",
+   "domaine": "informatique",
+   "domaines": {
+    "double_diplome": false,
+    "principaux": [
+     {
+      "cle": "info",
+      "libelle": "Informatique"
+     }
+    ],
+    "secondaires": []
+   },
+   "espace": "psup",
+   "etablissement": "IUT Lyon1 Site de Bourg-en-Bresse",
+   "id": "psup:2032",
+   "insertion": {
+    "chiffres": [
+     {
+      "champ": "taux_emploi_salarie_fr_12m",
+      "unite": "%",
+      "valeur": 59.09
+     },
+     {
+      "champ": "effectif_poursuivants",
+      "unite": "diplômés",
+      "valeur": 97
+     },
+     {
+      "champ": "effectif_sortants",
+      "unite": "diplômés",
+      "valeur": 44
+     }
+    ],
+    "diplome": "INFORMATIQUE",
+    "dispositif": "InserSup",
+    "etablissement": "Université Claude Bernard - Lyon 1",
+    "phrases": {
+     "cas": "courant",
+     "perimetre": "Chiffres de toute l'université Claude Bernard - Lyon 1, tous sites confondus.",
+     "phrase": "59 % de ceux qui arrêtent leurs études sont en emploi ; 7 sur 10 poursuivent.",
+     "precision": "Un an après le diplôme, sur 141 diplômés suivis : 44 ont arrêté leurs études, dont 26 ont un emploi salarié en France."
+    },
+    "promotion": "2024",
+    "regime": "ensemble",
+    "source_id": "insersup"
+   },
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=2032&typeBac=0&originePc=0",
+   "lieu": {
+    "code_departement": "01",
+    "commune": "Bourg-en-Bresse",
+    "departement": "Ain",
+    "lat": 46.215,
+    "lon": 5.24136,
+    "precision": "formation"
+   },
+   "nom": "BUT - Informatique",
+   "plateforme": "parcoursup",
+   "rubriques": {
+    "academie": {
+     "champ": "part_meme_academie",
+     "libelle": "Part d'admis de la même académie",
+     "session": "2025",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     },
+     "unite": "%",
+     "valeur": 83
+    },
+    "bac_admis": [
+     {
+      "champ": "repartition_admis_bac_general",
+      "libelle": "Répartition des admis, bac général",
+      "session": "2025",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=2032&typeBac=0&originePc=0"
+      },
+      "unite": "%",
+      "valeur": 51
+     },
+     {
+      "champ": "repartition_admis_bac_techno",
+      "libelle": "Répartition des admis, bac technologique",
+      "session": "2025",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=2032&typeBac=0&originePc=0"
+      },
+      "unite": "%",
+      "valeur": 48
+     },
+     {
+      "champ": "repartition_admis_bac_pro",
+      "libelle": "Répartition des admis, bac professionnel",
+      "session": "2025",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=2032&typeBac=0&originePc=0"
+      },
+      "unite": "%",
+      "valeur": 0
+     }
+    ],
+    "boursiers": {
+     "champ": "part_boursiers",
+     "libelle": "Part de boursiers",
+     "session": "2025",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     },
+     "unite": "%",
+     "valeur": 25
+    },
+    "candidats": {
+     "champ": "candidats_ont_postule",
+     "libelle": "Candidats ayant postulé",
+     "session": "2025",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=2032&typeBac=0&originePc=0"
+     },
+     "unite": "candidats",
+     "valeur": 1878
+    },
+    "cout": [
+     {
+      "champ": "cout.droits_inscription_eur",
+      "libelle": "Droits d'inscription annuels",
+      "session": null,
+      "source": {
+       "id": "tableau_droits_2026_2027",
+       "libelle": "Tableau ministériel « Montant des droits de scolarité au titre de l'année universitaire 2026-2027, établissements publics relevant du ministre chargé de l'enseignement supérieur », republié par l'Université de Reims (PDF sha256 b2b8c9c003d29331...)",
+       "url": "https://www.univ-reims.fr/media-files/65970/i02-droits-inscription-2025-2026.pdf"
+      },
+      "unite": "EUR",
+      "valeur": 178
+     },
+     {
+      "champ": "cout.cvec_eur",
+      "libelle": "CVEC",
+      "session": null,
+      "source": {
+       "id": "service_public_f36520",
+       "libelle": "Service-Public, fiche F36520 « Droits d'inscription » (page « vérifié le 20 août 2026 »), d'après l'arrêté du 19 avril 2019",
+       "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F36520/2"
+      },
+      "unite": "EUR",
+      "valeur": 105
+     }
+    ],
+    "mentions_admis": [
+     {
+      "champ": "part_mention_tbf",
+      "libelle": "Part mention très bien avec félicitations",
+      "session": "2025",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      },
+      "unite": "%",
+      "valeur": 0
+     },
+     {
+      "champ": "part_mention_tb",
+      "libelle": "Part mention très bien",
+      "session": "2025",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      },
+      "unite": "%",
+      "valeur": 5
+     },
+     {
+      "champ": "part_mention_b",
+      "libelle": "Part mention bien",
+      "session": "2025",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      },
+      "unite": "%",
+      "valeur": 14
+     },
+     {
+      "champ": "part_mention_ab",
+      "libelle": "Part mention assez bien",
+      "session": "2025",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      },
+      "unite": "%",
+      "valeur": 55
+     },
+     {
+      "champ": "part_mention_sans_mention",
+      "libelle": "Part sans mention",
+      "session": "2025",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      },
+      "unite": "%",
+      "valeur": 26
+     }
+    ],
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=2032&typeBac=0&originePc=0"
+     },
+     "unite": "places",
+     "valeur": 72
+    },
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     },
+     "unite": "%",
+     "valeur": 34
+    },
+    "taux_acces_serie": [
+     {
+      "champ": "taux_acces",
+      "libelle": "Taux d'accès",
+      "session": "2023",
+      "source": {
+       "id": "parcoursup_2023",
+       "libelle": "Parcoursup 2023 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup_2023/exports/csv?delimiter=%3B"
+      },
+      "unite": "%",
+      "valeur": 32
+     },
+     {
+      "champ": "taux_acces",
+      "libelle": "Taux d'accès",
+      "session": "2024",
+      "source": {
+       "id": "parcoursup_2024",
+       "libelle": "Parcoursup 2024 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup_2024/exports/csv?delimiter=%3B"
+      },
+      "unite": "%",
+      "valeur": 41
+     },
+     {
+      "champ": "taux_acces",
+      "libelle": "Taux d'accès",
+      "session": "2025",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      },
+      "unite": "%",
+      "valeur": 34
+     }
+    ]
+   },
+   "selectivite": "selective",
+   "specialite": "spécialité Informatique",
+   "statut": "Public",
+   "type": "but",
+   "type_libelle": "BUT (bachelor universitaire de technologie)"
+  },
+  {
+   "absences": [
+    {
+     "raison": "taux d'accès non affiché pour un master en alternance (règle de la page)",
+     "rubrique": "taux_acces"
+    },
+    {
+     "raison": null,
+     "rubrique": "mentions_admis"
+    },
+    {
+     "raison": null,
+     "rubrique": "bac_admis"
+    },
+    {
+     "raison": null,
+     "rubrique": "cout"
+    }
+   ],
+   "apprentissage": true,
+   "commune": "Tours",
+   "domaine": "eco_gestion",
+   "domaines": {
+    "double_diplome": false,
+    "principaux": [
+     {
+      "cle": "eco_gestion",
+      "libelle": "Économie et gestion"
+     }
+    ],
+    "secondaires": []
+   },
+   "espace": "mm",
+   "etablissement": "Université de Tours",
+   "id": "mm:1801081AVB4N",
+   "insertion": {
+    "chiffres": [
+     {
+      "champ": "taux_emploi_salarie_fr_12m",
+      "unite": "%",
+      "valeur": 40
+     },
+     {
+      "champ": "effectif_poursuivants",
+      "unite": "diplômés",
+      "valeur": 2
+     },
+     {
+      "champ": "effectif_sortants",
+      "unite": "diplômés",
+      "valeur": 30
+     }
+    ],
+    "diplome": "MARKETING, VENTE",
+    "dispositif": "InserSup",
+    "etablissement": "Université de Tours",
+    "phrases": {
+     "cas": "courant",
+     "perimetre": "Chiffres du master Marketing, vente de l'université de Tours, toutes spécialités confondues.",
+     "phrase": "40 % de ceux qui arrêtent leurs études sont en emploi ; 2 sur 32 poursuivent.",
+     "precision": "Un an après le diplôme, sur 32 diplômés suivis : 30 ont arrêté leurs études, dont 12 ont un emploi salarié en France."
+    },
+    "promotion": "2024",
+    "regime": "ensemble",
+    "source_id": "insersup"
+   },
+   "lien": "https://monmaster.gouv.fr/formation/0370800U/1801081AVB4N/detail",
+   "lieu": {
+    "code_departement": "37",
+    "commune": "Tours",
+    "departement": "Indre-et-Loire",
+    "lat": 47.3943,
+    "lon": 0.6949,
+    "precision": "commune"
+   },
+   "nom": "MARKETING, VENTE - Marketing stratégique et digital",
+   "plateforme": "monmaster",
+   "rubriques": {
+    "candidats": {
+     "champ": "candidatures_campagne_precedente",
+     "libelle": "Nombre de candidatures lors de la campagne précédente",
+     "session": "2025",
+     "source": {
+      "id": "monmaster_2025",
+      "libelle": "MonMaster 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-mon_master/exports/json?where=session%3D%222025%22"
+     },
+     "unite": "candidatures",
+     "valeur": 334
+    },
+    "places": {
+     "champ": "capacite_accueil",
+     "libelle": "Capacité d'accueil",
+     "session": "2025",
+     "source": {
+      "id": "monmaster_2025",
+      "libelle": "MonMaster 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-mon_master/exports/json?where=session%3D%222025%22"
+     },
+     "unite": "places",
+     "valeur": 30
+    }
+   },
+   "specialite": "Marketing stratégique et digital",
+   "statut": null,
+   "type": "master",
+   "type_libelle": "Master"
+  },
+  {
+   "absences": [
+    {
+     "raison": null,
+     "rubrique": "taux_acces"
+    },
+    {
+     "raison": null,
+     "rubrique": "mentions_admis"
+    },
+    {
+     "raison": null,
+     "rubrique": "bac_admis"
+    }
+   ],
+   "apprentissage": true,
+   "apprentissage_phrases": {
+    "note": "0 proposition d'admission enregistrée sur Parcoursup en 2025 : le contrat signé doit y être saisi, et cette saisie est parfois incomplète.",
+    "phrase": "94 candidats en recherche d'entreprise : en apprentissage, on n'est admis qu'une fois le contrat signé."
+   },
+   "commune": "Bobigny",
+   "domaine": "eco_gestion",
+   "domaines": {
+    "double_diplome": false,
+    "principaux": [
+     {
+      "cle": "eco_gestion",
+      "libelle": "Économie et gestion"
+     }
+    ],
+    "secondaires": []
+   },
+   "espace": "psup_app",
+   "etablissement": "Campus Formations et Métiers",
+   "id": "psup_app:46220",
+   "insertion": {
+    "chiffres": [
+     {
+      "champ": "taux_emploi_12m",
+      "unite": "%",
+      "valeur": 50
+     },
+     {
+      "champ": "taux_poursuite_etudes",
+      "unite": "%",
+      "valeur": 46
+     }
+    ],
+    "diplome": "BTS gestion de la pme (en apprentissage, apprentis de ce CFA)",
+    "dispositif": "InserJeunes",
+    "etablissement": "CFA Campus Formations et Métiers",
+    "promotion": "cumul 2023-2024",
+    "regime": "apprentissage",
+    "source_id": "inserjeunes_cfa_bts"
+   },
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=46220&typeBac=0&originePc=0",
+   "lieu": {
+    "code_departement": "93",
+    "commune": "Bobigny",
+    "departement": "Seine-Saint-Denis",
+    "lat": 48.9,
+    "lon": 2.45,
+    "precision": "formation"
+   },
+   "nom": "BTS - Services - Gestion de la PME - en apprentissage",
+   "plateforme": "parcoursup",
+   "rubriques": {
+    "candidats": {
+     "champ": "voeux_toutes_phases_bilan_final",
+     "libelle": "Candidats (vœux)",
+     "session": "2025",
+     "source": {
+      "id": "parcoursup_apprentissage_2025",
+      "libelle": "Parcoursup apprentissage 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup-apprentissage/exports/csv?delimiter=%3B&where=session%3D%222025%22"
+     },
+     "unite": "candidats",
+     "valeur": 94
+    },
+    "cout": [
+     {
+      "champ": "cout.gratuit_pour_l_apprenti",
+      "libelle": "Gratuit pour l'apprenti",
+      "session": null,
+      "source": {
+       "id": "code_travail_l6211_1",
+       "libelle": "Code du travail, article L6211-1 (version en vigueur depuis le 3 août 2023), Légifrance",
+       "url": "https://www.legifrance.gouv.fr/codes/id/LEGISCTA000006178183"
+      },
+      "unite": "0/1",
+      "valeur": 1
+     },
+     {
+      "champ": "cout.texte_source",
+      "libelle": "Texte publié par la source",
+      "session": null,
+      "source": {
+       "id": "code_travail_l6211_1",
+       "libelle": "Code du travail, article L6211-1 (version en vigueur depuis le 3 août 2023), Légifrance",
+       "url": "https://www.legifrance.gouv.fr/codes/id/LEGISCTA000006178183"
+      },
+      "unite": null,
+      "valeur": "La formation est gratuite pour l'apprenti et pour son représentant légal."
+     }
+    ],
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "source": {
+      "id": "parcoursup_apprentissage_2025",
+      "libelle": "Parcoursup apprentissage 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup-apprentissage/exports/csv?delimiter=%3B&where=session%3D%222025%22"
+     },
+     "unite": "places",
+     "valeur": 20
+    }
+   },
+   "selectivite": "selective",
+   "specialite": "spécialité Gestion de la PME",
+   "statut": "Privé",
+   "type": "bts",
+   "type_libelle": "BTS (brevet de technicien supérieur)"
+  },
+  {
+   "absences": [
+    {
+     "raison": null,
+     "rubrique": "mentions_admis"
+    },
+    {
+     "raison": null,
+     "rubrique": "bac_admis"
+    },
+    {
+     "raison": null,
+     "rubrique": "cout"
+    }
+   ],
+   "apprentissage": false,
+   "commune": "Aubervilliers",
+   "domaine": "droit",
+   "domaines": {
+    "double_diplome": false,
+    "principaux": [
+     {
+      "cle": "droit",
+      "libelle": "Droit"
+     }
+    ],
+    "secondaires": []
+   },
+   "espace": "mm",
+   "etablissement": "Université Paris Nanterre",
+   "id": "mm:1402045MUZX6",
+   "insertion": {
+    "chiffres": [
+     {
+      "champ": "effectif_sortants",
+      "unite": "diplômés",
+      "valeur": 0
+     }
+    ],
+    "diplome": "ETUDES POLITIQUES",
+    "dispositif": "InserSup",
+    "etablissement": "Université Paris Nanterre",
+    "phrases": {
+     "cas": "tous_poursuivent",
+     "perimetre": "Chiffres du master Études politiques de l'université Paris Nanterre, toutes spécialités confondues.",
+     "phrase": "Tous les diplômés suivis poursuivent leurs études : il n'y a donc pas de taux d'emploi.",
+     "precision": null
+    },
+    "promotion": "2024",
+    "regime": "ensemble",
+    "source_id": "insersup"
+   },
+   "lien": "https://monmaster.gouv.fr/formation/0921204J/1402045MUZX6/detail",
+   "lieu": {
+    "code_departement": "93",
+    "commune": "Aubervilliers",
+    "departement": "Seine-Saint-Denis",
+    "lat": 48.9128,
+    "lon": 2.3886,
+    "precision": "commune"
+   },
+   "nom": "ETUDES POLITIQUES - Violence et politique",
+   "plateforme": "monmaster",
+   "rubriques": {
+    "candidats": {
+     "champ": "candidatures_campagne_precedente",
+     "libelle": "Nombre de candidatures lors de la campagne précédente",
+     "session": "2025",
+     "source": {
+      "id": "monmaster_2025",
+      "libelle": "MonMaster 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-mon_master/exports/json?where=session%3D%222025%22"
+     },
+     "unite": "candidatures",
+     "valeur": 213
+    },
+    "places": {
+     "champ": "capacite_accueil",
+     "libelle": "Capacité d'accueil",
+     "session": "2025",
+     "source": {
+      "id": "monmaster_2025",
+      "libelle": "MonMaster 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-mon_master/exports/json?where=session%3D%222025%22"
+     },
+     "unite": "places",
+     "valeur": 10
+    },
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "source": {
+      "id": "monmaster_2025",
+      "libelle": "MonMaster 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-mon_master/exports/json?where=session%3D%222025%22"
+     },
+     "unite": "%",
+     "valeur": 33
+    }
+   },
+   "specialite": "Violence et politique",
+   "statut": null,
+   "type": "master",
+   "type_libelle": "Master"
+  }
+ ],
+ "inconnus": []
+}
