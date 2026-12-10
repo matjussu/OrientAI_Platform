@@ -1,0 +1,1203 @@
+{
+ "base_sha_fichier": "06178b961537",
+ "fiches": [
+  {
+   "absences": [
+    {
+     "raison": null,
+     "rubrique": "taux_acces"
+    },
+    {
+     "raison": null,
+     "rubrique": "mentions_admis"
+    },
+    {
+     "raison": null,
+     "rubrique": "bac_admis"
+    }
+   ],
+   "apprentissage": true,
+   "apprentissage_phrases": {
+    "note": "0 proposition d'admission enregistrée sur Parcoursup en 2025 : le contrat signé doit y être saisi, et cette saisie est parfois incomplète.",
+    "phrase": "94 candidats en recherche d'entreprise : en apprentissage, on n'est admis qu'une fois le contrat signé."
+   },
+   "commune": "Bobigny",
+   "domaine": "eco_gestion",
+   "domaines": {
+    "double_diplome": false,
+    "principaux": [
+     {
+      "cle": "eco_gestion",
+      "libelle": "Économie et gestion"
+     }
+    ],
+    "secondaires": []
+   },
+   "espace": "psup_app",
+   "etablissement": "Campus Formations et Métiers",
+   "id": "psup_app:46220",
+   "insertion": {
+    "chiffres": [
+     {
+      "champ": "taux_emploi_12m",
+      "unite": "%",
+      "valeur": 50
+     },
+     {
+      "champ": "taux_poursuite_etudes",
+      "unite": "%",
+      "valeur": 46
+     }
+    ],
+    "diplome": "BTS gestion de la pme (en apprentissage, apprentis de ce CFA)",
+    "dispositif": "InserJeunes",
+    "etablissement": "CFA Campus Formations et Métiers",
+    "phrases": {
+     "cas": "emploi_et_poursuite",
+     "perimetre": "Chiffres des apprentis de ce CFA, promotions 2023 et 2024 réunies, diplômés ou non.",
+     "phrase": "50 % de ceux qui arrêtent leurs études sont en emploi ; 46 % poursuivent.",
+     "precision": "Un an après la sortie, emploi salarié en France. Poursuivre compte aussi ceux qui redoublent."
+    },
+    "promotion": "cumul 2023-2024",
+    "regime": "apprentissage",
+    "source_id": "inserjeunes_cfa_bts"
+   },
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=46220&typeBac=0&originePc=0",
+   "lieu": {
+    "code_departement": "93",
+    "commune": "Bobigny",
+    "departement": "Seine-Saint-Denis",
+    "lat": 48.9,
+    "lon": 2.45,
+    "precision": "formation"
+   },
+   "nom": "BTS - Services - Gestion de la PME - en apprentissage",
+   "plateforme": "parcoursup",
+   "rubriques": {
+    "candidats": {
+     "champ": "voeux_toutes_phases_bilan_final",
+     "libelle": "Candidats (vœux)",
+     "session": "2025",
+     "source": {
+      "id": "parcoursup_apprentissage_2025",
+      "libelle": "Parcoursup apprentissage 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup-apprentissage/exports/csv?delimiter=%3B&where=session%3D%222025%22"
+     },
+     "unite": "candidats",
+     "valeur": 94
+    },
+    "cout": [
+     {
+      "champ": "cout.gratuit_pour_l_apprenti",
+      "libelle": "Gratuit pour l'apprenti",
+      "session": null,
+      "source": {
+       "id": "code_travail_l6211_1",
+       "libelle": "Code du travail, article L6211-1 (version en vigueur depuis le 3 août 2023), Légifrance",
+       "url": "https://www.legifrance.gouv.fr/codes/id/LEGISCTA000006178183"
+      },
+      "unite": "0/1",
+      "valeur": 1
+     },
+     {
+      "champ": "cout.texte_source",
+      "libelle": "Texte publié par la source",
+      "session": null,
+      "source": {
+       "id": "code_travail_l6211_1",
+       "libelle": "Code du travail, article L6211-1 (version en vigueur depuis le 3 août 2023), Légifrance",
+       "url": "https://www.legifrance.gouv.fr/codes/id/LEGISCTA000006178183"
+      },
+      "unite": null,
+      "valeur": "La formation est gratuite pour l'apprenti et pour son représentant légal."
+     }
+    ],
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "source": {
+      "id": "parcoursup_apprentissage_2025",
+      "libelle": "Parcoursup apprentissage 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup-apprentissage/exports/csv?delimiter=%3B&where=session%3D%222025%22"
+     },
+     "unite": "places",
+     "valeur": 20
+    }
+   },
+   "selectivite": "selective",
+   "specialite": "spécialité Gestion de la PME",
+   "statut": "Privé",
+   "type": "bts",
+   "type_libelle": "BTS (brevet de technicien supérieur)"
+  },
+  {
+   "absences": [],
+   "apprentissage": false,
+   "commune": "Castres",
+   "domaine": "sante",
+   "domaines": {
+    "double_diplome": false,
+    "principaux": [
+     {
+      "cle": "sante",
+      "libelle": "Santé"
+     }
+    ],
+    "secondaires": []
+   },
+   "espace": "psup",
+   "etablissement": "Lycée professionnel Anne Veaute",
+   "id": "psup:10270",
+   "insertion": {
+    "autres_phrases": [
+     {
+      "cas": "emploi_et_poursuite",
+      "perimetre": "Deuxième des deux séries de chiffres publiées pour ce BTS, promotions 2023 et 2024 réunies, diplômés ou non.",
+      "phrase": "94 % de ceux qui arrêtent leurs études sont en emploi ; 69 % poursuivent.",
+      "precision": "Un an après la sortie, emploi salarié en France. Poursuivre compte aussi ceux qui redoublent."
+     }
+    ],
+    "chiffres": [
+     {
+      "champ": "taux_poursuite_etudes",
+      "unite": "%",
+      "valeur": 84
+     }
+    ],
+    "diplome": "BTS opticien lunetier",
+    "dispositif": "InserJeunes",
+    "etablissement": "Lycée professionnel Anne Veaute - Lycée des métiers du paramédical et du tertiaire",
+    "phrases": {
+     "cas": "poursuite_seule",
+     "perimetre": "Première des deux séries de chiffres publiées pour ce BTS, promotions 2023 et 2024 réunies, diplômés ou non.",
+     "phrase": "Taux d'emploi non publié ; 84 % poursuivent leurs études.",
+     "precision": "Poursuivre compte aussi ceux qui redoublent."
+    },
+    "promotion": "cumul 2023-2024",
+    "regime": "voie scolaire",
+    "source_id": "inserjeunes_bts"
+   },
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=10270&typeBac=0&originePc=0",
+   "lieu": {
+    "code_departement": "81",
+    "commune": "Castres",
+    "departement": "Tarn",
+    "lat": 43.6025,
+    "lon": 2.23436,
+    "precision": "formation"
+   },
+   "nom": "BTS - Services - Opticien-Lunetier",
+   "plateforme": "parcoursup",
+   "rubriques": {
+    "academie": {
+     "champ": "part_meme_academie",
+     "libelle": "Part d'admis de la même académie",
+     "session": "2025",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     },
+     "unite": "%",
+     "valeur": 88
+    },
+    "bac_admis": [
+     {
+      "champ": "repartition_admis_bac_general",
+      "libelle": "Répartition des admis, bac général",
+      "session": "2025",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=10270&typeBac=0&originePc=0"
+      },
+      "unite": "%",
+      "valeur": 28
+     },
+     {
+      "champ": "repartition_admis_bac_techno",
+      "libelle": "Répartition des admis, bac technologique",
+      "session": "2025",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=10270&typeBac=0&originePc=0"
+      },
+      "unite": "%",
+      "valeur": 36
+     },
+     {
+      "champ": "repartition_admis_bac_pro",
+      "libelle": "Répartition des admis, bac professionnel",
+      "session": "2025",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=10270&typeBac=0&originePc=0"
+      },
+      "unite": "%",
+      "valeur": 36
+     }
+    ],
+    "boursiers": {
+     "champ": "part_boursiers",
+     "libelle": "Part de boursiers",
+     "session": "2025",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     },
+     "unite": "%",
+     "valeur": 35
+    },
+    "candidats": {
+     "champ": "candidats_ont_postule",
+     "libelle": "Candidats ayant postulé",
+     "session": "2025",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=10270&typeBac=0&originePc=0"
+     },
+     "unite": "candidats",
+     "valeur": 567
+    },
+    "cout": [
+     {
+      "champ": "cout.droits_inscription_eur",
+      "libelle": "Droits d'inscription annuels",
+      "session": null,
+      "source": {
+       "id": "service_public_f36520",
+       "libelle": "Service-Public, fiche F36520 « Droits d'inscription » (page « vérifié le 20 août 2026 »), d'après l'arrêté du 19 avril 2019",
+       "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F36520/2"
+      },
+      "unite": "EUR",
+      "valeur": 0
+     }
+    ],
+    "mentions_admis": [
+     {
+      "champ": "part_mention_tbf",
+      "libelle": "Part mention très bien avec félicitations",
+      "session": "2025",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      },
+      "unite": "%",
+      "valeur": 0
+     },
+     {
+      "champ": "part_mention_tb",
+      "libelle": "Part mention très bien",
+      "session": "2025",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      },
+      "unite": "%",
+      "valeur": 29
+     },
+     {
+      "champ": "part_mention_b",
+      "libelle": "Part mention bien",
+      "session": "2025",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      },
+      "unite": "%",
+      "valeur": 24
+     },
+     {
+      "champ": "part_mention_ab",
+      "libelle": "Part mention assez bien",
+      "session": "2025",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      },
+      "unite": "%",
+      "valeur": 35
+     },
+     {
+      "champ": "part_mention_sans_mention",
+      "libelle": "Part sans mention",
+      "session": "2025",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      },
+      "unite": "%",
+      "valeur": 12
+     }
+    ],
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=10270&typeBac=0&originePc=0"
+     },
+     "unite": "places",
+     "valeur": 24
+    },
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     },
+     "unite": "%",
+     "valeur": 33
+    },
+    "taux_acces_serie": [
+     {
+      "champ": "taux_acces",
+      "libelle": "Taux d'accès",
+      "session": "2023",
+      "source": {
+       "id": "parcoursup_2023",
+       "libelle": "Parcoursup 2023 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup_2023/exports/csv?delimiter=%3B"
+      },
+      "unite": "%",
+      "valeur": 28
+     },
+     {
+      "champ": "taux_acces",
+      "libelle": "Taux d'accès",
+      "session": "2024",
+      "source": {
+       "id": "parcoursup_2024",
+       "libelle": "Parcoursup 2024 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup_2024/exports/csv?delimiter=%3B"
+      },
+      "unite": "%",
+      "valeur": 47
+     },
+     {
+      "champ": "taux_acces",
+      "libelle": "Taux d'accès",
+      "session": "2025",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      },
+      "unite": "%",
+      "valeur": 33
+     }
+    ]
+   },
+   "selectivite": "selective",
+   "specialite": "spécialité Opticien-Lunetier",
+   "statut": "Public",
+   "type": "bts",
+   "type_libelle": "BTS (brevet de technicien supérieur)"
+  },
+  {
+   "absences": [],
+   "apprentissage": false,
+   "commune": "Amiens",
+   "domaine": "informatique",
+   "domaines": {
+    "double_diplome": false,
+    "principaux": [
+     {
+      "cle": "info",
+      "libelle": "Informatique"
+     }
+    ],
+    "secondaires": []
+   },
+   "espace": "psup",
+   "etablissement": "Lycée des Métiers Édouard Gand",
+   "id": "psup:10167",
+   "insertion": {
+    "chiffres": [
+     {
+      "champ": "taux_poursuite_etudes",
+      "unite": "%",
+      "valeur": 46
+     }
+    ],
+    "diplome": "BTS services informatiques aux organisations option b solutions logicielles et applications metiers",
+    "dispositif": "InserJeunes",
+    "etablissement": "Lycée d'enseignement technologique Edouard Gand",
+    "phrases": {
+     "cas": "poursuite_seule",
+     "perimetre": "Chiffres de l'option B, promotions 2023 et 2024 réunies, diplômés ou non.",
+     "phrase": "Taux d'emploi non publié ; 46 % poursuivent leurs études.",
+     "precision": "Poursuivre compte aussi ceux qui redoublent."
+    },
+    "promotion": "cumul 2023-2024",
+    "regime": "voie scolaire",
+    "source_id": "inserjeunes_bts"
+   },
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=10167&typeBac=0&originePc=0",
+   "lieu": {
+    "code_departement": "80",
+    "commune": "Amiens",
+    "departement": "Somme",
+    "lat": 49.8777,
+    "lon": 2.29413,
+    "precision": "formation"
+   },
+   "nom": "BTS - Services - Services informatiques aux organisations",
+   "plateforme": "parcoursup",
+   "rubriques": {
+    "academie": {
+     "champ": "part_meme_academie",
+     "libelle": "Part d'admis de la même académie",
+     "session": "2025",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     },
+     "unite": "%",
+     "valeur": 92
+    },
+    "bac_admis": [
+     {
+      "champ": "repartition_admis_bac_general",
+      "libelle": "Répartition des admis, bac général",
+      "session": "2025",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=10167&typeBac=0&originePc=0"
+      },
+      "unite": "%",
+      "valeur": 44
+     },
+     {
+      "champ": "repartition_admis_bac_techno",
+      "libelle": "Répartition des admis, bac technologique",
+      "session": "2025",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=10167&typeBac=0&originePc=0"
+      },
+      "unite": "%",
+      "valeur": 5
+     },
+     {
+      "champ": "repartition_admis_bac_pro",
+      "libelle": "Répartition des admis, bac professionnel",
+      "session": "2025",
+      "source": {
+       "id": "page_publique_parcoursup",
+       "libelle": "fiche Parcoursup",
+       "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=10167&typeBac=0&originePc=0"
+      },
+      "unite": "%",
+      "valeur": 51
+     }
+    ],
+    "boursiers": {
+     "champ": "part_boursiers",
+     "libelle": "Part de boursiers",
+     "session": "2025",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     },
+     "unite": "%",
+     "valeur": 29
+    },
+    "candidats": {
+     "champ": "candidats_ont_postule",
+     "libelle": "Candidats ayant postulé",
+     "session": "2025",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=10167&typeBac=0&originePc=0"
+     },
+     "unite": "candidats",
+     "valeur": 412
+    },
+    "cout": [
+     {
+      "champ": "cout.droits_inscription_eur",
+      "libelle": "Droits d'inscription annuels",
+      "session": null,
+      "source": {
+       "id": "service_public_f36520",
+       "libelle": "Service-Public, fiche F36520 « Droits d'inscription » (page « vérifié le 20 août 2026 »), d'après l'arrêté du 19 avril 2019",
+       "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F36520/2"
+      },
+      "unite": "EUR",
+      "valeur": 0
+     }
+    ],
+    "mentions_admis": [
+     {
+      "champ": "part_mention_tbf",
+      "libelle": "Part mention très bien avec félicitations",
+      "session": "2025",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      },
+      "unite": "%",
+      "valeur": 0
+     },
+     {
+      "champ": "part_mention_tb",
+      "libelle": "Part mention très bien",
+      "session": "2025",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      },
+      "unite": "%",
+      "valeur": 4
+     },
+     {
+      "champ": "part_mention_b",
+      "libelle": "Part mention bien",
+      "session": "2025",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      },
+      "unite": "%",
+      "valeur": 21
+     },
+     {
+      "champ": "part_mention_ab",
+      "libelle": "Part mention assez bien",
+      "session": "2025",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      },
+      "unite": "%",
+      "valeur": 46
+     },
+     {
+      "champ": "part_mention_sans_mention",
+      "libelle": "Part sans mention",
+      "session": "2025",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      },
+      "unite": "%",
+      "valeur": 29
+     }
+    ],
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "source": {
+      "id": "page_publique_parcoursup",
+      "libelle": "fiche Parcoursup",
+      "url": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=10167&typeBac=0&originePc=0"
+     },
+     "unite": "places",
+     "valeur": 35
+    },
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     },
+     "unite": "%",
+     "valeur": 50
+    },
+    "taux_acces_serie": [
+     {
+      "champ": "taux_acces",
+      "libelle": "Taux d'accès",
+      "session": "2023",
+      "source": {
+       "id": "parcoursup_2023",
+       "libelle": "Parcoursup 2023 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup_2023/exports/csv?delimiter=%3B"
+      },
+      "unite": "%",
+      "valeur": 58
+     },
+     {
+      "champ": "taux_acces",
+      "libelle": "Taux d'accès",
+      "session": "2024",
+      "source": {
+       "id": "parcoursup_2024",
+       "libelle": "Parcoursup 2024 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup_2024/exports/csv?delimiter=%3B"
+      },
+      "unite": "%",
+      "valeur": 51
+     },
+     {
+      "champ": "taux_acces",
+      "libelle": "Taux d'accès",
+      "session": "2025",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      },
+      "unite": "%",
+      "valeur": 50
+     }
+    ]
+   },
+   "selectivite": "selective",
+   "specialite": "spécialité Services informatiques aux organisations",
+   "statut": "Public",
+   "type": "bts",
+   "type_libelle": "BTS (brevet de technicien supérieur)"
+  },
+  {
+   "absences": [
+    {
+     "raison": null,
+     "rubrique": "taux_acces"
+    },
+    {
+     "raison": null,
+     "rubrique": "mentions_admis"
+    },
+    {
+     "raison": null,
+     "rubrique": "bac_admis"
+    }
+   ],
+   "apprentissage": true,
+   "apprentissage_phrases": {
+    "note": null,
+    "phrase": "88 candidats en recherche d'entreprise : en apprentissage, on n'est admis qu'une fois le contrat signé."
+   },
+   "commune": "Le Mans",
+   "domaine": "ingenieur",
+   "domaines": {
+    "double_diplome": false,
+    "principaux": [
+     {
+      "cle": "ingenieur",
+      "libelle": "Sciences de l'ingénieur"
+     }
+    ],
+    "secondaires": []
+   },
+   "espace": "psup_app",
+   "etablissement": "CFA de la CCI Le Mans Sarthe",
+   "id": "psup_app:17223",
+   "insertion": {
+    "chiffres": [
+     {
+      "champ": "taux_emploi_12m",
+      "unite": "%",
+      "valeur": 94
+     },
+     {
+      "champ": "taux_poursuite_etudes",
+      "unite": "%",
+      "valeur": 23
+     }
+    ],
+    "diplome": "BTS maintenance des vehicules option c motocycles (en apprentissage, apprentis de ce CFA)",
+    "dispositif": "InserJeunes",
+    "etablissement": "Organisme de formation-Centre de formation d'apprentis de la Chambre de commerce et d'industrie Le Mans Sarthe",
+    "phrases": {
+     "cas": "emploi_et_poursuite",
+     "perimetre": "Chiffres des apprentis de ce CFA, promotions 2023 et 2024 réunies, diplômés ou non.",
+     "phrase": "94 % de ceux qui arrêtent leurs études sont en emploi ; 23 % poursuivent.",
+     "precision": "Un an après la sortie, emploi salarié en France. Poursuivre compte aussi ceux qui redoublent."
+    },
+    "promotion": "cumul 2023-2024",
+    "regime": "apprentissage",
+    "source_id": "inserjeunes_cfa_bts"
+   },
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=17223&typeBac=0&originePc=0",
+   "lieu": {
+    "code_departement": "72",
+    "commune": "Le Mans",
+    "departement": "Sarthe",
+    "lat": 47.9821,
+    "lon": 0.23408,
+    "precision": "formation"
+   },
+   "nom": "BTS - Production - Maintenance des véhicules option motocycles - en apprentissage",
+   "plateforme": "parcoursup",
+   "rubriques": {
+    "candidats": {
+     "champ": "voeux_toutes_phases_bilan_final",
+     "libelle": "Candidats (vœux)",
+     "session": "2025",
+     "source": {
+      "id": "parcoursup_apprentissage_2025",
+      "libelle": "Parcoursup apprentissage 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup-apprentissage/exports/csv?delimiter=%3B&where=session%3D%222025%22"
+     },
+     "unite": "candidats",
+     "valeur": 112
+    },
+    "cout": [
+     {
+      "champ": "cout.gratuit_pour_l_apprenti",
+      "libelle": "Gratuit pour l'apprenti",
+      "session": null,
+      "source": {
+       "id": "code_travail_l6211_1",
+       "libelle": "Code du travail, article L6211-1 (version en vigueur depuis le 3 août 2023), Légifrance",
+       "url": "https://www.legifrance.gouv.fr/codes/id/LEGISCTA000006178183"
+      },
+      "unite": "0/1",
+      "valeur": 1
+     },
+     {
+      "champ": "cout.texte_source",
+      "libelle": "Texte publié par la source",
+      "session": null,
+      "source": {
+       "id": "code_travail_l6211_1",
+       "libelle": "Code du travail, article L6211-1 (version en vigueur depuis le 3 août 2023), Légifrance",
+       "url": "https://www.legifrance.gouv.fr/codes/id/LEGISCTA000006178183"
+      },
+      "unite": null,
+      "valeur": "La formation est gratuite pour l'apprenti et pour son représentant légal."
+     }
+    ],
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "source": {
+      "id": "parcoursup_apprentissage_2025",
+      "libelle": "Parcoursup apprentissage 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup-apprentissage/exports/csv?delimiter=%3B&where=session%3D%222025%22"
+     },
+     "unite": "places",
+     "valeur": 15
+    }
+   },
+   "selectivite": "selective",
+   "specialite": "spécialité Maintenance des véhicules option motocycles",
+   "statut": "Privé",
+   "type": "bts",
+   "type_libelle": "BTS (brevet de technicien supérieur)"
+  },
+  {
+   "absences": [
+    {
+     "raison": "chiffre publié sur la page officielle de la formation, pas encore repris ici",
+     "rubrique": "bac_admis"
+    }
+   ],
+   "apprentissage": false,
+   "commune": "Toulon",
+   "domaine": "tourisme_hotellerie",
+   "domaines": {
+    "double_diplome": false,
+    "principaux": [
+     {
+      "cle": "tourisme_hotellerie",
+      "libelle": "Tourisme, hôtellerie et restauration"
+     }
+    ],
+    "secondaires": []
+   },
+   "espace": "psup",
+   "etablissement": "Lycée des Métiers d'Hôtellerie et Tourisme Anne-Sophie Pic",
+   "id": "psup:10392",
+   "insertion": {
+    "autres_phrases": [
+     {
+      "cas": "emploi_et_poursuite",
+      "perimetre": "Chiffres de l'option B, promotions 2023 et 2024 réunies, diplômés ou non.",
+      "phrase": "78 % de ceux qui arrêtent leurs études sont en emploi ; 21 % poursuivent.",
+      "precision": "Un an après la sortie, emploi salarié en France. Poursuivre compte aussi ceux qui redoublent."
+     },
+     {
+      "cas": "poursuite_seule",
+      "perimetre": "Chiffres de l'option C, promotions 2023 et 2024 réunies, diplômés ou non.",
+      "phrase": "Taux d'emploi non publié ; 17 % poursuivent leurs études.",
+      "precision": "Poursuivre compte aussi ceux qui redoublent."
+     }
+    ],
+    "chiffres": [
+     {
+      "champ": "taux_emploi_12m",
+      "unite": "%",
+      "valeur": 80
+     },
+     {
+      "champ": "taux_poursuite_etudes",
+      "unite": "%",
+      "valeur": 22
+     }
+    ],
+    "diplome": "BTS management en hotellerie-restauration option a management d'unite de restauration",
+    "dispositif": "InserJeunes",
+    "etablissement": "Lycée polyvalent régional Anne-Sophie Pic - Lycée des métiers de l'hôtellerie, de la restauration et du tourisme à vocation internationale",
+    "phrases": {
+     "cas": "emploi_et_poursuite",
+     "perimetre": "Chiffres de l'option A, promotions 2023 et 2024 réunies, diplômés ou non.",
+     "phrase": "80 % de ceux qui arrêtent leurs études sont en emploi ; 22 % poursuivent.",
+     "precision": "Un an après la sortie, emploi salarié en France. Poursuivre compte aussi ceux qui redoublent."
+    },
+    "promotion": "cumul 2023-2024",
+    "regime": "voie scolaire",
+    "source_id": "inserjeunes_bts"
+   },
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=10392&typeBac=0&originePc=0",
+   "lieu": {
+    "code_departement": "83",
+    "commune": "Toulon",
+    "departement": "Var",
+    "lat": 43.1233,
+    "lon": 5.93113,
+    "precision": "formation"
+   },
+   "nom": "BTS - Services - Management en hôtellerie restauration",
+   "plateforme": "parcoursup",
+   "rubriques": {
+    "academie": {
+     "champ": "part_meme_academie",
+     "libelle": "Part d'admis de la même académie",
+     "session": "2025",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     },
+     "unite": "%",
+     "valeur": 67
+    },
+    "boursiers": {
+     "champ": "part_boursiers",
+     "libelle": "Part de boursiers",
+     "session": "2025",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     },
+     "unite": "%",
+     "valeur": 22
+    },
+    "candidats": {
+     "champ": "candidats_ont_postule",
+     "libelle": "Candidats ayant postulé",
+     "session": "2025",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     },
+     "unite": "candidats",
+     "valeur": 352
+    },
+    "cout": [
+     {
+      "champ": "cout.droits_inscription_eur",
+      "libelle": "Droits d'inscription annuels",
+      "session": null,
+      "source": {
+       "id": "service_public_f36520",
+       "libelle": "Service-Public, fiche F36520 « Droits d'inscription » (page « vérifié le 20 août 2026 »), d'après l'arrêté du 19 avril 2019",
+       "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F36520/2"
+      },
+      "unite": "EUR",
+      "valeur": 0
+     }
+    ],
+    "mentions_admis": [
+     {
+      "champ": "part_mention_tbf",
+      "libelle": "Part mention très bien avec félicitations",
+      "session": "2025",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      },
+      "unite": "%",
+      "valeur": 0
+     },
+     {
+      "champ": "part_mention_tb",
+      "libelle": "Part mention très bien",
+      "session": "2025",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      },
+      "unite": "%",
+      "valeur": 4
+     },
+     {
+      "champ": "part_mention_b",
+      "libelle": "Part mention bien",
+      "session": "2025",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      },
+      "unite": "%",
+      "valeur": 22
+     },
+     {
+      "champ": "part_mention_ab",
+      "libelle": "Part mention assez bien",
+      "session": "2025",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      },
+      "unite": "%",
+      "valeur": 37
+     },
+     {
+      "champ": "part_mention_sans_mention",
+      "libelle": "Part sans mention",
+      "session": "2025",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      },
+      "unite": "%",
+      "valeur": 37
+     }
+    ],
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     },
+     "unite": "places",
+     "valeur": 60
+    },
+    "taux_acces": {
+     "champ": "taux_acces",
+     "libelle": "Taux d'accès",
+     "session": "2025",
+     "source": {
+      "id": "parcoursup_2025",
+      "libelle": "Parcoursup 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+     },
+     "unite": "%",
+     "valeur": 100
+    },
+    "taux_acces_serie": [
+     {
+      "champ": "taux_acces",
+      "libelle": "Taux d'accès",
+      "session": "2023",
+      "source": {
+       "id": "parcoursup_2023",
+       "libelle": "Parcoursup 2023 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup_2023/exports/csv?delimiter=%3B"
+      },
+      "unite": "%",
+      "valeur": 87
+     },
+     {
+      "champ": "taux_acces",
+      "libelle": "Taux d'accès",
+      "session": "2024",
+      "source": {
+       "id": "parcoursup_2024",
+       "libelle": "Parcoursup 2024 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup_2024/exports/csv?delimiter=%3B"
+      },
+      "unite": "%",
+      "valeur": 76
+     },
+     {
+      "champ": "taux_acces",
+      "libelle": "Taux d'accès",
+      "session": "2025",
+      "source": {
+       "id": "parcoursup_2025",
+       "libelle": "Parcoursup 2025 (MESR)",
+       "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/exports/csv?delimiter=%3B"
+      },
+      "unite": "%",
+      "valeur": 100
+     }
+    ]
+   },
+   "selectivite": "selective",
+   "specialite": "spécialité Management en hôtellerie restauration",
+   "statut": "Public",
+   "type": "bts",
+   "type_libelle": "BTS (brevet de technicien supérieur)"
+  },
+  {
+   "absences": [
+    {
+     "raison": null,
+     "rubrique": "taux_acces"
+    },
+    {
+     "raison": null,
+     "rubrique": "mentions_admis"
+    },
+    {
+     "raison": null,
+     "rubrique": "bac_admis"
+    }
+   ],
+   "apprentissage": true,
+   "apprentissage_phrases": {
+    "note": null,
+    "phrase": "69 candidats en recherche d'entreprise : en apprentissage, on n'est admis qu'une fois le contrat signé."
+   },
+   "commune": "La Chapelle-Saint-Mesmin",
+   "domaine": "ingenieur",
+   "domaines": {
+    "double_diplome": false,
+    "principaux": [
+     {
+      "cle": "ingenieur",
+      "libelle": "Sciences de l'ingénieur"
+     }
+    ],
+    "secondaires": []
+   },
+   "espace": "psup_app",
+   "etablissement": "CFA CFAI CENTRE",
+   "id": "psup_app:13774",
+   "insertion": {
+    "autres_phrases": [
+     {
+      "cas": "emploi_et_poursuite",
+      "perimetre": "Deuxième des deux séries de chiffres publiées pour ce BTS, des apprentis de ce CFA, promotions 2023 et 2024 réunies, diplômés ou non.",
+      "phrase": "91 % de ceux qui arrêtent leurs études sont en emploi ; 34 % poursuivent.",
+      "precision": "Un an après la sortie, emploi salarié en France. Poursuivre compte aussi ceux qui redoublent."
+     }
+    ],
+    "chiffres": [
+     {
+      "champ": "taux_poursuite_etudes",
+      "unite": "%",
+      "valeur": 39
+     }
+    ],
+    "diplome": "BTS maintenance des systemes option a systemes de production (en apprentissage, apprentis de ce CFA)",
+    "dispositif": "InserJeunes",
+    "etablissement": "Organisme de formation-Centre de formation d'apprentis du CFAI Centre Val de Loire - La Chapelle Saint Mesmin",
+    "phrases": {
+     "cas": "poursuite_seule",
+     "perimetre": "Première des deux séries de chiffres publiées pour ce BTS, des apprentis de ce CFA, promotions 2023 et 2024 réunies, diplômés ou non.",
+     "phrase": "Taux d'emploi non publié ; 39 % poursuivent leurs études.",
+     "precision": "Poursuivre compte aussi ceux qui redoublent."
+    },
+    "promotion": "cumul 2023-2024",
+    "regime": "apprentissage",
+    "source_id": "inserjeunes_cfa_bts"
+   },
+   "lien": "https://dossierappel.parcoursup.fr/Candidats/public/fiches/afficherFicheFormation?g_ta_cod=13774&typeBac=0&originePc=0",
+   "lieu": {
+    "code_departement": "45",
+    "commune": "La Chapelle-Saint-Mesmin",
+    "departement": "Loiret",
+    "lat": 47.8889,
+    "lon": 1.83299,
+    "precision": "formation"
+   },
+   "nom": "BTS - Production - Maintenance des systèmes - option A Systèmes de production - en apprentissage",
+   "plateforme": "parcoursup",
+   "rubriques": {
+    "candidats": {
+     "champ": "voeux_toutes_phases_bilan_final",
+     "libelle": "Candidats (vœux)",
+     "session": "2025",
+     "source": {
+      "id": "parcoursup_apprentissage_2025",
+      "libelle": "Parcoursup apprentissage 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup-apprentissage/exports/csv?delimiter=%3B&where=session%3D%222025%22"
+     },
+     "unite": "candidats",
+     "valeur": 90
+    },
+    "cout": [
+     {
+      "champ": "cout.gratuit_pour_l_apprenti",
+      "libelle": "Gratuit pour l'apprenti",
+      "session": null,
+      "source": {
+       "id": "code_travail_l6211_1",
+       "libelle": "Code du travail, article L6211-1 (version en vigueur depuis le 3 août 2023), Légifrance",
+       "url": "https://www.legifrance.gouv.fr/codes/id/LEGISCTA000006178183"
+      },
+      "unite": "0/1",
+      "valeur": 1
+     },
+     {
+      "champ": "cout.texte_source",
+      "libelle": "Texte publié par la source",
+      "session": null,
+      "source": {
+       "id": "code_travail_l6211_1",
+       "libelle": "Code du travail, article L6211-1 (version en vigueur depuis le 3 août 2023), Légifrance",
+       "url": "https://www.legifrance.gouv.fr/codes/id/LEGISCTA000006178183"
+      },
+      "unite": null,
+      "valeur": "La formation est gratuite pour l'apprenti et pour son représentant légal."
+     }
+    ],
+    "places": {
+     "champ": "places",
+     "libelle": "Places",
+     "session": "2025",
+     "source": {
+      "id": "parcoursup_apprentissage_2025",
+      "libelle": "Parcoursup apprentissage 2025 (MESR)",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup-apprentissage/exports/csv?delimiter=%3B&where=session%3D%222025%22"
+     },
+     "unite": "places",
+     "valeur": 48
+    }
+   },
+   "selectivite": "selective",
+   "specialite": "spécialité Maintenance des systèmes - option A Systèmes de production",
+   "statut": "Privé",
+   "type": "bts",
+   "type_libelle": "BTS (brevet de technicien supérieur)"
+  }
+ ],
+ "inconnus": []
+}

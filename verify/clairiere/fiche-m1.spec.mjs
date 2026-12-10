@@ -14,8 +14,8 @@
  * - 0 erreur console, 0 exception de page, rien n'est écarté.
  * Plus : les 4 fiches témoins à l'ordinateur, le badge à 1 et à 16 formations.
  *
- * M1 BTS (ordre 2026-12-10-1755) : 5 fiches de BTS (`fiches_m1_bts_contrat_2026-12-10.json`, relevé de prod du 10/12
- * plus les phrases du contrat de la PR moteur #394), à 1, 2 et 3 séries ; chaque série est vérifiée à l'octet, dans
+ * M1 BTS (ordre 2026-12-10-1755) : 6 fiches de BTS (`fiches_m1_bts_prod_2026-12-10.json`, relevé de prod du 10/12
+ * après la mise en prod de #394), à 1, 2 et 3 séries ; chaque série est vérifiée à l'octet, dans
  * l'ordre, et sa phrase en deux lignes au plus. Bobigny (`psup_app:46220`) y remplace son relevé du 05/12 (sans phrases).
  *
  * `M1_CAPTURES=<dossier>` écrit en plus les captures avant / après pour Matteo (même spec, jouée sur le build de main
@@ -37,7 +37,7 @@ import { finAnimations } from "./etats.mjs"
 
 const lire = (n) => JSON.parse(readFileSync(new URL(`../../src/lib/api/__fixtures__/${n}`, import.meta.url), "utf8"))
 const FICHES_IDS_05_12 = new Set([...lire("fiches_m1_prod_2026-12-05.json").fiches, ...lire("fiches_m1_limites_2026-12-05.json").fiches].map((f) => f.id))
-const BTS = lire("fiches_m1_bts_contrat_2026-12-10.json").fiches
+const BTS = lire("fiches_m1_bts_prod_2026-12-10.json").fiches
 const FICHES = [...lire("fiches_m1_prod_2026-12-05.json").fiches, ...lire("fiches_m1_limites_2026-12-05.json").fiches]
   .map((f) => BTS.find((b) => b.id === f.id) ?? f)
   .concat(BTS.filter((b) => !FICHES_IDS_05_12.has(b.id)))

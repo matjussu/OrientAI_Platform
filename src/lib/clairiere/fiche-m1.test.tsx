@@ -8,9 +8,9 @@
  *   - `fiches_m1_limites_2026-12-05.json` : 7 cas limites relevés le 05/12 (sous le seuil, personne ne poursuit, deux
  *     promotions, « 1 954 », « 1 sur 29 poursuit », BUT sans aucune donnée, apprentissage sans note).
  *
- *   - `fiches_m1_bts_contrat_2026-12-10.json` (M1 BTS, ordre 2026-12-10-1755) : 5 fiches de BTS relevées sur la prod le
- *     10/12, plus les phrases du contrat de la PR moteur #394 et des sorties réelles de son code (ref/m1-bts-site-2026-12-10,
- *     `fixtures_contrat.py`) ; une, deux et trois séries. À remplacer par un relevé de prod après la mise en prod du moteur.
+ *   - `fiches_m1_bts_prod_2026-12-10.json` (M1 BTS, ordre 2026-12-10-1755) : 6 fiches de BTS relevées sur la prod le
+ *     10/12 après la mise en prod de #394 (moteur main 8d128b2c ; relevé de Jarvis ref/m1-bts-prod-2026-12-10/apres.json,
+ *     extrait par ref/m1-bts-site-2026-12-10/fixture_prod.py) ; une, deux et trois séries.
  *
  * Leviers (règle 9) : `phrase_recomposee` (le site refait la phrase à partir du taux), `series_suivantes_ignorees`
  * (seule la première série d'un BTS), `apprentissage_ignore`.
@@ -33,7 +33,7 @@ const lire = (nom: string) =>
 const APRES = lire("fiches_m1_prod_2026-12-05.json")
 const AVANT = lire("fiches_m1_prod_2026-12-05_avant.json")
 const LIMITES = lire("fiches_m1_limites_2026-12-05.json")
-const BTS = lire("fiches_m1_bts_contrat_2026-12-10.json")
+const BTS = lire("fiches_m1_bts_prod_2026-12-10.json")
 const TOUTES = [...APRES, ...LIMITES]
 const par = (id: string) => TOUTES.find((f) => f.id === id)!
 const bts = (id: string) => BTS.find((f) => f.id === id)!
@@ -221,19 +221,19 @@ describe("M1, repli : moteur sans les champs neufs, la fiche d'aujourd'hui", () 
 
 describe("M1 BTS (InserJeunes) : les phrases du moteur à l'octet, une ou plusieurs séries, à la place des tuiles", () => {
   it("les relevés portent des phrases InserJeunes et des séries suivantes (une garde sur zéro ne prouverait rien)", () => {
-    expect(BTS.map((f) => f.id)).toEqual(["psup_app:46220", "psup:10270", "psup:10167", "psup:10392", "psup_app:13774"])
+    expect(BTS.map((f) => f.id)).toEqual(["psup_app:46220", "psup:10270", "psup:10167", "psup_app:17223", "psup:10392", "psup_app:13774"])
     expect(BTS.every((f) => brut(f).insertion?.dispositif === "InserJeunes" && brut(f).insertion?.phrases)).toBe(true)
-    expect(BTS.map((f) => 1 + (brut(f).insertion?.autres_phrases?.length ?? 0))).toEqual([1, 2, 1, 3, 2])
+    expect(BTS.map((f) => 1 + (brut(f).insertion?.autres_phrases?.length ?? 0))).toEqual([1, 2, 1, 1, 3, 2])
   })
 
-  it("5 fiches de BTS (1, 2 et 3 séries) : 0 écart", () => {
+  it("6 fiches de BTS (1, 2 et 3 séries) : 0 écart", () => {
     expect(ecarts(BTS)).toEqual([])
   })
 
-  it("témoin : le site qui refait la phrase à partir des tuiles (levier phrase_recomposee) fait rougir la garde sur les 5", () => {
+  it("témoin : le site qui refait la phrase à partir des tuiles (levier phrase_recomposee) fait rougir la garde sur les 6", () => {
     __sabotage("phrase_recomposee")
     const e = ecarts(BTS)
-    expect(e.length).toBe(5)
+    expect(e.length).toBe(6)
     expect(e[0]).toContain("50\u00a0% en emploi 12 mois après.") // pctTexte : espace insécable
     expect(e[1]).toContain("84\u00a0% poursuivent leurs études.")
   })
@@ -260,7 +260,7 @@ describe("M1 BTS (InserJeunes) : les phrases du moteur à l'octet, une ou plusie
     ])
   })
 
-  it("Amiens (psup:10167) : une ligne de rang 1 sans chiffre aujourd'hui, la phrase de l'option B demain", () => {
+  it("Amiens (psup:10167) : une ligne de rang 1 sans chiffre avant #394, la phrase de l'option B en prod", () => {
     expect(apres(bts("psup:10167"))).toEqual({
       titre: "APRÈS LE BTS",
       phrases: { phrase: "Taux d'emploi non publié ; 46 % poursuivent leurs études.", precision: "Poursuivre compte aussi ceux qui redoublent.", perimetre: "Chiffres de l'option B, promotions 2023 et 2024 réunies, diplômés ou non." },
@@ -272,7 +272,7 @@ describe("M1 BTS (InserJeunes) : les phrases du moteur à l'octet, une ou plusie
 
   it("les morceaux recollés redonnent les chaînes reçues, toutes séries comprises", () => {
     const chaines = BTS.flatMap((f) => [brut(f).insertion!.phrases!, ...(brut(f).insertion!.autres_phrases ?? [])].flatMap((s) => [s.phrase, s.precision, s.perimetre])).filter((x): x is string => !!x)
-    expect(chaines.length).toBe(27)
+    expect(chaines.length).toBe(30)
     for (const c of chaines) expect(morceaux(c).map((m) => m.texte).join("")).toBe(c)
   })
 
