@@ -356,21 +356,24 @@ export function Fiche({ vue, entree, etat, sauvegardee, basculer, fermer, racine
             <h4>{ap.titre}</h4>
             {ap.phrases ? (
               // M1 : la phrase du moteur, puis la précision et le périmètre en petit, tels que reçus (aucune tuile).
-              <div className="f-phrases">
-                <p>
-                  <Phrase texte={ap.phrases.phrase} />
-                </p>
-                {ap.phrases.precision && (
-                  <small>
-                    <Phrase texte={ap.phrases.precision} />
-                  </small>
-                )}
-                {ap.phrases.perimetre && (
-                  <small>
-                    <Phrase texte={ap.phrases.perimetre} />
-                  </small>
-                )}
-              </div>
+              // M1 BTS : une série par bloc, la première puis les suivantes dans l'ordre du moteur, séparées d'un filet.
+              [ap.phrases, ...ap.autres].map((s, i) => (
+                <div key={i} className="f-phrases" data-serie={i + 1}>
+                  <p>
+                    <Phrase texte={s.phrase} />
+                  </p>
+                  {s.precision && (
+                    <small>
+                      <Phrase texte={s.precision} />
+                    </small>
+                  )}
+                  {s.perimetre && (
+                    <small>
+                      <Phrase texte={s.perimetre} />
+                    </small>
+                  )}
+                </div>
+              ))
             ) : ap.vide ? (
               <p className="f-vide">
                 <Svg>
