@@ -1,0 +1,396 @@
+{
+ "psup:2032": {
+  "insertion": [
+   {
+    "texte": "59 % de ceux qui arrêtent leurs études sont en emploi ; 7 sur 10 poursuivent.",
+    "lignes": 2,
+    "taille": "15px",
+    "largeur": 319
+   },
+   {
+    "texte": "Un an après le diplôme, sur 141 diplômés suivis : 44 ont arrêté leurs études, dont 26 ont un emploi salarié en France.",
+    "lignes": 3,
+    "taille": "12.5px",
+    "largeur": 319
+   },
+   {
+    "texte": "Chiffres de toute l'université Claude Bernard - Lyon 1, tous sites confondus.",
+    "lignes": 2,
+    "taille": "12.5px",
+    "largeur": 319
+   }
+  ],
+  "apprentissage": []
+ },
+ "mm:1801081AVB4N": {
+  "insertion": [
+   {
+    "texte": "40 % de ceux qui arrêtent leurs études sont en emploi ; 2 sur 32 poursuivent.",
+    "lignes": 2,
+    "taille": "15px",
+    "largeur": 319
+   },
+   {
+    "texte": "Un an après le diplôme, sur 32 diplômés suivis : 30 ont arrêté leurs études, dont 12 ont un emploi salarié en France.",
+    "lignes": 3,
+    "taille": "12.5px",
+    "largeur": 319
+   },
+   {
+    "texte": "Chiffres du master Marketing, vente de l'université de Tours, toutes spécialités confondues.",
+    "lignes": 2,
+    "taille": "12.5px",
+    "largeur": 319
+   }
+  ],
+  "apprentissage": []
+ },
+ "psup_app:46220": {
+  "insertion": [
+   {
+    "texte": "50 % de ceux qui arrêtent leurs études sont en emploi ; 46 % poursuivent.",
+    "lignes": 2,
+    "taille": "15px",
+    "largeur": 319
+   },
+   {
+    "texte": "Un an après la sortie, emploi salarié en France. Poursuivre compte aussi ceux qui redoublent.",
+    "lignes": 2,
+    "taille": "12.5px",
+    "largeur": 319
+   },
+   {
+    "texte": "Chiffres des apprentis de ce CFA, promotions 2023 et 2024 réunies, diplômés ou non.",
+    "lignes": 2,
+    "taille": "12.5px",
+    "largeur": 319
+   }
+  ],
+  "apprentissage": [
+   {
+    "texte": "94 candidats en recherche d'entreprise : en apprentissage, on n'est admis qu'une fois le contrat signé.",
+    "lignes": 3,
+    "taille": "14px",
+    "largeur": 275
+   },
+   {
+    "texte": "0 proposition d'admission enregistrée sur Parcoursup en 2025 : le contrat signé doit y être saisi, et cette saisie est parfois incomplète.",
+    "lignes": 3,
+    "taille": "12.5px",
+    "largeur": 275
+   }
+  ]
+ },
+ "mm:1402045MUZX6": {
+  "insertion": [
+   {
+    "texte": "Tous les diplômés suivis poursuivent leurs études : il n'y a donc pas de taux d'emploi.",
+    "lignes": 2,
+    "taille": "15px",
+    "largeur": 319
+   },
+   {
+    "texte": "Chiffres du master Études politiques de l'université Paris Nanterre, toutes spécialités confondues.",
+    "lignes": 2,
+    "taille": "12.5px",
+    "largeur": 319
+   }
+  ],
+  "apprentissage": []
+ },
+ "mm:1005301NRFK4": {
+  "insertion": [
+   {
+    "texte": "Taux d'emploi non publié : seuls 13 diplômés ont arrêté leurs études.",
+    "lignes": 2,
+    "taille": "15px",
+    "largeur": 319
+   },
+   {
+    "texte": "Chiffres du master Philosophie de l'École des hautes études en sciences sociales, toutes spécialités confondues, promotions 2023 et 2024 réunies.",
+    "lignes": 3,
+    "taille": "12.5px",
+    "largeur": 319
+   }
+  ],
+  "apprentissage": []
+ },
+ "mm:1201125WYBIH": {
+  "insertion": [
+   {
+    "texte": "75 % des diplômés sont en emploi ; aucun ne poursuit ses études.",
+    "lignes": 2,
+    "taille": "15px",
+    "largeur": 319
+   },
+   {
+    "texte": "Un an après le diplôme, sur 28 diplômés suivis : tous ont arrêté leurs études, dont 21 ont un emploi salarié en France.",
+    "lignes": 3,
+    "taille": "12.5px",
+    "largeur": 319
+   },
+   {
+    "texte": "Chiffres du master Économie de l'entreprise et des marchés de l'université de Tours, toutes spécialités confondues, promotions 2023 et 2024 réunies.",
+    "lignes": 3,
+    "taille": "12.5px",
+    "largeur": 319
+   }
+  ],
+  "apprentissage": []
+ },
+ "mm:0900826Y5FNY": {
+  "insertion": [
+   {
+    "texte": "58 % de ceux qui arrêtent leurs études sont en emploi ; 2 sur 10 poursuivent.",
+    "lignes": 2,
+    "taille": "15px",
+    "largeur": 319
+   },
+   {
+    "texte": "Un an après le diplôme, sur 63 diplômés suivis : 52 ont arrêté leurs études, dont 30 ont un emploi salarié en France.",
+    "lignes": 3,
+    "taille": "12.5px",
+    "largeur": 319
+   },
+   {
+    "texte": "Chiffres du master Science politique de l'université Sorbonne Paris Nord, toutes spécialités confondues, promotions 2023 et 2024 réunies.",
+    "lignes": 3,
+    "taille": "12.5px",
+    "largeur": 319
+   }
+  ],
+  "apprentissage": []
+ },
+ "psup:10326": {
+  "insertion": [
+   {
+    "texte": "35 % de ceux qui arrêtent leurs études sont en emploi ; 9 sur 10 poursuivent.",
+    "lignes": 2,
+    "taille": "15px",
+    "largeur": 319
+   },
+   {
+    "texte": "Un an après le diplôme, sur 1 954 diplômés suivis : 137 ont arrêté leurs études, dont 48 ont un emploi salarié en France.",
+    "lignes": 3,
+    "taille": "12.5px",
+    "largeur": 319
+   },
+   {
+    "texte": "Chiffres de toute l'université Toulouse Capitole, tous sites confondus.",
+    "lignes": 2,
+    "taille": "12.5px",
+    "largeur": 319
+   }
+  ],
+  "apprentissage": []
+ },
+ "mm:1004748MAL3Y": {
+  "insertion": [
+   {
+    "texte": "86 % de ceux qui arrêtent leurs études sont en emploi ; 1 sur 29 poursuit.",
+    "lignes": 2,
+    "taille": "15px",
+    "largeur": 319
+   },
+   {
+    "texte": "Un an après le diplôme, sur 29 diplômés suivis : 28 ont arrêté leurs études, dont 24 ont un emploi salarié en France.",
+    "lignes": 3,
+    "taille": "12.5px",
+    "largeur": 319
+   },
+   {
+    "texte": "Chiffres du master COMPTABILITE-CONTROLE-AUDIT de l'université Paris Cité, toutes spécialités confondues.",
+    "lignes": 2,
+    "taille": "12.5px",
+    "largeur": 319
+   }
+  ],
+  "apprentissage": []
+ },
+ "psup:10011": {
+  "insertion": [],
+  "apprentissage": []
+ },
+ "psup_app:10010": {
+  "insertion": [],
+  "apprentissage": [
+   {
+    "texte": "181 candidats en recherche d'entreprise : en apprentissage, on n'est admis qu'une fois le contrat signé.",
+    "lignes": 3,
+    "taille": "14px",
+    "largeur": 275
+   }
+  ]
+ },
+ "psup:10270": {
+  "insertion": [
+   {
+    "texte": "Taux d'emploi non publié ; 84 % poursuivent leurs études.",
+    "lignes": 2,
+    "taille": "15px",
+    "largeur": 319
+   },
+   {
+    "texte": "Poursuivre compte aussi ceux qui redoublent.",
+    "lignes": 1,
+    "taille": "12.5px",
+    "largeur": 319
+   },
+   {
+    "texte": "Première des deux séries de chiffres publiées pour ce BTS, promotions 2023 et 2024 réunies, diplômés ou non.",
+    "lignes": 3,
+    "taille": "12.5px",
+    "largeur": 319
+   },
+   {
+    "texte": "94 % de ceux qui arrêtent leurs études sont en emploi ; 69 % poursuivent.",
+    "lignes": 2,
+    "taille": "15px",
+    "largeur": 319
+   },
+   {
+    "texte": "Un an après la sortie, emploi salarié en France. Poursuivre compte aussi ceux qui redoublent.",
+    "lignes": 2,
+    "taille": "12.5px",
+    "largeur": 319
+   },
+   {
+    "texte": "Deuxième des deux séries de chiffres publiées pour ce BTS, promotions 2023 et 2024 réunies, diplômés ou non.",
+    "lignes": 3,
+    "taille": "12.5px",
+    "largeur": 319
+   }
+  ],
+  "apprentissage": []
+ },
+ "psup:10167": {
+  "insertion": [
+   {
+    "texte": "Taux d'emploi non publié ; 46 % poursuivent leurs études.",
+    "lignes": 2,
+    "taille": "15px",
+    "largeur": 319
+   },
+   {
+    "texte": "Poursuivre compte aussi ceux qui redoublent.",
+    "lignes": 1,
+    "taille": "12.5px",
+    "largeur": 319
+   },
+   {
+    "texte": "Chiffres de l'option B, promotions 2023 et 2024 réunies, diplômés ou non.",
+    "lignes": 2,
+    "taille": "12.5px",
+    "largeur": 319
+   }
+  ],
+  "apprentissage": []
+ },
+ "psup:10392": {
+  "insertion": [
+   {
+    "texte": "80 % de ceux qui arrêtent leurs études sont en emploi ; 22 % poursuivent.",
+    "lignes": 2,
+    "taille": "15px",
+    "largeur": 319
+   },
+   {
+    "texte": "Un an après la sortie, emploi salarié en France. Poursuivre compte aussi ceux qui redoublent.",
+    "lignes": 2,
+    "taille": "12.5px",
+    "largeur": 319
+   },
+   {
+    "texte": "Chiffres de l'option A, promotions 2023 et 2024 réunies, diplômés ou non.",
+    "lignes": 2,
+    "taille": "12.5px",
+    "largeur": 319
+   },
+   {
+    "texte": "78 % de ceux qui arrêtent leurs études sont en emploi ; 21 % poursuivent.",
+    "lignes": 2,
+    "taille": "15px",
+    "largeur": 319
+   },
+   {
+    "texte": "Un an après la sortie, emploi salarié en France. Poursuivre compte aussi ceux qui redoublent.",
+    "lignes": 2,
+    "taille": "12.5px",
+    "largeur": 319
+   },
+   {
+    "texte": "Chiffres de l'option B, promotions 2023 et 2024 réunies, diplômés ou non.",
+    "lignes": 2,
+    "taille": "12.5px",
+    "largeur": 319
+   },
+   {
+    "texte": "Taux d'emploi non publié ; 17 % poursuivent leurs études.",
+    "lignes": 2,
+    "taille": "15px",
+    "largeur": 319
+   },
+   {
+    "texte": "Poursuivre compte aussi ceux qui redoublent.",
+    "lignes": 1,
+    "taille": "12.5px",
+    "largeur": 319
+   },
+   {
+    "texte": "Chiffres de l'option C, promotions 2023 et 2024 réunies, diplômés ou non.",
+    "lignes": 2,
+    "taille": "12.5px",
+    "largeur": 319
+   }
+  ],
+  "apprentissage": []
+ },
+ "psup_app:13774": {
+  "insertion": [
+   {
+    "texte": "Taux d'emploi non publié ; 39 % poursuivent leurs études.",
+    "lignes": 2,
+    "taille": "15px",
+    "largeur": 319
+   },
+   {
+    "texte": "Poursuivre compte aussi ceux qui redoublent.",
+    "lignes": 1,
+    "taille": "12.5px",
+    "largeur": 319
+   },
+   {
+    "texte": "Première des deux séries de chiffres publiées pour ce BTS, des apprentis de ce CFA, promotions 2023 et 2024 réunies, diplômés ou non.",
+    "lignes": 3,
+    "taille": "12.5px",
+    "largeur": 319
+   },
+   {
+    "texte": "91 % de ceux qui arrêtent leurs études sont en emploi ; 34 % poursuivent.",
+    "lignes": 2,
+    "taille": "15px",
+    "largeur": 319
+   },
+   {
+    "texte": "Un an après la sortie, emploi salarié en France. Poursuivre compte aussi ceux qui redoublent.",
+    "lignes": 2,
+    "taille": "12.5px",
+    "largeur": 319
+   },
+   {
+    "texte": "Deuxième des deux séries de chiffres publiées pour ce BTS, des apprentis de ce CFA, promotions 2023 et 2024 réunies, diplômés ou non.",
+    "lignes": 3,
+    "taille": "12.5px",
+    "largeur": 319
+   }
+  ],
+  "apprentissage": [
+   {
+    "texte": "69 candidats en recherche d'entreprise : en apprentissage, on n'est admis qu'une fois le contrat signé.",
+    "lignes": 3,
+    "taille": "14px",
+    "largeur": 275
+   }
+  ]
+ }
+}
