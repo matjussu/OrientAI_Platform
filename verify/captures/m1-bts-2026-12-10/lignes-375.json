@@ -286,6 +286,36 @@
   ],
   "apprentissage": []
  },
+ "psup_app:17223": {
+  "insertion": [
+   {
+    "texte": "94 % de ceux qui arrêtent leurs études sont en emploi ; 23 % poursuivent.",
+    "lignes": 2,
+    "taille": "15px",
+    "largeur": 319
+   },
+   {
+    "texte": "Un an après la sortie, emploi salarié en France. Poursuivre compte aussi ceux qui redoublent.",
+    "lignes": 2,
+    "taille": "12.5px",
+    "largeur": 319
+   },
+   {
+    "texte": "Chiffres des apprentis de ce CFA, promotions 2023 et 2024 réunies, diplômés ou non.",
+    "lignes": 2,
+    "taille": "12.5px",
+    "largeur": 319
+   }
+  ],
+  "apprentissage": [
+   {
+    "texte": "88 candidats en recherche d'entreprise : en apprentissage, on n'est admis qu'une fois le contrat signé.",
+    "lignes": 3,
+    "taille": "14px",
+    "largeur": 275
+   }
+  ]
+ },
  "psup:10392": {
   "insertion": [
    {
