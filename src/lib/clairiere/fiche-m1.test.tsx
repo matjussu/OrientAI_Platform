@@ -8,7 +8,12 @@
  *   - `fiches_m1_limites_2026-12-05.json` : 7 cas limites relevés le 05/12 (sous le seuil, personne ne poursuit, deux
  *     promotions, « 1 954 », « 1 sur 29 poursuit », BUT sans aucune donnée, apprentissage sans note).
  *
- * Leviers (règle 9) : `phrase_recomposee` (le site refait la phrase à partir du taux), `apprentissage_ignore`.
+ *   - `fiches_m1_bts_prod_2026-12-10.json` (M1 BTS, ordre 2026-12-10-1755) : 6 fiches de BTS relevées sur la prod le
+ *     10/12 après la mise en prod de #394 (moteur main 8d128b2c ; relevé de Jarvis ref/m1-bts-prod-2026-12-10/apres.json,
+ *     extrait par ref/m1-bts-site-2026-12-10/fixture_prod.py) ; une, deux et trois séries.
+ *
+ * Leviers (règle 9) : `phrase_recomposee` (le site refait la phrase à partir du taux), `series_suivantes_ignorees`
+ * (seule la première série d'un BTS), `apprentissage_ignore`.
  */
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -21,17 +26,20 @@ import { FichesReponseSchema, type Fiche } from "@/lib/api/fiches-schemas"
 import type { FormationBloc } from "@/lib/api/forme-schemas"
 
 import { faits as faitsCarte } from "./cartes"
-import { __sabotage, admission, apres, morceaux, phrasesApprentissage, phrasesInsertion } from "./fiche"
+import { __sabotage, admission, apres, autresPhrasesInsertion, morceaux, phrasesApprentissage, phrasesInsertion } from "./fiche"
 
 const lire = (nom: string) =>
   FichesReponseSchema.parse(JSON.parse(readFileSync(join(__dirname, "../api/__fixtures__", nom), "utf8"))).fiches
 const APRES = lire("fiches_m1_prod_2026-12-05.json")
 const AVANT = lire("fiches_m1_prod_2026-12-05_avant.json")
 const LIMITES = lire("fiches_m1_limites_2026-12-05.json")
+const BTS = lire("fiches_m1_bts_prod_2026-12-10.json")
 const TOUTES = [...APRES, ...LIMITES]
 const par = (id: string) => TOUTES.find((f) => f.id === id)!
+const bts = (id: string) => BTS.find((f) => f.id === id)!
 
-type Brut = { insertion?: { phrases?: { phrase: string; precision: string | null; perimetre: string | null } }; apprentissage_phrases?: { phrase: string; note: string | null } }
+type Serie = { phrase: string; precision: string | null; perimetre: string | null }
+type Brut = { insertion?: { dispositif?: string; phrases?: Serie; autres_phrases?: Serie[] }; apprentissage_phrases?: { phrase: string; note: string | null } }
 const brut = (f: Fiche) => f as unknown as Brut
 
 /** Ce que l'élève lit dans une section de la fiche rendue : le texte de chaque paragraphe et petit texte, dans l'ordre. */
@@ -39,8 +47,9 @@ function textesRendus(f: Fiche, section: "insertion" | "apprentissage", vue: "or
   const { container } = render(
     <VueFiche vue={vue} entree={{ id: f.id, instantane: {} as never }} etat={{ statut: "ok", fiche: f }} sauvegardee={false} basculer={() => {}} fermer={() => {}} />,
   )
-  const el = container.querySelector(section === "insertion" ? '[data-section="insertion"] .f-phrases' : '[data-bloc="apprentissage"]')
-  return el ? [...el.querySelectorAll("p, small")].map((x) => x.textContent ?? "") : []
+  // Toutes les séries de la section, dans l'ordre de la page (M1 BTS : une par bloc `.f-phrases`).
+  const els = container.querySelectorAll(section === "insertion" ? '[data-section="insertion"] .f-phrases' : '[data-bloc="apprentissage"]')
+  return [...els].flatMap((el) => [...el.querySelectorAll("p, small")].map((x) => x.textContent ?? ""))
 }
 
 /** Écarts entre ce que le moteur a écrit et ce que la fiche affiche, à l'octet ; vide = la garde tient. */
@@ -49,7 +58,8 @@ function ecarts(fiches: Fiche[]): string[] {
   for (const f of fiches) {
     const m = brut(f).insertion?.phrases
     if (m) {
-      const attendu = [m.phrase, m.precision, m.perimetre].filter((x): x is string => !!x)
+      const series = [m, ...(brut(f).insertion?.autres_phrases ?? [])]
+      const attendu = series.flatMap((s) => [s.phrase, s.precision, s.perimetre]).filter((x): x is string => !!x)
       const vu = textesRendus(f, "insertion")
       if (JSON.stringify(vu) !== JSON.stringify(attendu)) out.push(`${f.id} insertion : ${JSON.stringify(vu)}`)
     }
@@ -119,6 +129,7 @@ describe("M1, insertion : la phrase, puis précision et périmètre en petit ; p
     const a = apres(f)
     expect(a.faits).toEqual([])
     expect(a.vide).toBeNull()
+    expect(a.autres).toEqual([])
     expect(a.phrases).toEqual({
       phrase: "59 % de ceux qui arrêtent leurs études sont en emploi ; 7 sur 10 poursuivent.",
       precision: "Un an après le diplôme, sur 141 diplômés suivis : 44 ont arrêté leurs études, dont 26 ont un emploi salarié en France.",
@@ -152,13 +163,14 @@ describe("M1, insertion : la phrase, puis précision et périmètre en petit ; p
   })
 
   it("aucune donnée : la phrase du site, inchangée (« Pas encore de chiffres d'insertion pour ce BUT. »)", () => {
-    expect(apres(par("psup:10011"))).toEqual({ titre: "APRÈS LE BUT", phrases: null, faits: [], vide: "Pas encore de chiffres d'insertion pour ce BUT." })
+    expect(apres(par("psup:10011"))).toEqual({ titre: "APRÈS LE BUT", phrases: null, autres: [], faits: [], vide: "Pas encore de chiffres d'insertion pour ce BUT." })
   })
 
-  it("InserJeunes (hors lot, Jarvis 05/12) : le moteur n'écrit pas de phrase, les tuiles restent telles quelles", () => {
+  it("InserJeunes, moteur d'avant M1 BTS (relevé du 05/12, sans phrases) : les tuiles restent telles quelles", () => {
     expect(apres(par("psup_app:46220"))).toEqual({
       titre: "APRÈS LE BTS",
       phrases: null,
+      autres: [],
       faits: [
         { valeur: "50 %", libelle: "en emploi 12 mois après" },
         { valeur: "46 %", libelle: "poursuivent leurs études" },
@@ -175,6 +187,7 @@ describe("M1, repli : moteur sans les champs neufs, la fiche d'aujourd'hui", () 
     expect(apres(theo)).toEqual({
       titre: "APRÈS LE BUT",
       phrases: null,
+      autres: [],
       faits: [
         { valeur: "59 %", libelle: "en emploi 12 mois après" },
         { valeur: "97", libelle: "ont poursuivi leurs études" },
@@ -203,6 +216,83 @@ describe("M1, repli : moteur sans les champs neufs, la fiche d'aujourd'hui", () 
     }
     const b = { ...(par("psup_app:46220") as object), apprentissage_phrases: { phrase: 94 } } as unknown as Fiche
     expect(phrasesApprentissage(b)).toBeNull()
+  })
+})
+
+describe("M1 BTS (InserJeunes) : les phrases du moteur à l'octet, une ou plusieurs séries, à la place des tuiles", () => {
+  it("les relevés portent des phrases InserJeunes et des séries suivantes (une garde sur zéro ne prouverait rien)", () => {
+    expect(BTS.map((f) => f.id)).toEqual(["psup_app:46220", "psup:10270", "psup:10167", "psup_app:17223", "psup:10392", "psup_app:13774"])
+    expect(BTS.every((f) => brut(f).insertion?.dispositif === "InserJeunes" && brut(f).insertion?.phrases)).toBe(true)
+    expect(BTS.map((f) => 1 + (brut(f).insertion?.autres_phrases?.length ?? 0))).toEqual([1, 2, 1, 1, 3, 2])
+  })
+
+  it("6 fiches de BTS (1, 2 et 3 séries) : 0 écart", () => {
+    expect(ecarts(BTS)).toEqual([])
+  })
+
+  it("témoin : le site qui refait la phrase à partir des tuiles (levier phrase_recomposee) fait rougir la garde sur les 6", () => {
+    __sabotage("phrase_recomposee")
+    const e = ecarts(BTS)
+    expect(e.length).toBe(6)
+    expect(e[0]).toContain("50\u00a0% en emploi 12 mois après.") // pctTexte : espace insécable
+    expect(e[1]).toContain("84\u00a0% poursuivent leurs études.")
+  })
+
+  it("témoin : la première série seule (levier series_suivantes_ignorees) fait rougir la garde sur les 3 fiches à plusieurs séries", () => {
+    __sabotage("series_suivantes_ignorees")
+    expect(ecarts(BTS).map((x) => x.split(" ")[0])).toEqual(["psup:10270", "psup:10392", "psup_app:13774"])
+  })
+
+  it("Castres (psup:10270) : deux blocs dans l'ordre du moteur, aucune tuile, aucun titre neuf", () => {
+    const f = bts("psup:10270")
+    const { container } = render(<VueFiche vue="tel" entree={{ id: f.id, instantane: {} as never }} etat={{ statut: "ok", fiche: f }} sauvegardee={false} basculer={() => {}} fermer={() => {}} />)
+    const section = container.querySelector('[data-section="insertion"]')!
+    expect([...section.querySelectorAll(".f-phrases")].map((x) => x.getAttribute("data-serie"))).toEqual(["1", "2"])
+    expect(section.querySelectorAll("h4").length).toBe(1)
+    expect(section.querySelector(".fait")).toBeNull()
+    expect(textesRendus(f, "insertion")).toEqual([
+      "Taux d'emploi non publié ; 84 % poursuivent leurs études.",
+      "Poursuivre compte aussi ceux qui redoublent.",
+      "Première des deux séries de chiffres publiées pour ce BTS, promotions 2023 et 2024 réunies, diplômés ou non.",
+      "94 % de ceux qui arrêtent leurs études sont en emploi ; 69 % poursuivent.",
+      "Un an après la sortie, emploi salarié en France. Poursuivre compte aussi ceux qui redoublent.",
+      "Deuxième des deux séries de chiffres publiées pour ce BTS, promotions 2023 et 2024 réunies, diplômés ou non.",
+    ])
+  })
+
+  it("Amiens (psup:10167) : une ligne de rang 1 sans chiffre avant #394, la phrase de l'option B en prod", () => {
+    expect(apres(bts("psup:10167"))).toEqual({
+      titre: "APRÈS LE BTS",
+      phrases: { phrase: "Taux d'emploi non publié ; 46 % poursuivent leurs études.", precision: "Poursuivre compte aussi ceux qui redoublent.", perimetre: "Chiffres de l'option B, promotions 2023 et 2024 réunies, diplômés ou non." },
+      autres: [],
+      faits: [],
+      vide: null,
+    })
+  })
+
+  it("les morceaux recollés redonnent les chaînes reçues, toutes séries comprises", () => {
+    const chaines = BTS.flatMap((f) => [brut(f).insertion!.phrases!, ...(brut(f).insertion!.autres_phrases ?? [])].flatMap((s) => [s.phrase, s.precision, s.perimetre])).filter((x): x is string => !!x)
+    expect(chaines.length).toBe(30)
+    for (const c of chaines) expect(morceaux(c).map((m) => m.texte).join("")).toBe(c)
+  })
+
+  it("repli : autres_phrases mal formé (élément sans phrase, mauvais type, liste vide) : séries suivantes ignorées, la première reste", () => {
+    const f = bts("psup:10270") as unknown as Record<string, unknown> & { insertion: Record<string, unknown> }
+    const bonne = (f.insertion.autres_phrases as unknown[])[0]
+    for (const autres_phrases of [[bonne, { cas: "x", phrase: "" }], [{ phrase: 94 }], "94 %", null, {}]) {
+      const g = { ...f, insertion: { ...f.insertion, autres_phrases } } as unknown as Fiche
+      expect(autresPhrasesInsertion(g)).toEqual([])
+      expect(apres(g).phrases!.phrase).toBe("Taux d'emploi non publié ; 84 % poursuivent leurs études.")
+      const { container } = render(<VueFiche vue="tel" entree={{ id: f.id as string, instantane: {} as never }} etat={{ statut: "ok", fiche: g }} sauvegardee={false} basculer={() => {}} fermer={() => {}} />)
+      expect(container.querySelectorAll('[data-section="insertion"] .f-phrases').length).toBe(1)
+      cleanup()
+    }
+  })
+
+  it("repli : phrases mal formé sur un BTS : les tuiles d'avant, autres_phrases ignoré", () => {
+    const f = bts("psup:10270") as unknown as Record<string, unknown> & { insertion: Record<string, unknown> }
+    const g = { ...f, insertion: { ...f.insertion, phrases: { phrase: 84 } } } as unknown as Fiche
+    expect(apres(g)).toEqual({ titre: "APRÈS LE BTS", phrases: null, autres: [], faits: [{ valeur: "84\u00a0%", libelle: "poursuivent leurs études" }], vide: null })
   })
 })
 

@@ -16,7 +16,9 @@ import { placer, texteDuree } from "@/lib/panneau/durees"
 /**
  * Leviers de sabotage (règle 9), posés par les tests seulement :
  *   phrase_recomposee : le site refait la phrase d'insertion à partir du taux au lieu d'afficher celle du moteur (l'écart
- *     de C9 revient : « 59 % en emploi 12 mois après » contre la phrase de Claire) ;
+ *     de C9 revient : « 59 % en emploi 12 mois après » contre la phrase de Claire), pour un BTS à partir de ses tuiles
+ *     (`taux_emploi_12m`, sinon `taux_poursuite_etudes`) ;
+ *   series_suivantes_ignorees : seule la première série d'un BTS est affichée (`autres_phrases` perdu) ;
  *   apprentissage_ignore : la phrase de l'apprentissage n'est pas affichée.
  */
 let SABOTAGE: string | null = null
@@ -63,6 +65,19 @@ export function phrasesInsertion(f: Fiche): PhrasesInsertion | null {
   const p = PhrasesInsertionSchema.safeParse(ins?.phrases)
   if (!p.success) return null
   return { phrase: p.data.phrase, precision: p.data.precision ?? null, perimetre: p.data.perimetre ?? null }
+}
+
+/**
+ * M1 BTS (ordre 2026-12-10-1755) : les séries suivantes d'une fiche InserJeunes (`insertion.autres_phrases`, contrat de
+ * la PR moteur #394 : même forme que `phrases`, dans l'ordre, absent quand il n'y a qu'une série). Liste mal formée,
+ * même pour un seul élément : toute la liste est ignorée. Un périmètre dit « Première des deux séries » : afficher une
+ * partie des séries ferait lire à l'élève un compte qui ne correspond pas à ce qu'il voit.
+ */
+export function autresPhrasesInsertion(f: Fiche): PhrasesInsertion[] {
+  const ins = c5(f).insertion as { autres_phrases?: unknown } | undefined
+  const p = z.array(PhrasesInsertionSchema).safeParse(ins?.autres_phrases)
+  if (!p.success) return []
+  return p.data.map((x) => ({ phrase: x.phrase, precision: x.precision ?? null, perimetre: x.perimetre ?? null }))
 }
 
 /** Phrase et note de l'apprentissage reçues du moteur (formations `psup_app` avec des candidats en recherche de contrat). */
@@ -372,6 +387,8 @@ export interface Apres {
   titre: string
   /** M1 : les phrases du moteur ; quand elles sont là, plus aucune tuile (`faits` vide), plus aucun taux seul. */
   phrases: PhrasesInsertion | null
+  /** M1 BTS : les séries suivantes, chacune rendue comme `phrases`, à la suite ; vide sans `phrases`. */
+  autres: PhrasesInsertion[]
   faits: Fait[]
   /** Ligne d'absence de l'atelier quand l'établissement n'a aucun chiffre (Q7 B : jamais le national). */
   vide: string | null
@@ -382,10 +399,17 @@ export function apres(f: Fiche): Apres {
   const ins = c5(f).insertion
   const v = new Map((ins?.chiffres ?? []).map((c) => [c.champ, c.valeur]))
   const faits: Fait[] = []
-  const ph = ins?.dispositif === "InserSup" ? phrasesInsertion(f) : null
-  if (ph && SABOTAGE === "phrase_recomposee" && v.has("taux_emploi_salarie_fr_12m"))
-    return { titre: t.titre, phrases: { ...ph, phrase: `${tauxInsertion(v.get("taux_emploi_salarie_fr_12m")!)} en emploi 12 mois après.` }, faits, vide: null }
-  if (ph) return { titre: t.titre, phrases: ph, faits, vide: null }
+  // InserSup depuis #202, InserJeunes (BTS) depuis l'ordre 2026-12-10-1755 : même forme, même rendu.
+  const ph = ins?.dispositif === "InserSup" || ins?.dispositif === "InserJeunes" ? phrasesInsertion(f) : null
+  const autres = ph && ins?.dispositif === "InserJeunes" && SABOTAGE !== "series_suivantes_ignorees" ? autresPhrasesInsertion(f) : []
+  if (ph && SABOTAGE === "phrase_recomposee") {
+    const emploi = v.get("taux_emploi_salarie_fr_12m") ?? v.get("taux_emploi_12m")
+    const poursuite = v.get("taux_poursuite_etudes")
+    const recomposee =
+      emploi !== undefined ? `${tauxInsertion(emploi)} en emploi 12 mois après.` : poursuite !== undefined ? `${tauxInsertion(poursuite)} poursuivent leurs études.` : null
+    if (recomposee) return { titre: t.titre, phrases: { ...ph, phrase: recomposee }, autres, faits, vide: null }
+  }
+  if (ph) return { titre: t.titre, phrases: ph, autres, faits, vide: null }
   // Repli : moteur d'avant M1 (champ `phrases` absent ou mal formé) : les tuiles d'avant, inchangées.
   if (ins?.dispositif === "InserSup") {
     if (v.has("taux_emploi_salarie_fr_12m")) faits.push({ valeur: tauxInsertion(v.get("taux_emploi_salarie_fr_12m")!), libelle: "en emploi 12 mois après" })
@@ -399,7 +423,7 @@ export function apres(f: Fiche): Apres {
   // (0 sur 379 dans la base 6c6761484548, relevé du 21/11). La ligne d'absence y contredisait ce devenir sur 186 fiches :
   // sur une fiche qui porte cette section, l'absence ne se dit plus, et le bloc disparaît (règle 1.2 du contrat C5).
   const silence = faits.length > 0 || selonEcole(f) !== null
-  return { titre: t.titre, phrases: null, faits, vide: silence ? null : `Pas encore de chiffres d'insertion pour ${t.cette}.` }
+  return { titre: t.titre, phrases: null, autres: [], faits, vide: silence ? null : `Pas encore de chiffres d'insertion pour ${t.cette}.` }
 }
 
 // ---------------- Note des sources et pied ----------------

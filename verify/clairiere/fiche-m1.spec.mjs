@@ -14,6 +14,10 @@
  * - 0 erreur console, 0 exception de page, rien n'est écarté.
  * Plus : les 4 fiches témoins à l'ordinateur, le badge à 1 et à 16 formations.
  *
+ * M1 BTS (ordre 2026-12-10-1755) : 6 fiches de BTS (`fiches_m1_bts_prod_2026-12-10.json`, relevé de prod du 10/12
+ * après la mise en prod de #394), à 1, 2 et 3 séries ; chaque série est vérifiée à l'octet, dans
+ * l'ordre, et sa phrase en deux lignes au plus. Bobigny (`psup_app:46220`) y remplace son relevé du 05/12 (sans phrases).
+ *
  * `M1_CAPTURES=<dossier>` écrit en plus les captures avant / après pour Matteo (même spec, jouée sur le build de main
  * puis sur celui de la branche, avec `M1_PHASE=avant|apres`) ; le texte n'y est pas exigé.
  *
@@ -32,8 +36,14 @@ import { fluxOuvert } from "./etats-lot1.mjs"
 import { finAnimations } from "./etats.mjs"
 
 const lire = (n) => JSON.parse(readFileSync(new URL(`../../src/lib/api/__fixtures__/${n}`, import.meta.url), "utf8"))
+const FICHES_IDS_05_12 = new Set([...lire("fiches_m1_prod_2026-12-05.json").fiches, ...lire("fiches_m1_limites_2026-12-05.json").fiches].map((f) => f.id))
+const BTS = lire("fiches_m1_bts_prod_2026-12-10.json").fiches
 const FICHES = [...lire("fiches_m1_prod_2026-12-05.json").fiches, ...lire("fiches_m1_limites_2026-12-05.json").fiches]
+  .map((f) => BTS.find((b) => b.id === f.id) ?? f)
+  .concat(BTS.filter((b) => !FICHES_IDS_05_12.has(b.id)))
 const TEMOINS = ["psup:2032", "mm:1801081AVB4N", "psup_app:46220", "mm:1402045MUZX6"]
+/** Captures avant / après pour Matteo au téléphone : les témoins du 05/12, et pour M1 BTS Bobigny et Castres. */
+const A_CAPTURER_TEL = [...TEMOINS, "psup:10270"]
 const CAPTURES = process.env.M1_CAPTURES || null
 const PHASE = process.env.M1_PHASE || "apres"
 const MESURES = process.env.M1_MESURES || null
@@ -111,26 +121,28 @@ test.describe("téléphone, 375 px", () => {
       await ouvrirConversation(page, ".cq-tel")
       const fiche = await ouvrirFiche(page, ".cq-tel", f.id)
       const ph = f.insertion?.phrases
+      const series = ph ? [ph, ...(f.insertion.autres_phrases ?? [])] : []
       const ap = f.apprentissage_phrases
       const ins = await relever(fiche, '[data-section="insertion"] .f-phrases')
       const app = await relever(fiche, '[data-bloc="apprentissage"]')
       mesures[f.id] = { insertion: ins, apprentissage: app }
       if (!TEMOIN_MAIN) {
-        expect(ins.map((x) => x.texte), "insertion à l'octet").toEqual(ph ? [ph.phrase, ph.precision, ph.perimetre].filter(Boolean) : [])
+        expect(ins.map((x) => x.texte), "insertion à l'octet").toEqual(series.flatMap((s) => [s.phrase, s.precision, s.perimetre]).filter(Boolean))
         expect(app.map((x) => x.texte), "apprentissage à l'octet").toEqual(ap ? [ap.phrase, ap.note].filter(Boolean) : [])
         if (ph) expect(await fiche.textContent()).not.toContain("en emploi 12 mois après")
         // Une phrase principale tient en deux lignes au plus au téléphone (conception, section 6).
-        if (ph) expect(ins[0].lignes, "phrase en deux lignes au plus").toBeLessThanOrEqual(2)
+        for (const s of series) expect(ins.find((x) => x.texte === s.phrase).lignes, `phrase en deux lignes au plus : ${s.phrase}`).toBeLessThanOrEqual(2)
+        expect(await fiche.locator('[data-section="insertion"] .f-phrases').count(), "un bloc par série").toBe(series.length)
       }
-      // Bloc visé à l'écran : insertion, ou ADMISSION pour l'apprentissage.
-      // Visé par son titre, présent sur main comme sur la branche (captures avant / après).
-      const cible = fiche.locator(".f-section").filter({ has: page.locator("h4", { hasText: ap ? /^ADMISSION/ : /^APRÈS/ }) }).last()
+      // Bloc visé à l'écran : insertion, ou ADMISSION pour l'apprentissage, sauf quand l'insertion a plusieurs séries
+      // (M1 BTS : la capture doit les montrer toutes). Visé par son titre, présent sur main comme sur la branche.
+      const cible = fiche.locator(".f-section").filter({ has: page.locator("h4", { hasText: ap && series.length < 2 ? /^ADMISSION/ : /^APRÈS/ }) }).last()
       if (await cible.count()) await cible.scrollIntoViewIfNeeded()
       await page.evaluate(() => document.activeElement?.blur())
       await settle(page)
       await finAnimations(page)
       const nom = f.id.replace(/[:]/g, "-")
-      if (CAPTURES && TEMOINS.includes(f.id)) await fiche.screenshot({ path: join(CAPTURES, `${PHASE}-tel-${nom}.png`) })
+      if (CAPTURES && A_CAPTURER_TEL.includes(f.id)) await fiche.screenshot({ path: join(CAPTURES, `${PHASE}-tel-${nom}.png`) })
       if (!TEMOIN_MAIN) await expect(fiche).toHaveScreenshot(`fiche-m1-375-${nom}.png`)
     })
   }
